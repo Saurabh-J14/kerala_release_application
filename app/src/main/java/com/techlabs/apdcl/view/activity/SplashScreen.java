@@ -1,37 +1,19 @@
 package com.techlabs.apdcl.view.activity;
 
-import static com.techlabs.apdcl.Utils.Config.networkIdList;
 
 import android.annotation.SuppressLint;
-import android.content.DialogInterface;
 import android.content.Intent;
-import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
-import android.provider.Settings;
 import android.view.WindowManager;
 import android.view.animation.Animation;
-import android.view.animation.AnimationUtils;
-import android.view.animation.RotateAnimation;
 import android.view.animation.ScaleAnimation;
 
-import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 
-import com.google.android.material.snackbar.Snackbar;
-import com.techlabs.apdcl.DataBase.Room.NetworkDBAdaptor;
-import com.techlabs.apdcl.R;
 import com.techlabs.apdcl.Utils.PrefManager;
 import com.techlabs.apdcl.databinding.ActivitySplashScreenBinding;
-import com.techlabs.apdcl.models.NetworkListResponse;
-import com.techlabs.apdcl.models.NetworkResponse;
-import com.techlabs.apdcl.retrofit.ApiInterface;
-import com.techlabs.apdcl.retrofit.RetrofitClient;
-
-import retrofit2.Call;
-import retrofit2.Callback;
-import retrofit2.Response;
 
 @SuppressLint("CustomSplashScreen")
 public class SplashScreen extends AppCompatActivity {
