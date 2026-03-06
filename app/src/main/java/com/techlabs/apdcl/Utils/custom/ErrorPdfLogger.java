@@ -59,7 +59,10 @@ public class ErrorPdfLogger {
                 String today = FILE_DATE.format(new Date());
                 String time = DATE_TIME.format(new Date());
 
-                File docDir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOCUMENTS);
+                File docDir = context.getExternalFilesDir(Environment.DIRECTORY_DOCUMENTS);
+                if (docDir == null) {
+                    return;
+                }
 
                 File appDataDir = new File(docDir, ROOT_FOLDER);
                 if (!appDataDir.exists()) appDataDir.mkdirs();

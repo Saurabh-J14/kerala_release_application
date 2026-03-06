@@ -109,7 +109,6 @@ public class DropDownActivity extends AppCompatActivity {
 
         if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(DropDownActivity.this)) {
             getProjectList();
-//            getContingencyNetworkList();
         } else {
             final Dialog dialog = new Dialog(DropDownActivity.this);
             dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
@@ -123,7 +122,6 @@ public class DropDownActivity extends AppCompatActivity {
                 public void onClick(View view) {
                     if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(DropDownActivity.this)) {
                         getProjectList();
-//                        getContingencyNetworkList();
                         dialog.dismiss();
                     }
                 }
@@ -139,7 +137,6 @@ public class DropDownActivity extends AppCompatActivity {
             getReset();
             if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(DropDownActivity.this)) {
                 getProjectList();
-//                getContingencyNetworkList();
             } else {
                 binding.swipeRefreshLayout.setRefreshing(false);
                 showNoInternetDialog();
@@ -224,13 +221,10 @@ public class DropDownActivity extends AppCompatActivity {
                     }
                 });
 
-        /*binding.loadNetworkBtn.setOnClickListener(v -> {
-            getNetworkData();
-        });*/
 
         binding.projectSpin.setOnItemClickListener((parent, view, position, id) -> {
             String selectedProject = projectNames.get(position);
-            prefManager.setProjectName(selectedProject);
+//            prefManager.setProjectName(selectedProject);
             getReset();
             if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(DropDownActivity.this)) {
                 getDatabaseList(selectedProject);
@@ -337,98 +331,6 @@ public class DropDownActivity extends AppCompatActivity {
 
     }
 
-    private void getContingencyNetworkList() {
-
-        ApiInterface apiInterface = RetrofitClient.getClient().create(ApiInterface.class);
-
-        apiInterface.getProject().enqueue(new Callback<List<ContingencyNetworkModel>>() {
-
-            @Override
-            public void onResponse(Call<List<ContingencyNetworkModel>> call, Response<List<ContingencyNetworkModel>> response) {
-
-                if (response.isSuccessful() && response.body() != null) {
-
-                    List<ContingencyNetworkModel> list = response.body();
-
-                    List<String> displayList = new ArrayList<>();
-
-                    for (ContingencyNetworkModel item : list) {
-                        displayList.add(item.getTimestamp());
-                        ResponseDataUtils.SXST_MAP.put(item.getTimestamp(), item.getSxstFilename());
-                    }
-
-                    setSpinner2(binding.feederIdSpin, displayList);
-
-                }
-            }
-
-            @Override
-            public void onFailure(Call<List<ContingencyNetworkModel>> call, Throwable t) {
-                Toast.makeText(DropDownActivity.this, t.getMessage(), Toast.LENGTH_SHORT).show();
-            }
-        });
-
-    }
-
-    private void getNetworkData() {
-
-        List<String> selectedItems = rvAdapter.getSelectedItems();
-
-        if (selectedItems == null || selectedItems.isEmpty()) {
-            Toast.makeText(this, "Please select feeder first", Toast.LENGTH_SHORT).show();
-            return;
-        }
-
-        String selectedTimestamp = selectedItems.get(0);
-
-        String sxstFilename = ResponseDataUtils.SXST_MAP.get(selectedTimestamp);
-
-        if (sxstFilename == null) {
-            Toast.makeText(this, "Invalid feeder selection", Toast.LENGTH_SHORT).show();
-            return;
-        }
-
-        JsonObject req = new JsonObject();
-
-        String date = selectedTimestamp.split(" ")[0];
-        req.addProperty("date", date);
-        req.addProperty("sxst", sxstFilename);
-
-        ApiInterface apiInterface = RetrofitClient.getClient().create(ApiInterface.class);
-
-        apiInterface.getContingencyNetwork(req).enqueue(new Callback<JsonObject>() {
-
-            @Override
-            public void onResponse(Call<JsonObject> call, Response<JsonObject> response) {
-
-                if (response.isSuccessful() && response.body() != null) {
-
-                    try {
-
-                        JsonObject outputBlock = response.body().getAsJsonObject("output");
-
-                        JSONObject jsonObject = new JSONObject();
-
-                        jsonObject.put("output", new JSONObject(outputBlock.toString()));
-
-                        JsonHolder.networkJson = jsonObject;
-
-                        startActivity(new Intent(DropDownActivity.this, MapActivity.class));
-
-                    } catch (Exception e) {
-                        Log.e("CYME_DEBUG", "ERROR PARSING: " + e.getMessage());
-                    }
-                }
-            }
-
-            @Override
-            public void onFailure(Call<JsonObject> call, Throwable t) {
-
-                Toast.makeText(DropDownActivity.this, t.getMessage(), Toast.LENGTH_SHORT).show();
-            }
-        });
-    }
-
     private void getProjectList() {
         binding.itemLayout.setVisibility(View.GONE);
         binding.shimmerView.setVisibility(View.VISIBLE);
@@ -445,6 +347,12 @@ public class DropDownActivity extends AppCompatActivity {
                 if (response.code() == 200 && response.body() != null) {
                     ErrorPdfLogger.logApiSuccess(DropDownActivity.this, "POST", "Project/", "Project List");
                     List<ProjectModel.ProjectName> projectList = response.body().getProjectName();
+                    if (projectList != null && !projectList.isEmpty()) {
+                        String firstProjectName = projectList.get(0).getProjectName();
+                        if (firstProjectName != null) {
+                            prefManager.setProjectName(firstProjectName);
+                        }
+                    }
                     Set<String> uq = new HashSet<>();
                     projectNames.clear();
                     for (ProjectModel.ProjectName project : projectList) {
@@ -914,39 +822,6 @@ public class DropDownActivity extends AppCompatActivity {
 
     }
 
-    private void setSpinner2(AutoCompleteTextView item, List<String> data) {
-
-        CustomAdapter adapter = new CustomAdapter(this, data);
-        adapter.setFromDialog(false);
-
-        item.setAdapter(adapter);
-        item.setDropDownVerticalOffset(-item.getHeight() - 14);
-
-        List<String> selectedItems = new ArrayList<>(ResponseDataUtils.NetworkList);
-
-        item.setText("", false);
-
-        adapter.setOnItemSelectedListener((selectedItem, isSelected) -> {
-
-            if (isSelected) {
-
-                if (!selectedItems.contains(selectedItem)) {
-                    selectedItems.add(selectedItem);
-                    rvAdapter.addFeeder(selectedItem);
-                    ResponseDataUtils.NetworkList.add(selectedItem);
-                }
-
-            } else {
-
-                selectedItems.remove(selectedItem);
-                rvAdapter.removeFeeder(selectedItem);
-                ResponseDataUtils.NetworkList.remove(selectedItem);
-            }
-
-            iconCancel(item, selectedItems, adapter);
-            hideKeyboard();
-        });
-    }
 
 
     private void getRefresh() {
@@ -1136,16 +1011,10 @@ public class DropDownActivity extends AppCompatActivity {
                 int end = builder.length();
                 builder.setSpan(imageSpan, start, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
 
-//                int index = i;
                 String currentItem = selectedItems.get(i);
                 builder.setSpan(new ClickableSpan() {
                     @Override
                     public void onClick(@NonNull View widget) {
-                        /*selectedItems.remove(index);
-                        rvAdapter.removeFeeder(selectedItems.remove(index));
-                        ResponseDataUtils.NetworkList.remove(index);
-                        iconCancel(item, selectedItems, adapter);
-                        adapter.clearSelection();*/
                         if (selectedItems.contains(currentItem)) {
                             selectedItems.remove(currentItem);
                             rvAdapter.removeFeeder(currentItem);

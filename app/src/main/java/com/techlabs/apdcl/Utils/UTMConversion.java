@@ -1,11 +1,9 @@
 package com.techlabs.apdcl.Utils;
 
-import android.util.Log;
-
 import org.osmdroid.util.GeoPoint;
 
-public class UTMToLatLon {
-    
+public class UTMConversion {
+
     public static GeoPoint convert(double easting, double northing) {
 
         if (isLatLon(easting, northing)) {
@@ -47,8 +45,7 @@ public class UTMToLatLon {
         double N1 = a / Math.sqrt(1 - eccSquared * Math.sin(phi1Rad) * Math.sin(phi1Rad));
         double T1 = Math.tan(phi1Rad) * Math.tan(phi1Rad);
         double C1 = eccPrimeSquared * Math.cos(phi1Rad) * Math.cos(phi1Rad);
-        double R1 = a * (1 - eccSquared)
-                / Math.pow(1 - eccSquared * Math.sin(phi1Rad) * Math.sin(phi1Rad), 1.5);
+        double R1 = a * (1 - eccSquared) / Math.pow(1 - eccSquared * Math.sin(phi1Rad) * Math.sin(phi1Rad), 1.5);
 
         double D = x / (N1 * k0);
 
@@ -60,12 +57,10 @@ public class UTMToLatLon {
                 - 252 * eccPrimeSquared - 3 * C1 * C1)
                 * Math.pow(D, 6) / 720);
 
-        double lon = (D
-                - (1 + 2 * T1 + C1) * Math.pow(D, 3) / 6
+        double lon = (D - (1 + 2 * T1 + C1) * Math.pow(D, 3) / 6
                 + (5 - 2 * C1 + 28 * T1 - 3 * C1 * C1
                 + 8 * eccPrimeSquared + 24 * T1 * T1)
-                * Math.pow(D, 5) / 120)
-                / Math.cos(phi1Rad);
+                * Math.pow(D, 5) / 120) / Math.cos(phi1Rad);
 
         double lonOrigin = (zone - 1) * 6 - 180 + 3;
 

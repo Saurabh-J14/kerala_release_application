@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">T-LABS-NetAnalysis</string>
+    <string name="app_name">UtilityNet App</string>
     <string name="open">Open</string>
     <string name="close">Close</string>
     <string name="analysis_fragment">Analysis fragment</string>
@@ -25,8 +25,8 @@
     <string name="username">Username</string>
     <string name="password">Password</string>
     <string name="sign_in">Sign in</string>
-    <string name="t_labs_net">T-LABS-Net <font color="#183883">Analysis</font></string>
-    <string name="tl_labs_net">T-LABS-Net Analysis</string>
+    <string name="t_labs_net">UtilityNet <font color="#183883">Analysis</font></string>
+    <string name="tl_labs_net">UtilityNet Analysis</string>
     <string name="analysis">Analysis</string>
     <string name="a_network_analysis_android_app_using_cyme">A Network Analysis Android App</string>
     <string name="network">Network</string>
@@ -405,5 +405,9 @@
     <string-array name="custType">
         <item>COMMERCIAL</item>
     </string-array>
+
+    <string name="utilitynet_app">
+    <font color="#d1261e">UtilityNet</font> <font color="#183883">App</font>
+</string>
 
 </resources>

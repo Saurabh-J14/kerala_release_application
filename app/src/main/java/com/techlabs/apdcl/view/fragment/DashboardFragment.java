@@ -3,6 +3,7 @@ package com.techlabs.apdcl.view.fragment;
 import android.animation.ValueAnimator;
 import android.app.Dialog;
 import android.content.Intent;
+import android.graphics.Color;
 import android.os.Bundle;
 
 import androidx.annotation.NonNull;
@@ -17,6 +18,7 @@ import android.view.ViewGroup;
 import android.view.Window;
 import android.view.animation.DecelerateInterpolator;
 import android.widget.Button;
+import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import com.airbnb.lottie.LottieAnimationView;
@@ -26,13 +28,13 @@ import com.google.gson.JsonObject;
 import com.techlabs.apdcl.R;
 import com.techlabs.apdcl.Utils.PrefManager;
 import com.techlabs.apdcl.Utils.ResponseDataUtils;
+import com.techlabs.apdcl.Utils.custom.VoltageDonutView;
 import com.techlabs.apdcl.databinding.FragmentDashboardBinding;
 import com.techlabs.apdcl.models.dashboard.DatabaseModel;
 import com.techlabs.apdcl.retrofit.ApiInterface;
 import com.techlabs.apdcl.retrofit.RetrofitClient;
 import com.techlabs.apdcl.view.activity.LoginActivity;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
@@ -147,7 +149,7 @@ public class DashboardFragment extends Fragment {
         JsonObject jsonObject = new JsonObject();
         jsonObject.add("NetworkId", new JsonArray());
         jsonObject.addProperty("UserType", prefManager.getUserType());
-        jsonObject.addProperty("Project", "KSEB");
+        jsonObject.addProperty("Project", prefManager.getProjectName());
         jsonObject.addProperty("Group5", "");
         jsonObject.addProperty("Group4", "");
         jsonObject.addProperty("Group3", "");
@@ -188,16 +190,14 @@ public class DashboardFragment extends Fragment {
                     valueAnimator(binding.txtOverHeadLength, overheadLength, 1000);
                     valueAnimator(binding.txtTotalLength, totalLength, 1000);
 
-                    updatePoleChart(String.valueOf(data.getNetworkinfo().getNetworkIdCount()), String.valueOf(data.getNetworkinfo().getGroup1Count()), String.valueOf(data.getNetworkinfo().getGroup2Count()));
+                    updatePoleChart(data.getNetworkinfo() != null ? data.getNetworkinfo().getVoltageWise() : null);
 
                 } else if (response.code() == 401) {
                     prefManager.setIsUserLogin(false);
                     startActivity(new Intent(requireActivity(), LoginActivity.class));
                     requireActivity().finish();
                 } else {
-                    Snackbar.make(binding.getRoot(),
-                            response.message() + " - " + response.code(),
-                            Snackbar.LENGTH_LONG).show();
+                    Snackbar.make(binding.getRoot(), response.message() + " - " + response.code(), Snackbar.LENGTH_LONG).show();
                 }
             }
 
@@ -225,28 +225,159 @@ public class DashboardFragment extends Fragment {
         });
         animator.start();
     }
-    private void updatePoleChart(String feeder, String substation, String s) {
+    private void updatePoleChart(List<DatabaseModel.VoltageWise> voltageWise) {
 
-        List<Float> values = new ArrayList<>();
-        values.add((float) Integer.parseInt(feeder));
-        values.add((float) Integer.parseInt(substation));
-        values.add((float) Integer.parseInt(s));
+        binding.donutContainer.removeAllViews();
+        if (voltageWise == null || voltageWise.isEmpty()) return;
+        DatabaseModel.VoltageWise v132_33 = null;
+        DatabaseModel.VoltageWise v33 = null;
+        DatabaseModel.VoltageWise v33_11 = null;
+        DatabaseModel.VoltageWise v11 = null;
 
-        List<Integer> colors = new ArrayList<>();
-        colors.add(getColorCompat(R.color.feeder));
-        colors.add(getColorCompat(R.color.sub_station));
-        colors.add(getColorCompat(R.color.division));
+        for (DatabaseModel.VoltageWise item : voltageWise) {
 
-        List<String> labels = new ArrayList<>();
-        labels.add("Feeder");
-        labels.add("SubStation");
-        labels.add("Division");
+            if (item == null || item.getGroup2() == null) continue;
 
-        binding.poleChart.setData(values, colors, labels);
+            String group = item.getGroup2().trim();
+            String groupNormalized = group.replace(" ", "").toUpperCase();
+
+            if (groupNormalized.contains("132")) {
+                v132_33 = item;
+            } else if (groupNormalized.equals("33") || groupNormalized.equals("33KV")) {
+                v33 = item;
+            } else if (groupNormalized.contains("33/11")) {
+                v33_11 = item;
+            } else if (groupNormalized.contains("11")) {
+                v11 = item;
+            }
+        }
+
+        List<DatabaseModel.VoltageWise> ordered = new java.util.ArrayList<>();
+        if (v132_33 != null) ordered.add(v132_33);
+        if (v33 != null) ordered.add(v33);
+        if (v33_11 != null) ordered.add(v33_11);
+        if (v11 != null) ordered.add(v11);
+
+        for (DatabaseModel.VoltageWise item : voltageWise) {
+            if (item == null || item.getGroup2() == null) continue;
+            if (!ordered.contains(item)) {
+                ordered.add(item);
+            }
+        }
+
+        for (DatabaseModel.VoltageWise item : ordered) {
+
+            if (item == null || item.getGroup2() == null) continue;
+
+            String group = item.getGroup2().trim();
+            String groupNormalized = group.replace(" ", "").toUpperCase();
+
+            int feeder = item.getNetworkType0Count() != null
+                    ? item.getNetworkType0Count() : 0;
+
+            int pss = item.getNetworkType1Count() != null
+                    ? item.getNetworkType1Count() : 0;
+
+            int feederColor = 0;
+            int pssColor = 0;
+
+            if (groupNormalized.contains("11")) {
+                feederColor = R.color.feeder_default;
+                pssColor = R.color.pss;
+            }
+
+            if (groupNormalized.contains("33")) {
+                feederColor = R.color.feeder_default;
+                pssColor = R.color.pss;
+            }
+
+            if (groupNormalized.contains("132")) {
+                feederColor = R.color.feeder_default;
+                pssColor = R.color.pss;
+            }
+
+            addDonut(group, feeder, pss,
+                    feederColor == 0 ? R.color.feeder_11 : feederColor,
+                    pssColor == 0 ? R.color.pss_default : pssColor);
+        }
+
     }
+    private void addDonut(String title, int feeder, int pss, int feederColor, int pssColor) {
 
-    private int getColorCompat(int id) {
-        return requireContext().getResources().getColor(id);
+        View view = LayoutInflater.from(getContext()).inflate(R.layout.voltage_donut_item, binding.donutContainer, false);
+
+        TextView txtVoltage = view.findViewById(R.id.txtVoltage);
+        VoltageDonutView donut = view.findViewById(R.id.donut);
+        LinearLayout legendContainer = view.findViewById(R.id.legendContainer);
+
+        donut.setData(feeder, pss, feederColor, pssColor);
+
+        int bgColorRes;
+        if (title.startsWith("132/33")) {
+            bgColorRes = R.color.pss_132;
+
+        } else if (title.startsWith("33/11")) {
+            bgColorRes = R.color.pss_33;
+
+        } else if (title.startsWith("33")) {
+            bgColorRes = R.color.feeder_33;
+
+        } else {
+            bgColorRes = R.color.feeder_default;
+        }
+        int resolvedBgColor = getResources().getColor(bgColorRes);
+
+        String displayTitle = title;
+        String normalized = displayTitle.replace(" ", "").toUpperCase();
+        if (!normalized.contains("KV")) {
+            displayTitle = displayTitle + " kV";
+        }
+
+        txtVoltage.setText(displayTitle);
+        txtVoltage.setTypeface(null, android.graphics.Typeface.BOLD);
+        txtVoltage.setTextColor(Color.BLACK);
+        txtVoltage.setPadding(18, 8, 18, 8);
+
+        txtVoltage.setBackgroundResource(R.drawable.bg_voltage_label);
+
+        android.graphics.drawable.GradientDrawable drawable =
+                (android.graphics.drawable.GradientDrawable) txtVoltage.getBackground().mutate();
+
+        drawable.setColor(Color.argb(40,
+                Color.red(resolvedBgColor),
+                Color.green(resolvedBgColor),
+                Color.blue(resolvedBgColor)
+        ));
+
+        drawable.setStroke((int) (getResources().getDisplayMetrics().density), Color.argb(180,
+                Color.red(resolvedBgColor),
+                Color.green(resolvedBgColor),
+                Color.blue(resolvedBgColor)
+        ));
+
+        legendContainer.removeAllViews();
+
+        if (feeder > 0) {
+            TextView tv = new TextView(getContext());
+            tv.setText("● Feeder");
+            tv.setTextSize(12f);
+            tv.setTypeface(null, android.graphics.Typeface.BOLD);
+            tv.setTextColor(getResources().getColor(feederColor));
+            tv.setPadding(0, 4, 16, 4);
+            legendContainer.addView(tv);
+        }
+
+        if (pss > 0) {
+            TextView tv = new TextView(getContext());
+            tv.setText("● PSS");
+            tv.setTextSize(12f);
+            tv.setTypeface(null, android.graphics.Typeface.BOLD);
+            tv.setTextColor(getResources().getColor(pssColor));
+            tv.setPadding(0, 4, 16, 4);
+            legendContainer.addView(tv);
+        }
+
+        binding.donutContainer.addView(view);
     }
 
 }

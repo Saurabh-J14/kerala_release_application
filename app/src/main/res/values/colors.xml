@@ -54,4 +54,13 @@
     <color name="regions">#ff6b6b</color>
     <color name="zone">#ff9800</color>
 
+    <color name="feeder_11">#1E88E5</color>
+    <color name="feeder_33">#43A047</color>
+    <color name="feeder_default">#1565C0</color>
+
+    <color name="pss_33">#FB8C00</color>
+    <color name="pss">#f25b1f</color>
+    <color name="pss_132">#E53935</color>
+    <color name="pss_default">#8E24AA</color>
+
 </resources>

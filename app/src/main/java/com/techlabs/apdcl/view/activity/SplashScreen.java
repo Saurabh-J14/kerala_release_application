@@ -8,11 +8,13 @@ import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
+import android.os.Looper;
 import android.provider.Settings;
 import android.view.WindowManager;
 import android.view.animation.Animation;
 import android.view.animation.AnimationUtils;
 import android.view.animation.RotateAnimation;
+import android.view.animation.ScaleAnimation;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
@@ -54,22 +56,32 @@ public class SplashScreen extends AppCompatActivity {
         } else {
             boolean hasLoggedIn = prefManager.getIsUserLogin();
             if (!hasLoggedIn) {
-                startActivity(new Intent(SplashScreen.this, LoginActivity.class));
-                finish();
+                ScaleAnimation scaleAnimation = new ScaleAnimation(
+                        1.0f, 1.2f,
+                        1.0f, 1.2f,
+                        Animation.RELATIVE_TO_SELF, 0.5f,
+                        Animation.RELATIVE_TO_SELF, 0.5f
+                );
+                scaleAnimation.setDuration(500);
+                scaleAnimation.setRepeatMode(Animation.REVERSE);
+                scaleAnimation.setRepeatCount(Animation.INFINITE);
+                binding.imgMainLogo.startAnimation(scaleAnimation);
+                new Handler(Looper.getMainLooper()).postDelayed(() -> {
+                    startActivity(new Intent(SplashScreen.this, LoginActivity.class));
+                    finish();
+                }, 1500);
             } else {
-                RotateAnimation rotate = new RotateAnimation(90, 360, Animation.RELATIVE_TO_SELF, 0.5f, Animation.RELATIVE_TO_SELF, 0.5f);
-                rotate.setDuration(300);
-                rotate.setRepeatCount(Animation.INFINITE);
-                Animation fadeIn = AnimationUtils.loadAnimation(this, com.techlabs.apdcl.R.anim.fade_in);
-                Animation scaleFadeIn = AnimationUtils.loadAnimation(this, com.techlabs.apdcl.R.anim.scale_fade_in);
-                binding.tech.startAnimation(scaleFadeIn);
-                fadeIn.setStartOffset(500);
-                binding.t1.startAnimation(fadeIn);
-                binding.t2.startAnimation(fadeIn);
-                binding.v1.startAnimation(fadeIn);
-                binding.v2.startAnimation(fadeIn);
-                binding.img.startAnimation(AnimationUtils.loadAnimation(SplashScreen.this, R.anim.rotate));
-                new Handler().postDelayed(new Runnable() {
+                ScaleAnimation scaleAnimation = new ScaleAnimation(
+                        1.0f, 1.2f,
+                        1.0f, 1.2f,
+                        Animation.RELATIVE_TO_SELF, 0.5f,
+                        Animation.RELATIVE_TO_SELF, 0.5f
+                );
+                scaleAnimation.setDuration(500);
+                scaleAnimation.setRepeatMode(Animation.REVERSE);
+                scaleAnimation.setRepeatCount(Animation.INFINITE);
+                binding.imgMainLogo.startAnimation(scaleAnimation);
+                new Handler(Looper.getMainLooper()).postDelayed(new Runnable() {
                     @Override
                     public void run() {
                         startActivity(new Intent(SplashScreen.this, DropDownActivity.class));
