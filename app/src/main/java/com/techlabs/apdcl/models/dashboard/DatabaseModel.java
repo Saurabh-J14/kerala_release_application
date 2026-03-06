@@ -262,6 +262,9 @@ public class DatabaseModel {
         @SerializedName("NetworkId_Count")
         int NetworkIdCount;
 
+        @SerializedName("VoltageWise")
+        List<VoltageWise> VoltageWise;
+
 
         public void setGroup5Count(int Group5Count) {
             this.Group5Count = Group5Count;
@@ -303,6 +306,47 @@ public class DatabaseModel {
         }
         public int getNetworkIdCount() {
             return NetworkIdCount;
+        }
+
+        public void setVoltageWise(List<VoltageWise> VoltageWise) {
+            this.VoltageWise = VoltageWise;
+        }
+        public List<VoltageWise> getVoltageWise() {
+            return VoltageWise;
+        }
+
+    }
+
+    public class VoltageWise {
+
+        @SerializedName("Group2")
+        String Group2;
+
+        @SerializedName("NetworkType_0_Count")
+        Integer NetworkType0Count;
+
+        @SerializedName("NetworkType_1_Count")
+        Integer NetworkType1Count;
+
+        public void setGroup2(String Group2) {
+            this.Group2 = Group2;
+        }
+        public String getGroup2() {
+            return Group2;
+        }
+
+        public void setNetworkType0Count(Integer NetworkType0Count) {
+            this.NetworkType0Count = NetworkType0Count;
+        }
+        public Integer getNetworkType0Count() {
+            return NetworkType0Count;
+        }
+
+        public void setNetworkType1Count(Integer NetworkType1Count) {
+            this.NetworkType1Count = NetworkType1Count;
+        }
+        public Integer getNetworkType1Count() {
+            return NetworkType1Count;
         }
 
     }

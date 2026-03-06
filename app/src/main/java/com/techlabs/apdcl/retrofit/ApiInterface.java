@@ -21,7 +21,6 @@ import com.techlabs.apdcl.models.analysis.ShortCircuitAnalysisModel;
 import com.techlabs.apdcl.models.analysis.ShortCircuitBoxModel;
 import com.techlabs.apdcl.models.analysis.ShortCircuitDetailedModel;
 import com.techlabs.apdcl.models.analysis.ShortCircuitModel;
-import com.techlabs.apdcl.models.contingency.ContingencyNetworkModel;
 import com.techlabs.apdcl.models.dashboard.DatabaseModel;
 import com.techlabs.apdcl.models.dashboard.NetworkIDModel;
 import com.techlabs.apdcl.models.del.DeleteSectionModel;
@@ -43,8 +42,6 @@ import com.techlabs.apdcl.models.report.OverLoadTransformerReport;
 import com.techlabs.apdcl.models.report.TransformerReport;
 import com.techlabs.apdcl.models.trace.Tracing;
 import com.techlabs.apdcl.models.zoom.ZoomToLayer;
-
-import java.util.List;
 
 import okhttp3.ResponseBody;
 import retrofit2.Call;
@@ -94,7 +91,7 @@ public interface ApiInterface {
     Call<ShuntCapacitor> getShuntCapacitorData(@Header("Authorization") String accessToken, @Body JsonObject jsonObject);
 
     @POST("networkzoomtolayer/")
-    Call<ZoomToLayer> netWorkZoomToLater(@Header("Authorization") String accessToken, @Body JsonObject jsonObject);
+    Call<ZoomToLayer> getNetworkZoomToLayer(@Header("Authorization") String accessToken, @Body JsonObject jsonObject);
 
     @POST("LayermodelInfo/")
     Call<DashboardModel> getSourceData(@Header("Authorization") String accessToken, @Body JsonObject jsonObject);
@@ -164,8 +161,6 @@ public interface ApiInterface {
 
     @POST
     Call<JsonObject> getNetworkData(@Url String url, @Header("Authorization") String accessToken, @Body JsonObject requestData);
-    @POST
-    Call<JsonObject> getNetworkData2(@Url String url, @Body JsonObject requestData);
 
     @POST("dashboard/")
     Call<DashBoardModel> getDashboardData(@Header("Authorization") String accessToken, @Body JsonObject jsonObject);
@@ -191,11 +186,6 @@ public interface ApiInterface {
     @POST("analysis_information/")
     Call<AnalysisInformationModel> AnalysisInformatio(@Header("Authorization") String accessToken, @Body JsonObject jsonObject);
 
-    @POST("cymeapi/contingency_network/")
-    Call<JsonObject> getContingencyNetwork(@Body JsonObject requestData);
-
-    @GET("contingency_reports/")
-    Call<List<ContingencyNetworkModel>> getProject();
 
 
 

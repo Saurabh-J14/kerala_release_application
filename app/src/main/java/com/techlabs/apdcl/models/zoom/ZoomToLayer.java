@@ -21,32 +21,32 @@ public class ZoomToLayer {
 
     public class Output {
 
-        @SerializedName("X")
+        @SerializedName(value = "X", alternate = {"x"})
         @Expose
-        private Float x;
-        @SerializedName("Y")
+        private Double x;
+        @SerializedName(value = "Y", alternate = {"y"})
         @Expose
-        private Float y;
-        @SerializedName("DeviceNumber")
+        private Double y;
+        @SerializedName(value = "DeviceNumber", alternate = {"devicenumber"})
         @Expose
         private String deviceNumber;
-        @SerializedName("DeviceType")
+        @SerializedName(value = "DeviceType", alternate = {"devicetype"})
         @Expose
         private Integer deviceType;
 
-        public Float getX() {
+        public Double getX() {
             return x;
         }
 
-        public void setX(Float x) {
+        public void setX(Double x) {
             this.x = x;
         }
 
-        public Float getY() {
+        public Double getY() {
             return y;
         }
 
-        public void setY(Float y) {
+        public void setY(Double y) {
             this.y = y;
         }
 

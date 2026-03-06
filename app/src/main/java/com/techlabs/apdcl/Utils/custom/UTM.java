@@ -3,17 +3,17 @@ package com.techlabs.apdcl.Utils.custom;
 
 public class UTM {
 
-        public int zone;
-        public String hemisphere;
-        public double easting;
-        public double northing;
+    public int zone;
+    public String hemisphere;
+    public double easting;
+    public double northing;
 
-        public UTM(int zone, String hemisphere, double easting, double northing) {
-            this.zone = zone;
-            this.hemisphere = hemisphere;
-            this.easting = easting;
-            this.northing = northing;
-        }
+    public UTM(int zone, String hemisphere, double easting, double northing) {
+        this.zone = zone;
+        this.hemisphere = hemisphere;
+        this.easting = easting;
+        this.northing = northing;
+    }
 
     public static UTM latLonToUTM(double lat, double lon) {
 
