@@ -30,6 +30,7 @@ import com.techlabs.apdcl.Utils.PrefManager;
 import com.techlabs.apdcl.Utils.ResponseDataUtils;
 import com.techlabs.apdcl.Utils.custom.VoltageDonutView;
 import com.techlabs.apdcl.databinding.FragmentDashboardBinding;
+import com.techlabs.apdcl.models.ProjectModel;
 import com.techlabs.apdcl.models.dashboard.DatabaseModel;
 import com.techlabs.apdcl.retrofit.ApiInterface;
 import com.techlabs.apdcl.retrofit.RetrofitClient;
@@ -41,6 +42,7 @@ import java.util.Objects;
 import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
+import retrofit2.Retrofit;
 
 public class DashboardFragment extends Fragment {
 
@@ -69,11 +71,11 @@ public class DashboardFragment extends Fragment {
         MenuItem featuresItem = binding.toolbar.getMenu().findItem(R.id.menu_features);
         featuresItem.getIcon().setTint(getResources().getColor(R.color.white));
 
-
         if (profileItem != null) {
             profileItem.setActionView(R.layout.profile);
             View profileView = profileItem.getActionView();
 
+            assert profileView != null;
             TextView userLetter = profileView.findViewById(R.id.userProfile);
             String name = prefManager.getName();
             userLetter.setText(name != null && !name.isEmpty() ? name.substring(0, 1).toUpperCase() : "U");
@@ -111,34 +113,54 @@ public class DashboardFragment extends Fragment {
         });
         binding.swipeRefresh.setOnRefreshListener(this::getDashboardData);
 
-        if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(requireContext())) {
-            getDashboardData();
+        if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(requireActivity())) {
+            getProject();
         } else {
-
-            final Dialog dialog = new Dialog(requireContext());
-            dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
-            dialog.setContentView(R.layout.no_internet_dialog);
-
-            Objects.requireNonNull(dialog.getWindow())
-                    .setBackgroundDrawable(requireContext().getDrawable(R.drawable.pop_background));
-
-            LottieAnimationView lottieAnimationView = dialog.findViewById(R.id.animation_view);
-            Button retryBtn = dialog.findViewById(R.id.btnDialog);
-
-            lottieAnimationView.playAnimation();
-
-            retryBtn.setOnClickListener(v -> {
-                if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(requireContext())) {
-                    getDashboardData();
-                    dialog.dismiss();
-                }
-            });
-
-            dialog.setCanceledOnTouchOutside(false);
-            dialog.setCancelable(false);
-            dialog.show();
+            Snackbar.make(requireView(), requireContext().getString(R.string.no_internet_connection), Snackbar.LENGTH_INDEFINITE)
+                    .setAction("Retry", v -> {
+                        getProject();
+                    }).show();
         }
     }
+
+    private void getProject() {
+        binding.dashboardLayout.setVisibility(View.GONE);
+        binding.shimmerView.setVisibility(View.VISIBLE);
+        binding.shimmerView.startShimmer();
+        ApiInterface apiInterface = RetrofitClient.getClient().create(ApiInterface.class);
+        Call<ProjectModel> call = apiInterface.getProject("Bearer " + prefManager.getAccessToken(), prefManager.getUserName());
+        call.enqueue(new Callback<ProjectModel>() {
+            @Override
+            public void onResponse(@NonNull Call<ProjectModel> call, @NonNull Response<ProjectModel> response) {
+                if (response.code() == 200) {
+                    ProjectModel projectModel = response.body();
+                    assert projectModel != null;
+                    List<ProjectModel.ProjectName> projectList = projectModel.getProjectName();
+                    for (ProjectModel.ProjectName project : projectList) {
+                        if ("Survey".equalsIgnoreCase(project.getServerType())) {
+                            prefManager.setDatabaseSurvey(project.getDatabase());
+                        } else if ("Production".equalsIgnoreCase(project.getServerType())) {
+                            prefManager.setProjectName(project.getProjectName());
+                        }
+                    }
+                    getDashboardData();
+                } else if (response.code() == 401) {
+                    prefManager.setIsUserLogin(false);
+                    Intent intent = new Intent(requireActivity(), LoginActivity.class);
+                    startActivity(intent);
+                    requireActivity().finish();
+                } else {
+                    Snackbar.make(binding.getRoot(), response.code() + " - " + getString(R.string.error_msg), Snackbar.LENGTH_LONG).show();
+                }
+            }
+
+            @Override
+            public void onFailure(@NonNull Call<ProjectModel> call, @NonNull Throwable t) {
+                Snackbar.make(binding.getRoot(), getString(R.string.error_msg), Snackbar.LENGTH_LONG).show();
+            }
+        });
+    }
+
     private void getDashboardData() {
         binding.dashboardLayout.setVisibility(View.GONE);
         binding.shimmerView.setVisibility(View.VISIBLE);
