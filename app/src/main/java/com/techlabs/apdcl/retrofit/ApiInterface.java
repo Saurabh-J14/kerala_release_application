@@ -190,8 +190,4 @@ public interface ApiInterface {
     @POST("EquipmentInfo/")
     Call<ConsumerModel> consumerData(@Header("Authorization") String accessToken, @Body JsonObject jsonObject);
 
-
-
-
-
 }

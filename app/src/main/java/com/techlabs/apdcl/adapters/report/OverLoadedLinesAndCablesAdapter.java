@@ -18,9 +18,9 @@ import java.util.List;
 
 public class OverLoadedLinesAndCablesAdapter extends RecyclerView.Adapter<OverLoadedLinesAndCablesAdapter.ViewHolder> {
 
-    private Context mainContext;
+    private final Context mainContext;
+    private final DeviceArgument deviceArgument;
     private List<OverLoadLineAndCablesReport.Output.Datum> data;
-    private DeviceArgument deviceArgument;
     private String reportName = "";
 
     public OverLoadedLinesAndCablesAdapter(Context mainContext, List<OverLoadLineAndCablesReport.Output.Datum> data, DeviceArgument deviceArgument, String reportName) {
@@ -40,7 +40,7 @@ public class OverLoadedLinesAndCablesAdapter extends RecyclerView.Adapter<OverLo
 
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
-        if (data.size() == 0) {
+        if (data.isEmpty()) {
             holder.bindViews();
         } else {
             OverLoadLineAndCablesReport.Output.Datum item = data.get(position);
@@ -50,15 +50,21 @@ public class OverLoadedLinesAndCablesAdapter extends RecyclerView.Adapter<OverLo
 
     @Override
     public int getItemCount() {
-        if (data.size() == 0) {
+        if (data.isEmpty()) {
             return 1;
         } else {
             return data.size();
         }
     }
 
+    @SuppressLint("NotifyDataSetChanged")
+    public void filterList(List<OverLoadLineAndCablesReport.Output.Datum> list) {
+        data = list;
+        notifyDataSetChanged();
+    }
+
     class ViewHolder extends RecyclerView.ViewHolder {
-        private OverloadedLinesCablesLayoutBinding binding;
+        private final OverloadedLinesCablesLayoutBinding binding;
 
         public ViewHolder(@NonNull OverloadedLinesCablesLayoutBinding binding) {
             super(binding.getRoot());
@@ -127,12 +133,6 @@ public class OverLoadedLinesAndCablesAdapter extends RecyclerView.Adapter<OverLo
             binding.constraintLayout.setVisibility(View.GONE);
             binding.noDataTvLayout.setVisibility(View.VISIBLE);
         }
-    }
-
-    @SuppressLint("NotifyDataSetChanged")
-    public void filterList(List<OverLoadLineAndCablesReport.Output.Datum> list) {
-        data = list;
-        notifyDataSetChanged();
     }
 
 }

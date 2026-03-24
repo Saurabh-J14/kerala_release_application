@@ -37,7 +37,7 @@ public class CustomersAdapter extends RecyclerView.Adapter<CustomersAdapter.Pare
             this.status = customer.getStatus() != null
                     ? (customer.getStatus() == 0 ? "Connected" : customer.getStatus() == 1 ? "Disconnected" : "Unknown")
                     : "N/A";
-            this.loadYear = customer.getLoadYear() != null ? customer.getLoadYear().toString() : "";
+            this.loadYear = customer.getLoadYear() != null ? customer.getLoadYear() : "";
         }
     }
 

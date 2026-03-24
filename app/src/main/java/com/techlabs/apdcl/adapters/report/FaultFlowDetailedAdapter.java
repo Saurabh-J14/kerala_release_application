@@ -16,9 +16,9 @@ import java.util.List;
 
 public class FaultFlowDetailedAdapter extends RecyclerView.Adapter<FaultFlowDetailedAdapter.ViewHolder> {
 
-    private Context mainContext;
+    private final Context mainContext;
     private List<FaultFlowDetailedModel.DataItem> data;
-    private DeviceArgument deviceArgument;
+    private final DeviceArgument deviceArgument;
     private String reportName = "";
 
     public FaultFlowDetailedAdapter(Context mainContext, List<FaultFlowDetailedModel.DataItem> data, DeviceArgument deviceArgument, String reportName) {
@@ -48,7 +48,7 @@ public class FaultFlowDetailedAdapter extends RecyclerView.Adapter<FaultFlowDeta
     }
 
     public class ViewHolder extends RecyclerView.ViewHolder {
-        private FaultFlowDetailedLayoutBinding binding;
+        private final FaultFlowDetailedLayoutBinding binding;
 
         public ViewHolder(@NonNull FaultFlowDetailedLayoutBinding binding) {
             super(binding.getRoot());
