@@ -46,7 +46,6 @@ import retrofit2.Response;
 
 public class NewConnection extends AppCompatActivity implements SwipeRefreshLayout.OnRefreshListener {
     private ActivityNewConnectionBinding binding;
-    private boolean doubleBackToExitPressedOnce = false;
     private NewConnectionAdapter newConnectionAdapter;
     private PrefManager prefManager;
 
@@ -171,27 +170,6 @@ public class NewConnection extends AppCompatActivity implements SwipeRefreshLayo
                 snack.show();
             }
         });
-    }
-
-    @SuppressLint("GestureBackNavigation")
-    @Override
-    public void onBackPressed() {
-        isTreeNode = false;
-        if (doubleBackToExitPressedOnce) {
-            super.onBackPressed();
-            return;
-        }
-
-        this.doubleBackToExitPressedOnce = true;
-        Snackbar snack = Snackbar.make(findViewById(android.R.id.content), "Press back again to exit!", Snackbar.LENGTH_LONG);
-        snack.show();
-        new Handler().postDelayed(new Runnable() {
-            @Override
-            public void run() {
-                doubleBackToExitPressedOnce = false;
-            }
-        }, 2000);
-
     }
 
     @Override

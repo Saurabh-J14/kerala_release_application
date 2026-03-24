@@ -242,7 +242,7 @@ public class OverHeadMoreInfoDialog extends Dialog {
                                 binding.overheadStatus.setAdapter(statusAdapters);
                                 if (overhead.getOutput().getStatus() != null) {
                                     binding.overheadStatus.setSelection(overhead.getOutput().getStatus() == 0 ? 0 : 1);
-                                }*/
+                                }
 
                                 if (overhead.getOutput().getLength() != null) {
                                     binding.overheadLengthTv.setText(String.format("%.2f m", overhead.getOutput().getLength()));
@@ -279,6 +279,7 @@ public class OverHeadMoreInfoDialog extends Dialog {
                                     binding.overHeadLineId.setAdapter(adapters);
                                     binding.overHeadLineId.setSelection(0);
                                 }*/
+
                             if (overhead.getOutput().getLineId() != null && !overhead.getOutput().getLineId().isEmpty() && !overhead.getOutput().getLineId().equals("null")) {
                                 currentLineId = overhead.getOutput().getLineId();
                                 overHeadIdList = new String[]{currentLineId};

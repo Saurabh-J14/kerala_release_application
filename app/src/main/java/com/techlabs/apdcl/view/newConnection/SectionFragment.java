@@ -65,6 +65,7 @@ public class SectionFragment extends Fragment {
         binding.statusSpinnersBar.setAdapter(statusAdapters);
         Bundle bundle = this.getArguments();
         assert bundle != null;
+
         /*if (bundle.getString("applicationId") != null) {
             binding.deviceNumbersEdt.setText("CA_" + bundle.getString("applicationId"));
         }*/

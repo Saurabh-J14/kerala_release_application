@@ -820,8 +820,6 @@ public class DropDownActivity extends AppCompatActivity {
 
     }
 
-
-
     private void getRefresh() {
         spinDb.clear();
         projectNames.clear();
@@ -973,7 +971,6 @@ public class DropDownActivity extends AppCompatActivity {
             case R.id.nav_dashboard:
                 binding.loadNetworkBtn.setVisibility(View.GONE);
                 Fragment fragment = getSupportFragmentManager().findFragmentById(R.id.main);
-
                 if (fragment != null) {
                     getSupportFragmentManager()
                             .beginTransaction()
@@ -986,7 +983,6 @@ public class DropDownActivity extends AppCompatActivity {
                 if (prefManager.getType().contains("Admin")) {
                     Intent intent = new Intent(DropDownActivity.this, NewConnection.class);
                     startActivity(intent);
-                    finish();
                 }
                 break;
         }
