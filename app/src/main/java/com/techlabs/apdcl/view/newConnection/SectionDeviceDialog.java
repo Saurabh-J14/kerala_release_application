@@ -38,6 +38,7 @@ import com.techlabs.apdcl.Utils.DefaultCustomer;
 import com.techlabs.apdcl.Utils.ListDataManager;
 import com.techlabs.apdcl.Utils.PrefManager;
 import com.techlabs.apdcl.Utils.ResponseDataUtils;
+import com.techlabs.apdcl.Utils.custom.UTM;
 import com.techlabs.apdcl.adapters.DynamicFragmentAdapter;
 import com.techlabs.apdcl.databinding.SectionDialogLayoutBinding;
 import com.techlabs.apdcl.models.PhaseStatus;
@@ -735,9 +736,12 @@ public class SectionDeviceDialog extends Dialog {
                     if (!sectionData.isEmpty()) {
                         sectionObject1.addProperty("DeviceNumber", bundle.getString("DeviceNumber"));
                         sectionObject1.addProperty("DeviceType", bundle.getString("DeviceType"));
+                        sectionObject1.addProperty("SectionID", bundle.getString("DeviceNumber"));
                         sectionObject1.addProperty("Location", "0");
                         sectionObject1.addProperty("Status", bundle.getString("Status"));
-                        sectionObject1.addProperty("EquipmentID", bundle.getString("CableID"));
+                        sectionObject1.addProperty("ID", bundle.getString("CableID"));
+                        sectionData.addProperty("DeviceNumber", bundle.getString("DeviceNumber"));
+                        sectionData.addProperty("DeviceType", bundle.getString("DeviceType"));
                         devicesArrays.add(sectionObject1);
                         sendData();
                     } else {
@@ -800,6 +804,7 @@ public class SectionDeviceDialog extends Dialog {
                                 spotLoadObject.addProperty("Location", bundle.getString("Location"));
                             }
                             spotLoadObject.addProperty("PhaseType", bundle.getString("PhaseType"));
+                            spotLoadObject.addProperty("LoadValueType", bundle.getString("LoadValueType", "2"));
                             JsonArray jsonArray1 = new JsonArray();
                             if (!ListDataManager.getData().isEmpty()) {
                                 for (int i = 0; i < ListDataManager.getData().size(); i++) {
@@ -841,7 +846,6 @@ public class SectionDeviceDialog extends Dialog {
             sectionData.addProperty("NetworkId", networkId);
             sectionData.addProperty("FromNodeID", nodeId);
             sectionData.addProperty("ApplicationID", applicationId);
-            sectionData.addProperty("Mode", "Mobile");
             sectionData.addProperty("CYMDBNET", prefManager.getDBName());
 
             JsonArray latArray = new JsonArray();
@@ -849,8 +853,9 @@ public class SectionDeviceDialog extends Dialog {
 
             if (newSectionGeoPointList != null) {
                 for (GeoPoint point : newSectionGeoPointList) {
-                    latArray.add(point.getLatitude());
-                    lonArray.add(point.getLongitude());
+                    UTM utmPoint = UTM.latLonToUTM(point.getLatitude(), point.getLongitude());
+                    latArray.add(utmPoint.easting);
+                    lonArray.add(utmPoint.northing);
                 }
             }
 

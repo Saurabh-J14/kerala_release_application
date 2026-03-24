@@ -24,6 +24,7 @@ import android.view.inputmethod.InputMethodManager;
 
 import androidx.core.content.res.ResourcesCompat;
 
+import com.google.gson.JsonObject;
 import com.techlabs.apdcl.R;
 
 import java.util.ArrayList;
@@ -253,6 +254,16 @@ public class ResponseDataUtils {
         paint.setColorFilter(filter);
         canvas.drawBitmap(sourceBitmap, 0, 0, paint);
         return resultBitmap;
+    }
+
+    public static double getSafeDouble(JsonObject obj, String key) {
+        try {
+            if (obj != null && obj.has(key) && !obj.get(key).isJsonNull()) {
+                return obj.get(key).getAsDouble();
+            }
+        } catch (Exception ignored) {
+        }
+        return 0.0;
     }
 
 }

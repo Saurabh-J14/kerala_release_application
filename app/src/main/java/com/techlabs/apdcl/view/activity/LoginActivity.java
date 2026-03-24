@@ -29,10 +29,14 @@ import com.techlabs.apdcl.Utils.ResponseDataUtils;
 import com.techlabs.apdcl.Utils.custom.ErrorPdfLogger;
 import com.techlabs.apdcl.databinding.ActivityLoginBinding;
 import com.techlabs.apdcl.models.LoginModel;
+import com.techlabs.apdcl.models.ProjectModel;
 import com.techlabs.apdcl.retrofit.ApiInterface;
 import com.techlabs.apdcl.retrofit.RetrofitClient;
 
+import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Objects;
+import java.util.Set;
 
 import retrofit2.Call;
 import retrofit2.Callback;
@@ -155,6 +159,7 @@ public class LoginActivity extends AppCompatActivity {
                                 prefManager.setUserType(loginModel.getUsertype());
                                 prefManager.setAccessToken(loginModel.getAccess());
                                 prefManager.setName(loginModel.getName());
+                                getProjectList(loginModel.getAccess(), loginModel.getUsername());
                                 startActivity(new Intent(LoginActivity.this, SplashScreen.class));
                                 finish();
                             } else {
@@ -190,6 +195,37 @@ public class LoginActivity extends AppCompatActivity {
                 binding.loginBtn.setVisibility(View.VISIBLE);
                 Snackbar snack = Snackbar.make(findViewById(android.R.id.content), getString(R.string.error_msg), Snackbar.LENGTH_LONG);
                 snack.show();
+            }
+        });
+    }
+    private void getProjectList(String accessToken, String userId) {
+        ApiInterface apiInterface = RetrofitClient.getClient().create(ApiInterface.class);
+        Call<ProjectModel> call = apiInterface.getProject("Bearer " + accessToken, userId);
+        call.enqueue(new Callback<ProjectModel>() {
+            @Override
+            public void onResponse(@NonNull Call<ProjectModel> call, @NonNull Response<ProjectModel> response) {
+                if (response.code() == 200 && response.body() != null) {
+                    List<ProjectModel.ProjectName> projectList = response.body().getProjectName();
+                    for (ProjectModel.ProjectName project : projectList) {
+                        if ("Propose".equalsIgnoreCase(project.getServerType())) {
+                            prefManager.setDBName(project.getDatabase());
+                            prefManager.setProjectName(project.getProjectName());
+                        }
+                    }
+                } else if (response.code() == 401) {
+                    prefManager.setIsUserLogin(false);
+                    startActivity(new Intent(LoginActivity.this, LoginActivity.class));
+                    finish();
+                } else {
+                    Snackbar snack = Snackbar.make(binding.getRoot(), response.message() + " - " + response.code(), Snackbar.LENGTH_INDEFINITE);
+                    snack.show();
+                }
+            }
+
+            @Override
+            public void onFailure(@NonNull Call<ProjectModel> call, @NonNull Throwable t) {
+                getProjectList(accessToken, userId);
+                Snackbar.make(binding.getRoot(), getString(R.string.error_msg), Snackbar.LENGTH_LONG).show();
             }
         });
     }

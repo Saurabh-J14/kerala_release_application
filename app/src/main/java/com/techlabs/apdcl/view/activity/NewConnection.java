@@ -25,6 +25,7 @@ import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
 
 import com.airbnb.lottie.LottieAnimationView;
 import com.google.android.material.snackbar.Snackbar;
+import com.google.gson.JsonObject;
 import com.techlabs.apdcl.R;
 import com.techlabs.apdcl.Utils.PrefManager;
 import com.techlabs.apdcl.Utils.ResponseDataUtils;
@@ -104,13 +105,16 @@ public class NewConnection extends AppCompatActivity implements SwipeRefreshLayo
     private void getNewConnection() {
         binding.shimmerViewContainer.startShimmer();
         ApiInterface apiInterface = RetrofitClient.getClient().create(ApiInterface.class);
-        Call<NewConnectionModel> call = apiInterface.getNewConnectionData("Bearer " + prefManager.getAccessToken());
+        JsonObject jsonObject = new JsonObject();
+        jsonObject.addProperty("UserType", prefManager.getType());
+        jsonObject.addProperty("CYMDBNET", prefManager.getDBName());
+        jsonObject.addProperty("DatabaseType", "NewConnection");
+        Call<NewConnectionModel> call = apiInterface.getNewConnectionData("Bearer " + prefManager.getAccessToken(), jsonObject);
         call.enqueue(new Callback<NewConnectionModel>() {
             @Override
             public void onResponse(@NonNull Call<NewConnectionModel> call, @NonNull Response<NewConnectionModel> response) {
                 if (response.code() == 200) {
-                    ErrorPdfLogger.logNewConnection(NewConnection.this,
-                    "POST", "MSEDCL_NC/networklist/", "New Connection data");
+                    ErrorPdfLogger.logNewConnection(NewConnection.this, "POST", "MSEDCL_NC/networklist/", "New Connection data");
                     binding.shimmerViewContainer.stopShimmer();
                     binding.shimmerViewContainer.setVisibility(View.GONE);
                     binding.recyclerView.setVisibility(View.VISIBLE);
@@ -118,8 +122,8 @@ public class NewConnection extends AppCompatActivity implements SwipeRefreshLayo
                     NewConnectionModel newConnectionModel = response.body();
                     assert newConnectionModel != null;
                     if (newConnectionModel.getOutput() != null && !newConnectionModel.getOutput().isEmpty()) {
-                        prefManager.setDBName(newConnectionModel.getDatabase());
-                        prefManager.setProjectName("MSEDCL");
+//                        prefManager.setDBName(newConnectionModel.getDatabase());
+//                        prefManager.setProjectName("MSEDCL");
                         List<NewConnectionModel.Output> filteredList = new ArrayList<>();
                         for (NewConnectionModel.Output item : newConnectionModel.getOutput()) {
                             if (item.getSanctionedLoad() != null) {
@@ -169,6 +173,7 @@ public class NewConnection extends AppCompatActivity implements SwipeRefreshLayo
         });
     }
 
+    @SuppressLint("GestureBackNavigation")
     @Override
     public void onBackPressed() {
         isTreeNode = false;
