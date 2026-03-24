@@ -89,6 +89,19 @@
                         android:textStyle="bold" />
 
                     <TextView
+                        android:id="@+id/APf"
+                        android:layout_width="100dp"
+                        android:layout_height="wrap_content"
+                        android:layout_column="2"
+                        android:layout_weight="1"
+                        android:background="@drawable/table_content_cell_bg"
+                        android:text="@string/Actual_pf"
+                        android:textAlignment="center"
+                        android:textColor="@color/black"
+                        android:textSize="10sp"
+                        android:textStyle="bold" />
+
+                    <TextView
                         android:id="@+id/Conn"
                         android:layout_width="100dp"
                         android:layout_height="wrap_content"

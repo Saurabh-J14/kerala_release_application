@@ -242,13 +242,13 @@ public class OverHeadMoreInfoDialog extends Dialog {
                                 binding.overheadStatus.setAdapter(statusAdapters);
                                 if (overhead.getOutput().getStatus() != null) {
                                     binding.overheadStatus.setSelection(overhead.getOutput().getStatus() == 0 ? 0 : 1);
-                                }
+                                }*/
 
                                 if (overhead.getOutput().getLength() != null) {
-                                    binding.overheadLengthTv.setText(overhead.getOutput().getLength().toString() + " " + "m");
+                                    binding.overheadLengthTv.setText(String.format("%.2f m", overhead.getOutput().getLength()));
                                 } else {
                                     binding.overheadLengthTv.setText("UNDEFINED");
-                                }*/
+                                }
 
                             ArrayAdapter<String> statusAdapter = new ArrayAdapter<>(mainContext, R.layout.custom_spinner, statusList);
                             statusAdapter.setDropDownViewResource(R.layout.custom_spinner);

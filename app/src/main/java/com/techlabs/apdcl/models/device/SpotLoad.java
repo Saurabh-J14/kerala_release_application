@@ -48,7 +48,7 @@ public class SpotLoad {
         Float connectedKVA;
 
         @SerializedName("NumberOfCustomer")
-        Integer numberOfCustomer;
+        Float numberOfCustomer;
 
         @SerializedName("DeviceTypeLine")
         Integer deviceTypeLine;
@@ -148,10 +148,10 @@ public class SpotLoad {
             return connectedKVA;
         }
 
-        public void setNumberOfCustomer(Integer NumberOfCustomer) {
+        public void setNumberOfCustomer(Float NumberOfCustomer) {
             this.numberOfCustomer = NumberOfCustomer;
         }
-        public Integer getNumberOfCustomer() {
+        public Float getNumberOfCustomer() {
             return numberOfCustomer;
         }
 

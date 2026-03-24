@@ -61,6 +61,7 @@ import org.json.JSONObject;
 
 import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
@@ -347,17 +348,13 @@ public class DropDownActivity extends AppCompatActivity {
                 if (response.code() == 200 && response.body() != null) {
                     ErrorPdfLogger.logApiSuccess(DropDownActivity.this, "POST", "Project/", "Project List");
                     List<ProjectModel.ProjectName> projectList = response.body().getProjectName();
-                    if (projectList != null && !projectList.isEmpty()) {
-                        String firstProjectName = projectList.get(0).getProjectName();
-                        if (firstProjectName != null) {
-                            prefManager.setProjectName(firstProjectName);
-                        }
-                    }
-                    Set<String> uq = new HashSet<>();
+                    Set<String> uq = new LinkedHashSet<>();
                     projectNames.clear();
                     for (ProjectModel.ProjectName project : projectList) {
-                        if ("PRODUCTION".equalsIgnoreCase(project.getServerType())) {
+                        if ("Propose".equalsIgnoreCase(project.getServerType())) {
                             uq.add(project.getProjectName());
+//                            prefManager.setDBName(project.getDatabase());
+//                            prefManager.setProjectName(project.getProjectName());
                         }
                     }
                     projectNames.addAll(uq);
@@ -958,7 +955,7 @@ public class DropDownActivity extends AppCompatActivity {
     public boolean onCreateOptionsMenu(Menu menu) {
         MenuInflater inflater = getMenuInflater();
         inflater.inflate(R.menu.nav_toll_menu, menu);
-        menu.getItem(0).setVisible(prefManager.getUserType().contains("Edit"));
+        menu.getItem(0).setVisible(prefManager.getType().contains("Admin"));
         return true;
     }
 
@@ -985,7 +982,7 @@ public class DropDownActivity extends AppCompatActivity {
                 break;
 
             case R.id.nav_nsc:
-                if (prefManager.getUserType().contains("Edit")) {
+                if (prefManager.getType().contains("Admin")) {
                     Intent intent = new Intent(DropDownActivity.this, NewConnection.class);
                     startActivity(intent);
                     finish();

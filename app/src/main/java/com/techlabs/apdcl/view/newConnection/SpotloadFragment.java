@@ -153,6 +153,7 @@ public class SpotloadFragment extends Fragment {
                 bundle.putString("DeviceType", "20");
                 bundle.putString("Status", binding.statusSpinnerBar.getSelectedItem().equals("Connected") ? "0" : "1");
                 bundle.putString("PhaseType", phaseType.equals("ThreePhase") ? "ThreePhase" : "SinglePhase");
+                bundle.putString("LoadValueType", "2");
                 if (binding.locationSpinnerBar.getSelectedItem().equals("At ToNode")){
                     bundle.putString("Location", "2");
                 }else {

@@ -87,6 +87,19 @@
                         android:textStyle="bold" />
 
                     <EditText
+                        android:id="@+id/actualBPf"
+                        android:layout_width="100dp"
+                        android:layout_height="wrap_content"
+                        android:layout_column="2"
+                        android:layout_weight="1"
+                        android:background="@drawable/table_content_cell_bg"
+                        android:text="10"
+                        android:textAlignment="center"
+                        android:textColor="@color/black"
+                        android:textSize="10sp"
+                        android:textStyle="bold" />
+
+                    <EditText
                         android:id="@+id/connectedBKva"
                         android:layout_width="100dp"
                         android:layout_height="wrap_content"

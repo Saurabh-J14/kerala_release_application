@@ -1,6 +1,7 @@
 package com.techlabs.apdcl.retrofit;
 
 import com.google.gson.JsonObject;
+import com.techlabs.apdcl.models.ConsumerModel;
 import com.techlabs.apdcl.models.DashBoardModel;
 import com.techlabs.apdcl.models.EquipmentModel;
 import com.techlabs.apdcl.models.Line.Cable;
@@ -165,8 +166,8 @@ public interface ApiInterface {
     @POST("dashboard/")
     Call<DashBoardModel> getDashboardData(@Header("Authorization") String accessToken, @Body JsonObject jsonObject);
 
-    @POST("KSEB/networklist/")
-    Call<NewConnectionModel> getNewConnectionData(@Header("Authorization") String accessToken);
+    @POST("networklist/")
+    Call<NewConnectionModel> getNewConnectionData(@Header("Authorization") String accessToken, @Body JsonObject jsonObject);
 
     @POST("dashboard/")
     Call<DatabaseModel> DatabaseList(@Header("Authorization") String accessToken, @Body JsonObject body);
@@ -185,6 +186,9 @@ public interface ApiInterface {
 
     @POST("analysis_information/")
     Call<AnalysisInformationModel> AnalysisInformatio(@Header("Authorization") String accessToken, @Body JsonObject jsonObject);
+
+    @POST("EquipmentInfo/")
+    Call<ConsumerModel> consumerData(@Header("Authorization") String accessToken, @Body JsonObject jsonObject);
 
 
 

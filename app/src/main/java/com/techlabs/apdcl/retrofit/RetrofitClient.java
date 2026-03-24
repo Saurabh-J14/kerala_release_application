@@ -20,7 +20,7 @@ public class RetrofitClient {
 //    private static final String BASE_URL = "http://192.168.1.14:2931/";
 //    private static final String BASE_URL = "http://192.168.1.13:2931/";
 //    private static final String BASE_URL = "http://192.168.1.14:1608/";
-    private static final String BASE_URL = "http://192.168.1.66:2982/";
+    private static final String BASE_URL = "http://192.168.1.66:2985/";
 //    private static final String BASE_URL = "https://techlabsforce.in:2950/";
 
 
