@@ -13,13 +13,13 @@ import com.techlabs.apdcl.view.fragment.SourceFragment;
 import com.techlabs.apdcl.view.fragment.SourceNetworkFragment;
 
 public class SourceAdapter extends FragmentStateAdapter {
-    private Context context;
-    private String networkId;
-    private String nodeId;
-    private String nodeIdX;
-    private String nodeIdY;
-    private String latitude;
-    private String longitude;
+    private final Context context;
+    private final String networkId;
+    private final String nodeId;
+    private final String nodeIdX;
+    private final String nodeIdY;
+    private final String latitude;
+    private final String longitude;
 
     public SourceAdapter(@NonNull FragmentManager fragmentManager, @NonNull Lifecycle lifecycle, Context context, String networkId, String nodeId, String nodeIdX, String nodeIdY, String latitude, String longitude) {
         super(fragmentManager, lifecycle);

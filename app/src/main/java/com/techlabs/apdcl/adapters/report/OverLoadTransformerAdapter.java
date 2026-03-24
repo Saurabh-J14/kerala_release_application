@@ -18,9 +18,9 @@ import java.util.List;
 
 public class OverLoadTransformerAdapter extends RecyclerView.Adapter<OverLoadTransformerAdapter.ViewHolder> {
 
-    private Context mainContext;
+    private final Context mainContext;
+    private final DeviceArgument deviceArgument;
     private List<OverLoadTransformerReport.Output.Datum> data;
-    private DeviceArgument deviceArgument;
     private String reportName = "";
 
     public OverLoadTransformerAdapter(Context mainContext, List<OverLoadTransformerReport.Output.Datum> data, DeviceArgument deviceArgument, String reportName) {
@@ -40,9 +40,9 @@ public class OverLoadTransformerAdapter extends RecyclerView.Adapter<OverLoadTra
 
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
-        if (data.size() == 0){
+        if (data.isEmpty()) {
             holder.bindViews();
-        }else {
+        } else {
             OverLoadTransformerReport.Output.Datum item = data.get(position);
             holder.bindView(item);
         }
@@ -50,16 +50,22 @@ public class OverLoadTransformerAdapter extends RecyclerView.Adapter<OverLoadTra
 
     @Override
     public int getItemCount() {
-        if (data.size() == 0){
+        if (data.isEmpty()) {
             return 1;
-        }else {
+        } else {
             return data.size();
         }
     }
 
+    @SuppressLint("NotifyDataSetChanged")
+    public void filterList(List<OverLoadTransformerReport.Output.Datum> list) {
+        data = list;
+        notifyDataSetChanged();
+    }
+
     class ViewHolder extends RecyclerView.ViewHolder {
 
-       private OverloadTransformerLayoutBinding binding;
+        private final OverloadTransformerLayoutBinding binding;
 
         public ViewHolder(@NonNull OverloadTransformerLayoutBinding binding) {
             super(binding.getRoot());
@@ -69,39 +75,39 @@ public class OverLoadTransformerAdapter extends RecyclerView.Adapter<OverLoadTra
         public void bindView(OverLoadTransformerReport.Output.Datum item) {
 
             binding.constraintLayout.setVisibility(View.VISIBLE);
-            binding.noDataTvLayout .setVisibility(View.GONE);
+            binding.noDataTvLayout.setVisibility(View.GONE);
 
-            if (item.getEqNo() != null && !item.getEqNo().isEmpty()){
+            if (item.getEqNo() != null && !item.getEqNo().isEmpty()) {
                 binding.equipIdNoTv.setText(item.getEqNo());
-                if (item.getEqNoColor() != null && !item.getEqNoColor().isEmpty() && !item.getEqNoColor().equals("NULL")){
+                if (item.getEqNoColor() != null && !item.getEqNoColor().isEmpty() && !item.getEqNoColor().equals("NULL")) {
                     binding.equipIdNoTv.setBackgroundColor(Color.parseColor(item.getEqNoColor()));
                 }
             }
 
-            if (item.getFromNodeId() != null && !item.getFromNodeId().isEmpty()){
+            if (item.getFromNodeId() != null && !item.getFromNodeId().isEmpty()) {
                 binding.fromNodeIdTv.setText(item.getFromNodeId());
-                if (item.getFromNodeIdColor() != null && !item.getFromNodeIdColor().isEmpty() && !item.getFromNodeIdColor().equals("NULL")){
+                if (item.getFromNodeIdColor() != null && !item.getFromNodeIdColor().isEmpty() && !item.getFromNodeIdColor().equals("NULL")) {
                     binding.fromNodeIdTv.setBackgroundColor(Color.parseColor(item.getFromNodeIdColor()));
                 }
             }
 
-            if (item.getToNodeId() != null && !item.getToNodeId().isEmpty()){
+            if (item.getToNodeId() != null && !item.getToNodeId().isEmpty()) {
                 binding.toNodeIdTv.setText(item.getToNodeId());
-                if (item.getToNodeIdColor() != null && !item.getToNodeIdColor().isEmpty() && !item.getToNodeIdColor().equals("NULL")){
+                if (item.getToNodeIdColor() != null && !item.getToNodeIdColor().isEmpty() && !item.getToNodeIdColor().equals("NULL")) {
                     binding.toNodeIdTv.setBackgroundColor(Color.parseColor(item.getToNodeIdColor()));
                 }
             }
 
-            if (item.getMvatot() != null && !item.getMvatot().isEmpty()){
+            if (item.getMvatot() != null && !item.getMvatot().isEmpty()) {
                 binding.mvatotTv.setText(item.getMvatot());
-                if (item.getMVATOTColor() != null && !item.getMVATOTColor().isEmpty() && !item.getMVATOTColor().equals("NULL")){
+                if (item.getMVATOTColor() != null && !item.getMVATOTColor().isEmpty() && !item.getMVATOTColor().equals("NULL")) {
                     binding.mvatotTv.setBackgroundColor(Color.parseColor(item.getMVATOTColor()));
                 }
             }
 
-            if (item.getLoading() != null && !item.getLoading().isEmpty()){
+            if (item.getLoading() != null && !item.getLoading().isEmpty()) {
                 binding.loadingTv.setText(item.getLoading());
-                if (item.getLOADINGColor() != null && !item.getLOADINGColor().isEmpty() && !item.getLOADINGColor().equals("NULL")){
+                if (item.getLOADINGColor() != null && !item.getLOADINGColor().isEmpty() && !item.getLOADINGColor().equals("NULL")) {
                     binding.loadingTv.setBackgroundColor(Color.parseColor(item.getLOADINGColor()));
                 }
             }
@@ -121,12 +127,6 @@ public class OverLoadTransformerAdapter extends RecyclerView.Adapter<OverLoadTra
             binding.constraintLayout.setVisibility(View.GONE);
             binding.noDataTvLayout.setVisibility(View.VISIBLE);
         }
-    }
-
-    @SuppressLint("NotifyDataSetChanged")
-    public void filterList(List<OverLoadTransformerReport.Output.Datum> list){
-        data = list;
-        notifyDataSetChanged();
     }
 
 }

@@ -5,24 +5,27 @@ import android.content.Context;
 import android.graphics.Color;
 import android.view.LayoutInflater;
 import android.view.ViewGroup;
+
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
+
 import com.techlabs.apdcl.Utils.DeviceArgument;
 import com.techlabs.apdcl.databinding.AbnormalConditionReportLayoutBinding;
 import com.techlabs.apdcl.models.report.AbnormalReport;
+
 import java.util.List;
 
 public class AbnormalConditionAdapter extends RecyclerView.Adapter<AbnormalConditionAdapter.ViewHolder> {
 
-    private Context mainContext;
+    private final Context mainContext;
+    private final DeviceArgument deviceArgument;
     private List<AbnormalReport.Output.Datum> data;
-    private DeviceArgument deviceArgument;
     private String reportName = "";
 
     public AbnormalConditionAdapter(Context mainContext, List<AbnormalReport.Output.Datum> data, DeviceArgument deviceArgument, String reportName) {
         this.mainContext = mainContext;
         this.data = data;
-        this.deviceArgument = (DeviceArgument) deviceArgument;
+        this.deviceArgument = deviceArgument;
         this.reportName = reportName;
     }
 
@@ -45,9 +48,15 @@ public class AbnormalConditionAdapter extends RecyclerView.Adapter<AbnormalCondi
         return data.size();
     }
 
+    @SuppressLint("NotifyDataSetChanged")
+    public void filterList(List<AbnormalReport.Output.Datum> list) {
+        data = list;
+        notifyDataSetChanged();
+    }
+
     class ViewHolder extends RecyclerView.ViewHolder {
 
-        private AbnormalConditionReportLayoutBinding binding;
+        private final AbnormalConditionReportLayoutBinding binding;
 
         public ViewHolder(@NonNull AbnormalConditionReportLayoutBinding binding) {
             super(binding.getRoot());
@@ -60,102 +69,102 @@ public class AbnormalConditionAdapter extends RecyclerView.Adapter<AbnormalCondi
             String overVoltageColors = null;
             String underVoltageColors = null;
 
-            if (!item.getFeederIdColor().equals("NULL") && !item.getFeederIdColor().isEmpty()) {
-                if (item.getFeederIdColor().equals("#FF0000") && overLoadColors == null) {
+            if (!item.getFeederIdColor().equalsIgnoreCase("NULL") && !item.getFeederIdColor().isEmpty()) {
+                if (item.getFeederIdColor().equals("#FF0000")) {
                     overLoadColors = item.getFeederIdColor();
-                } else if (item.getFeederIdColor().equals("#00FF00") && overVoltageColors == null) {
+                } else if (item.getFeederIdColor().equals("#00FF00")) {
                     overVoltageColors = item.getFeederIdColor();
-                } else if (item.getFeederIdColor().equals("#FFFF00") && underVoltageColors == null) {
+                } else if (item.getFeederIdColor().equals("#FFFF00")) {
                     underVoltageColors = item.getFeederIdColor();
                 }
             }
 
-            if (!item.getSectionIdColor().equals("NULL") && !item.getSectionIdColor().isEmpty()) {
-                if (item.getSectionIdColor().equals("#FF0000") && overLoadColors == null) {
+            if (!item.getSectionIdColor().equalsIgnoreCase("NULL") && !item.getSectionIdColor().isEmpty()) {
+                if (overLoadColors == null && item.getSectionIdColor().equals("#FF0000")) {
                     overLoadColors = item.getSectionIdColor();
-                } else if (item.getSectionIdColor().equals("#00FF00") && overVoltageColors == null) {
+                } else if (overVoltageColors == null && item.getSectionIdColor().equals("#00FF00")) {
                     overVoltageColors = item.getSectionIdColor();
-                } else if (item.getSectionIdColor().equals("#FFFF00") && underVoltageColors == null) {
+                } else if (underVoltageColors == null && item.getSectionIdColor().equals("#FFFF00")) {
                     underVoltageColors = item.getSectionIdColor();
                 }
             }
 
-            if (!item.getEqIdColor().equals("NULL") && !item.getEqIdColor().isEmpty()) {
-                if (item.getEqIdColor().equals("#FF0000") && overLoadColors == null) {
+            if (!item.getEqIdColor().equalsIgnoreCase("NULL") && !item.getEqIdColor().isEmpty()) {
+                if (overLoadColors == null && item.getEqIdColor().equals("#FF0000")) {
                     overLoadColors = item.getEqIdColor();
-                } else if (item.getEqIdColor().equals("#00FF00") && overVoltageColors == null) {
+                } else if (overVoltageColors == null && item.getEqIdColor().equals("#00FF00")) {
                     overVoltageColors = item.getEqIdColor();
-                } else if (item.getEqIdColor().equals("#FFFF00") && underVoltageColors == null) {
+                } else if (underVoltageColors == null && item.getEqIdColor().equals("#FFFF00")) {
                     underVoltageColors = item.getEqIdColor();
                 }
             }
 
-            if (!item.getEqCodeColor().equals("NULL") && !item.getEqCodeColor().isEmpty()) {
-                if (item.getEqCodeColor().equals("#FF0000") && overLoadColors == null && overLoadColors == null) {
+            if (!item.getEqCodeColor().equalsIgnoreCase("NULL") && !item.getEqCodeColor().isEmpty()) {
+                if (overLoadColors == null && item.getEqCodeColor().equals("#FF0000")) {
                     overLoadColors = item.getEqCodeColor();
-                } else if (item.getEqCodeColor().equals("#00FF00") && overVoltageColors == null) {
+                } else if (overVoltageColors == null && item.getEqCodeColor().equals("#00FF00")) {
                     overVoltageColors = item.getEqCodeColor();
-                } else if (item.getEqCodeColor().equals("#FFFF00") && underVoltageColors == null) {
+                } else if (underVoltageColors == null && item.getEqCodeColor().equals("#FFFF00")) {
                     underVoltageColors = item.getEqCodeColor();
                 }
             }
 
-            if (!item.getLOADINGAColor().equals("NULL") && !item.getLOADINGAColor().isEmpty()) {
-                if (item.getLOADINGAColor().equals("#FF0000") && overLoadColors == null) {
+            if (!item.getLOADINGAColor().equalsIgnoreCase("NULL") && !item.getLOADINGAColor().isEmpty()) {
+                if (overLoadColors == null && item.getLOADINGAColor().equals("#FF0000")) {
                     overLoadColors = item.getLOADINGAColor();
-                } else if (item.getLOADINGAColor().equals("#00FF00") && overVoltageColors == null) {
+                } else if (overVoltageColors == null && item.getLOADINGAColor().equals("#00FF00")) {
                     overVoltageColors = item.getLOADINGAColor();
-                } else if (item.getLOADINGAColor().equals("#FFFF00") && underVoltageColors == null) {
+                } else if (underVoltageColors == null && item.getLOADINGAColor().equals("#FFFF00")) {
                     underVoltageColors = item.getLOADINGAColor();
                 }
             }
 
-            if (!item.getLOADINGBColor().equals("NULL") && !item.getLOADINGBColor().isEmpty()) {
-                if (item.getLOADINGBColor().equals("#FF0000") && overLoadColors == null) {
+            if (!item.getLOADINGBColor().equalsIgnoreCase("NULL") && !item.getLOADINGBColor().isEmpty()) {
+                if (overLoadColors == null && item.getLOADINGBColor().equals("#FF0000")) {
                     overLoadColors = item.getLOADINGBColor();
-                } else if (item.getLOADINGBColor().equals("#00FF00") && overVoltageColors == null) {
+                } else if (overVoltageColors == null && item.getLOADINGBColor().equals("#00FF00")) {
                     overVoltageColors = item.getLOADINGBColor();
-                } else if (item.getLOADINGBColor().equals("#FFFF00") && underVoltageColors == null) {
+                } else if (underVoltageColors == null && item.getLOADINGBColor().equals("#FFFF00")) {
                     underVoltageColors = item.getLOADINGBColor();
                 }
             }
 
-            if (!item.getLOADINGCColor().equals("NULL") && !item.getLOADINGCColor().isEmpty()) {
-                if (item.getLOADINGCColor().equals("#FF0000") && overLoadColors == null) {
+            if (!item.getLOADINGCColor().equalsIgnoreCase("NULL") && !item.getLOADINGCColor().isEmpty()) {
+                if (overLoadColors == null && item.getLOADINGCColor().equals("#FF0000")) {
                     overLoadColors = item.getLOADINGCColor();
-                } else if (item.getLOADINGCColor().equals("#00FF00") && overVoltageColors == null) {
+                } else if (overVoltageColors == null && item.getLOADINGCColor().equals("#00FF00")) {
                     overVoltageColors = item.getLOADINGCColor();
-                } else if (item.getLOADINGCColor().equals("#FFFF00") && underVoltageColors == null) {
+                } else if (underVoltageColors == null && item.getLOADINGCColor().equals("#FFFF00")) {
                     underVoltageColors = item.getLOADINGCColor();
                 }
             }
 
-            if (!item.getVAColor().equals("NULL") && !item.getVAColor().isEmpty()) {
-                if (item.getVAColor().equals("#FF0000") && overLoadColors == null) {
+            if (!item.getVAColor().equalsIgnoreCase("NULL") && !item.getVAColor().isEmpty()) {
+                if (overLoadColors == null && item.getVAColor().equals("#FF0000")) {
                     overLoadColors = item.getVAColor();
-                } else if (item.getVAColor().equals("#00FF00") && overVoltageColors == null) {
+                } else if (overVoltageColors == null && item.getVAColor().equals("#00FF00")) {
                     overVoltageColors = item.getVAColor();
-                } else if (item.getVAColor().equals("#FFFF00") && underVoltageColors == null) {
+                } else if (underVoltageColors == null && item.getVAColor().equals("#FFFF00")) {
                     underVoltageColors = item.getVAColor();
                 }
             }
 
-            if (!item.getVBColor().equals("NULL") && !item.getVBColor().isEmpty()) {
-                if (item.getVBColor().equals("#FF0000") && overLoadColors == null) {
+            if (!item.getVBColor().equalsIgnoreCase("NULL") && !item.getVBColor().isEmpty()) {
+                if (overLoadColors == null && item.getVBColor().equals("#FF0000")) {
                     overLoadColors = item.getVBColor();
-                } else if (item.getVBColor().equals("#00FF00") && overVoltageColors == null) {
+                } else if (overVoltageColors == null && item.getVBColor().equals("#00FF00")) {
                     overVoltageColors = item.getVBColor();
-                } else if (item.getVBColor().equals("#FFFF00") && underVoltageColors == null) {
+                } else if (underVoltageColors == null && item.getVBColor().equals("#FFFF00")) {
                     underVoltageColors = item.getVBColor();
                 }
             }
 
-            if (!item.getVCColor().equals("NULL") && !item.getVCColor().isEmpty()) {
-                if (item.getVCColor().equals("#FF0000") && overLoadColors == null) {
+            if (!item.getVCColor().equalsIgnoreCase("NULL") && !item.getVCColor().isEmpty()) {
+                if (overLoadColors == null && item.getVCColor().equals("#FF0000")) {
                     overLoadColors = item.getVCColor();
-                } else if (item.getVCColor().equals("#00FF00") && overVoltageColors == null) {
+                } else if (overVoltageColors == null && item.getVCColor().equals("#00FF00")) {
                     overVoltageColors = item.getVCColor();
-                } else if (item.getVCColor().equals("#FFFF00") && underVoltageColors == null) {
+                } else if (underVoltageColors == null && item.getVCColor().equals("#FFFF00")) {
                     underVoltageColors = item.getVCColor();
                 }
             }
@@ -264,12 +273,6 @@ public class AbnormalConditionAdapter extends RecyclerView.Adapter<AbnormalCondi
             });
 
         }
-    }
-
-    @SuppressLint("NotifyDataSetChanged")
-    public void filterList(List<AbnormalReport.Output.Datum> list) {
-        data = list;
-        notifyDataSetChanged();
     }
 
 }

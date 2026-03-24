@@ -21,10 +21,10 @@ import java.util.List;
 
 public class ShortCircuitViewPagerAdapter extends FragmentStateAdapter {
 
-    private Context mainContext;
+    private final Context mainContext;
     private List<String> list = new ArrayList<>();
-    private String index;
-    private String nodeId;
+    private final String index;
+    private final String nodeId;
     private ShortCircuitCalculation shortCircuitCalculation;
     private ShortCircuitNetworks shortCircuitNetworks;
     private ShortCircuitParameters shortCircuitParameters;

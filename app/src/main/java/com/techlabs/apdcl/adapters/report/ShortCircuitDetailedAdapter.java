@@ -17,9 +17,9 @@ import java.util.List;
 
 public class ShortCircuitDetailedAdapter extends RecyclerView.Adapter<ShortCircuitDetailedAdapter.ViewHolder> {
 
-    private Context mainContext;
+    private final Context mainContext;
+    private final DeviceArgument deviceArgument;
     private List<ShortCircuitDetailedModel.Output.Datum> data;
-    private DeviceArgument deviceArgument;
     private String reportName = "";
 
     public ShortCircuitDetailedAdapter(Context mainContext, List<ShortCircuitDetailedModel.Output.Datum> data, DeviceArgument deviceArgument, String reportName) {
@@ -48,8 +48,14 @@ public class ShortCircuitDetailedAdapter extends RecyclerView.Adapter<ShortCircu
         return data.size();
     }
 
+    @SuppressLint("NotifyDataSetChanged")
+    public void filterList(List<ShortCircuitDetailedModel.Output.Datum> list) {
+        data = list;
+        notifyDataSetChanged();
+    }
+
     public class ViewHolder extends RecyclerView.ViewHolder {
-        private ShortCircuitDetailedLayoutBinding binding;
+        private final ShortCircuitDetailedLayoutBinding binding;
 
         public ViewHolder(@NonNull ShortCircuitDetailedLayoutBinding binding) {
             super(binding.getRoot());
@@ -399,11 +405,6 @@ public class ShortCircuitDetailedAdapter extends RecyclerView.Adapter<ShortCircu
             });
 
         }
-    }
-    @SuppressLint("NotifyDataSetChanged")
-    public void filterList(List<ShortCircuitDetailedModel.Output.Datum> list) {
-        data = list;
-        notifyDataSetChanged();
     }
 
 }

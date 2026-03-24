@@ -1,6 +1,7 @@
 package com.techlabs.apdcl.view.fragment;
 
 import android.animation.ValueAnimator;
+import android.annotation.SuppressLint;
 import android.app.Dialog;
 import android.content.Intent;
 import android.graphics.Color;
@@ -324,6 +325,7 @@ public class DashboardFragment extends Fragment {
         }
 
     }
+    @SuppressLint("SetTextI18n")
     private void addDonut(String title, int feeder, int pss, int feederColor, int pssColor) {
 
         View view = LayoutInflater.from(getContext()).inflate(R.layout.voltage_donut_item, binding.donutContainer, false);

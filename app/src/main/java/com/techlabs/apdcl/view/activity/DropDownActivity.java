@@ -1,5 +1,7 @@
 package com.techlabs.apdcl.view.activity;
 
+import static com.techlabs.apdcl.Utils.Config.isTreeNode;
+
 import android.annotation.SuppressLint;
 import android.app.Dialog;
 import android.content.Intent;
@@ -16,7 +18,6 @@ import android.text.TextWatcher;
 import android.text.method.LinkMovementMethod;
 import android.text.style.ClickableSpan;
 import android.text.style.ImageSpan;
-import android.util.Log;
 import android.view.Menu;
 import android.view.MenuInflater;
 import android.view.MenuItem;
@@ -26,8 +27,6 @@ import android.view.inputmethod.InputMethodManager;
 import android.widget.ArrayAdapter;
 import android.widget.AutoCompleteTextView;
 import android.widget.Button;
-import android.widget.Toast;
-import static com.techlabs.apdcl.Utils.Config.isTreeNode;
 
 import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.NonNull;
@@ -45,23 +44,17 @@ import com.techlabs.apdcl.R;
 import com.techlabs.apdcl.Utils.PrefManager;
 import com.techlabs.apdcl.Utils.ResponseDataUtils;
 import com.techlabs.apdcl.Utils.custom.ErrorPdfLogger;
-import com.techlabs.apdcl.Utils.custom.JsonHolder;
 import com.techlabs.apdcl.adapters.CustomAdapter;
 import com.techlabs.apdcl.adapters.SelectedFeedersAdapter;
 import com.techlabs.apdcl.databinding.ActivityDropDownBinding;
-import com.techlabs.apdcl.models.ProjectModel;
-import com.techlabs.apdcl.models.contingency.ContingencyNetworkModel;
 import com.techlabs.apdcl.models.dashboard.DatabaseModel;
 import com.techlabs.apdcl.models.dashboard.NetworkIDModel;
 import com.techlabs.apdcl.retrofit.ApiInterface;
 import com.techlabs.apdcl.retrofit.RetrofitClient;
 import com.techlabs.apdcl.view.fragment.DashboardFragment;
 
-import org.json.JSONObject;
-
 import java.util.ArrayList;
 import java.util.HashSet;
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
@@ -71,9 +64,9 @@ import retrofit2.Callback;
 import retrofit2.Response;
 
 public class DropDownActivity extends AppCompatActivity {
-    private ActivityDropDownBinding binding;
     private final List<String> spinDb = new ArrayList<>();
     private final List<String> projectNames = new ArrayList<>();
+    private ActivityDropDownBinding binding;
     private List<String> region = new ArrayList<>();
     private List<String> zone = new ArrayList<>();
     private List<String> circle = new ArrayList<>();
@@ -109,8 +102,7 @@ public class DropDownActivity extends AppCompatActivity {
         }
 
         if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(DropDownActivity.this)) {
-            new Handler(Looper.getMainLooper()).postDelayed(this::getProjectList, 3000);
-            //getProjectList();
+            new Handler(Looper.getMainLooper()).postDelayed(this::getDatabaseList, 3000);
         } else {
             final Dialog dialog = new Dialog(DropDownActivity.this);
             dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
@@ -123,7 +115,7 @@ public class DropDownActivity extends AppCompatActivity {
                 @Override
                 public void onClick(View view) {
                     if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(DropDownActivity.this)) {
-                        getProjectList();
+                        getDatabaseList();
                         dialog.dismiss();
                     }
                 }
@@ -138,7 +130,7 @@ public class DropDownActivity extends AppCompatActivity {
             getRefresh();
             getReset();
             if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(DropDownActivity.this)) {
-                getProjectList();
+                getDatabaseList();
             } else {
                 binding.swipeRefreshLayout.setRefreshing(false);
                 showNoInternetDialog();
@@ -223,49 +215,6 @@ public class DropDownActivity extends AppCompatActivity {
                     }
                 });
 
-
-        binding.projectSpin.setOnItemClickListener((parent, view, position, id) -> {
-            String selectedProject = projectNames.get(position);
-//            prefManager.setProjectName(selectedProject);
-            getReset();
-            if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(DropDownActivity.this)) {
-                getDatabaseList(selectedProject);
-            } else {
-                final Dialog dialog = new Dialog(DropDownActivity.this);
-                dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
-                dialog.setContentView(R.layout.no_internet_dialog);
-                Objects.requireNonNull(dialog.getWindow()).setBackgroundDrawable(DropDownActivity.this.getDrawable(R.drawable.pop_background));
-                LottieAnimationView lottieAnimationView = dialog.findViewById(R.id.animation_view);
-                Button RetryBtn = dialog.findViewById(R.id.btnDialog);
-                lottieAnimationView.playAnimation();
-                RetryBtn.setOnClickListener(v -> {
-                    if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(DropDownActivity.this)) {
-                        getDatabaseList(selectedProject);
-                        dialog.dismiss();
-                    }
-                });
-                dialog.setCanceledOnTouchOutside(false);
-                dialog.setCancelable(false);
-                dialog.show();
-            }
-            binding.databaseSpin.setText("", false);
-            binding.regionSpin.setText("", false);
-            binding.zoneSpin.setText("", false);
-            binding.circleSpin.setText("", false);
-            binding.divisionSpin.setText("", false);
-            binding.subStnSpin.setText("", false);
-            binding.feederIdSpin.setText("", false);
-            spinDb.clear();
-            region.clear();
-            zone.clear();
-            circle.clear();
-            division.clear();
-            sub.clear();
-            ResponseDataUtils.NetworkList.clear();
-            rvAdapter.clear();
-            adapter.notifyDataSetChanged();
-        });
-
         binding.projectSpin.setOnFocusChangeListener((v, hasFocus) -> {
             if (hasFocus && binding.projectSpin.getAdapter() != null && binding.projectSpin.getAdapter().getCount() > 0) {
                 binding.projectSpin.showDropDown();
@@ -333,58 +282,7 @@ public class DropDownActivity extends AppCompatActivity {
 
     }
 
-    private void getProjectList() {
-        binding.itemLayout.setVisibility(View.GONE);
-        binding.shimmerView.setVisibility(View.VISIBLE);
-        binding.shimmerView.startShimmer();
-        ApiInterface apiInterface = RetrofitClient.getClient().create(ApiInterface.class);
-        Call<ProjectModel> call = apiInterface.getProject("Bearer " + prefManager.getAccessToken(), prefManager.getUserName());
-        call.enqueue(new Callback<ProjectModel>() {
-            @Override
-            public void onResponse(@NonNull Call<ProjectModel> call, @NonNull Response<ProjectModel> response) {
-                binding.itemLayout.setVisibility(View.VISIBLE);
-                binding.shimmerView.stopShimmer();
-                binding.shimmerView.setVisibility(View.GONE);
-                binding.swipeRefreshLayout.setRefreshing(false);
-                if (response.code() == 200 && response.body() != null) {
-                    ErrorPdfLogger.logApiSuccess(DropDownActivity.this, "POST", "Project/", "Project List");
-                    List<ProjectModel.ProjectName> projectList = response.body().getProjectName();
-                    Set<String> uq = new LinkedHashSet<>();
-                    projectNames.clear();
-                    for (ProjectModel.ProjectName project : projectList) {
-                        if ("Propose".equalsIgnoreCase(project.getServerType())) {
-                            uq.add(project.getProjectName());
-//                            prefManager.setDBName(project.getDatabase());
-//                            prefManager.setProjectName(project.getProjectName());
-                        }
-                    }
-                    projectNames.addAll(uq);
-                    projectAdapter.notifyDataSetChanged();
-                } else if (response.code() == 401) {
-                    ErrorPdfLogger.logApiError(DropDownActivity.this, "POST", "Project/", "HTTP " + response.code() + " : " + response.message());
-                    prefManager.setIsUserLogin(false);
-                    startActivity(new Intent(DropDownActivity.this, LoginActivity.class));
-                    finish();
-                } else {
-                    ErrorPdfLogger.logApiError(DropDownActivity.this, "POST", "Project/", "HTTP " + response.code() + " : " + response.message());
-                    Snackbar snack = Snackbar.make(binding.getRoot(), response.message() + " - " + response.code(), Snackbar.LENGTH_INDEFINITE);
-                    snack.show();
-                }
-            }
-
-            @Override
-            public void onFailure(@NonNull Call<ProjectModel> call, @NonNull Throwable t) {
-                ErrorPdfLogger.logApiFailure(DropDownActivity.this, "POST", "Project/", t);
-                binding.itemLayout.setVisibility(View.VISIBLE);
-                binding.shimmerView.stopShimmer();
-                binding.shimmerView.setVisibility(View.GONE);
-                binding.swipeRefreshLayout.setRefreshing(false);
-                Snackbar.make(binding.getRoot(), getString(R.string.error_msg), Snackbar.LENGTH_LONG).show();
-            }
-        });
-    }
-
-    private void getDatabaseList(String selectedProject) {
+    private void getDatabaseList() {
         binding.itemLayout.setVisibility(View.GONE);
         binding.shimmerView.setVisibility(View.VISIBLE);
         binding.shimmerView.startShimmer();
@@ -392,7 +290,7 @@ public class DropDownActivity extends AppCompatActivity {
         JsonObject jsonObject = new JsonObject();
         jsonObject.add("NetworkId", new JsonArray());
         jsonObject.addProperty("UserType", prefManager.getUserType());
-        jsonObject.addProperty("Project", selectedProject);
+        jsonObject.addProperty("Project", prefManager.getProjectName());
         jsonObject.addProperty("Group5", "");
         jsonObject.addProperty("Group4", "");
         jsonObject.addProperty("Group3", "");
@@ -873,7 +771,7 @@ public class DropDownActivity extends AppCompatActivity {
         lottieAnimationView.playAnimation();
         RetryBtn.setOnClickListener(view -> {
             if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(DropDownActivity.this)) {
-                getProjectList();
+                getDatabaseList();
                 dialog.dismiss();
                 binding.swipeRefreshLayout.setRefreshing(false);
             }
