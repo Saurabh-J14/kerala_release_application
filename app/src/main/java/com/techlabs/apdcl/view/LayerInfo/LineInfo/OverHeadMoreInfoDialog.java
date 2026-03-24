@@ -237,7 +237,7 @@ public class OverHeadMoreInfoDialog extends Dialog {
                                 binding.overheadNumberTv.setText("UNDEFINED");
                             }
 
-                                /*ArrayAdapter<String> statusAdapters = new ArrayAdapter<>(mainContext, R.layout.custom_spinner, statusList);
+                                ArrayAdapter<String> statusAdapters = new ArrayAdapter<>(mainContext, R.layout.custom_spinner, statusList);
                                 statusAdapters.setDropDownViewResource(R.layout.custom_spinner);
                                 binding.overheadStatus.setAdapter(statusAdapters);
                                 if (overhead.getOutput().getStatus() != null) {

@@ -26,6 +26,7 @@ public class PrefManager {
     private final String ProjectName = "ProjectName";
     private final String Report = "report_selection";
     private static final String Profile_Name = "Name";
+    private final String Database_Survey = "DATABASE_SURVEY";
 
     public PrefManager(Context context) {
         this.context = context;
@@ -151,6 +152,15 @@ public class PrefManager {
         Gson gson = new Gson();
         String json = gson.toJson(list);
         editor.putString("KEY_CONSUMER_CLASSES", json);
+        editor.apply();
+    }
+
+    public String getDatabaseSurvey() {
+        return pref.getString(Database_Survey, null);
+    }
+
+    public void setDatabaseSurvey(String databaseSurvey) {
+        editor.putString(Database_Survey, databaseSurvey);
         editor.apply();
     }
 

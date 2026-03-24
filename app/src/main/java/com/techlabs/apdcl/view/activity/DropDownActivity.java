@@ -109,7 +109,8 @@ public class DropDownActivity extends AppCompatActivity {
         }
 
         if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(DropDownActivity.this)) {
-            getProjectList();
+            new Handler(Looper.getMainLooper()).postDelayed(this::getProjectList, 3000);
+            //getProjectList();
         } else {
             final Dialog dialog = new Dialog(DropDownActivity.this);
             dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);

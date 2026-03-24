@@ -410,4 +410,7 @@
     <font color="#d1261e">UtilityNet</font> <font color="#183883">App</font>
 </string>
 
+    <string name="no_internet_connection">No internet connection. Please try again later.</string>
+
+
 </resources>
