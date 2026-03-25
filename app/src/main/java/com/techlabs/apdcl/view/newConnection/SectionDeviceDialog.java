@@ -76,10 +76,11 @@ public class SectionDeviceDialog extends Dialog {
     private final JsonArray devicesArrays = new JsonArray();
     private final String nodeIdX;
     private final String nodeIdY;
+    private final String equipVoltage;
     private boolean isThreePhase;
     private boolean isByPhase;
 
-    public SectionDeviceDialog(@NonNull Context context, List<GeoPoint> newSectionGeoPointList, String networkId, String nodeId, String applicationId, String nodeIdX, String nodeIdY) {
+    public SectionDeviceDialog(@NonNull Context context, List<GeoPoint> newSectionGeoPointList, String networkId, String nodeId, String applicationId, String nodeIdX, String nodeIdY, String equipVoltage) {
         super(context);
         this.mainContext = context;
         this.newSectionGeoPointList = newSectionGeoPointList;
@@ -88,6 +89,7 @@ public class SectionDeviceDialog extends Dialog {
         this.applicationId = applicationId;
         this.nodeIdX = nodeIdX;
         this.nodeIdY = nodeIdY;
+        this.equipVoltage = equipVoltage;
     }
 
     @SuppressLint({"UseCompatLoadingForDrawables", "NotifyDataSetChanged", "SetTextI18n"})
@@ -194,6 +196,7 @@ public class SectionDeviceDialog extends Dialog {
         Bundle bundle = new Bundle();
         bundle.putString("Network", networkId);
         bundle.putString("applicationId", applicationId);
+        bundle.putString("Voltage", equipVoltage);
         sectionNSCFragment.setArguments(bundle);
         adapter = new DynamicFragmentAdapter((FragmentActivity) mainContext);
         adapter.addFragment(sectionNSCFragment, "Section");
@@ -263,7 +266,7 @@ public class SectionDeviceDialog extends Dialog {
                             if (adapter.getTitleList().contains("Section")) {
                                 if (adapter.getItemCount() < 2 && !Objects.equals(adapter.getPageTitle(tabPosition), "Transformer")) {
                                     menuItem.setChecked(!menuItem.isChecked());
-                                    TransformerFragment transformerNSCFragment = new TransformerFragment(networkId, applicationId);
+                                    TransformerFragment transformerNSCFragment = new TransformerFragment(networkId, applicationId, equipVoltage != null ? equipVoltage : "");
                                     adapter.addFragment(transformerNSCFragment, "Transformer");
                                     binding.viewPager.setAdapter(adapter);
                                     viewPager.requestLayout();
@@ -274,7 +277,7 @@ public class SectionDeviceDialog extends Dialog {
                             } else {
                                 if (adapter.getItemCount() < 2) {
                                     menuItem.setChecked(!menuItem.isChecked());
-                                    TransformerFragment transformerNSCFragment = new TransformerFragment(networkId, applicationId);
+                                    TransformerFragment transformerNSCFragment = new TransformerFragment(networkId, applicationId, equipVoltage != null ? equipVoltage : "");
                                     adapter.addFragment(transformerNSCFragment, "Transformer");
                                     binding.viewPager.setAdapter(adapter);
                                     viewPager.requestLayout();
@@ -652,6 +655,7 @@ public class SectionDeviceDialog extends Dialog {
         binding = null;
     }
 
+    @SuppressLint("GestureBackNavigation")
     @Override
     public void onBackPressed() {
         super.onBackPressed();

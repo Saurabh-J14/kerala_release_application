@@ -28,6 +28,10 @@ import com.techlabs.apdcl.models.EquipmentModel;
 import com.techlabs.apdcl.retrofit.ApiInterface;
 import com.techlabs.apdcl.retrofit.RetrofitClient;
 
+import java.util.ArrayList;
+import java.util.LinkedHashSet;
+import java.util.List;
+
 import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
@@ -39,12 +43,14 @@ public class TransformerFragment extends Fragment {
     private final String[] status = {"Connected", "DisConnected"};
     private final String networkId;
     private final String applicationId;
+    private final String voltage;
     private PrefManager prefManager;
     private String[] equipArray;
 
-    public TransformerFragment(String networkId, String applicationId) {
+    public TransformerFragment(String networkId, String applicationId, String voltage) {
         this.networkId = networkId;
         this.applicationId = applicationId;
+        this.voltage = voltage;
     }
 
     @Override
@@ -87,10 +93,11 @@ public class TransformerFragment extends Fragment {
     private void getTransformerEquipment(String networkId, String transformer) {
         JsonObject jsonObject = new JsonObject();
         jsonObject.addProperty("NetworkId", networkId);
-        jsonObject.addProperty("Type", "Equipment");
+        jsonObject.addProperty("Type", "Voltage");
         jsonObject.addProperty("Subtype", transformer);
-        jsonObject.addProperty("UserType", "Survey");
+        jsonObject.addProperty("UserType", prefManager.getUserType());
         jsonObject.addProperty("CYMDBNET", prefManager.getDBName());
+        jsonObject.addProperty("Voltage", voltage.trim());
         ApiInterface apiInterface = RetrofitClient.getClient().create(ApiInterface.class);
         Call<EquipmentModel> call = apiInterface.getEquipmentSurveyData("Bearer " + prefManager.getAccessToken(), jsonObject);
         call.enqueue(new Callback<EquipmentModel>() {
@@ -99,10 +106,15 @@ public class TransformerFragment extends Fragment {
             public void onResponse(@NonNull Call<EquipmentModel> call, @NonNull Response<EquipmentModel> response) {
                 if (response.code() == 200) {
                     EquipmentModel equipmentModel = response.body();
-                    assert equipmentModel != null;
-                    equipArray = equipmentModel.getAllEquipmentId().getEquipmentId().toArray(new String[0]);
-                    ArrayAdapter<String> adapters = new ArrayAdapter<>(requireContext(), R.layout.custom_spinner, equipArray);
-                    binding.equipIdSpinnerBar.setAdapter(adapters);
+                    if (equipmentModel != null && equipmentModel.getEquipmentId() != null && !equipmentModel.getEquipmentId().isEmpty()) {
+                        equipArray = equipmentModel.getEquipmentId().toArray(new String[0]);
+                        ArrayAdapter<String> adapters = new ArrayAdapter<>(requireContext(), R.layout.custom_spinner, equipArray);
+                        binding.equipIdSpinnerBar.setAdapter(adapters);
+                    } else {
+                        equipArray = new String[]{"DEFAULT"};
+                        ArrayAdapter<String> adapters = new ArrayAdapter<>(requireContext(), R.layout.custom_spinner, equipArray);
+                        binding.equipIdSpinnerBar.setAdapter(adapters);
+                    }
                 } else {
                     @SuppressLint("InflateParams")
                     View layout = LayoutInflater.from(requireContext()).inflate(R.layout.toast_layout, null);
@@ -193,3 +205,4 @@ public class TransformerFragment extends Fragment {
         }
     }
 }
+

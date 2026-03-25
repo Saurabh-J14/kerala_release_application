@@ -8,7 +8,7 @@ import static com.techlabs.apdcl.Utils.ResponseDataUtils.changeBgTransparentBitm
 import static com.techlabs.apdcl.Utils.ResponseDataUtils.changeBitmapColor;
 import static com.techlabs.apdcl.Utils.ResponseDataUtils.changeSourceColor;
 import static com.techlabs.apdcl.Utils.ResponseDataUtils.drawableToBitmap;
-import static com.techlabs.apdcl.Utils.custom.UTM.latLonToUTM;
+
 import android.animation.Animator;
 import android.animation.AnimatorListenerAdapter;
 import android.animation.ValueAnimator;
@@ -37,6 +37,7 @@ import android.os.Bundle;
 import android.os.StrictMode;
 import android.preference.PreferenceManager;
 import android.text.Editable;
+import android.text.TextUtils;
 import android.text.TextWatcher;
 import android.util.Log;
 import android.view.Gravity;
@@ -91,7 +92,6 @@ import com.techlabs.apdcl.Utils.ProgressBarLayout;
 import com.techlabs.apdcl.Utils.ResponseDataUtils;
 import com.techlabs.apdcl.Utils.ShortCircuitArgument;
 import com.techlabs.apdcl.Utils.UTMConversion;
-import com.techlabs.apdcl.Utils.custom.UTM;
 import com.techlabs.apdcl.adapters.SelectedFeedersAdapter;
 import com.techlabs.apdcl.databinding.ActivityMapBinding;
 import com.techlabs.apdcl.databinding.FeasibilityBinding;
@@ -165,13 +165,13 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Stack;
 import java.util.function.BiConsumer;
 
 import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
-import retrofit2.Retrofit;
 
 public class MapActivity extends AppCompatActivity implements SearchView.OnQueryTextListener, SearchView.OnCloseListener, LoadFlowArgument, MapEventsReceiver, ShortCircuitArgument, LoadAllocationArgument, AddDevice {
 
@@ -309,6 +309,8 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
     private List<GeoPoint> newSectionGeoPointList = new ArrayList<>();
     private String nodeIdX;
     private String nodeIdY;
+    private String defaultVoltage;
+    private String selectedNodeVoltage;
     private List<Marker> vertexList = new ArrayList<>();
     private List<Polyline> newPolyLineList = new ArrayList<>();
     private List<GeoPoint> coordinateList = new ArrayList<>();
@@ -1561,7 +1563,8 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
 
         binding.drawLine.setOnClickListener(v -> {
             if (intent.getStringArrayListExtra("NetworkId").get(0).trim() != null && selectedNodeID != null && newSectionGeoPointList != null && nodeIdX != null && nodeIdY != null && !newSectionGeoPointList.isEmpty() && newSectionGeoPointList.size() > 1) {
-                sectionDialog = new SectionDeviceDialog(MapActivity.this, newSectionGeoPointList, intent.getStringArrayListExtra("NetworkId").get(0).trim(), selectedNodeID, intent.getStringExtra("ApplicationID"), nodeIdX, nodeIdY);
+                String voltage = !TextUtils.isEmpty(selectedNodeVoltage) ? selectedNodeVoltage : defaultVoltage;
+                sectionDialog = new SectionDeviceDialog(MapActivity.this, newSectionGeoPointList, intent.getStringArrayListExtra("NetworkId").get(0).trim(), selectedNodeID, intent.getStringExtra("ApplicationID"), nodeIdX, nodeIdY, voltage);
                 sectionDialog.setCancelable(false);
                 sectionDialog.show();
             }
@@ -9392,19 +9395,57 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                 marker.setOnMarkerClickListener((marker1, mapView1) -> {
                     networkId = kmlPlacemark.getExtendedData("NetworkId");
                     nodeId = kmlPlacemark.getExtendedData("NodeId");
-                    selectedNodeID = kmlPlacemark.getExtendedData("NodeId");
-                    nodeIdX = kmlPlacemark.getExtendedData("X");
-                    nodeIdY = kmlPlacemark.getExtendedData("Y");
-
-                    /*if (newSectionGeoPointList.isEmpty() && coordinateList.isEmpty()) {
-                        newSectionGeoPointList.add(new GeoPoint(Double.parseDouble(kmlPlacemark.getExtendedData("fromy")), Double.parseDouble(kmlPlacemark.getExtendedData("fromX"))));
-                        coordinateList.add(new GeoPoint(Double.parseDouble(kmlPlacemark.getExtendedData("fromy")), Double.parseDouble(kmlPlacemark.getExtendedData("fromX"))));
-                    } else {
-                        newSectionGeoPointList.clear();
-                        coordinateList.clear();
-                        newSectionGeoPointList.add(new GeoPoint(Double.parseDouble(kmlPlacemark.getExtendedData("fromy")), Double.parseDouble(kmlPlacemark.getExtendedData("fromX"))));
-                        coordinateList.add(new GeoPoint(Double.parseDouble(kmlPlacemark.getExtendedData("fromy")), Double.parseDouble(kmlPlacemark.getExtendedData("fromX"))));
-                    }*/
+                    String toNodeId = kmlPlacemark.getExtendedData("ToNodeId");
+                    if (toNodeId != null && toNodeId.trim().isEmpty()) {
+                        toNodeId = null;
+                    }
+                    selectedNodeID = toNodeId != null ? toNodeId : kmlPlacemark.getExtendedData("NodeId");
+                    nodeIdX = toNodeId != null ? kmlPlacemark.getExtendedData("ToNode_X_l") : kmlPlacemark.getExtendedData("X");
+                    if (nodeIdX == null || nodeIdX.trim().isEmpty()) {
+                        nodeIdX = kmlPlacemark.getExtendedData("fromX");
+                    }
+                    nodeIdY = toNodeId != null ? kmlPlacemark.getExtendedData("ToNode_Y_l") : kmlPlacemark.getExtendedData("Y");
+                    if (nodeIdY == null || nodeIdY.trim().isEmpty()) {
+                        nodeIdY = kmlPlacemark.getExtendedData("fromy");
+                    }
+                    selectedNodeVoltage = null;
+                    for (Polyline polyline : CaSectionId.values()) {
+                        if (polyline != null && polyline.getRelatedObject() instanceof KmlPlacemark) {
+                            KmlPlacemark linePlacemark = (KmlPlacemark) polyline.getRelatedObject();
+                            String lineToNodeId = linePlacemark.getExtendedData("ToNodeId");
+                            if (selectedNodeID != null && selectedNodeID.equals(lineToNodeId)) {
+                                selectedNodeVoltage = linePlacemark.getExtendedData("Voltage");
+                                break;
+                            }
+                        }
+                    }
+                    if (TextUtils.isEmpty(selectedNodeVoltage)) {
+                        for (Polyline polyline : OhSectionId.values()) {
+                            if (polyline != null && polyline.getRelatedObject() instanceof KmlPlacemark) {
+                                KmlPlacemark linePlacemark = (KmlPlacemark) polyline.getRelatedObject();
+                                String lineToNodeId = linePlacemark.getExtendedData("ToNodeId");
+                                if (selectedNodeID != null && selectedNodeID.equals(lineToNodeId)) {
+                                    selectedNodeVoltage = linePlacemark.getExtendedData("Voltage");
+                                    break;
+                                }
+                            }
+                        }
+                    }
+                    if (TextUtils.isEmpty(selectedNodeVoltage)) {
+                        for (Polyline polyline : UnBalSectionId.values()) {
+                            if (polyline != null && polyline.getRelatedObject() instanceof KmlPlacemark) {
+                                KmlPlacemark linePlacemark = (KmlPlacemark) polyline.getRelatedObject();
+                                String lineToNodeId = linePlacemark.getExtendedData("ToNodeId");
+                                if (selectedNodeID != null && selectedNodeID.equals(lineToNodeId)) {
+                                    selectedNodeVoltage = linePlacemark.getExtendedData("Voltage");
+                                    break;
+                                }
+                            }
+                        }
+                    }
+                    if (TextUtils.isEmpty(selectedNodeVoltage)) {
+                        selectedNodeVoltage = kmlPlacemark.getExtendedData("Voltage");
+                    }
                     newSectionGeoPointList.clear();
                     coordinateList.clear();
                     newSectionGeoPointList.add(marker1.getPosition());

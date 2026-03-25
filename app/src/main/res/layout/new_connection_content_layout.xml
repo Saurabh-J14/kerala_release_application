@@ -8,7 +8,7 @@
     android:layout_height="wrap_content"
     android:background="@color/white"
     android:baselineAligned="false"
-    android:visibility="visible"
+    android:visibility="gone"
     android:orientation="vertical">
 
     <androidx.cardview.widget.CardView
