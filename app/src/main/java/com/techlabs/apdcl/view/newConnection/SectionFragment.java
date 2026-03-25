@@ -127,10 +127,11 @@ public class SectionFragment extends Fragment {
         assert bundle != null;
         JsonObject jsonObject = new JsonObject();
         jsonObject.addProperty("NetworkId", bundle.getString("Network"));
-        jsonObject.addProperty("Type", "Equipment");
+        jsonObject.addProperty("Type", "Voltage");
         jsonObject.addProperty("Subtype", eqType);
-        jsonObject.addProperty("UserType", "Survey");
+        jsonObject.addProperty("UserType", prefManager.getUserType());
         jsonObject.addProperty("CYMDBNET", prefManager.getDBName());
+        jsonObject.addProperty("Voltage", bundle.getString("Voltage"));
         String AccessToken = prefManager.getAccessToken();
         ApiInterface apiInterface = RetrofitClient.getClient().create(ApiInterface.class);
         Call<EquipmentModel> call = apiInterface.getEquipmentData("Bearer " + AccessToken, jsonObject);
@@ -141,9 +142,12 @@ public class SectionFragment extends Fragment {
                 if (response.code() == 200) {
                     try {
                         EquipmentModel equipmentModel = response.body();
-                        assert equipmentModel != null;
-                        if (!equipmentModel.getAllEquipmentId().getEquipmentId().isEmpty()) {
-                            cableIdList = equipmentModel.getAllEquipmentId().getEquipmentId().toArray(new String[0]);
+                        if (equipmentModel != null && equipmentModel.getEquipmentId() != null && !equipmentModel.getEquipmentId().isEmpty()) {
+                            cableIdList = equipmentModel.getEquipmentId().toArray(new String[0]);
+                            ArrayAdapter<String> adapters = new ArrayAdapter<>(requireContext(), R.layout.custom_spinner, cableIdList);
+                            binding.cableIdSpinnerBar.setAdapter(adapters);
+                        } else {
+                            cableIdList = new String[]{"DEFAULT"};
                             ArrayAdapter<String> adapters = new ArrayAdapter<>(requireContext(), R.layout.custom_spinner, cableIdList);
                             binding.cableIdSpinnerBar.setAdapter(adapters);
                         }
