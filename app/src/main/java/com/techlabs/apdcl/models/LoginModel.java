@@ -37,6 +37,9 @@ public class LoginModel {
     @SerializedName("permissions")
     List<Permissions> permissions;
 
+    @SerializedName("start_time")
+    String start_time;
+
 
     public void setRefresh(String refresh) {
         this.refresh = refresh;
@@ -99,6 +102,13 @@ public class LoginModel {
     }
     public List<Permissions> getPermissions() {
         return permissions;
+    }
+    public String getStartTime() {
+        return start_time;
+    }
+
+    public void setStartTime(String start_time) {
+        this.start_time = start_time;
     }
 
     public class Permissions {

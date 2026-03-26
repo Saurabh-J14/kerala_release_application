@@ -36,6 +36,7 @@ import com.techlabs.apdcl.models.dashboard.DatabaseModel;
 import com.techlabs.apdcl.retrofit.ApiInterface;
 import com.techlabs.apdcl.retrofit.RetrofitClient;
 import com.techlabs.apdcl.view.activity.LoginActivity;
+import com.techlabs.apdcl.view.activity.Profile;
 
 import java.util.List;
 import java.util.Objects;
@@ -80,6 +81,10 @@ public class DashboardFragment extends Fragment {
             TextView userLetter = profileView.findViewById(R.id.userProfile);
             String name = prefManager.getName();
             userLetter.setText(name != null && !name.isEmpty() ? name.substring(0, 1).toUpperCase() : "U");
+            profileView.setOnClickListener(v -> {
+                startActivity(new Intent(requireActivity(), Profile.class));
+            });
+
         } else {
             Log.e("DashboardFragment", "menu_profile item NOT FOUND");
         }
@@ -107,6 +112,10 @@ public class DashboardFragment extends Fragment {
                 return true;
             }
 
+            if (id == R.id.menu_profile) {
+                startActivity(new Intent(requireActivity(), Profile.class));
+                return true;
+            }
             if (id == R.id.menu_profile) {
                 return true;
             }

@@ -8,6 +8,7 @@ import com.techlabs.apdcl.models.Line.Cable;
 import com.techlabs.apdcl.models.Line.Overhead;
 import com.techlabs.apdcl.models.Line.Unbalanced;
 import com.techlabs.apdcl.models.LoginModel;
+import com.techlabs.apdcl.models.Logout;
 import com.techlabs.apdcl.models.NetworkResponse;
 import com.techlabs.apdcl.models.PhaseStatus;
 import com.techlabs.apdcl.models.ProjectModel;
@@ -57,6 +58,9 @@ public interface ApiInterface {
 
     @POST("AdminPanel/user/loginNew/")
     Call<LoginModel> getLogin(@Body JsonObject jsonObject);
+
+    @POST("AdminPanel/user/logout/")
+    Call<Logout> logout(@Body JsonObject jsonObject);
 
     @GET("Project/")
     Call<ProjectModel> getProject(@Header("Authorization") String accessToken, @Query("user_id") String userId);

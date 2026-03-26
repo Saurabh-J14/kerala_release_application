@@ -159,6 +159,9 @@ public class LoginActivity extends AppCompatActivity {
                                 prefManager.setUserType(loginModel.getUsertype());
                                 prefManager.setAccessToken(loginModel.getAccess());
                                 prefManager.setName(loginModel.getName());
+                                prefManager.setEmail(loginModel.getEmail());
+                                prefManager.setLastLogin(loginModel.getStartTime());
+
                                 getProjectList(loginModel.getAccess(), loginModel.getUsername());
                                 startActivity(new Intent(LoginActivity.this, SplashScreen.class));
                                 finish();
