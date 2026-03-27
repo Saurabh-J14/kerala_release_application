@@ -27,6 +27,16 @@ public class PrefManager {
     private final String Report = "report_selection";
     private static final String Profile_Name = "Name";
     private final String Database_Survey = "DATABASE_SURVEY";
+    private final String Designation = "Designation";
+    private final String Email = "Email";
+    private final String Mobile = "Mobile";
+    private final String Date_Joined = "Date_Joined";
+    private final String Place_Of_Work = "Place_Of_Work";
+    private final String Region = "Region";
+    private final String Zone = "Zone";
+    private final String Circle = "Circle";
+    private final String lastLogin = "lastLogin";
+    private final String lastLogout = "lastLogout";
 
     public PrefManager(Context context) {
         this.context = context;
@@ -136,6 +146,99 @@ public class PrefManager {
     }
     public String getName() {
         return pref.getString(Profile_Name, "");
+    }
+
+    public String getDesignation() {
+        return this.pref.getString(Designation, "");
+    }
+
+    public void setDesignation(String b) {
+        this.editor.putString(Designation, b);
+        this.editor.commit();
+    }
+
+    public String getEmail() {
+        return this.pref.getString(Email, "");
+    }
+
+    public void setEmail(String b) {
+        this.editor.putString(Email, b);
+        this.editor.commit();
+    }
+
+
+
+    public String getMobile() {
+        return this.pref.getString(Mobile, "");
+    }
+
+    public void setMobile(String b) {
+        this.editor.putString(Mobile, b);
+        this.editor.commit();
+    }
+
+    public String getDate_Joined() {
+        return this.pref.getString(Date_Joined, "");
+    }
+
+    public void setDate_Joined(String b) {
+        this.editor.putString(Date_Joined, b);
+        this.editor.commit();
+    }
+
+    public String getPlace_Of_Work() {
+        return this.pref.getString(Place_Of_Work, "");
+    }
+
+    public void setPlace_Of_Work(String b) {
+        this.editor.putString(Place_Of_Work, b);
+        this.editor.commit();
+    }
+
+    public String getRegion() {
+        return this.pref.getString(Region, "");
+    }
+
+    public void setRegion(String b) {
+        this.editor.putString(Region, b);
+        this.editor.commit();
+    }
+
+    public String getZone() {
+        return this.pref.getString(Zone, "");
+    }
+
+    public void setZone(String b) {
+        this.editor.putString(Zone, b);
+        this.editor.commit();
+    }
+
+    public String getCircle() {
+        return this.pref.getString(Circle, "");
+    }
+
+    public void setCircle(String b) {
+        this.editor.putString(Circle, b);
+        this.editor.commit();
+    }
+
+    public String getLastLogin() {
+        return this.pref.getString(lastLogin, "");
+    }
+
+    public void setLastLogin(String b) {
+        this.editor.putString(lastLogin, b);
+        this.editor.commit();
+
+    }
+
+    public String getLastLogout() {
+        return this.pref.getString(lastLogout, "");
+    }
+
+    public void setLastLogout(String b) {
+        this.editor.putString(lastLogout, b);
+        this.editor.commit();
     }
 
     public List<String> getConsumerClasses() {

@@ -397,6 +397,8 @@
     <string name="recloser">Recloser</string>
     <string name="search">Search</string>
 
+    <string name="contact_info">Contact Info</string>
+
     <string-array name="status">
         <item>Connected</item>
         <item>DisConnected</item>

@@ -27,8 +27,11 @@ import androidx.core.content.res.ResourcesCompat;
 import com.google.gson.JsonObject;
 import com.techlabs.apdcl.R;
 
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.Locale;
 
 public class ResponseDataUtils {
 
@@ -255,7 +258,21 @@ public class ResponseDataUtils {
         canvas.drawBitmap(sourceBitmap, 0, 0, paint);
         return resultBitmap;
     }
+    public static String formatDateTime(String inputDateTime) {
 
+        // Input format
+        DateTimeFormatter inputFormatter =
+                DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
+
+        // Output format: feb 18, 2025 - 09:30 am
+        DateTimeFormatter outputFormatter =
+                DateTimeFormatter.ofPattern("MMM dd, yyyy - hh:mm a", Locale.ENGLISH);
+
+        LocalDateTime dateTime =
+                LocalDateTime.parse(inputDateTime, inputFormatter);
+
+        return dateTime.format(outputFormatter).toLowerCase();
+    }
     public static double getSafeDouble(JsonObject obj, String key) {
         try {
             if (obj != null && obj.has(key) && !obj.get(key).isJsonNull()) {
