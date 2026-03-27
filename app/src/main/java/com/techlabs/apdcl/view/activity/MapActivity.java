@@ -2307,6 +2307,74 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                             }
                         }
 
+                        if (!responseData1.getJSONObject("output").getJSONObject("sectionnodev").getJSONArray("features").toString().contains("[]")) {
+                            JSONObject sectionNodeObject = responseData1.getJSONObject("output").getJSONObject("sectionnodev");
+                            for (int i = 0; i < sectionNodeObject.getJSONArray("features").length(); i++) {
+                                JSONObject geometry = sectionNodeObject.getJSONArray("features").getJSONObject(i).getJSONObject("geometry");
+                                if ("LineString".equalsIgnoreCase(geometry.getString("type"))) {
+                                    for (int j = 0; j < geometry.getJSONArray("coordinates").length(); j++) {
+                                        JSONArray point = geometry.getJSONArray("coordinates").getJSONArray(j);
+                                        GeoPoint latLon = UTMConversion.convert(point.getDouble(0), point.getDouble(1));
+                                        geometry.getJSONArray("coordinates").put(j, new JSONArray().put(latLon.getLongitude()).put(latLon.getLatitude()));
+                                    }
+                                } else if ("MultiLineString".equalsIgnoreCase(geometry.getString("type"))) {
+                                    for (int j = 0; j < geometry.getJSONArray("coordinates").length(); j++) {
+                                        JSONArray line = geometry.getJSONArray("coordinates").getJSONArray(j);
+                                        for (int k = 0; k < line.length(); k++) {
+                                            JSONArray point = line.getJSONArray(k);
+                                            GeoPoint latLon = UTMConversion.convert(point.getDouble(0), point.getDouble(1));
+                                            line.put(k, new JSONArray().put(latLon.getLongitude()).put(latLon.getLatitude()));
+                                        }
+                                    }
+                                }
+                            }
+
+                            KmlFeature.Styler styler = new SectionNodeKmlStyler(Color.BLACK, binding.map);
+                            if (sectionNodeKml != null) {
+                                sectionNodeKml.parseGeoJSON(sectionNodeObject.toString());
+                                FolderOverlay folderOverlay = (FolderOverlay) sectionNodeKml.mKmlRoot.buildOverlay(binding.map, null, styler, sectionNodeKml);
+                                if (sectionFolderOverLay != null) {
+                                    sectionFolderOverLay.add(folderOverlay);
+                                } else {
+                                    sectionFolderOverLay = new FolderOverlay();
+                                    sectionFolderOverLay.add(folderOverlay);
+                                    binding.map.getOverlays().add(sectionFolderOverLay);
+                                }
+
+                                if (SecNodeObject == null) {
+                                    SecNodeObject = new JSONObject(sectionNodeObject.toString());
+                                } else {
+                                    JSONArray existingFeatures = SecNodeObject.optJSONArray("features");
+                                    JSONArray newFeatures = sectionNodeObject.optJSONArray("features");
+                                    if (existingFeatures != null && newFeatures != null) {
+                                        for (int i = 0; i < newFeatures.length(); i++) {
+                                            existingFeatures.put(newFeatures.get(i));
+                                        }
+                                    }
+                                }
+                            } else {
+                                SecNodeObject = new JSONObject(sectionNodeObject.toString());
+                                sectionNodeKml = new KmlDocument();
+                                sectionNodeKml.parseGeoJSON(SecNodeObject.toString());
+                                sectionFolderOverLay = (FolderOverlay) sectionNodeKml.mKmlRoot.buildOverlay(binding.map, null, styler, sectionNodeKml);
+                                binding.map.getOverlays().add(sectionFolderOverLay);
+                            }
+
+                            JSONArray sectionFeatures = sectionNodeObject.optJSONArray("features");
+                            if (sectionFeatures != null) {
+                                for (int i = 0; i < sectionFeatures.length(); i++) {
+                                    JSONObject properties = sectionFeatures.optJSONObject(i) != null
+                                            ? sectionFeatures.optJSONObject(i).optJSONObject("properties")
+                                            : null;
+                                    String deviceNumber = properties != null ? properties.optString("DeviceNumber") : null;
+                                    if (!TextUtils.isEmpty(deviceNumber) && !spLineSectionList.contains(deviceNumber)) {
+                                        spLineSectionList.add(deviceNumber);
+                                    }
+                                }
+                            }
+                            binding.map.invalidate();
+                        }
+
                         if (!responseData1.getJSONObject("output").getJSONObject("node_data2").getJSONArray("features").toString().contains("[]")) {
                             JSONObject nodeObject = responseData1.getJSONObject("output").getJSONObject("node_data2");
                             for (int i = 0; i < nodeObject.getJSONArray("features").length(); i++) {
