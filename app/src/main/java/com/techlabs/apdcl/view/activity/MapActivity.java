@@ -32,6 +32,7 @@ import android.graphics.Typeface;
 import android.graphics.drawable.BitmapDrawable;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
+import android.content.pm.PackageManager;
 import android.os.AsyncTask;
 import android.os.Bundle;
 import android.os.StrictMode;
@@ -72,6 +73,8 @@ import androidx.core.view.GravityCompat;
 import androidx.drawerlayout.widget.DrawerLayout;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
 
 import com.airbnb.lottie.LottieAnimationView;
 import com.google.android.material.snackbar.Snackbar;
@@ -161,8 +164,10 @@ import org.osmdroid.views.overlay.Polyline;
 import java.lang.reflect.Type;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
@@ -326,7 +331,10 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
     @SuppressLint({"ClickableViewAccessibility", "MissingInflatedId", "WrongViewCast", "NonConstantResourceId", "UseCompatLoadingForDrawables", "NotifyDataSetChanged"})
     @Override
     protected void onCreate(Bundle savedInstanceState) {
-        StrictMode.ThreadPolicy policy = new StrictMode.ThreadPolicy.Builder().permitAll().build();
+        StrictMode.ThreadPolicy policy = new StrictMode.ThreadPolicy.Builder()
+                .permitAll()
+                .permitUnbufferedIo()
+                .build();
         StrictMode.setThreadPolicy(policy);
         Configuration.getInstance().load(this, PreferenceManager.getDefaultSharedPreferences(this));
         binding = ActivityMapBinding.inflate(getLayoutInflater());
@@ -922,6 +930,32 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
         TextView textView = (TextView) binding.search.findViewById(id);
         textView.setTextColor(Color.BLACK);
         textView.setHintTextColor(Color.BLACK);
+        binding.navigationmenu.post(() -> {
+            int indicatorStart = (int) (8 * getResources().getDisplayMetrics().density);
+            int indicatorEnd = (int) (30 * getResources().getDisplayMetrics().density);
+            binding.navigationmenu.setIndicatorBoundsRelative(indicatorStart, indicatorEnd);
+        });
+        /*if (!TextUtils.isEmpty(prefManager.getName())) {
+            String[] parts = prefManager.getName().trim().toLowerCase(Locale.ROOT).split("\\s+");
+            StringBuilder formattedName = new StringBuilder();
+            for (String part : parts) {
+                if (part.isEmpty()) {
+                    continue;
+                }
+                if (formattedName.length() > 0) {
+                    formattedName.append(" ");
+                }
+                formattedName.append(Character.toUpperCase(part.charAt(0))).append(part.substring(1));
+            }
+            binding.navUserName.setText(formattedName.toString());
+        } else {
+            binding.navUserName.setText(getString(R.string.utilitynet_app));
+        }*/
+        try {
+            binding.navVersion.setText("Version " + getPackageManager().getPackageInfo(getPackageName(), 0).versionName);
+        } catch (PackageManager.NameNotFoundException e) {
+            binding.navVersion.setText("Version");
+        }
 
         binding.drawerBtn.setColorFilter(getColor(R.color.blue));
         binding.searchIcon.setColorFilter(getColor(R.color.blue));
@@ -941,6 +975,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
         binding.drawLine.setColorFilter(getColor(R.color.blue));
         binding.toolsToggleBtn.setColorFilter(getColor(R.color.white));
         binding.reloadNetwork.setVisibility(View.GONE);
+        binding.navLogo.setOnClickListener(v -> startActivity(new Intent(MapActivity.this, Profile.class)));
 
         binding.drawerBtn.setOnClickListener(v -> {
             if (!binding.drawerLayout.isDrawerOpen(GravityCompat.START)) {
@@ -3810,88 +3845,6 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
             super.onPostExecute(folderOverlay);
             progressBarLayout.setVisibility(View.GONE);
 
-           /* if (CableFolderOverLay != null) {
-                binding.map.getOverlays().add(CableFolderOverLay);
-            }
-
-            if (OverheadFolderOverLay != null) {
-                binding.map.getOverlays().add(OverheadFolderOverLay);
-            }
-
-            if (UnBalanceFolderOverLay != null) {
-                binding.map.getOverlays().add(UnBalanceFolderOverLay);
-            }
-
-            if (sectionFolderOverLay != null) {
-                binding.map.getOverlays().add(sectionFolderOverLay);
-            }
-
-            if (substationOverLay != null) {
-                binding.map.getOverlays().add(substationOverLay);
-
-            }
-
-            if (SourceOverLay != null) {
-                binding.map.getOverlays().add(SourceOverLay);
-            }
-
-            if (mList != null && !mList.isEmpty()) {
-                adapters = new FiltersAdapter(MapActivity.this, R.layout.activity_map, R.id.first_tv, mList);
-                binding.searchView.setAdapter(adapters);
-            }
-
-            if (continentList != null && !continentList.isEmpty()) {
-                adapter = new ExpandableDeviceAdapter(MapActivity.this, continentList);
-                binding.navigationmenu.setAdapter(adapter);
-            }
-
-            if (!intent.getStringExtra("Type").equals("NSC")) {
-                if (!isBounding) {
-                    if (CableKml != null) {
-                        BoundingBox boundingBox = CableKml.mKmlRoot.getBoundingBox();
-                        mMapView.zoomToBoundingBox(boundingBox, true);
-                        mMapView.getBoundingBox().getCenter();
-                        mMapView.getController().setZoom(7.0);
-                        mMapView.getController().setCenter(boundingBox.getCenter());
-                        mMapView.zoomToBoundingBox(boundingBox.increaseByScale(1.3f), true);
-                        isBounding = true;
-                        mMapView.invalidate();
-                    } else if (OverHeadKml != null) {
-                        BoundingBox boundingBox = OverHeadKml.mKmlRoot.getBoundingBox();
-                        mMapView.zoomToBoundingBox(boundingBox, true);
-                        mMapView.getBoundingBox().getCenter();
-                        mMapView.getController().setZoom(7.0);
-                        mMapView.getController().setCenter(boundingBox.getCenter());
-                        mMapView.zoomToBoundingBox(boundingBox.increaseByScale(1.3f), true);
-                        isBounding = true;
-                        mMapView.invalidate();
-                    }
-                } else {
-                    binding.map.invalidate();
-                }
-            } else {
-                if (intent.getStringExtra("NearstConsumerNo") != null && !Objects.requireNonNull(intent.getStringExtra("NearstConsumerNo")).isEmpty() && intent.getStringExtra("DeviceType") != null && !Objects.requireNonNull(intent.getStringExtra("DeviceType")).isEmpty()) {
-                    getDeviceLocation(intent.getStringExtra("NearstConsumerNo"), "42", prefManager.getUserType());
-                }
-            }
-
-            if (!selectedFeeder.isEmpty()) {
-                getNetworkData(selectedFeeder.get(0));
-            }
-
-            if (!isTopology) {
-                if (intent.getStringArrayListExtra("NetworkId") != null) {
-                    JsonArray jsonArray = new Gson().toJsonTree(intent.getStringArrayListExtra("NetworkId")).getAsJsonArray();
-                    getTopology(jsonArray);
-                    isTopology = true;
-                }
-            }
-
-            if (!intent.getStringExtra("Type").equals("NSC")) {
-                if (intent.getStringExtra("NearstConsumerNo") != null && !Objects.requireNonNull(intent.getStringExtra("NearstConsumerNo")).isEmpty() && intent.getStringExtra("DeviceType") != null && !Objects.requireNonNull(intent.getStringExtra("DeviceType")).isEmpty()) {
-                    getDevices(intent.getStringExtra("NearstConsumerNo"), Objects.requireNonNull(intent.getStringExtra("DeviceType")), prefManager.getUserType());
-                }
-            }*/
             try {
                 ArrayList<BoundingBox> bboxes = new ArrayList<>();
 
@@ -7238,38 +7191,36 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
 
     private class ExpandableDeviceAdapter extends BaseExpandableListAdapter {
 
-        private Context context;
-        private ArrayList<Continent> continentList;
-        private ArrayList<Continent> originalList;
+        private final Context context;
+        private final ArrayList<Continent> originalList;
+        private final ArrayList<NavigationSection> navigationSections = new ArrayList<>();
+        private final HashSet<String> expandedKeys = new HashSet<>();
 
         public ExpandableDeviceAdapter(Context context, ArrayList<Continent> continentList) {
             this.context = context;
-            this.continentList = new ArrayList<Continent>();
-            this.continentList.addAll(continentList);
             this.originalList = new ArrayList<Continent>();
             this.originalList.addAll(continentList);
+            buildSections(continentList);
         }
 
         @Override
         public int getGroupCount() {
-            return continentList.size();
+            return navigationSections.size();
         }
 
         @Override
         public int getChildrenCount(int groupPosition) {
-            ArrayList<DType> countryList = continentList.get(groupPosition).getDeviceList();
-            return countryList.size();
+            return navigationSections.get(groupPosition).getChildren().size();
         }
 
         @Override
         public Object getGroup(int groupPosition) {
-            return continentList.get(groupPosition);
+            return navigationSections.get(groupPosition);
         }
 
         @Override
         public Object getChild(int groupPosition, int childPosition) {
-            ArrayList<DType> countryList = continentList.get(groupPosition).getDeviceList();
-            return countryList.get(childPosition);
+            return navigationSections.get(groupPosition).getChildren().get(childPosition);
         }
 
         @Override
@@ -7289,73 +7240,73 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
 
         @Override
         public View getGroupView(int groupPosition, boolean isExpanded, View convertView, ViewGroup parent) {
-            Continent continent = (Continent) getGroup(groupPosition);
+            NavigationSection navigationSection = (NavigationSection) getGroup(groupPosition);
             if (convertView == null) {
                 LayoutInflater layoutInflater = (LayoutInflater) this.context.getSystemService(Context.LAYOUT_INFLATER_SERVICE);
                 convertView = layoutInflater.inflate(R.layout.row_first, null);
             }
-            TextView listTitleTextView = (TextView) convertView.findViewById(R.id.first_tv);
+            TextView listTitleTextView = convertView.findViewById(R.id.first_tv);
+            TextView countTextView = convertView.findViewById(R.id.first_count_tv);
             listTitleTextView.setTypeface(null, Typeface.BOLD);
-            listTitleTextView.setTextSize(14);
+            listTitleTextView.setTextSize(16);
             listTitleTextView.setTextColor(MapActivity.this.getColor(R.color.blue));
-            listTitleTextView.setText(continent.getName());
+            listTitleTextView.setText(navigationSection.getTitle());
+            countTextView.setText(String.valueOf(navigationSection.getChildren().size()));
             return convertView;
         }
 
         @SuppressLint({"InflateParams", "UseCompatLoadingForDrawables"})
         @Override
         public View getChildView(int groupPosition, int childPosition, boolean isLastChild, View convertView, ViewGroup parent) {
-            DType type = (DType) getChild(groupPosition, childPosition);
             if (convertView == null) {
                 LayoutInflater layoutInflater = (LayoutInflater) this.context.getSystemService(Context.LAYOUT_INFLATER_SERVICE);
                 convertView = layoutInflater.inflate(R.layout.row_second, null);
-
             }
             TextView tv = convertView.findViewById(R.id.row_second_tv);
             TextView dTypeTv = convertView.findViewById(R.id.dType_tv);
-
             ImageView img = convertView.findViewById(R.id.arro_imageview);
-            img.setVisibility(View.GONE);
+            RecyclerView recyclerView = convertView.findViewById(R.id.main_recyclervie);
+            View childContainer = convertView.findViewById(R.id.child_row_container);
+            View expandableLayout = convertView.findViewById(R.id.expandable_layout);
+            Object child = getChild(groupPosition, childPosition);
 
             tv.setTypeface(null, Typeface.BOLD);
-            tv.setText(type.getName());
-            dTypeTv.setText(String.valueOf(type.getType()));
-            tv.setOnClickListener(view -> {
-                if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(MapActivity.this)) {
-                    if (!tv.getText().toString().trim().isEmpty() && !tv.getText().toString().trim().equals("null") && !dTypeTv.getText().toString().trim().isEmpty() && !dTypeTv.getText().toString().trim().equals("null") && prefManager.getUserType() != null) {
-                        getDevices(tv.getText().toString().trim(), dTypeTv.getText().toString(), prefManager.getUserType());
+            recyclerView.setNestedScrollingEnabled(false);
+            recyclerView.setLayoutManager(new LinearLayoutManager(context));
+            int rowIndent = (int) (18 * context.getResources().getDisplayMetrics().density);
+            int nestedIndent = (int) (14 * context.getResources().getDisplayMetrics().density);
+            childContainer.setPadding(rowIndent, childContainer.getPaddingTop(), childContainer.getPaddingRight(), childContainer.getPaddingBottom());
+            expandableLayout.setPadding(nestedIndent, expandableLayout.getPaddingTop(), expandableLayout.getPaddingRight(), expandableLayout.getPaddingBottom());
+
+            if (child instanceof DType) {
+                DType type = (DType) child;
+                tv.setText(type.getName());
+                dTypeTv.setText(String.valueOf(type.getType()));
+                img.setVisibility(View.GONE);
+                recyclerView.setVisibility(View.GONE);
+                childContainer.setOnClickListener(view -> openNavigationItem(type.getName(), String.valueOf(type.getType())));
+            } else {
+                Continent continent = (Continent) child;
+                String key = groupPosition + "_" + childPosition;
+                boolean expanded = expandedKeys.contains(key);
+                tv.setText(continent.getName());
+                dTypeTv.setText("");
+                img.setVisibility(View.VISIBLE);
+                img.setRotation(expanded ? 90f : 0f);
+                recyclerView.setAdapter(new NestedDeviceAdapter(continent.getDeviceList()));
+                recyclerView.setVisibility(expanded ? View.VISIBLE : View.GONE);
+                childContainer.setOnClickListener(view -> {
+                    if (expandedKeys.contains(key)) {
+                        expandedKeys.remove(key);
+                        recyclerView.setVisibility(View.GONE);
+                        img.animate().rotation(0f).setDuration(180).start();
                     } else {
-                        Snackbar snack = Snackbar.make(findViewById(android.R.id.content), "Not Found LatLon", Snackbar.LENGTH_LONG);
-                        snack.show();
+                        expandedKeys.add(key);
+                        recyclerView.setVisibility(View.VISIBLE);
+                        img.animate().rotation(90f).setDuration(180).start();
                     }
-                } else {
-                    final Dialog dialog = new Dialog(MapActivity.this);
-                    dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
-                    dialog.setContentView(R.layout.no_internet_dialog);
-                    dialog.getWindow().setBackgroundDrawable(MapActivity.this.getDrawable(R.drawable.pop_background));
-                    LottieAnimationView lottieAnimationView = dialog.findViewById(R.id.animation_view);
-                    Button RetryBtn = dialog.findViewById(R.id.btnDialog);
-                    lottieAnimationView.playAnimation();
-                    RetryBtn.setOnClickListener(new View.OnClickListener() {
-                        @Override
-                        public void onClick(View view) {
-                            if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(MapActivity.this)) {
-                                if (prefManager.getUserType() != null) {
-                                    binding.drawerLayout.closeDrawer(GravityCompat.START);
-                                    getDevices(tv.getText().toString().trim(), dTypeTv.getText().toString(), prefManager.getUserType());
-                                    dialog.dismiss();
-                                } else {
-                                    Snackbar snack = Snackbar.make(findViewById(android.R.id.content), "UserType null ", Snackbar.LENGTH_INDEFINITE);
-                                    snack.show();
-                                }
-                            }
-                        }
-                    });
-                    dialog.setCanceledOnTouchOutside(false);
-                    dialog.setCancelable(false);
-                    dialog.show();
-                }
-            });
+                });
+            }
 
             return convertView;
         }
@@ -7367,25 +7318,154 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
 
         public void filterData(String query) {
             query = query.toLowerCase();
-            continentList.clear();
+            ArrayList<Continent> filteredList = new ArrayList<>();
             if (query.isEmpty()) {
-                continentList.addAll(originalList);
+                filteredList.addAll(originalList);
             } else {
                 for (Continent continent : originalList) {
-                    ArrayList<DType> countryList = continent.getDeviceList();
-                    ArrayList<DType> newList = new ArrayList<DType>();
-                    for (DType country : countryList) {
-                        if (country.getName().toLowerCase().contains(query)) {
-                            newList.add(country);
+                    ArrayList<DType> deviceList = continent.getDeviceList();
+                    ArrayList<DType> filteredDevices = new ArrayList<DType>();
+                    if (continent.getName().toLowerCase().contains(query)) {
+                        filteredDevices.addAll(deviceList);
+                    } else {
+                        for (DType device : deviceList) {
+                            if (device.getName().toLowerCase().contains(query)) {
+                                filteredDevices.add(device);
+                            }
                         }
                     }
-                    if (newList.size() > 0) {
-                        Continent nContinent = new Continent(continent.getName(), newList);
-                        continentList.add(nContinent);
+                    if (filteredDevices.size() > 0) {
+                        filteredList.add(new Continent(continent.getName(), filteredDevices));
                     }
                 }
             }
+            expandedKeys.clear();
+            buildSections(filteredList);
             notifyDataSetChanged();
+        }
+
+        private void buildSections(ArrayList<Continent> flatList) {
+            navigationSections.clear();
+
+            ArrayList<DType> networkItems = new ArrayList<>();
+            ArrayList<Object> topologyItems = new ArrayList<>();
+            ArrayList<Object> deviceItems = new ArrayList<>();
+
+            for (Continent continent : flatList) {
+                if (continent == null || continent.getName() == null) {
+                    continue;
+                }
+
+                if (continent.getName().contains("Feeder ID")) {
+                    networkItems.addAll(continent.getDeviceList());
+                } else if (continent.getName().toLowerCase().contains("disconnected")
+                        || continent.getName().contains("Interconnection")
+                        || continent.getName().contains("Isolated")
+                        || continent.getName().contains("Loop")
+                        || continent.getName().toLowerCase().contains("source node")) {
+                    topologyItems.add(new Continent(continent.getName(), new ArrayList<>(continent.getDeviceList())));
+                } else {
+                    deviceItems.add(new Continent(continent.getName(), new ArrayList<>(continent.getDeviceList())));
+                }
+            }
+
+            ArrayList<Object> networkChildren = new ArrayList<>();
+            networkChildren.addAll(networkItems);
+            navigationSections.add(new NavigationSection("Network", networkChildren));
+            navigationSections.add(new NavigationSection("Topology", topologyItems));
+            navigationSections.add(new NavigationSection("Devices", deviceItems));
+        }
+    }
+
+    private class NestedDeviceAdapter extends RecyclerView.Adapter<NestedDeviceAdapter.NestedDeviceViewHolder> {
+
+        private final ArrayList<DType> deviceList;
+
+        NestedDeviceAdapter(ArrayList<DType> deviceList) {
+            this.deviceList = deviceList;
+        }
+
+        @NonNull
+        @Override
+        public NestedDeviceViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+            View view = LayoutInflater.from(parent.getContext()).inflate(R.layout.row_nested_item, parent, false);
+            return new NestedDeviceViewHolder(view);
+        }
+
+        @Override
+        public void onBindViewHolder(@NonNull NestedDeviceViewHolder holder, int position) {
+            DType type = deviceList.get(position);
+            holder.itemView.setOnClickListener(view -> openNavigationItem(type.getName(), String.valueOf(type.getType())));
+            holder.title.setText(type.getName());
+        }
+
+        @Override
+        public int getItemCount() {
+            return deviceList.size();
+        }
+
+        class NestedDeviceViewHolder extends RecyclerView.ViewHolder {
+            private final TextView title;
+
+            NestedDeviceViewHolder(@NonNull View itemView) {
+                super(itemView);
+                title = itemView.findViewById(R.id.nested_item_tv);
+            }
+        }
+    }
+
+    private static class NavigationSection {
+        private final String title;
+        private final ArrayList<Object> children;
+
+        NavigationSection(String title, ArrayList<Object> children) {
+            this.title = title;
+            this.children = children;
+        }
+
+        String getTitle() {
+            return title;
+        }
+
+        ArrayList<Object> getChildren() {
+            return children;
+        }
+    }
+
+    private void openNavigationItem(String deviceNumber, String deviceType) {
+        if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(MapActivity.this)) {
+            if (!deviceNumber.trim().isEmpty() && !deviceNumber.trim().equals("null") && !deviceType.trim().isEmpty() && !deviceType.trim().equals("null") && prefManager.getUserType() != null) {
+                getDevices(deviceNumber.trim(), deviceType, prefManager.getUserType());
+            } else {
+                Snackbar snack = Snackbar.make(findViewById(android.R.id.content), "Not Found LatLon", Snackbar.LENGTH_LONG);
+                snack.show();
+            }
+        } else {
+            final Dialog dialog = new Dialog(MapActivity.this);
+            dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
+            dialog.setContentView(R.layout.no_internet_dialog);
+            dialog.getWindow().setBackgroundDrawable(MapActivity.this.getDrawable(R.drawable.pop_background));
+            LottieAnimationView lottieAnimationView = dialog.findViewById(R.id.animation_view);
+            Button RetryBtn = dialog.findViewById(R.id.btnDialog);
+            lottieAnimationView.playAnimation();
+            RetryBtn.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View view) {
+                    if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(MapActivity.this)) {
+                        if (prefManager.getUserType() != null) {
+                            binding.drawerLayout.closeDrawer(GravityCompat.START);
+                            getDevices(deviceNumber.trim(), deviceType, prefManager.getUserType());
+                            dialog.dismiss();
+                        } else {
+                            Snackbar snack = Snackbar.make(findViewById(android.R.id.content), "UserType null ", Snackbar.LENGTH_INDEFINITE);
+                            snack.show();
+                        }
+                    }
+                }
+            });
+            dialog.setCanceledOnTouchOutside(false);
+            dialog.setCancelable(false);
+            dialog.show();
         }
     }
 
@@ -9480,9 +9560,11 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                     for (Polyline polyline : CaSectionId.values()) {
                         if (polyline != null && polyline.getRelatedObject() instanceof KmlPlacemark) {
                             KmlPlacemark linePlacemark = (KmlPlacemark) polyline.getRelatedObject();
+                            String lineFromNodeId = linePlacemark.getExtendedData("FromNodeId");
                             String lineToNodeId = linePlacemark.getExtendedData("ToNodeId");
-                            if (selectedNodeID != null && selectedNodeID.equals(lineToNodeId)) {
-                                selectedNodeVoltage = linePlacemark.getExtendedData("Voltage");
+                            String lineVoltage = linePlacemark.getExtendedData("Voltage");
+                            if (selectedNodeID != null && !TextUtils.isEmpty(lineVoltage) && (selectedNodeID.equals(lineToNodeId) || selectedNodeID.equals(lineFromNodeId))) {
+                                selectedNodeVoltage = lineVoltage;
                                 break;
                             }
                         }
@@ -9491,9 +9573,11 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                         for (Polyline polyline : OhSectionId.values()) {
                             if (polyline != null && polyline.getRelatedObject() instanceof KmlPlacemark) {
                                 KmlPlacemark linePlacemark = (KmlPlacemark) polyline.getRelatedObject();
+                                String lineFromNodeId = linePlacemark.getExtendedData("FromNodeId");
                                 String lineToNodeId = linePlacemark.getExtendedData("ToNodeId");
-                                if (selectedNodeID != null && selectedNodeID.equals(lineToNodeId)) {
-                                    selectedNodeVoltage = linePlacemark.getExtendedData("Voltage");
+                                String lineVoltage = linePlacemark.getExtendedData("Voltage");
+                                if (selectedNodeID != null && !TextUtils.isEmpty(lineVoltage) && (selectedNodeID.equals(lineToNodeId) || selectedNodeID.equals(lineFromNodeId))) {
+                                    selectedNodeVoltage = lineVoltage;
                                     break;
                                 }
                             }
@@ -9503,9 +9587,11 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                         for (Polyline polyline : UnBalSectionId.values()) {
                             if (polyline != null && polyline.getRelatedObject() instanceof KmlPlacemark) {
                                 KmlPlacemark linePlacemark = (KmlPlacemark) polyline.getRelatedObject();
+                                String lineFromNodeId = linePlacemark.getExtendedData("FromNodeId");
                                 String lineToNodeId = linePlacemark.getExtendedData("ToNodeId");
-                                if (selectedNodeID != null && selectedNodeID.equals(lineToNodeId)) {
-                                    selectedNodeVoltage = linePlacemark.getExtendedData("Voltage");
+                                String lineVoltage = linePlacemark.getExtendedData("Voltage");
+                                if (selectedNodeID != null && !TextUtils.isEmpty(lineVoltage) && (selectedNodeID.equals(lineToNodeId) || selectedNodeID.equals(lineFromNodeId))) {
+                                    selectedNodeVoltage = lineVoltage;
                                     break;
                                 }
                             }
@@ -9513,6 +9599,21 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                     }
                     if (TextUtils.isEmpty(selectedNodeVoltage)) {
                         selectedNodeVoltage = kmlPlacemark.getExtendedData("Voltage");
+                    }
+                    if (TextUtils.isEmpty(selectedNodeVoltage)) {
+                        for (Marker transformerMarker : transformerSectionId.values()) {
+                            if (transformerMarker != null && transformerMarker.getRelatedObject() instanceof KmlPlacemark) {
+                                KmlPlacemark transformerPlacemark = (KmlPlacemark) transformerMarker.getRelatedObject();
+                                String transformerFromNodeId = transformerPlacemark.getExtendedData("FromNodeId");
+                                String transformerToNodeId = transformerPlacemark.getExtendedData("ToNodeId");
+                                String transformerVoltage = transformerPlacemark.getExtendedData("Voltage");
+                                if (selectedNodeID != null && !TextUtils.isEmpty(transformerVoltage) &&
+                                        (selectedNodeID.equals(transformerToNodeId) || selectedNodeID.equals(transformerFromNodeId))) {
+                                    selectedNodeVoltage = transformerVoltage;
+                                    break;
+                                }
+                            }
+                        }
                     }
                     newSectionGeoPointList.clear();
                     coordinateList.clear();

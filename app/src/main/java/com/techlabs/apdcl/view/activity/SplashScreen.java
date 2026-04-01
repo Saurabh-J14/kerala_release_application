@@ -45,8 +45,7 @@ public class SplashScreen extends AppCompatActivity {
                         Animation.RELATIVE_TO_SELF, 0.5f
                 );
                 scaleAnimation.setDuration(500);
-                scaleAnimation.setRepeatMode(Animation.REVERSE);
-                scaleAnimation.setRepeatCount(Animation.INFINITE);
+                scaleAnimation.setFillAfter(true);
                 binding.imgMainLogo.startAnimation(scaleAnimation);
                 new Handler(Looper.getMainLooper()).postDelayed(() -> {
                     startActivity(new Intent(SplashScreen.this, LoginActivity.class));
@@ -54,14 +53,13 @@ public class SplashScreen extends AppCompatActivity {
                 }, 1500);
             } else {
                 ScaleAnimation scaleAnimation = new ScaleAnimation(
-                        1.0f, 1.2f,
-                        1.0f, 1.2f,
+                        1.0f, 1.4f,
+                        1.0f, 1.4f,
                         Animation.RELATIVE_TO_SELF, 0.5f,
                         Animation.RELATIVE_TO_SELF, 0.5f
                 );
-                scaleAnimation.setDuration(500);
-                scaleAnimation.setRepeatMode(Animation.REVERSE);
-                scaleAnimation.setRepeatCount(Animation.INFINITE);
+                scaleAnimation.setDuration(2000);
+                scaleAnimation.setFillAfter(true);
                 binding.imgMainLogo.startAnimation(scaleAnimation);
                 new Handler(Looper.getMainLooper()).postDelayed(new Runnable() {
                     @Override

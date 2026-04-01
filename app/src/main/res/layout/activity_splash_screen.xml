@@ -32,6 +32,7 @@
         android:textStyle="bold"
         android:text="@string/utilitynet_app"
         android:gravity="center"
+        android:layout_marginTop="10dp"
         app:layout_constraintBottom_toTopOf="@id/tvFullHeadline"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
