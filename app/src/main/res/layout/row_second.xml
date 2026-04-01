@@ -1,60 +1,62 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout
-    xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:paddingLeft="30dp"
-    android:orientation="vertical">
+    android:layout_marginStart="12dp"
+    android:layout_marginTop="4dp"
+    android:orientation="vertical"
+    android:paddingEnd="4dp">
 
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:weightSum="2.0">
-
-        <ImageView
-            android:id="@+id/arro_imageview"
+        <LinearLayout
+            android:id="@+id/child_row_container"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_weight="1.85"
-            android:src="@drawable/plus_icon"
-            android:layout_gravity="center" />
+            android:background="@drawable/rv_bg"
+            android:elevation="4dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingHorizontal="4dp"
+            android:paddingVertical="3dp">
 
-        <TextView
-            android:id="@+id/row_second_tv"
+            <ImageView
+                android:id="@+id/arro_imageview"
+                android:layout_width="25dp"
+                android:layout_height="20dp"
+                android:layout_gravity="center"
+                android:rotation="0"
+                android:src="@drawable/expand_indicater" />
+
+            <TextView
+                android:id="@+id/row_second_tv"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="6dp"
+                android:layout_weight="1"
+                android:textColor="@color/blue"
+                android:textSize="14sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/dType_tv"
+                android:layout_width="0dp"
+                android:layout_height="0dp"
+                android:visibility="gone" />
+        </LinearLayout>
+
+        <RelativeLayout
+            android:id="@+id/expandable_layout"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_weight="0.35"
-            android:paddingLeft="2sp"
-            android:text="xbnvdsdv"
-            android:textColor="@color/black"
-            android:textSize="14sp"
-            android:textStyle="bold"/>
+            android:layout_marginStart="30dp"
+            android:paddingTop="2dp">
 
-        <TextView
-            android:visibility="gone"
-            android:id="@+id/dType_tv"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_weight="0.35"
-            android:paddingLeft="2sp"
-            android:text="xbnvdsdv"
-            android:textColor="@color/black"
-            android:textSize="14sp"
-            android:textStyle="bold"/>
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/main_recyclervie"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:nestedScrollingEnabled="false"
+                android:visibility="visible" />
 
-    </LinearLayout>
-
-    <RelativeLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:id="@+id/expandable_layout">
-
-        <androidx.recyclerview.widget.RecyclerView
-            android:id="@+id/main_recyclervie"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content" />
-
-    </RelativeLayout>
+        </RelativeLayout>
 
 </LinearLayout>
