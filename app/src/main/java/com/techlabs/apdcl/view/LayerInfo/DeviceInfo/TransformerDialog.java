@@ -270,10 +270,75 @@ public class TransformerDialog extends Dialog {
             binding.overheadInfoLayout.setVisibility(View.GONE);
             binding.unbalanceInfoLayout.setVisibility(View.GONE);
             binding.headerTitle.setText("Node");
+            getNodeInfo();
         });
         binding.okbtns.setOnClickListener(v -> checkDetails());
 
         binding.canclebtns.setOnClickListener(v -> dismiss());
+    }
+    private void getNodeInfo() {
+        binding.nodeInfoLayout.setVisibility(View.GONE);
+        binding.shimmerView.setVisibility(View.VISIBLE);
+        binding.shimmerView.startShimmer();
+
+        if (prefManager.getUserType() != null) {
+            jsonObject.addProperty("UserType", prefManager.getUserType());
+            jsonObject.addProperty("CYMDBNET", prefManager.getDBName());
+            ApiInterface apiInterface = RetrofitClient.getClient().create(ApiInterface.class);
+            Call<Transformer> call = apiInterface.getTransformerData("Bearer " + prefManager.getAccessToken(), jsonObject);
+            call.enqueue(new Callback<Transformer>() {
+                @SuppressLint("SetTextI18n")
+                @Override
+                public void onResponse(@NonNull Call<Transformer> call, @NonNull Response<Transformer> response) {
+                    binding.nodeInfoLayout.setVisibility(View.VISIBLE);
+                    binding.shimmerView.stopShimmer();
+                    binding.shimmerView.setVisibility(View.GONE);
+                    if (response.code() == 200) {
+                        try {
+                            Transformer transformer = response.body();
+                            if (transformer == null || transformer.getOutput() == null) return;
+
+                            String fromNode = transformer.getOutput().getFromNodeId();
+                            if (fromNode != null && !fromNode.isEmpty() && !fromNode.equals("null")) {
+                                binding.idFromNodesTv.setText(fromNode);
+                            } else {
+                                binding.idFromNodesTv.setText("UNDEFINED");
+                            }
+
+
+                            String toNode = transformer.getOutput().getToNodeId();
+                            if (toNode != null && !toNode.isEmpty() && !toNode.equals("null")) {
+                                binding.idToNodeTv.setText(toNode);
+                            } else {
+                                binding.idToNodeTv.setText("UNDEFINED");
+                            }
+
+                            // Cord Type checkbox
+                            boolean hasNodes = (fromNode != null && !fromNode.equals("null"))
+                                    || (toNode != null && !toNode.equals("null"));
+                            binding.corTypeChk.setChecked(hasNodes);
+
+                        } catch (Exception e) {
+                            ErrorPdfLogger.logCrash(mainContext, e);
+                            e.printStackTrace();
+                        }
+                    } else {
+                        showErrorToast(response.message() + " - " + response.code(),
+                                mainContext.getString(R.string.error_msg));
+                    }
+                }
+
+                @Override
+                public void onFailure(@NonNull Call<Transformer> call, @NonNull Throwable t) {
+                    ErrorPdfLogger.logApiFailure(mainContext, "POST", "/LayermodelInfo/", t);
+                    binding.nodeInfoLayout.setVisibility(View.VISIBLE);
+                    binding.shimmerView.stopShimmer();
+                    binding.shimmerView.setVisibility(View.GONE);
+                    showErrorToast(mainContext.getString(R.string.error),
+                            mainContext.getString(R.string.error_msg));
+                }
+            });
+        }
     }
 
     private void getTransformerDetails() {
@@ -1038,8 +1103,9 @@ public class TransformerDialog extends Dialog {
 
     private void getOverheadInfo() {
         binding.overheadInfoLayout.setVisibility(View.GONE);
+        binding.shimmerView.setVisibility(View.VISIBLE);
         binding.shimmerView.startShimmer();
-        binding.shimmerView.setVisibility(View.GONE);
+//        binding.shimmerView.setVisibility(View.GONE);
         ApiInterface apiInterface = RetrofitClient.getClient().create(ApiInterface.class);
         Call<Overhead> call = apiInterface.getOverheadData("Bearer " + prefManager.getAccessToken(), requestObject);
         call.enqueue(new Callback<Overhead>() {
