@@ -4,6 +4,7 @@ import android.annotation.SuppressLint;
 import android.app.Dialog;
 import android.content.Context;
 import android.os.Bundle;
+import android.util.Log;
 import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -580,8 +581,13 @@ public class CableMoreInfoDialog extends Dialog {
                 if (response.code() == 200) {
                     try {
                         EquipmentModel equipmentModel = response.body();
-                        assert equipmentModel != null;
-                        if (!equipmentModel.getAllEquipmentId().getEquipmentId().isEmpty()) {
+                        if (equipmentModel == null) {
+                            Log.e("EQUIPMENT_RESPONSE", "Body is null");
+                            return;
+                        }
+                        if (equipmentModel.getAllEquipmentId() != null
+                                && equipmentModel.getAllEquipmentId().getEquipmentId() != null
+                                && !equipmentModel.getAllEquipmentId().getEquipmentId().isEmpty()) {
                             cableIdList = equipmentModel.getAllEquipmentId().getEquipmentId().toArray(new String[0]);
                             if (currentLineId != null && !currentLineId.equals("Undefined") && !Arrays.asList(cableIdList).contains(currentLineId)) {
                                 String[] tempList = new String[cableIdList.length + 1];
@@ -598,7 +604,12 @@ public class CableMoreInfoDialog extends Dialog {
                         binding.cableIdSpinnerBar.setText(currentLineId != null ? currentLineId : "Undefined", false);
                         idAdapter.notifyDataSetChanged();
                     } catch (Exception e) {
-                        e.getLocalizedMessage();
+                        cableIdList = currentLineId != null ? new String[]{currentLineId} : new String[]{"Undefined"};
+                        ArrayAdapter<String> idAdapter = new ArrayAdapter<>(mainContext, R.layout.custom_spinner, cableIdList);
+                        idAdapter.setDropDownViewResource(R.layout.custom_spinner);
+                        binding.cableIdSpinnerBar.setAdapter(idAdapter);
+                        binding.cableIdSpinnerBar.setText(currentLineId != null ? currentLineId : "Undefined", false);
+                        idAdapter.notifyDataSetChanged();
                     }
                 } else {
                     @SuppressLint("InflateParams")
@@ -623,6 +634,12 @@ public class CableMoreInfoDialog extends Dialog {
 
             @Override
             public void onFailure(@NonNull Call<EquipmentModel> call, @NonNull Throwable t) {
+                cableIdList = currentLineId != null ? new String[]{currentLineId} : new String[]{"Undefined"};
+                ArrayAdapter<String> idAdapter = new ArrayAdapter<>(mainContext, R.layout.custom_spinner, cableIdList);
+                idAdapter.setDropDownViewResource(R.layout.custom_spinner);
+                binding.cableIdSpinnerBar.setAdapter(idAdapter);
+                binding.cableIdSpinnerBar.setText(currentLineId != null ? currentLineId : "Undefined", false);
+                idAdapter.notifyDataSetChanged();
                 @SuppressLint("InflateParams")
                 View layout = LayoutInflater.from(mainContext).inflate(R.layout.toast_layout, null);
                 TextView Ok = layout.findViewById(R.id.okBtn);

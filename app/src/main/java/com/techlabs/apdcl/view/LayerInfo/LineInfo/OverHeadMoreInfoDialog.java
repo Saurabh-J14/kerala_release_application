@@ -4,6 +4,7 @@ import android.annotation.SuppressLint;
 import android.app.Dialog;
 import android.content.Context;
 import android.os.Bundle;
+import android.util.Log;
 import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -403,8 +404,12 @@ public class OverHeadMoreInfoDialog extends Dialog {
                 if (response.code() == 200) {
                     try {
                         EquipmentModel equipmentModel = response.body();
-                        assert equipmentModel != null;
-                        if (!equipmentModel.getAllEquipmentId().getEquipmentId().isEmpty()) {
+                        if (equipmentModel == null) {
+                            return;
+                        }
+                        if (equipmentModel.getAllEquipmentId() != null
+                                && equipmentModel.getAllEquipmentId().getEquipmentId() != null
+                                && !equipmentModel.getAllEquipmentId().getEquipmentId().isEmpty()) {
                             overHeadIdList = equipmentModel.getAllEquipmentId().getEquipmentId().toArray(new String[0]);
                             if (currentLineId != null && !currentLineId.equals("Undefined") && !Arrays.asList(overHeadIdList).contains(currentLineId)) {
                                 String[] tempList = new String[overHeadIdList.length + 1];
@@ -421,7 +426,12 @@ public class OverHeadMoreInfoDialog extends Dialog {
                         binding.overHeadLineId.setText(currentLineId != null ? currentLineId : "Undefined", false);
                         idAdapter.notifyDataSetChanged();
                     } catch (Exception e) {
-                        e.printStackTrace();
+                        overHeadIdList = currentLineId != null ? new String[]{currentLineId} : new String[]{"Undefined"};
+                        ArrayAdapter<String> idAdapter = new ArrayAdapter<>(mainContext, R.layout.custom_spinner, overHeadIdList);
+                        idAdapter.setDropDownViewResource(R.layout.custom_spinner);
+                        binding.overHeadLineId.setAdapter(idAdapter);
+                        binding.overHeadLineId.setText(currentLineId != null ? currentLineId : "Undefined", false);
+                        idAdapter.notifyDataSetChanged();
                     }
                 } else {
                     if (currentLineId != null) {
@@ -429,7 +439,7 @@ public class OverHeadMoreInfoDialog extends Dialog {
                         ArrayAdapter<String> adapters = new ArrayAdapter<>(mainContext, R.layout.custom_spinner, overHeadIdList);
                         adapters.setDropDownViewResource(R.layout.custom_spinner);
                         binding.overHeadLineId.setAdapter(adapters);
-                        binding.overHeadLineId.setSelection(0);
+                        binding.overHeadLineId.setText(currentLineId, false);
                         adapters.notifyDataSetChanged();
                     }
                     @SuppressLint("InflateParams")
@@ -452,14 +462,14 @@ public class OverHeadMoreInfoDialog extends Dialog {
 
             @Override
             public void onFailure(@NonNull Call<EquipmentModel> call, @NonNull Throwable t) {
-                if (currentLineId != null) {
-                    overHeadIdList = new String[]{currentLineId};
-                    ArrayAdapter<String> adapters = new ArrayAdapter<>(mainContext, R.layout.custom_spinner, overHeadIdList);
-                    adapters.setDropDownViewResource(R.layout.custom_spinner);
-                    binding.overHeadLineId.setAdapter(adapters);
-                    binding.overHeadLineId.setSelection(0);
-                    adapters.notifyDataSetChanged();
-                }
+                Log.e("OVERHEAD_FAILURE", "onFailure: " + t.getMessage(), t);
+                // Gson parsing error - silently fallback karo currentLineId se
+                overHeadIdList = currentLineId != null ? new String[]{currentLineId} : new String[]{"Undefined"};
+                ArrayAdapter<String> idAdapter = new ArrayAdapter<>(mainContext, R.layout.custom_spinner, overHeadIdList);
+                idAdapter.setDropDownViewResource(R.layout.custom_spinner);
+                binding.overHeadLineId.setAdapter(idAdapter);
+                binding.overHeadLineId.setText(currentLineId != null ? currentLineId : "Undefined", false);
+                idAdapter.notifyDataSetChanged();
                 @SuppressLint("InflateParams")
                 View layout = LayoutInflater.from(mainContext).inflate(R.layout.toast_layout, null);
                 TextView Ok = layout.findViewById(R.id.okBtn);

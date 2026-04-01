@@ -177,6 +177,14 @@ public class SectionFragment extends Fragment {
 
             @Override
             public void onFailure(@NonNull Call<EquipmentModel> call, @NonNull Throwable t) {
+                if (t.getMessage() != null && t.getMessage().contains("BEGIN_ARRAY")) {
+                    Log.e("PARSE_ISSUE", "Model mismatch: Array aa raha hai");
+                    cableIdList = new String[]{"DEFAULT"};
+                    ArrayAdapter<String> adapters = new ArrayAdapter<>(requireContext(), R.layout.custom_spinner, cableIdList);
+                    binding.cableIdSpinnerBar.setAdapter(adapters);
+                    return;
+                }
+
                 @SuppressLint("InflateParams")
                 View layout = LayoutInflater.from(requireContext()).inflate(R.layout.toast_layout, null);
                 TextView Ok = layout.findViewById(R.id.okBtn);
