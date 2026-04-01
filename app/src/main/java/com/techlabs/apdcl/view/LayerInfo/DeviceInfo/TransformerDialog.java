@@ -447,24 +447,24 @@ public class TransformerDialog extends Dialog {
                                             binding.fuseAtNodeval1ATv.setText(transformer.getOutput().getVal1A().toString());
                                         }
 
-                                        if (transformer.getOutput().getVal2A() != null) {
+                                        if (transformer.getOutput().getVal1B() != null) {   // ← was: getVal2A()
                                             binding.fuseAtNodeval2ATv.setText(transformer.getOutput().getVal1B().toString());
                                         }
 
-                                        if (transformer.getOutput().getVal1A() != null) {
+                                        if (transformer.getOutput().getVal1C() != null) {   // ← was: getVal1A()
                                             binding.fuseAtNodeval3ATv.setText(transformer.getOutput().getVal1C().toString());
 
                                         }
 
-                                        if (transformer.getOutput().getVal1A() != null) {
+                                        if (transformer.getOutput().getVal2A() != null) {   // ← was: getVal1A()
                                             binding.fuseAtNodeval1BTv.setText(transformer.getOutput().getVal2A().toString());
                                         }
 
-                                        if (transformer.getOutput().getVal1A() != null) {
+                                        if (transformer.getOutput().getVal2B() != null) {   // ← was: getVal1A()
                                             binding.fuseAtNodeval2BTv.setText(transformer.getOutput().getVal2B().toString());
                                         }
 
-                                        if (transformer.getOutput().getVal1A() != null) {
+                                        if (transformer.getOutput().getVal2C() != null) {   // ← was: getVal1A()
                                             binding.fuseAtNodeval3BTv.setText(transformer.getOutput().getVal2C().toString());
                                         }
 
@@ -565,8 +565,12 @@ public class TransformerDialog extends Dialog {
                     );
                     try {
                         EquipmentModel equipmentModel = response.body();
-                        assert equipmentModel != null;
-                        if (!equipmentModel.getAllEquipmentId().getEquipmentId().isEmpty()) {
+                        if (equipmentModel == null) {
+                            return;
+                        }
+                        if (equipmentModel.getAllEquipmentId() != null
+                                && equipmentModel.getAllEquipmentId().getEquipmentId() != null
+                                && !equipmentModel.getAllEquipmentId().getEquipmentId().isEmpty()) {
                             dtIdList = equipmentModel.getAllEquipmentId().getEquipmentId().toArray(new String[0]);
                             if (currentLineId != null && !currentLineId.equals("Undefined") && !Arrays.asList(dtIdList).contains(currentLineId)) {
                                 String[] tempList = new String[dtIdList.length + 1];
@@ -583,8 +587,13 @@ public class TransformerDialog extends Dialog {
                         binding.dtIDSpinner.setText(currentLineId != null ? currentLineId : "Undefined", false);
                         idAdapter.notifyDataSetChanged();
                     } catch (Exception e) {
-                        ErrorPdfLogger.logCrash(mainContext,e);
-                        e.getLocalizedMessage();
+                        ErrorPdfLogger.logCrash(mainContext, e);
+                        dtIdList = currentLineId != null ? new String[]{currentLineId} : new String[]{"Undefined"};
+                        ArrayAdapter<String> idAdapter = new ArrayAdapter<>(mainContext, R.layout.custom_spinner, dtIdList);
+                        idAdapter.setDropDownViewResource(R.layout.custom_spinner);
+                        binding.dtIDSpinner.setAdapter(idAdapter);
+                        binding.dtIDSpinner.setText(currentLineId != null ? currentLineId : "Undefined", false);
+                        idAdapter.notifyDataSetChanged();
                     }
                 } else {
                     ErrorPdfLogger.logApiError(mainContext, "POST", "/EquipmentInfo/", response.message()
@@ -605,9 +614,7 @@ public class TransformerDialog extends Dialog {
                     TextView description = layout.findViewById(R.id.descripTv);
                     header.setText(response.message() + " - " + response.code());
                     description.setText(mainContext.getString(R.string.error_msg));
-                    Ok.setOnClickListener(v -> {
-                        getEquipment();
-                    });
+                    Ok.setOnClickListener(v -> getEquipment());
                     Toast toast = new Toast(mainContext);
                     toast.setGravity(Gravity.FILL_HORIZONTAL | Gravity.BOTTOM, 0, 0);
                     toast.setDuration(Toast.LENGTH_LONG);
@@ -619,6 +626,12 @@ public class TransformerDialog extends Dialog {
             @Override
             public void onFailure(@NonNull Call<EquipmentModel> call, @NonNull Throwable t) {
                 ErrorPdfLogger.logApiFailure(mainContext, "POST", "/EquipmentInfo/", t);
+                dtIdList = currentLineId != null ? new String[]{currentLineId} : new String[]{"Undefined"};
+                ArrayAdapter<String> idAdapter = new ArrayAdapter<>(mainContext, R.layout.custom_spinner, dtIdList);
+                idAdapter.setDropDownViewResource(R.layout.custom_spinner);
+                binding.dtIDSpinner.setAdapter(idAdapter);
+                binding.dtIDSpinner.setText(currentLineId != null ? currentLineId : "Undefined", false);
+                idAdapter.notifyDataSetChanged();
                 @SuppressLint("InflateParams")
                 View layout = LayoutInflater.from(mainContext).inflate(R.layout.toast_layout, null);
                 TextView Ok = layout.findViewById(R.id.okBtn);

@@ -343,7 +343,7 @@ public class SectionDeviceDialog extends Dialog {
 
                         case R.id.threePhase:
                             if (adapter.getTitleList().contains("Section")) {
-                                if (!isThreePhase) {
+                                if (!isByPhase) {
                                     if (adapter.getItemCount() < 2 && !Objects.equals(adapter.getPageTitle(tabPosition), "SpotLoad")) {
                                         menuItem.setChecked(!menuItem.isChecked());
                                         adapter.addFragment(new SpotloadFragment("ThreePhase", phase, applicationId, mainContext), "SpotLoad Three Phase");
@@ -373,7 +373,7 @@ public class SectionDeviceDialog extends Dialog {
                                     Snackbar.make(binding.getRoot(), "Devices Install By Phase", Snackbar.LENGTH_SHORT).show();
                                 }
                             } else {
-                                if (!isThreePhase) {
+                                if (!isByPhase) {
                                     if (adapter.getItemCount() < 2) {
                                         menuItem.setChecked(!menuItem.isChecked());
                                         adapter.addFragment(new SpotloadFragment("ThreePhase", phase, applicationId, mainContext), "SpotLoad Three Phase");
@@ -743,7 +743,7 @@ public class SectionDeviceDialog extends Dialog {
                         sectionObject1.addProperty("SectionID", bundle.getString("DeviceNumber"));
                         sectionObject1.addProperty("Location", "0");
                         sectionObject1.addProperty("Status", bundle.getString("Status"));
-                        sectionObject1.addProperty("ID", bundle.getString("CableID"));
+                        sectionObject1.addProperty("EquipmentID", bundle.getString("CableID"));
                         sectionData.addProperty("DeviceNumber", bundle.getString("DeviceNumber"));
                         sectionData.addProperty("DeviceType", bundle.getString("DeviceType"));
                         devicesArrays.add(sectionObject1);
