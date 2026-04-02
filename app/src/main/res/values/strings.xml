@@ -249,8 +249,8 @@
     <string name="load_flow_box">Load Flow Box</string>
     <string name="equipment_id">Equipment Id :-</string>
     <string name="v_base">V base :</string>
-    <string name="kvll">KvLl :</string>
-    <string name="kvln">KvLn :</string>
+    <string name="kvll">KvLL :</string>
+    <string name="kvln">KvLN :</string>
     <string name="i_a">i(A) :</string>
     <string name="kv_a">KVA :</string>
     <string name="kw">KW :</string>

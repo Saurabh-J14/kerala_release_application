@@ -213,6 +213,19 @@ public class LoadFlowBoxData {
         @SerializedName("VBase_color")
         @Expose
         private String vBaseColor;
+        @SerializedName("aDvAbs")
+        @Expose
+        private String aDvabs;
+        @SerializedName("LOADING")
+        @Expose
+        private String loading;
+
+        @SerializedName("aDvAbs_color")
+        @Expose
+        private String aDvAbsColor;
+        @SerializedName("LOADING_color")
+        @Expose
+        private String LOADINGColor;
 
         public String getEqNo() {
             return eqNo;
@@ -724,6 +737,38 @@ public class LoadFlowBoxData {
 
         public void setVBaseColor(String vBaseColor) {
             this.vBaseColor = vBaseColor;
+        }
+
+        public String getaDvabs() {
+            return aDvabs;
+        }
+
+        public void setaDvabs(String aDvabs) {
+            this.aDvabs = aDvabs;
+        }
+
+        public String getLoading() {
+            return loading;
+        }
+
+        public void setLoading(String loading) {
+            this.loading = loading;
+        }
+
+        public String getaDvAbsColor() {
+            return aDvAbsColor;
+        }
+
+        public void setaDvAbsColor(String aDvAbsColor) {
+            this.aDvAbsColor = aDvAbsColor;
+        }
+
+        public String getLOADINGColor() {
+            return LOADINGColor;
+        }
+
+        public void setLOADINGColor(String LOADINGColor) {
+            this.LOADINGColor = LOADINGColor;
         }
 
     }
