@@ -362,6 +362,25 @@ public class LoadFlowBox extends Fragment {
                             } else {
                                 binding.kvArTotal.setText("0.0");
                             }
+
+                            if (loadFlowBoxData.getOutput().get(0).getaDvabs() != null && !loadFlowBoxData.getOutput().get(0).getaDvabs().equalsIgnoreCase("null") && !loadFlowBoxData.getOutput().get(0).getaDvabs().isEmpty()) {
+                                binding.vrData.setText(loadFlowBoxData.getOutput().get(0).getaDvabs());
+                                if (loadFlowBoxData.getOutput().get(0).getaDvAbsColor() != null && !loadFlowBoxData.getOutput().get(0).getaDvAbsColor().contains("#fff")) {
+                                    binding.vrData.setBackgroundColor(Color.parseColor(loadFlowBoxData.getOutput().get(0).getaDvAbsColor()));
+                                }
+                            } else {
+                                binding.vrData.setText("0.0");
+                            }
+
+                            if (loadFlowBoxData.getOutput().get(0).getLoading() != null && !loadFlowBoxData.getOutput().get(0).getLoading().equals("null") && !loadFlowBoxData.getOutput().get(0).getLoading().isEmpty()) {
+                                binding.loadingData.setText(loadFlowBoxData.getOutput().get(0).getLoading());
+                                if (loadFlowBoxData.getOutput().get(0).getLOADINGColor() != null && !loadFlowBoxData.getOutput().get(0).getLOADINGColor().contains("#fff")) {
+                                    binding.loadingData.setBackgroundColor(Color.parseColor(loadFlowBoxData.getOutput().get(0).getLOADINGColor()));
+                                }
+                            } else {
+                                binding.loadingData.setText("0.0");
+                            }
+
                         } else {
                             Snackbar snack = Snackbar.make(requireActivity().findViewById(android.R.id.content), "No Result", Snackbar.LENGTH_LONG);
                             snack.show();
