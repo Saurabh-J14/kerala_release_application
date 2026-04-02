@@ -19,9 +19,8 @@
 
         <TextView
             android:id="@+id/first_tv"
-            android:layout_width="0dp"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
             android:textColor="@color/blue"
             android:textSize="16sp"
             android:textStyle="bold" />
@@ -30,8 +29,9 @@
             android:id="@+id/first_count_tv"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:layout_marginStart="6dp"
             android:background="@drawable/add_section_background"
-            android:paddingHorizontal="10dp"
+            android:paddingHorizontal="8dp"
             android:paddingVertical="4dp"
             android:textColor="@color/blue"
             android:textSize="12sp"
