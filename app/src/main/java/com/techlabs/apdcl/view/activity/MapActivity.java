@@ -88,6 +88,7 @@ import com.techlabs.apdcl.Utils.BitmapImg;
 import com.techlabs.apdcl.Utils.Config;
 import com.techlabs.apdcl.Utils.LoadAllocationArgument;
 import com.techlabs.apdcl.Utils.LoadFlowArgument;
+import com.techlabs.apdcl.Utils.custom.ItemViewHelper;
 import com.techlabs.apdcl.Utils.MapLayer;
 import com.techlabs.apdcl.Utils.OTFToBitmapConverter;
 import com.techlabs.apdcl.Utils.PrefManager;
@@ -341,6 +342,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
     private final ArrayList<Object> feederNavigationItems = new ArrayList<>();
     private final ArrayList<String> checkedFeederIds = new ArrayList<>();
     private final HashSet<String> nestedExpandedKeys = new HashSet<>();
+    private final RecyclerView.RecycledViewPool drawerRecycledViewPool = new RecyclerView.RecycledViewPool();
     final boolean[] isExpanded = {false};
     GeoPoint center;
 
@@ -7580,14 +7582,20 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
             TextView tv = convertView.findViewById(R.id.row_second_tv);
             TextView dTypeTv = convertView.findViewById(R.id.dType_tv);
             ImageView img = convertView.findViewById(R.id.arro_imageview);
-            RecyclerView recyclerView = convertView.findViewById(R.id.main_recyclervie);
+            ItemViewHelper recyclerView = convertView.findViewById(R.id.main_recyclervie);
             View childContainer = convertView.findViewById(R.id.child_row_container);
             View expandableLayout = convertView.findViewById(R.id.expandable_layout);
             Object child = getChild(groupPosition, childPosition);
 
             tv.setTypeface(null, Typeface.BOLD);
-            recyclerView.setNestedScrollingEnabled(false);
-            recyclerView.setLayoutManager(new LinearLayoutManager(context));
+            recyclerView.setNestedScrollingEnabled(true);
+            recyclerView.setHasFixedSize(true);
+            recyclerView.setItemAnimator(null);
+            recyclerView.setRecycledViewPool(drawerRecycledViewPool);
+            if (recyclerView.getLayoutManager() == null) {
+                recyclerView.setLayoutManager(new LinearLayoutManager(context));
+            }
+            recyclerView.setMaxHeightPx((int) (280 * context.getResources().getDisplayMetrics().density));
             int rowIndent = (int) (18 * context.getResources().getDisplayMetrics().density);
             int nestedIndent = (int) (14 * context.getResources().getDisplayMetrics().density);
             childContainer.setPadding(rowIndent, childContainer.getPaddingTop(), childContainer.getPaddingRight(), childContainer.getPaddingBottom());
@@ -7719,19 +7727,25 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                 networkChildren.addAll(networkItems);
             }
             navigationSections.add(new NavigationSection("Feeder", networkChildren));
-            navigationSections.add(new NavigationSection("Topology", topologyItems));
             navigationSections.add(new NavigationSection("Devices", deviceItems));
+            navigationSections.add(new NavigationSection("Topology", topologyItems));
         }
     }
 
     private class NestedDeviceAdapter extends RecyclerView.Adapter<NestedDeviceAdapter.NestedDeviceViewHolder> {
 
-        private final ArrayList<?> deviceList;
+        private final ArrayList<Object> deviceList = new ArrayList<>();
         private final String parentKey;
 
         NestedDeviceAdapter(ArrayList<?> deviceList, String parentKey) {
-            this.deviceList = deviceList;
+            this.deviceList.addAll(deviceList);
             this.parentKey = parentKey;
+        }
+
+        void updateItems(ArrayList<?> items) {
+            deviceList.clear();
+            deviceList.addAll(items);
+            notifyDataSetChanged();
         }
 
         @NonNull
@@ -7748,6 +7762,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
             holder.nestedRecyclerView.setVisibility(View.GONE);
             holder.arrowImageView.setVisibility(View.GONE);
             holder.checkBox.setVisibility(View.GONE);
+            holder.lineContainer.setVisibility(View.VISIBLE);
 
             if (item instanceof DType) {
                 DType type = (DType) item;
@@ -7757,11 +7772,12 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                 holder.itemView.setOnClickListener(view -> openNavigationItem(type.getName(), String.valueOf(type.getType())));
             } else if (item instanceof FeederTreeNode) {
                 FeederTreeNode feederTreeNode = (FeederTreeNode) item;
+                holder.lineContainer.setVisibility(View.GONE);
                 if (feederTreeNode.isLeaf()) {
                     holder.title.setText(feederTreeNode.getNetworkId());
                     holder.title.setTextColor(rvAdapter.getSelectedItems().contains(feederTreeNode.getNetworkId()) ? MapActivity.this.getColor(R.color.green) : MapActivity.this.getColor(R.color.black));
                     holder.title.setTextSize(8);
-                    holder.checkBox.setVisibility(View.VISIBLE);
+                    holder.checkBox.setVisibility(View.GONE);
                     holder.checkBox.setChecked(checkedFeederIds.contains(feederTreeNode.getNetworkId()));
                     holder.itemView.setOnClickListener(view -> holder.checkBox.performClick());
                     holder.checkBox.setOnCheckedChangeListener((buttonView, isChecked) -> {
@@ -7796,8 +7812,6 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                     }
                     holder.arrowImageView.setVisibility(View.VISIBLE);
                     holder.arrowImageView.setRotation(expanded ? 90f : 0f);
-                    holder.nestedRecyclerView.setLayoutManager(new LinearLayoutManager(holder.itemView.getContext()));
-                    holder.nestedRecyclerView.setNestedScrollingEnabled(false);
                     holder.nestedRecyclerView.setAdapter(new NestedDeviceAdapter(new ArrayList<>(feederTreeNode.getChildren()), key));
                     holder.nestedRecyclerView.setVisibility(expanded ? View.VISIBLE : View.GONE);
                     holder.itemView.setOnClickListener(view -> {
@@ -7831,7 +7845,8 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
             private final TextView title;
             private final ImageView arrowImageView;
             private final androidx.appcompat.widget.AppCompatCheckBox checkBox;
-            private final RecyclerView nestedRecyclerView;
+            private final ItemViewHelper nestedRecyclerView;
+            private final View lineContainer;
 
             NestedDeviceViewHolder(@NonNull View itemView) {
                 super(itemView);
@@ -7839,6 +7854,15 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                 arrowImageView = itemView.findViewById(R.id.nested_arrow_img);
                 checkBox = itemView.findViewById(R.id.nested_checkbox);
                 nestedRecyclerView = itemView.findViewById(R.id.nested_recycler_view);
+                lineContainer = itemView.findViewById(R.id.nested_line_container);
+                nestedRecyclerView.setNestedScrollingEnabled(true);
+                nestedRecyclerView.setHasFixedSize(true);
+                nestedRecyclerView.setItemAnimator(null);
+                nestedRecyclerView.setRecycledViewPool(drawerRecycledViewPool);
+                if (nestedRecyclerView.getLayoutManager() == null) {
+                    nestedRecyclerView.setLayoutManager(new LinearLayoutManager(itemView.getContext()));
+                }
+                nestedRecyclerView.setMaxHeightPx((int) (300 * itemView.getContext().getResources().getDisplayMetrics().density));
             }
         }
     }
@@ -7984,7 +8008,6 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
             @Override
             public void onResponse(@NonNull Call<DatabaseModel> call, @NonNull Response<DatabaseModel> response) {
                 if (response.code() == 200 && response.body() != null && response.body().getOutput() != null) {
-                    Log.d("Debug","getFeederNavigationData Called ");
                     buildFeederNavigationTree(response.body().getOutput());
                     if (adapter != null) {
                         adapter.filterData(binding.search.getQuery() != null ? binding.search.getQuery().toString() : "");
@@ -8003,6 +8026,19 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
         feederNavigationItems.clear();
         if (output.getGroup1All() == null || output.getGroup1All().isEmpty()) {
             return;
+        }
+
+        ArrayList<String> loadedFeeders = new ArrayList<>(rvAdapter.getSelectedItems());
+        if (!loadedFeeders.isEmpty()) {
+            ArrayList<Object> loadedFeederItems = new ArrayList<>();
+            for (String feederId : loadedFeeders) {
+                if (feederId != null && !feederId.trim().isEmpty()) {
+                    loadedFeederItems.add(new FeederTreeNode(feederId.trim()));
+                }
+            }
+            if (!loadedFeederItems.isEmpty()) {
+                feederNavigationItems.add(new FeederTreeNode("Loaded Feeder", loadedFeederItems));
+            }
         }
 
         ArrayList<Object> areaItems = new ArrayList<>();
@@ -8159,7 +8195,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
             return;
         }
         if (!checkedFeederIds.isEmpty()) {
-            binding.navLoadBtn.setVisibility(View.VISIBLE);
+            binding.navLoadBtn.setVisibility(View.GONE);
             binding.navLoadBtn.setText("Load / Unload Network (" + checkedFeederIds.size() + ")");
         } else {
             binding.navLoadBtn.setVisibility(View.GONE);
@@ -10434,7 +10470,6 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
 
     }
 */
-
     public class NodeKmlStyler implements KmlFeature.Styler {
         private int mColor;
         private MapView mapView;
