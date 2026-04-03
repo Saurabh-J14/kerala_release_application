@@ -10,17 +10,20 @@
         android:orientation="horizontal">
 
         <LinearLayout
+            android:id="@+id/nested_line_container"
             android:layout_width="24dp"
             android:layout_height="match_parent"
             android:gravity="center_vertical"
             android:orientation="horizontal">
 
             <View
+                android:id="@+id/nested_line_vertical"
                 android:layout_width="2dp"
                 android:layout_height="match_parent"
                 android:background="@color/lineIndicator" />
 
             <View
+                android:id="@+id/nested_line_horizontal"
                 android:layout_width="14dp"
                 android:layout_height="2dp"
                 android:background="@color/lineIndicator" />
@@ -57,10 +60,10 @@
             android:layout_gravity="center_vertical"
             android:layout_marginEnd="6dp"
             android:buttonTint="@color/blue"
-            android:visibility="visible" />
+            android:visibility="gone" />
     </LinearLayout>
 
-    <androidx.recyclerview.widget.RecyclerView
+    <com.techlabs.apdcl.Utils.custom.ItemViewHelper
         android:id="@+id/nested_recycler_view"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
