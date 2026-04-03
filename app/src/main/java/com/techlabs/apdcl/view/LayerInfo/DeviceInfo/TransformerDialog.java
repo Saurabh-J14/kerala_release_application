@@ -697,23 +697,23 @@ public class TransformerDialog extends Dialog {
                 binding.dtIDSpinner.setAdapter(idAdapter);
                 binding.dtIDSpinner.setText(currentLineId != null ? currentLineId : "Undefined", false);
                 idAdapter.notifyDataSetChanged();
-                @SuppressLint("InflateParams")
-                View layout = LayoutInflater.from(mainContext).inflate(R.layout.toast_layout, null);
-                TextView Ok = layout.findViewById(R.id.okBtn);
-                @SuppressLint({"MissingInflatedId", "LocalSuppress"})
-                TextView header = layout.findViewById(R.id.headerTv);
-                @SuppressLint({"MissingInflatedId", "LocalSuppress"})
-                TextView description = layout.findViewById(R.id.descripTv);
-                header.setText(mainContext.getString(R.string.error));
-                description.setText(mainContext.getString(R.string.error_msg));
-                Ok.setOnClickListener(v -> {
-                    getEquipment();
-                });
-                Toast toast = new Toast(mainContext);
-                toast.setGravity(Gravity.FILL_HORIZONTAL | Gravity.BOTTOM, 0, 0);
-                toast.setDuration(Toast.LENGTH_LONG);
-                toast.setView(layout);
-                toast.show();
+//                @SuppressLint("InflateParams")
+//                View layout = LayoutInflater.from(mainContext).inflate(R.layout.toast_layout, null);
+//                TextView Ok = layout.findViewById(R.id.okBtn);
+//                @SuppressLint({"MissingInflatedId", "LocalSuppress"})
+//                TextView header = layout.findViewById(R.id.headerTv);
+//                @SuppressLint({"MissingInflatedId", "LocalSuppress"})
+//                TextView description = layout.findViewById(R.id.descripTv);
+//                header.setText(mainContext.getString(R.string.error));
+//                description.setText(mainContext.getString(R.string.error_msg));
+//                Ok.setOnClickListener(v -> {
+//                    getEquipment();
+//                });
+//                Toast toast = new Toast(mainContext);
+//                toast.setGravity(Gravity.FILL_HORIZONTAL | Gravity.BOTTOM, 0, 0);
+//                toast.setDuration(Toast.LENGTH_LONG);
+//                toast.setView(layout);
+//                toast.show();
             }
         });
     }

@@ -14,14 +14,14 @@ import retrofit2.converter.gson.GsonConverterFactory;
 
 public class RetrofitClient {
 
-//    private static final String BASE_URL = "http://103.8.43.36:2931/";
+    //    private static final String BASE_URL = "http://103.8.43.36:2931/";
 //    private static final String BASE_URL = "http://18.10.9.99:2941/";
 //    private static final String BASE_URL = "http://192.168.1.14:2931/";
 //    private static final String BASE_URL = "http://192.168.1.13:2931/";
 //    private static final String BASE_URL = "http://192.168.1.14:1608/";
     private static final String BASE_URL = "http://192.168.1.66:2985/";
 //    private static final String BASE_URL = "http://10.0.0.14:2931/";
-////    private static final String BASE_URL = "https://techlabsforce.in:2950/";
+    ////    private static final String BASE_URL = "https://techlabsforce.in:2950/";
 
 
     public static Retrofit retrofit = null;
@@ -45,6 +45,7 @@ public class RetrofitClient {
         }
         return retrofit;
     }
+
    /*public static Retrofit getClient() {
        if (retrofit == null) {
 
