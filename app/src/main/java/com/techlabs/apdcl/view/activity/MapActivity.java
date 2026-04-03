@@ -7776,7 +7776,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                 if (feederTreeNode.isLeaf()) {
                     holder.title.setText(feederTreeNode.getNetworkId());
                     holder.title.setTextColor(rvAdapter.getSelectedItems().contains(feederTreeNode.getNetworkId()) ? MapActivity.this.getColor(R.color.green) : MapActivity.this.getColor(R.color.black));
-                    holder.title.setTextSize(8);
+                    holder.title.setTextSize(12);
                     holder.checkBox.setVisibility(View.GONE);
                     holder.checkBox.setChecked(checkedFeederIds.contains(feederTreeNode.getNetworkId()));
                     holder.itemView.setOnClickListener(view -> holder.checkBox.performClick());
@@ -7806,7 +7806,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                     } else if ("Group1".equals(feederTreeNode.getGroupType())) {
                         holder.title.setTextSize(12);
                     } else if ("Group2".equals(feederTreeNode.getGroupType())) {
-                        holder.title.setTextSize(10);
+                        holder.title.setTextSize(12);
                     } else {
                         holder.title.setTextSize(13);
                     }
@@ -8028,18 +8028,6 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
             return;
         }
 
-        ArrayList<String> loadedFeeders = new ArrayList<>(rvAdapter.getSelectedItems());
-        if (!loadedFeeders.isEmpty()) {
-            ArrayList<Object> loadedFeederItems = new ArrayList<>();
-            for (String feederId : loadedFeeders) {
-                if (feederId != null && !feederId.trim().isEmpty()) {
-                    loadedFeederItems.add(new FeederTreeNode(feederId.trim()));
-                }
-            }
-            if (!loadedFeederItems.isEmpty()) {
-                feederNavigationItems.add(new FeederTreeNode("Loaded Feeder", loadedFeederItems));
-            }
-        }
 
         ArrayList<Object> areaItems = new ArrayList<>();
         for (DatabaseModel.Group1All item : output.getGroup1All()) {
