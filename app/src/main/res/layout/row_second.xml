@@ -15,8 +15,7 @@
             android:elevation="4dp"
             android:gravity="center_vertical"
             android:orientation="horizontal"
-            android:paddingHorizontal="4dp"
-            android:paddingVertical="3dp">
+            android:paddingHorizontal="4dp">
 
             <ImageView
                 android:id="@+id/arro_imageview"
@@ -33,8 +32,7 @@
                 android:layout_marginStart="6dp"
                 android:layout_weight="1"
                 android:textColor="@color/blue"
-                android:textSize="14sp"
-                android:textStyle="bold" />
+                android:textSize="12sp" />
 
             <TextView
                 android:id="@+id/dType_tv"
@@ -55,7 +53,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:nestedScrollingEnabled="false"
-                android:visibility="visible" />
+                android:visibility="gone" />
 
         </RelativeLayout>
 

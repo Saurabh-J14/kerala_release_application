@@ -104,6 +104,7 @@ import com.techlabs.apdcl.models.Continent;
 import com.techlabs.apdcl.models.DType;
 import com.techlabs.apdcl.models.DeviceName;
 import com.techlabs.apdcl.models.Topology;
+import com.techlabs.apdcl.models.dashboard.DatabaseModel;
 import com.techlabs.apdcl.models.analysis.LoadAllocationModel;
 import com.techlabs.apdcl.models.analysis.LoadFlowEdtModel;
 import com.techlabs.apdcl.models.analysis.LoadFlowModel;
@@ -337,6 +338,9 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
     private boolean isrEnabled = false;
     private NetworkLoaderDialog networkLoaderDialog;
     private SelectedFeedersAdapter rvAdapter;
+    private final ArrayList<Object> feederNavigationItems = new ArrayList<>();
+    private final ArrayList<String> checkedFeederIds = new ArrayList<>();
+    private final HashSet<String> nestedExpandedKeys = new HashSet<>();
     final boolean[] isExpanded = {false};
     GeoPoint center;
 
@@ -380,6 +384,9 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
         popupMenu = new PopupMenu(MapActivity.this, binding.analysisImgBtn);
         popupMenu.getMenuInflater().inflate(R.menu.analysis_menu, popupMenu.getMenu());
         rvAdapter = new SelectedFeedersAdapter(this, ResponseDataUtils.NetworkList);
+        checkedFeederIds.addAll(rvAdapter.getSelectedItems());
+        getFeederNavigationData();
+        updateNavLoadButton();
 
 
         if (prefManager.getUserType().contains("View")) {
@@ -882,41 +889,8 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
             popupMenu.show();
         });
 
-        binding.reloadNetwork.setOnClickListener(v -> {
-            String region = getIntent().getStringExtra("Region");
-            String zone = getIntent().getStringExtra("Zone");
-            String circle = getIntent().getStringExtra("Circle");
-            String division = getIntent().getStringExtra("Division");
-            String substation = getIntent().getStringExtra("Substation");
-            String feederID = getIntent().getStringExtra("selectedFeeder");
-            networkLoaderDialog = new NetworkLoaderDialog(this, region, zone, circle, division, substation, feederID, rvAdapter);
-
-            networkLoaderDialog.setOnNetworkReloadListener(() -> {
-                removeFeeder(feederID.trim());
-            });
-
-            if (networkLoaderDialog.isShowing()) {
-                networkLoaderDialog.dismiss();
-            } else {
-                networkLoaderDialog.setOnNetworkSelectedListener(newFeeders -> {
-                    if (selectedFeeder == null) {
-                        selectedFeeder = new ArrayList<>(ResponseDataUtils.NetworkList);
-                    }
-
-                    for (String feeder : newFeeders) {
-                        if (!selectedFeeder.contains(feeder)) {
-                            if (!ResponseDataUtils.NetworkList.contains(feeder)) {
-                                ResponseDataUtils.NetworkList.add(feeder);
-                                rvAdapter.notifyDataSetChanged();
-                            }
-                            getNetworkData(feeder.trim());
-                        }
-                    }
-                });
-
-                networkLoaderDialog.show();
-            }
-        });
+//        binding.reloadNetwork.setOnClickListener(v -> applyCheckedFeeders());
+        binding.navLoadBtn.setOnClickListener(v -> applyCheckedFeeders());
 
         binding.map.addMapListener(new MapListener() {
             @Override
@@ -1118,6 +1092,17 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                     Type listType = new TypeToken<List<String>>() {
                     }.getType();
                     selectedFeeder = gson.fromJson(jsonArray, listType);
+                    if (selectedFeeder != null) {
+                        for (String feeder : selectedFeeder) {
+                            if (feeder != null && !feeder.trim().isEmpty() && !checkedFeederIds.contains(feeder.trim())) {
+                                checkedFeederIds.add(feeder.trim());
+                            }
+                            if (feeder != null && !feeder.trim().isEmpty() && !rvAdapter.getSelectedItems().contains(feeder.trim())) {
+                                rvAdapter.addFeeder(feeder.trim());
+                            }
+                        }
+                        updateNavLoadButton();
+                    }
                     if (selectedFeeder != null && !selectedFeeder.isEmpty() && selectedFeeder.get(0) != null) {
                         getNetworkData(selectedFeeder.get(0).trim());
                     }
@@ -3232,7 +3217,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                                 new AddGeoJsonData(binding.map, jsonObject2).execute();
                                 binding.map.postDelayed(() -> {handleCenterUTM();}, 500);
                                 if (!selectedFeeder.isEmpty()) {
-                                    selectedFeeder.remove(0);
+                                    selectedFeeder.remove(feederId);
                                 }
                             } catch (JSONException e) {
                                 ErrorPdfLogger.logCrash(MapActivity.this,e);
@@ -7580,7 +7565,8 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
             listTitleTextView.setTextSize(16);
             listTitleTextView.setTextColor(MapActivity.this.getColor(R.color.blue));
             listTitleTextView.setText(navigationSection.getTitle());
-            countTextView.setText(String.valueOf(navigationSection.getChildren().size()));
+            countTextView.setText("(" + navigationSection.getChildren().size() + ")");
+            countTextView.setVisibility(View.VISIBLE);
             return convertView;
         }
 
@@ -7614,6 +7600,33 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                 img.setVisibility(View.GONE);
                 recyclerView.setVisibility(View.GONE);
                 childContainer.setOnClickListener(view -> openNavigationItem(type.getName(), String.valueOf(type.getType())));
+            } else if (child instanceof FeederTreeNode) {
+                FeederTreeNode feederTreeNode = (FeederTreeNode) child;
+                String key = groupPosition + "_" + childPosition + "_" + feederTreeNode.getTitle();
+                tv.setText(feederTreeNode.getTitle());
+                dTypeTv.setText("");
+                img.setVisibility(View.VISIBLE);
+                img.setRotation(expandedKeys.contains(key) ? 90f : 0f);
+                recyclerView.setAdapter(new NestedDeviceAdapter(new ArrayList<>(feederTreeNode.getChildren()), key));
+                recyclerView.setVisibility(expandedKeys.contains(key) ? View.VISIBLE : View.GONE);
+                childContainer.setOnClickListener(view -> {
+                    if (!feederTreeNode.isChildrenLoaded()) {
+                        getFeederGroupData(feederTreeNode, () -> {
+                            recyclerView.setAdapter(new NestedDeviceAdapter(new ArrayList<>(feederTreeNode.getChildren()), key));
+                            expandedKeys.add(key);
+                            recyclerView.setVisibility(View.VISIBLE);
+                            img.animate().rotation(90f).setDuration(180).start();
+                        });
+                    } else if (expandedKeys.contains(key)) {
+                        expandedKeys.remove(key);
+                        recyclerView.setVisibility(View.GONE);
+                        img.animate().rotation(0f).setDuration(180).start();
+                    } else {
+                        expandedKeys.add(key);
+                        recyclerView.setVisibility(View.VISIBLE);
+                        img.animate().rotation(90f).setDuration(180).start();
+                    }
+                });
             } else {
                 Continent continent = (Continent) child;
                 String key = groupPosition + "_" + childPosition;
@@ -7622,7 +7635,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                 dTypeTv.setText("");
                 img.setVisibility(View.VISIBLE);
                 img.setRotation(expanded ? 90f : 0f);
-                recyclerView.setAdapter(new NestedDeviceAdapter(continent.getDeviceList()));
+                recyclerView.setAdapter(new NestedDeviceAdapter(new ArrayList<>(continent.getDeviceList()), key));
                 recyclerView.setVisibility(expanded ? View.VISIBLE : View.GONE);
                 childContainer.setOnClickListener(view -> {
                     if (expandedKeys.contains(key)) {
@@ -7669,6 +7682,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                 }
             }
             expandedKeys.clear();
+            nestedExpandedKeys.clear();
             buildSections(filteredList);
             notifyDataSetChanged();
         }
@@ -7699,8 +7713,12 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
             }
 
             ArrayList<Object> networkChildren = new ArrayList<>();
-            networkChildren.addAll(networkItems);
-            navigationSections.add(new NavigationSection("Network", networkChildren));
+            if (!feederNavigationItems.isEmpty()) {
+                networkChildren.addAll(feederNavigationItems);
+            } else {
+                networkChildren.addAll(networkItems);
+            }
+            navigationSections.add(new NavigationSection("Feeder", networkChildren));
             navigationSections.add(new NavigationSection("Topology", topologyItems));
             navigationSections.add(new NavigationSection("Devices", deviceItems));
         }
@@ -7708,10 +7726,12 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
 
     private class NestedDeviceAdapter extends RecyclerView.Adapter<NestedDeviceAdapter.NestedDeviceViewHolder> {
 
-        private final ArrayList<DType> deviceList;
+        private final ArrayList<?> deviceList;
+        private final String parentKey;
 
-        NestedDeviceAdapter(ArrayList<DType> deviceList) {
+        NestedDeviceAdapter(ArrayList<?> deviceList, String parentKey) {
             this.deviceList = deviceList;
+            this.parentKey = parentKey;
         }
 
         @NonNull
@@ -7723,9 +7743,83 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
 
         @Override
         public void onBindViewHolder(@NonNull NestedDeviceViewHolder holder, int position) {
-            DType type = deviceList.get(position);
-            holder.itemView.setOnClickListener(view -> openNavigationItem(type.getName(), String.valueOf(type.getType())));
-            holder.title.setText(type.getName());
+            Object item = deviceList.get(position);
+            holder.checkBox.setOnCheckedChangeListener(null);
+            holder.nestedRecyclerView.setVisibility(View.GONE);
+            holder.arrowImageView.setVisibility(View.GONE);
+            holder.checkBox.setVisibility(View.GONE);
+
+            if (item instanceof DType) {
+                DType type = (DType) item;
+                holder.title.setText(type.getName());
+                holder.title.setTextColor(MapActivity.this.getColor(R.color.black));
+                holder.title.setTextSize(13);
+                holder.itemView.setOnClickListener(view -> openNavigationItem(type.getName(), String.valueOf(type.getType())));
+            } else if (item instanceof FeederTreeNode) {
+                FeederTreeNode feederTreeNode = (FeederTreeNode) item;
+                if (feederTreeNode.isLeaf()) {
+                    holder.title.setText(feederTreeNode.getNetworkId());
+                    holder.title.setTextColor(rvAdapter.getSelectedItems().contains(feederTreeNode.getNetworkId()) ? MapActivity.this.getColor(R.color.green) : MapActivity.this.getColor(R.color.black));
+                    holder.title.setTextSize(8);
+                    holder.checkBox.setVisibility(View.VISIBLE);
+                    holder.checkBox.setChecked(checkedFeederIds.contains(feederTreeNode.getNetworkId()));
+                    holder.itemView.setOnClickListener(view -> holder.checkBox.performClick());
+                    holder.checkBox.setOnCheckedChangeListener((buttonView, isChecked) -> {
+                        if (isChecked) {
+                            if (!checkedFeederIds.contains(feederTreeNode.getNetworkId())) {
+                                if (checkedFeederIds.size() >= 3) {
+                                    buttonView.setChecked(false);
+                                    Snackbar.make(findViewById(android.R.id.content), "Please you can select 3 feeder maximum !", Snackbar.LENGTH_LONG).show();
+                                } else {
+                                    checkedFeederIds.add(feederTreeNode.getNetworkId());
+                                    updateNavLoadButton();
+                                }
+                            }
+                        } else {
+                            checkedFeederIds.remove(feederTreeNode.getNetworkId());
+                            updateNavLoadButton();
+                        }
+                    });
+                } else {
+                    String key = parentKey + "_" + position + "_" + feederTreeNode.getTitle();
+                    boolean expanded = nestedExpandedKeys.contains(key);
+                    holder.title.setText(feederTreeNode.getTitle());
+                    holder.title.setTextColor(MapActivity.this.getColor(R.color.black));
+                    if ("Area".equalsIgnoreCase(feederTreeNode.getTitle())) {
+                        holder.title.setTextSize(13);
+                    } else if ("Group1".equals(feederTreeNode.getGroupType())) {
+                        holder.title.setTextSize(12);
+                    } else if ("Group2".equals(feederTreeNode.getGroupType())) {
+                        holder.title.setTextSize(10);
+                    } else {
+                        holder.title.setTextSize(13);
+                    }
+                    holder.arrowImageView.setVisibility(View.VISIBLE);
+                    holder.arrowImageView.setRotation(expanded ? 90f : 0f);
+                    holder.nestedRecyclerView.setLayoutManager(new LinearLayoutManager(holder.itemView.getContext()));
+                    holder.nestedRecyclerView.setNestedScrollingEnabled(false);
+                    holder.nestedRecyclerView.setAdapter(new NestedDeviceAdapter(new ArrayList<>(feederTreeNode.getChildren()), key));
+                    holder.nestedRecyclerView.setVisibility(expanded ? View.VISIBLE : View.GONE);
+                    holder.itemView.setOnClickListener(view -> {
+                        if (!feederTreeNode.isChildrenLoaded()) {
+                            getFeederGroupData(feederTreeNode, () -> {
+                                holder.nestedRecyclerView.setAdapter(new NestedDeviceAdapter(new ArrayList<>(feederTreeNode.getChildren()), key));
+                                nestedExpandedKeys.add(key);
+                                holder.nestedRecyclerView.setVisibility(View.VISIBLE);
+                                holder.arrowImageView.animate().rotation(90f).setDuration(180).start();
+                            });
+                        } else if (nestedExpandedKeys.contains(key)) {
+                            nestedExpandedKeys.remove(key);
+                            holder.nestedRecyclerView.setVisibility(View.GONE);
+                            holder.arrowImageView.animate().rotation(0f).setDuration(180).start();
+                        } else {
+                            nestedExpandedKeys.add(key);
+                            holder.nestedRecyclerView.setVisibility(View.VISIBLE);
+                            holder.arrowImageView.animate().rotation(90f).setDuration(180).start();
+                        }
+                    });
+                }
+            }
         }
 
         @Override
@@ -7735,10 +7829,16 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
 
         class NestedDeviceViewHolder extends RecyclerView.ViewHolder {
             private final TextView title;
+            private final ImageView arrowImageView;
+            private final androidx.appcompat.widget.AppCompatCheckBox checkBox;
+            private final RecyclerView nestedRecyclerView;
 
             NestedDeviceViewHolder(@NonNull View itemView) {
                 super(itemView);
                 title = itemView.findViewById(R.id.nested_item_tv);
+                arrowImageView = itemView.findViewById(R.id.nested_arrow_img);
+                checkBox = itemView.findViewById(R.id.nested_checkbox);
+                nestedRecyclerView = itemView.findViewById(R.id.nested_recycler_view);
             }
         }
     }
@@ -7758,6 +7858,311 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
 
         ArrayList<Object> getChildren() {
             return children;
+        }
+    }
+
+    private static class FeederTreeNode {
+        private final String title;
+        private final ArrayList<Object> children;
+        private final String networkId;
+        private final String groupType;
+        private final String groupValue;
+        private final String group3Value;
+        private final String group2Value;
+        private final String group1Value;
+        private boolean childrenLoaded;
+
+        FeederTreeNode(String title, ArrayList<Object> children) {
+            this.title = title;
+            this.children = children;
+            this.networkId = null;
+            this.groupType = null;
+            this.groupValue = null;
+            this.group3Value = null;
+            this.group2Value = null;
+            this.group1Value = null;
+            this.childrenLoaded = true;
+        }
+
+        FeederTreeNode(String title, String groupType, String groupValue) {
+            this.title = title;
+            this.children = new ArrayList<>();
+            this.networkId = null;
+            this.groupType = groupType;
+            this.groupValue = groupValue;
+            this.group3Value = null;
+            this.group2Value = null;
+            this.group1Value = null;
+            this.childrenLoaded = false;
+        }
+
+        FeederTreeNode(String title, String groupType, String groupValue, String group3Value, String group2Value, String group1Value) {
+            this.title = title;
+            this.children = new ArrayList<>();
+            this.networkId = null;
+            this.groupType = groupType;
+            this.groupValue = groupValue;
+            this.group3Value = group3Value;
+            this.group2Value = group2Value;
+            this.group1Value = group1Value;
+            this.childrenLoaded = false;
+        }
+
+        FeederTreeNode(String networkId) {
+            this.title = networkId;
+            this.children = new ArrayList<>();
+            this.networkId = networkId;
+            this.groupType = null;
+            this.groupValue = null;
+            this.group3Value = null;
+            this.group2Value = null;
+            this.group1Value = null;
+            this.childrenLoaded = true;
+        }
+
+        String getTitle() {
+            return title;
+        }
+
+        ArrayList<Object> getChildren() {
+            return children;
+        }
+
+        String getNetworkId() {
+            return networkId;
+        }
+
+        String getGroupType() {
+            return groupType;
+        }
+
+        String getGroupValue() {
+            return groupValue;
+        }
+
+        String getGroup3Value() {
+            return group3Value;
+        }
+
+        String getGroup2Value() {
+            return group2Value;
+        }
+
+        String getGroup1Value() {
+            return group1Value;
+        }
+
+        boolean isChildrenLoaded() {
+            return childrenLoaded;
+        }
+
+        void setChildrenLoaded(boolean childrenLoaded) {
+            this.childrenLoaded = childrenLoaded;
+        }
+
+        boolean isLeaf() {
+            return networkId != null;
+        }
+    }
+
+    private void getFeederNavigationData() {
+        ApiInterface apiInterface = RetrofitClient.getClient().create(ApiInterface.class);
+        JsonObject jsonObject = new JsonObject();
+        jsonObject.add("NetworkId", new JsonArray());
+        jsonObject.addProperty("UserType", prefManager.getUserType());
+        jsonObject.addProperty("Project", prefManager.getProjectName());
+        jsonObject.addProperty("Group5", "");
+        jsonObject.addProperty("Group4", "");
+        jsonObject.addProperty("Group3", "");
+        jsonObject.addProperty("Group2", "");
+        jsonObject.addProperty("Group1", "");
+        jsonObject.addProperty("DashBoardType", "Database");
+        jsonObject.addProperty("CYMDBNET", prefManager.getDBName());
+        jsonObject.addProperty("Mode", "Mobile");
+        Call<DatabaseModel> call = apiInterface.DatabaseList("Bearer " + prefManager.getAccessToken(), jsonObject);
+        call.enqueue(new Callback<DatabaseModel>() {
+            @Override
+            public void onResponse(@NonNull Call<DatabaseModel> call, @NonNull Response<DatabaseModel> response) {
+                if (response.code() == 200 && response.body() != null && response.body().getOutput() != null) {
+                    Log.d("Debug","getFeederNavigationData Called ");
+                    buildFeederNavigationTree(response.body().getOutput());
+                    if (adapter != null) {
+                        adapter.filterData(binding.search.getQuery() != null ? binding.search.getQuery().toString() : "");
+                    }
+                }
+            }
+
+            @Override
+            public void onFailure(@NonNull Call<DatabaseModel> call, @NonNull Throwable t) {
+                ErrorPdfLogger.logApiFailure(MapActivity.this, "POST", "dashboard/", t);
+            }
+        });
+    }
+
+    private void buildFeederNavigationTree(DatabaseModel.Output output) {
+        feederNavigationItems.clear();
+        if (output.getGroup1All() == null || output.getGroup1All().isEmpty()) {
+            return;
+        }
+
+        ArrayList<Object> areaItems = new ArrayList<>();
+        for (DatabaseModel.Group1All item : output.getGroup1All()) {
+            if (item != null && item.getGroup1() != null && !item.getGroup1().trim().isEmpty()) {
+                boolean exists = false;
+                for (Object child : areaItems) {
+                    if (child instanceof FeederTreeNode && ((FeederTreeNode) child).getGroupValue().equalsIgnoreCase(item.getGroup1().trim())) {
+                        exists = true;
+                        break;
+                    }
+                }
+                if (!exists) {
+                    areaItems.add(new FeederTreeNode(item.getGroup1().trim(), "Group1", item.getGroup1().trim(), item.getGroup3(), null, item.getGroup1().trim()));
+                }
+            }
+        }
+        if (!areaItems.isEmpty()) {
+            feederNavigationItems.add(new FeederTreeNode("Area", areaItems));
+        }
+    }
+
+    private void getFeederGroupData(FeederTreeNode feederTreeNode, Runnable onLoaded) {
+        ApiInterface apiInterface = RetrofitClient.getClient().create(ApiInterface.class);
+        JsonObject jsonObject = new JsonObject();
+        jsonObject.add("NetworkId", new JsonArray());
+        jsonObject.addProperty("UserType", prefManager.getUserType());
+        jsonObject.addProperty("Project", prefManager.getProjectName());
+        jsonObject.addProperty("Group5", "");
+        jsonObject.addProperty("Group4", "");
+        jsonObject.addProperty("Group3", feederTreeNode.getGroup3Value() != null ? feederTreeNode.getGroup3Value() : "");
+        jsonObject.addProperty("Group2", "Group2".equals(feederTreeNode.getGroupType()) ? feederTreeNode.getGroupValue() : feederTreeNode.getGroup2Value() != null ? feederTreeNode.getGroup2Value() : "");
+        jsonObject.addProperty("Group1", "Group1".equals(feederTreeNode.getGroupType()) ? feederTreeNode.getGroupValue() : feederTreeNode.getGroup1Value() != null ? feederTreeNode.getGroup1Value() : "");
+        jsonObject.addProperty("DashBoardType", "Group");
+        jsonObject.addProperty("CYMDBNET", prefManager.getDBName());
+        jsonObject.addProperty("Mode", "Mobile");
+        Call<DatabaseModel> call = apiInterface.DatabaseList("Bearer " + prefManager.getAccessToken(), jsonObject);
+        call.enqueue(new Callback<DatabaseModel>() {
+            @Override
+            public void onResponse(@NonNull Call<DatabaseModel> call, @NonNull Response<DatabaseModel> response) {
+                if (response.code() == 200 && response.body() != null && response.body().getOutput() != null) {
+                    feederTreeNode.getChildren().clear();
+                    if ("Group1".equals(feederTreeNode.getGroupType())) {
+                        if (response.body().getOutput().getNetworkNameAll() != null) {
+                            for (DatabaseModel.NetworkNameAll item : response.body().getOutput().getNetworkNameAll()) {
+                                String voltage = item != null ? item.getGroup2() : null;
+                                if (voltage != null && !voltage.trim().isEmpty()) {
+                                    boolean exists = false;
+                                    for (Object child : feederTreeNode.getChildren()) {
+                                        if (child instanceof FeederTreeNode && ((FeederTreeNode) child).getGroupValue().equalsIgnoreCase(voltage.trim())) {
+                                            exists = true;
+                                            break;
+                                        }
+                                    }
+                                    if (!exists) {
+                                        feederTreeNode.getChildren().add(new FeederTreeNode("Voltage level: " + voltage.trim(), "Group2", voltage.trim(), feederTreeNode.getGroup3Value(), voltage.trim(), feederTreeNode.getGroupValue()));
+                                    }
+                                }
+                            }
+                        }
+                    } else if ("Group2".equals(feederTreeNode.getGroupType())) {
+                        if (response.body().getOutput().getNetworkNameAll() != null) {
+                            for (DatabaseModel.NetworkNameAll item : response.body().getOutput().getNetworkNameAll()) {
+                                if (item != null
+                                        && item.getNetworkId() != null
+                                        && !item.getNetworkId().trim().isEmpty()
+                                        && item.getGroup1() != null
+                                        && feederTreeNode.getGroup1Value() != null
+                                        && item.getGroup1().trim().equalsIgnoreCase(feederTreeNode.getGroup1Value())
+                                        && item.getGroup2() != null
+                                        && item.getGroup2().trim().equalsIgnoreCase(feederTreeNode.getGroupValue())) {
+                                    feederTreeNode.getChildren().add(new FeederTreeNode(item.getNetworkId().trim()));
+                                }
+                            }
+                        }
+                    }
+                    feederTreeNode.setChildrenLoaded(true);
+                    if (adapter != null) {
+                        adapter.notifyDataSetChanged();
+                    }
+                    if (onLoaded != null) {
+                        onLoaded.run();
+                    }
+                }
+            }
+
+            @Override
+            public void onFailure(@NonNull Call<DatabaseModel> call, @NonNull Throwable t) {
+                ErrorPdfLogger.logApiFailure(MapActivity.this, "POST", "dashboard/", t);
+            }
+        });
+    }
+
+    private void applyCheckedFeeders() {
+        ArrayList<String> loadedFeeders = new ArrayList<>(rvAdapter.getSelectedItems());
+        ArrayList<String> feedersToLoad = new ArrayList<>();
+        ArrayList<String> feedersToUnload = new ArrayList<>();
+
+        if (checkedFeederIds.size() > 3) {
+            Snackbar.make(findViewById(android.R.id.content), "Please you can select 3 feeder maximum !", Snackbar.LENGTH_LONG).show();
+            return;
+        }
+
+        for (String checkedFeeder : checkedFeederIds) {
+            if (!loadedFeeders.contains(checkedFeeder)) {
+                feedersToLoad.add(checkedFeeder);
+            }
+        }
+
+        for (String loadedFeeder : loadedFeeders) {
+            if (!checkedFeederIds.contains(loadedFeeder)) {
+                feedersToUnload.add(loadedFeeder);
+            }
+        }
+
+        if (feedersToLoad.isEmpty() && feedersToUnload.isEmpty()) {
+            for (String checkedFeeder : checkedFeederIds) {
+                if (loadedFeeders.contains(checkedFeeder)) {
+                    feedersToUnload.add(checkedFeeder);
+                }
+            }
+            if (feedersToUnload.isEmpty()) {
+                Snackbar.make(findViewById(android.R.id.content), "No feeder changes selected!", Snackbar.LENGTH_LONG).show();
+                return;
+            }
+        }
+
+        for (String feederId : feedersToUnload) {
+            removeFeeder(feederId);
+            rvAdapter.removeFeeder(feederId);
+        }
+
+        if (!feedersToLoad.isEmpty()) {
+            selectedFeeder.clear();
+            selectedFeeder.addAll(feedersToLoad);
+            for (String feederId : feedersToLoad) {
+                if (!rvAdapter.getSelectedItems().contains(feederId)) {
+                    rvAdapter.addFeeder(feederId);
+                }
+            }
+            getNetworkData(selectedFeeder.get(0).trim());
+        }
+
+        if (adapter != null) {
+            adapter.notifyDataSetChanged();
+        }
+        updateNavLoadButton();
+
+        binding.drawerLayout.closeDrawer(GravityCompat.START);
+    }
+
+    private void updateNavLoadButton() {
+        if (binding == null) {
+            return;
+        }
+        if (!checkedFeederIds.isEmpty()) {
+            binding.navLoadBtn.setVisibility(View.VISIBLE);
+            binding.navLoadBtn.setText("Load / Unload Network (" + checkedFeederIds.size() + ")");
+        } else {
+            binding.navLoadBtn.setVisibility(View.GONE);
         }
     }
 
