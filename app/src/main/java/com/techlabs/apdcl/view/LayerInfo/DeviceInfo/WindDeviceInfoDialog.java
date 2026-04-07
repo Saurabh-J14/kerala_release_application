@@ -141,6 +141,12 @@ public class WindDeviceInfoDialog extends Dialog {
                     getUnBalanceInfo();
                 }
             }
+            else {
+                binding.cableInfoLayout.setVisibility(View.GONE);
+                binding.overheadInfoLayout.setVisibility(View.GONE);
+                binding.unbalanceInfoLayout.setVisibility(View.GONE);
+                binding.btnLayout.setVisibility(View.GONE);
+            }
         });
 
         if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(getContext())) {

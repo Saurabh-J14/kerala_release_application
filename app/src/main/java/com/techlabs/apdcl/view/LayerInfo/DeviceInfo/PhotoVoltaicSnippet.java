@@ -22,7 +22,7 @@ public class PhotoVoltaicSnippet extends Dialog {
     private final JsonObject jsonObject;
     private final String sectionID;
     private final String deviceNumber;
-    private final String equipmentId;
+
     private final String networkId;
     private final String deviceType;
     private PhotoLayoutSnippetBinding binding;
@@ -33,7 +33,6 @@ public class PhotoVoltaicSnippet extends Dialog {
         this.jsonObject = jsonObject;
         this.sectionID = sectionID;
         this.deviceNumber = deviceNumber;
-        this.equipmentId = equipmentId;
         this.networkId = networkId;
         this.deviceType = deviceType;
     }
@@ -51,11 +50,10 @@ public class PhotoVoltaicSnippet extends Dialog {
 
         binding.featuresTv.setText("Photovoltaic");
         binding.cableTV.setText("Device No.");
-        binding.lengthTV.setText("Equip ID");
         binding.networkId.setText(networkId != null ? networkId : "");
         binding.sectionId.setText(sectionID != null ? sectionID : "");
         binding.cableID.setText(deviceNumber != null ? deviceNumber : "");
-        binding.lengthId.setText(equipmentId != null ? equipmentId : "");
+
 
         binding.imgClose.setOnClickListener(v -> dismiss());
         binding.moreBtn.setOnClickListener(v -> {
@@ -63,7 +61,6 @@ public class PhotoVoltaicSnippet extends Dialog {
             jsonObject.addProperty("DeviceType", deviceType);
             jsonObject.addProperty("SectionId", sectionID);
             jsonObject.addProperty("NetworkId", networkId);
-            jsonObject.addProperty("EquipmentId", equipmentId);
             PhotoVoltaicSystemDialog dialog = new PhotoVoltaicSystemDialog(mainContext, jsonObject);
             dialog.show();
         });

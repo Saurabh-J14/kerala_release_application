@@ -1912,26 +1912,26 @@
                         android:layout_marginBottom="3dp"
                         android:layout_marginTop="3dp">
 
-                        <TextView
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1.10"
-                            android:padding="5sp"
-                            android:text="@string/voltage"
-                            android:textColor="@color/black"
-                            android:textSize="12sp"
-                            android:textStyle="bold" />
+<!--                        <TextView-->
+<!--                            android:layout_width="match_parent"-->
+<!--                            android:layout_height="wrap_content"-->
+<!--                            android:layout_weight="1.10"-->
+<!--                            android:padding="5sp"-->
+<!--                            android:text="@string/voltage"-->
+<!--                            android:textColor="@color/black"-->
+<!--                            android:textSize="12sp"-->
+<!--                            android:textStyle="bold" />-->
 
-                        <TextView
-                            android:id="@+id/overhead_voltage"
-                            android:layout_width="match_parent"
-                            android:layout_height="match_parent"
-                            android:layout_weight="0.92"
-                            android:padding="4sp"
-                            android:text=""
-                            android:textColor="@color/black"
-                            android:textSize="12sp"
-                            android:background="@drawable/edt_txt_background" />
+<!--                        <TextView-->
+<!--                            android:id="@+id/overhead_voltage"-->
+<!--                            android:layout_width="match_parent"-->
+<!--                            android:layout_height="match_parent"-->
+<!--                            android:layout_weight="0.92"-->
+<!--                            android:padding="4sp"-->
+<!--                            android:text=""-->
+<!--                            android:textColor="@color/black"-->
+<!--                            android:textSize="12sp"-->
+<!--                            android:background="@drawable/edt_txt_background" />-->
 
                     </LinearLayout>
 
@@ -1967,7 +1967,7 @@
                             android:layout_height="wrap_content"
                             android:layout_weight="1.10"
                             android:padding="5sp"
-                            android:text="@string/length_id"
+                            android:text="@string/line_id"
                             android:textColor="@color/black"
                             android:textSize="12sp"
                             android:textStyle="bold" />
