@@ -130,6 +130,11 @@ public class PhotoVoltaicSystemDialog extends Dialog {
                 if (!requestObject.toString().contains("{}")) {
                     getUnBalanceInfo();
                 }
+            } else {
+                binding.cableInfoLayout.setVisibility(View.GONE);
+                binding.overheadInfoLayout.setVisibility(View.GONE);
+                binding.unbalanceInfoLayout.setVisibility(View.GONE);
+                binding.btnLayout.setVisibility(View.GONE);
             }
         });
 
@@ -191,8 +196,8 @@ public class PhotoVoltaicSystemDialog extends Dialog {
 
                     if (output.getAcdcconverterid() != null && !output.getAcdcconverterid().isEmpty() && !output.getAcdcconverterid().equals("null")) {
                         binding.shuntId.setText(output.getAcdcconverterid());
-                    } else if (jsonObject.has("EquipmentId") && !jsonObject.get("EquipmentId").isJsonNull()) {
-                        binding.shuntId.setText(jsonObject.get("EquipmentId").getAsString());
+//                    } else if (jsonObject.has("EquipmentId") && !jsonObject.get("EquipmentId").isJsonNull()) {
+//                        binding.shuntId.setText(jsonObject.get("EquipmentId").getAsString());
                     } else if (output.getConvDevicetype() != null) {
                         binding.shuntId.setText(String.valueOf(output.getConvDevicetype()));
                     } else {
@@ -223,11 +228,11 @@ public class PhotoVoltaicSystemDialog extends Dialog {
                         }
                     }
 
-                    if (output.getModel() != null && !output.getModel().isEmpty() && !output.getModel().equals("null")) {
-                        binding.stageShunt.setText(output.getModel());
-                    } else {
-                        binding.stageShunt.setText("");
-                    }
+//                    if (output.getModel() != null && !output.getModel().isEmpty() && !output.getModel().equals("null")) {
+//                        binding.stageShunt.setText(output.getModel());
+//                    } else {
+//                        binding.stageShunt.setText("");
+//                    }
 
                     binding.aChkBox.setChecked(false);
                     binding.bChkBox.setChecked(false);

@@ -382,38 +382,39 @@
                         android:background="@drawable/edt_txt_background" />
 
                 </LinearLayout>
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="horizontal"
-                    android:weightSum="2.0"
-                    android:layout_marginBottom="3dp">
 
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1.20"
-                        android:padding="5sp"
-                        android:text="Stage"
-                        android:textColor="@color/black"
-                        android:textSize="12sp"
-                        android:textStyle="bold" />
+<!--                <LinearLayout-->
+<!--                    android:layout_width="match_parent"-->
+<!--                    android:layout_height="wrap_content"-->
+<!--                    android:orientation="horizontal"-->
+<!--                    android:weightSum="2.0"-->
+<!--                    android:layout_marginBottom="3dp">-->
 
-                    <EditText
-                        android:id="@+id/stage_shunt"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="0.83"
-                        android:paddingTop="5dp"
-                        android:paddingBottom="5dp"
-                        android:paddingLeft="5sp"
-                        android:inputType="numberDecimal"
-                        android:text=""
-                        android:textColor="@color/black"
-                        android:textSize="12sp"
-                        android:background="@drawable/edt_txt_background" />
+<!--                    <TextView-->
+<!--                        android:layout_width="match_parent"-->
+<!--                        android:layout_height="wrap_content"-->
+<!--                        android:layout_weight="1.20"-->
+<!--                        android:padding="5sp"-->
+<!--                        android:text="Stage"-->
+<!--                        android:textColor="@color/black"-->
+<!--                        android:textSize="12sp"-->
+<!--                        android:textStyle="bold" />-->
 
-                </LinearLayout>
+<!--                    <EditText-->
+<!--                        android:id="@+id/stage_shunt"-->
+<!--                        android:layout_width="match_parent"-->
+<!--                        android:layout_height="wrap_content"-->
+<!--                        android:layout_weight="0.83"-->
+<!--                        android:paddingTop="5dp"-->
+<!--                        android:paddingBottom="5dp"-->
+<!--                        android:paddingLeft="5sp"-->
+<!--                        android:inputType="numberDecimal"-->
+<!--                        android:text=""-->
+<!--                        android:textColor="@color/black"-->
+<!--                        android:textSize="12sp"-->
+<!--                        android:background="@drawable/edt_txt_background" />-->
+
+<!--                </LinearLayout>-->
                 <View
                     android:layout_width="match_parent"
                     android:layout_height="2dp"
@@ -1497,36 +1498,36 @@
                         android:layout_height="1dp"
                         android:background="@color/bg" />
 
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="horizontal"
-                        android:weightSum="2.0"
-                        android:layout_marginBottom="3dp"
-                        android:layout_marginTop="3dp">
+<!--                    <LinearLayout-->
+<!--                        android:layout_width="match_parent"-->
+<!--                        android:layout_height="wrap_content"-->
+<!--                        android:orientation="horizontal"-->
+<!--                        android:weightSum="2.0"-->
+<!--                        android:layout_marginBottom="3dp"-->
+<!--                        android:layout_marginTop="3dp">-->
 
-                        <TextView
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1.10"
-                            android:padding="5sp"
-                            android:text="@string/voltage"
-                            android:textColor="@color/black"
-                            android:textSize="12sp"
-                            android:textStyle="bold" />
+<!--                        <TextView-->
+<!--                            android:layout_width="match_parent"-->
+<!--                            android:layout_height="wrap_content"-->
+<!--                            android:layout_weight="1.10"-->
+<!--                            android:padding="5sp"-->
+<!--                            android:text="@string/voltage"-->
+<!--                            android:textColor="@color/black"-->
+<!--                            android:textSize="12sp"-->
+<!--                            android:textStyle="bold" />-->
 
-                        <TextView
-                            android:id="@+id/overhead_voltage"
-                            android:layout_width="match_parent"
-                            android:layout_height="match_parent"
-                            android:layout_weight="0.92"
-                            android:padding="4sp"
-                            android:text=""
-                            android:textColor="@color/black"
-                            android:textSize="12sp"
-                            android:background="@drawable/edt_txt_background" />
+<!--                        <TextView-->
+<!--                            android:id="@+id/overhead_voltage"-->
+<!--                            android:layout_width="match_parent"-->
+<!--                            android:layout_height="match_parent"-->
+<!--                            android:layout_weight="0.92"-->
+<!--                            android:padding="4sp"-->
+<!--                            android:text=""-->
+<!--                            android:textColor="@color/black"-->
+<!--                            android:textSize="12sp"-->
+<!--                            android:background="@drawable/edt_txt_background" />-->
 
-                    </LinearLayout>
+<!--                    </LinearLayout>-->
 
                     <View
                         android:layout_width="match_parent"
@@ -1560,7 +1561,7 @@
                             android:layout_height="wrap_content"
                             android:layout_weight="1.10"
                             android:padding="5sp"
-                            android:text="@string/length_id"
+                            android:text="@string/line_id"
                             android:textColor="@color/black"
                             android:textSize="12sp"
                             android:textStyle="bold" />
