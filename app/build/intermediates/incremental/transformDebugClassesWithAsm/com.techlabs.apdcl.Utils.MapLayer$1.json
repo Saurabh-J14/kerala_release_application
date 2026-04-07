@@ -1,0 +1,1 @@
+{"className":"com.techlabs.apdcl.Utils.MapLayer$1","classAnnotations":[],"interfaces":["org.osmdroid.tileprovider.tilesource.ITileSource"],"superClasses":["org.osmdroid.tileprovider.tilesource.OnlineTileSourceBase","org.osmdroid.tileprovider.tilesource.BitmapTileSourceBase","java.lang.Object"]}

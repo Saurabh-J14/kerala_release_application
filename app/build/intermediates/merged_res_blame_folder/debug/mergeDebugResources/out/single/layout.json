@@ -1,0 +1,550 @@
+[
+    {
+        "merged": "com.techlabs.apdcl.app-mergeDebugResources-56:/layout/customer_layout.xml",
+        "source": "com.techlabs.apdcl.app-main-59:/layout/customer_layout.xml"
+    },
+    {
+        "merged": "com.techlabs.apdcl.app-mergeDebugResources-56:/layout/fragment_section.xml",
+        "source": "com.techlabs.apdcl.app-main-59:/layout/fragment_section.xml"
+    },
+    {
+        "merged": "com.techlabs.apdcl.app-mergeDebugResources-56:/layout/item_three_level.xml",
+        "source": "com.techlabs.apdcl.app-main-59:/layout/item_three_level.xml"
+    },
+    {
+        "merged": "com.techlabs.apdcl.app-mergeDebugResources-56:/layout/cell_content_layout.xml",
+        "source": "com.techlabs.apdcl.app-main-59:/layout/cell_content_layout.xml"
+    },
+    {
+        "merged": "com.techlabs.apdcl.app-mergeDebugResources-56:/layout/voltage_donut_item.xml",
+        "source": "com.techlabs.apdcl.app-main-59:/layout/voltage_donut_item.xml"
+    },
+    {
+        "merged": "com.techlabs.apdcl.app-mergeDebugResources-56:/layout/fragment_map.xml",
+        "source": "com.techlabs.apdcl.app-main-59:/layout/fragment_map.xml"
+    },
+    {
+        "merged": "com.techlabs.apdcl.app-mergeDebugResources-56:/layout/activity_navigation_drawer.xml",
+        "source": "com.techlabs.apdcl.app-main-59:/layout/activity_navigation_drawer.xml"
+    },
+    {
+        "merged": "com.techlabs.apdcl.app-mergeDebugResources-56:/layout/expendable_list_title_layout.xml",
+        "source": "com.techlabs.apdcl.app-main-59:/layout/expendable_list_title_layout.xml"
+    },
+    {
+        "merged": "com.techlabs.apdcl.app-mergeDebugResources-56:/layout/analysis_header_layout.xml",
+        "source": "com.techlabs.apdcl.app-main-59:/layout/analysis_header_layout.xml"
+    },
+    {
+        "merged": "com.techlabs.apdcl.app-mergeDebugResources-56:/layout/load_content_layout.xml",
+        "source": "com.techlabs.apdcl.app-main-59:/layout/load_content_layout.xml"
+    },
+    {
+        "merged": "com.techlabs.apdcl.app-mergeDebugResources-56:/layout/feeder_name_layout.xml",
+        "source": "com.techlabs.apdcl.app-main-59:/layout/feeder_name_layout.xml"
+    },
+    {
+        "merged": "com.techlabs.apdcl.app-mergeDebugResources-56:/layout/bottom_sheet_dialog_layout.xml",
+        "source": "com.techlabs.apdcl.app-main-59:/layout/bottom_sheet_dialog_layout.xml"
+    },
+    {
+        "merged": "com.techlabs.apdcl.app-mergeDebugResources-56:/layout/no_internet_dialog.xml",
+        "source": "com.techlabs.apdcl.app-main-59:/layout/no_internet_dialog.xml"
+    },
+    {
+        "merged": "com.techlabs.apdcl.app-mergeDebugResources-56:/layout/by_phase_bc_layout.xml",
+        "source": "com.techlabs.apdcl.app-main-59:/layout/by_phase_bc_layout.xml"
+    },
+    {
+        "merged": "com.techlabs.apdcl.app-mergeDebugResources-56:/layout/fault_flow_detailed_content_layout.xml",
+        "source": "com.techlabs.apdcl.app-main-59:/layout/fault_flow_detailed_content_layout.xml"
+    },
+    {
+        "merged": "com.techlabs.apdcl.app-mergeDebugResources-56:/layout/fragment_spotload.xml",
+        "source": "com.techlabs.apdcl.app-main-59:/layout/fragment_spotload.xml"
+    },
+    {
+        "merged": "com.techlabs.apdcl.app-mergeDebugResources-56:/layout/abnormal_condition_report_layout.xml",
+        "source": "com.techlabs.apdcl.app-main-59:/layout/abnormal_condition_report_layout.xml"
+    },
+    {
+        "merged": "com.techlabs.apdcl.app-mergeDebugResources-56:/layout/toolbar.xml",
+        "source": "com.techlabs.apdcl.app-main-59:/layout/toolbar.xml"
+    },
+    {
+        "merged": "com.techlabs.apdcl.app-mergeDebugResources-56:/layout/fragment_parameters.xml",
+        "source": "com.techlabs.apdcl.app-main-59:/layout/fragment_parameters.xml"
+    },
+    {
+        "merged": "com.techlabs.apdcl.app-mergeDebugResources-56:/layout/fragment_short_circuit_parameters.xml",
+        "source": "com.techlabs.apdcl.app-main-59:/layout/fragment_short_circuit_parameters.xml"
+    },
+    {
+        "merged": "com.techlabs.apdcl.app-mergeDebugResources-56:/layout/network_loader.xml",
+        "source": "com.techlabs.apdcl.app-main-59:/layout/network_loader.xml"
+    },
+    {
+        "merged": "com.techlabs.apdcl.app-mergeDebugResources-56:/layout/spotload_details_layout.xml",
+        "source": "com.techlabs.apdcl.app-main-59:/layout/spotload_details_layout.xml"
+    },
+    {
+        "merged": "com.techlabs.apdcl.app-mergeDebugResources-56:/layout/item_pdf.xml",
+        "source": "com.techlabs.apdcl.app-main-59:/layout/item_pdf.xml"
+    },
+    {
+        "merged": "com.techlabs.apdcl.app-mergeDebugResources-56:/layout/shuntreactorsnippet.xml",
+        "source": "com.techlabs.apdcl.app-main-59:/layout/shuntreactorsnippet.xml"
+    },
+    {
+        "merged": "com.techlabs.apdcl.app-mergeDebugResources-56:/layout/spotloadinfo_layout.xml",
+        "source": "com.techlabs.apdcl.app-main-59:/layout/spotloadinfo_layout.xml"
+    },
+    {
+        "merged": "com.techlabs.apdcl.app-mergeDebugResources-56:/layout/check_box_layout.xml",
+        "source": "com.techlabs.apdcl.app-main-59:/layout/check_box_layout.xml"
+    },
+    {
+        "merged": "com.techlabs.apdcl.app-mergeDebugResources-56:/layout/photo_layout_snippet.xml",
+        "source": "com.techlabs.apdcl.app-main-59:/layout/photo_layout_snippet.xml"
+    },
+    {
+        "merged": "com.techlabs.apdcl.app-mergeDebugResources-56:/layout/fragment_short_circuit_networks.xml",
+        "source": "com.techlabs.apdcl.app-main-59:/layout/fragment_short_circuit_networks.xml"
+    },
+    {
+        "merged": "com.techlabs.apdcl.app-mergeDebugResources-56:/layout/toast_layout.xml",
+        "source": "com.techlabs.apdcl.app-main-59:/layout/toast_layout.xml"
+    },
+    {
+        "merged": "com.techlabs.apdcl.app-mergeDebugResources-56:/layout/by_phase_b_layout.xml",
+        "source": "com.techlabs.apdcl.app-main-59:/layout/by_phase_b_layout.xml"
+    },
+    {
+        "merged": "com.techlabs.apdcl.app-mergeDebugResources-56:/layout/item_spinner_compact.xml",
+        "source": "com.techlabs.apdcl.app-main-59:/layout/item_spinner_compact.xml"
+    },
+    {
+        "merged": "com.techlabs.apdcl.app-mergeDebugResources-56:/layout/activity_wecs_dialog.xml",
+        "source": "com.techlabs.apdcl.app-main-59:/layout/activity_wecs_dialog.xml"
+    },
+    {
+        "merged": "com.techlabs.apdcl.app-mergeDebugResources-56:/layout/dtinfo_layout.xml",
+        "source": "com.techlabs.apdcl.app-main-59:/layout/dtinfo_layout.xml"
+    },
+    {
+        "merged": "com.techlabs.apdcl.app-mergeDebugResources-56:/layout/child_row_layout.xml",
+        "source": "com.techlabs.apdcl.app-main-59:/layout/child_row_layout.xml"
+    },
+    {
+        "merged": "com.techlabs.apdcl.app-mergeDebugResources-56:/layout/by_phase_c_layout.xml",
+        "source": "com.techlabs.apdcl.app-main-59:/layout/by_phase_c_layout.xml"
+    },
+    {
+        "merged": "com.techlabs.apdcl.app-mergeDebugResources-56:/layout/fragment_short_circuit_rating.xml",
+        "source": "com.techlabs.apdcl.app-main-59:/layout/fragment_short_circuit_rating.xml"
+    },
+    {
+        "merged": "com.techlabs.apdcl.app-mergeDebugResources-56:/layout/fragment_networks.xml",
+        "source": "com.techlabs.apdcl.app-main-59:/layout/fragment_networks.xml"
+    },
+    {
+        "merged": "com.techlabs.apdcl.app-mergeDebugResources-56:/layout/fragment_section3.xml",
+        "source": "com.techlabs.apdcl.app-main-59:/layout/fragment_section3.xml"
+    },
+    {
+        "merged": "com.techlabs.apdcl.app-mergeDebugResources-56:/layout/activity_map.xml",
+        "source": "com.techlabs.apdcl.app-main-59:/layout/activity_map.xml"
+    },
+    {
+        "merged": "com.techlabs.apdcl.app-mergeDebugResources-56:/layout/nav_header.xml",
+        "source": "com.techlabs.apdcl.app-main-59:/layout/nav_header.xml"
+    },
+    {
+        "merged": "com.techlabs.apdcl.app-mergeDebugResources-56:/layout/item_first_level.xml",
+        "source": "com.techlabs.apdcl.app-main-59:/layout/item_first_level.xml"
+    },
+    {
+        "merged": "com.techlabs.apdcl.app-mergeDebugResources-56:/layout/fragment_dashboard.xml",
+        "source": "com.techlabs.apdcl.app-main-59:/layout/fragment_dashboard.xml"
+    },
+    {
+        "merged": "com.techlabs.apdcl.app-mergeDebugResources-56:/layout/dialog_demo.xml",
+        "source": "com.techlabs.apdcl.app-main-59:/layout/dialog_demo.xml"
+    },
+    {
+        "merged": "com.techlabs.apdcl.app-mergeDebugResources-56:/layout/fragment_source.xml",
+        "source": "com.techlabs.apdcl.app-main-59:/layout/fragment_source.xml"
+    },
+    {
+        "merged": "com.techlabs.apdcl.app-mergeDebugResources-56:/layout/nested_item.xml",
+        "source": "com.techlabs.apdcl.app-main-59:/layout/nested_item.xml"
+    },
+    {
+        "merged": "com.techlabs.apdcl.app-mergeDebugResources-56:/layout/cable_info_dialog_layout.xml",
+        "source": "com.techlabs.apdcl.app-main-59:/layout/cable_info_dialog_layout.xml"
+    },
+    {
+        "merged": "com.techlabs.apdcl.app-mergeDebugResources-56:/layout/row_nested_item.xml",
+        "source": "com.techlabs.apdcl.app-main-59:/layout/row_nested_item.xml"
+    },
+    {
+        "merged": "com.techlabs.apdcl.app-mergeDebugResources-56:/layout/by_phase_a_layout.xml",
+        "source": "com.techlabs.apdcl.app-main-59:/layout/by_phase_a_layout.xml"
+    },
+    {
+        "merged": "com.techlabs.apdcl.app-mergeDebugResources-56:/layout/short_circuit_detailed_content_layout.xml",
+        "source": "com.techlabs.apdcl.app-main-59:/layout/short_circuit_detailed_content_layout.xml"
+    },
+    {
+        "merged": "com.techlabs.apdcl.app-mergeDebugResources-56:/layout/item_spinner_dropdown_compact.xml",
+        "source": "com.techlabs.apdcl.app-main-59:/layout/item_spinner_dropdown_compact.xml"
+    },
+    {
+        "merged": "com.techlabs.apdcl.app-mergeDebugResources-56:/layout/overloaded_constructor_report_layout.xml",
+        "source": "com.techlabs.apdcl.app-main-59:/layout/overloaded_constructor_report_layout.xml"
+    },
+    {
+        "merged": "com.techlabs.apdcl.app-mergeDebugResources-56:/layout/breaker_moreinfo_layout.xml",
+        "source": "com.techlabs.apdcl.app-main-59:/layout/breaker_moreinfo_layout.xml"
+    },
+    {
+        "merged": "com.techlabs.apdcl.app-mergeDebugResources-56:/layout/activity_reports.xml",
+        "source": "com.techlabs.apdcl.app-main-59:/layout/activity_reports.xml"
+    },
+    {
+        "merged": "com.techlabs.apdcl.app-mergeDebugResources-56:/layout/activity_new_connection.xml",
+        "source": "com.techlabs.apdcl.app-main-59:/layout/activity_new_connection.xml"
+    },
+    {
+        "merged": "com.techlabs.apdcl.app-mergeDebugResources-56:/layout/lf_box.xml",
+        "source": "com.techlabs.apdcl.app-main-59:/layout/lf_box.xml"
+    },
+    {
+        "merged": "com.techlabs.apdcl.app-mergeDebugResources-56:/layout/data_placeholder_layout.xml",
+        "source": "com.techlabs.apdcl.app-main-59:/layout/data_placeholder_layout.xml"
+    },
+    {
+        "merged": "com.techlabs.apdcl.app-mergeDebugResources-56:/layout/row_second.xml",
+        "source": "com.techlabs.apdcl.app-main-59:/layout/row_second.xml"
+    },
+    {
+        "merged": "com.techlabs.apdcl.app-mergeDebugResources-56:/layout/dashboard_shimmer.xml",
+        "source": "com.techlabs.apdcl.app-main-59:/layout/dashboard_shimmer.xml"
+    },
+    {
+        "merged": "com.techlabs.apdcl.app-mergeDebugResources-56:/layout/fragment_source_network.xml",
+        "source": "com.techlabs.apdcl.app-main-59:/layout/fragment_source_network.xml"
+    },
+    {
+        "merged": "com.techlabs.apdcl.app-mergeDebugResources-56:/layout/overload_transformer_layout.xml",
+        "source": "com.techlabs.apdcl.app-main-59:/layout/overload_transformer_layout.xml"
+    },
+    {
+        "merged": "com.techlabs.apdcl.app-mergeDebugResources-56:/layout/activity_splash_screen.xml",
+        "source": "com.techlabs.apdcl.app-main-59:/layout/activity_splash_screen.xml"
+    },
+    {
+        "merged": "com.techlabs.apdcl.app-mergeDebugResources-56:/layout/load_flow_layout.xml",
+        "source": "com.techlabs.apdcl.app-main-59:/layout/load_flow_layout.xml"
+    },
+    {
+        "merged": "com.techlabs.apdcl.app-mergeDebugResources-56:/layout/fragment_analysis.xml",
+        "source": "com.techlabs.apdcl.app-main-59:/layout/fragment_analysis.xml"
+    },
+    {
+        "merged": "com.techlabs.apdcl.app-mergeDebugResources-56:/layout/markerinfo__layout.xml",
+        "source": "com.techlabs.apdcl.app-main-59:/layout/markerinfo__layout.xml"
+    },
+    {
+        "merged": "com.techlabs.apdcl.app-mergeDebugResources-56:/layout/customers_layout.xml",
+        "source": "com.techlabs.apdcl.app-main-59:/layout/customers_layout.xml"
+    },
+    {
+        "merged": "com.techlabs.apdcl.app-mergeDebugResources-56:/layout/new_connection_title_layout.xml",
+        "source": "com.techlabs.apdcl.app-main-59:/layout/new_connection_title_layout.xml"
+    },
+    {
+        "merged": "com.techlabs.apdcl.app-mergeDebugResources-56:/layout/custom_spinner.xml",
+        "source": "com.techlabs.apdcl.app-main-59:/layout/custom_spinner.xml"
+    },
+    {
+        "merged": "com.techlabs.apdcl.app-mergeDebugResources-56:/layout/new_connetion_item_layout.xml",
+        "source": "com.techlabs.apdcl.app-main-59:/layout/new_connetion_item_layout.xml"
+    },
+    {
+        "merged": "com.techlabs.apdcl.app-mergeDebugResources-56:/layout/activity_profile.xml",
+        "source": "com.techlabs.apdcl.app-main-59:/layout/activity_profile.xml"
+    },
+    {
+        "merged": "com.techlabs.apdcl.app-mergeDebugResources-56:/layout/new_connection_content_layout.xml",
+        "source": "com.techlabs.apdcl.app-main-59:/layout/new_connection_content_layout.xml"
+    },
+    {
+        "merged": "com.techlabs.apdcl.app-mergeDebugResources-56:/layout/item_second_level.xml",
+        "source": "com.techlabs.apdcl.app-main-59:/layout/item_second_level.xml"
+    },
+    {
+        "merged": "com.techlabs.apdcl.app-mergeDebugResources-56:/layout/reclosure_dialog.xml",
+        "source": "com.techlabs.apdcl.app-main-59:/layout/reclosure_dialog.xml"
+    },
+    {
+        "merged": "com.techlabs.apdcl.app-mergeDebugResources-56:/layout/fragment_load_flow_box.xml",
+        "source": "com.techlabs.apdcl.app-main-59:/layout/fragment_load_flow_box.xml"
+    },
+    {
+        "merged": "com.techlabs.apdcl.app-mergeDebugResources-56:/layout/wind_device_dialog.xml",
+        "source": "com.techlabs.apdcl.app-main-59:/layout/wind_device_dialog.xml"
+    },
+    {
+        "merged": "com.techlabs.apdcl.app-mergeDebugResources-56:/layout/activity_photo_voltaic_system_dialog.xml",
+        "source": "com.techlabs.apdcl.app-main-59:/layout/activity_photo_voltaic_system_dialog.xml"
+    },
+    {
+        "merged": "com.techlabs.apdcl.app-mergeDebugResources-56:/layout/activity_login.xml",
+        "source": "com.techlabs.apdcl.app-main-59:/layout/activity_login.xml"
+    },
+    {
+        "merged": "com.techlabs.apdcl.app-mergeDebugResources-56:/layout/item_third_level.xml",
+        "source": "com.techlabs.apdcl.app-main-59:/layout/item_third_level.xml"
+    },
+    {
+        "merged": "com.techlabs.apdcl.app-mergeDebugResources-56:/layout/edit_spotload_layout.xml",
+        "source": "com.techlabs.apdcl.app-main-59:/layout/edit_spotload_layout.xml"
+    },
+    {
+        "merged": "com.techlabs.apdcl.app-mergeDebugResources-56:/layout/network_layout.xml",
+        "source": "com.techlabs.apdcl.app-main-59:/layout/network_layout.xml"
+    },
+    {
+        "merged": "com.techlabs.apdcl.app-mergeDebugResources-56:/layout/custom_spinner_checkbox.xml",
+        "source": "com.techlabs.apdcl.app-main-59:/layout/custom_spinner_checkbox.xml"
+    },
+    {
+        "merged": "com.techlabs.apdcl.app-mergeDebugResources-56:/layout/activity_drop_down.xml",
+        "source": "com.techlabs.apdcl.app-main-59:/layout/activity_drop_down.xml"
+    },
+    {
+        "merged": "com.techlabs.apdcl.app-mergeDebugResources-56:/layout/switch_info_layout.xml",
+        "source": "com.techlabs.apdcl.app-main-59:/layout/switch_info_layout.xml"
+    },
+    {
+        "merged": "com.techlabs.apdcl.app-mergeDebugResources-56:/layout/cell.xml",
+        "source": "com.techlabs.apdcl.app-main-59:/layout/cell.xml"
+    },
+    {
+        "merged": "com.techlabs.apdcl.app-mergeDebugResources-56:/layout/fuse_info_layout.xml",
+        "source": "com.techlabs.apdcl.app-main-59:/layout/fuse_info_layout.xml"
+    },
+    {
+        "merged": "com.techlabs.apdcl.app-mergeDebugResources-56:/layout/section_dialog_layout.xml",
+        "source": "com.techlabs.apdcl.app-main-59:/layout/section_dialog_layout.xml"
+    },
+    {
+        "merged": "com.techlabs.apdcl.app-mergeDebugResources-56:/layout/fragment_controls.xml",
+        "source": "com.techlabs.apdcl.app-main-59:/layout/fragment_controls.xml"
+    },
+    {
+        "merged": "com.techlabs.apdcl.app-mergeDebugResources-56:/layout/edit_info_layout.xml",
+        "source": "com.techlabs.apdcl.app-main-59:/layout/edit_info_layout.xml"
+    },
+    {
+        "merged": "com.techlabs.apdcl.app-mergeDebugResources-56:/layout/shuntreactordialog.xml",
+        "source": "com.techlabs.apdcl.app-main-59:/layout/shuntreactordialog.xml"
+    },
+    {
+        "merged": "com.techlabs.apdcl.app-mergeDebugResources-56:/layout/fragment_short_circuit_calculation.xml",
+        "source": "com.techlabs.apdcl.app-main-59:/layout/fragment_short_circuit_calculation.xml"
+    },
+    {
+        "merged": "com.techlabs.apdcl.app-mergeDebugResources-56:/layout/detailed_report_layout.xml",
+        "source": "com.techlabs.apdcl.app-main-59:/layout/detailed_report_layout.xml"
+    },
+    {
+        "merged": "com.techlabs.apdcl.app-mergeDebugResources-56:/layout/profile.xml",
+        "source": "com.techlabs.apdcl.app-main-59:/layout/profile.xml"
+    },
+    {
+        "merged": "com.techlabs.apdcl.app-mergeDebugResources-56:/layout/custmbtn_layout.xml",
+        "source": "com.techlabs.apdcl.app-main-59:/layout/custmbtn_layout.xml"
+    },
+    {
+        "merged": "com.techlabs.apdcl.app-mergeDebugResources-56:/layout/cell_title_layout.xml",
+        "source": "com.techlabs.apdcl.app-main-59:/layout/cell_title_layout.xml"
+    },
+    {
+        "merged": "com.techlabs.apdcl.app-mergeDebugResources-56:/layout/row_first.xml",
+        "source": "com.techlabs.apdcl.app-main-59:/layout/row_first.xml"
+    },
+    {
+        "merged": "com.techlabs.apdcl.app-mergeDebugResources-56:/layout/wind_device_snippet.xml",
+        "source": "com.techlabs.apdcl.app-main-59:/layout/wind_device_snippet.xml"
+    },
+    {
+        "merged": "com.techlabs.apdcl.app-mergeDebugResources-56:/layout/custom_progress_bar.xml",
+        "source": "com.techlabs.apdcl.app-main-59:/layout/custom_progress_bar.xml"
+    },
+    {
+        "merged": "com.techlabs.apdcl.app-mergeDebugResources-56:/layout/fragment_transformer.xml",
+        "source": "com.techlabs.apdcl.app-main-59:/layout/fragment_transformer.xml"
+    },
+    {
+        "merged": "com.techlabs.apdcl.app-mergeDebugResources-56:/layout/battery_device_info_dialog.xml",
+        "source": "com.techlabs.apdcl.app-main-59:/layout/battery_device_info_dialog.xml"
+    },
+    {
+        "merged": "com.techlabs.apdcl.app-mergeDebugResources-56:/layout/device_first_layout.xml",
+        "source": "com.techlabs.apdcl.app-main-59:/layout/device_first_layout.xml"
+    },
+    {
+        "merged": "com.techlabs.apdcl.app-mergeDebugResources-56:/layout/abnormal_title_layout.xml",
+        "source": "com.techlabs.apdcl.app-main-59:/layout/abnormal_title_layout.xml"
+    },
+    {
+        "merged": "com.techlabs.apdcl.app-mergeDebugResources-56:/layout/fault_flow_detailed_layout.xml",
+        "source": "com.techlabs.apdcl.app-main-59:/layout/fault_flow_detailed_layout.xml"
+    },
+    {
+        "merged": "com.techlabs.apdcl.app-mergeDebugResources-56:/layout/source.xml",
+        "source": "com.techlabs.apdcl.app-main-59:/layout/source.xml"
+    },
+    {
+        "merged": "com.techlabs.apdcl.app-mergeDebugResources-56:/layout/edit_dt_layout.xml",
+        "source": "com.techlabs.apdcl.app-main-59:/layout/edit_dt_layout.xml"
+    },
+    {
+        "merged": "com.techlabs.apdcl.app-mergeDebugResources-56:/layout/activity_bessdialog.xml",
+        "source": "com.techlabs.apdcl.app-main-59:/layout/activity_bessdialog.xml"
+    },
+    {
+        "merged": "com.techlabs.apdcl.app-mergeDebugResources-56:/layout/activity_main.xml",
+        "source": "com.techlabs.apdcl.app-main-59:/layout/activity_main.xml"
+    },
+    {
+        "merged": "com.techlabs.apdcl.app-mergeDebugResources-56:/layout/activity_shunt_reactor_dialog.xml",
+        "source": "com.techlabs.apdcl.app-main-59:/layout/activity_shunt_reactor_dialog.xml"
+    },
+    {
+        "merged": "com.techlabs.apdcl.app-mergeDebugResources-56:/layout/short_circuit_detailed_title_layout.xml",
+        "source": "com.techlabs.apdcl.app-main-59:/layout/short_circuit_detailed_title_layout.xml"
+    },
+    {
+        "merged": "com.techlabs.apdcl.app-mergeDebugResources-56:/layout/load_title_layout.xml",
+        "source": "com.techlabs.apdcl.app-main-59:/layout/load_title_layout.xml"
+    },
+    {
+        "merged": "com.techlabs.apdcl.app-mergeDebugResources-56:/layout/custom_tab.xml",
+        "source": "com.techlabs.apdcl.app-main-59:/layout/custom_tab.xml"
+    },
+    {
+        "merged": "com.techlabs.apdcl.app-mergeDebugResources-56:/layout/short_circuit_detailed_layout.xml",
+        "source": "com.techlabs.apdcl.app-main-59:/layout/short_circuit_detailed_layout.xml"
+    },
+    {
+        "merged": "com.techlabs.apdcl.app-mergeDebugResources-56:/layout/loadflow_layoutstatus.xml",
+        "source": "com.techlabs.apdcl.app-main-59:/layout/loadflow_layoutstatus.xml"
+    },
+    {
+        "merged": "com.techlabs.apdcl.app-mergeDebugResources-56:/layout/fragment_loading_limits.xml",
+        "source": "com.techlabs.apdcl.app-main-59:/layout/fragment_loading_limits.xml"
+    },
+    {
+        "merged": "com.techlabs.apdcl.app-mergeDebugResources-56:/layout/dd_plc.xml",
+        "source": "com.techlabs.apdcl.app-main-59:/layout/dd_plc.xml"
+    },
+    {
+        "merged": "com.techlabs.apdcl.app-mergeDebugResources-56:/layout/unbalanceinfo_layout.xml",
+        "source": "com.techlabs.apdcl.app-main-59:/layout/unbalanceinfo_layout.xml"
+    },
+    {
+        "merged": "com.techlabs.apdcl.app-mergeDebugResources-56:/layout/by_phase_ab_layout.xml",
+        "source": "com.techlabs.apdcl.app-main-59:/layout/by_phase_ab_layout.xml"
+    },
+    {
+        "merged": "com.techlabs.apdcl.app-mergeDebugResources-56:/layout/short_circuit_layout.xml",
+        "source": "com.techlabs.apdcl.app-main-59:/layout/short_circuit_layout.xml"
+    },
+    {
+        "merged": "com.techlabs.apdcl.app-mergeDebugResources-56:/layout/activity_tree.xml",
+        "source": "com.techlabs.apdcl.app-main-59:/layout/activity_tree.xml"
+    },
+    {
+        "merged": "com.techlabs.apdcl.app-mergeDebugResources-56:/layout/photovoltaicsystemdialog.xml",
+        "source": "com.techlabs.apdcl.app-main-59:/layout/photovoltaicsystemdialog.xml"
+    },
+    {
+        "merged": "com.techlabs.apdcl.app-mergeDebugResources-56:/layout/by_phase_ac_layout.xml",
+        "source": "com.techlabs.apdcl.app-main-59:/layout/by_phase_ac_layout.xml"
+    },
+    {
+        "merged": "com.techlabs.apdcl.app-mergeDebugResources-56:/layout/fragment_load_allocation.xml",
+        "source": "com.techlabs.apdcl.app-main-59:/layout/fragment_load_allocation.xml"
+    },
+    {
+        "merged": "com.techlabs.apdcl.app-mergeDebugResources-56:/layout/add_customer_layout.xml",
+        "source": "com.techlabs.apdcl.app-main-59:/layout/add_customer_layout.xml"
+    },
+    {
+        "merged": "com.techlabs.apdcl.app-mergeDebugResources-56:/layout/feasibility.xml",
+        "source": "com.techlabs.apdcl.app-main-59:/layout/feasibility.xml"
+    },
+    {
+        "merged": "com.techlabs.apdcl.app-mergeDebugResources-56:/layout/activity_pdf_viewer.xml",
+        "source": "com.techlabs.apdcl.app-main-59:/layout/activity_pdf_viewer.xml"
+    },
+    {
+        "merged": "com.techlabs.apdcl.app-mergeDebugResources-56:/layout/each_item.xml",
+        "source": "com.techlabs.apdcl.app-main-59:/layout/each_item.xml"
+    },
+    {
+        "merged": "com.techlabs.apdcl.app-mergeDebugResources-56:/layout/fragment_section2.xml",
+        "source": "com.techlabs.apdcl.app-main-59:/layout/fragment_section2.xml"
+    },
+    {
+        "merged": "com.techlabs.apdcl.app-mergeDebugResources-56:/layout/node_pop_layout.xml",
+        "source": "com.techlabs.apdcl.app-main-59:/layout/node_pop_layout.xml"
+    },
+    {
+        "merged": "com.techlabs.apdcl.app-mergeDebugResources-56:/layout/fragment_short_circuit_box.xml",
+        "source": "com.techlabs.apdcl.app-main-59:/layout/fragment_short_circuit_box.xml"
+    },
+    {
+        "merged": "com.techlabs.apdcl.app-mergeDebugResources-56:/layout/three_phase_layout.xml",
+        "source": "com.techlabs.apdcl.app-main-59:/layout/three_phase_layout.xml"
+    },
+    {
+        "merged": "com.techlabs.apdcl.app-mergeDebugResources-56:/layout/simmer.xml",
+        "source": "com.techlabs.apdcl.app-main-59:/layout/simmer.xml"
+    },
+    {
+        "merged": "com.techlabs.apdcl.app-mergeDebugResources-56:/layout/snipet_layout.xml",
+        "source": "com.techlabs.apdcl.app-main-59:/layout/snipet_layout.xml"
+    },
+    {
+        "merged": "com.techlabs.apdcl.app-mergeDebugResources-56:/layout/loads_report_layout.xml",
+        "source": "com.techlabs.apdcl.app-main-59:/layout/loads_report_layout.xml"
+    },
+    {
+        "merged": "com.techlabs.apdcl.app-mergeDebugResources-56:/layout/add_header_title_layout.xml",
+        "source": "com.techlabs.apdcl.app-main-59:/layout/add_header_title_layout.xml"
+    },
+    {
+        "merged": "com.techlabs.apdcl.app-mergeDebugResources-56:/layout/poly_info_layout.xml",
+        "source": "com.techlabs.apdcl.app-main-59:/layout/poly_info_layout.xml"
+    },
+    {
+        "merged": "com.techlabs.apdcl.app-mergeDebugResources-56:/layout/by_phase_abc_layout.xml",
+        "source": "com.techlabs.apdcl.app-main-59:/layout/by_phase_abc_layout.xml"
+    },
+    {
+        "merged": "com.techlabs.apdcl.app-mergeDebugResources-56:/layout/analysis_header_tv_layout.xml",
+        "source": "com.techlabs.apdcl.app-main-59:/layout/analysis_header_tv_layout.xml"
+    },
+    {
+        "merged": "com.techlabs.apdcl.app-mergeDebugResources-56:/layout/overloaded_lines_cables_layout.xml",
+        "source": "com.techlabs.apdcl.app-main-59:/layout/overloaded_lines_cables_layout.xml"
+    },
+    {
+        "merged": "com.techlabs.apdcl.app-mergeDebugResources-56:/layout/abnormal_content_layout.xml",
+        "source": "com.techlabs.apdcl.app-main-59:/layout/abnormal_content_layout.xml"
+    }
+]

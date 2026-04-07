@@ -1,0 +1,1 @@
+{"className":"com.techlabs.apdcl.Utils.custom.VoltageDonutView","classAnnotations":[],"interfaces":["android.graphics.drawable.Drawable$Callback","android.view.KeyEvent$Callback","android.view.accessibility.AccessibilityEventSource"],"superClasses":["android.view.View","java.lang.Object"]}

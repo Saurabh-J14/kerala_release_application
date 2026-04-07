@@ -1,0 +1,1 @@
+{"className":"com.techlabs.apdcl.Utils.custom.PdfPageView$1","classAnnotations":[],"interfaces":["android.view.GestureDetector$OnContextClickListener","android.view.GestureDetector$OnDoubleTapListener","android.view.GestureDetector$OnGestureListener"],"superClasses":["android.view.GestureDetector$SimpleOnGestureListener","java.lang.Object"]}

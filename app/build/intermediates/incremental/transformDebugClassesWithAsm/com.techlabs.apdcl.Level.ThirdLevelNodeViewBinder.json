@@ -1,0 +1,1 @@
+{"className":"com.techlabs.apdcl.Level.ThirdLevelNodeViewBinder","classAnnotations":[],"interfaces":[],"superClasses":["com.example.treelib.helper.base.CheckableNodeViewBinder","com.example.treelib.helper.base.BaseNodeViewBinder","androidx.recyclerview.widget.RecyclerView$ViewHolder","java.lang.Object"]}
