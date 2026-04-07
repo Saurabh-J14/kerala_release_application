@@ -233,7 +233,7 @@ public class BatteryDeviceInfoDialog extends Dialog {
                     if (output.getDeviceStage() != null) {
                         binding.stageShunt.setText(String.valueOf(output.getDeviceStage()));
                     }
-
+/*
                     if (output.getConnectionConfiguration() != null) {
                         binding.ConverterTypes.setText(String.valueOf(output.getConnectionConfiguration()));
                     }
@@ -248,7 +248,7 @@ public class BatteryDeviceInfoDialog extends Dialog {
 
                     if (output.getUseReactivePowerControls() != null) {
                         binding.PowerFactor.setText(String.valueOf(output.getUseReactivePowerControls()));
-                    }
+                    }*/
 
                     if (output.getSymbolSize() != null) {
                         binding.ratedStorage.setText(String.valueOf(output.getSymbolSize()));
@@ -271,30 +271,30 @@ public class BatteryDeviceInfoDialog extends Dialog {
                             binding.aChkBox.setChecked(true);
                             binding.bChkBox.setChecked(true);
                             binding.cChkBox.setChecked(true);
-                            binding.aChkBoxs.setChecked(true);
-                            binding.bChkBoxs.setChecked(true);
-                            binding.cChkBoxs.setChecked(true);
+//                            binding.aChkBoxs.setChecked(true);
+//                            binding.bChkBoxs.setChecked(true);
+//                            binding.cChkBoxs.setChecked(true);
                         } else if (output.getPhase() == 1) {
                             binding.aChkBox.setChecked(true);
                             binding.bChkBox.setChecked(false);
                             binding.cChkBox.setChecked(false);
-                            binding.aChkBoxs.setChecked(true);
-                            binding.bChkBoxs.setChecked(false);
-                            binding.cChkBoxs.setChecked(false);
+//                            binding.aChkBoxs.setChecked(true);
+//                            binding.bChkBoxs.setChecked(false);
+//                            binding.cChkBoxs.setChecked(false);
                         } else if (output.getPhase() == 2) {
                             binding.aChkBox.setChecked(false);
                             binding.bChkBox.setChecked(true);
                             binding.cChkBox.setChecked(false);
-                            binding.aChkBoxs.setChecked(false);
-                            binding.bChkBoxs.setChecked(true);
-                            binding.cChkBoxs.setChecked(false);
+//                            binding.aChkBoxs.setChecked(false);
+//                            binding.bChkBoxs.setChecked(true);
+//                            binding.cChkBoxs.setChecked(false);
                         } else if (output.getPhase() == 3) {
                             binding.aChkBox.setChecked(false);
                             binding.bChkBox.setChecked(false);
                             binding.cChkBox.setChecked(true);
-                            binding.aChkBoxs.setChecked(false);
-                            binding.bChkBoxs.setChecked(false);
-                            binding.cChkBoxs.setChecked(true);
+//                            binding.aChkBoxs.setChecked(false);
+//                            binding.bChkBoxs.setChecked(false);
+//                            binding.cChkBoxs.setChecked(true);
                         }
                     }
 

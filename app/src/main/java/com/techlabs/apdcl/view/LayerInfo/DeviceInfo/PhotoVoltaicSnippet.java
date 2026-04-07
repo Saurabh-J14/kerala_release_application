@@ -22,12 +22,11 @@ public class PhotoVoltaicSnippet extends Dialog {
     private final JsonObject jsonObject;
     private final String sectionID;
     private final String deviceNumber;
-
     private final String networkId;
     private final String deviceType;
     private PhotoLayoutSnippetBinding binding;
 
-    public PhotoVoltaicSnippet(@NonNull Context context, String sectionID, String deviceNumber, String equipmentId, String networkId, String deviceType, JsonObject jsonObject) {
+    public PhotoVoltaicSnippet(@NonNull Context context, String sectionID, String deviceNumber,  String networkId, String deviceType, JsonObject jsonObject) {
         super(context);
         this.mainContext = context;
         this.jsonObject = jsonObject;

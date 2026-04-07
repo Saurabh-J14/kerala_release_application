@@ -23,17 +23,15 @@ public class ShuntReactorSnippet extends Dialog {
     private JsonObject jsonObject;
     private String sectionID;
     private String DeviceNumber;
-    private String EquipmentId;
     private String NetworkId;
     private String deviceType;
 
-    public ShuntReactorSnippet(@NonNull Context context, String sectionID, String DeviceNumber, String EquipmentId, String NetworkId, String deviceType, JsonObject jsonObject) {
+    public ShuntReactorSnippet(@NonNull Context context, String sectionID, String DeviceNumber, String NetworkId, String deviceType, JsonObject jsonObject) {
         super(context);
         this.mainContext = context;
         this.jsonObject = jsonObject;
         this.sectionID = sectionID;
         this.DeviceNumber = DeviceNumber;
-        this.EquipmentId = EquipmentId;
         this.NetworkId = NetworkId;
         this.deviceType = deviceType;
     }
@@ -71,11 +69,6 @@ public class ShuntReactorSnippet extends Dialog {
             binding.cableID.setText("");
         }
 
-        if (EquipmentId != null && !EquipmentId.isEmpty()) {
-            binding.lengthId.setText(EquipmentId);
-        } else {
-            binding.lengthId.setText("");
-        }
 
         binding.imgClose.setOnClickListener(v -> dismiss());
 
