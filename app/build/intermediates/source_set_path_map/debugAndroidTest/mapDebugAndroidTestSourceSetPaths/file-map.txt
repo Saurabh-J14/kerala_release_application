@@ -1,7 +1,0 @@
-com.techlabs.apdcl.test.app-jetified-core-1.7.0-0 C:\Users\user\.gradle\caches\8.13\transforms\47d02c6430df6a615658d23fb8fef4df\transformed\jetified-core-1.7.0\res
-com.techlabs.apdcl.test.app-jetified-tracing-1.2.0-1 C:\Users\user\.gradle\caches\8.13\transforms\6c1f632c52ece67f4331a242f331abdf\transformed\jetified-tracing-1.2.0\res
-com.techlabs.apdcl.test.app-androidTest-2 D:\Project\kerla-_power\app\build\generated\res\resValues\androidTest\debug
-com.techlabs.apdcl.test.app-updated_navigation_xml-3 D:\Project\kerla-_power\app\build\generated\updated_navigation_xml\debugAndroidTest
-com.techlabs.apdcl.test.app-mergeDebugAndroidTestResources-4 D:\Project\kerla-_power\app\build\intermediates\incremental\debugAndroidTest\mergeDebugAndroidTestResources\merged.dir
-com.techlabs.apdcl.test.app-mergeDebugAndroidTestResources-5 D:\Project\kerla-_power\app\build\intermediates\incremental\debugAndroidTest\mergeDebugAndroidTestResources\stripped.dir
-com.techlabs.apdcl.test.app-debugAndroidTest-6 D:\Project\kerla-_power\app\build\intermediates\merged_res\debugAndroidTest\mergeDebugAndroidTestResources

@@ -1,1 +1,0 @@
-{"className":"com.techlabs.apdcl.view.activity.MapActivity$FiltersAdapter","classAnnotations":[],"interfaces":["android.widget.Adapter","android.widget.Filterable","android.widget.ListAdapter","android.widget.SpinnerAdapter","android.widget.ThemedSpinnerAdapter"],"superClasses":["android.widget.ArrayAdapter","android.widget.BaseAdapter","java.lang.Object"]}

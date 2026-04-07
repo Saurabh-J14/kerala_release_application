@@ -1,1 +1,0 @@
-{"className":"com.techlabs.apdcl.DataBase.Room.NetworkDBAdaptor$DBHelper","classAnnotations":[],"interfaces":["java.lang.AutoCloseable"],"superClasses":["android.database.sqlite.SQLiteOpenHelper","java.lang.Object"]}

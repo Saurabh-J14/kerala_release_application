@@ -1,3 +1,0 @@
-com.techlabs.apdcl.test
-style WhiteBackgroundDialogTheme
-style WhiteBackgroundTheme
