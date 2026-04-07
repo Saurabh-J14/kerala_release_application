@@ -59,9 +59,9 @@ public class WindDeviceInfoDialog extends Dialog {
         View root = Objects.requireNonNull(getWindow()).getDecorView().getRootView();
         root.setBackground(getContext().getDrawable(R.drawable.pop_layout_background));
         prefManager = new PrefManager(mainContext);
-//        nodeInfoLayout = binding.getRoot().findViewById(R.id.nodeInfo_layout);
-//        idFromNodesTv = binding.getRoot().findViewById(R.id.id_fromNodes_tv);
-//        idToNodeTv = binding.getRoot().findViewById(R.id.id_toNode_tv);
+        nodeInfoLayout = binding.nodeInfoLayout;
+        idFromNodesTv = binding.idFromNodesTv;
+        idToNodeTv = binding.idToNodeTv;
 
         binding.btnLayout.setBackground(getContext().getDrawable(R.drawable.background_layout));
         binding.bessBtn.setText("Wind");
@@ -270,9 +270,9 @@ public class WindDeviceInfoDialog extends Dialog {
                         binding.stageShunt.setText(String.valueOf(output.getDeviceStage()));
                     }
 
-                    if (output.getWindModelId() != null) {
-                        binding.Inverter.setText(output.getWindModelId());
-                    }
+//                    if (output.getWindModelId() != null) {
+//                        binding.Inverter.setText(output.getWindModelId());
+//                    }
 
                     if (output.getConnectionConfiguration() != null) {
                         binding.LoadModel.setText(String.valueOf(output.getConnectionConfiguration()));
@@ -302,30 +302,30 @@ public class WindDeviceInfoDialog extends Dialog {
                             binding.aChkBox.setChecked(true);
                             binding.bChkBox.setChecked(true);
                             binding.cChkBox.setChecked(true);
-                            binding.aChkBoxs.setChecked(true);
-                            binding.bChkBoxs.setChecked(true);
-                            binding.cChkBoxs.setChecked(true);
+//                            binding.aChkBoxs.setChecked(true);
+//                            binding.bChkBoxs.setChecked(true);
+//                            binding.cChkBoxs.setChecked(true);
                         } else if (output.getPhase() == 1) {
                             binding.aChkBox.setChecked(true);
                             binding.bChkBox.setChecked(false);
                             binding.cChkBox.setChecked(false);
-                            binding.aChkBoxs.setChecked(true);
-                            binding.bChkBoxs.setChecked(false);
-                            binding.cChkBoxs.setChecked(false);
+//                            binding.aChkBoxs.setChecked(true);
+//                            binding.bChkBoxs.setChecked(false);
+//                            binding.cChkBoxs.setChecked(false);
                         } else if (output.getPhase() == 2) {
                             binding.aChkBox.setChecked(false);
                             binding.bChkBox.setChecked(true);
                             binding.cChkBox.setChecked(false);
-                            binding.aChkBoxs.setChecked(false);
-                            binding.bChkBoxs.setChecked(true);
-                            binding.cChkBoxs.setChecked(false);
+//                            binding.aChkBoxs.setChecked(false);
+//                            binding.bChkBoxs.setChecked(true);
+//                            binding.cChkBoxs.setChecked(false);
                         } else if (output.getPhase() == 3) {
                             binding.aChkBox.setChecked(false);
                             binding.bChkBox.setChecked(false);
                             binding.cChkBox.setChecked(true);
-                            binding.aChkBoxs.setChecked(false);
-                            binding.bChkBoxs.setChecked(false);
-                            binding.cChkBoxs.setChecked(true);
+//                            binding.aChkBoxs.setChecked(false);
+//                            binding.bChkBoxs.setChecked(false);
+//                            binding.cChkBoxs.setChecked(true);
                         }
                     }
                 } else {

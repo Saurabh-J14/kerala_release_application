@@ -22,18 +22,16 @@ public class WindSnippet extends Dialog {
     private final JsonObject jsonObject;
     private final String sectionID;
     private final String deviceNumber;
-    private final String equipmentId;
     private final String networkId;
     private final String deviceType;
     private WindDeviceSnippetBinding binding;
 
-    public WindSnippet(@NonNull Context context, String sectionID, String deviceNumber, String equipmentId, String networkId, String deviceType, JsonObject jsonObject) {
+    public WindSnippet(@NonNull Context context, String sectionID, String deviceNumber, String networkId, String deviceType, JsonObject jsonObject) {
         super(context);
         this.mainContext = context;
         this.jsonObject = jsonObject;
         this.sectionID = sectionID;
         this.deviceNumber = deviceNumber;
-        this.equipmentId = equipmentId;
         this.networkId = networkId;
         this.deviceType = deviceType;
     }
@@ -51,11 +49,10 @@ public class WindSnippet extends Dialog {
 
         binding.featuresTv.setText("Wind");
         binding.cableTV.setText("Device No.");
-        binding.lengthTV.setText("Equip ID");
+//        binding.lengthTV.setText("Equip ID");
         binding.networkId.setText(networkId != null ? networkId : "");
         binding.sectionId.setText(sectionID != null ? sectionID : "");
         binding.cableID.setText(deviceNumber != null ? deviceNumber : "");
-        binding.lengthId.setText(equipmentId != null ? equipmentId : "");
 
         binding.imgClose.setOnClickListener(v -> dismiss());
         binding.moreBtn.setOnClickListener(v -> {
