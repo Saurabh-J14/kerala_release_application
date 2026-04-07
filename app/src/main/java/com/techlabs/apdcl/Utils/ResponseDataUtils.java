@@ -283,4 +283,19 @@ public class ResponseDataUtils {
         return 0.0;
     }
 
+    public static Bitmap addPaddingFeaturesToBitmap(Bitmap originalBitmap, int leftPadding, int topPadding, int rightPadding, int bottomPadding) {
+        // 1. Calculate the new dimensions including all four sides of padding
+        int newWidth = originalBitmap.getWidth() + leftPadding + rightPadding;
+        int newHeight = originalBitmap.getHeight() + topPadding + bottomPadding;
+
+        // 2. Create the new blank bitmap with the expanded dimensions
+        Bitmap paddedBitmap = Bitmap.createBitmap(newWidth, newHeight, originalBitmap.getConfig());
+        Canvas canvas = new Canvas(paddedBitmap);
+
+        // 3. Draw the original bitmap onto the canvas, offset by the left and top padding
+        canvas.drawBitmap(originalBitmap, leftPadding, topPadding, null);
+
+        return paddedBitmap;
+    }
+
 }
