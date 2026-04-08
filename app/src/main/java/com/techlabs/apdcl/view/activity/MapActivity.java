@@ -117,16 +117,19 @@ import com.techlabs.apdcl.models.trace.Tracing;
 import com.techlabs.apdcl.models.zoom.ZoomToLayer;
 import com.techlabs.apdcl.retrofit.ApiInterface;
 import com.techlabs.apdcl.retrofit.RetrofitClient;
+import com.techlabs.apdcl.view.LayerInfo.DeviceInfo.BatterySnippet;
 import com.techlabs.apdcl.view.LayerInfo.DeviceInfo.BreakerSnippet;
 import com.techlabs.apdcl.view.LayerInfo.DeviceInfo.FuseSnippet;
 import com.techlabs.apdcl.view.LayerInfo.DeviceInfo.PhotoVoltaicSnippet;
 import com.techlabs.apdcl.view.LayerInfo.DeviceInfo.RecloserSnippet;
 import com.techlabs.apdcl.view.LayerInfo.DeviceInfo.SectionLizerMoreInfo;
 import com.techlabs.apdcl.view.LayerInfo.DeviceInfo.ShuntCapacitorSnippet;
+import com.techlabs.apdcl.view.LayerInfo.DeviceInfo.ShuntReactorSnippet;
 import com.techlabs.apdcl.view.LayerInfo.DeviceInfo.SourceDialog;
 import com.techlabs.apdcl.view.LayerInfo.DeviceInfo.SpotLoadSnippet;
 import com.techlabs.apdcl.view.LayerInfo.DeviceInfo.SwitchSnippet;
 import com.techlabs.apdcl.view.LayerInfo.DeviceInfo.TransformerSnippet;
+import com.techlabs.apdcl.view.LayerInfo.DeviceInfo.WindSnippet;
 import com.techlabs.apdcl.view.LayerInfo.LineInfo.CableSnippet;
 import com.techlabs.apdcl.view.LayerInfo.LineInfo.OverheadSnippet;
 import com.techlabs.apdcl.view.LayerInfo.LineInfo.UnbalanceSnippet;
@@ -13267,6 +13270,12 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                 }
 
                 marker.setOnMarkerClickListener((clickedMarker, clickedMapView) -> {
+                    JsonObject jsonObject = new JsonObject();
+                    jsonObject.addProperty("DeviceNumber", kmlPlacemark.getExtendedData("DeviceNumber"));
+                    jsonObject.addProperty("DeviceType", kmlPlacemark.getExtendedData("DeviceType"));
+                    PhotoVoltaicSnippet photoVoltaicSnippet = new PhotoVoltaicSnippet(MapActivity.this, kmlPlacemark.getExtendedData("SectionId"), kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("DeviceType"), jsonObject);
+                    photoVoltaicSnippet.show();
+                    binding.map.invalidate();
                     /*JsonObject jsonObject = new JsonObject();
                     jsonObject.addProperty("DeviceNumber", kmlPlacemark.getExtendedData("DeviceNumber"));
                     jsonObject.addProperty("DeviceType", kmlPlacemark.getExtendedData("DeviceType"));
@@ -13350,6 +13359,13 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                 }
 
                 marker.setOnMarkerClickListener((clickedMarker, clickedMapView) -> {
+
+                    JsonObject jsonObject = new JsonObject();
+                    jsonObject.addProperty("DeviceNumber", kmlPlacemark.getExtendedData("DeviceNumber"));
+                    jsonObject.addProperty("DeviceType", kmlPlacemark.getExtendedData("DeviceType"));
+                    BatterySnippet batterySnippet = new BatterySnippet(MapActivity.this, kmlPlacemark.getExtendedData("SectionId"), kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("DeviceType"), jsonObject);
+                    batterySnippet.show();
+                    mapView.invalidate();
 
                    /* networkId = kmlPlacemark.getExtendedData("NetworkId");
                     nodeId = kmlPlacemark.getExtendedData("ToNodeId");
@@ -13456,6 +13472,12 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                 }
 
                 marker.setOnMarkerClickListener((clickedMarker, clickedMapView) -> {
+
+                    JsonObject jsonObject = new JsonObject();
+                    jsonObject.addProperty("DeviceNumber", kmlPlacemark.getExtendedData("DeviceNumber"));
+                    jsonObject.addProperty("DeviceType", kmlPlacemark.getExtendedData("DeviceType"));
+                    WindSnippet windSnippet = new WindSnippet(MapActivity.this, kmlPlacemark.getExtendedData("SectionId"), kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("DeviceType"), jsonObject);
+                    windSnippet.show();
 
                    /* networkId = kmlPlacemark.getExtendedData("NetworkId");
                     nodeId = kmlPlacemark.getExtendedData("ToNodeId");
@@ -13566,6 +13588,12 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                     @Override
                     public boolean onMarkerClick(Marker marker, MapView mapView) {
 
+                        JsonObject jsonObject = new JsonObject();
+                        jsonObject.addProperty("DeviceNumber", kmlPlacemark.getExtendedData("DeviceNumber"));
+                        jsonObject.addProperty("DeviceType", kmlPlacemark.getExtendedData("DeviceType"));
+                        ShuntReactorSnippet shuntReactorSnippet = new ShuntReactorSnippet(MapActivity.this, kmlPlacemark.getExtendedData("SectionId"), kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("DeviceType"), jsonObject);
+                        shuntReactorSnippet.show();
+
                        /* networkId = kmlPlacemark.getExtendedData("NetworkId");
                         nodeId = kmlPlacemark.getExtendedData("ToNodeId");
 
@@ -13610,7 +13638,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                             }
                         }*/
 
-                        binding.map.invalidate();
+                        mapView.invalidate();
                         return true;
                     }
                 });
