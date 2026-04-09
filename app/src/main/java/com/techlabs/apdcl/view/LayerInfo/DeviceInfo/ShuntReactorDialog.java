@@ -50,6 +50,7 @@ public class ShuntReactorDialog extends Dialog {
         super.onCreate(savedInstanceState);
         binding = ShuntreactordialogBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
+
         View root = Objects.requireNonNull(getWindow()).getDecorView().getRootView();
         root.setBackground(getContext().getDrawable(R.drawable.pop_layout_background));
         prefManager = new PrefManager(mainContext);
@@ -59,7 +60,7 @@ public class ShuntReactorDialog extends Dialog {
         binding.reactorBtn.setText("Reactor");
         binding.reactorBtn.setBackground(getContext().getDrawable(R.drawable.pop_btn_background));
         binding.reactorBtn.setTextColor(getContext().getColor(R.color.black));
-        binding.cableBtn.setVisibility(View.GONE);
+
         binding.cableBtn.setBackground(getContext().getDrawable(R.drawable.background_layout));
         binding.cableBtn.setTextColor(getContext().getColor(R.color.white));
         binding.nodeBtn.setBackground(getContext().getDrawable(R.drawable.background_layout));
@@ -72,13 +73,15 @@ public class ShuntReactorDialog extends Dialog {
         binding.overheadInfoLayout.setVisibility(View.GONE);
         binding.unbalanceInfoLayout.setVisibility(View.GONE);
         binding.nodeInfoLayout.setVisibility(View.GONE);
-
         binding.imgClose.setOnClickListener(v -> dismiss());
 
         binding.reactorBtn.setOnClickListener(v -> {
-            setActiveBtn(binding.reactorBtn);
-            setInactiveBtn(binding.cableBtn);
-            setInactiveBtn(binding.nodeBtn);
+            binding.reactorBtn.setBackground(getContext().getDrawable(R.drawable.pop_btn_background));
+            binding.reactorBtn.setTextColor(getContext().getColor(R.color.black));
+            binding.cableBtn.setBackground(getContext().getDrawable(R.drawable.background_layout));
+            binding.cableBtn.setTextColor(getContext().getColor(R.color.white));
+            binding.nodeBtn.setBackground(getContext().getDrawable(R.drawable.background_layout));
+            binding.nodeBtn.setTextColor(getContext().getColor(R.color.white));
 
             binding.shuntReactorDialog.setVisibility(View.VISIBLE);
             binding.cableInfoLayout.setVisibility(View.GONE);
@@ -89,9 +92,12 @@ public class ShuntReactorDialog extends Dialog {
         });
 
         binding.nodeBtn.setOnClickListener(v -> {
-            setActiveBtn(binding.nodeBtn);
-            setInactiveBtn(binding.reactorBtn);
-            setInactiveBtn(binding.cableBtn);
+            binding.nodeBtn.setBackground(getContext().getDrawable(R.drawable.pop_btn_background));
+            binding.nodeBtn.setTextColor(getContext().getColor(R.color.black));
+            binding.cableBtn.setBackground(getContext().getDrawable(R.drawable.background_layout));
+            binding.cableBtn.setTextColor(getContext().getColor(R.color.white));
+            binding.reactorBtn.setBackground(getContext().getDrawable(R.drawable.background_layout));
+            binding.reactorBtn.setTextColor(getContext().getColor(R.color.white));
 
             binding.nodeInfoLayout.setVisibility(View.VISIBLE);
             binding.shuntReactorDialog.setVisibility(View.GONE);
@@ -101,9 +107,12 @@ public class ShuntReactorDialog extends Dialog {
             binding.headerTitle.setText("Node");
         });
         binding.cableBtn.setOnClickListener(v -> {
-            setActiveBtn(binding.cableBtn);
-            setInactiveBtn(binding.reactorBtn);
-            setInactiveBtn(binding.nodeBtn);
+            binding.cableBtn.setBackground(getContext().getDrawable(R.drawable.pop_btn_background));
+            binding.cableBtn.setTextColor(getContext().getColor(R.color.black));
+            binding.nodeBtn.setBackground(getContext().getDrawable(R.drawable.background_layout));
+            binding.nodeBtn.setTextColor(getContext().getColor(R.color.white));
+            binding.reactorBtn.setBackground(getContext().getDrawable(R.drawable.background_layout));
+            binding.reactorBtn.setTextColor(getContext().getColor(R.color.white));
 
             binding.shuntReactorDialog.setVisibility(View.GONE);
             binding.nodeInfoLayout.setVisibility(View.GONE);
@@ -111,43 +120,25 @@ public class ShuntReactorDialog extends Dialog {
             String label = binding.cableBtn.getText().toString();
 
             if (label.equals("Cable")) {
-                binding.cableInfoLayout.setVisibility(View.GONE);
+                binding.cableInfoLayout.setVisibility(View.VISIBLE);
                 binding.overheadInfoLayout.setVisibility(View.GONE);
                 binding.unbalanceInfoLayout.setVisibility(View.GONE);
                 binding.headerTitle.setText("Cable");
+                if (!requestObject.toString().contains("{}")) getCableInfo();
 
-                if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(getContext())) {
-                    if (!requestObject.toString().equals("{}")) getCableInfo();
-                } else {
-                    showNoInternetDialog();
-                }
             } else if (label.equals("Balance")) {
-                binding.overheadInfoLayout.setVisibility(View.GONE);
+                binding.overheadInfoLayout.setVisibility(View.VISIBLE);
                 binding.cableInfoLayout.setVisibility(View.GONE);
                 binding.unbalanceInfoLayout.setVisibility(View.GONE);
                 binding.headerTitle.setText("Overhead Line Balanced");
+                if (!requestObject.toString().contains("{}")) getOverheadInfo();
 
-                if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(getContext())) {
-                    if (!requestObject.toString().equals("{}")) getOverheadInfo();
-                } else {
-                    showNoInternetDialog();
-                }
             } else if (label.equals("UnBalance")) {
                 binding.overheadInfoLayout.setVisibility(View.GONE);
                 binding.cableInfoLayout.setVisibility(View.GONE);
-                binding.unbalanceInfoLayout.setVisibility(View.GONE);
+                binding.unbalanceInfoLayout.setVisibility(View.VISIBLE);
                 binding.headerTitle.setText("Overhead Line UnBalanced");
-
-                if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(getContext())) {
-                    if (!requestObject.toString().equals("{}")) getUnBalanceInfo();
-                } else {
-                    showNoInternetDialog();
-                }
-
-            } else {
-                binding.cableInfoLayout.setVisibility(View.GONE);
-                binding.overheadInfoLayout.setVisibility(View.GONE);
-                binding.unbalanceInfoLayout.setVisibility(View.GONE);
+                if (!requestObject.toString().contains("{}")) getUnBalanceInfo();
             }
         });
 
@@ -293,7 +284,7 @@ public class ShuntReactorDialog extends Dialog {
                         } else if (output.getLocation() == 2) {
                             binding.shuntLocation.setText("At To Node");
                         } else {
-                            binding.shuntLocation.setText("At Middle Node");
+                            binding.shuntLocation.setText(" ");
                         }
                     }
 
@@ -558,6 +549,9 @@ public class ShuntReactorDialog extends Dialog {
                         binding.overheadLengthIdTv.setText("UNDEFINED");
                     }
 
+                    if (output.getNominalRating() != null) {
+                        binding.ohNominalRating.setText(output.getNominalRating() + " A");
+                    }
                     if (output.getPositiveSequenceResistance() != null) {
                         binding.positiveSequenceFirstTv.setText(output.getPositiveSequenceResistance() + " R + jXΩ/km");
                     } else {

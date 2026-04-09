@@ -247,7 +247,7 @@ public class PhotoVoltaicSystemDialog extends Dialog {
                         } else if (output.getLocation() == 2) {
                             binding.shuntLocation.setText("At To Node");
                         } else {
-                            binding.shuntLocation.setText("At Middle Node");
+                            binding.shuntLocation.setText(" ");
                         }
                     }
 
