@@ -23,7 +23,7 @@ public class DashBoardModel {
 
         @SerializedName("DatabaseName")
         @Expose
-        private String DatabaseName;
+        private List<String> DatabaseName;
         @SerializedName("Networkinfo")
         @Expose
         private Networkinfo networkinfo;
@@ -67,11 +67,11 @@ public class DashBoardModel {
         @Expose
         private DTCount dTCount;
 
-        public String getDatabaseName() {
+        public List<String> getDatabaseName() {
             return DatabaseName;
         }
 
-        public void setDatabaseName(String databaseName) {
+        public void setDatabaseName(List<String> databaseName) {
             this.DatabaseName = databaseName;
         }
 

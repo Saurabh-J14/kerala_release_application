@@ -40,7 +40,7 @@ public class DetailedReportAdapter extends RecyclerView.Adapter<DetailedReportAd
 
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
-        if (data.isEmpty()) {
+        if (data == null || data.isEmpty()) {
             holder.bindViews();
         } else {
             DetailedReport.Output.Datum item = data.get(position);
@@ -50,7 +50,7 @@ public class DetailedReportAdapter extends RecyclerView.Adapter<DetailedReportAd
 
     @Override
     public int getItemCount() {
-        if (data.isEmpty()) {
+        if (data == null || data.isEmpty()) {
             return 1;
         } else {
             return data.size();
@@ -59,7 +59,7 @@ public class DetailedReportAdapter extends RecyclerView.Adapter<DetailedReportAd
 
     @SuppressLint("NotifyDataSetChanged")
     public void filterList(List<DetailedReport.Output.Datum> list) {
-        data = list;
+        data = list != null ? list : new java.util.ArrayList<>();
         notifyDataSetChanged();
     }
 
@@ -80,7 +80,7 @@ public class DetailedReportAdapter extends RecyclerView.Adapter<DetailedReportAd
             String overVoltageColors = null;
             String underVoltageColors = null;
 
-            if (!item.getFeederIdColor().equalsIgnoreCase("NULL") && !item.getFeederIdColor().isEmpty()) {
+            if (item.getFeederIdColor() != null && !item.getFeederIdColor().isEmpty() && !item.getFeederIdColor().equalsIgnoreCase("NULL")) {
                 if (item.getFeederIdColor().equals("#FF0000")) {
                     overLoadColors = item.getFeederIdColor();
                 } else if (item.getFeederIdColor().equals("#00FF00")) {
@@ -90,7 +90,7 @@ public class DetailedReportAdapter extends RecyclerView.Adapter<DetailedReportAd
                 }
             }
 
-            if (!item.getSectionIdColor().equalsIgnoreCase("NULL") && !item.getSectionIdColor().isEmpty()) {
+            if (item.getSectionIdColor() != null && !item.getSectionIdColor().isEmpty() && !item.getSectionIdColor().equalsIgnoreCase("NULL")) {
                 if (overLoadColors == null && item.getSectionIdColor().equals("#FF0000")) {
                     overLoadColors = item.getSectionIdColor();
                 } else if (overVoltageColors == null && item.getSectionIdColor().equals("#00FF00")) {
@@ -100,7 +100,7 @@ public class DetailedReportAdapter extends RecyclerView.Adapter<DetailedReportAd
                 }
             }
 
-            if (!item.getEqIdColor().equalsIgnoreCase("NULL") && !item.getEqIdColor().isEmpty()) {
+            if (item.getEqIdColor() != null && !item.getEqIdColor().isEmpty() && !item.getEqIdColor().equalsIgnoreCase("NULL")) {
                 if (overLoadColors == null && item.getEqIdColor().equals("#FF0000")) {
                     overLoadColors = item.getEqIdColor();
                 } else if (overVoltageColors == null && item.getEqIdColor().equals("#00FF00")) {
@@ -110,7 +110,7 @@ public class DetailedReportAdapter extends RecyclerView.Adapter<DetailedReportAd
                 }
             }
 
-            if (!item.getEqCodeColor().equalsIgnoreCase("NULL") && !item.getEqCodeColor().isEmpty()) {
+            if (item.getEqCodeColor() != null && !item.getEqCodeColor().isEmpty() && !item.getEqCodeColor().equalsIgnoreCase("NULL")) {
                 if (overLoadColors == null && item.getEqCodeColor().equals("#FF0000")) {
                     overLoadColors = item.getEqCodeColor();
                 } else if (overVoltageColors == null && item.getEqCodeColor().equals("#00FF00")) {
@@ -120,7 +120,7 @@ public class DetailedReportAdapter extends RecyclerView.Adapter<DetailedReportAd
                 }
             }
 
-            if (!item.getLOADINGAColor().equalsIgnoreCase("NULL") && !item.getLOADINGAColor().isEmpty()) {
+            if (item.getLOADINGAColor() != null && !item.getLOADINGAColor().isEmpty() && !item.getLOADINGAColor().equalsIgnoreCase("NULL")) {
                 if (overLoadColors == null && item.getLOADINGAColor().equals("#FF0000")) {
                     overLoadColors = item.getLOADINGAColor();
                 } else if (overVoltageColors == null && item.getLOADINGAColor().equals("#00FF00")) {
@@ -130,7 +130,7 @@ public class DetailedReportAdapter extends RecyclerView.Adapter<DetailedReportAd
                 }
             }
 
-            if (!item.getKWAColor().equalsIgnoreCase("NULL") && !item.getKWAColor().isEmpty()) {
+            if (item.getKWAColor() != null && !item.getKWAColor().isEmpty() && !item.getKWAColor().equalsIgnoreCase("NULL")) {
                 if (overLoadColors == null && item.getKWAColor().equals("#FF0000")) {
                     overLoadColors = item.getKWAColor();
                 } else if (overVoltageColors == null && item.getKWAColor().equals("#00FF00")) {
@@ -140,7 +140,7 @@ public class DetailedReportAdapter extends RecyclerView.Adapter<DetailedReportAd
                 }
             }
 
-            if (!item.getKVARAColor().equalsIgnoreCase("NULL") && !item.getKVARAColor().isEmpty()) {
+            if (item.getKVARAColor() != null && !item.getKVARAColor().isEmpty() && !item.getKVARAColor().equalsIgnoreCase("NULL")) {
                 if (overLoadColors == null && item.getKVARAColor().equals("#FF0000")) {
                     overLoadColors = item.getKVARAColor();
                 } else if (overVoltageColors == null && item.getKVARAColor().equals("#00FF00")) {
@@ -150,7 +150,7 @@ public class DetailedReportAdapter extends RecyclerView.Adapter<DetailedReportAd
                 }
             }
 
-            if (!item.getVAColor().equalsIgnoreCase("NULL") && !item.getVAColor().isEmpty()) {
+            if (item.getVAColor() != null && !item.getVAColor().isEmpty() && !item.getVAColor().equalsIgnoreCase("NULL")) {
                 if (overLoadColors == null && item.getVAColor().equals("#FF0000")) {
                     overLoadColors = item.getVAColor();
                 } else if (overVoltageColors == null && item.getVAColor().equals("#00FF00")) {
@@ -205,7 +205,7 @@ public class DetailedReportAdapter extends RecyclerView.Adapter<DetailedReportAd
             }
 
             if (item.getKwa() != null && !item.getKwa().isEmpty()) {
-                binding.kwaTv.setText(item.getEqCode());
+                binding.kwaTv.setText(item.getKwa());
                 if (item.getKWAColor() != null && !item.getKWAColor().isEmpty() && !item.getKWAColor().equals("NULL")) {
                     binding.kwaTv.setBackgroundColor(Color.parseColor(item.getKWAColor()));
                 }
@@ -227,7 +227,7 @@ public class DetailedReportAdapter extends RecyclerView.Adapter<DetailedReportAd
 
             binding.viewEquipmentBtn.setOnClickListener(view -> {
                 if (deviceArgument != null) {
-                    if (reportName.equals("Load Flow - Detailed")) {
+                    if (reportName.equals("Load Flow - Detailed") && item.getEqCode() != null && item.getEqNo() != null) {
                         if (item.getEqCode().contains("Two-Winding Transformer")) {
                             deviceArgument.onXYCordinateSend(item.getEqNo(), "5");
                         } else if (item.getEqCode().contains("Spot Load")) {

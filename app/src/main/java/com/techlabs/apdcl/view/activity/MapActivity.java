@@ -3965,9 +3965,13 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                             + "CYMDBNET : " + prefManager.getDBName()
                             + "AccessToken : " + prefManager.getAccessToken());
                     try {
-                        isTopology = true;
                         Topology topology = response.body();
+                        if (topology != null && topology.getOutput() != null && topology.getOutput().getError() != null && !topology.getOutput().getError().isEmpty()) {
+                            Snackbar.make(findViewById(android.R.id.content), "Licence not found", Snackbar.LENGTH_LONG).show();
+                            return;
+                        }
                         assert topology != null;
+                        isTopology = true;
                         if (topology.getOutput().getDisconnected() != null) {
                             topology.getOutput().getDisconnected().size();
                             ArrayList<DType> list = new ArrayList<>();
@@ -4126,6 +4130,76 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
             }
         }
         feederSearchItems.addAll(buildFullFeederSearchTree(output));
+        if (!feederNavigationItems.isEmpty() && !feederSearchItems.isEmpty()) {
+            FeederTreeNode navigationRoot = null;
+            for (Object item : feederNavigationItems) {
+                if (item instanceof FeederTreeNode && "Area".equalsIgnoreCase(((FeederTreeNode) item).getTitle())) {
+                    navigationRoot = (FeederTreeNode) item;
+                    break;
+                }
+            }
+
+            FeederTreeNode searchRoot = null;
+            for (Object item : feederSearchItems) {
+                if (item instanceof FeederTreeNode && "Area".equalsIgnoreCase(((FeederTreeNode) item).getTitle())) {
+                    searchRoot = (FeederTreeNode) item;
+                    break;
+                }
+            }
+
+            if (navigationRoot != null && searchRoot != null) {
+                for (Object navigationChild : navigationRoot.getChildren()) {
+                    if (!(navigationChild instanceof FeederTreeNode)) {
+                        continue;
+                    }
+
+                    FeederTreeNode navigationAreaNode = (FeederTreeNode) navigationChild;
+                    for (Object searchChild : searchRoot.getChildren()) {
+                        if (!(searchChild instanceof FeederTreeNode)) {
+                            continue;
+                        }
+
+                        FeederTreeNode searchAreaNode = (FeederTreeNode) searchChild;
+                        if (navigationAreaNode.getGroupValue() == null
+                                || searchAreaNode.getGroupValue() == null
+                                || !navigationAreaNode.getGroupValue().equalsIgnoreCase(searchAreaNode.getGroupValue())) {
+                            continue;
+                        }
+
+                        navigationAreaNode.getChildren().clear();
+                        for (Object voltageChild : searchAreaNode.getChildren()) {
+                            if (!(voltageChild instanceof FeederTreeNode)) {
+                                continue;
+                            }
+
+                            FeederTreeNode searchVoltageNode = (FeederTreeNode) voltageChild;
+                            ArrayList<Object> feederItems = new ArrayList<>();
+                            for (Object feederChild : searchVoltageNode.getChildren()) {
+                                if (feederChild instanceof FeederTreeNode) {
+                                    FeederTreeNode searchFeederNode = (FeederTreeNode) feederChild;
+                                    feederItems.add(new FeederTreeNode(searchFeederNode.getNetworkId()));
+                                }
+                            }
+
+                            navigationAreaNode.getChildren().add(new FeederTreeNode(
+                                    searchVoltageNode.getTitle(),
+                                    feederItems,
+                                    null,
+                                    searchVoltageNode.getGroupType(),
+                                    searchVoltageNode.getGroupValue(),
+                                    searchVoltageNode.getGroup3Value(),
+                                    searchVoltageNode.getGroup2Value(),
+                                    searchVoltageNode.getGroup1Value(),
+                                    searchVoltageNode.isChildrenLoaded(),
+                                    searchVoltageNode.getDisplayCount()
+                            ));
+                        }
+                        navigationAreaNode.setChildrenLoaded(true);
+                        break;
+                    }
+                }
+            }
+        }
     }
 
     private ArrayList<Object> buildFullFeederSearchTree(DatabaseModel.Output output) {
@@ -4215,14 +4289,17 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
     private void getFeederGroupData(FeederTreeNode feederTreeNode, Runnable onLoaded) {
         ApiInterface apiInterface = RetrofitClient.getClient().create(ApiInterface.class);
         JsonObject jsonObject = new JsonObject();
+        String requestGroup3 = feederTreeNode.getGroup3Value() != null ? feederTreeNode.getGroup3Value() : "";
+        String requestGroup2 = "Group2".equals(feederTreeNode.getGroupType()) ? feederTreeNode.getGroupValue() : feederTreeNode.getGroup2Value() != null ? feederTreeNode.getGroup2Value() : "";
+        String requestGroup1 = "Group1".equals(feederTreeNode.getGroupType()) ? feederTreeNode.getGroupValue() : feederTreeNode.getGroup1Value() != null ? feederTreeNode.getGroup1Value() : "";
         jsonObject.add("NetworkId", new JsonArray());
         jsonObject.addProperty("UserType", prefManager.getUserType());
         jsonObject.addProperty("Project", prefManager.getProjectName());
         jsonObject.addProperty("Group5", "");
         jsonObject.addProperty("Group4", "");
-        jsonObject.addProperty("Group3", feederTreeNode.getGroup3Value() != null ? feederTreeNode.getGroup3Value() : "");
-        jsonObject.addProperty("Group2", "Group2".equals(feederTreeNode.getGroupType()) ? feederTreeNode.getGroupValue() : feederTreeNode.getGroup2Value() != null ? feederTreeNode.getGroup2Value() : "");
-        jsonObject.addProperty("Group1", "Group1".equals(feederTreeNode.getGroupType()) ? feederTreeNode.getGroupValue() : feederTreeNode.getGroup1Value() != null ? feederTreeNode.getGroup1Value() : "");
+        jsonObject.addProperty("Group3", requestGroup3);
+        jsonObject.addProperty("Group2", requestGroup2);
+        jsonObject.addProperty("Group1", requestGroup1);
         jsonObject.addProperty("DashBoardType", "Group");
         jsonObject.addProperty("CYMDBNET", prefManager.getDBName());
         jsonObject.addProperty("Mode", "Mobile");
