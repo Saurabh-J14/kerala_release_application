@@ -238,7 +238,8 @@
                     android:id="@+id/winddeviceinfo"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="vertical">
+                    android:orientation="vertical"
+                    android:visibility="visible">
 
                     <TextView
                         android:layout_width="match_parent"
@@ -272,7 +273,7 @@
                         android:textSize="12sp"
                         android:textStyle="bold" />
 
-                    <EditText
+                    <TextView
                         android:id="@+id/shunt_id"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
@@ -305,7 +306,7 @@
                         android:textSize="12sp"
                         android:textStyle="bold" />
 
-                    <EditText
+                    <TextView
                         android:id="@+id/Num_shunt"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
@@ -338,7 +339,7 @@
                         android:textSize="12sp"
                         android:textStyle="bold" />
 
-                    <EditText
+                    <TextView
                         android:id="@+id/shunt_status"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
@@ -371,7 +372,7 @@
                         android:textSize="12sp"
                         android:textStyle="bold" />
 
-                    <EditText
+                    <TextView
                         android:id="@+id/shunt_location"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
@@ -392,6 +393,7 @@
                     android:layout_height="wrap_content"
                     android:orientation="horizontal"
                     android:weightSum="2.0"
+                    android:visibility="gone"
                     android:layout_marginBottom="3dp">
 
                     <TextView
@@ -404,7 +406,7 @@
                         android:textSize="12sp"
                         android:textStyle="bold" />
 
-                    <EditText
+                    <TextView
                         android:id="@+id/stage_shunt"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
@@ -626,7 +628,7 @@
                         android:textSize="12sp"
                         android:textStyle="bold" />
 
-                    <EditText
+                    <TextView
                         android:id="@+id/Load_Model"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
@@ -1734,7 +1736,8 @@
                         android:orientation="horizontal"
                         android:weightSum="2.0"
                         android:layout_marginBottom="3dp"
-                        android:layout_marginTop="3dp">
+                        android:layout_marginTop="3dp"
+                        android:visibility="gone">
 
                         <TextView
                             android:layout_width="match_parent"
@@ -1791,7 +1794,7 @@
                             android:layout_height="wrap_content"
                             android:layout_weight="1.10"
                             android:padding="5sp"
-                            android:text="@string/length_id"
+                            android:text="@string/line_id"
                             android:textColor="@color/black"
                             android:textSize="12sp"
                             android:textStyle="bold" />

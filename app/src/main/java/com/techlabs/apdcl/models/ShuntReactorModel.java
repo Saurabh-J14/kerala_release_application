@@ -59,6 +59,9 @@ public class ShuntReactorModel {
         @SerializedName("InterruptingRating_x")
         private Double interruptingRatingX;
 
+        @SerializedName("InterruptingRating")
+        private Double interruptingRating;
+
         @SerializedName("LossesKW")
         private Double lossesKW;
 
@@ -136,6 +139,13 @@ public class ShuntReactorModel {
         public Double getInterruptingRatingX() { return interruptingRatingX; }
         public void setInterruptingRatingX(Double interruptingRatingX) { this.interruptingRatingX = interruptingRatingX; }
 
+        public Double getInterruptingRating() {
+            return interruptingRating;
+        }
+
+        public void setInterruptingRating(Double interruptingRating) {
+            this.interruptingRating = interruptingRating;
+        }
         public Double getLossesKW() { return lossesKW; }
         public void setLossesKW(Double lossesKW) { this.lossesKW = lossesKW; }
 

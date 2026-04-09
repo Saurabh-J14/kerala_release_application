@@ -83,6 +83,7 @@ public class PhotoVoltaicSystemDialog extends Dialog {
             binding.overheadInfoLayout.setVisibility(View.GONE);
             binding.unbalanceInfoLayout.setVisibility(View.GONE);
             binding.nodeInfoLayout.setVisibility(View.GONE);
+            binding.headerTitle.setText("Photovoltaic");
         });
 
         binding.nodeBtn.setOnClickListener(v -> {
@@ -97,6 +98,7 @@ public class PhotoVoltaicSystemDialog extends Dialog {
             binding.cableInfoLayout.setVisibility(View.GONE);
             binding.overheadInfoLayout.setVisibility(View.GONE);
             binding.unbalanceInfoLayout.setVisibility(View.GONE);
+            binding.headerTitle.setText("Node");
         });
 
         binding.cableBtn.setOnClickListener(v -> {
@@ -113,28 +115,49 @@ public class PhotoVoltaicSystemDialog extends Dialog {
                 binding.cableInfoLayout.setVisibility(View.VISIBLE);
                 binding.overheadInfoLayout.setVisibility(View.GONE);
                 binding.unbalanceInfoLayout.setVisibility(View.GONE);
-                if (!requestObject.toString().contains("{}")) {
-                    getCableInfo();
+                binding.headerTitle.setText("Cable");
+
+                if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(getContext())) {
+                    if (!requestObject.toString().contains("{}")) {
+                        getCableInfo();
+                    }
+                } else {
+                    showNoInternetDialog();
                 }
+
             } else if (binding.cableBtn.getText().toString().equals("Balance")) {
                 binding.overheadInfoLayout.setVisibility(View.VISIBLE);
                 binding.cableInfoLayout.setVisibility(View.GONE);
                 binding.unbalanceInfoLayout.setVisibility(View.GONE);
-                if (!requestObject.toString().contains("{}")) {
-                    getOverheadInfo();
+                binding.headerTitle.setText("Overhead Line Balanced");
+
+                if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(getContext())) {
+                    if (!requestObject.toString().contains("{}")) {
+                        getOverheadInfo();
+                    }
+                } else {
+                    showNoInternetDialog();
                 }
+
             } else if (binding.cableBtn.getText().toString().equals("UnBalance")) {
                 binding.overheadInfoLayout.setVisibility(View.GONE);
                 binding.cableInfoLayout.setVisibility(View.GONE);
                 binding.unbalanceInfoLayout.setVisibility(View.VISIBLE);
-                if (!requestObject.toString().contains("{}")) {
-                    getUnBalanceInfo();
+                binding.headerTitle.setText("Overhead Line UnBalanced");
+
+                if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(getContext())) {
+                    if (!requestObject.toString().contains("{}")) {
+                        getUnBalanceInfo();
+                    }
+                } else {
+                    showNoInternetDialog();
                 }
+
             } else {
+
                 binding.cableInfoLayout.setVisibility(View.GONE);
                 binding.overheadInfoLayout.setVisibility(View.GONE);
                 binding.unbalanceInfoLayout.setVisibility(View.GONE);
-                binding.btnLayout.setVisibility(View.GONE);
             }
         });
 
@@ -265,9 +288,9 @@ public class PhotoVoltaicSystemDialog extends Dialog {
                     } else {
                         spinnerItems.add("Not Available");
                     }
-                    android.widget.ArrayAdapter<String> adapter = new android.widget.ArrayAdapter<>(mainContext, android.R.layout.simple_spinner_item, spinnerItems);
-                    adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
-                    binding.mySpinner.setAdapter(adapter);
+//                    android.widget.ArrayAdapter<String> adapter = new android.widget.ArrayAdapter<>(mainContext, android.R.layout.simple_spinner_item, spinnerItems);
+//                    adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+//                    binding.mySpinner.setAdapter(adapter);
 
                     if (output.getFromnodeid() != null && !output.getFromnodeid().isEmpty() && !output.getFromnodeid().equals("null")) {
                         binding.idFromNodesTv.setText(output.getFromnodeid());
@@ -459,6 +482,13 @@ public class PhotoVoltaicSystemDialog extends Dialog {
                     if (output.getLineId() != null) {
                         binding.overheadLengthIdTv.setText(output.getLineId());
                     }
+
+                    if (output.getNominalRating() != null) {
+                        binding.ohNominalRating.setText(output.getNominalRating() + " A");
+                    }
+//                    if (overhead.getOutput().getNominalRating() != null && !overhead.getOutput().getNominalRating().toString().isEmpty() && !overhead.getOutput().getNominalRating().equals("null")) {
+//                        binding.ohNominalRating.setText(overhead.getOutput().getNominalRating().toString() + " " + "A");
+//                    }
 
                     if (output.getPositiveSequenceResistance() != null) {
                         binding.positiveSequenceFirstTv.setText(output.getPositiveSequenceResistance() + " R + jXΩ/km");

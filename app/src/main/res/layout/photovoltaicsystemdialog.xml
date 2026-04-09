@@ -236,6 +236,7 @@
                     android:id="@+id/photo_voltaic_info_layout"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:visibility="visible"
                     android:orientation="vertical">
 
                     <TextView
@@ -270,7 +271,7 @@
                         android:textSize="12sp"
                         android:textStyle="bold" />
 
-                    <EditText
+                    <TextView
                         android:id="@+id/shunt_id"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
@@ -302,7 +303,7 @@
                         android:textSize="12sp"
                         android:textStyle="bold" />
 
-                    <EditText
+                    <TextView
                         android:id="@+id/Num_shunt"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
@@ -335,7 +336,7 @@
                         android:textSize="12sp"
                         android:textStyle="bold" />
 
-                    <EditText
+                    <TextView
                         android:id="@+id/shunt_status"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
@@ -367,7 +368,7 @@
                         android:textSize="12sp"
                         android:textStyle="bold" />
 
-                    <EditText
+                    <TextView
                         android:id="@+id/shunt_location"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
@@ -415,19 +416,19 @@
 <!--                        android:background="@drawable/edt_txt_background" />-->
 
 <!--                </LinearLayout>-->
-                <View
-                    android:layout_width="match_parent"
-                    android:layout_height="2dp"
-                    android:background="#F67C7C" />
+<!--                <View-->
+<!--                    android:layout_width="match_parent"-->
+<!--                    android:layout_height="2dp"-->
+<!--                    android:background="#F67C7C" />-->
 
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:paddingLeft="5sp"
-                    android:text="Settings"
-                    android:textColor="@color/red"
-                    android:textSize="14sp"
-                    android:textStyle="bold" />
+<!--                <TextView-->
+<!--                    android:layout_width="match_parent"-->
+<!--                    android:layout_height="wrap_content"-->
+<!--                    android:paddingLeft="5sp"-->
+<!--                    android:text="Settings"-->
+<!--                    android:textColor="@color/red"-->
+<!--                    android:textSize="14sp"-->
+<!--                    android:textStyle="bold" />-->
 
                 <View
                     android:layout_width="match_parent"
@@ -494,35 +495,35 @@
 
                 </LinearLayout>
 
-                <View
-                    android:layout_width="match_parent"
-                    android:layout_height="2dp"
-                    android:background="#F67C7C" />
+<!--                <View-->
+<!--                    android:layout_width="match_parent"-->
+<!--                    android:layout_height="2dp"-->
+<!--                    android:background="#F67C7C" />-->
 
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:paddingStart="8dp"
-                    android:text="DC Bus Voltage Controlled by"
-                    android:textColor="@color/red"
-                    android:textSize="14sp"
-                    android:textStyle="bold" />
+<!--                <TextView-->
+<!--                    android:layout_width="match_parent"-->
+<!--                    android:layout_height="wrap_content"-->
+<!--                    android:layout_marginTop="8dp"-->
+<!--                    android:paddingStart="8dp"-->
+<!--                    android:text="DC Bus Voltage Controlled by"-->
+<!--                    android:textColor="@color/red"-->
+<!--                    android:textSize="14sp"-->
+<!--                    android:textStyle="bold" />-->
 
-                <View
-                    android:layout_width="match_parent"
-                    android:layout_height="1dp"
-                    android:layout_marginTop="4dp"
-                    android:background="#cdcdcd" />
+<!--                <View-->
+<!--                    android:layout_width="match_parent"-->
+<!--                    android:layout_height="1dp"-->
+<!--                    android:layout_marginTop="4dp"-->
+<!--                    android:background="#cdcdcd" />-->
 
-                    <Spinner
-                        android:id="@+id/mySpinner"
-                        android:layout_width="match_parent"
-                        android:layout_height="30dp"
-                        android:layout_marginTop="10dp"
-                        android:background="@drawable/spinner_bg"
-                        android:paddingStart="8dp"
-                        android:paddingEnd="8dp" />
+<!--                    <Spinner-->
+<!--                        android:id="@+id/mySpinner"-->
+<!--                        android:layout_width="match_parent"-->
+<!--                        android:layout_height="30dp"-->
+<!--                        android:layout_marginTop="10dp"-->
+<!--                        android:background="@drawable/spinner_bg"-->
+<!--                        android:paddingStart="8dp"-->
+<!--                        android:paddingEnd="8dp" />-->
 
                 </LinearLayout>
 
