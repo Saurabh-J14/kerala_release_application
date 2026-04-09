@@ -4,12 +4,9 @@ import android.annotation.SuppressLint;
 import android.app.Dialog;
 import android.content.Context;
 import android.os.Bundle;
-import android.view.Gravity;
-import android.view.LayoutInflater;
 import android.view.View;
 import android.view.Window;
 import android.widget.Button;
-import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
@@ -35,13 +32,11 @@ import retrofit2.Response;
 
 public class ShuntReactorDialog extends Dialog {
 
-    private Context mainContext;
+    private final Context mainContext;
+    private final JsonObject jsonObject;
     private ShuntreactordialogBinding binding;
-    private JsonObject jsonObject;
     private JsonObject requestObject = new JsonObject();
     private PrefManager prefManager;
-    private String[] unBalanceIdList;
-    private String currentLineId;
 
     public ShuntReactorDialog(@NonNull Context context, JsonObject jsonObject) {
         super(context);
@@ -59,11 +54,12 @@ public class ShuntReactorDialog extends Dialog {
         root.setBackground(getContext().getDrawable(R.drawable.pop_layout_background));
         prefManager = new PrefManager(mainContext);
 
-        // --- Initial button & layout setup ---
+
         binding.btnLayout.setBackground(getContext().getDrawable(R.drawable.background_layout));
         binding.reactorBtn.setText("Reactor");
         binding.reactorBtn.setBackground(getContext().getDrawable(R.drawable.pop_btn_background));
         binding.reactorBtn.setTextColor(getContext().getColor(R.color.black));
+        binding.cableBtn.setVisibility(View.GONE);
         binding.cableBtn.setBackground(getContext().getDrawable(R.drawable.background_layout));
         binding.cableBtn.setTextColor(getContext().getColor(R.color.white));
         binding.nodeBtn.setBackground(getContext().getDrawable(R.drawable.background_layout));
@@ -76,77 +72,85 @@ public class ShuntReactorDialog extends Dialog {
         binding.overheadInfoLayout.setVisibility(View.GONE);
         binding.unbalanceInfoLayout.setVisibility(View.GONE);
         binding.nodeInfoLayout.setVisibility(View.GONE);
-        binding.cableBtn.setVisibility(View.INVISIBLE);
 
-        // --- Close button ---
         binding.imgClose.setOnClickListener(v -> dismiss());
 
-        // --- Reactor tab ---
         binding.reactorBtn.setOnClickListener(v -> {
-            binding.reactorBtn.setBackground(getContext().getDrawable(R.drawable.pop_btn_background));
-            binding.reactorBtn.setTextColor(getContext().getColor(R.color.black));
-            binding.cableBtn.setBackground(getContext().getDrawable(R.drawable.background_layout));
-            binding.cableBtn.setTextColor(getContext().getColor(R.color.white));
-            binding.nodeBtn.setBackground(getContext().getDrawable(R.drawable.background_layout));
-            binding.nodeBtn.setTextColor(getContext().getColor(R.color.white));
+            setActiveBtn(binding.reactorBtn);
+            setInactiveBtn(binding.cableBtn);
+            setInactiveBtn(binding.nodeBtn);
+
             binding.shuntReactorDialog.setVisibility(View.VISIBLE);
             binding.cableInfoLayout.setVisibility(View.GONE);
             binding.overheadInfoLayout.setVisibility(View.GONE);
             binding.unbalanceInfoLayout.setVisibility(View.GONE);
             binding.nodeInfoLayout.setVisibility(View.GONE);
+            binding.headerTitle.setText("Shunt Reactor");
         });
 
-        // --- Cable/Balance/UnBalance tab ---
-        binding.cableBtn.setOnClickListener(v -> {
-            binding.cableBtn.setBackground(getContext().getDrawable(R.drawable.pop_btn_background));
-            binding.cableBtn.setTextColor(getContext().getColor(R.color.black));
-            binding.nodeBtn.setBackground(getContext().getDrawable(R.drawable.background_layout));
-            binding.nodeBtn.setTextColor(getContext().getColor(R.color.white));
-            binding.reactorBtn.setBackground(getContext().getDrawable(R.drawable.background_layout));
-            binding.reactorBtn.setTextColor(getContext().getColor(R.color.white));
-            binding.shuntReactorDialog.setVisibility(View.GONE);
-            binding.nodeInfoLayout.setVisibility(View.GONE);
-
-            if (binding.cableBtn.getText().toString().equals("Cable")) {
-                binding.cableInfoLayout.setVisibility(View.GONE);
-                binding.overheadInfoLayout.setVisibility(View.GONE);
-                binding.unbalanceInfoLayout.setVisibility(View.GONE);
-                if (!requestObject.toString().contains("{}")) {
-                    getCableInfo();
-                }
-            } else if (binding.cableBtn.getText().toString().equals("Balance")) {
-                binding.overheadInfoLayout.setVisibility(View.GONE);
-                binding.cableInfoLayout.setVisibility(View.GONE);
-                binding.unbalanceInfoLayout.setVisibility(View.GONE);
-                if (!requestObject.toString().contains("{}")) {
-                    getOverheadInfo();
-                }
-            } else if (binding.cableBtn.getText().toString().equals("UnBalance")) {
-                binding.overheadInfoLayout.setVisibility(View.GONE);
-                binding.cableInfoLayout.setVisibility(View.GONE);
-                binding.unbalanceInfoLayout.setVisibility(View.GONE);
-                if (!requestObject.toString().contains("{}")) {
-                    getUnBalanceInfo();
-                }
-            }
-        });
-
-        // --- Node tab ---
         binding.nodeBtn.setOnClickListener(v -> {
-            binding.nodeBtn.setBackground(getContext().getDrawable(R.drawable.pop_btn_background));
-            binding.nodeBtn.setTextColor(getContext().getColor(R.color.black));
-            binding.cableBtn.setBackground(getContext().getDrawable(R.drawable.background_layout));
-            binding.cableBtn.setTextColor(getContext().getColor(R.color.white));
-            binding.reactorBtn.setBackground(getContext().getDrawable(R.drawable.background_layout));
-            binding.reactorBtn.setTextColor(getContext().getColor(R.color.white));
+            setActiveBtn(binding.nodeBtn);
+            setInactiveBtn(binding.reactorBtn);
+            setInactiveBtn(binding.cableBtn);
+
             binding.nodeInfoLayout.setVisibility(View.VISIBLE);
             binding.shuntReactorDialog.setVisibility(View.GONE);
             binding.cableInfoLayout.setVisibility(View.GONE);
             binding.overheadInfoLayout.setVisibility(View.GONE);
             binding.unbalanceInfoLayout.setVisibility(View.GONE);
+            binding.headerTitle.setText("Node");
+        });
+        binding.cableBtn.setOnClickListener(v -> {
+            setActiveBtn(binding.cableBtn);
+            setInactiveBtn(binding.reactorBtn);
+            setInactiveBtn(binding.nodeBtn);
+
+            binding.shuntReactorDialog.setVisibility(View.GONE);
+            binding.nodeInfoLayout.setVisibility(View.GONE);
+
+            String label = binding.cableBtn.getText().toString();
+
+            if (label.equals("Cable")) {
+                binding.cableInfoLayout.setVisibility(View.GONE);
+                binding.overheadInfoLayout.setVisibility(View.GONE);
+                binding.unbalanceInfoLayout.setVisibility(View.GONE);
+                binding.headerTitle.setText("Cable");
+
+                if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(getContext())) {
+                    if (!requestObject.toString().equals("{}")) getCableInfo();
+                } else {
+                    showNoInternetDialog();
+                }
+            } else if (label.equals("Balance")) {
+                binding.overheadInfoLayout.setVisibility(View.GONE);
+                binding.cableInfoLayout.setVisibility(View.GONE);
+                binding.unbalanceInfoLayout.setVisibility(View.GONE);
+                binding.headerTitle.setText("Overhead Line Balanced");
+
+                if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(getContext())) {
+                    if (!requestObject.toString().equals("{}")) getOverheadInfo();
+                } else {
+                    showNoInternetDialog();
+                }
+            } else if (label.equals("UnBalance")) {
+                binding.overheadInfoLayout.setVisibility(View.GONE);
+                binding.cableInfoLayout.setVisibility(View.GONE);
+                binding.unbalanceInfoLayout.setVisibility(View.GONE);
+                binding.headerTitle.setText("Overhead Line UnBalanced");
+
+                if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(getContext())) {
+                    if (!requestObject.toString().equals("{}")) getUnBalanceInfo();
+                } else {
+                    showNoInternetDialog();
+                }
+
+            } else {
+                binding.cableInfoLayout.setVisibility(View.GONE);
+                binding.overheadInfoLayout.setVisibility(View.GONE);
+                binding.unbalanceInfoLayout.setVisibility(View.GONE);
+            }
         });
 
-        // --- Load initial data ---
         if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(getContext())) {
             getShuntReactorInfo();
         } else {
@@ -154,6 +158,15 @@ public class ShuntReactorDialog extends Dialog {
         }
     }
 
+    private void setActiveBtn(android.widget.TextView btn) {
+        btn.setBackground(getContext().getDrawable(R.drawable.pop_btn_background));
+        btn.setTextColor(getContext().getColor(R.color.black));
+    }
+
+    private void setInactiveBtn(android.widget.TextView btn) {
+        btn.setBackground(getContext().getDrawable(R.drawable.background_layout));
+        btn.setTextColor(getContext().getColor(R.color.white));
+    }
 
     private void showNoInternetDialog() {
         final Dialog dialog = new Dialog(getContext());
@@ -188,7 +201,9 @@ public class ShuntReactorDialog extends Dialog {
         jsonObject.addProperty("CYMDBNET", prefManager.getDBName());
 
         ApiInterface apiInterface = RetrofitClient.getClient().create(ApiInterface.class);
-        Call<ShuntReactorModel> call = apiInterface.getReactorData("Bearer " + prefManager.getAccessToken(), jsonObject);
+        Call<ShuntReactorModel> call = apiInterface.getReactorData(
+                "Bearer " + prefManager.getAccessToken(), jsonObject);
+
         call.enqueue(new Callback<ShuntReactorModel>() {
             @SuppressLint("SetTextI18n")
             @Override
@@ -198,94 +213,99 @@ public class ShuntReactorDialog extends Dialog {
                 binding.shuntReactorDialog.setVisibility(View.VISIBLE);
 
                 if (response.code() == 200 && response.body() != null && response.body().getOutput() != null) {
-                    try {
-                        ShuntReactorModel.Output output = response.body().getOutput();
 
-                        // --- DeviceTypeLine → cableBtn label & visibility ---
-                        if (output.getDeviceTypeLine() != null) {
+                    ShuntReactorModel.Output output = response.body().getOutput();
+
+                    if (output.getDeviceTypeLine() != null) {
+                        if (output.getDeviceTypeLine() == 1) {
+                            binding.cableBtn.setText("Cable");
                             binding.cableBtn.setVisibility(View.VISIBLE);
-                            if (output.getDeviceTypeLine() == 1) {
-                                binding.cableBtn.setText("Cable");
-                            } else if (output.getDeviceTypeLine() == 2) {
-                                binding.cableBtn.setText("Balance");
-                            } else if (output.getDeviceTypeLine() == 17) {
-                                binding.cableBtn.setText("UnBalance");
-                            } else {
-                                binding.cableBtn.setText("");
-                                binding.cableBtn.setVisibility(View.INVISIBLE);
-                            }
+                            binding.btnLayout.setWeightSum(3);
+                        } else if (output.getDeviceTypeLine() == 2) {
+                            binding.cableBtn.setText("Balance");
+                            binding.cableBtn.setVisibility(View.VISIBLE);
+                            binding.btnLayout.setWeightSum(3);
+                        } else if (output.getDeviceTypeLine() == 17) {
+                            binding.cableBtn.setText("UnBalance");
+                            binding.cableBtn.setVisibility(View.VISIBLE);
+                            binding.btnLayout.setWeightSum(3);
                         } else {
-                            binding.cableBtn.setText("");
-                            binding.cableBtn.setVisibility(View.INVISIBLE);
-                        }
 
-                        // --- Build requestObject for line sub-calls ---
-                        if (output.getSectionId() != null && output.getDeviceTypeLine() != null) {
-                            requestObject.addProperty("DeviceNumber", output.getLineDeviceNumber());
-                            requestObject.addProperty("DeviceType", output.getDeviceTypeLine().toString());
-                            requestObject.addProperty("UserType", prefManager.getUserType());
-                            requestObject.addProperty("CYMDBNET", prefManager.getDBName());
+                            binding.cableBtn.setVisibility(View.GONE);
+                            binding.btnLayout.setWeightSum(2);
                         }
+                    } else {
 
-                        if (output.getSectionId() != null && !output.getSectionId().isEmpty() && !output.getSectionId().equals("null")) {
-                            binding.sectionIdEdt.setText(output.getSectionId());
-                        }
+                        binding.cableBtn.setVisibility(View.GONE);
+                        binding.btnLayout.setWeightSum(2);
+                    }
 
-                        if (output.getPhase() != null) {
-                            if (output.getPhase() == 7) {
-                                binding.aChkBox.setChecked(true);
-                                binding.bChkBox.setChecked(true);
-                                binding.cChkBox.setChecked(true);
-                            } else if (output.getPhase() == 1) {
-                                binding.aChkBox.setChecked(true);
-                                binding.bChkBox.setChecked(false);
-                                binding.cChkBox.setChecked(false);
-                            } else if (output.getPhase() == 2) {
-                                binding.bChkBox.setChecked(true);
-                                binding.cChkBox.setChecked(false);
-                                binding.aChkBox.setChecked(false);
-                            } else if (output.getPhase() == 3) {
-                                binding.cChkBox.setChecked(true);
-                                binding.aChkBox.setChecked(false);
-                                binding.bChkBox.setChecked(false);
-                            }
-                        }
+                    if (output.getLineDeviceNumber() != null && output.getDeviceTypeLine() != null) {
+                        requestObject.addProperty("DeviceNumber", output.getLineDeviceNumber());
+                        requestObject.addProperty("DeviceType", output.getDeviceTypeLine().toString());
+                        requestObject.addProperty("UserType", prefManager.getUserType());
+                        requestObject.addProperty("CYMDBNET", prefManager.getDBName());
+                    }
 
-                        if (output.getEquipmentId() != null && !output.getEquipmentId().isEmpty() && !output.getEquipmentId().equals("null")) {
-                            binding.shuntId.setText(output.getEquipmentId());
-                        }
 
-                        if (output.getDeviceNumber() != null && !output.getDeviceNumber().isEmpty() && !output.getDeviceNumber().equals("null")) {
-                            binding.NumShunt.setText(output.getDeviceNumber());
-                        }
+                    if (output.getSectionId() != null && !output.getSectionId().isEmpty() && !output.getSectionId().equals("null")) {
+                        binding.sectionIdEdt.setText(output.getSectionId());
+                    }
 
-                        if (output.getStatus() != null) {
-                            if (output.getStatus() == 0) {
-                                binding.shuntStatus.setText("Connected");
-                            } else if (output.getStatus() == 1) {
-                                binding.shuntStatus.setText("DisConnected");
-                            } else {
-                                binding.shuntStatus.setText("By Passed");
-                            }
+                    binding.aChkBox.setChecked(false);
+                    binding.bChkBox.setChecked(false);
+                    binding.cChkBox.setChecked(false);
+                    if (output.getPhase() != null) {
+                        if (output.getPhase() == 7) {
+                            binding.aChkBox.setChecked(true);
+                            binding.bChkBox.setChecked(true);
+                            binding.cChkBox.setChecked(true);
+                        } else if (output.getPhase() == 1) {
+                            binding.aChkBox.setChecked(true);
+                        } else if (output.getPhase() == 2) {
+                            binding.bChkBox.setChecked(true);
+                        } else if (output.getPhase() == 3) {
+                            binding.cChkBox.setChecked(true);
                         }
+                    }
 
-                        if (output.getLocation() != null) {
-                            if (output.getLocation() == 1) {
-                                binding.shuntLocation.setText("At From Node");
-                            } else if (output.getLocation() == 2) {
-                                binding.shuntLocation.setText("At To Node");
-                            } else {
-                                binding.shuntLocation.setText("At Middle Node");
-                            }
-                        }
 
-                        if (output.getKvln() != null) {
-                            binding.dtPrimaryTapATv.setText(output.getKvln().toString());
-                        }
+                    if (output.getEquipmentId() != null && !output.getEquipmentId().isEmpty() && !output.getEquipmentId().equals("null")) {
+                        binding.shuntId.setText(output.getEquipmentId());
+                    }
 
-                        if (output.getInterruptingRatingX() != null) {
-                            binding.ShuntInterrupting.setText(output.getInterruptingRatingX().toString());
+                    if (output.getDeviceNumber() != null && !output.getDeviceNumber().isEmpty() && !output.getDeviceNumber().equals("null")) {
+                        binding.NumShunt.setText(output.getDeviceNumber());
+                    }
+
+                    if (output.getStatus() != null) {
+                        if (output.getStatus() == 0) {
+                            binding.shuntStatus.setText("Connected");
+                        } else if (output.getStatus() == 1) {
+                            binding.shuntStatus.setText("DisConnected");
+                        } else {
+                            binding.shuntStatus.setText("By Passed");
                         }
+                    }
+                    if (output.getLocation() != null) {
+                        if (output.getLocation() == 1) {
+                            binding.shuntLocation.setText("At From Node");
+                        } else if (output.getLocation() == 2) {
+                            binding.shuntLocation.setText("At To Node");
+                        } else {
+                            binding.shuntLocation.setText("At Middle Node");
+                        }
+                    }
+
+
+                    if (output.getKvln() != null) {
+                        binding.dtPrimaryTapATv.setText(output.getKvln().toString());
+                    }
+                    if (output.getInterruptingRating() != null) {
+                        binding.ShuntInterrupting.setText(output.getInterruptingRating() + " A");
+                    } else {
+                        binding.ShuntInterrupting.setText("N/A");
+                    }
 
                         if (output.getRatedKVAR() != null) {
                             binding.shuntRated.setText(output.getRatedKVAR().toString());
@@ -299,44 +319,32 @@ public class ShuntReactorDialog extends Dialog {
                             binding.stageShunt.setText(output.getDeviceStage().toString());
                         }
 
-                        if (output.getByPhase() != null) {
-                            if (output.getByPhase() == 7) {
-                                binding.aChkBoxs.setChecked(true);
-                                binding.bChkBoxs.setChecked(true);
-                                binding.cChkBoxs.setChecked(true);
-                            } else if (output.getByPhase() == 1) {
-                                binding.aChkBoxs.setChecked(true);
-                                binding.bChkBoxs.setChecked(false);
-                                binding.cChkBoxs.setChecked(false);
-                            } else if (output.getByPhase() == 2) {
-                                binding.bChkBoxs.setChecked(true);
-                                binding.cChkBoxs.setChecked(false);
-                                binding.aChkBoxs.setChecked(false);
-                            } else if (output.getByPhase() == 3) {
-                                binding.cChkBoxs.setChecked(true);
-                                binding.aChkBoxs.setChecked(false);
-                                binding.bChkBoxs.setChecked(false);
-                            }
+                    binding.aChkBoxs.setChecked(false);
+                    binding.bChkBoxs.setChecked(false);
+                    binding.cChkBoxs.setChecked(false);
+                    if (output.getByPhase() != null) {
+                        if (output.getByPhase() == 7) {
+                            binding.aChkBoxs.setChecked(true);
+                            binding.bChkBoxs.setChecked(true);
+                            binding.cChkBoxs.setChecked(true);
+                        } else if (output.getByPhase() == 1) {
+                            binding.aChkBoxs.setChecked(true);
+                        } else if (output.getByPhase() == 2) {
+                            binding.bChkBoxs.setChecked(true);
+                        } else if (output.getByPhase() == 3) {
+                            binding.cChkBoxs.setChecked(true);
                         }
-
-                        if (output.getFromNodeId() != null && !output.getFromNodeId().isEmpty() && !output.getFromNodeId().equals("null")) {
-                            binding.idFromNodesTv.setText(output.getFromNodeId());
-                        }
-
-                        if (output.getToNodeId() != null && !output.getToNodeId().isEmpty() && !output.getToNodeId().equals("null")) {
-                            binding.idToNodeTv.setText(output.getToNodeId());
-                        }
-
-                        if ((output.getToNodeId() != null && !output.getToNodeId().equals("null"))
-                                || (output.getFromNodeId() != null && !output.getFromNodeId().equals("null"))) {
-                            binding.corTypeChk.setChecked(true);
-                        } else {
-                            binding.corTypeChk.setChecked(false);
-                        }
-
-                    } catch (Exception e) {
-                        e.printStackTrace();
                     }
+
+                    boolean hasFromNode = output.getFromNodeId() != null && !output.getFromNodeId().isEmpty() && !output.getFromNodeId().equals("null");
+                    boolean hasToNode = output.getToNodeId() != null
+                            && !output.getToNodeId().isEmpty()
+                            && !output.getToNodeId().equals("null");
+
+                    if (hasFromNode) binding.idFromNodesTv.setText(output.getFromNodeId());
+                    if (hasToNode) binding.idToNodeTv.setText(output.getToNodeId());
+                    binding.corTypeChk.setChecked(hasFromNode || hasToNode);
+
                 } else {
                     Toast.makeText(mainContext, "Unable to load Shunt Reactor data", Toast.LENGTH_SHORT).show();
                 }
@@ -357,7 +365,8 @@ public class ShuntReactorDialog extends Dialog {
         binding.shimmerView.setVisibility(View.VISIBLE);
         binding.shimmerView.startShimmer();
         ApiInterface apiInterface = RetrofitClient.getClient().create(ApiInterface.class);
-        Call<Cable> call = apiInterface.getCableData("Bearer " + prefManager.getAccessToken(), requestObject);
+        Call<Cable> call = apiInterface.getCableData(
+                "Bearer " + prefManager.getAccessToken(), requestObject);
         call.enqueue(new Callback<Cable>() {
             @SuppressLint("SetTextI18n")
             @Override
@@ -366,117 +375,102 @@ public class ShuntReactorDialog extends Dialog {
                 binding.shimmerView.setVisibility(View.GONE);
                 binding.cableInfoLayout.setVisibility(View.VISIBLE);
 
-                if (response.code() == 200 && response.body() != null && response.body().getOutput() != null) {
-                    try {
-                        Cable.Output output = response.body().getOutput();
+                if (response.code() == 200 && response.body() != null
+                        && response.body().getOutput() != null) {
+                    Cable.Output output = response.body().getOutput();
 
-                        if (output.getSectionId() != null && !output.getSectionId().isEmpty()) {
-                            binding.sectionIdEdt.setText(output.getSectionId());
-                        } else {
-                            binding.sectionIdEdt.setText("UNDEFINED");
-                        }
-
-                        if (output.getPhase() != null) {
-                            if (output.getPhase() == 7) {
-                                binding.aChkBox.setChecked(true);
-                                binding.bChkBox.setChecked(true);
-                                binding.cChkBox.setChecked(true);
-                            } else if (output.getPhase() == 1) {
-                                binding.aChkBox.setChecked(true);
-                                binding.bChkBox.setChecked(false);
-                                binding.cChkBox.setChecked(false);
-                            } else if (output.getPhase() == 3) {
-                                binding.cChkBox.setChecked(true);
-                                binding.aChkBox.setChecked(false);
-                                binding.bChkBox.setChecked(false);
-                            }
-                        }
-
-                        if (output.getDeviceType() != null) {
-                            if (output.getDeviceType() == 1) {
-                                binding.cableTypeTv.setText("Cable");
-                            } else if (output.getDeviceType() == 2) {
-                                binding.cableTypeTv.setText("OverHead");
-                            } else if (output.getDeviceType() == 23) {
-                                binding.cableTypeTv.setText("Unbalance");
-                            }
-                        }
-
-                        if (output.getDeviceNumber() != null && !output.getDeviceNumber().isEmpty() && !output.getDeviceNumber().equals("null")) {
-                            binding.cnumberTv.setText(output.getDeviceNumber());
-                        } else {
-                            binding.cnumberTv.setText("UNDEFINED");
-                        }
-
-                        if (output.getStatus() != null) {
-                            if (output.getStatus() == 0) {
-                                binding.cstatusTv.setText("Connected");
-                            } else if (output.getStatus() == 1) {
-                                binding.cstatusTv.setText("DisConnected");
-                            } else {
-                                binding.cstatusTv.setText("By Passed");
-                            }
-                        }
-
-                        if (output.getLength() != null) {
-                            binding.clengthTv.setText(output.getLength().toString() + " M");
-                        }
-
-                        if (output.getCableId() != null && !output.getCableId().isEmpty()) {
-                            binding.ccableIdTv.setText(output.getCableId());
-                        }
-
-                        if (output.getNumberOfCableInParallel() != null) {
-                            binding.cnbCablePhaseTv.setText(output.getNumberOfCableInParallel().toString() + " runs");
-                        }
-
-                        if (output.getOperatingTemperature() != null) {
-                            binding.condTempTv.setText(output.getOperatingTemperature().toString() + " °F");
-                        }
-
-                        if (output.getCableType() != null) {
-                            if (output.getCableType() == 0) {
-                                binding.cableTypeTv.setText("1C");
-                            } else if (output.getCableType() == 1) {
-                                binding.cableTypeTv.setText("3C");
-                            } else {
-                                binding.cableTypeTv.setText("3.5C");
-                            }
-                        }
-
-                        if (output.getMaterialID() != null) {
-                            binding.conductorMaterialTv.setText(output.getMaterialID().toString());
-                        } else {
-                            binding.conductorMaterialTv.setText("Default");
-                        }
-
-                        if (output.getSizeMm2() != null) {
-                            binding.conductorSizeTv.setText(output.getSizeMm2().toString() + " mm²");
-                        }
-
-                        if (output.getInsulationType() != null && !output.getInsulationType().equals("null")) {
-                            binding.insulationTypeTv.setText(output.getInsulationType());
-                        }
-
-                        if (output.getFROMNodeId() != null && !output.getFROMNodeId().equals("null")) {
-                            binding.idFromNodesTv.setText(output.getFROMNodeId());
-                        }
-
-                        if (output.getTONodeId() != null && !output.getTONodeId().equals("null")) {
-                            binding.idToNodeTv.setText(output.getTONodeId());
-                        }
-
-                        if (!output.getToNodeId().equals("null") || !output.getFromNodeId().equals("null")) {
-                            binding.corTypeChk.setChecked(true);
-                        } else {
-                            binding.corTypeChk.setChecked(false);
-                        }
-
-                    } catch (Exception e) {
-                        e.printStackTrace();
+                    if (output.getSectionId() != null && !output.getSectionId().isEmpty()) {
+                        binding.sectionIdEdt.setText(output.getSectionId());
+                    } else {
+                        binding.sectionIdEdt.setText("UNDEFINED");
                     }
+
+                    binding.aChkBox.setChecked(false);
+                    binding.bChkBox.setChecked(false);
+                    binding.cChkBox.setChecked(false);
+                    if (output.getPhase() != null) {
+                        if (output.getPhase() == 7) {
+                            binding.aChkBox.setChecked(true);
+                            binding.bChkBox.setChecked(true);
+                            binding.cChkBox.setChecked(true);
+                        } else if (output.getPhase() == 1) {
+                            binding.aChkBox.setChecked(true);
+                        } else if (output.getPhase() == 2) {
+                            binding.bChkBox.setChecked(true);
+                        } else if (output.getPhase() == 3) {
+                            binding.cChkBox.setChecked(true);
+                        }
+                    }
+
+                    if (output.getDeviceType() != null) {
+                        if (output.getDeviceType() == 1) binding.cableTypeTv.setText("Cable");
+                        else if (output.getDeviceType() == 2) binding.cableTypeTv.setText("OverHead");
+                        else if (output.getDeviceType() == 23) binding.cableTypeTv.setText("Unbalance");
+                    }
+
+                    if (output.getDeviceNumber() != null && !output.getDeviceNumber().isEmpty()
+                            && !output.getDeviceNumber().equals("null")) {
+                        binding.cnumberTv.setText(output.getDeviceNumber());
+                    } else {
+                        binding.cnumberTv.setText("UNDEFINED");
+                    }
+
+                    if (output.getStatus() != null) {
+                        if (output.getStatus() == 0) binding.cstatusTv.setText("Connected");
+                        else if (output.getStatus() == 1) binding.cstatusTv.setText("DisConnected");
+                        else binding.cstatusTv.setText("By Passed");
+                    }
+
+                    if (output.getLength() != null) {
+                        binding.clengthTv.setText(output.getLength() + " M");
+                    }
+
+                    if (output.getCableId() != null && !output.getCableId().isEmpty()) {
+                        binding.ccableIdTv.setText(output.getCableId());
+                    }
+
+                    if (output.getNumberOfCableInParallel() != null) {
+                        binding.cnbCablePhaseTv.setText(output.getNumberOfCableInParallel() + " runs");
+                    }
+
+                    if (output.getOperatingTemperature() != null) {
+                        binding.condTempTv.setText(output.getOperatingTemperature() + " °F");
+                    }
+
+                    if (output.getCableType() != null) {
+                        if (output.getCableType() == 0) binding.cableTypeTv.setText("1C");
+                        else if (output.getCableType() == 1) binding.cableTypeTv.setText("3C");
+                        else binding.cableTypeTv.setText("3.5C");
+                    }
+
+                    if (output.getMaterialID() != null) {
+                        binding.conductorMaterialTv.setText(output.getMaterialID().toString());
+                    } else {
+                        binding.conductorMaterialTv.setText("Default");
+                    }
+
+                    if (output.getSizeMm2() != null) {
+                        binding.conductorSizeTv.setText(output.getSizeMm2() + " mm²");
+                    }
+
+                    if (output.getInsulationType() != null && !output.getInsulationType().equals("null")) {
+                        binding.insulationTypeTv.setText(output.getInsulationType());
+                    }
+
+                    if (output.getFROMNodeId() != null && !output.getFROMNodeId().equals("null")) {
+                        binding.idFromNodesTv.setText(output.getFROMNodeId());
+                    }
+
+                    if (output.getTONodeId() != null && !output.getTONodeId().equals("null")) {
+                        binding.idToNodeTv.setText(output.getTONodeId());
+                    }
+
+                    binding.corTypeChk.setChecked(
+                            (output.getToNodeId() != null && !output.getToNodeId().equals("null"))
+                                    || (output.getFromNodeId() != null && !output.getFromNodeId().equals("null")));
+
                 } else {
-                    Toast.makeText(mainContext, response.message() + " - " + response.code(), Toast.LENGTH_SHORT).show();
+                    Toast.makeText(mainContext, "Unable to load cable data", Toast.LENGTH_SHORT).show();
                 }
             }
 
@@ -505,114 +499,94 @@ public class ShuntReactorDialog extends Dialog {
                 binding.overheadInfoLayout.setVisibility(View.VISIBLE);
 
                 if (response.code() == 200 && response.body() != null && response.body().getOutput() != null) {
-                    try {
-                        Overhead.Output output = response.body().getOutput();
+                    Overhead.Output output = response.body().getOutput();
 
-                        if (!output.getSectionId().isEmpty() && !output.getSectionId().equals("null")) {
-                            binding.sectionIdEdt.setText(output.getSectionId());
-                        } else {
-                            binding.sectionIdEdt.setText("UNDEFINED");
-                        }
-
-                        if (output.getPhase() != null) {
-                            if (output.getPhase() == 7) {
-                                binding.aChkBox.setChecked(true);
-                                binding.bChkBox.setChecked(true);
-                                binding.cChkBox.setChecked(true);
-                            } else if (output.getPhase() == 1) {
-                                binding.aChkBox.setChecked(true);
-                                binding.bChkBox.setChecked(false);
-                                binding.cChkBox.setChecked(false);
-                            } else if (output.getPhase() == 2) {
-                                binding.bChkBox.setChecked(true);
-                                binding.cChkBox.setChecked(false);
-                                binding.aChkBox.setChecked(false);
-                            } else if (output.getPhase() == 3) {
-                                binding.cChkBox.setChecked(true);
-                                binding.aChkBox.setChecked(false);
-                                binding.bChkBox.setChecked(false);
-                            }
-                        }
-
-                        if (output.getDeviceType() != null) {
-                            if (output.getDeviceType() == 1) {
-                                binding.overheadTyeTv.setText("Cable");
-                            } else if (output.getDeviceType() == 2) {
-                                binding.overheadTyeTv.setText("OverHead");
-                            } else if (output.getDeviceType() == 23) {
-                                binding.overheadTyeTv.setText("Unbalance");
-                            }
-                        } else {
-                            binding.overheadTyeTv.setText("UNDEFINED");
-                        }
-
-                        if (!output.getDeviceNumber().isEmpty() && !output.getDeviceNumber().equals("null")) {
-                            binding.overheadNumberTv.setText(output.getDeviceNumber());
-                        } else {
-                            binding.overheadNumberTv.setText("UNDEFINED");
-                        }
-
-                        if (output.getStatus() != null) {
-                            if (output.getStatus() == 0) {
-                                binding.overheadStatusTv.setText("Connected");
-                            } else if (output.getStatus() == 1) {
-                                binding.overheadStatusTv.setText("DisConnected");
-                            } else {
-                                binding.overheadStatusTv.setText("By Passed");
-                            }
-                        } else {
-                            binding.overheadStatusTv.setText("UNDEFINED");
-                        }
-
-                        if (output.getLength() != null) {
-                            binding.overheadLengthTv.setText(output.getLength().toString() + " m");
-                        } else {
-                            binding.overheadLengthTv.setText("UNDEFINED");
-                        }
-
-                        if (!output.getLineId().isEmpty() && !output.getLineId().equals("null")) {
-                            binding.overheadLengthIdTv.setText(output.getLineId());
-                        } else {
-                            binding.overheadLengthIdTv.setText("UNDEFINED");
-                        }
-
-                        if (output.getPositiveSequenceResistance() != null) {
-                            binding.positiveSequenceFirstTv.setText(output.getPositiveSequenceResistance().toString() + " R + jXΩ/km");
-                        } else {
-                            binding.positiveSequenceFirstTv.setText("");
-                        }
-
-                        if (output.getPositiveSequenceReactance() != null) {
-                            binding.positiveSequenceSecondTv.setText(output.getPositiveSequenceReactance().toString() + " G + jBµS/km");
-                        }
-
-                        if (output.getZeroSequenceResistance() != null) {
-                            binding.zeroSequenceFirstTv.setText(output.getZeroSequenceResistance().toString() + " R + jXΩ/km");
-                        }
-
-                        if (output.getZeroSequenceReactance() != null) {
-                            binding.zeroSequenceSecondTv.setText(output.getZeroSequenceReactance().toString() + " G + jBµS/km");
-                        }
-
-                        if (!output.getFromNodeId().isEmpty() && !output.getFromNodeId().equals("null")) {
-                            binding.idFromNodesTv.setText(output.getFromNodeId());
-                        }
-
-                        if (!output.getToNodeId().isEmpty() && !output.getToNodeId().equals("null")) {
-                            binding.idToNodeTv.setText(output.getToNodeId());
-                        }
-
-                        if (output.getFromNodeId() != null && !output.getFromNodeId().equals("null")) {
-                            binding.corTypeChk.setChecked(true);
-                        } else {
-                            binding.corTypeChk.setChecked(false);
-                        }
-
-                    } catch (Exception e) {
-                        e.printStackTrace();
+                    if (output.getSectionId() != null && !output.getSectionId().isEmpty() && !output.getSectionId().equals("null")) {
+                        binding.sectionIdEdt.setText(output.getSectionId());
+                    } else {
+                        binding.sectionIdEdt.setText("UNDEFINED");
                     }
+
+                    binding.aChkBox.setChecked(false);
+                    binding.bChkBox.setChecked(false);
+                    binding.cChkBox.setChecked(false);
+                    if (output.getPhase() != null) {
+                        if (output.getPhase() == 7) {
+                            binding.aChkBox.setChecked(true);
+                            binding.bChkBox.setChecked(true);
+                            binding.cChkBox.setChecked(true);
+                        } else if (output.getPhase() == 1) {
+                            binding.aChkBox.setChecked(true);
+                        } else if (output.getPhase() == 2) {
+                            binding.bChkBox.setChecked(true);
+                        } else if (output.getPhase() == 3) {
+                            binding.cChkBox.setChecked(true);
+                        }
+                    }
+
+                    if (output.getDeviceType() != null) {
+                        if (output.getDeviceType() == 1) binding.overheadTyeTv.setText("Cable");
+                        else if (output.getDeviceType() == 2) binding.overheadTyeTv.setText("OverHead");
+                        else if (output.getDeviceType() == 23) binding.overheadTyeTv.setText("Unbalance");
+                    } else {
+                        binding.overheadTyeTv.setText("UNDEFINED");
+                    }
+
+                    if (output.getDeviceNumber() != null && !output.getDeviceNumber().isEmpty() && !output.getDeviceNumber().equals("null")) {
+                        binding.overheadNumberTv.setText(output.getDeviceNumber());
+                    } else {
+                        binding.overheadNumberTv.setText("UNDEFINED");
+                    }
+
+                    if (output.getStatus() != null) {
+                        if (output.getStatus() == 0) binding.overheadStatusTv.setText("Connected");
+                        else if (output.getStatus() == 1) binding.overheadStatusTv.setText("DisConnected");
+                        else binding.overheadStatusTv.setText("By Passed");
+                    } else {
+                        binding.overheadStatusTv.setText("UNDEFINED");
+                    }
+
+                    if (output.getLength() != null) {
+                        binding.overheadLengthTv.setText(output.getLength() + " m");
+                    } else {
+                        binding.overheadLengthTv.setText("UNDEFINED");
+                    }
+
+                    if (output.getLineId() != null && !output.getLineId().isEmpty() && !output.getLineId().equals("null")) {
+                        binding.overheadLengthIdTv.setText(output.getLineId());
+                    } else {
+                        binding.overheadLengthIdTv.setText("UNDEFINED");
+                    }
+
+                    if (output.getPositiveSequenceResistance() != null) {
+                        binding.positiveSequenceFirstTv.setText(output.getPositiveSequenceResistance() + " R + jXΩ/km");
+                    } else {
+                        binding.positiveSequenceFirstTv.setText("");
+                    }
+
+                    if (output.getPositiveSequenceReactance() != null) {
+                        binding.positiveSequenceSecondTv.setText(output.getPositiveSequenceReactance() + " G + jBµS/km");
+                    }
+
+                    if (output.getZeroSequenceResistance() != null) {
+                        binding.zeroSequenceFirstTv.setText(output.getZeroSequenceResistance() + " R + jXΩ/km");
+                    }
+
+                    if (output.getZeroSequenceReactance() != null) {
+                        binding.zeroSequenceSecondTv.setText(output.getZeroSequenceReactance() + " G + jBµS/km");
+                    }
+
+                    if (output.getFromNodeId() != null && !output.getFromNodeId().isEmpty() && !output.getFromNodeId().equals("null")) {
+                        binding.idFromNodesTv.setText(output.getFromNodeId());
+                    }
+
+                    if (output.getToNodeId() != null && !output.getToNodeId().isEmpty() && !output.getToNodeId().equals("null")) {
+                        binding.idToNodeTv.setText(output.getToNodeId());
+                    }
+
+                    binding.corTypeChk.setChecked((output.getFromNodeId() != null && !output.getFromNodeId().equals("null")) || (output.getToNodeId() != null && !output.getToNodeId().equals("null")));
                 } else {
-                    Toast.makeText(mainContext, response.message() + " - " + response.code(), Toast.LENGTH_SHORT).show();
+                    Toast.makeText(mainContext, "Unable to load balance data", Toast.LENGTH_SHORT).show();
                 }
             }
 
@@ -634,121 +608,98 @@ public class ShuntReactorDialog extends Dialog {
         Call<Unbalanced> call = apiInterface.getUnbalancedData("Bearer " + prefManager.getAccessToken(), requestObject);
         call.enqueue(new Callback<Unbalanced>() {
             @Override
-            public void onResponse(Call<Unbalanced> call, Response<Unbalanced> response) {
+            public void onResponse(@NonNull Call<Unbalanced> call, @NonNull Response<Unbalanced> response) {
                 binding.shimmerView.stopShimmer();
                 binding.shimmerView.setVisibility(View.GONE);
                 binding.unbalanceInfoLayout.setVisibility(View.VISIBLE);
 
                 if (response.code() == 200 && response.body() != null && response.body().getOutput() != null) {
-                    try {
-                        Unbalanced.Output output = response.body().getOutput();
+                    Unbalanced.Output output = response.body().getOutput();
 
-                        if (!output.getSectionId().isEmpty() && output.getSectionId() != null) {
-                            binding.sectionIdEdt.setText(output.getSectionId());
-                        }
-
-                        if (output.getPhase() != null && !output.getPhase().toString().equals("null")) {
-                            if (output.getPhase() == 1) {
-                                binding.aChkBox.setChecked(true);
-                                binding.bChkBox.setChecked(false);
-                                binding.cChkBox.setChecked(false);
-                            } else if (output.getPhase() == 2) {
-                                binding.aChkBox.setChecked(false);
-                                binding.bChkBox.setChecked(true);
-                                binding.cChkBox.setChecked(false);
-                            } else if (output.getPhase() == 3) {
-                                binding.aChkBox.setChecked(false);
-                                binding.bChkBox.setChecked(false);
-                                binding.cChkBox.setChecked(true);
-                            } else if (output.getPhase() == 4) {
-                                binding.aChkBox.setChecked(true);
-                                binding.bChkBox.setChecked(true);
-                                binding.cChkBox.setChecked(false);
-                            } else if (output.getPhase() == 5) {
-                                binding.aChkBox.setChecked(true);
-                                binding.bChkBox.setChecked(false);
-                                binding.cChkBox.setChecked(true);
-                            } else if (output.getPhase() == 6) {
-                                binding.aChkBox.setChecked(false);
-                                binding.bChkBox.setChecked(true);
-                                binding.cChkBox.setChecked(true);
-                            } else {
-                                binding.aChkBox.setChecked(true);
-                                binding.bChkBox.setChecked(true);
-                                binding.cChkBox.setChecked(true);
-                            }
-                        }
-
-                        if (output.getDeviceType() != null && !output.getDeviceType().toString().equals("null")) {
-                            if (output.getDeviceType().toString().equals("1")) {
-                                binding.untyeTv.setText("Cable");
-                            } else if (output.getDeviceType().toString().equals("2")) {
-                                binding.untyeTv.setText("OverHead");
-                            } else if (output.getDeviceType().toString().equals("23")) {
-                                binding.untyeTv.setText("Unbalance");
-                            }
-                        }
-
-                        if (!output.getDeviceNumber().isEmpty() && !output.getDeviceNumber().equals("null")) {
-                            binding.unnumberTv.setText(output.getDeviceNumber());
-                        }
-
-                        if (output.getLength() != null && !output.getLength().toString().equals("null")) {
-                            binding.unlengthTv.setText(output.getLength().toString() + " m");
-                        }
-
-                        if (!output.getLineId().isEmpty() && !output.getLineId().equals("null")) {
-                            binding.unbalanceLineIdTv.setText(output.getLineId());
-                        }
-
-                        if (output.getLineId() != null && !output.getLineId().isEmpty() && !output.getLineId().equals("null")) {
-                            currentLineId = output.getLineId();
-                            unBalanceIdList = new String[]{currentLineId};
-                        } else {
-                            currentLineId = "Undefined";
-                            unBalanceIdList = new String[]{"Undefined"};
-                        }
-
-                        if (!output.getFromNodeId().isEmpty() && !output.getFromNodeId().equals("null")) {
-                            binding.idFromNodesTv.setText(output.getFromNodeId());
-                        }
-
-                        if (output.getFromNodeX() != null && !output.getFromNodeX().toString().equals("null")) {
-                            binding.xFromNodesTv.setText(output.getFromNodeX().toString());
-                        }
-
-                        if (output.getFromNodeY() != null && !output.getFromNodeY().toString().equals("null")) {
-                            binding.yFromNodesTv.setText(output.getFromNodeY().toString());
-                        }
-
-                        if (!output.getToNodeId().isEmpty() && !output.getToNodeId().equals("null")) {
-                            binding.idToNodeTv.setText(output.getToNodeId());
-                        }
-
-                        if (output.getToNodeX() != null && !output.getToNodeX().toString().equals("null")) {
-                            binding.xToNodeTv.setText(output.getToNodeX().toString());
-                        }
-
-                        if (output.getToNodeY() != null && !output.getToNodeY().toString().equals("null")) {
-                            binding.yToNodesTv.setText(output.getToNodeY().toString());
-                        }
-
-                        if (!output.getToNodeId().equals("null") || !output.getFromNodeId().equals("null")) {
-                            binding.corTypeChk.setChecked(true);
-                        } else {
-                            binding.corTypeChk.setChecked(false);
-                        }
-
-                    } catch (Exception e) {
-                        e.printStackTrace();
+                    if (output.getSectionId() != null && !output.getSectionId().isEmpty() && !output.getSectionId().equals("null")) {
+                        binding.sectionIdEdt.setText(output.getSectionId());
                     }
+
+                    binding.aChkBox.setChecked(false);
+                    binding.bChkBox.setChecked(false);
+                    binding.cChkBox.setChecked(false);
+                    if (output.getPhase() != null) {
+                        if (output.getPhase() == 1) {
+                            binding.aChkBox.setChecked(true);
+                        } else if (output.getPhase() == 2) {
+                            binding.bChkBox.setChecked(true);
+                        } else if (output.getPhase() == 3) {
+                            binding.cChkBox.setChecked(true);
+                        } else if (output.getPhase() == 4) {
+                            binding.aChkBox.setChecked(true);
+                            binding.bChkBox.setChecked(true);
+                        } else if (output.getPhase() == 5) {
+                            binding.aChkBox.setChecked(true);
+                            binding.cChkBox.setChecked(true);
+                        } else if (output.getPhase() == 6) {
+                            binding.bChkBox.setChecked(true);
+                            binding.cChkBox.setChecked(true);
+                        } else {
+                            binding.aChkBox.setChecked(true);
+                            binding.bChkBox.setChecked(true);
+                            binding.cChkBox.setChecked(true);
+                        }
+                    }
+
+                    if (output.getDeviceType() != null) {
+                        if (String.valueOf(output.getDeviceType()).equals("1"))
+                            binding.untyeTv.setText("Cable");
+                        else if (String.valueOf(output.getDeviceType()).equals("2"))
+                            binding.untyeTv.setText("OverHead");
+                        else if (String.valueOf(output.getDeviceType()).equals("23"))
+                            binding.untyeTv.setText("Unbalance");
+                    }
+
+                    if (output.getDeviceNumber() != null && !output.getDeviceNumber().isEmpty() && !output.getDeviceNumber().equals("null")) {
+                        binding.unnumberTv.setText(output.getDeviceNumber());
+                    }
+
+                    if (output.getLength() != null) {
+                        binding.unlengthTv.setText(output.getLength() + " m");
+                    }
+
+                    if (output.getLineId() != null && !output.getLineId().isEmpty() && !output.getLineId().equals("null")) {
+                        binding.unbalanceLineIdTv.setText(output.getLineId());
+                    }
+
+                    if (output.getFromNodeId() != null && !output.getFromNodeId().isEmpty() && !output.getFromNodeId().equals("null")) {
+                        binding.idFromNodesTv.setText(output.getFromNodeId());
+                    }
+
+                    if (output.getFromNodeX() != null) {
+                        binding.xFromNodesTv.setText(String.valueOf(output.getFromNodeX()));
+                    }
+
+                    if (output.getFromNodeY() != null) {
+                        binding.yFromNodesTv.setText(String.valueOf(output.getFromNodeY()));
+                    }
+
+                    if (output.getToNodeId() != null && !output.getToNodeId().isEmpty() && !output.getToNodeId().equals("null")) {
+                        binding.idToNodeTv.setText(output.getToNodeId());
+                    }
+
+                    if (output.getToNodeX() != null) {
+                        binding.xToNodeTv.setText(String.valueOf(output.getToNodeX()));
+                    }
+
+                    if (output.getToNodeY() != null) {
+                        binding.yToNodesTv.setText(String.valueOf(output.getToNodeY()));
+                    }
+
+                    binding.corTypeChk.setChecked((output.getToNodeId() != null && !output.getToNodeId().equals("null")) || (output.getFromNodeId() != null && !output.getFromNodeId().equals("null")));
+
                 } else {
-                    Toast.makeText(mainContext, response.message() + " - " + response.code(), Toast.LENGTH_SHORT).show();
+                    Toast.makeText(mainContext, "Unable to load unbalance data", Toast.LENGTH_SHORT).show();
                 }
             }
 
             @Override
-            public void onFailure(Call<Unbalanced> call, Throwable t) {
+            public void onFailure(@NonNull Call<Unbalanced> call, @NonNull Throwable t) {
                 binding.shimmerView.stopShimmer();
                 binding.shimmerView.setVisibility(View.GONE);
                 binding.unbalanceInfoLayout.setVisibility(View.VISIBLE);
