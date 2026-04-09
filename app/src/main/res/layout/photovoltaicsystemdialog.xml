@@ -1,9 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<RelativeLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     xmlns:tools="http://schemas.android.com/tools"
-    xmlns:app="http://schemas.android.com/apk/res-auto">
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:background="@drawable/bottom_background">
     <RelativeLayout
         android:id="@+id/main_layout"
         android:layout_width="wrap_content"
@@ -1577,7 +1579,9 @@
                             android:background="@drawable/edt_txt_background"
                             android:textColor="@color/black"
                             android:textSize="12sp"
-                            />
+                            android:maxLines="1"
+                            android:ellipsize="end"
+                            android:singleLine="true"/>
 
                     </LinearLayout>
 
@@ -2459,10 +2463,6 @@
                         android:textSize="18sp"
                         android:textStyle="normal" />
                 </LinearLayout>
-
-
-
-
             </LinearLayout>
         </ScrollView>
 
@@ -2472,4 +2472,4 @@
 
     </RelativeLayout>
 
-</androidx.constraintlayout.widget.ConstraintLayout>
+</RelativeLayout>

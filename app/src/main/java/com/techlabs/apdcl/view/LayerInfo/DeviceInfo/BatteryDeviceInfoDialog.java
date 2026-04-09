@@ -60,14 +60,14 @@ public class BatteryDeviceInfoDialog extends Dialog {
         prefManager = new PrefManager(mainContext);
 
         binding.btnLayout.setBackground(getContext().getDrawable(R.drawable.background_layout));
-        binding.bessBtn.setText("Battery");
+        binding.bessBtn.setText("BESS");
         binding.bessBtn.setBackground(getContext().getDrawable(R.drawable.pop_btn_background));
         binding.bessBtn.setTextColor(getContext().getColor(R.color.black));
         binding.cableBtn.setBackground(getContext().getDrawable(R.drawable.background_layout));
         binding.cableBtn.setTextColor(getContext().getColor(R.color.white));
         binding.nodeBtn.setBackground(getContext().getDrawable(R.drawable.background_layout));
         binding.nodeBtn.setTextColor(getContext().getColor(R.color.white));
-        binding.headerTitle.setText("Battery");
+        binding.headerTitle.setText("BESS");
         binding.batteryInfoLayout.setVisibility(View.VISIBLE);
         binding.cableInfoLayout.setVisibility(View.GONE);
         binding.overheadInfoLayout.setVisibility(View.GONE);
@@ -226,7 +226,7 @@ public class BatteryDeviceInfoDialog extends Dialog {
                         } else if (output.getLocation() == 2) {
                             binding.shuntLocation.setText("At To Node");
                         } else {
-                            binding.shuntLocation.setText("At Middle Node");
+                            binding.shuntLocation.setText(" ");
                         }
                     }
 
@@ -584,6 +584,9 @@ public class BatteryDeviceInfoDialog extends Dialog {
                                 binding.positiveSequenceFirstTv.setText("");
                             }
 
+                            if (overhead.getOutput().getNominalRating() != null) {
+                                binding.ohNominalRating.setText(overhead.getOutput().getNominalRating() + " A");
+                            }
                             if (overhead.getOutput().getPositiveSequenceReactance() != null) {
                                 binding.positiveSequenceSecondTv.setText(overhead.getOutput().getPositiveSequenceReactance().toString() + " " + "G + jBµS/km");
                             }
@@ -719,7 +722,9 @@ public class BatteryDeviceInfoDialog extends Dialog {
                             if (!unbalanced.getOutput().getDeviceNumber().isEmpty() && !unbalanced.getOutput().getDeviceNumber().equals("null") && unbalanced.getOutput().getDeviceNumber() != null) {
                                 binding.unnumberTv.setText(unbalanced.getOutput().getDeviceNumber());
                             }
-
+                            if (unbalanced.getOutput().getNominalRating() != null) {
+                                binding.ohNominalRating.setText(unbalanced.getOutput().getNominalRating() + " A");
+                            }
                             if (!unbalanced.getOutput().getLength().toString().isEmpty() && !unbalanced.getOutput().getLength().toString().equals("null") && unbalanced.getOutput().getLength() != null) {
                                 binding.unlengthTv.setText(unbalanced.getOutput().getLength().toString() + " " + "m");
                             }

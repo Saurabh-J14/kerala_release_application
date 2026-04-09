@@ -19,7 +19,7 @@
             android:layout_gravity="center"
             android:layout_weight="0.40"
             android:paddingLeft="10sp"
-            android:text="Wind"
+            android:text="WESC"
             android:textSize="16sp"
             android:textColor="@color/white"
             android:textStyle="bold" />

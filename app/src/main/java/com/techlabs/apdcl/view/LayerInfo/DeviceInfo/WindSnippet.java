@@ -47,7 +47,7 @@ public class WindSnippet extends Dialog {
         root.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
         root.setBackgroundResource(R.drawable.pop_background);
 
-        binding.featuresTv.setText("Wind");
+        binding.featuresTv.setText("WESC");
         binding.cableTV.setText("Device No.");
 //        binding.lengthTV.setText("Equip ID");
         binding.networkId.setText(networkId != null ? networkId : "");

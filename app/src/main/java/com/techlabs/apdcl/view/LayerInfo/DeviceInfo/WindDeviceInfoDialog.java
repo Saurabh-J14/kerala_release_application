@@ -58,7 +58,7 @@ public class WindDeviceInfoDialog extends Dialog {
         prefManager = new PrefManager(mainContext);
 
         binding.btnLayout.setBackground(getContext().getDrawable(R.drawable.background_layout));
-        binding.bessBtn.setText("Wind");
+        binding.bessBtn.setText("WESC");
         binding.bessBtn.setBackground(getContext().getDrawable(R.drawable.pop_btn_background));
         binding.bessBtn.setTextColor(getContext().getColor(R.color.black));
         binding.cableBtn.setVisibility(View.GONE);
@@ -66,7 +66,7 @@ public class WindDeviceInfoDialog extends Dialog {
         binding.cableBtn.setTextColor(getContext().getColor(R.color.white));
         binding.nodeBtn.setBackground(getContext().getDrawable(R.drawable.background_layout));
         binding.nodeBtn.setTextColor(getContext().getColor(R.color.white));
-        binding.headerTitle.setText("Wind");
+        binding.headerTitle.setText("WESC");
         binding.winddeviceinfo.setVisibility(View.VISIBLE);
         binding.cableInfoLayout.setVisibility(View.GONE);
         binding.overheadInfoLayout.setVisibility(View.GONE);
@@ -84,7 +84,7 @@ public class WindDeviceInfoDialog extends Dialog {
             binding.overheadInfoLayout.setVisibility(View.GONE);
             binding.unbalanceInfoLayout.setVisibility(View.GONE);
             binding.nodeInfoLayout.setVisibility(View.GONE);
-            binding.headerTitle.setText("Wind");
+            binding.headerTitle.setText("WESC");
         });
         binding.nodeBtn.setOnClickListener(v -> {
             setActiveBtn(binding.nodeBtn);
@@ -236,7 +236,7 @@ public class WindDeviceInfoDialog extends Dialog {
                         } else if (output.getLocation() == 2) {
                             binding.shuntLocation.setText("At To Node");
                         } else {
-                            binding.shuntLocation.setText("At Middle Node");
+                            binding.shuntLocation.setText(" ");
                         }
                     }
                     boolean hasFromNode = output.getFromNodeId() != null
@@ -315,7 +315,6 @@ public class WindDeviceInfoDialog extends Dialog {
         });
     }
 
-    // ── Fetch Cable data ──────────────────────────────────────────────────
     private void getCableInfo() {
         binding.cableInfoLayout.setVisibility(View.GONE);
         binding.shimmerView.setVisibility(View.VISIBLE);
@@ -508,7 +507,6 @@ public class WindDeviceInfoDialog extends Dialog {
         });
     }
 
-    // ── Fetch Unbalanced data ─────────────────────────────────────────────
     private void getUnBalanceInfo() {
         binding.unbalanceInfoLayout.setVisibility(View.GONE);
         binding.shimmerView.setVisibility(View.VISIBLE);
@@ -576,7 +574,6 @@ public class WindDeviceInfoDialog extends Dialog {
         });
     }
 
-    // ── No Internet Dialog ────────────────────────────────────────────────
     private void showNoInternetDialog() {
         final Dialog dialog = new Dialog(getContext());
         dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);

@@ -47,7 +47,7 @@ public class BatterySnippet extends Dialog {
         root.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
         root.setBackgroundResource(R.drawable.pop_background);
 
-        binding.featuresTv.setText("Battery");
+        binding.featuresTv.setText("BESS");
         binding.cableTV.setText("Device No.");
         binding.lengthTV.setText("Equip ID");
 
