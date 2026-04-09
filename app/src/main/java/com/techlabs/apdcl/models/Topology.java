@@ -21,6 +21,9 @@ public class Topology {
 
     public class Output {
 
+        @SerializedName("error")
+        @Expose
+        private String error;
         @SerializedName("disconnected")
         @Expose
         private List<String> disconnected;
@@ -43,6 +46,14 @@ public class Topology {
 
         public void setDisconnected(List<String> disconnected) {
             this.disconnected = disconnected;
+        }
+
+        public String getError() {
+            return error;
+        }
+
+        public void setError(String error) {
+            this.error = error;
         }
 
         public List<String> getInterconnection() {

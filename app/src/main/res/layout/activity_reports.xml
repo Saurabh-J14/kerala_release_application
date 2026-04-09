@@ -51,8 +51,8 @@
                 android:id="@+id/searchFilter"
                 android:layout_width="match_parent"
                 android:layout_height="45dp"
-                android:layout_marginStart="12dp"
                 android:layout_weight="0.30"
+                android:layout_marginHorizontal="12dp"
                 android:elevation="3dp"
                 app:cardCornerRadius="8dp"
                 app:layout_constraintEnd_toEndOf="parent"
@@ -97,7 +97,7 @@
                 android:layout_weight="1.7"
                 android:backgroundTint="@android:color/transparent"
                 android:src="@drawable/download"
-                android:visibility="visible"
+                android:visibility="gone"
                 app:tint="@color/blue" />
 
             <ProgressBar
@@ -116,6 +116,7 @@
             android:layout_height="wrap_content"
             android:layout_marginLeft="12dp"
             android:layout_marginRight="12dp"
+            android:layout_marginTop="4dp"
             android:gravity="center_vertical"
             android:popupBackground="@color/white"
             android:prompt="@string/defaults"

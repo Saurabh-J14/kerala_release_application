@@ -174,7 +174,7 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
                 if (selectedReport.contains("Load Flow - Abnormal conditions")) {
                     reportName = selectedReport;
                     getAbnormalConditionsReports(selectedReport);
-                    binding.downloadReportBtn.setVisibility(View.VISIBLE);
+                    binding.downloadReportBtn.setVisibility(View.GONE);
                     binding.analysisReport.setVisibility(View.GONE);
                     binding.shimmerView.setVisibility(View.VISIBLE);
                     binding.shimmerView.startShimmer();
@@ -192,7 +192,7 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
                 if (selectedReport.contains("Load Flow - Detailed")) {
                     reportName = selectedReport;
                     getDetailedReports(selectedReport);
-                    binding.downloadReportBtn.setVisibility(View.VISIBLE);
+                    binding.downloadReportBtn.setVisibility(View.GONE);
                     binding.analysisReport.setVisibility(View.GONE);
                     binding.shimmerView.setVisibility(View.VISIBLE);
                     binding.shimmerView.startShimmer();
@@ -201,7 +201,7 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
                 if (selectedReport.contains("Load Flow - Overloaded conductors")) {
                     reportName = selectedReport;
                     getOverloadedConductorsReports(selectedReport);
-                    binding.downloadReportBtn.setVisibility(View.VISIBLE);
+                    binding.downloadReportBtn.setVisibility(View.GONE);
                     binding.analysisReport.setVisibility(View.GONE);
                     binding.shimmerView.setVisibility(View.VISIBLE);
                     binding.shimmerView.startShimmer();
@@ -210,7 +210,7 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
                 if (selectedReport.contains("Load Flow - Overloaded lines and cables")) {
                     reportName = selectedReport;
                     getOverLoadedlinesAndCablesReports(selectedReport);
-                    binding.downloadReportBtn.setVisibility(View.VISIBLE);
+                    binding.downloadReportBtn.setVisibility(View.GONE);
                     binding.analysisReport.setVisibility(View.GONE);
                     binding.shimmerView.setVisibility(View.VISIBLE);
                     binding.shimmerView.startShimmer();
@@ -219,7 +219,7 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
                 if (selectedReport.contains("Load Flow - Overloaded transformers")) {
                     reportName = selectedReport;
                     getOverLoadedTransformer(selectedReport);
-                    binding.downloadReportBtn.setVisibility(View.VISIBLE);
+                    binding.downloadReportBtn.setVisibility(View.GONE);
                     binding.analysisReport.setVisibility(View.GONE);
                     binding.shimmerView.setVisibility(View.VISIBLE);
                     binding.shimmerView.startShimmer();
@@ -228,7 +228,7 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
                 if (selectedReport.contains("Load Flow - Transformers")) {
                     reportName = selectedReport;
                     getTransformerReports(selectedReport);
-                    binding.downloadReportBtn.setVisibility(View.VISIBLE);
+                    binding.downloadReportBtn.setVisibility(View.GONE);
                     binding.analysisReport.setVisibility(View.GONE);
                     binding.shimmerView.setVisibility(View.VISIBLE);
                     binding.shimmerView.startShimmer();
@@ -237,7 +237,7 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
                 if (selectedReport.contains("Short-Circuit - Detailed")) {
                     reportName = selectedReport;
                     getShortCircuitDetailed(selectedReport);
-                    binding.downloadReportBtn.setVisibility(View.VISIBLE);
+                    binding.downloadReportBtn.setVisibility(View.GONE);
                     binding.analysisReport.setVisibility(View.GONE);
                     binding.shimmerView.setVisibility(View.VISIBLE);
                     binding.shimmerView.startShimmer();
@@ -246,7 +246,7 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
                 if (selectedReport.contains("Short-Circuit - Fault Flow Detailed")) {
                     reportName = selectedReport;
                     getFaultFlowDetailed(selectedReport);
-                    binding.downloadReportBtn.setVisibility(View.VISIBLE);
+                    binding.downloadReportBtn.setVisibility(View.GONE);
                     binding.analysisReport.setVisibility(View.GONE);
                     binding.shimmerView.setVisibility(View.VISIBLE);
                     binding.shimmerView.startShimmer();
@@ -255,7 +255,7 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
                 if (selectedReport.contains("Load Allocation Detail")) {
                     reportName = selectedReport;
                     getLoadAllocationDetailed(selectedReport);
-                    binding.downloadReportBtn.setVisibility(View.VISIBLE);
+                    binding.downloadReportBtn.setVisibility(View.GONE);
                     binding.analysisReport.setVisibility(View.GONE);
                     binding.shimmerView.setVisibility(View.VISIBLE);
                     binding.shimmerView.startShimmer();
@@ -532,7 +532,7 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
                 call.enqueue(new Callback<DashBoardModel>() {
                     @Override
                     public void onResponse(@NonNull Call<DashBoardModel> call, @NonNull Response<DashBoardModel> response) {
-                        if (response.code() == 200) {
+                        if (response.code() == 200 && response.body() != null && response.body().getOutput() != null) {
                             ErrorPdfLogger.logApiSuccess(Reports.this, "POST", "/dashboard/", response.message()
                                     + "UserType : " + prefManager.getUserType()
                                     + "Group5 : " + ""
@@ -547,7 +547,7 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
                                     + "AccessToken : " + prefManager.getAccessToken()
                             );
                             binding.downloadProgress.setVisibility(View.GONE);
-                            binding.downloadReportBtn.setVisibility(View.VISIBLE);
+                            binding.downloadReportBtn.setVisibility(View.GONE);
                             dashBoardModel = response.body();
                             new generatePDf().execute();
                         } else {
@@ -581,7 +581,7 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
                         );
                         binding.downloadProgress.setVisibility(View.GONE);
                         binding.downloadReportBtn.setVisibility(View.GONE);
-                        Snackbar snack = Snackbar.make(findViewById(android.R.id.content), getString(R.string.error_msg), Snackbar.LENGTH_LONG);
+                        Snackbar snack = Snackbar.make(findViewById(android.R.id.content), t.getLocalizedMessage() != null ? t.getLocalizedMessage() : getString(R.string.error_msg), Snackbar.LENGTH_LONG);
                         snack.show();
                     }
                 });
@@ -1446,7 +1446,7 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
                         for (int i = 0; i < detailedReport.getOutput().getData().size(); i++) {
 
                             if (detailedReport.getOutput().getData().get(i).getFeederId() != null && !detailedReport.getOutput().getData().get(i).getFeederId().equals("NULL")) {
-                                if (!detailedReport.getOutput().getData().get(i).getFeederIdColor().isEmpty() && !detailedReport.getOutput().getData().get(i).getFeederIdColor().contains("NULL")) {
+                                if (detailedReport.getOutput().getData().get(i).getFeederIdColor() != null && !detailedReport.getOutput().getData().get(i).getFeederIdColor().isEmpty() && !detailedReport.getOutput().getData().get(i).getFeederIdColor().contains("NULL")) {
                                     String hexColor = detailedReport.getOutput().getData().get(i).getFeederIdColor();
                                     if (hexColor.startsWith("#")) {
                                         hexColor = hexColor.substring(1);
@@ -1466,7 +1466,7 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
                             }
 
                             if (detailedReport.getOutput().getData().get(i).getSectionId() != null && !detailedReport.getOutput().getData().get(i).getSectionId().contains("NULL")) {
-                                if (!detailedReport.getOutput().getData().get(i).getSectionIdColor().isEmpty() && !detailedReport.getOutput().getData().get(i).getSectionIdColor().contains("NULL")) {
+                                if (detailedReport.getOutput().getData().get(i).getSectionIdColor() != null && !detailedReport.getOutput().getData().get(i).getSectionIdColor().isEmpty() && !detailedReport.getOutput().getData().get(i).getSectionIdColor().contains("NULL")) {
                                     String hexColor = detailedReport.getOutput().getData().get(i).getSectionIdColor();
                                     if (hexColor.startsWith("#")) {
                                         hexColor = hexColor.substring(1);
@@ -1484,8 +1484,8 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
                                 table3.addCell(new Cell().setBackgroundColor(ColorConstants.WHITE).setFontColor(ColorConstants.BLACK).add(new Paragraph("")));
                             }
 
-                            if (detailedReport.getOutput().getData().get(i).getEqId() != null && !detailedReport.getOutput().getData().get(i).getFeederId().equals("NULL")) {
-                                if (!detailedReport.getOutput().getData().get(i).getEqIdColor().isEmpty() && !detailedReport.getOutput().getData().get(i).getEqIdColor().equals("NULL")) {
+                            if (detailedReport.getOutput().getData().get(i).getEqId() != null && !detailedReport.getOutput().getData().get(i).getEqId().equals("NULL")) {
+                                if (detailedReport.getOutput().getData().get(i).getEqIdColor() != null && !detailedReport.getOutput().getData().get(i).getEqIdColor().isEmpty() && !detailedReport.getOutput().getData().get(i).getEqIdColor().equals("NULL")) {
                                     String hexColor = detailedReport.getOutput().getData().get(i).getEqIdColor();
                                     if (hexColor.startsWith("#")) {
                                         hexColor = hexColor.substring(1);
@@ -1506,7 +1506,7 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
                             }
 
                             if (detailedReport.getOutput().getData().get(i).getEqCode() != null && !detailedReport.getOutput().getData().get(i).getEqCode().contains("NULL")) {
-                                if (!detailedReport.getOutput().getData().get(i).getEqCodeColor().isEmpty() && !detailedReport.getOutput().getData().get(i).getEqCodeColor().contains("NULL")) {
+                                if (detailedReport.getOutput().getData().get(i).getEqCodeColor() != null && !detailedReport.getOutput().getData().get(i).getEqCodeColor().isEmpty() && !detailedReport.getOutput().getData().get(i).getEqCodeColor().contains("NULL")) {
                                     String hexColor = detailedReport.getOutput().getData().get(i).getEqCodeColor();
 
                                     if (hexColor.startsWith("#")) {
@@ -1528,7 +1528,7 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
                             }
 
                             if (detailedReport.getOutput().getData().get(i).getLoadinga() != null && !detailedReport.getOutput().getData().get(i).getLoadinga().contains("NULL")) {
-                                if (!detailedReport.getOutput().getData().get(i).getLOADINGAColor().isEmpty() && !detailedReport.getOutput().getData().get(i).getLOADINGAColor().contains("NULL")) {
+                                if (detailedReport.getOutput().getData().get(i).getLOADINGAColor() != null && !detailedReport.getOutput().getData().get(i).getLOADINGAColor().isEmpty() && !detailedReport.getOutput().getData().get(i).getLOADINGAColor().contains("NULL")) {
                                     String hexColor = detailedReport.getOutput().getData().get(i).getLOADINGAColor();
 
                                     if (hexColor.startsWith("#")) {
@@ -1550,7 +1550,7 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
                             }
 
                             if (detailedReport.getOutput().getData().get(i).getKwa() != null && !detailedReport.getOutput().getData().get(i).getKwa().contains("NULL")) {
-                                if (!detailedReport.getOutput().getData().get(i).getKWAColor().isEmpty() && !detailedReport.getOutput().getData().get(i).getKWAColor().contains("NULL")) {
+                                if (detailedReport.getOutput().getData().get(i).getKWAColor() != null && !detailedReport.getOutput().getData().get(i).getKWAColor().isEmpty() && !detailedReport.getOutput().getData().get(i).getKWAColor().contains("NULL")) {
                                     String hexColor = detailedReport.getOutput().getData().get(i).getKWAColor();
 
                                     if (hexColor.startsWith("#")) {
@@ -1572,7 +1572,7 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
                             }
 
                             if (detailedReport.getOutput().getData().get(i).getKvara() != null && !detailedReport.getOutput().getData().get(i).getKvara().contains("NULL")) {
-                                if (!detailedReport.getOutput().getData().get(i).getKVARAColor().isEmpty() && !detailedReport.getOutput().getData().get(i).getKVARAColor().contains("NULL")) {
+                                if (detailedReport.getOutput().getData().get(i).getKVARAColor() != null && !detailedReport.getOutput().getData().get(i).getKVARAColor().isEmpty() && !detailedReport.getOutput().getData().get(i).getKVARAColor().contains("NULL")) {
                                     String hexColor = detailedReport.getOutput().getData().get(i).getKVARAColor();
 
                                     if (hexColor.startsWith("#")) {
@@ -1594,7 +1594,7 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
                             }
 
                             if (detailedReport.getOutput().getData().get(i).getVa() != null && !detailedReport.getOutput().getData().get(i).getVa().contains("NULL")) {
-                                if (!detailedReport.getOutput().getData().get(i).getVAColor().isEmpty() && !detailedReport.getOutput().getData().get(i).getVAColor().contains("NULL")) {
+                                if (detailedReport.getOutput().getData().get(i).getVAColor() != null && !detailedReport.getOutput().getData().get(i).getVAColor().isEmpty() && !detailedReport.getOutput().getData().get(i).getVAColor().contains("NULL")) {
                                     String hexColor = detailedReport.getOutput().getData().get(i).getVAColor();
 
                                     if (hexColor.startsWith("#")) {
@@ -3903,7 +3903,7 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
         @Override
         protected void onPostExecute(String status) {
             super.onPostExecute(status);
-            binding.downloadReportBtn.setVisibility(View.VISIBLE);
+            binding.downloadReportBtn.setVisibility(View.GONE);
             binding.downloadProgress.setVisibility(View.GONE);
 
             if (status.equals("Download Report Successfully")) {
