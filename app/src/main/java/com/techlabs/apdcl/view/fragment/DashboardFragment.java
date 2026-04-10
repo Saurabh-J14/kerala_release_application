@@ -2,7 +2,7 @@ package com.techlabs.apdcl.view.fragment;
 
 import android.animation.ValueAnimator;
 import android.annotation.SuppressLint;
-import android.app.Dialog;
+
 import android.content.Intent;
 import android.graphics.Color;
 import android.os.Bundle;
@@ -16,13 +16,12 @@ import android.view.LayoutInflater;
 import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
-import android.view.Window;
+
 import android.view.animation.DecelerateInterpolator;
-import android.widget.Button;
+
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
-import com.airbnb.lottie.LottieAnimationView;
 import com.google.android.material.snackbar.Snackbar;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
@@ -39,12 +38,10 @@ import com.techlabs.apdcl.view.activity.LoginActivity;
 import com.techlabs.apdcl.view.activity.Profile;
 
 import java.util.List;
-import java.util.Objects;
 
 import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
-import retrofit2.Retrofit;
 
 public class DashboardFragment extends Fragment {
 
@@ -210,9 +207,13 @@ public class DashboardFragment extends Fragment {
                     valueAnimator(binding.txtActualKva, data.getCustomeraLoad() != null ? data.getCustomeraLoad().getActualKVA() : 0.0, 1000);
                     valueAnimator(binding.txtConnectedKva, data.getCustomeraLoad() != null ? data.getCustomeraLoad().getConnectedKVA() : 0.0, 1000);
                     valueAnimator(binding.txtCustomer, data.getCustomerCountall() != null ? data.getCustomerCountall().getConsumerCount() : 0, 1000);
-                    valueAnimator(binding.txtSubstation, data.getNetworkinfo() != null ? data.getNetworkinfo().getGroup1Count() : 0, 1000);
-                    valueAnimator(binding.txtFeeder, data.getNetworkinfo() != null ? data.getNetworkinfo().getNetworkIdCount() : 0, 1000);
+                   /* valueAnimator(binding.txtSubstation, data.getNetworkinfo() != null ? data.getNetworkinfo().getGroup1Count() : 0, 1000);
+                    valueAnimator(binding.txtFeeder, data.getNetworkinfo() != null ? data.getNetworkinfo().getNetworkIdCount() : 0, 1000);*/
                     valueAnimator(binding.txtDtCount, data.getDTCount() != null ? data.getDTCount().getDTCount() : 0, 1000);
+                    valueAnimator(binding.txtFuseCount, data.getFuseCount() != null ? data.getFuseCount().getCount() : 0, 1000);
+                    valueAnimator(binding.txtBreakerCount, data.getCBCount() != null ? data.getCBCount().getCount() : 0, 1000);
+                    valueAnimator(binding.txtSwitchCount, data.getSwitchCount() != null ? data.getSwitchCount().getCount() : 0, 1000);
+                    valueAnimator(binding.txtPowerTransformerCount, data.getNetworkinfo() != null ? data.getNetworkinfo().getPowerTotal() : 0, 1000);
 
                     double cableLength = data.getCableLen() != null ? data.getCableLen().getLength() : 0.0;
                     double overheadLength = data.getOverheadlen() != null ? data.getOverheadlen().getLength() : 0.0;
