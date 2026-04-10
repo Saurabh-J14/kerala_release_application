@@ -86,6 +86,15 @@ public class DatabaseModel {
         @SerializedName("DT_Count")
         DTCount DTCount;
 
+        @SerializedName("fuse_data")
+        FuseCount fuseCount;
+
+        @SerializedName("cb_data2")
+        CBCount cbCount;
+
+        @SerializedName("switch_data")
+        SwitchCount switchCount;
+
 
         public void setDatabaseName(List<String> DatabaseName) {
             this.DatabaseName = DatabaseName;
@@ -241,6 +250,27 @@ public class DatabaseModel {
             return DTCount;
         }
 
+        public void setFuseCount(FuseCount fuseCount) {
+            this.fuseCount = fuseCount;
+        }
+        public FuseCount getFuseCount() {
+            return fuseCount;
+        }
+
+        public void setCBCount(CBCount cbCount) {
+            this.cbCount = cbCount;
+        }
+        public CBCount getCBCount() {
+            return cbCount;
+        }
+
+        public void setSwitchCount(SwitchCount switchCount) {
+            this.switchCount = switchCount;
+        }
+        public SwitchCount getSwitchCount() {
+            return switchCount;
+        }
+
     }
     public class Networkinfo {
 
@@ -261,6 +291,9 @@ public class DatabaseModel {
 
         @SerializedName("NetworkId_Count")
         int NetworkIdCount;
+
+        @SerializedName("Power_Total")
+        double PowerTotal;
 
         @SerializedName("VoltageWise")
         List<VoltageWise> VoltageWise;
@@ -306,6 +339,13 @@ public class DatabaseModel {
         }
         public int getNetworkIdCount() {
             return NetworkIdCount;
+        }
+
+        public void setPowerTotal(double PowerTotal) {
+            this.PowerTotal = PowerTotal;
+        }
+        public double getPowerTotal() {
+            return PowerTotal;
         }
 
         public void setVoltageWise(List<VoltageWise> VoltageWise) {
@@ -761,6 +801,49 @@ public class DatabaseModel {
         }
         public int getDTCount() {
             return DTCount;
+        }
+
+    }
+    public class FuseCount {
+
+        @SerializedName("Fuse_count")
+        double count;
+
+
+        public void setCount(double count) {
+            this.count = count;
+        }
+        public double getCount() {
+            return count;
+        }
+
+    }
+    public class CBCount {
+
+        @SerializedName("CB_count")
+        double count;
+
+
+        public void setCount(double count) {
+            this.count = count;
+        }
+        public double getCount() {
+            return count;
+        }
+
+    }
+
+    public class SwitchCount {
+
+        @SerializedName("switch_count")
+        double count;
+
+
+        public void setCount(double count) {
+            this.count = count;
+        }
+        public double getCount() {
+            return count;
         }
 
     }

@@ -12,7 +12,6 @@ import com.techlabs.apdcl.models.Logout;
 import com.techlabs.apdcl.models.NetworkResponse;
 import com.techlabs.apdcl.models.PhaseStatus;
 import com.techlabs.apdcl.models.ProjectModel;
-import com.techlabs.apdcl.models.SelectedFeedersModel;
 import com.techlabs.apdcl.models.ShuntReactorModel;
 import com.techlabs.apdcl.models.Topology;
 import com.techlabs.apdcl.models.analysis.AnalysisInformationModel;
@@ -112,7 +111,7 @@ public interface ApiInterface {
     Call<ShortCircuitAnalysisModel> getShortCircuitCalData(@Header("Authorization") String accessToken, @Body JsonObject jsonObject);
 
     @POST("Selected_Feeder/")
-    Call<SelectedFeedersModel> getSelectedFeeder(@Header("Authorization") String accessToken, @Body JsonObject jsonObject);
+    Call<ResponseBody> getSelectedFeeder(@Header("Authorization") String accessToken, @Body JsonObject jsonObject);
 
     @POST("trace/")
     Call<Tracing> getTracingData(@Header("Authorization") String accessToken, @Body JsonObject jsonObject);

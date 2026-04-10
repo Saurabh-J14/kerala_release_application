@@ -16,6 +16,7 @@ import android.widget.Button;
 import android.widget.CheckBox;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
+import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -34,6 +35,7 @@ import com.google.android.material.bottomsheet.BottomSheetDialogFragment;
 import com.google.gson.Gson;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
+import com.google.gson.stream.JsonReader;
 import com.techlabs.apdcl.R;
 import com.techlabs.apdcl.Utils.LoadAllocationArgument;
 import com.techlabs.apdcl.Utils.PrefManager;
@@ -48,7 +50,9 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
+import java.io.StringReader;
 
+import okhttp3.ResponseBody;
 import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
@@ -314,14 +318,39 @@ public class LoadAllocation extends BottomSheetDialogFragment {
             jsonObject.addProperty("CYMDBNET", prefManager.getDBName());
             String AccessToken = prefManager.getAccessToken();
             ApiInterface apiInterface = RetrofitClient.getClient().create(ApiInterface.class);
-            Call<SelectedFeedersModel> call = apiInterface.getSelectedFeeder("Bearer " + AccessToken, jsonObject);
-            call.enqueue(new Callback<SelectedFeedersModel>() {
+            Call<ResponseBody> call = apiInterface.getSelectedFeeder("Bearer " + AccessToken, jsonObject);
+            call.enqueue(new Callback<ResponseBody>() {
                 @SuppressLint("SetTextI18n")
                 @Override
-                public void onResponse(@NonNull Call<SelectedFeedersModel> call, @NonNull Response<SelectedFeedersModel> response) {
-                    if (response.code() == 200) {
-                        SelectedFeedersModel selectedFeedersModel = response.body();
-                        assert selectedFeedersModel != null;
+                public void onResponse(@NonNull Call<ResponseBody> call, @NonNull Response<ResponseBody> response) {
+                    if (response.code() == 200 && response.body() != null) {
+                        SelectedFeedersModel selectedFeedersModel;
+                        try {
+                            JsonReader reader = new JsonReader(new StringReader(response.body().string()));
+                            reader.setLenient(true);
+                            selectedFeedersModel = new Gson().fromJson(reader, SelectedFeedersModel.class);
+                        } catch (Exception e) {
+                            @SuppressLint("InflateParams") View layout = LayoutInflater.from(getActivity()).inflate(R.layout.toast_layout, null);
+                            TextView Ok = layout.findViewById(R.id.okBtn);
+                            @SuppressLint({"MissingInflatedId", "LocalSuppress"}) TextView header = layout.findViewById(R.id.headerTv);
+                            @SuppressLint({"MissingInflatedId", "LocalSuppress"}) TextView description = layout.findViewById(R.id.descripTv);
+                            header.setText(requireActivity().getString(R.string.error));
+                            description.setText(getString(R.string.error_msg));
+                            Ok.setOnClickListener(v -> getSelectedFeeder());
+                            Toast toast = new Toast(getActivity());
+                            toast.setGravity(Gravity.FILL_HORIZONTAL | Gravity.BOTTOM, 0, 0);
+                            toast.setDuration(Toast.LENGTH_LONG);
+                            toast.setView(layout);
+                            toast.show();
+                            return;
+                        }
+
+                        if (selectedFeedersModel == null) {
+                            return;
+                        }
+
+                        networksList.clear();
+                        metersList.clear();
                         /*if (selectedFeedersModel.getResult() != null) {
                             List<SelectedFeedersModel.NetworkId> networkIdList = selectedFeedersModel.getResult().getNetworkId();
                             if (networkIdList != null && !networkIdList.isEmpty()) {
@@ -349,23 +378,31 @@ public class LoadAllocation extends BottomSheetDialogFragment {
 
                             if (selectedFeedersModel.getResult().getGroup3() != null && !selectedFeedersModel.getResult().getGroup3().isEmpty()) {
                                 for (SelectedFeedersModel.Group3 group3 : selectedFeedersModel.getResult().getGroup3()) {
-                                    group3List.add(group3.getGroup3());
+                                    if (group3 != null && group3.getGroup3() != null && !group3.getGroup3().trim().isEmpty()) {
+                                        group3List.add(group3.getGroup3());
+                                    }
                                 }
                             }
                             if (selectedFeedersModel.getResult().getGroup2() != null && !selectedFeedersModel.getResult().getGroup2().isEmpty()) {
                                 for (SelectedFeedersModel.Group2 group2 : selectedFeedersModel.getResult().getGroup2()) {
-                                    group2List.add(group2.getGroup2());
+                                    if (group2 != null && group2.getGroup2() != null && !group2.getGroup2().trim().isEmpty()) {
+                                        group2List.add(group2.getGroup2());
+                                    }
                                 }
                             }
                             if (selectedFeedersModel.getResult().getGroup1() != null && !selectedFeedersModel.getResult().getGroup1().isEmpty()) {
                                 for (SelectedFeedersModel.Group1 group1 : selectedFeedersModel.getResult().getGroup1()) {
-                                    group1List.add(group1.getGroup1());
+                                    if (group1 != null && group1.getGroup1() != null && !group1.getGroup1().trim().isEmpty()) {
+                                        group1List.add(group1.getGroup1());
+                                    }
                                 }
                             }
                             if (selectedFeedersModel.getResult().getNetworkId() != null && !selectedFeedersModel.getResult().getNetworkId().isEmpty()) {
                                 for (SelectedFeedersModel.NetworkId network : selectedFeedersModel.getResult().getNetworkId()) {
-                                    networkIdList.add(network.getNetworkId());
-                                    networksList.add(network.getNetworkId());
+                                    if (network != null && network.getNetworkId() != null && !network.getNetworkId().trim().isEmpty()) {
+                                        networkIdList.add(network.getNetworkId());
+                                        networksList.add(network.getNetworkId());
+                                    }
                                 }
                             }
                             List<SelectedFeedersModel.MeterDeviceNumber> meterList = selectedFeedersModel.getResult().getMeterDeviceNumber();
@@ -387,32 +424,40 @@ public class LoadAllocation extends BottomSheetDialogFragment {
                             binding.meterSpinner.setAdapter(adapters);
 
                             TreeNode root = TreeNode.root();
-                            TreeNode currentParent = root;
+                            if (selectedFeedersModel.getResult().getNetworkId() != null && !selectedFeedersModel.getResult().getNetworkId().isEmpty()) {
+                                for (int i = 0; i < selectedFeedersModel.getResult().getNetworkId().size(); i++) {
+                                    SelectedFeedersModel.NetworkId network = selectedFeedersModel.getResult().getNetworkId().get(i);
+                                    if (network == null || network.getNetworkId() == null || network.getNetworkId().trim().isEmpty()) {
+                                        continue;
+                                    }
 
-                            if (!group3List.isEmpty()) {
-                                TreeNode group3Node = new TreeNode(group3List.get(0), 0);
-                                currentParent.addChild(group3Node);
-                                currentParent = group3Node;
-                            }
-                            if (!group2List.isEmpty()) {
-                                TreeNode group2Node = new TreeNode(group2List.get(0), 1);
-                                currentParent.addChild(group2Node);
-                                currentParent = group2Node;
-                            }
-                            if (!group1List.isEmpty()) {
-                                TreeNode group1Node = new TreeNode(group1List.get(0), 2);
-                                currentParent.addChild(group1Node);
-                                currentParent = group1Node;
-                            }
-                            if (!networkIdList.isEmpty()) {
-                                /*TreeNode networkNode = new TreeNode(networkIdList.get(0), 3);
-                                currentParent.addChild(networkNode);*/
-                                for (String networkId : networkIdList) {
-                                    TreeNode networkNode = new TreeNode(networkId, 3);
+                                    TreeNode feederNode = new TreeNode("Feeder", 0);
+                                    root.addChild(feederNode);
+                                    TreeNode currentParent = feederNode;
+
+                                    if (network.getGroup1() != null && !network.getGroup1().trim().isEmpty()) {
+                                        TreeNode group1Node = new TreeNode(network.getGroup1(), 1);
+                                        currentParent.addChild(group1Node);
+                                        currentParent = group1Node;
+                                    }
+
+                                    if (network.getGroup2() != null && !network.getGroup2().trim().isEmpty()) {
+                                        TreeNode group2Node = new TreeNode(network.getGroup2(), 2);
+                                        currentParent.addChild(group2Node);
+                                        currentParent = group2Node;
+                                    }
+
+                                    TreeNode networkNode = new TreeNode(network.getNetworkId(), 3);
                                     currentParent.addChild(networkNode);
+
+                                    if (metersList.size() > i && metersList.get(i) != null && !metersList.get(i).trim().isEmpty()) {
+                                        TreeNode meterNode = new TreeNode(metersList.get(i), 4);
+                                        networkNode.addChild(meterNode);
+                                    }
                                 }
                             }
 
+                            final TreeView[] treeViewHolder = new TreeView[1];
                             BaseNodeViewFactory factory = new BaseNodeViewFactory() {
                                 @Override
                                 public int getNodeLayoutId(int level) {return R.layout.item_first_level;}
@@ -428,33 +473,86 @@ public class LoadAllocation extends BottomSheetDialogFragment {
 
                                         @Override
                                         public void bindView(TreeNode treeNode) {
+                                            LinearLayout nodeContainer = itemView.findViewById(R.id.node_container);
+                                            View connectorLayout = itemView.findViewById(R.id.connector_layout);
+                                            View verticalLine = itemView.findViewById(R.id.vertical_line);
+                                            View horizontalLine = itemView.findViewById(R.id.horizontal_line);
                                             TextView textView = itemView.findViewById(R.id.node_name_view);
                                             CheckBox checkBox = itemView.findViewById(R.id.checkBox);
                                             ImageView ig = itemView.findViewById(R.id.arrow_img);
-                                            if (textView != null) {
-                                                textView.setText(treeNode.getValue().toString());
+                                            checkBox.setOnCheckedChangeListener(null);
+
+                                            String nodeValue = treeNode.getValue() != null ? treeNode.getValue().toString() : "";
+                                            String displayText = nodeValue;
+                                            if (treeNode.getLevel() == 0) {
+                                                displayText = "Feeder";
+                                            } else if (treeNode.getLevel() == 1) {
+                                                displayText =  nodeValue;
+                                            } else if (treeNode.getLevel() == 2) {
+                                                displayText =nodeValue;
+                                            } else if (treeNode.getLevel() == 3) {
+                                                displayText = nodeValue;
+                                            } else if (treeNode.getLevel() == 4) {
+                                                displayText = "Meter - " + nodeValue;
                                             }
-                                            int padding = treeNode.getLevel() * 30;
-                                            itemView.setPadding(padding, itemView.getPaddingTop(), itemView.getPaddingRight(), itemView.getPaddingBottom());
+
+                                            if (textView != null) {
+                                                textView.setText(displayText);
+                                            }
+
+                                            int padding = (int) (treeNode.getLevel() * 22 * itemView.getResources().getDisplayMetrics().density);
+                                            if (nodeContainer != null) {
+                                                nodeContainer.setPadding(padding, nodeContainer.getPaddingTop(), nodeContainer.getPaddingRight(), nodeContainer.getPaddingBottom());
+                                            }
+                                            if (connectorLayout != null) {
+                                                connectorLayout.setVisibility(treeNode.getLevel() == 0 ? View.INVISIBLE : View.VISIBLE);
+                                            }
+                                            if (verticalLine != null) {
+                                                verticalLine.setVisibility(treeNode.getLevel() == 0 ? View.INVISIBLE : View.VISIBLE);
+                                            }
+                                            if (horizontalLine != null) {
+                                                horizontalLine.setVisibility(treeNode.getLevel() == 0 ? View.INVISIBLE : View.VISIBLE);
+                                            }
+
                                             if (ig != null) {
                                                 ig.setRotation(treeNode.isExpanded() ? 90f : 0f);
+                                                ig.setVisibility(treeNode.getChildren() != null && !treeNode.getChildren().isEmpty() ? View.VISIBLE : View.INVISIBLE);
                                             }
+
+                                            checkBox.setVisibility(View.VISIBLE);
+                                            String feederNetworkId = null;
                                             if (treeNode.getLevel() == 3) {
-                                                checkBox.setVisibility(View.VISIBLE);
-                                                ig.setVisibility(View.GONE);
-                                                checkBox.setChecked(networksList.contains(treeNode.getValue().toString())); // Initial state
-                                                checkBox.setOnCheckedChangeListener((buttonView, isChecked) -> {
-                                                    String networkId = treeNode.getValue().toString();
-                                                    if (isChecked && !networksList.contains(networkId)) {
-                                                        networksList.add(networkId);
-                                                    } else if (!isChecked && networksList.contains(networkId)) {
-                                                        networksList.remove(networkId);
-                                                    }
-                                                });
+                                                feederNetworkId = nodeValue;
+                                            } else if (treeNode.getLevel() == 4) {
+                                                if (treeNode.getParent() != null && treeNode.getParent().getValue() != null) {
+                                                    feederNetworkId = treeNode.getParent().getValue().toString();
+                                                }
                                             } else {
-                                                checkBox.setVisibility(View.GONE);
-                                                ig.setVisibility(View.VISIBLE);
+                                                TreeNode currentNode = treeNode;
+                                                while (currentNode != null && currentNode.getLevel() < 3
+                                                        && currentNode.getChildren() != null && !currentNode.getChildren().isEmpty()) {
+                                                    currentNode = currentNode.getChildren().get(0);
+                                                }
+                                                if (currentNode != null && currentNode.getLevel() == 3 && currentNode.getValue() != null) {
+                                                    feederNetworkId = currentNode.getValue().toString();
+                                                }
                                             }
+                                            String finalFeederNetworkId = feederNetworkId;
+                                            checkBox.setChecked(finalFeederNetworkId != null && networksList.contains(finalFeederNetworkId));
+                                            checkBox.setOnCheckedChangeListener((buttonView, isChecked) -> {
+                                                if (finalFeederNetworkId == null) {
+                                                    return;
+                                                }
+                                                if (isChecked && !networksList.contains(finalFeederNetworkId)) {
+                                                    networksList.add(finalFeederNetworkId);
+                                                } else if (!isChecked && networksList.contains(finalFeederNetworkId)) {
+                                                    networksList.remove(finalFeederNetworkId);
+                                                }
+                                                if (treeViewHolder[0] != null) {
+                                                    treeViewHolder[0].updateTreeView(root);
+                                                    treeViewHolder[0].expandAll();
+                                                }
+                                            });
                                         }
 
                                         @Override
@@ -472,6 +570,7 @@ public class LoadAllocation extends BottomSheetDialogFragment {
                             };
 
                             TreeView treeView = new TreeView(root, mainContext, factory);
+                            treeViewHolder[0] = treeView;
                             FrameLayout treeViewContainer = binding.getRoot().findViewById(R.id.treeViewContainer);
                             treeViewContainer.removeAllViews();
                             treeViewContainer.addView(treeView.getView());
@@ -497,7 +596,7 @@ public class LoadAllocation extends BottomSheetDialogFragment {
                 }
 
                 @Override
-                public void onFailure(@NonNull Call<SelectedFeedersModel> call, @NonNull Throwable t) {
+                public void onFailure(@NonNull Call<ResponseBody> call, @NonNull Throwable t) {
                     @SuppressLint("InflateParams")
                     View layout = LayoutInflater.from(getActivity()).inflate(R.layout.toast_layout, null);
                     TextView Ok = layout.findViewById(R.id.okBtn);
