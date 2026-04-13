@@ -274,6 +274,17 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
     private List<Marker> capacitorList = new ArrayList<>();
     private Map<String, Marker> spotloadSectionId = new HashMap<>();
     private List<Marker> spotLoadList = new ArrayList<>();
+
+    //New Devices
+    private Map<String, Marker> photoVolticSystemSectionId = new HashMap<>();
+    private List<Marker> photoVolticSystemList = new ArrayList<>();
+    private Map<String, Marker> battrySectionId = new HashMap<>();
+    private List<Marker> battryList = new ArrayList<>();
+    private Map<String, Marker> WindSectionId = new HashMap<>();
+    private List<Marker> WindList = new ArrayList<>();
+    private Map<String, Marker> reactorSectionId = new HashMap<>();
+    private List<Marker> reactorList = new ArrayList<>();
+
     private LoadFlow loadFlow;
     private ShortCircuit shortCircuit;
     private String overVoltageColors = null;
@@ -1417,7 +1428,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
             } else {
                 popupMenu.getMenu().findItem(R.id.analysis_loadflow).setVisible(true);
                 popupMenu.getMenu().findItem(R.id.analysis_shortcircuit).setVisible(true);
-                popupMenu.getMenu().findItem(R.id.analysis_loadAllocation).setVisible(false);
+                popupMenu.getMenu().findItem(R.id.analysis_loadAllocation).setVisible(true);
                 popupMenu.getMenu().findItem(R.id.feasibility_before).setVisible(false);
                 popupMenu.getMenu().findItem(R.id.feasibility_after).setVisible(false);
                 popupMenu.getMenu().findItem(R.id.feasibility_after).setEnabled(false);
