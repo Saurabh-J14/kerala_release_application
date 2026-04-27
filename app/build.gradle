@@ -106,4 +106,14 @@ dependencies {
     implementation "androidx.room:room-runtime:2.8.4"
     annotationProcessor "androidx.room:room-compiler:2.8.4"
 
+    //RxJava Dependency
+    // RxJava core
+    implementation "io.reactivex.rxjava3:rxjava:3.1.8"
+
+    // Android main thread support
+    implementation "io.reactivex.rxjava3:rxandroid:3.0.2"
+
+    // Retrofit adapter for RxJava
+    implementation "com.squareup.retrofit2:adapter-rxjava3:2.9.0"
+
 }

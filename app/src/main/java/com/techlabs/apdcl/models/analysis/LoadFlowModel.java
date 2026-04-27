@@ -21,6 +21,12 @@ public class LoadFlowModel {
 
     public class Output {
 
+        @SerializedName("overVoltage")
+        @Expose
+        private List<OverVoltage> overVoltage;
+        @SerializedName("overVoltage_color")
+        @Expose
+        private String overVoltageColor;
         @SerializedName("overload")
         @Expose
         private List<Overload> overload;
@@ -33,18 +39,29 @@ public class LoadFlowModel {
         @SerializedName("undervoltage_color")
         @Expose
         private String undervoltageColor;
-        @SerializedName("overVoltage")
-        @Expose
-        private List<OverVoltage> overVoltage;
-        @SerializedName("overVoltage_color")
-        @Expose
-        private String overVoltageColor;
+
         @SerializedName("Message")
         @Expose
         private List<Message> message;
         @SerializedName("Status")
         @Expose
         private String status;
+
+        public List<OverVoltage> getOverVoltage() {
+            return overVoltage;
+        }
+
+        public void setOverVoltage(List<OverVoltage> overVoltage) {
+            this.overVoltage = overVoltage;
+        }
+
+        public String getOverVoltageColor() {
+            return overVoltageColor;
+        }
+
+        public void setOverVoltageColor(String overVoltageColor) {
+            this.overVoltageColor = overVoltageColor;
+        }
 
         public List<Overload> getOverload() {
             return overload;
@@ -78,22 +95,6 @@ public class LoadFlowModel {
             this.undervoltageColor = undervoltageColor;
         }
 
-        public List<OverVoltage> getOverVoltage() {
-            return overVoltage;
-        }
-
-        public void setOverVoltage(List<OverVoltage> overVoltage) {
-            this.overVoltage = overVoltage;
-        }
-
-        public String getOverVoltageColor() {
-            return overVoltageColor;
-        }
-
-        public void setOverVoltageColor(String overVoltageColor) {
-            this.overVoltageColor = overVoltageColor;
-        }
-
         public List<Message> getMessage() {
             return message;
         }
@@ -110,25 +111,17 @@ public class LoadFlowModel {
             this.status = status;
         }
 
-        public class Overload {
+        public class OverVoltage {
 
-            @SerializedName("Type")
-            @Expose
-            private Integer type;
             @SerializedName("ID")
             @Expose
             private String id;
             @SerializedName("ItemType")
             @Expose
             private Integer itemType;
-
-            public Integer getType() {
-                return type;
-            }
-
-            public void setType(Integer type) {
-                this.type = type;
-            }
+            @SerializedName("Type")
+            @Expose
+            private Integer type;
 
             public String getId() {
                 return id;
@@ -144,29 +137,67 @@ public class LoadFlowModel {
 
             public void setItemType(Integer itemType) {
                 this.itemType = itemType;
+            }
+
+            public Integer getType() {
+                return type;
+            }
+
+            public void setType(Integer type) {
+                this.type = type;
+            }
+
+        }
+
+        public class Overload {
+
+            @SerializedName("ID")
+            @Expose
+            private String id;
+            @SerializedName("ItemType")
+            @Expose
+            private Integer itemType;
+            @SerializedName("Type")
+            @Expose
+            private Integer type;
+
+            public String getId() {
+                return id;
+            }
+
+            public void setId(String id) {
+                this.id = id;
+            }
+
+            public Integer getItemType() {
+                return itemType;
+            }
+
+            public void setItemType(Integer itemType) {
+                this.itemType = itemType;
+            }
+
+            public Integer getType() {
+                return type;
+            }
+
+            public void setType(Integer type) {
+                this.type = type;
             }
 
         }
 
         public class Undervoltage {
 
-            @SerializedName("Type")
-            @Expose
-            private Integer type;
             @SerializedName("ID")
             @Expose
             private String id;
             @SerializedName("ItemType")
             @Expose
             private Integer itemType;
-
-            public Integer getType() {
-                return type;
-            }
-
-            public void setType(Integer type) {
-                this.type = type;
-            }
+            @SerializedName("Type")
+            @Expose
+            private Integer type;
 
             public String getId() {
                 return id;
@@ -184,93 +215,27 @@ public class LoadFlowModel {
                 this.itemType = itemType;
             }
 
-        }
-
-        public class OverVoltage {
-
-            @SerializedName("Type")
-            @Expose
-            private Integer type;
-            @SerializedName("ID")
-            @Expose
-            private String id;
-            @SerializedName("ItemType")
-            @Expose
-            private Integer itemType;
-
             public Integer getType() {
                 return type;
             }
 
             public void setType(Integer type) {
                 this.type = type;
-            }
-
-            public String getId() {
-                return id;
-            }
-
-            public void setId(String id) {
-                this.id = id;
-            }
-
-            public Integer getItemType() {
-                return itemType;
-            }
-
-            public void setItemType(Integer itemType) {
-                this.itemType = itemType;
             }
 
         }
 
         public class Message {
 
-            @SerializedName("Category")
-            @Expose
-            private String category;
-            @SerializedName("Code")
-            @Expose
-            private Integer code;
-            @SerializedName("Text")
-            @Expose
-            private String text;
             @SerializedName("Severity")
             @Expose
             private String severity;
-            @SerializedName("Section")
+            @SerializedName("Messages")
             @Expose
-            private String section;
-            @SerializedName("BESS")
+            private String messages;
+            @SerializedName("code")
             @Expose
-            private String bess;
-            @SerializedName("Network")
-            @Expose
-            private String network;
-
-            public String getCategory() {
-                return category;
-            }
-
-            public void setCategory(String category) {
-                this.category = category;
-            }
-
-            public Integer getCode() {
-                return code;
-            }
-
-            public void setCode(Integer code) {
-                this.code = code;
-            }
-
-            public String getText() {
-                return text;
-            }
-
-            public void setText(String text) {
-                this.text = text;
-            }
+            private String code;
 
             public String getSeverity() {
                 return severity;
@@ -280,28 +245,20 @@ public class LoadFlowModel {
                 this.severity = severity;
             }
 
-            public String getSection() {
-                return section;
+            public String getMessages() {
+                return messages;
             }
 
-            public void setSection(String section) {
-                this.section = section;
+            public void setMessages(String messages) {
+                this.messages = messages;
             }
 
-            public String getBess() {
-                return bess;
+            public String getCode() {
+                return code;
             }
 
-            public void setBess(String bess) {
-                this.bess = bess;
-            }
-
-            public String getNetwork() {
-                return network;
-            }
-
-            public void setNetwork(String network) {
-                this.network = network;
+            public void setCode(String code) {
+                this.code = code;
             }
 
         }
@@ -309,10 +266,4 @@ public class LoadFlowModel {
     }
 
 }
-
-
-
-
-
-
 

@@ -243,8 +243,8 @@ public class LoadAllocation extends BottomSheetDialogFragment {
         jsonObject.addProperty("InformationType", "ConnectedKVA");
         jsonObject.addProperty("NodeId", "TOPO_HEADNODE_ID_000005");
         jsonObject.addProperty("CYMDBNET", prefManager.getDBName());
-        ApiInterface apiInterface = RetrofitClient.getClient().create(ApiInterface.class);
-        Call<AnalysisInformationModel> call = apiInterface.AnalysisInformatio("Bearer " + prefManager.getAccessToken(),jsonObject);
+        ApiInterface apiInterface = RetrofitClient.getClient(requireContext()).create(ApiInterface.class);
+        Call<AnalysisInformationModel> call = apiInterface.AnalysisInformatio(jsonObject);
         call.enqueue(new Callback<AnalysisInformationModel>() {
             @SuppressLint("SetTextI18n")
             @Override
@@ -317,8 +317,8 @@ public class LoadAllocation extends BottomSheetDialogFragment {
             jsonObject.addProperty("UserType", prefManager.getUserType());
             jsonObject.addProperty("CYMDBNET", prefManager.getDBName());
             String AccessToken = prefManager.getAccessToken();
-            ApiInterface apiInterface = RetrofitClient.getClient().create(ApiInterface.class);
-            Call<ResponseBody> call = apiInterface.getSelectedFeeder("Bearer " + AccessToken, jsonObject);
+            ApiInterface apiInterface = RetrofitClient.getClient(requireContext()).create(ApiInterface.class);
+            Call<ResponseBody> call = apiInterface.getSelectedFeeder(jsonObject);
             call.enqueue(new Callback<ResponseBody>() {
                 @SuppressLint("SetTextI18n")
                 @Override

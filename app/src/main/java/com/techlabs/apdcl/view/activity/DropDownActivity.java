@@ -286,7 +286,7 @@ public class DropDownActivity extends AppCompatActivity {
         binding.itemLayout.setVisibility(View.GONE);
         binding.shimmerView.setVisibility(View.VISIBLE);
         binding.shimmerView.startShimmer();
-        ApiInterface apiInterface = RetrofitClient.getClient().create(ApiInterface.class);
+        ApiInterface apiInterface = RetrofitClient.getClient(this).create(ApiInterface.class);
         JsonObject jsonObject = new JsonObject();
         jsonObject.add("NetworkId", new JsonArray());
         jsonObject.addProperty("UserType", prefManager.getUserType());
@@ -299,7 +299,7 @@ public class DropDownActivity extends AppCompatActivity {
         jsonObject.addProperty("DashBoardType", "Main");
         jsonObject.addProperty("CYMDBNET", "");
         jsonObject.addProperty("Mode", "Mobile");
-        Call<DatabaseModel> call = apiInterface.DatabaseList("Bearer " + prefManager.getAccessToken(), jsonObject);
+        Call<DatabaseModel> call = apiInterface.DatabaseList(jsonObject);
         call.enqueue(new Callback<DatabaseModel>() {
             @Override
             public void onResponse(@NonNull Call<DatabaseModel> call, @NonNull Response<DatabaseModel> response) {
@@ -347,7 +347,7 @@ public class DropDownActivity extends AppCompatActivity {
         binding.itemLayout.setVisibility(View.GONE);
         binding.shimmerView.setVisibility(View.VISIBLE);
         binding.shimmerView.startShimmer();
-        ApiInterface apiInterface = RetrofitClient.getClient().create(ApiInterface.class);
+        ApiInterface apiInterface = RetrofitClient.getClient(this).create(ApiInterface.class);
         JsonObject jsonObject = new JsonObject();
         jsonObject.add("NetworkId", new JsonArray());
         jsonObject.addProperty("UserType", prefManager.getUserType());
@@ -360,7 +360,7 @@ public class DropDownActivity extends AppCompatActivity {
         jsonObject.addProperty("DashBoardType", "Database");
         jsonObject.addProperty("CYMDBNET", selectedDB);
         jsonObject.addProperty("Mode", "Mobile");
-        Call<NetworkIDModel> call = apiInterface.NetworkList("Bearer " + prefManager.getAccessToken(), jsonObject);
+        Call<NetworkIDModel> call = apiInterface.NetworkList(jsonObject);
         call.enqueue(new Callback<NetworkIDModel>() {
             @Override
             public void onResponse(@NonNull Call<NetworkIDModel> call, @NonNull Response<NetworkIDModel> response) {
@@ -477,7 +477,7 @@ public class DropDownActivity extends AppCompatActivity {
         binding.itemLayout.setVisibility(View.GONE);
         binding.shimmerView.setVisibility(View.VISIBLE);
         binding.shimmerView.startShimmer();
-        ApiInterface apiInterface = RetrofitClient.getClient().create(ApiInterface.class);
+        ApiInterface apiInterface = RetrofitClient.getClient(this).create(ApiInterface.class);
         JsonObject jsonObject = new JsonObject();
         jsonObject.addProperty("CYMDBNET", prefManager.getDBName());
         jsonObject.addProperty("DashBoardType", "Database");
@@ -490,7 +490,7 @@ public class DropDownActivity extends AppCompatActivity {
         jsonObject.addProperty("Project", prefManager.getProjectName());
         jsonObject.addProperty("UserType", prefManager.getUserType());
         jsonObject.addProperty("Mode", "Mobile");
-        Call<NetworkIDModel> call = apiInterface.NetworkList("Bearer " + prefManager.getAccessToken(), jsonObject);
+        Call<NetworkIDModel> call = apiInterface.NetworkList(jsonObject);
         call.enqueue(new Callback<NetworkIDModel>() {
             @Override
             public void onResponse(@NonNull Call<NetworkIDModel> call, @NonNull Response<NetworkIDModel> response) {

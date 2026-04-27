@@ -254,8 +254,8 @@ public class BreakerDialog extends Dialog {
         if (prefManager.getUserType() != null) {
             jsonObject.addProperty("UserType", prefManager.getUserType());
             jsonObject.addProperty("CYMDBNET", prefManager.getDBName());
-            ApiInterface apiInterface = RetrofitClient.getClient().create(ApiInterface.class);
-            Call<Breaker> call = apiInterface.getBreakerData("Bearer " + prefManager.getAccessToken(), jsonObject);
+            ApiInterface apiInterface = RetrofitClient.getClient(mainContext).create(ApiInterface.class);
+            Call<Breaker> call = apiInterface.getBreakerData(jsonObject);
             call.enqueue(new Callback<Breaker>() {
                 @SuppressLint("SetTextI18n")
                 @Override
@@ -651,8 +651,8 @@ public class BreakerDialog extends Dialog {
         binding.cableInfoLayout.setVisibility(View.GONE);
         binding.shimmerView.setVisibility(View.VISIBLE);
         binding.shimmerView.startShimmer();
-        ApiInterface apiInterface = RetrofitClient.getClient().create(ApiInterface.class);
-        Call<Cable> call = apiInterface.getCableData("Bearer " + prefManager.getAccessToken(), requestObject);
+        ApiInterface apiInterface = RetrofitClient.getClient(mainContext).create(ApiInterface.class);
+        Call<Cable> call = apiInterface.getCableData(requestObject);
         call.enqueue(new Callback<Cable>() {
             @SuppressLint("SetTextI18n")
             @Override
@@ -832,8 +832,8 @@ public class BreakerDialog extends Dialog {
         binding.overheadInfoLayout.setVisibility(View.GONE);
         binding.shimmerView.setVisibility(View.VISIBLE);
         binding.shimmerView.startShimmer();
-        ApiInterface apiInterface = RetrofitClient.getClient().create(ApiInterface.class);
-        Call<Overhead> call = apiInterface.getOverheadData("Bearer " + prefManager.getAccessToken(), requestObject);
+        ApiInterface apiInterface = RetrofitClient.getClient(mainContext).create(ApiInterface.class);
+        Call<Overhead> call = apiInterface.getOverheadData(requestObject);
         call.enqueue(new Callback<Overhead>() {
             @SuppressLint("SetTextI18n")
             @Override
@@ -1009,8 +1009,8 @@ public class BreakerDialog extends Dialog {
         binding.unbalanceInfoLayout.setVisibility(View.GONE);
         binding.shimmerView.setVisibility(View.VISIBLE);
         binding.shimmerView.startShimmer();
-        ApiInterface apiInterface = RetrofitClient.getClient().create(ApiInterface.class);
-        Call<Unbalanced> call = apiInterface.getUnbalancedData("Bearer " + prefManager.getAccessToken(), requestObject);
+        ApiInterface apiInterface = RetrofitClient.getClient(mainContext).create(ApiInterface.class);
+        Call<Unbalanced> call = apiInterface.getUnbalancedData(requestObject);
         call.enqueue(new Callback<Unbalanced>() {
             @Override
             public void onResponse(Call<Unbalanced> call, Response<Unbalanced> response) {

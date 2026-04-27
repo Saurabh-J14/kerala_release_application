@@ -108,7 +108,7 @@ public class Profile extends AppCompatActivity {
     private void logout() {
         JsonObject jsonObject = new JsonObject();
         jsonObject.addProperty("token", prefManager.getAccessToken());
-        Retrofit retrofit = RetrofitClient.getClient();
+        Retrofit retrofit = RetrofitClient.getClient(this);
         ApiInterface apiInterface = retrofit.create(ApiInterface.class);
         Call<Logout> call = apiInterface.logout(jsonObject);
         call.enqueue(new Callback<Logout>() {

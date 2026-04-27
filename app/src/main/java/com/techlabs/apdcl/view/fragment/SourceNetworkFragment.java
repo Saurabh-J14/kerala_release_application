@@ -92,8 +92,8 @@ public class SourceNetworkFragment extends Fragment {
         jsonObject.addProperty("DeviceType", "43");
         jsonObject.addProperty("UserType", prefManager.getUserType());
         jsonObject.addProperty("CYMDBNET", prefManager.getDBName());
-        ApiInterface apiInterface = RetrofitClient.getClient().create(ApiInterface.class);
-        Call<DashboardModel> call = apiInterface.getSourceData("Bearer " + prefManager.getAccessToken(), jsonObject);
+        ApiInterface apiInterface = RetrofitClient.getClient(requireContext()).create(ApiInterface.class);
+        Call<DashboardModel> call = apiInterface.getSourceData(jsonObject);
         call.enqueue(new Callback<DashboardModel>() {
             @SuppressLint("SetTextI18n")
             @Override

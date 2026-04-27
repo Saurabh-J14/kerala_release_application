@@ -111,7 +111,7 @@
                 android:id="@+id/tools_container"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
+                android:layout_marginTop="5dp"
                 android:gravity="center"
                 android:orientation="vertical"
                 android:visibility="gone">
@@ -120,7 +120,7 @@
                     android:id="@+id/zoom_out"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
+                    android:layout_marginTop="7dp"
                     android:background="@null"
                     android:paddingLeft="2sp"
                     android:paddingRight="2sp"
@@ -131,8 +131,8 @@
                     android:id="@+id/zoom_in"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
-                    android:layout_marginBottom="16dp"
+                    android:layout_marginTop="7dp"
+                    android:layout_marginBottom="7dp"
                     android:background="@null"
                     android:paddingLeft="2sp"
                     android:paddingRight="2sp"
@@ -143,7 +143,7 @@
                     android:id="@+id/upTracing"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
+                    android:layout_marginTop="7dp"
                     android:background="@null"
                     android:paddingLeft="2sp"
                     android:paddingRight="2sp"
@@ -154,7 +154,7 @@
                     android:id="@+id/downTracing"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="16dp"
+                    android:layout_marginTop="7dp"
                     android:background="@null"
                     android:paddingLeft="2sp"
                     android:paddingRight="2sp"
@@ -165,7 +165,7 @@
                     android:id="@+id/location_marker"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
+                    android:layout_marginTop="7dp"
                     android:background="@null"
                     android:paddingLeft="2sp"
                     android:paddingRight="2sp"
@@ -176,7 +176,7 @@
                     android:id="@+id/analysis_img_btn"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
+                    android:layout_marginTop="7dp"
                     android:background="@null"
                     android:paddingLeft="2sp"
                     android:paddingRight="2sp"
@@ -187,7 +187,7 @@
                     android:id="@+id/new_connection_loadFlow_status_imgBtn"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
+                    android:layout_marginTop="7dp"
                     android:background="@null"
                     android:paddingLeft="2sp"
                     android:paddingRight="2sp"
@@ -198,7 +198,7 @@
                     android:id="@+id/reportBtn"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
+                    android:layout_marginTop="7dp"
                     android:background="@null"
                     android:paddingLeft="2sp"
                     android:paddingRight="2sp"
@@ -206,22 +206,22 @@
                     android:visibility="visible"
                     app:tint="@color/blue" />
 
-                <ImageButton
+               <!-- <ImageButton
                     android:id="@+id/reloadNetwork"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
+                    android:layout_marginTop="7dp"
                     android:background="@null"
                     android:paddingLeft="2sp"
                     android:paddingRight="2sp"
                     android:src="@drawable/ic_cycle"
-                    app:tint="@color/blue" />
+                    app:tint="@color/blue" />-->
 
                 <ImageButton
                     android:id="@+id/deleteBtn"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
+                    android:layout_marginTop="7dp"
                     android:background="@null"
                     android:paddingLeft="2sp"
                     android:paddingRight="2sp"
@@ -233,25 +233,25 @@
                     android:id="@+id/draw_line"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
+                    android:layout_marginTop="7dp"
                     android:background="@drawable/add_section_background"
                     android:padding="3dp"
                     android:paddingLeft="2sp"
                     android:paddingRight="2sp"
                     android:src="@drawable/new_line" />
 
-                <ImageButton
+               <!-- <ImageButton
                     android:id="@+id/device_color"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
+                    android:layout_marginTop="7dp"
                     android:background="@drawable/add_section_background"
                     android:padding="3dp"
                     android:paddingLeft="2sp"
                     android:paddingRight="2sp"
                     android:src="@drawable/color_code"
                     android:visibility="visible"
-                    app:tint="@color/blue" />
+                    app:tint="@color/blue" />-->
 
             </LinearLayout>
         </LinearLayout>
@@ -424,27 +424,24 @@
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="8dp"
-                android:background="@drawable/rv_bg"
-                android:elevation="4dp"
-                android:gravity="center_vertical"
-                android:orientation="horizontal"
-                android:paddingBottom="4dp">
+                android:layout_marginBottom="12dp"
+                android:gravity="center"
+                android:orientation="vertical"
+                android:padding="8dp">
 
                 <LinearLayout
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:gravity="center_horizontal"
-                    android:orientation="vertical">
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
 
                     <com.google.android.material.card.MaterialCardView
                         android:layout_width="58dp"
                         android:layout_height="58dp"
                         app:cardBackgroundColor="@android:color/white"
                         app:cardCornerRadius="29dp"
-                        app:cardElevation="4dp"
-                        android:layout_gravity="start"
-                        app:strokeColor="@color/blue"
+                        app:cardElevation="2dp"
+                        app:strokeColor="#E0E0E0"
                         app:strokeWidth="1dp">
 
                         <ImageView
@@ -453,60 +450,49 @@
                             android:layout_height="match_parent"
                             android:adjustViewBounds="true"
                             android:contentDescription="@string/utilitynet_app"
-                            android:padding="12dp"
-                            android:scaleType="centerCrop"
-                            android:src="@drawable/kerala_logo" />
+                            android:padding="10dp"
+                            android:scaleType="fitXY"
+                            android:src="@drawable/kerala_img" />
                     </com.google.android.material.card.MaterialCardView>
 
                     <ImageView
                         android:id="@+id/navCompanyLogo"
-                        android:layout_width="60dp"
-                        android:layout_height="20dp"
-                        android:layout_marginTop="8dp"
+                        android:layout_width="80dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="16dp"
                         android:adjustViewBounds="true"
-                        android:layout_gravity="start"
-                        android:layout_marginStart="2dp"
                         android:src="@drawable/ttpl_logo" />
-
-                    <TextView
-                        android:id="@+id/navPoweredBy"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
-                        android:text="Powered by Trident Tech Labs"
-                        android:textColor="@color/black"
-                        android:textSize="10sp"
-                        android:textStyle="bold" />
-
-                    <TextView
-                        android:id="@+id/navVersion"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
-                        android:textColor="@color/black"
-                        android:textSize="10sp"
-                        android:layout_gravity="start"
-                        android:textStyle="bold"
-                        tools:text="Version 2.3" />
                 </LinearLayout>
 
-                <LinearLayout
-                    android:layout_width="0dp"
+                <TextView
+                    android:id="@+id/navPoweredBy"
+                    android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:layout_gravity="top"
-                    android:layout_marginTop="10dp"
-                    android:orientation="vertical">
+                    android:layout_marginTop="8dp"
+                    android:text="POWERED BY TRIDENT TECH LABS"
+                    android:textColor="#757575"
+                    android:textSize="10sp"
+                    android:letterSpacing="0.05"
+                    android:textStyle="bold" />
 
-                    <TextView
-                        android:id="@+id/navUserName"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:textColor="@color/blue"
-                        android:textSize="14sp"
-                        android:textStyle="bold" />
+                <TextView
+                    android:id="@+id/navVersion"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:textColor="#9E9E9E"
+                    android:textSize="9sp"
+                    tools:text="VERSION 2.3" />
 
-                </LinearLayout>
+                <TextView
+                    android:id="@+id/navUserName"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:textColor="@color/blue"
+                    android:textSize="14sp"
+                    android:textStyle="bold" />
+
             </LinearLayout>
 
             <SearchView

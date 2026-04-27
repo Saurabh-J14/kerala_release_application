@@ -110,8 +110,8 @@ public class ShortCircuitBox extends Fragment {
         jsonObject.addProperty("DeviceNumber", deviceNumber);
         jsonObject.addProperty("DeviceType", deviceType);
         jsonObject.addProperty("CYMDBNET", prefManager.getDBName());
-        ApiInterface apiInterface = RetrofitClient.getClient().create(ApiInterface.class);
-        Call<ShortCircuitBoxModel> call = apiInterface.ShortCircuitBox("Bearer " + prefManager.getAccessToken(), jsonObject);
+        ApiInterface apiInterface = RetrofitClient.getClient(mainContext).create(ApiInterface.class);
+        Call<ShortCircuitBoxModel> call = apiInterface.ShortCircuitBox(jsonObject);
         call.enqueue(new Callback<ShortCircuitBoxModel>() {
             @Override
             public void onResponse(@NonNull Call<ShortCircuitBoxModel> call, @NonNull Response<ShortCircuitBoxModel> response) {

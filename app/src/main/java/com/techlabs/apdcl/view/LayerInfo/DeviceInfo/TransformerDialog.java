@@ -284,8 +284,8 @@ public class TransformerDialog extends Dialog {
         if (prefManager.getUserType() != null) {
             jsonObject.addProperty("UserType", prefManager.getUserType());
             jsonObject.addProperty("CYMDBNET", prefManager.getDBName());
-            ApiInterface apiInterface = RetrofitClient.getClient().create(ApiInterface.class);
-            Call<Transformer> call = apiInterface.getTransformerData("Bearer " + prefManager.getAccessToken(), jsonObject);
+            ApiInterface apiInterface = RetrofitClient.getClient(mainContext).create(ApiInterface.class);
+            Call<Transformer> call = apiInterface.getTransformerData(jsonObject);
             call.enqueue(new Callback<Transformer>() {
                 @SuppressLint("SetTextI18n")
                 @Override
@@ -348,8 +348,8 @@ public class TransformerDialog extends Dialog {
         if (prefManager.getUserType() != null) {
             jsonObject.addProperty("UserType", prefManager.getUserType());
             jsonObject.addProperty("CYMDBNET", prefManager.getDBName());
-            ApiInterface apiInterface = RetrofitClient.getClient().create(ApiInterface.class);
-            Call<Transformer> call = apiInterface.getTransformerData("Bearer " + prefManager.getAccessToken(), jsonObject);
+            ApiInterface apiInterface = RetrofitClient.getClient(mainContext).create(ApiInterface.class);
+            Call<Transformer> call = apiInterface.getTransformerData(jsonObject);
             call.enqueue(new Callback<Transformer>() {
                 @SuppressLint("SetTextI18n")
                 @Override
@@ -612,8 +612,8 @@ public class TransformerDialog extends Dialog {
         jsonObject.addProperty("Subtype", "Transformer");
         jsonObject.addProperty("UserType", prefManager.getUserType());
         jsonObject.addProperty("CYMDBNET", prefManager.getDBName());
-        ApiInterface apiInterface = RetrofitClient.getClient().create(ApiInterface.class);
-        Call<EquipmentModel> call = apiInterface.getEquipmentData("Bearer " + prefManager.getAccessToken(), jsonObject);
+        ApiInterface apiInterface = RetrofitClient.getClient(mainContext).create(ApiInterface.class);
+        Call<EquipmentModel> call = apiInterface.getEquipmentData(jsonObject);
         call.enqueue(new Callback<EquipmentModel>() {
             @SuppressLint("SetTextI18n")
             @Override
@@ -843,8 +843,8 @@ public class TransformerDialog extends Dialog {
         dataArray.add(deviceObject);
         JsonObject obj = new JsonObject();
         obj.add("Data", dataArray);
-        ApiInterface apiInterface = RetrofitClient.getClient().create(ApiInterface.class);
-        Call<UpdateDeviceModel> call = apiInterface.deviceUpdate("Bearer " + prefManager.getAccessToken(), obj);
+        ApiInterface apiInterface = RetrofitClient.getClient(mainContext).create(ApiInterface.class);
+        Call<UpdateDeviceModel> call = apiInterface.deviceUpdate(obj);
         call.enqueue(new Callback<UpdateDeviceModel>() {
             @SuppressLint("SetTextI18n")
             @Override
@@ -921,8 +921,8 @@ public class TransformerDialog extends Dialog {
         binding.cableInfoLayout.setVisibility(View.GONE);
         binding.shimmerView.setVisibility(View.VISIBLE);
         binding.shimmerView.startShimmer();
-        ApiInterface apiInterface = RetrofitClient.getClient().create(ApiInterface.class);
-        Call<Cable> call = apiInterface.getCableData("Bearer " + prefManager.getAccessToken(), requestObject);
+        ApiInterface apiInterface = RetrofitClient.getClient(mainContext).create(ApiInterface.class);
+        Call<Cable> call = apiInterface.getCableData(requestObject);
         call.enqueue(new Callback<Cable>() {
             @SuppressLint("SetTextI18n")
             @Override
@@ -1106,8 +1106,8 @@ public class TransformerDialog extends Dialog {
         binding.shimmerView.setVisibility(View.VISIBLE);
         binding.shimmerView.startShimmer();
 //        binding.shimmerView.setVisibility(View.GONE);
-        ApiInterface apiInterface = RetrofitClient.getClient().create(ApiInterface.class);
-        Call<Overhead> call = apiInterface.getOverheadData("Bearer " + prefManager.getAccessToken(), requestObject);
+        ApiInterface apiInterface = RetrofitClient.getClient(mainContext).create(ApiInterface.class);
+        Call<Overhead> call = apiInterface.getOverheadData(requestObject);
         call.enqueue(new Callback<Overhead>() {
             @SuppressLint("SetTextI18n")
             @Override
@@ -1288,8 +1288,8 @@ public class TransformerDialog extends Dialog {
         binding.unbalanceInfoLayout.setVisibility(View.GONE);
         binding.shimmerView.setVisibility(View.VISIBLE);
         binding.shimmerView.startShimmer();
-        ApiInterface apiInterface = RetrofitClient.getClient().create(ApiInterface.class);
-        Call<Unbalanced> call = apiInterface.getUnbalancedData("Bearer " + prefManager.getAccessToken(), requestObject);
+        ApiInterface apiInterface = RetrofitClient.getClient(mainContext).create(ApiInterface.class);
+        Call<Unbalanced> call = apiInterface.getUnbalancedData(requestObject);
         call.enqueue(new Callback<Unbalanced>() {
             @Override
             public void onResponse(Call<Unbalanced> call, Response<Unbalanced> response) {

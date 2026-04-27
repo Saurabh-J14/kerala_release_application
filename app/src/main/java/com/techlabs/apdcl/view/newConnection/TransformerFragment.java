@@ -6,7 +6,6 @@ import android.os.Bundle;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
-import androidx.lifecycle.Observer;
 
 import android.view.Gravity;
 import android.view.LayoutInflater;
@@ -22,15 +21,10 @@ import com.techlabs.apdcl.R;
 import com.techlabs.apdcl.Utils.Args;
 import com.techlabs.apdcl.Utils.PrefManager;
 import com.techlabs.apdcl.Utils.ResponseDataUtils;
-import com.techlabs.apdcl.Utils.TransformerCallback;
 import com.techlabs.apdcl.databinding.FragmentTransformerBinding;
 import com.techlabs.apdcl.models.EquipmentModel;
 import com.techlabs.apdcl.retrofit.ApiInterface;
 import com.techlabs.apdcl.retrofit.RetrofitClient;
-
-import java.util.ArrayList;
-import java.util.LinkedHashSet;
-import java.util.List;
 
 import retrofit2.Call;
 import retrofit2.Callback;
@@ -98,8 +92,8 @@ public class TransformerFragment extends Fragment {
         jsonObject.addProperty("UserType", prefManager.getUserType());
         jsonObject.addProperty("CYMDBNET", prefManager.getDBName());
         jsonObject.addProperty("Voltage", voltage.trim());
-        ApiInterface apiInterface = RetrofitClient.getClient().create(ApiInterface.class);
-        Call<EquipmentModel> call = apiInterface.getEquipmentSurveyData("Bearer " + prefManager.getAccessToken(), jsonObject);
+        ApiInterface apiInterface = RetrofitClient.getClient(requireContext()).create(ApiInterface.class);
+        Call<EquipmentModel> call = apiInterface.getEquipmentID(jsonObject);
         call.enqueue(new Callback<EquipmentModel>() {
             @SuppressLint("SetTextI18n")
             @Override

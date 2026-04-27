@@ -1,5 +1,7 @@
 package com.techlabs.apdcl.view.activity;
 
+import static android.view.View.GONE;
+import static android.view.View.VISIBLE;
 import static com.techlabs.apdcl.Utils.Config.networkIdList;
 import static com.techlabs.apdcl.Utils.ResponseDataUtils.addPaddingFeaturesToBitmap;
 import static com.techlabs.apdcl.Utils.ResponseDataUtils.addPaddingToBitmap;
@@ -7,6 +9,7 @@ import static com.techlabs.apdcl.Utils.ResponseDataUtils.changeBgTransparentBitm
 import static com.techlabs.apdcl.Utils.ResponseDataUtils.changeBitmapColor;
 import static com.techlabs.apdcl.Utils.ResponseDataUtils.changeSourceColor;
 import static com.techlabs.apdcl.Utils.ResponseDataUtils.drawableToBitmap;
+import static com.techlabs.apdcl.Utils.ResponseDataUtils.setStatusBarTransparent;
 
 import android.animation.Animator;
 import android.animation.AnimatorListenerAdapter;
@@ -158,7 +161,6 @@ import org.osmdroid.events.ZoomEvent;
 import org.osmdroid.tileprovider.tilesource.TileSourceFactory;
 import org.osmdroid.util.BoundingBox;
 import org.osmdroid.util.GeoPoint;
-import org.osmdroid.views.MapController;
 import org.osmdroid.views.MapView;
 import org.osmdroid.views.Projection;
 import org.osmdroid.views.overlay.FolderOverlay;
@@ -185,6 +187,7 @@ import java.util.function.BiConsumer;
 import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
+import retrofit2.Retrofit;
 
 public class MapActivity extends AppCompatActivity implements SearchView.OnQueryTextListener, SearchView.OnCloseListener, LoadFlowArgument, MapEventsReceiver, ShortCircuitArgument, LoadAllocationArgument, AddDevice {
 
@@ -196,110 +199,118 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
     private final ArrayList<String> checkedFeederIds = new ArrayList<>();
     private final HashSet<String> nestedExpandedKeys = new HashSet<>();
     private final RecyclerView.RecycledViewPool drawerRecycledViewPool = new RecyclerView.RecycledViewPool();
-    GeoPoint center;
     private ActivityMapBinding binding;
-    private KmlDocument CableKml = null;
-    private KmlDocument OverHeadKml = null;
-    private KmlDocument UnBalencedKml = null;
-    private KmlDocument sectionNodeKml = null;
-    private KmlDocument BreakarKml = null;
-    private KmlDocument SwitchKml = null;
-    private KmlDocument ReclosuerKml = null;
-    private KmlDocument FuseKml = null;
-    private KmlDocument TransformerKml = null;
-    private KmlDocument ShuntCapacitorKml = null;
-    private KmlDocument SpotloadKml = null;
-    //Add New
-    private KmlDocument RecloserKml = null;
-    private KmlDocument PhotoVoltaicKml = null;
-    private KmlDocument BatteryKml = null;
-    private KmlDocument WindKml = null;
-    private KmlDocument ReactorKml = null;
-    private KmlDocument NodeKml = null;
-    private KmlDocument sourceKml = null;
-    private GeoPoint sourcePoint;
-    private FolderOverlay CableFolderOverLay = null;
-    private FolderOverlay OverheadFolderOverLay = null;
-    private FolderOverlay UnBalanceFolderOverLay = null;
-    private FolderOverlay sectionFolderOverLay = null;
-    private FolderOverlay substationOverLay = null;
-    private FolderOverlay CircuitBreakerOverLay = null;
-    private FolderOverlay SectionLizerOverLay = null;
-    private FolderOverlay DistributionTransferOverLay = null;
-    private FolderOverlay FuseOverLay = null;
-    private FolderOverlay SwitchOverLay = null;
-    private FolderOverlay ReclosureOverLay = null;
-    private FolderOverlay ShuntCapacitorOverLay = null;
-    private FolderOverlay SpotLoadOverLay = null;
-    private FolderOverlay SourceOverLay = null;
-    private FolderOverlay RecloserOverLay = null;
-    private FolderOverlay PhotoVoltaicOverLay = null;
-    private FolderOverlay BatteryOverLay = null;
-    private FolderOverlay WindOverLay = null;
-    private FolderOverlay ReactorOverLay = null;
-    private FolderOverlay nodeOverLay = null;
-    private JSONObject CaObject;
-    private JSONObject OhObject;
-    private JSONObject UnBalObject;
-    private JSONObject SecNodeObject;
-    private MapController mc;
     private JSONObject object = new JSONObject();
+    private JSONObject CaObject;
+    private KmlDocument CableKml = null;
+    private FolderOverlay CableFolderOverLay = null;
+    private List<String> CaSectionList = new ArrayList<>();
+    private List<Polyline> CaPolylineList = new ArrayList<>();
+    private Map<String, Polyline> CaSectionId = new HashMap<>();
+    private JSONObject OhObject;
+    private KmlDocument OverHeadKml = null;
+    private FolderOverlay OverheadFolderOverLay = null;
+    private List<String> OhSectionList = new ArrayList<>();
+    private List<Polyline> ohPolylineList = new ArrayList<>();
+    private Map<String, Polyline> OhSectionId = new HashMap<>();
+    private JSONObject UnBalObject;
+    private KmlDocument UnBalancedKml = null;
+    private FolderOverlay UnBalanceFolderOverLay = null;
+    private List<Polyline> unBalPolylineList = new ArrayList<>();
+    private Map<String, Polyline> UnBalSectionId = new HashMap<>();
+    private JSONObject SecNodeObject;
+    private KmlDocument sectionNodeKml = null;
+    private FolderOverlay sectionFolderOverLay = null;
+    private List<Polyline> secNodeList = new ArrayList<>();
+    private KmlDocument bussKml = null;
+    private FolderOverlay bussOverLay = null;
+    private List<Polyline> bussList = new ArrayList<>();
+    private KmlDocument BreakerKml = null;
+    private FolderOverlay CircuitBreakerOverLay = null;
+    private Map<String, Marker> breakerSectionId = new HashMap<>();
+    private List<Marker> breakerList = new ArrayList<>();
+    private KmlDocument SwitchKml = null;
+    private FolderOverlay SwitchOverLay = null;
+    private Map<String, Marker> switchSectionId = new HashMap<>();
+    private List<Marker> switchedList = new ArrayList<>();
+    private KmlDocument FuseKml = null;
+    private FolderOverlay FuseOverLay = null;
+    private Map<String, Marker> fuseSectionId = new HashMap<>();
+    private List<Marker> fuseList = new ArrayList<>();
+    private KmlDocument TwoWindingTransformerKml = null;
+    private FolderOverlay TwoWindingTransferOverLay = null;
+    private Map<String, Marker> twoWindingTransformerSectionId = new HashMap<>();
+    private List<Marker> twoWindingTransformerList = new ArrayList<>();
+    private KmlDocument ShuntCapacitorKml = null;
+    private FolderOverlay ShuntCapacitorOverLay = null;
+    private Map<String, Marker> shuntCapacitorSectionId = new HashMap<>();
+    private List<Marker> capacitorList = new ArrayList<>();
+    private KmlDocument SpotloadKml = null;
+    private FolderOverlay SpotLoadOverLay = null;
+    private List<String> spLineSectionList = new ArrayList<>();
+    private Map<String, Marker> spotloadSectionId = new HashMap<>();
+    private List<Marker> spotLoadList = new ArrayList<>();
+    private KmlDocument RecloserKml = null;
+    private FolderOverlay ReclosureOverLay = null;
+    private Map<String, Marker> reclosureSectionId = new HashMap<>();
+    private List<Marker> reclosureList = new ArrayList<>();
+    private KmlDocument PhotoVoltaicKml = null;
+    private FolderOverlay PhotoVoltaicOverLay = null;
+    private Map<String, Marker> photoVolticSystemSectionId = new HashMap<>();
+    private List<Marker> photoVolticSystemList = new ArrayList<>();
+    private KmlDocument BatteryKml = null;
+    private FolderOverlay BatteryOverLay = null;
+    private Map<String, Marker> batterySectionId = new HashMap<>();
+    private List<Marker> batteryList = new ArrayList<>();
+    private KmlDocument WindKml = null;
+    private FolderOverlay WindOverLay = null;
+    private Map<String, Marker> WindSectionId = new HashMap<>();
+    private List<Marker> WindList = new ArrayList<>();
+    private KmlDocument ReactorKml = null;
+    private FolderOverlay ReactorOverLay = null;
+    private Map<String, Marker> reactorSectionId = new HashMap<>();
+    private List<Marker> reactorList = new ArrayList<>();
+    private KmlDocument NodeKml = null;
+    private FolderOverlay nodeOverLay = null;
+    private KmlDocument sourceKml = null;
+    private FolderOverlay SourceOverLay = null;
+    private GeoPoint sourcePoint;
+    private String networkId = null;
+    private String nodeId = null;
+    private Marker previousSelectedDevice;
+    private String deviceType;
+    private String sectionID;
+    private Polyline previousSelectedSection;
+    private String sectionType;
+    private Marker selectedNode;
+    private Map<String, Marker> DelDevice = new HashMap<>();
+    private String DelSectionId;
+    private String DelDeviceNumber;
+    private Map<String, Polyline> DelSection = new HashMap<>();
     private ArrayList<DeviceName> mList = new ArrayList<>();
     private FiltersAdapter adapters;
     private ArrayList<Continent> continentList = new ArrayList<Continent>();
     private ExpandableDeviceAdapter adapter;
-    private String networkId = null;
-    private String nodeId = null;
-    private List<String> CaSectionList = new ArrayList<>();
-    private List<String> OhSectionList = new ArrayList<>();
-    private List<String> spLineSectionList = new ArrayList<>();
-    private List<Polyline> CaPolylineList = new ArrayList<>();
-    private Map<String, Polyline> CaSectionId = new HashMap<>();
-    private List<Polyline> ohPolylineList = new ArrayList<>();
-    private Map<String, Polyline> OhSectionId = new HashMap<>();
-    private List<Polyline> unBalPolylineList = new ArrayList<>();
-    private Map<String, Polyline> UnBalSectionId = new HashMap<>();
-    private List<Polyline> secNodeList = new ArrayList<>();
-    private Map<String, Marker> breakerSectionId = new HashMap<>();
-    private List<Marker> breakerList = new ArrayList<>();
-    private Map<String, Marker> transformerSectionId = new HashMap<>();
-    private List<Marker> transformerList = new ArrayList<>();
-    private Map<String, Marker> fuseSectionId = new HashMap<>();
-    private List<Marker> fuseList = new ArrayList<>();
-    private Map<String, Marker> switchSectionId = new HashMap<>();
-    private List<Marker> switchedList = new ArrayList<>();
-    private Map<String, Marker> reclosureSectionId = new HashMap<>();
-    private List<Marker> reclosureList = new ArrayList<>();
-    private Map<String, Marker> capacitorSectionId = new HashMap<>();
-    private List<Marker> capacitorList = new ArrayList<>();
-    private Map<String, Marker> spotloadSectionId = new HashMap<>();
-    private List<Marker> spotLoadList = new ArrayList<>();
-
-    //New Devices
-    private Map<String, Marker> photoVolticSystemSectionId = new HashMap<>();
-    private List<Marker> photoVolticSystemList = new ArrayList<>();
-    private Map<String, Marker> battrySectionId = new HashMap<>();
-    private List<Marker> battryList = new ArrayList<>();
-    private Map<String, Marker> WindSectionId = new HashMap<>();
-    private List<Marker> WindList = new ArrayList<>();
-    private Map<String, Marker> reactorSectionId = new HashMap<>();
-    private List<Marker> reactorList = new ArrayList<>();
-
     private LoadFlow loadFlow;
-    private ShortCircuit shortCircuit;
-    private String overVoltageColors = null;
-    private String underVoltageColors = null;
-    private String overloadColors = null;
-    private String ratingColors = null;
-    private PrefManager prefManager;
-    private List<GeoPoint> newConnectionGeoPoint = new ArrayList<>();
-    private Marker selectedNode;
     private Map<String, Polyline> loadFlowOverLoadSectionID = new HashMap<>();
     private Map<String, Marker> loadFlowOverLoadDeviceID = new HashMap<>();
     private Map<String, Polyline> loadFlowOverVoltageSectionID = new HashMap<>();
     private Map<String, Marker> loadFlowOverVoltageDeviceID = new HashMap<>();
     private Map<String, Polyline> loadFlowUnderVoltageSectionID = new HashMap<>();
     private Map<String, Marker> loadFlowUnderVoltageDeviceID = new HashMap<>();
+    private List<String> loadFlowOverVoltageSectionId = new ArrayList<>();
+    private List<String> loadFlowUnderVoltageSectionId = new ArrayList<>();
+    private List<String> loadFlowOverLoadSectionId = new ArrayList<>();
+    private Marker previousLoadFlowDevice;
+    private String loadFlowDeviceType;
+    private String loadFlowDeviceId;
+    private Polyline loadFlowPreviousSelectedSection;
+    private String loadFlowSectionId;
+    private ShortCircuit shortCircuit;
+    private String overVoltageColors = null;
+    private String underVoltageColors = null;
+    private String overloadColors = null;
+    private String ratingColors = null;
     private Map<String, Polyline> shortCircuitRatingSectionID = new HashMap<>();
     private Map<String, Marker> shortCircuitRatingDeviceID = new HashMap<>();
     private Map<String, Polyline> shortCircuitOverLoadSectionID = new HashMap<>();
@@ -308,36 +319,20 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
     private Map<String, Marker> shortCircuitOverVoltageDeviceID = new HashMap<>();
     private Map<String, Polyline> shortCircuitUnderVoltageSectionID = new HashMap<>();
     private Map<String, Marker> shortCircuitUnderVoltageDeviceID = new HashMap<>();
-    private Marker previousSelectedDevice;
-    private String deviceType;
-    private String sectionID;
-    private Polyline previousSelectedSection;
-    private String sectionType;
-    private Marker previousLoadFlowDevice;
-    private String loadFlowDeviceType;
-    private String loadFlowDeviceId;
-    private Polyline loadFlowPreviousSelectedSection;
-    private String loadFlowSectionId;
     private Marker shortCircuitPreviousDevice;
     private String shortCircuitDeviceType;
     private String shortCircuitDeviceId;
     private Polyline shortCircuitPreviousSelectedSection;
     private String shortCircuitSectionId;
-    private List<String> loadFlowOverVoltageSectionId = new ArrayList<>();
-    private List<String> loadFlowUnderVoltageSectionId = new ArrayList<>();
-    private List<String> loadFlowOverLoadSectionId = new ArrayList<>();
     private List<String> shortCircuitRatingSectionId = new ArrayList<>();
     private List<String> shortCircuitOverVoltageSectionId = new ArrayList<>();
     private List<String> shortCircuitUnderVoltageSectionId = new ArrayList<>();
     private List<String> shortCircuitOverLoadSectionId = new ArrayList<>();
+    private PrefManager prefManager;
+    private List<GeoPoint> newConnectionGeoPoint = new ArrayList<>();
     private Boolean isTracing = false;
     private Intent intent;
-    private String DelDeviceNumber;
-    private Map<String, Marker> DelDevice = new HashMap<>();
-    private String DelSectionId;
-    private Map<String, Polyline> DelSection = new HashMap<>();
     private ProgressBarLayout progressBarLayout;
-    private int delay = 200;
     private int overVolatgeCount;
     private int overLoadCount;
     private int underVolatgeCount;
@@ -360,26 +355,11 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
     private SectionDeviceDialog sectionDialog;
     private PopupMenu popupMenu;
     private boolean isrEnabled = false;
-    private NetworkLoaderDialog networkLoaderDialog;
     private SelectedFeedersAdapter rvAdapter;
     private int feederNavigationCount = 0;
+    private GeoPoint keralaPoint = new GeoPoint(9.892074740592033, 76.70871567141407);
 
-    public static void setStatusBarTransparent(AppCompatActivity activity) {
-        Window window = activity.getWindow();
-        window.clearFlags(WindowManager.LayoutParams.FLAG_TRANSLUCENT_STATUS);
-        window.addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS);
-
-        View decorView = window.getDecorView();
-        decorView.setSystemUiVisibility(
-                View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
-                        | View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR
-                        | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
-        );
-
-        window.setStatusBarColor(Color.parseColor("#183883"));
-    }
-
-    @SuppressLint({"ClickableViewAccessibility", "MissingInflatedId", "WrongViewCast", "NonConstantResourceId", "UseCompatLoadingForDrawables", "NotifyDataSetChanged"})
+    @SuppressLint({"ClickableViewAccessibility", "MissingInflatedId", "WrongViewCast", "NonConstantResourceId", "UseCompatLoadingForDrawables", "NotifyDataSetChanged", "SetTextI18n"})
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         StrictMode.ThreadPolicy policy = new StrictMode.ThreadPolicy.Builder()
@@ -394,7 +374,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
         setStatusBarTransparent(this);
         polylineMap = new HashMap<>();
         progressBarLayout = binding.progressBarLayout;
-        progressBarLayout.startAnimation(delay);
+        progressBarLayout.startAnimation(200);
         progressBarLayout.setVisibility(View.GONE);
         prefManager = new PrefManager(MapActivity.this);
         Config.isLoadFlow = false;
@@ -411,9 +391,8 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
         binding.map.getOverlayManager().getTilesOverlay().setLoadingBackgroundColor(Color.TRANSPARENT);
         binding.map.getOverlayManager().getTilesOverlay().setLoadingLineColor(Color.TRANSPARENT);
         binding.map.getController().setZoom(14);
-        mc = (MapController) binding.map.getController();
-        mc.animateTo(center);
-        mc.setZoom(18);
+        binding.map.getController().animateTo(keralaPoint);
+        binding.map.getController().setZoom(18);
         binding.map.invalidate();
         intent = getIntent();
         popupMenu = new PopupMenu(MapActivity.this, binding.analysisImgBtn);
@@ -423,19 +402,18 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
         getFeederNavigationData();
         updateNavLoadButton();
 
-
         if (prefManager.getUserType().contains("View")) {
             binding.analysisImgBtn.setVisibility(View.GONE);
             binding.deleteBtn.setVisibility(View.GONE);
             binding.newConnectionLoadFlowStatusImgBtn.setVisibility(View.GONE);
             binding.drawLine.setVisibility(View.GONE);
             binding.deleteBtn.setVisibility(View.GONE);
-            binding.reloadNetwork.setVisibility(View.VISIBLE);
+            //binding.reloadNetwork.setVisibility(View.VISIBLE);
         } else if (prefManager.getUserType().contains("Edit")) {
             binding.analysisImgBtn.setVisibility(View.VISIBLE);
             binding.drawLine.setVisibility(View.VISIBLE);
             binding.deleteBtn.setVisibility(View.VISIBLE);
-            binding.reloadNetwork.setVisibility(View.GONE);
+            // binding.reloadNetwork.setVisibility(View.GONE);
             binding.newConnectionLoadFlowStatusImgBtn.setVisibility(View.VISIBLE);
             binding.newConnectionLoadFlowStatusImgBtn.setOnClickListener(v -> {
                 ArrayList<String> networkIDs = intent.getStringArrayListExtra("NetworkId");
@@ -454,14 +432,14 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
             binding.deleteBtn.setVisibility(View.GONE);
             binding.analysisImgBtn.setVisibility(View.VISIBLE);
             binding.deleteBtn.setVisibility(View.GONE);
-            binding.reloadNetwork.setVisibility(View.VISIBLE);
+            // binding.reloadNetwork.setVisibility(View.VISIBLE);
             binding.newConnectionLoadFlowStatusImgBtn.setVisibility(View.GONE);
         } else if (prefManager.getType().contains("Admin")) {
             binding.drawLine.setVisibility(View.GONE);
             binding.deleteBtn.setVisibility(View.GONE);
             binding.analysisImgBtn.setVisibility(View.VISIBLE);
             binding.deleteBtn.setVisibility(View.GONE);
-            binding.reloadNetwork.setVisibility(View.VISIBLE);
+            //binding.reloadNetwork.setVisibility(View.VISIBLE);
             binding.newConnectionLoadFlowStatusImgBtn.setVisibility(View.GONE);
         }
 
@@ -482,19 +460,19 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
 
                         case R.id.openStreetMap_menu:
                             menuItem.setChecked(!menuItem.isChecked());
-                            binding.map.setTileSource(MapLayer.Map());
+                            binding.map.setTileSource(MapLayer.OpenStreetMap());
                             binding.map.invalidate();
                             return true;
 
                         case R.id.googleMap_menu:
                             menuItem.setChecked(!menuItem.isChecked());
-                            binding.map.setTileSource(MapLayer.Map());
+                            binding.map.setTileSource(MapLayer.RoadMap());
                             binding.map.invalidate();
                             return true;
 
                         case R.id.hybridMap_menu:
                             menuItem.setChecked(!menuItem.isChecked());
-                            binding.map.setTileSource(MapLayer.Map());
+                            binding.map.setTileSource(MapLayer.HybridMap());
                             binding.map.invalidate();
                             return true;
 
@@ -924,7 +902,6 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
             popupMenu.show();
         });
 
-//        binding.reloadNetwork.setOnClickListener(v -> applyCheckedFeeders());
         binding.navLoadBtn.setOnClickListener(v -> applyCheckedFeeders());
 
         binding.map.addMapListener(new MapListener() {
@@ -956,22 +933,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
             int indicatorEnd = (int) (30 * getResources().getDisplayMetrics().density);
             binding.navigationmenu.setIndicatorBoundsRelative(indicatorStart, indicatorEnd);
         });
-        /*if (!TextUtils.isEmpty(prefManager.getName())) {
-            String[] parts = prefManager.getName().trim().toLowerCase(Locale.ROOT).split("\\s+");
-            StringBuilder formattedName = new StringBuilder();
-            for (String part : parts) {
-                if (part.isEmpty()) {
-                    continue;
-                }
-                if (formattedName.length() > 0) {
-                    formattedName.append(" ");
-                }
-                formattedName.append(Character.toUpperCase(part.charAt(0))).append(part.substring(1));
-            }
-            binding.navUserName.setText(formattedName.toString());
-        } else {
-            binding.navUserName.setText(getString(R.string.utilitynet_app));
-        }*/
+
         try {
             binding.navVersion.setText("Version " + getPackageManager().getPackageInfo(getPackageName(), 0).versionName);
         } catch (PackageManager.NameNotFoundException e) {
@@ -992,10 +954,10 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
         binding.newConnectionLoadFlowStatusImgBtn.setColorFilter(getColor(R.color.blue));
         binding.deleteBtn.setColorFilter(getColor(R.color.blue));
         binding.colorCodeView.setColorFilter(getColor(R.color.blue));
-        binding.deviceColor.setColorFilter(getColor(R.color.blue));
+        // binding.deviceColor.setColorFilter(getColor(R.color.blue));
         binding.drawLine.setColorFilter(getColor(R.color.blue));
         binding.toolsToggleBtn.setColorFilter(getColor(R.color.white));
-        binding.reloadNetwork.setVisibility(View.GONE);
+        // binding.reloadNetwork.setVisibility(View.GONE);
         binding.navLogo.setOnClickListener(v -> startActivity(new Intent(MapActivity.this, Profile.class)));
 
         binding.drawerBtn.setOnClickListener(v -> {
@@ -1242,6 +1204,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                 dialog.show();
             }
         });
+
         binding.upTracing.setOnClickListener(view -> {
             if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(MapActivity.this)) {
                 getUpTracingData();
@@ -1306,7 +1269,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                 binding.map.zoomToBoundingBox(boundingBox.increaseByScale(1.3f), true);
                 binding.map.invalidate();
             } else {
-                mc.animateTo(sourcePoint, 25.0, 0L);
+                binding.map.getController().animateTo(sourcePoint, 25.0, 0L);
                 binding.map.getController().setCenter(sourcePoint);
                 binding.map.invalidate();
             }
@@ -1340,7 +1303,6 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                 return true;
             }
         });
-
 
         binding.searchIcon.setOnClickListener(v -> {
             int fullWidth = ((View) binding.searchView.getParent()).getWidth() - binding.searchIcon.getWidth();
@@ -1396,6 +1358,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                 isExpanded[0] = false;
             }
         });
+
         binding.searchView.addTextChangedListener(new TextWatcher() {
             @Override
             public void beforeTextChanged(CharSequence s, int start, int count, int after) {
@@ -1529,13 +1492,13 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                         Log.d("DeleteDebug", "Selected Device Number: " + DelDeviceNumber);
                         if (breakerSectionId.containsKey(DelDeviceNumber)) {
                             deviceDeviceType = "8"; // Circuit Breaker
-                        } else if (transformerSectionId.containsKey(DelDeviceNumber)) {
+                        } else if (twoWindingTransformerSectionId.containsKey(DelDeviceNumber)) {
                             deviceDeviceType = "5"; // Transformer
                         } else if (fuseSectionId.containsKey(DelDeviceNumber)) {
                             deviceDeviceType = "14"; // Fuse
                         } else if (switchSectionId.containsKey(DelDeviceNumber)) {
                             deviceDeviceType = "13"; // Switch
-                        } else if (capacitorSectionId.containsKey(DelDeviceNumber)) {
+                        } else if (shuntCapacitorSectionId.containsKey(DelDeviceNumber)) {
                             deviceDeviceType = "17"; // Shunt Capacitor
                         } else if (spotloadSectionId.containsKey(DelDeviceNumber)) {
                             deviceDeviceType = "20"; // SpotLoad
@@ -1557,79 +1520,6 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                     .show();
         });
 
-        binding.deviceColor.setOnClickListener(v -> {
-            PopupMenu popupMenu = new PopupMenu(this, v);
-            popupMenu.getMenuInflater().inflate(R.menu.device_color_menu, popupMenu.getMenu());
-            popupMenu.setForceShowIcon(true);
-            popupMenu.setOnMenuItemClickListener(new PopupMenu.OnMenuItemClickListener() {
-                @SuppressLint("NonConstantResourceId")
-                @Override
-                public boolean onMenuItemClick(MenuItem menuItem) {
-                    switch (menuItem.getItemId()) {
-                        case R.id.default_color:
-                            menuItem.setChecked(!menuItem.isChecked());
-                            progressBarLayout.setProcessText("Set Default Colors...");
-                            progressBarLayout.setVisibility(View.VISIBLE);
-                            Config.isLoadFlow = false;
-                            Config.isShortCircuit = false;
-                            Config.isLoadAllocation = false;
-                            Config.isPhaseColor = false;
-                            Config.isSystemVoltageColor = false;
-                            Config.isLayerColor = false;
-                            binding.colorCodeView.setVisibility(View.GONE);
-                            new DefaultColor().execute();
-                            return true;
-
-                        case R.id.layer_color:
-                            menuItem.setChecked(!menuItem.isChecked());
-                            progressBarLayout.setProcessText("Set Layer Colors...");
-                            progressBarLayout.setVisibility(View.VISIBLE);
-                            Config.isLoadFlow = false;
-                            Config.isShortCircuit = false;
-                            Config.isLoadAllocation = false;
-                            Config.isPhaseColor = false;
-                            Config.isSystemVoltageColor = false;
-                            Config.isLayerColor = true;
-                            binding.colorCodeView.setVisibility(View.VISIBLE);
-                            new LayerColor().execute();
-                            return true;
-
-                        case R.id.phase_color:
-                            menuItem.setChecked(!menuItem.isChecked());
-                            progressBarLayout.setProcessText("Set Phase Colors...");
-                            progressBarLayout.setVisibility(View.VISIBLE);
-                            Config.isLoadFlow = false;
-                            Config.isShortCircuit = false;
-                            Config.isLoadAllocation = false;
-                            Config.isPhaseColor = true;
-                            Config.isSystemVoltageColor = false;
-                            Config.isLayerColor = false;
-                            binding.colorCodeView.setVisibility(View.VISIBLE);
-                            new PhaseColor().execute();
-                            return true;
-
-                        case R.id.system_color:
-                            menuItem.setChecked(!menuItem.isChecked());
-                            progressBarLayout.setProcessText("Set System Voltage By Colors...");
-                            progressBarLayout.setVisibility(View.VISIBLE);
-                            Config.isLoadFlow = false;
-                            Config.isShortCircuit = false;
-                            Config.isLoadAllocation = false;
-                            Config.isPhaseColor = false;
-                            Config.isSystemVoltageColor = true;
-                            Config.isLayerColor = false;
-                            binding.colorCodeView.setVisibility(View.VISIBLE);
-                            new SystemVoltage().execute();
-                            return true;
-
-                        default:
-                            return false;
-                    }
-                }
-            });
-            popupMenu.show();
-        });
-
         binding.drawLine.setOnClickListener(v -> {
             if (intent.getStringArrayListExtra("NetworkId").get(0).trim() != null && selectedNodeID != null && newSectionGeoPointList != null && nodeIdX != null && nodeIdY != null && !newSectionGeoPointList.isEmpty() && newSectionGeoPointList.size() > 1) {
                 String voltage = !TextUtils.isEmpty(selectedNodeVoltage) ? selectedNodeVoltage : defaultVoltage;
@@ -1642,18 +1532,6 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
         MapEventsOverlay evOverlay = new MapEventsOverlay(this, this);
         binding.map.getOverlays().add(evOverlay);
 
-        if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(MapActivity.this)) {
-            getConsumerData();
-        } else {
-            Snackbar.make(binding.getRoot(), "No Internet Connection", Snackbar.LENGTH_INDEFINITE).setAction("Retry", new View.OnClickListener() {
-                @Override
-                public void onClick(View v) {
-                    if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(MapActivity.this)) {
-                        getConsumerData();
-                    }
-                }
-            }).show();
-        }
     }
 
     private void getNetworkNCData(String feederId) {
@@ -1666,9 +1544,8 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                 jsonObject.addProperty("UserType", prefManager.getUserType());
                 jsonObject.addProperty("CYMDBNET", prefManager.getDBName());
                 String url = "networkdata/";
-                String AccessToken = prefManager.getAccessToken();
-                ApiInterface apiInterface = RetrofitClient.getClient().create(ApiInterface.class);
-                Call<JsonObject> call = apiInterface.getNetworkData(url, "Bearer " + AccessToken, jsonObject);
+                ApiInterface apiInterface = RetrofitClient.getClient(MapActivity.this).create(ApiInterface.class);
+                Call<JsonObject> call = apiInterface.getNetworkData(url, jsonObject);
                 call.enqueue(new Callback<JsonObject>() {
                     @SuppressLint("SetTextI18n")
                     @Override
@@ -1759,8 +1636,8 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
         JsonObject jsonObject = new JsonObject();
         jsonObject.addProperty("Type", "ConsumerClass");
         jsonObject.addProperty("CYMDBNET", prefManager.getDBName());
-        ApiInterface apiInterface = RetrofitClient.getClient().create(ApiInterface.class);
-        Call<ConsumerModel> call = apiInterface.consumerData("Bearer " + prefManager.getAccessToken(), jsonObject);
+        ApiInterface apiInterface = RetrofitClient.getClient(MapActivity.this).create(ApiInterface.class);
+        Call<ConsumerModel> call = apiInterface.consumerData(jsonObject);
         call.enqueue(new Callback<ConsumerModel>() {
             @Override
             public void onResponse(Call<ConsumerModel> call, Response<ConsumerModel> response) {
@@ -1950,8 +1827,8 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
     private void addNewSectionDevices(JsonObject jsonObject) {
         progressBarLayout.setProcessText("Add New Section");
         progressBarLayout.setVisibility(View.VISIBLE);
-        ApiInterface apiInterface = RetrofitClient.getClient().create(ApiInterface.class);
-        Call<JsonObject> call = apiInterface.getNetworkData("NewConnectionData/", "Bearer " + prefManager.getAccessToken(), jsonObject);
+        ApiInterface apiInterface = RetrofitClient.getClient(MapActivity.this).create(ApiInterface.class);
+        Call<JsonObject> call = apiInterface.getNetworkData("NewConnectionData/", jsonObject);
         call.enqueue(new Callback<JsonObject>() {
             @SuppressLint("SetTextI18n")
             @Override
@@ -2011,7 +1888,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                             KmlDocument DistributionTransferKml = new KmlDocument();
                             DistributionTransferKml.parseGeoJSON(responseData1.getJSONObject("output").getJSONObject("dt_data2").toString());
                             KmlFeature.Styler styler = new TransferKmlStyler(Color.BLUE, binding.map);
-                            DistributionTransferOverLay = (FolderOverlay) DistributionTransferKml.mKmlRoot.buildOverlay(binding.map, null, styler, DistributionTransferKml);
+                            TwoWindingTransferOverLay = (FolderOverlay) DistributionTransferKml.mKmlRoot.buildOverlay(binding.map, null, styler, DistributionTransferKml);
 
                         }
 
@@ -2093,8 +1970,8 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
     private void addNewNSCSectionDevices(String sectionType, JsonObject jsonObject) {
         progressBarLayout.setProcessText("Add New Section");
         progressBarLayout.setVisibility(View.VISIBLE);
-        ApiInterface apiInterface = RetrofitClient.getClient().create(ApiInterface.class);
-        Call<JsonObject> call = apiInterface.getNetworkData("NewConnectionData/", "Bearer " + prefManager.getAccessToken(), jsonObject);
+        ApiInterface apiInterface = RetrofitClient.getClient(MapActivity.this).create(ApiInterface.class);
+        Call<JsonObject> call = apiInterface.getNetworkData("NewConnectionData/", jsonObject);
         call.enqueue(new Callback<JsonObject>() {
             @SuppressLint({"SetTextI18n", "SuspiciousIndentation"})
             @Override
@@ -2247,17 +2124,17 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                                 }
                             }
 
-                            if (UnBalencedKml != null) {
-                                UnBalencedKml.parseGeoJSON(String.valueOf(responseData1.getJSONObject("output").getJSONObject("ohunbal_data2")));
+                            if (UnBalancedKml != null) {
+                                UnBalancedKml.parseGeoJSON(String.valueOf(responseData1.getJSONObject("output").getJSONObject("ohunbal_data2")));
                                 KmlFeature.Styler styler = new UnbalanceKmlStyler(Color.BLACK, binding.map);
-                                FolderOverlay folderOverlay = (FolderOverlay) UnBalencedKml.mKmlRoot.buildOverlay(binding.map, null, styler, UnBalencedKml);
+                                FolderOverlay folderOverlay = (FolderOverlay) UnBalancedKml.mKmlRoot.buildOverlay(binding.map, null, styler, UnBalancedKml);
                                 UnBalanceFolderOverLay.add(folderOverlay);
                                 binding.map.invalidate();
                             } else {
-                                UnBalencedKml = new KmlDocument();
-                                UnBalencedKml.parseGeoJSON(String.valueOf(responseData1.getJSONObject("output").getJSONObject("ohunbal_data2")));
+                                UnBalancedKml = new KmlDocument();
+                                UnBalancedKml.parseGeoJSON(String.valueOf(responseData1.getJSONObject("output").getJSONObject("ohunbal_data2")));
                                 KmlFeature.Styler styler = new UnbalanceKmlStyler(Color.BLACK, binding.map);
-                                UnBalanceFolderOverLay = (FolderOverlay) UnBalencedKml.mKmlRoot.buildOverlay(binding.map, null, styler, UnBalencedKml);
+                                UnBalanceFolderOverLay = (FolderOverlay) UnBalancedKml.mKmlRoot.buildOverlay(binding.map, null, styler, UnBalancedKml);
                                 binding.map.getOverlays().add(UnBalanceFolderOverLay);
                                 binding.map.invalidate();
                             }
@@ -2296,16 +2173,16 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                                     geometry.put("coordinates", new JSONArray().put(latLon.getLongitude()).put(latLon.getLatitude()));
                                 }
                             }
-                            if (TransformerKml != null) {
-                                TransformerKml.parseGeoJSON(responseData1.getJSONObject("output").getJSONObject("dt_data2").toString());
+                            if (TwoWindingTransformerKml != null) {
+                                TwoWindingTransformerKml.parseGeoJSON(responseData1.getJSONObject("output").getJSONObject("dt_data2").toString());
                                 KmlFeature.Styler styler = new TransferKmlStyler(Color.BLUE, binding.map);
-                                FolderOverlay folderOverlay = (FolderOverlay) TransformerKml.mKmlRoot.buildOverlay(binding.map, null, styler, TransformerKml);
-                                DistributionTransferOverLay.add(folderOverlay);
+                                FolderOverlay folderOverlay = (FolderOverlay) TwoWindingTransformerKml.mKmlRoot.buildOverlay(binding.map, null, styler, TwoWindingTransformerKml);
+                                TwoWindingTransferOverLay.add(folderOverlay);
                             } else {
-                                TransformerKml = new KmlDocument();
-                                TransformerKml.parseGeoJSON(responseData1.getJSONObject("output").getJSONObject("dt_data2").toString());
+                                TwoWindingTransformerKml = new KmlDocument();
+                                TwoWindingTransformerKml.parseGeoJSON(responseData1.getJSONObject("output").getJSONObject("dt_data2").toString());
                                 KmlFeature.Styler styler = new TransferKmlStyler(Color.BLUE, binding.map);
-                                DistributionTransferOverLay = (FolderOverlay) TransformerKml.mKmlRoot.buildOverlay(binding.map, null, styler, TransformerKml);
+                                TwoWindingTransferOverLay = (FolderOverlay) TwoWindingTransformerKml.mKmlRoot.buildOverlay(binding.map, null, styler, TwoWindingTransformerKml);
                             }
 
                             boolean isTransformer = false;
@@ -2570,8 +2447,8 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
         deviceObject.addProperty("CYMDBNET", prefManager.getDBName());
         devicesArray.add(deviceObject);
         jsonObject.add("devices", devicesArray);
-        ApiInterface apiInterface = RetrofitClient.getClient().create(ApiInterface.class);
-        Call<DeleteSectionModel> call = apiInterface.deleteSection("Bearer " + prefManager.getAccessToken(), jsonObject);
+        ApiInterface apiInterface = RetrofitClient.getClient(MapActivity.this).create(ApiInterface.class);
+        Call<DeleteSectionModel> call = apiInterface.deleteSection(jsonObject);
         call.enqueue(new Callback<DeleteSectionModel>() {
             @Override
             public void onResponse(@NonNull Call<DeleteSectionModel> call, @NonNull Response<DeleteSectionModel> response) {
@@ -2760,8 +2637,8 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
         deviceObject.addProperty("CYMDBNET", prefManager.getDBName());
         devicesArray.add(deviceObject);
         jsonObject.add("devices", devicesArray);
-        ApiInterface apiInterface = RetrofitClient.getClient().create(ApiInterface.class);
-        Call<DeleteSectionModel> call = apiInterface.deleteSection("Bearer " + prefManager.getAccessToken(), jsonObject);
+        ApiInterface apiInterface = RetrofitClient.getClient(MapActivity.this).create(ApiInterface.class);
+        Call<DeleteSectionModel> call = apiInterface.deleteSection(jsonObject);
         call.enqueue(new Callback<DeleteSectionModel>() {
             @Override
             public void onResponse(@NonNull Call<DeleteSectionModel> call, @NonNull Response<DeleteSectionModel> response) {
@@ -2791,10 +2668,10 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                                             }
                                             break;
                                         case "5":
-                                            if (DistributionTransferOverLay != null) {
-                                                DistributionTransferOverLay.getItems().remove(DelDevice.get(delDeviceNumber));
-                                                transformerSectionId.remove(delDeviceNumber);
-                                                transformerList.remove(DelDevice.get(delDeviceNumber));
+                                            if (TwoWindingTransferOverLay != null) {
+                                                TwoWindingTransferOverLay.getItems().remove(DelDevice.get(delDeviceNumber));
+                                                twoWindingTransformerSectionId.remove(delDeviceNumber);
+                                                twoWindingTransformerList.remove(DelDevice.get(delDeviceNumber));
                                             }
                                             break;
                                         case "14":
@@ -2814,7 +2691,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                                         case "17":
                                             if (ShuntCapacitorOverLay != null) {
                                                 ShuntCapacitorOverLay.getItems().remove(DelDevice.get(delDeviceNumber));
-                                                capacitorSectionId.remove(delDeviceNumber);
+                                                shuntCapacitorSectionId.remove(delDeviceNumber);
                                                 capacitorList.remove(DelDevice.get(delDeviceNumber));
                                             }
                                             break;
@@ -2892,8 +2769,8 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
         jsonObject.addProperty("State", state);
         jsonObject.addProperty("CustomerNo", nearstConsumerNo);
         jsonObject.addProperty("CYMDBNET", prefManager.getDBName());
-        ApiInterface apiInterface = RetrofitClient.getClient().create(ApiInterface.class);
-        Call<LoadFlowEdtModel> call = apiInterface.LoadFlowEdt("Bearer " + prefManager.getAccessToken(), jsonObject);
+        ApiInterface apiInterface = RetrofitClient.getClient(MapActivity.this).create(ApiInterface.class);
+        Call<LoadFlowEdtModel> call = apiInterface.LoadFlowEdt(jsonObject);
         call.enqueue(new Callback<LoadFlowEdtModel>() {
             @SuppressLint("SetTextI18n")
             @Override
@@ -2993,12 +2870,12 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
         PrefManager prefManager = new PrefManager(context);
         new Thread(() -> {
             FeasibilityBinding binding = FeasibilityBinding.inflate(LayoutInflater.from(context));
-            ApiInterface apiInterface = RetrofitClient.getClient().create(ApiInterface.class);
+            ApiInterface apiInterface = RetrofitClient.getClient(MapActivity.this).create(ApiInterface.class);
             JsonObject jsonObject = new JsonObject();
             jsonObject.addProperty("UserType", prefManager.getType());
             jsonObject.addProperty("CYMDBNET", prefManager.getDBName());
             jsonObject.addProperty("DatabaseType", "NewConnection");
-            Call<NewConnectionModel> call = apiInterface.getNewConnectionData("Bearer " + prefManager.getAccessToken(), jsonObject);
+            Call<NewConnectionModel> call = apiInterface.getNewConnectionData(jsonObject);
             call.enqueue(new Callback<NewConnectionModel>() {
                 @Override
                 public void onResponse(@NonNull Call<NewConnectionModel> call, @NonNull Response<NewConnectionModel> response) {
@@ -3095,12 +2972,8 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                     binding.map.getOverlayManager().add(CircuitBreakerOverLay);
                 }
 
-                if (DistributionTransferOverLay != null && !binding.map.getOverlays().contains(DistributionTransferOverLay)) {
-                    binding.map.getOverlayManager().add(DistributionTransferOverLay);
-                }
-
-                if (SectionLizerOverLay != null && !binding.map.getOverlays().contains(SectionLizerOverLay)) {
-                    binding.map.getOverlayManager().add(SectionLizerOverLay);
+                if (TwoWindingTransferOverLay != null && !binding.map.getOverlays().contains(TwoWindingTransferOverLay)) {
+                    binding.map.getOverlayManager().add(TwoWindingTransferOverLay);
                 }
 
                 if (FuseOverLay != null && !binding.map.getOverlays().contains(FuseOverLay)) {
@@ -3156,12 +3029,8 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                 binding.map.getOverlayManager().remove(CircuitBreakerOverLay);
             }
 
-            if (binding.map.getOverlays().contains(DistributionTransferOverLay)) {
-                binding.map.getOverlayManager().remove(DistributionTransferOverLay);
-            }
-
-            if (binding.map.getOverlays().contains(SectionLizerOverLay)) {
-                binding.map.getOverlayManager().remove(SectionLizerOverLay);
+            if (binding.map.getOverlays().contains(TwoWindingTransferOverLay)) {
+                binding.map.getOverlayManager().remove(TwoWindingTransferOverLay);
             }
 
             if (binding.map.getOverlays().contains(FuseOverLay)) {
@@ -3235,8 +3104,8 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                 jsonObject.addProperty("UserType", prefManager.getUserType());
                 jsonObject.addProperty("CYMDBNET", prefManager.getDBName());
                 String AccessToken = prefManager.getAccessToken();
-                ApiInterface apiInterface = RetrofitClient.getClient().create(ApiInterface.class);
-                Call<JsonObject> call = apiInterface.getNetworkData("networkdata/", "Bearer " + AccessToken, jsonObject);
+                ApiInterface apiInterface = RetrofitClient.getClient(MapActivity.this).create(ApiInterface.class);
+                Call<JsonObject> call = apiInterface.getNetworkData("networkdata/", jsonObject);
                 call.enqueue(new Callback<JsonObject>() {
                     @SuppressLint("SetTextI18n")
                     @Override
@@ -3433,11 +3302,11 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
             }
         }
 
-        if (transformerList != null && !transformerList.isEmpty()) {
-            for (int i = 0; i < transformerList.size(); i++) {
+        if (twoWindingTransformerList != null && !twoWindingTransformerList.isEmpty()) {
+            for (int i = 0; i < twoWindingTransformerList.size(); i++) {
                 @SuppressLint("UseCompatLoadingForDrawables") Drawable drawable = getResources().getDrawable(R.drawable.transformer);
                 Bitmap bitmap = drawableToBitmap(drawable);
-                transformerList.get(i).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBitmapColor(bitmap, Color.BLACK), 0, 93)));
+                twoWindingTransformerList.get(i).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBitmapColor(bitmap, Color.BLACK), 0, 93)));
             }
         }
 
@@ -3486,133 +3355,74 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
 
     private void LoadFlowAnalysis(JsonObject jsonObject) {
         progressBarLayout.setProcessText("Load-Flow Analysis Run...");
-        progressBarLayout.setVisibility(View.VISIBLE);
+        progressBarLayout.setVisibility(VISIBLE);
         new Thread(new Runnable() {
             @Override
             public void run() {
-                try {
-                    ApiInterface apiInterface = RetrofitClient.getClient().create(ApiInterface.class);
-                    Call<LoadFlowModel> call = apiInterface.LoadFlow("Bearer " + prefManager.getAccessToken(), jsonObject);
-                    call.enqueue(new Callback<LoadFlowModel>() {
-                        @Override
-                        public void onResponse(@NonNull Call<LoadFlowModel> call, @NonNull Response<LoadFlowModel> response) {
-                            if (response.code() == 200) {
-                                ErrorPdfLogger.logAnalysis(MapActivity.this, "POST", "loadflow/", "Success:" + response.code() + " LoadFlowAnalysis: " + response.message()
-                                        + "jsonObject : " + jsonObject
-                                        + "CYMDBNET : " + prefManager.getDBName()
-                                        + "AccessToken : " + prefManager.getAccessToken());
-                                try {
-                                    binding.reportBtn.setVisibility(View.GONE);
-                                    progressBarLayout.setVisibility(View.GONE);
-                                    LoadFlowModel loadFlowModel = response.body();
-                                    assert loadFlowModel != null;
-                                    if (loadFlowModel.getOutput().getStatus().contains("Success")) {
-                                        overVolatgeCount = loadFlowModel.getOutput().getOverVoltage().size();
-                                        underVolatgeCount = loadFlowModel.getOutput().getUndervoltage().size();
-                                        overLoadCount = loadFlowModel.getOutput().getOverload().size();
+                Retrofit retrofit = RetrofitClient.getClient(MapActivity.this);
+                ApiInterface apiInterface = retrofit.create(ApiInterface.class);
+                Call<LoadFlowModel> call = apiInterface.LoadFlow(jsonObject);
+                call.enqueue(new Callback<LoadFlowModel>() {
+                    @Override
+                    public void onResponse(@NonNull Call<LoadFlowModel> call, @NonNull Response<LoadFlowModel> response) {
+                        if (response.code() == 200) {
+                            try {
+                                binding.reportBtn.setVisibility(GONE);
+                                progressBarLayout.setVisibility(GONE);
+                                LoadFlowModel loadFlowModel = response.body();
+                                assert loadFlowModel != null;
+                                if (!loadFlowModel.getOutput().getStatus().contains("Failed")) {
+                                    overLoadCount = loadFlowModel.getOutput().getOverload().size();
+                                    overVolatgeCount = loadFlowModel.getOutput().getOverVoltage().size();
+                                    underVolatgeCount = loadFlowModel.getOutput().getUndervoltage().size();
 
-                                        if (CaPolylineList != null && !CaPolylineList.isEmpty()) {
-                                            for (int j = 0; j < CaPolylineList.size(); j++) {
-                                                CaPolylineList.get(j).getPaint().setColor(Color.BLACK);
-                                            }
+                                    if (CaPolylineList != null && !CaPolylineList.isEmpty()) {
+                                        for (int j = 0; j < CaPolylineList.size(); j++) {
+                                            CaPolylineList.get(j).getPaint().setColor(Color.BLACK);
                                         }
-
-                                        if (ohPolylineList != null && !ohPolylineList.isEmpty()) {
-                                            for (int j = 0; j < ohPolylineList.size(); j++) {
-                                                ohPolylineList.get(j).getPaint().setColor(Color.BLACK);
-                                            }
-                                        }
-
-                                        if (unBalPolylineList != null && !unBalPolylineList.isEmpty()) {
-                                            for (int j = 0; j < unBalPolylineList.size(); j++) {
-                                                unBalPolylineList.get(j).getPaint().setColor(Color.BLACK);
-                                            }
-                                        }
-                                        new LoadFlowAnalysis(response.body()).execute();
-                                        List<LoadFlowModel.Output.Message> messageList = loadFlowModel.getOutput().getMessage();
-                                        if (messageList != null && !messageList.isEmpty()) {
-                                            runOnUiThread(() -> {
-                                                LinearLayout logPanel = findViewById(R.id.log_panel);
-                                                LinearLayout tableLayout = findViewById(R.id.tableLayout);
-                                                ImageView closeBtn = findViewById(R.id.closeBtn);
-
-                                                logPanel.setVisibility(View.VISIBLE);
-                                                tableLayout.removeAllViews();
-                                                closeBtn.setOnClickListener(v -> logPanel.setVisibility(View.GONE));
-
-                                                for (LoadFlowModel.Output.Message msg : messageList) {
-                                                    TableRow row = new TableRow(MapActivity.this);
-
-                                                    TableLayout.LayoutParams rowParams = new TableLayout.LayoutParams(
-                                                            TableLayout.LayoutParams.MATCH_PARENT,
-                                                            TableLayout.LayoutParams.WRAP_CONTENT
-                                                    );
-                                                    rowParams.setMargins(0, 1, 0, 0);
-                                                    row.setLayoutParams(rowParams);
-
-                                                    row.addView(createTextView(msg.getSeverity()));
-                                                    row.addView(createTextView(String.valueOf(msg.getCode())));
-                                                    row.addView(createTextView(msg.getText()));
-
-                                                    tableLayout.addView(row);
-                                                }
-
-                                            });
-                                        }
-
-                                    } else {
-                                        ErrorPdfLogger.logAnalysis(MapActivity.this, "POST", "loadflow/", "Error:" + response.code() + " LoadFlowAnalysis: " + response.message()
-                                                + "jsonObject : " + jsonObject
-                                                + "CYMDBNET : " + prefManager.getDBName()
-                                                + "AccessToken : " + prefManager.getAccessToken());
-                                        Snackbar.make(binding.getRoot(), "There is a technical issue. Please check the license.", Snackbar.LENGTH_SHORT)
-                                                .setAction("Retry", new View.OnClickListener() {
-                                                    @Override
-                                                    public void onClick(View v) {
-                                                        LoadFlowAnalysis(jsonObject);
-                                                    }
-                                                }).show();
                                     }
 
-                                } catch (Exception e) {
-                                    ErrorPdfLogger.logAnalysis(MapActivity.this, e);
-                                    Config.isLoadFlow = false;
-                                    binding.reportBtn.setVisibility(View.GONE);
-                                    progressBarLayout.setVisibility(View.GONE);
-                                    Log.d("Exception", Objects.requireNonNull(e.getMessage()));
-                                }
-                            } else {
-                                ErrorPdfLogger.logAnalysis(MapActivity.this, "POST", "loadflow/", "Error:" + response.code() + " LoadFlowAnalysis: " + response.message()
-                                        + "jsonObject : " + jsonObject
-                                        + "CYMDBNET : " + prefManager.getDBName()
-                                        + "AccessToken : " + prefManager.getAccessToken());
-                                Config.isLoadFlow = false;
-                                binding.reportBtn.setVisibility(View.GONE);
-                                progressBarLayout.setVisibility(View.GONE);
-                                Snackbar snack = Snackbar.make(findViewById(android.R.id.content), response.message() + " - " + response.code(), Snackbar.LENGTH_SHORT);
-                                snack.show();
-                            }
-                        }
-
-                        @Override
-                        public void onFailure(@NonNull Call<LoadFlowModel> call, @NonNull Throwable t) {
-                            ErrorPdfLogger.logAnalysis(MapActivity.this, "POST", "loadflow/", Log.getStackTraceString(t));
-                            Config.isLoadFlow = false;
-                            binding.reportBtn.setVisibility(View.GONE);
-                            progressBarLayout.setVisibility(View.GONE);
-                            Snackbar.make(binding.getRoot(), getString(R.string.error_msg), Snackbar.LENGTH_SHORT)
-                                    .setAction("Retry", new View.OnClickListener() {
-                                        @Override
-                                        public void onClick(View v) {
-                                            LoadFlowAnalysis(jsonObject);
+                                    if (ohPolylineList != null && !ohPolylineList.isEmpty()) {
+                                        for (int j = 0; j < ohPolylineList.size(); j++) {
+                                            ohPolylineList.get(j).getPaint().setColor(Color.BLACK);
                                         }
-                                    }).show();
+                                    }
+
+                                    if (unBalPolylineList != null && !unBalPolylineList.isEmpty()) {
+                                        for (int j = 0; j < unBalPolylineList.size(); j++) {
+                                            unBalPolylineList.get(j).getPaint().setColor(Color.BLACK);
+                                        }
+                                    }
+
+                                    new LoadFlowAnalysis(response.body()).execute();
+
+                                } else {
+                                    Snackbar.make(binding.getRoot(), getString(R.string.error_msg), Snackbar.LENGTH_LONG).show();
+                                }
+                            } catch (Exception e) {
+                                Config.isLoadFlow = false;
+                                binding.reportBtn.setVisibility(GONE);
+                                progressBarLayout.setVisibility(GONE);
+                                Log.d("Exception", e.getLocalizedMessage());
+                            }
+                        } else {
+                            Config.isLoadFlow = false;
+                            binding.reportBtn.setVisibility(GONE);
+                            progressBarLayout.setVisibility(GONE);
+                            Snackbar snack = Snackbar.make(findViewById(android.R.id.content), response.message() + " - " + response.code(), Snackbar.LENGTH_SHORT);
+                            snack.show();
                         }
-                    });
-                } catch (Exception e) {
-                    progressBarLayout.setVisibility(View.GONE);
-                    Log.d("Exception", Objects.requireNonNull(e.getLocalizedMessage()));
-                }
+                    }
+
+                    @Override
+                    public void onFailure(@NonNull Call<LoadFlowModel> call, @NonNull Throwable t) {
+                        Config.isLoadFlow = false;
+                        binding.reportBtn.setVisibility(GONE);
+                        progressBarLayout.setVisibility(GONE);
+                        Snackbar snack = Snackbar.make(findViewById(android.R.id.content), getString(R.string.error_msg), Snackbar.LENGTH_SHORT);
+                        snack.show();
+                    }
+                });
             }
         }).start();
     }
@@ -3638,8 +3448,8 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
     private void ShortCircuitAnalysis(JsonObject jsonObject) {
         progressBarLayout.setProcessText("Short Circuit Analysis Run..");
         progressBarLayout.setVisibility(View.VISIBLE);
-        ApiInterface apiInterface = RetrofitClient.getClient().create(ApiInterface.class);
-        Call<ShortCircuitModel> call = apiInterface.ShortCircuit("Bearer " + prefManager.getAccessToken(), jsonObject);
+        ApiInterface apiInterface = RetrofitClient.getClient(MapActivity.this).create(ApiInterface.class);
+        Call<ShortCircuitModel> call = apiInterface.ShortCircuit(jsonObject);
         call.enqueue(new Callback<ShortCircuitModel>() {
             @Override
             public void onResponse(@NonNull Call<ShortCircuitModel> call, @NonNull Response<ShortCircuitModel> response) {
@@ -3744,8 +3554,8 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
     private void LoadAllocationAnalysis(JsonObject jsonObject) {
         progressBarLayout.setProcessText("Load Allocation Analysis Run...");
         progressBarLayout.setVisibility(View.VISIBLE);
-        ApiInterface apiInterface = RetrofitClient.getClient().create(ApiInterface.class);
-        Call<LoadAllocationModel> call = apiInterface.LoadAllocation("Bearer " + prefManager.getAccessToken(), jsonObject);
+        ApiInterface apiInterface = RetrofitClient.getClient(MapActivity.this).create(ApiInterface.class);
+        Call<LoadAllocationModel> call = apiInterface.LoadAllocation(jsonObject);
         call.enqueue(new Callback<LoadAllocationModel>() {
             @Override
             public void onResponse(@NonNull Call<LoadAllocationModel> call, @NonNull Response<LoadAllocationModel> response) {
@@ -3804,8 +3614,8 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
             jsonObject.addProperty("Direction", "Upstream");
             jsonObject.addProperty("UserType", prefManager.getUserType());
             jsonObject.addProperty("CYMDBNET", prefManager.getDBName());
-            ApiInterface apiInterface = RetrofitClient.getClient().create(ApiInterface.class);
-            Call<Tracing> call = apiInterface.getTracingData("Bearer " + prefManager.getAccessToken(), jsonObject);
+            ApiInterface apiInterface = RetrofitClient.getClient(MapActivity.this).create(ApiInterface.class);
+            Call<Tracing> call = apiInterface.getTracingData(jsonObject);
             call.enqueue(new Callback<Tracing>() {
                 @Override
                 public void onResponse(@NonNull Call<Tracing> call, @NonNull Response<Tracing> response) {
@@ -3869,8 +3679,8 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
             jsonObject.addProperty("Direction", "Downstream");
             jsonObject.addProperty("UserType", prefManager.getUserType());
             jsonObject.addProperty("CYMDBNET", prefManager.getDBName());
-            ApiInterface apiInterface = RetrofitClient.getClient().create(ApiInterface.class);
-            Call<Tracing> call = apiInterface.getTracingData("Bearer " + prefManager.getAccessToken(), jsonObject);
+            ApiInterface apiInterface = RetrofitClient.getClient(MapActivity.this).create(ApiInterface.class);
+            Call<Tracing> call = apiInterface.getTracingData(jsonObject);
             call.enqueue(new Callback<Tracing>() {
                 @Override
                 public void onResponse(@NonNull Call<Tracing> call, @NonNull Response<Tracing> response) {
@@ -3960,12 +3770,12 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
     }
 
     private void getTopology(JsonArray jsonArray) {
-        ApiInterface apiInterface = RetrofitClient.getClient().create(ApiInterface.class);
+        ApiInterface apiInterface = RetrofitClient.getClient(MapActivity.this).create(ApiInterface.class);
         JsonObject jsonObject = new JsonObject();
         jsonObject.add("NetworkId", jsonArray);
         jsonObject.addProperty("UserType", prefManager.getUserType());
         jsonObject.addProperty("CYMDBNET", prefManager.getDBName());
-        Call<Topology> call = apiInterface.getTopologyData("Bearer " + prefManager.getAccessToken(), jsonObject);
+        Call<Topology> call = apiInterface.getTopologyData(jsonObject);
         call.enqueue(new Callback<Topology>() {
             @Override
             public void onResponse(@NonNull Call<Topology> call, @NonNull Response<Topology> response) {
@@ -4039,7 +3849,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                                 type = new DType(topology.getOutput().getSourcenode().get(i), 41);
                                 list.add(type);
                             }
-                            Continent continent = new Continent("source Node" + " " + "(" + list.size() + ")", list);
+                            Continent continent = new Continent("source" + " " + "(" + list.size() + ")", list);
                             continentList.add(continent);
                         }
                         adapter = new ExpandableDeviceAdapter(MapActivity.this, continentList);
@@ -4078,7 +3888,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
     }
 
     private void getFeederNavigationData() {
-        ApiInterface apiInterface = RetrofitClient.getClient().create(ApiInterface.class);
+        ApiInterface apiInterface = RetrofitClient.getClient(MapActivity.this).create(ApiInterface.class);
         JsonObject jsonObject = new JsonObject();
         jsonObject.add("NetworkId", new JsonArray());
         jsonObject.addProperty("UserType", prefManager.getUserType());
@@ -4091,7 +3901,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
         jsonObject.addProperty("DashBoardType", "Database");
         jsonObject.addProperty("CYMDBNET", prefManager.getDBName());
         jsonObject.addProperty("Mode", "Mobile");
-        Call<DatabaseModel> call = apiInterface.DatabaseList("Bearer " + prefManager.getAccessToken(), jsonObject);
+        Call<DatabaseModel> call = apiInterface.DatabaseList(jsonObject);
         call.enqueue(new Callback<DatabaseModel>() {
             @Override
             public void onResponse(@NonNull Call<DatabaseModel> call, @NonNull Response<DatabaseModel> response) {
@@ -4298,7 +4108,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
     }
 
     private void getFeederGroupData(FeederTreeNode feederTreeNode, Runnable onLoaded) {
-        ApiInterface apiInterface = RetrofitClient.getClient().create(ApiInterface.class);
+        ApiInterface apiInterface = RetrofitClient.getClient(MapActivity.this).create(ApiInterface.class);
         JsonObject jsonObject = new JsonObject();
         String requestGroup3 = feederTreeNode.getGroup3Value() != null ? feederTreeNode.getGroup3Value() : "";
         String requestGroup2 = "Group2".equals(feederTreeNode.getGroupType()) ? feederTreeNode.getGroupValue() : feederTreeNode.getGroup2Value() != null ? feederTreeNode.getGroup2Value() : "";
@@ -4314,7 +4124,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
         jsonObject.addProperty("DashBoardType", "Group");
         jsonObject.addProperty("CYMDBNET", prefManager.getDBName());
         jsonObject.addProperty("Mode", "Mobile");
-        Call<DatabaseModel> call = apiInterface.DatabaseList("Bearer " + prefManager.getAccessToken(), jsonObject);
+        Call<DatabaseModel> call = apiInterface.DatabaseList(jsonObject);
         call.enqueue(new Callback<DatabaseModel>() {
             @Override
             public void onResponse(@NonNull Call<DatabaseModel> call, @NonNull Response<DatabaseModel> response) {
@@ -4442,6 +4252,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
             }
         });
     }
+
     private void applyCheckedFeeders() {
         ArrayList<String> loadedFeeders = new ArrayList<>(rvAdapter.getSelectedItems());
         ArrayList<String> feedersToLoad = new ArrayList<>();
@@ -4580,7 +4391,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                         }
 
                         if (geoPoint != null) {
-                            mc.animateTo(geoPoint, 27.0, 0L);
+                            binding.map.getController().animateTo(geoPoint, 27.0, 0L);
                             binding.map.getController().setCenter(geoPoint);
                             binding.map.invalidate();
                             isSourceLocated = true;
@@ -4681,8 +4492,8 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
             jsonObject.addProperty("UserType", userType);
             jsonObject.addProperty("CYMDBNET", prefManager.getDBName());
             String AccessToken = prefManager.getAccessToken();
-            ApiInterface apiInterface = RetrofitClient.getClient().create(ApiInterface.class);
-            Call<ZoomToLayer> call = apiInterface.getNetworkZoomToLayer("Bearer " + AccessToken, jsonObject);
+            ApiInterface apiInterface = RetrofitClient.getClient(MapActivity.this).create(ApiInterface.class);
+            Call<ZoomToLayer> call = apiInterface.getNetworkZoomToLayer(jsonObject);
             call.enqueue(new Callback<ZoomToLayer>() {
                 @Override
                 public void onResponse(@NonNull Call<ZoomToLayer> call, @NonNull Response<ZoomToLayer> response) {
@@ -4710,8 +4521,8 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                                                     highlightLoadFlowDevice(reclosureSectionId.get(zoomToLayer.getOutput().get(0).getDeviceNumber()), zoomToLayer.getOutput().get(0).getDeviceType().toString(), zoomToLayer.getOutput().get(0).getDeviceNumber());
                                                 }
                                             } else if (zoomToLayer.getOutput().get(0).getDeviceType().toString().contains("5")) {
-                                                if (transformerSectionId.get(zoomToLayer.getOutput().get(0).getDeviceNumber()) != null) {
-                                                    highlightLoadFlowDevice(transformerSectionId.get(zoomToLayer.getOutput().get(0).getDeviceNumber()), zoomToLayer.getOutput().get(0).getDeviceType().toString(), zoomToLayer.getOutput().get(0).getDeviceNumber());
+                                                if (twoWindingTransformerSectionId.get(zoomToLayer.getOutput().get(0).getDeviceNumber()) != null) {
+                                                    highlightLoadFlowDevice(twoWindingTransformerSectionId.get(zoomToLayer.getOutput().get(0).getDeviceNumber()), zoomToLayer.getOutput().get(0).getDeviceType().toString(), zoomToLayer.getOutput().get(0).getDeviceNumber());
                                                 }
                                             } else if (zoomToLayer.getOutput().get(0).getDeviceType().toString().contains("14")) {
                                                 if (fuseSectionId.get(zoomToLayer.getOutput().get(0).getDeviceNumber()) != null) {
@@ -4722,8 +4533,8 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                                                     highlightLoadFlowDevice(switchSectionId.get(zoomToLayer.getOutput().get(0).getDeviceNumber()), zoomToLayer.getOutput().get(0).getDeviceType().toString(), zoomToLayer.getOutput().get(0).getDeviceNumber());
                                                 }
                                             } else if (zoomToLayer.getOutput().get(0).getDeviceType().toString().contains("61")) {
-                                                if (capacitorSectionId.get(zoomToLayer.getOutput().get(0).getDeviceNumber()) != null) {
-                                                    highlightLoadFlowDevice(capacitorSectionId.get(zoomToLayer.getOutput().get(0).getDeviceNumber()), zoomToLayer.getOutput().get(0).getDeviceType().toString(), zoomToLayer.getOutput().get(0).getDeviceNumber());
+                                                if (shuntCapacitorSectionId.get(zoomToLayer.getOutput().get(0).getDeviceNumber()) != null) {
+                                                    highlightLoadFlowDevice(shuntCapacitorSectionId.get(zoomToLayer.getOutput().get(0).getDeviceNumber()), zoomToLayer.getOutput().get(0).getDeviceType().toString(), zoomToLayer.getOutput().get(0).getDeviceNumber());
                                                 }
                                             } else if (zoomToLayer.getOutput().get(0).getDeviceType().toString().contains("20")) {
                                                 if (spotloadSectionId.get(zoomToLayer.getOutput().get(0).getDeviceNumber()) != null) {
@@ -4740,8 +4551,8 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                                                     highlightShortCircuitDevice(reclosureSectionId.get(zoomToLayer.getOutput().get(0).getDeviceNumber()), zoomToLayer.getOutput().get(0).getDeviceType().toString(), zoomToLayer.getOutput().get(0).getDeviceNumber());
                                                 }
                                             } else if (zoomToLayer.getOutput().get(0).getDeviceType().toString().contains("5")) {
-                                                if (transformerSectionId.get(zoomToLayer.getOutput().get(0).getDeviceNumber()) != null) {
-                                                    highlightShortCircuitDevice(transformerSectionId.get(zoomToLayer.getOutput().get(0).getDeviceNumber()), zoomToLayer.getOutput().get(0).getDeviceType().toString(), zoomToLayer.getOutput().get(0).getDeviceNumber());
+                                                if (twoWindingTransformerSectionId.get(zoomToLayer.getOutput().get(0).getDeviceNumber()) != null) {
+                                                    highlightShortCircuitDevice(twoWindingTransformerSectionId.get(zoomToLayer.getOutput().get(0).getDeviceNumber()), zoomToLayer.getOutput().get(0).getDeviceType().toString(), zoomToLayer.getOutput().get(0).getDeviceNumber());
                                                 }
                                             } else if (zoomToLayer.getOutput().get(0).getDeviceType().toString().contains("14")) {
                                                 if (fuseSectionId.get(zoomToLayer.getOutput().get(0).getDeviceNumber()) != null) {
@@ -4752,8 +4563,8 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                                                     highlightShortCircuitDevice(switchSectionId.get(zoomToLayer.getOutput().get(0).getDeviceNumber()), zoomToLayer.getOutput().get(0).getDeviceType().toString(), zoomToLayer.getOutput().get(0).getDeviceNumber());
                                                 }
                                             } else if (zoomToLayer.getOutput().get(0).getDeviceType().toString().contains("61")) {
-                                                if (capacitorSectionId.get(zoomToLayer.getOutput().get(0).getDeviceNumber()) != null) {
-                                                    highlightShortCircuitDevice(capacitorSectionId.get(zoomToLayer.getOutput().get(0).getDeviceNumber()), zoomToLayer.getOutput().get(0).getDeviceType().toString(), zoomToLayer.getOutput().get(0).getDeviceNumber());
+                                                if (shuntCapacitorSectionId.get(zoomToLayer.getOutput().get(0).getDeviceNumber()) != null) {
+                                                    highlightShortCircuitDevice(shuntCapacitorSectionId.get(zoomToLayer.getOutput().get(0).getDeviceNumber()), zoomToLayer.getOutput().get(0).getDeviceType().toString(), zoomToLayer.getOutput().get(0).getDeviceNumber());
                                                 }
                                             } else if (zoomToLayer.getOutput().get(0).getDeviceType().toString().contains("20")) {
                                                 if (spotloadSectionId.get(zoomToLayer.getOutput().get(0).getDeviceNumber()) != null) {
@@ -4770,8 +4581,8 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                                                     highlightDevice(reclosureSectionId.get(zoomToLayer.getOutput().get(0).getDeviceNumber()), zoomToLayer.getOutput().get(0).getDeviceType().toString(), zoomToLayer.getOutput().get(0).getDeviceNumber());
                                                 }
                                             } else if (zoomToLayer.getOutput().get(0).getDeviceType().toString().contains("5")) {
-                                                if (transformerSectionId.get(zoomToLayer.getOutput().get(0).getDeviceNumber()) != null) {
-                                                    highlightDevice(transformerSectionId.get(zoomToLayer.getOutput().get(0).getDeviceNumber()), zoomToLayer.getOutput().get(0).getDeviceType().toString(), zoomToLayer.getOutput().get(0).getDeviceNumber());
+                                                if (twoWindingTransformerSectionId.get(zoomToLayer.getOutput().get(0).getDeviceNumber()) != null) {
+                                                    highlightDevice(twoWindingTransformerSectionId.get(zoomToLayer.getOutput().get(0).getDeviceNumber()), zoomToLayer.getOutput().get(0).getDeviceType().toString(), zoomToLayer.getOutput().get(0).getDeviceNumber());
                                                 }
                                             } else if (zoomToLayer.getOutput().get(0).getDeviceType().toString().contains("14")) {
                                                 if (fuseSectionId.get(zoomToLayer.getOutput().get(0).getDeviceNumber()) != null) {
@@ -4782,8 +4593,8 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                                                     highlightDevice(switchSectionId.get(zoomToLayer.getOutput().get(0).getDeviceNumber()), zoomToLayer.getOutput().get(0).getDeviceType().toString(), zoomToLayer.getOutput().get(0).getDeviceNumber());
                                                 }
                                             } else if (zoomToLayer.getOutput().get(0).getDeviceType().toString().contains("61")) {
-                                                if (capacitorSectionId.get(zoomToLayer.getOutput().get(0).getDeviceNumber()) != null) {
-                                                    highlightDevice(capacitorSectionId.get(zoomToLayer.getOutput().get(0).getDeviceNumber()), zoomToLayer.getOutput().get(0).getDeviceType().toString(), zoomToLayer.getOutput().get(0).getDeviceNumber());
+                                                if (shuntCapacitorSectionId.get(zoomToLayer.getOutput().get(0).getDeviceNumber()) != null) {
+                                                    highlightDevice(shuntCapacitorSectionId.get(zoomToLayer.getOutput().get(0).getDeviceNumber()), zoomToLayer.getOutput().get(0).getDeviceType().toString(), zoomToLayer.getOutput().get(0).getDeviceNumber());
                                                 }
                                             } else if (zoomToLayer.getOutput().get(0).getDeviceType().toString().contains("20")) {
                                                 if (spotloadSectionId.get(zoomToLayer.getOutput().get(0).getDeviceNumber()) != null) {
@@ -4793,7 +4604,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                                         }
                                     }
                                     GeoPoint geoPoint = UTMConversion.convert(x, y);
-                                    mc.animateTo(geoPoint, 27.0, 0L);
+                                    binding.map.getController().animateTo(geoPoint, 27.0, 0L);
                                     binding.map.getController().setCenter(geoPoint);
                                     binding.map.invalidate();
                                 } else {
@@ -4875,11 +4686,11 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                 }
             }
 
-            if (transformerList != null && !transformerList.isEmpty()) {
-                for (int i = 0; i < transformerList.size(); i++) {
+            if (twoWindingTransformerList != null && !twoWindingTransformerList.isEmpty()) {
+                for (int i = 0; i < twoWindingTransformerList.size(); i++) {
                     @SuppressLint("UseCompatLoadingForDrawables") Drawable drawable = getResources().getDrawable(R.drawable.transformer);
                     Bitmap bitmap = drawableToBitmap(drawable);
-                    transformerList.get(i).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBitmapColor(bitmap, Color.BLACK), 0, 93)));
+                    twoWindingTransformerList.get(i).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBitmapColor(bitmap, Color.BLACK), 0, 93)));
                 }
             }
 
@@ -4944,10 +4755,10 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                         Objects.requireNonNull(breakerSectionId.get(loadFlowOverVoltageSectionId.get(i))).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBitmapColor(bitmap, Color.parseColor(overVoltageColors)), 0, 95)));
                     }
 
-                    if (transformerSectionId.containsKey(loadFlowOverVoltageSectionId.get(i))) {
+                    if (twoWindingTransformerSectionId.containsKey(loadFlowOverVoltageSectionId.get(i))) {
                         @SuppressLint("UseCompatLoadingForDrawables") Drawable drawable = getResources().getDrawable(R.drawable.transformer);
                         Bitmap bitmap = drawableToBitmap(drawable);
-                        Objects.requireNonNull(transformerSectionId.get(loadFlowOverVoltageSectionId.get(i))).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBitmapColor(bitmap, Color.parseColor(overVoltageColors)), 0, 93)));
+                        Objects.requireNonNull(twoWindingTransformerSectionId.get(loadFlowOverVoltageSectionId.get(i))).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBitmapColor(bitmap, Color.parseColor(overVoltageColors)), 0, 93)));
                     }
 
                     if (fuseSectionId.containsKey(loadFlowOverVoltageSectionId.get(i))) {
@@ -4969,8 +4780,8 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                         Objects.requireNonNull(switchSectionId.get(loadFlowOverVoltageSectionId.get(i))).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBitmapColor(paddedBitmap, Color.parseColor(overVoltageColors)), 0, 0)));
                     }
 
-                    if (capacitorSectionId.containsKey(loadFlowOverVoltageSectionId.get(i))) {
-                        Objects.requireNonNull(capacitorSectionId.get(loadFlowOverVoltageSectionId.get(i))).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBgTransparentBitmapColor(BitmapImg.Shuntcapacitor(), Color.parseColor(overVoltageColors)), 90, 0)));
+                    if (shuntCapacitorSectionId.containsKey(loadFlowOverVoltageSectionId.get(i))) {
+                        Objects.requireNonNull(shuntCapacitorSectionId.get(loadFlowOverVoltageSectionId.get(i))).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBgTransparentBitmapColor(BitmapImg.Shuntcapacitor(), Color.parseColor(overVoltageColors)), 90, 0)));
                     }
 
                     if (spotloadSectionId.containsKey(loadFlowOverVoltageSectionId.get(i))) {
@@ -5010,10 +4821,10 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                         Objects.requireNonNull(breakerSectionId.get(loadFlowUnderVoltageSectionId.get(i))).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBitmapColor(bitmap, Color.parseColor(underVoltageColors)), 0, 95)));
                     }
 
-                    if (transformerSectionId.containsKey(loadFlowUnderVoltageSectionId.get(i))) {
+                    if (twoWindingTransformerSectionId.containsKey(loadFlowUnderVoltageSectionId.get(i))) {
                         @SuppressLint("UseCompatLoadingForDrawables") Drawable drawable = getResources().getDrawable(R.drawable.transformer);
                         Bitmap bitmap = drawableToBitmap(drawable);
-                        Objects.requireNonNull(transformerSectionId.get(loadFlowUnderVoltageSectionId.get(i))).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBitmapColor(bitmap, Color.parseColor(underVoltageColors)), 0, 93)));
+                        Objects.requireNonNull(twoWindingTransformerSectionId.get(loadFlowUnderVoltageSectionId.get(i))).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBitmapColor(bitmap, Color.parseColor(underVoltageColors)), 0, 93)));
                     }
 
                     if (fuseSectionId.containsKey(loadFlowUnderVoltageSectionId.get(i))) {
@@ -5035,8 +4846,8 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                         Objects.requireNonNull(switchSectionId.get(loadFlowUnderVoltageSectionId.get(i))).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBitmapColor(paddedBitmap, Color.parseColor(underVoltageColors)), 0, 0)));
                     }
 
-                    if (capacitorSectionId.containsKey(loadFlowUnderVoltageSectionId.get(i))) {
-                        Objects.requireNonNull(capacitorSectionId.get(loadFlowUnderVoltageSectionId.get(i))).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBgTransparentBitmapColor(BitmapImg.Shuntcapacitor(), Color.parseColor(underVoltageColors)), 90, 0)));
+                    if (shuntCapacitorSectionId.containsKey(loadFlowUnderVoltageSectionId.get(i))) {
+                        Objects.requireNonNull(shuntCapacitorSectionId.get(loadFlowUnderVoltageSectionId.get(i))).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBgTransparentBitmapColor(BitmapImg.Shuntcapacitor(), Color.parseColor(underVoltageColors)), 90, 0)));
                     }
 
                     if (spotloadSectionId.containsKey(loadFlowUnderVoltageSectionId.get(i))) {
@@ -5076,10 +4887,10 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                         Objects.requireNonNull(breakerSectionId.get(loadFlowOverLoadSectionId.get(i))).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBitmapColor(bitmap, Color.parseColor(overloadColors)), 0, 95)));
                     }
 
-                    if (transformerSectionId.containsKey(loadFlowOverLoadSectionId.get(i))) {
+                    if (twoWindingTransformerSectionId.containsKey(loadFlowOverLoadSectionId.get(i))) {
                         @SuppressLint("UseCompatLoadingForDrawables") Drawable drawable = getResources().getDrawable(R.drawable.transformer);
                         Bitmap bitmap = drawableToBitmap(drawable);
-                        Objects.requireNonNull(transformerSectionId.get(loadFlowOverLoadSectionId.get(i))).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBitmapColor(bitmap, Color.parseColor(overloadColors)), 0, 93)));
+                        Objects.requireNonNull(twoWindingTransformerSectionId.get(loadFlowOverLoadSectionId.get(i))).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBitmapColor(bitmap, Color.parseColor(overloadColors)), 0, 93)));
                     }
 
                     if (fuseSectionId.containsKey(loadFlowOverLoadSectionId.get(i))) {
@@ -5101,8 +4912,8 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                         Objects.requireNonNull(switchSectionId.get(loadFlowOverLoadSectionId.get(i))).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBitmapColor(paddedBitmap, Color.parseColor(overloadColors)), 0, 0)));
                     }
 
-                    if (capacitorSectionId.containsKey(loadFlowOverLoadSectionId.get(i))) {
-                        Objects.requireNonNull(capacitorSectionId.get(loadFlowOverLoadSectionId.get(i))).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBgTransparentBitmapColor(BitmapImg.Shuntcapacitor(), Color.parseColor(overloadColors)), 90, 0)));
+                    if (shuntCapacitorSectionId.containsKey(loadFlowOverLoadSectionId.get(i))) {
+                        Objects.requireNonNull(shuntCapacitorSectionId.get(loadFlowOverLoadSectionId.get(i))).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBgTransparentBitmapColor(BitmapImg.Shuntcapacitor(), Color.parseColor(overloadColors)), 90, 0)));
                     }
 
                     if (spotloadSectionId.containsKey(loadFlowOverLoadSectionId.get(i))) {
@@ -5155,11 +4966,11 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                 }
             }
 
-            if (transformerList != null && !transformerList.isEmpty()) {
-                for (int i = 0; i < transformerList.size(); i++) {
+            if (twoWindingTransformerList != null && !twoWindingTransformerList.isEmpty()) {
+                for (int i = 0; i < twoWindingTransformerList.size(); i++) {
                     @SuppressLint("UseCompatLoadingForDrawables") Drawable drawable = getResources().getDrawable(R.drawable.transformer);
                     Bitmap bitmap = drawableToBitmap(drawable);
-                    transformerList.get(i).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBitmapColor(bitmap, Color.BLACK), 0, 93)));
+                    twoWindingTransformerList.get(i).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBitmapColor(bitmap, Color.BLACK), 0, 93)));
                 }
             }
 
@@ -5224,10 +5035,10 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                         Objects.requireNonNull(breakerSectionId.get(shortCircuitRatingSectionId.get(i))).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBitmapColor(bitmap, Color.parseColor(ratingColors)), 0, 95)));
                     }
 
-                    if (transformerSectionId.containsKey(shortCircuitRatingSectionId.get(i))) {
+                    if (twoWindingTransformerSectionId.containsKey(shortCircuitRatingSectionId.get(i))) {
                         @SuppressLint("UseCompatLoadingForDrawables") Drawable drawable = getResources().getDrawable(R.drawable.transformer);
                         Bitmap bitmap = drawableToBitmap(drawable);
-                        Objects.requireNonNull(transformerSectionId.get(shortCircuitRatingSectionId.get(i))).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBitmapColor(bitmap, Color.parseColor(ratingColors)), 0, 93)));
+                        Objects.requireNonNull(twoWindingTransformerSectionId.get(shortCircuitRatingSectionId.get(i))).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBitmapColor(bitmap, Color.parseColor(ratingColors)), 0, 93)));
                     }
 
                     if (fuseSectionId.containsKey(shortCircuitRatingSectionId.get(i))) {
@@ -5249,8 +5060,8 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                         Objects.requireNonNull(switchSectionId.get(shortCircuitRatingSectionId.get(i))).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBitmapColor(paddedBitmap, Color.parseColor(ratingColors)), 0, 0)));
                     }
 
-                    if (capacitorSectionId.containsKey(shortCircuitRatingSectionId.get(i))) {
-                        Objects.requireNonNull(capacitorSectionId.get(shortCircuitRatingSectionId.get(i))).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBgTransparentBitmapColor(BitmapImg.Shuntcapacitor(), Color.parseColor(ratingColors)), 90, 0)));
+                    if (shuntCapacitorSectionId.containsKey(shortCircuitRatingSectionId.get(i))) {
+                        Objects.requireNonNull(shuntCapacitorSectionId.get(shortCircuitRatingSectionId.get(i))).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBgTransparentBitmapColor(BitmapImg.Shuntcapacitor(), Color.parseColor(ratingColors)), 90, 0)));
                     }
 
                     if (spotloadSectionId.containsKey(shortCircuitRatingSectionId.get(i))) {
@@ -5290,10 +5101,10 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                         Objects.requireNonNull(breakerSectionId.get(shortCircuitOverVoltageSectionId.get(i))).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBitmapColor(bitmap, Color.parseColor(overVoltageColors)), 0, 95)));
                     }
 
-                    if (transformerSectionId.containsKey(shortCircuitOverVoltageSectionId.get(i))) {
+                    if (twoWindingTransformerSectionId.containsKey(shortCircuitOverVoltageSectionId.get(i))) {
                         @SuppressLint("UseCompatLoadingForDrawables") Drawable drawable = getResources().getDrawable(R.drawable.transformer);
                         Bitmap bitmap = drawableToBitmap(drawable);
-                        Objects.requireNonNull(transformerSectionId.get(shortCircuitOverVoltageSectionId.get(i))).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBitmapColor(bitmap, Color.parseColor(overVoltageColors)), 0, 93)));
+                        Objects.requireNonNull(twoWindingTransformerSectionId.get(shortCircuitOverVoltageSectionId.get(i))).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBitmapColor(bitmap, Color.parseColor(overVoltageColors)), 0, 93)));
                     }
 
                     if (fuseSectionId.containsKey(shortCircuitOverVoltageSectionId.get(i))) {
@@ -5315,8 +5126,8 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                         Objects.requireNonNull(switchSectionId.get(shortCircuitOverVoltageSectionId.get(i))).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBitmapColor(paddedBitmap, Color.parseColor(overVoltageColors)), 0, 0)));
                     }
 
-                    if (capacitorSectionId.containsKey(shortCircuitOverVoltageSectionId.get(i))) {
-                        Objects.requireNonNull(capacitorSectionId.get(shortCircuitOverVoltageSectionId.get(i))).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBgTransparentBitmapColor(BitmapImg.Shuntcapacitor(), Color.parseColor(overVoltageColors)), 90, 0)));
+                    if (shuntCapacitorSectionId.containsKey(shortCircuitOverVoltageSectionId.get(i))) {
+                        Objects.requireNonNull(shuntCapacitorSectionId.get(shortCircuitOverVoltageSectionId.get(i))).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBgTransparentBitmapColor(BitmapImg.Shuntcapacitor(), Color.parseColor(overVoltageColors)), 90, 0)));
                     }
 
                     if (spotloadSectionId.containsKey(shortCircuitOverVoltageSectionId.get(i))) {
@@ -5356,10 +5167,10 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                         Objects.requireNonNull(breakerSectionId.get(shortCircuitUnderVoltageSectionId.get(i))).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBitmapColor(bitmap, Color.parseColor(underVoltageColors)), 0, 95)));
                     }
 
-                    if (transformerSectionId.containsKey(shortCircuitUnderVoltageSectionId.get(i))) {
+                    if (twoWindingTransformerSectionId.containsKey(shortCircuitUnderVoltageSectionId.get(i))) {
                         @SuppressLint("UseCompatLoadingForDrawables") Drawable drawable = getResources().getDrawable(R.drawable.transformer);
                         Bitmap bitmap = drawableToBitmap(drawable);
-                        Objects.requireNonNull(transformerSectionId.get(shortCircuitUnderVoltageSectionId.get(i))).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBitmapColor(bitmap, Color.parseColor(underVoltageColors)), 0, 93)));
+                        Objects.requireNonNull(twoWindingTransformerSectionId.get(shortCircuitUnderVoltageSectionId.get(i))).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBitmapColor(bitmap, Color.parseColor(underVoltageColors)), 0, 93)));
                     }
 
                     if (fuseSectionId.containsKey(shortCircuitUnderVoltageSectionId.get(i))) {
@@ -5381,8 +5192,8 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                         Objects.requireNonNull(switchSectionId.get(shortCircuitUnderVoltageSectionId.get(i))).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBitmapColor(paddedBitmap, Color.parseColor(underVoltageColors)), 0, 0)));
                     }
 
-                    if (capacitorSectionId.containsKey(shortCircuitUnderVoltageSectionId.get(i))) {
-                        Objects.requireNonNull(capacitorSectionId.get(shortCircuitUnderVoltageSectionId.get(i))).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBgTransparentBitmapColor(BitmapImg.Shuntcapacitor(), Color.parseColor(underVoltageColors)), 90, 0)));
+                    if (shuntCapacitorSectionId.containsKey(shortCircuitUnderVoltageSectionId.get(i))) {
+                        Objects.requireNonNull(shuntCapacitorSectionId.get(shortCircuitUnderVoltageSectionId.get(i))).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBgTransparentBitmapColor(BitmapImg.Shuntcapacitor(), Color.parseColor(underVoltageColors)), 90, 0)));
                     }
 
                     if (spotloadSectionId.containsKey(shortCircuitUnderVoltageSectionId.get(i))) {
@@ -5422,10 +5233,10 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                         Objects.requireNonNull(breakerSectionId.get(shortCircuitOverLoadSectionId.get(i))).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBitmapColor(bitmap, Color.parseColor(overloadColors)), 0, 95)));
                     }
 
-                    if (transformerSectionId.containsKey(shortCircuitOverLoadSectionId.get(i))) {
+                    if (twoWindingTransformerSectionId.containsKey(shortCircuitOverLoadSectionId.get(i))) {
                         @SuppressLint("UseCompatLoadingForDrawables") Drawable drawable = getResources().getDrawable(R.drawable.transformer);
                         Bitmap bitmap = drawableToBitmap(drawable);
-                        Objects.requireNonNull(transformerSectionId.get(shortCircuitOverLoadSectionId.get(i))).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBitmapColor(bitmap, Color.parseColor(overloadColors)), 0, 93)));
+                        Objects.requireNonNull(twoWindingTransformerSectionId.get(shortCircuitOverLoadSectionId.get(i))).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBitmapColor(bitmap, Color.parseColor(overloadColors)), 0, 93)));
                     }
 
                     if (fuseSectionId.containsKey(shortCircuitOverLoadSectionId.get(i))) {
@@ -5447,8 +5258,8 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                         Objects.requireNonNull(switchSectionId.get(shortCircuitOverLoadSectionId.get(i))).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBitmapColor(paddedBitmap, Color.parseColor(overloadColors)), 0, 0)));
                     }
 
-                    if (capacitorSectionId.containsKey(shortCircuitOverLoadSectionId.get(i))) {
-                        Objects.requireNonNull(capacitorSectionId.get(shortCircuitOverLoadSectionId.get(i))).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBgTransparentBitmapColor(BitmapImg.Shuntcapacitor(), Color.parseColor(overloadColors)), 90, 0)));
+                    if (shuntCapacitorSectionId.containsKey(shortCircuitOverLoadSectionId.get(i))) {
+                        Objects.requireNonNull(shuntCapacitorSectionId.get(shortCircuitOverLoadSectionId.get(i))).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBgTransparentBitmapColor(BitmapImg.Shuntcapacitor(), Color.parseColor(overloadColors)), 90, 0)));
                     }
 
                     if (spotloadSectionId.containsKey(shortCircuitOverLoadSectionId.get(i))) {
@@ -7525,16 +7336,16 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
         binding.map.invalidate();
     }
 
-    private static class NavigationSection {
+    private static class navigationSection {
         private final String title;
         private final ArrayList<Object> children;
         private final int displayCount;
 
-        NavigationSection(String title, ArrayList<Object> children) {
+        navigationSection(String title, ArrayList<Object> children) {
             this(title, children, children != null ? children.size() : 0);
         }
 
-        NavigationSection(String title, ArrayList<Object> children, int displayCount) {
+        navigationSection(String title, ArrayList<Object> children, int displayCount) {
             this.title = title;
             this.children = children;
             this.displayCount = displayCount;
@@ -7689,12 +7500,12 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                             object.optJSONObject("shunt_capacitor2"),
                             object.optJSONObject("spotload2"),
                             object.optJSONObject("node_data2"),
-                            //Need add new devices
                             object.optJSONObject("reclosuredev"),
                             object.optJSONObject("photovoltaic"),
                             object.optJSONObject("battery"),
                             object.optJSONObject("Reactor"),
                             object.optJSONObject("wind"),
+                            object.optJSONObject("Bus")
                     };
 
                     for (JSONObject layer : layers) {
@@ -7911,10 +7722,10 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                         }
 
                         if (!object.getJSONObject("ohunbal_data2").getJSONArray("features").toString().equals("[]")) {
-                            if (UnBalencedKml != null) {
-                                UnBalencedKml.parseGeoJSON(object.getJSONObject("ohunbal_data2").toString());
+                            if (UnBalancedKml != null) {
+                                UnBalancedKml.parseGeoJSON(object.getJSONObject("ohunbal_data2").toString());
                                 KmlFeature.Styler styler = new UnbalanceKmlStyler(Color.BLACK, binding.map);
-                                FolderOverlay folderOverlay = (FolderOverlay) UnBalencedKml.mKmlRoot.buildOverlay(binding.map, null, styler, UnBalencedKml);
+                                FolderOverlay folderOverlay = (FolderOverlay) UnBalancedKml.mKmlRoot.buildOverlay(binding.map, null, styler, UnBalancedKml);
                                 UnBalanceFolderOverLay.add(folderOverlay);
 
                                 for (int i = 0; i < continentList.size(); i++) {
@@ -7932,10 +7743,10 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                                 }
                             } else {
                                 UnBalObject = new JSONObject(object.getJSONObject("ohunbal_data2").toString());
-                                UnBalencedKml = new KmlDocument();
-                                UnBalencedKml.parseGeoJSON(object.getJSONObject("ohunbal_data2").toString());
+                                UnBalancedKml = new KmlDocument();
+                                UnBalancedKml.parseGeoJSON(object.getJSONObject("ohunbal_data2").toString());
                                 KmlFeature.Styler styler = new UnbalanceKmlStyler(Color.BLACK, binding.map);
-                                UnBalanceFolderOverLay = (FolderOverlay) UnBalencedKml.mKmlRoot.buildOverlay(binding.map, null, styler, UnBalencedKml);
+                                UnBalanceFolderOverLay = (FolderOverlay) UnBalancedKml.mKmlRoot.buildOverlay(binding.map, null, styler, UnBalancedKml);
 
                                 ArrayList<DType> list = new ArrayList<>();
                                 DType type;
@@ -7977,11 +7788,49 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                             }
                         }
 
+                        if (!object.getJSONObject("Bus").getJSONArray("features").toString().equals("[]")) {
+                            if (bussKml != null) {
+                                bussKml.parseGeoJSON(object.getJSONObject("Bus").toString());
+                                KmlFeature.Styler styler = new BussKmlStyler(Color.BLUE, binding.map);
+
+                                FolderOverlay folderOverlay = (FolderOverlay) bussKml.mKmlRoot.buildOverlay(binding.map, null, styler, bussKml);
+                                bussOverLay.add(folderOverlay);
+
+                               /* for (int i = 0; i < continentList.size(); i++) {
+                                    if (continentList.get(i).getName().contains("Bus")) {
+                                        for (int j = 0; j < object.getJSONObject("Bus").getJSONArray("features").length(); j++) {
+                                            DType type = new DType(object.getJSONObject("Bus").getJSONArray("features").getJSONObject(j).getJSONObject("properties").getString("NodeId"), Integer.parseInt(object.getJSONObject("Bus").getJSONArray("features").getJSONObject(j).getJSONObject("properties").getString("90")));
+                                            continentList.get(i).getDeviceList().add(type);
+                                            continentList.get(i).setName("Bus" + " " + "(" + continentList.get(i).getDeviceList().size() + ")");
+                                        }
+                                    }
+                                }*/
+
+                            } else {
+                                bussKml = new KmlDocument();
+                                bussKml.parseGeoJSON(object.getJSONObject("Bus").toString());
+                                KmlFeature.Styler styler = new BussKmlStyler(Color.BLUE, binding.map);
+                                bussOverLay = (FolderOverlay) bussKml.mKmlRoot.buildOverlay(binding.map, null, styler, bussKml);
+
+                                /*ArrayList<DType> list = new ArrayList<>();
+                                DType type;
+                                DeviceName deviceName;
+                                for (int i = 0; i < object.getJSONObject("Bus").getJSONArray("features").length(); i++) {
+                                    type = new DType(object.getJSONObject("Bus").getJSONArray("features").getJSONObject(i).getJSONObject("properties").getString("NodeId"), Integer.parseInt(object.getJSONObject("Bus").getJSONArray("features").getJSONObject(i).getJSONObject("properties").getString("90")));
+                                    list.add(type);
+                                    deviceName = new DeviceName(object.getJSONObject("Bus").getJSONArray("features").getJSONObject(i).getJSONObject("properties").getString("NodeId"), object.getJSONObject("Bus").getJSONArray("features").getJSONObject(i).getJSONObject("properties").getString("90"));
+                                    mList.add(deviceName);
+                                }
+                                Continent continent = new Continent("Bus" + " " + "(" + list.size() + ")", list);
+                                continentList.add(continent);*/
+                            }
+                        }
+
                         if (!object.getJSONObject("reclosuredev").getJSONArray("features").toString().equals("[]")) {
-                            if (ReclosuerKml != null) {
-                                ReclosuerKml.parseGeoJSON(object.getJSONObject("reclosuredev").toString());
+                            if (RecloserKml != null) {
+                                RecloserKml.parseGeoJSON(object.getJSONObject("reclosuredev").toString());
                                 KmlFeature.Styler styler = new ReclouserKmlStyler(Color.BLACK, binding.map);
-                                FolderOverlay folderOverlay = (FolderOverlay) ReclosuerKml.mKmlRoot.buildOverlay(binding.map, null, styler, ReclosuerKml);
+                                FolderOverlay folderOverlay = (FolderOverlay) RecloserKml.mKmlRoot.buildOverlay(binding.map, null, styler, RecloserKml);
                                 ReclosureOverLay.add(folderOverlay);
 
                                 for (int i = 0; i < continentList.size(); i++) {
@@ -7994,10 +7843,10 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                                     }
                                 }
                             } else {
-                                ReclosuerKml = new KmlDocument();
-                                ReclosuerKml.parseGeoJSON(object.getJSONObject("reclosuredev").toString());
+                                RecloserKml = new KmlDocument();
+                                RecloserKml.parseGeoJSON(object.getJSONObject("reclosuredev").toString());
                                 KmlFeature.Styler styler = new ReclouserKmlStyler(Color.BLACK, binding.map);
-                                ReclosureOverLay = (FolderOverlay) ReclosuerKml.mKmlRoot.buildOverlay(binding.map, null, styler, ReclosuerKml);
+                                ReclosureOverLay = (FolderOverlay) RecloserKml.mKmlRoot.buildOverlay(binding.map, null, styler, RecloserKml);
 
                                 ArrayList<DType> list = new ArrayList<>();
                                 DType type;
@@ -8013,10 +7862,10 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                         }
 
                         if (object.optJSONObject("cb_data2") != null && !object.getJSONObject("cb_data2").getJSONArray("features").toString().equals("[]")) {
-                            if (BreakarKml != null) {
-                                BreakarKml.parseGeoJSON(object.getJSONObject("cb_data2").toString());
+                            if (BreakerKml != null) {
+                                BreakerKml.parseGeoJSON(object.getJSONObject("cb_data2").toString());
                                 KmlFeature.Styler styler = new BreakerKmlStyler(Color.BLUE, binding.map);
-                                FolderOverlay folderOverlay = (FolderOverlay) BreakarKml.mKmlRoot.buildOverlay(binding.map, null, styler, BreakarKml);
+                                FolderOverlay folderOverlay = (FolderOverlay) BreakerKml.mKmlRoot.buildOverlay(binding.map, null, styler, BreakerKml);
                                 CircuitBreakerOverLay.add(folderOverlay);
 
                                 for (int i = 0; i < continentList.size(); i++) {
@@ -8030,10 +7879,10 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                                     }
                                 }
                             } else {
-                                BreakarKml = new KmlDocument();
-                                BreakarKml.parseGeoJSON(object.getJSONObject("cb_data2").toString());
+                                BreakerKml = new KmlDocument();
+                                BreakerKml.parseGeoJSON(object.getJSONObject("cb_data2").toString());
                                 KmlFeature.Styler styler = new BreakerKmlStyler(Color.BLUE, binding.map);
-                                CircuitBreakerOverLay = (FolderOverlay) BreakarKml.mKmlRoot.buildOverlay(binding.map, null, styler, BreakarKml);
+                                CircuitBreakerOverLay = (FolderOverlay) BreakerKml.mKmlRoot.buildOverlay(binding.map, null, styler, BreakerKml);
 
                                 ArrayList<DType> list = new ArrayList<>();
                                 DType type;
@@ -8049,11 +7898,11 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                         }
 
                         if (object.optJSONObject("dt_data2") != null && !object.getJSONObject("dt_data2").getJSONArray("features").toString().equals("[]")) {
-                            if (TransformerKml != null) {
-                                TransformerKml.parseGeoJSON(object.getJSONObject("dt_data2").toString());
+                            if (TwoWindingTransformerKml != null) {
+                                TwoWindingTransformerKml.parseGeoJSON(object.getJSONObject("dt_data2").toString());
                                 KmlFeature.Styler styler = new TransferKmlStyler(Color.BLUE, binding.map);
-                                FolderOverlay folderOverlay = (FolderOverlay) TransformerKml.mKmlRoot.buildOverlay(binding.map, null, styler, TransformerKml);
-                                DistributionTransferOverLay.add(folderOverlay);
+                                FolderOverlay folderOverlay = (FolderOverlay) TwoWindingTransformerKml.mKmlRoot.buildOverlay(binding.map, null, styler, TwoWindingTransformerKml);
+                                TwoWindingTransferOverLay.add(folderOverlay);
 
                                 for (int i = 0; i < continentList.size(); i++) {
                                     if (continentList.get(i).getName().contains("Two-Winding Transformer")) {
@@ -8065,10 +7914,10 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                                     }
                                 }
                             } else {
-                                TransformerKml = new KmlDocument();
-                                TransformerKml.parseGeoJSON(object.getJSONObject("dt_data2").toString());
+                                TwoWindingTransformerKml = new KmlDocument();
+                                TwoWindingTransformerKml.parseGeoJSON(object.getJSONObject("dt_data2").toString());
                                 KmlFeature.Styler styler = new TransferKmlStyler(Color.BLUE, binding.map);
-                                DistributionTransferOverLay = (FolderOverlay) TransformerKml.mKmlRoot.buildOverlay(binding.map, null, styler, TransformerKml);
+                                TwoWindingTransferOverLay = (FolderOverlay) TwoWindingTransformerKml.mKmlRoot.buildOverlay(binding.map, null, styler, TwoWindingTransformerKml);
 
                                 ArrayList<DType> list = new ArrayList<>();
                                 DType type;
@@ -8221,42 +8070,6 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                                     mList.add(deviceName);
                                 }
                                 Continent continent = new Continent("SpotLoad" + " " + "(" + list.size() + ")", list);
-                                continentList.add(continent);
-                            }
-                        }
-
-                        //New Devicea Add
-
-                        if (!object.getJSONObject("reclosuredev").getJSONArray("features").toString().equals("[]")) {
-                            if (RecloserKml != null) {
-                                RecloserKml.parseGeoJSON(object.getJSONObject("reclosuredev").toString());
-                                KmlFeature.Styler styler = new RecloserKmlStyler(Color.BLACK, binding.map);
-                                FolderOverlay folderOverlay = (FolderOverlay) RecloserKml.mKmlRoot.buildOverlay(binding.map, null, styler, RecloserKml);
-                                RecloserOverLay.add(folderOverlay);
-                                for (int i = 0; i < continentList.size(); i++) {
-                                    if (continentList.get(i).getName().contains("Reclosure")) {
-                                        for (int j = 0; j < object.getJSONObject("reclosuredev").getJSONArray("features").length(); j++) {
-                                            DType type = new DType(object.getJSONObject("reclosuredev").getJSONArray("features").getJSONObject(j).getJSONObject("properties").getString("DeviceNumber"), Integer.parseInt(object.getJSONObject("reclosuredev").getJSONArray("features").getJSONObject(j).getJSONObject("properties").getString("DeviceType")));
-                                            continentList.get(i).getDeviceList().add(type);
-                                            continentList.get(i).setName("Reclosure" + " " + "(" + continentList.get(i).getDeviceList().size() + ")");
-                                        }
-                                    }
-                                }
-                            } else {
-                                RecloserKml = new KmlDocument();
-                                RecloserKml.parseGeoJSON(object.getJSONObject("reclosuredev").toString());
-                                KmlFeature.Styler styler = new RecloserKmlStyler(Color.BLACK, binding.map);
-                                RecloserOverLay = (FolderOverlay) RecloserKml.mKmlRoot.buildOverlay(binding.map, null, styler, RecloserKml);
-
-                                ArrayList<DType> list = new ArrayList<>();
-                                DType type;
-                                for (int i = 0; i < object.getJSONObject("reclosuredev").getJSONArray("features").length(); i++) {
-                                    type = new DType(object.getJSONObject("reclosuredev").getJSONArray("features").getJSONObject(i).getJSONObject("properties").getString("DeviceNumber"), Integer.parseInt(object.getJSONObject("reclosuredev").getJSONArray("features").getJSONObject(i).getJSONObject("properties").getString("DeviceType")));
-                                    list.add(type);
-                                    DeviceName deviceName = new DeviceName(object.getJSONObject("reclosuredev").getJSONArray("features").getJSONObject(i).getJSONObject("properties").getString("DeviceNumber"), object.getJSONObject("reclosuredev").getJSONArray("features").getJSONObject(i).getJSONObject("properties").getString("DeviceType"));
-                                    mList.add(deviceName);
-                                }
-                                Continent continent = new Continent("Reclosure" + " " + "(" + list.size() + ")", list);
                                 continentList.add(continent);
                             }
                         }
@@ -8414,7 +8227,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                     }
                 }
             } catch (Exception e) {
-                e.printStackTrace();
+                Log.d("Exception", e.getLocalizedMessage());
             }
             if (CableFolderOverLay != null) {
                 return CableFolderOverLay;
@@ -8428,9 +8241,8 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
         @Override
         protected void onPostExecute(FolderOverlay folderOverlay) {
             super.onPostExecute(folderOverlay);
-            progressBarLayout.setVisibility(View.GONE);
-
             try {
+                progressBarLayout.setVisibility(View.GONE);
                 ArrayList<BoundingBox> bboxes = new ArrayList<>();
 
                 if (CableKml != null && CableKml.mKmlRoot != null && CableKml.mKmlRoot.getBoundingBox() != null) {
@@ -8458,9 +8270,8 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                     binding.map.getOverlays().add(sectionFolderOverLay);
                 }
 
-                if (substationOverLay != null) {
-                    binding.map.getOverlays().add(substationOverLay);
-
+                if (bussOverLay != null) {
+                    binding.map.getOverlays().add(bussOverLay);
                 }
 
                 if (SourceOverLay != null) {
@@ -8525,27 +8336,8 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                     }
                 }
 
-
-                /*if (!bboxes.isEmpty()) {
-                    BoundingBox dataBounds = new BoundingBox(
-                            bboxes.get(0).getLatNorth(),
-                            bboxes.get(0).getLonEast(),
-                            bboxes.get(0).getLatSouth(),
-                            bboxes.get(0).getLonWest()
-                    );
-
-                    binding.map.setScrollableAreaLimitDouble(dataBounds.increaseByScale(3.0f));
-
-                    binding.map.zoomToBoundingBox(dataBounds.increaseByScale(1.2f), true);
-
-                    binding.map.setMinZoomLevel(10.0);
-                    binding.map.setMaxZoomLevel(29.0);
-
-                    binding.map.invalidate();
-                }*/
-
             } catch (Exception e) {
-                e.printStackTrace();
+                Log.d("Exception", e.getLocalizedMessage());
             }
 
 
@@ -8619,11 +8411,11 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                             loadFlowOverVoltageDeviceID.put(loadFlowModel.getOutput().getOverVoltage().get(i).getId(), breakerSectionId.get(loadFlowModel.getOutput().getOverVoltage().get(i).getId()));
                         }
 
-                        if (transformerSectionId.get(loadFlowModel.getOutput().getOverVoltage().get(i).getId()) != null) {
+                        if (twoWindingTransformerSectionId.get(loadFlowModel.getOutput().getOverVoltage().get(i).getId()) != null) {
                             @SuppressLint("UseCompatLoadingForDrawables") Drawable drawable = getResources().getDrawable(R.drawable.transformer);
                             Bitmap bitmap = drawableToBitmap(drawable);
-                            Objects.requireNonNull(transformerSectionId.get(loadFlowModel.getOutput().getOverVoltage().get(i).getId())).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBitmapColor(bitmap, Color.parseColor(loadFlowModel.getOutput().getOverVoltageColor())), 0, 90)));
-                            loadFlowOverVoltageDeviceID.put(loadFlowModel.getOutput().getOverVoltage().get(i).getId(), transformerSectionId.get(loadFlowModel.getOutput().getOverVoltage().get(i).getId()));
+                            Objects.requireNonNull(twoWindingTransformerSectionId.get(loadFlowModel.getOutput().getOverVoltage().get(i).getId())).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBitmapColor(bitmap, Color.parseColor(loadFlowModel.getOutput().getOverVoltageColor())), 0, 90)));
+                            loadFlowOverVoltageDeviceID.put(loadFlowModel.getOutput().getOverVoltage().get(i).getId(), twoWindingTransformerSectionId.get(loadFlowModel.getOutput().getOverVoltage().get(i).getId()));
                         }
 
                         if (fuseSectionId.get(loadFlowModel.getOutput().getOverVoltage().get(i).getId()) != null) {
@@ -8647,9 +8439,9 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                             loadFlowOverVoltageDeviceID.put(loadFlowModel.getOutput().getOverVoltage().get(i).getId(), switchSectionId.get(loadFlowModel.getOutput().getOverVoltage().get(i).getId()));
                         }
 
-                        if (capacitorSectionId.get(loadFlowModel.getOutput().getOverVoltage().get(i).getId()) != null) {
-                            Objects.requireNonNull(capacitorSectionId.get(loadFlowModel.getOutput().getOverVoltage().get(i).getId())).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBgTransparentBitmapColor(BitmapImg.Shuntcapacitor(), Color.parseColor(loadFlowModel.getOutput().getOverVoltageColor())), 90, 0)));
-                            loadFlowOverVoltageDeviceID.put(loadFlowModel.getOutput().getOverVoltage().get(i).getId(), capacitorSectionId.get(loadFlowModel.getOutput().getOverVoltage().get(i).getId()));
+                        if (shuntCapacitorSectionId.get(loadFlowModel.getOutput().getOverVoltage().get(i).getId()) != null) {
+                            Objects.requireNonNull(shuntCapacitorSectionId.get(loadFlowModel.getOutput().getOverVoltage().get(i).getId())).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBgTransparentBitmapColor(BitmapImg.Shuntcapacitor(), Color.parseColor(loadFlowModel.getOutput().getOverVoltageColor())), 90, 0)));
+                            loadFlowOverVoltageDeviceID.put(loadFlowModel.getOutput().getOverVoltage().get(i).getId(), shuntCapacitorSectionId.get(loadFlowModel.getOutput().getOverVoltage().get(i).getId()));
                         }
 
                         if (spotloadSectionId.get(loadFlowModel.getOutput().getOverVoltage().get(i).getId()) != null) {
@@ -8707,11 +8499,11 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                             loadFlowUnderVoltageDeviceID.put(loadFlowModel.getOutput().getUndervoltage().get(i).getId(), breakerSectionId.get(loadFlowModel.getOutput().getUndervoltage().get(i).getId()));
                         }
 
-                        if (transformerSectionId.get(loadFlowModel.getOutput().getUndervoltage().get(i).getId()) != null) {
+                        if (twoWindingTransformerSectionId.get(loadFlowModel.getOutput().getUndervoltage().get(i).getId()) != null) {
                             @SuppressLint("UseCompatLoadingForDrawables") Drawable drawable = getResources().getDrawable(R.drawable.transformer);
                             Bitmap bitmap = drawableToBitmap(drawable);
-                            Objects.requireNonNull(transformerSectionId.get(loadFlowModel.getOutput().getUndervoltage().get(i).getId())).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBitmapColor(bitmap, Color.parseColor(loadFlowModel.getOutput().getUndervoltageColor())), 0, 90)));
-                            loadFlowUnderVoltageDeviceID.put(loadFlowModel.getOutput().getUndervoltage().get(i).getId(), transformerSectionId.get(loadFlowModel.getOutput().getUndervoltage().get(i).getId()));
+                            Objects.requireNonNull(twoWindingTransformerSectionId.get(loadFlowModel.getOutput().getUndervoltage().get(i).getId())).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBitmapColor(bitmap, Color.parseColor(loadFlowModel.getOutput().getUndervoltageColor())), 0, 90)));
+                            loadFlowUnderVoltageDeviceID.put(loadFlowModel.getOutput().getUndervoltage().get(i).getId(), twoWindingTransformerSectionId.get(loadFlowModel.getOutput().getUndervoltage().get(i).getId()));
                         }
 
                         if (fuseSectionId.get(loadFlowModel.getOutput().getUndervoltage().get(i).getId()) != null) {
@@ -8735,9 +8527,9 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                             loadFlowUnderVoltageDeviceID.put(loadFlowModel.getOutput().getUndervoltage().get(i).getId(), switchSectionId.get(loadFlowModel.getOutput().getUndervoltage().get(i).getId()));
                         }
 
-                        if (capacitorSectionId.get(loadFlowModel.getOutput().getUndervoltage().get(i).getId()) != null) {
-                            Objects.requireNonNull(capacitorSectionId.get(loadFlowModel.getOutput().getUndervoltage().get(i).getId())).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBgTransparentBitmapColor(BitmapImg.Shuntcapacitor(), Color.parseColor(loadFlowModel.getOutput().getUndervoltageColor())), 90, 0)));
-                            loadFlowUnderVoltageDeviceID.put(loadFlowModel.getOutput().getUndervoltage().get(i).getId(), capacitorSectionId.get(loadFlowModel.getOutput().getUndervoltage().get(i).getId()));
+                        if (shuntCapacitorSectionId.get(loadFlowModel.getOutput().getUndervoltage().get(i).getId()) != null) {
+                            Objects.requireNonNull(shuntCapacitorSectionId.get(loadFlowModel.getOutput().getUndervoltage().get(i).getId())).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBgTransparentBitmapColor(BitmapImg.Shuntcapacitor(), Color.parseColor(loadFlowModel.getOutput().getUndervoltageColor())), 90, 0)));
+                            loadFlowUnderVoltageDeviceID.put(loadFlowModel.getOutput().getUndervoltage().get(i).getId(), shuntCapacitorSectionId.get(loadFlowModel.getOutput().getUndervoltage().get(i).getId()));
                         }
 
                         if (spotloadSectionId.get(loadFlowModel.getOutput().getUndervoltage().get(i).getId()) != null) {
@@ -8796,11 +8588,11 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                             loadFlowOverLoadDeviceID.put(loadFlowModel.getOutput().getOverload().get(i).getId(), breakerSectionId.get(loadFlowModel.getOutput().getOverload().get(i).getId()));
                         }
 
-                        if (transformerSectionId.get(loadFlowModel.getOutput().getOverload().get(i).getId()) != null) {
+                        if (twoWindingTransformerSectionId.get(loadFlowModel.getOutput().getOverload().get(i).getId()) != null) {
                             @SuppressLint("UseCompatLoadingForDrawables") Drawable drawable = getResources().getDrawable(R.drawable.transformer);
                             Bitmap bitmap = drawableToBitmap(drawable);
-                            Objects.requireNonNull(transformerSectionId.get(loadFlowModel.getOutput().getOverload().get(i).getId())).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBitmapColor(bitmap, Color.parseColor(loadFlowModel.getOutput().getOverloadColor())), 0, 90)));
-                            loadFlowOverLoadDeviceID.put(loadFlowModel.getOutput().getOverload().get(i).getId(), transformerSectionId.get(loadFlowModel.getOutput().getOverload().get(i).getId()));
+                            Objects.requireNonNull(twoWindingTransformerSectionId.get(loadFlowModel.getOutput().getOverload().get(i).getId())).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBitmapColor(bitmap, Color.parseColor(loadFlowModel.getOutput().getOverloadColor())), 0, 90)));
+                            loadFlowOverLoadDeviceID.put(loadFlowModel.getOutput().getOverload().get(i).getId(), twoWindingTransformerSectionId.get(loadFlowModel.getOutput().getOverload().get(i).getId()));
                         }
 
                         if (fuseSectionId.get(loadFlowModel.getOutput().getOverload().get(i).getId()) != null) {
@@ -8824,9 +8616,9 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                             loadFlowOverLoadDeviceID.put(loadFlowModel.getOutput().getOverload().get(i).getId(), switchSectionId.get(loadFlowModel.getOutput().getOverload().get(i).getId()));
                         }
 
-                        if (capacitorSectionId.get(loadFlowModel.getOutput().getOverload().get(i).getId()) != null) {
-                            Objects.requireNonNull(capacitorSectionId.get(loadFlowModel.getOutput().getOverload().get(i).getId())).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBgTransparentBitmapColor(BitmapImg.Shuntcapacitor(), Color.parseColor(loadFlowModel.getOutput().getOverloadColor())), 90, 0)));
-                            loadFlowOverLoadDeviceID.put(loadFlowModel.getOutput().getOverload().get(i).getId(), capacitorSectionId.get(loadFlowModel.getOutput().getOverload().get(i).getId()));
+                        if (shuntCapacitorSectionId.get(loadFlowModel.getOutput().getOverload().get(i).getId()) != null) {
+                            Objects.requireNonNull(shuntCapacitorSectionId.get(loadFlowModel.getOutput().getOverload().get(i).getId())).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBgTransparentBitmapColor(BitmapImg.Shuntcapacitor(), Color.parseColor(loadFlowModel.getOutput().getOverloadColor())), 90, 0)));
+                            loadFlowOverLoadDeviceID.put(loadFlowModel.getOutput().getOverload().get(i).getId(), shuntCapacitorSectionId.get(loadFlowModel.getOutput().getOverload().get(i).getId()));
                         }
 
                         if (spotloadSectionId.get(loadFlowModel.getOutput().getOverload().get(i).getId()) != null) {
@@ -8960,11 +8752,11 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                             shortCircuitRatingDeviceID.put(shortCircuitModels.getOutput().getShortCircuitRating().get(i).getId(), breakerSectionId.get(shortCircuitModels.getOutput().getShortCircuitRating().get(i).getId()));
                         }
 
-                        if (transformerSectionId.get(shortCircuitModels.getOutput().getShortCircuitRating().get(i).getId()) != null) {
+                        if (twoWindingTransformerSectionId.get(shortCircuitModels.getOutput().getShortCircuitRating().get(i).getId()) != null) {
                             @SuppressLint("UseCompatLoadingForDrawables") Drawable drawable = getResources().getDrawable(R.drawable.transformer);
                             Bitmap bitmap = drawableToBitmap(drawable);
-                            Objects.requireNonNull(transformerSectionId.get(shortCircuitModels.getOutput().getShortCircuitRating().get(i).getId())).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBitmapColor(bitmap, Color.parseColor(shortCircuitModels.getOutput().getShortCircuitRatingColor())), 0, 90)));
-                            shortCircuitRatingDeviceID.put(shortCircuitModels.getOutput().getShortCircuitRating().get(i).getId(), transformerSectionId.get(shortCircuitModels.getOutput().getShortCircuitRating().get(i).getId()));
+                            Objects.requireNonNull(twoWindingTransformerSectionId.get(shortCircuitModels.getOutput().getShortCircuitRating().get(i).getId())).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBitmapColor(bitmap, Color.parseColor(shortCircuitModels.getOutput().getShortCircuitRatingColor())), 0, 90)));
+                            shortCircuitRatingDeviceID.put(shortCircuitModels.getOutput().getShortCircuitRating().get(i).getId(), twoWindingTransformerSectionId.get(shortCircuitModels.getOutput().getShortCircuitRating().get(i).getId()));
                         }
 
                         if (fuseSectionId.get(shortCircuitModels.getOutput().getShortCircuitRating().get(i).getId()) != null) {
@@ -8988,9 +8780,9 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                             shortCircuitRatingDeviceID.put(shortCircuitModels.getOutput().getShortCircuitRating().get(i).getId(), switchSectionId.get(shortCircuitModels.getOutput().getShortCircuitRating().get(i).getId()));
                         }
 
-                        if (capacitorSectionId.get(shortCircuitModels.getOutput().getShortCircuitRating().get(i).getId()) != null) {
-                            Objects.requireNonNull(capacitorSectionId.get(shortCircuitModels.getOutput().getShortCircuitRating().get(i).getId())).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBgTransparentBitmapColor(BitmapImg.Shuntcapacitor(), Color.parseColor(shortCircuitModels.getOutput().getShortCircuitRatingColor())), 90, 0)));
-                            shortCircuitRatingDeviceID.put(shortCircuitModels.getOutput().getShortCircuitRating().get(i).getId(), capacitorSectionId.get(shortCircuitModels.getOutput().getShortCircuitRating().get(i).getId()));
+                        if (shuntCapacitorSectionId.get(shortCircuitModels.getOutput().getShortCircuitRating().get(i).getId()) != null) {
+                            Objects.requireNonNull(shuntCapacitorSectionId.get(shortCircuitModels.getOutput().getShortCircuitRating().get(i).getId())).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBgTransparentBitmapColor(BitmapImg.Shuntcapacitor(), Color.parseColor(shortCircuitModels.getOutput().getShortCircuitRatingColor())), 90, 0)));
+                            shortCircuitRatingDeviceID.put(shortCircuitModels.getOutput().getShortCircuitRating().get(i).getId(), shuntCapacitorSectionId.get(shortCircuitModels.getOutput().getShortCircuitRating().get(i).getId()));
                         }
 
                         if (spotloadSectionId.get(shortCircuitModels.getOutput().getShortCircuitRating().get(i).getId()) != null) {
@@ -9048,11 +8840,11 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                             shortCircuitOverVoltageDeviceID.put(shortCircuitModels.getOutput().getOverVoltage().get(i).getId(), breakerSectionId.get(shortCircuitModels.getOutput().getOverVoltage().get(i).getId()));
                         }
 
-                        if (transformerSectionId.get(shortCircuitModels.getOutput().getOverVoltage().get(i).getId()) != null) {
+                        if (twoWindingTransformerSectionId.get(shortCircuitModels.getOutput().getOverVoltage().get(i).getId()) != null) {
                             @SuppressLint("UseCompatLoadingForDrawables") Drawable drawable = getResources().getDrawable(R.drawable.transformer);
                             Bitmap bitmap = drawableToBitmap(drawable);
-                            Objects.requireNonNull(transformerSectionId.get(shortCircuitModels.getOutput().getOverVoltage().get(i).getId())).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBitmapColor(bitmap, Color.parseColor(shortCircuitModels.getOutput().getOverVoltageColor())), 0, 90)));
-                            shortCircuitOverVoltageDeviceID.put(shortCircuitModels.getOutput().getOverVoltage().get(i).getId(), transformerSectionId.get(shortCircuitModels.getOutput().getOverVoltage().get(i).getId()));
+                            Objects.requireNonNull(twoWindingTransformerSectionId.get(shortCircuitModels.getOutput().getOverVoltage().get(i).getId())).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBitmapColor(bitmap, Color.parseColor(shortCircuitModels.getOutput().getOverVoltageColor())), 0, 90)));
+                            shortCircuitOverVoltageDeviceID.put(shortCircuitModels.getOutput().getOverVoltage().get(i).getId(), twoWindingTransformerSectionId.get(shortCircuitModels.getOutput().getOverVoltage().get(i).getId()));
                         }
 
                         if (fuseSectionId.get(shortCircuitModels.getOutput().getOverVoltage().get(i).getId()) != null) {
@@ -9076,9 +8868,9 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                             shortCircuitOverVoltageDeviceID.put(shortCircuitModels.getOutput().getOverVoltage().get(i).getId(), switchSectionId.get(shortCircuitModels.getOutput().getOverVoltage().get(i).getId()));
                         }
 
-                        if (capacitorSectionId.get(shortCircuitModels.getOutput().getOverVoltage().get(i).getId()) != null) {
-                            Objects.requireNonNull(capacitorSectionId.get(shortCircuitModels.getOutput().getOverVoltage().get(i).getId())).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBgTransparentBitmapColor(BitmapImg.Shuntcapacitor(), Color.parseColor(shortCircuitModels.getOutput().getOverVoltageColor())), 90, 0)));
-                            shortCircuitOverVoltageDeviceID.put(shortCircuitModels.getOutput().getOverVoltage().get(i).getId(), capacitorSectionId.get(shortCircuitModels.getOutput().getOverVoltage().get(i).getId()));
+                        if (shuntCapacitorSectionId.get(shortCircuitModels.getOutput().getOverVoltage().get(i).getId()) != null) {
+                            Objects.requireNonNull(shuntCapacitorSectionId.get(shortCircuitModels.getOutput().getOverVoltage().get(i).getId())).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBgTransparentBitmapColor(BitmapImg.Shuntcapacitor(), Color.parseColor(shortCircuitModels.getOutput().getOverVoltageColor())), 90, 0)));
+                            shortCircuitOverVoltageDeviceID.put(shortCircuitModels.getOutput().getOverVoltage().get(i).getId(), shuntCapacitorSectionId.get(shortCircuitModels.getOutput().getOverVoltage().get(i).getId()));
                         }
 
                         if (spotloadSectionId.get(shortCircuitModels.getOutput().getOverVoltage().get(i).getId()) != null) {
@@ -9137,10 +8929,10 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                             shortCircuitOverLoadDeviceID.put(shortCircuitModels.getOutput().getOverload().get(i).getId(), breakerSectionId.get(shortCircuitModels.getOutput().getOverload().get(i).getId()));
                         }
 
-                        if (transformerSectionId.get(shortCircuitModels.getOutput().getOverload().get(i).getId()) != null) {
+                        if (twoWindingTransformerSectionId.get(shortCircuitModels.getOutput().getOverload().get(i).getId()) != null) {
                             @SuppressLint("UseCompatLoadingForDrawables") Drawable drawable = getResources().getDrawable(R.drawable.transformer);
                             Bitmap bitmap = drawableToBitmap(drawable);
-                            Objects.requireNonNull(transformerSectionId.get(shortCircuitModels.getOutput().getOverload().get(i).getId())).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBitmapColor(bitmap, Color.parseColor(shortCircuitModels.getOutput().getOverloadColor())), 0, 90)));
+                            Objects.requireNonNull(twoWindingTransformerSectionId.get(shortCircuitModels.getOutput().getOverload().get(i).getId())).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBitmapColor(bitmap, Color.parseColor(shortCircuitModels.getOutput().getOverloadColor())), 0, 90)));
                             shortCircuitOverLoadDeviceID.put(shortCircuitModels.getOutput().getOverload().get(i).getId(), breakerSectionId.get(shortCircuitModels.getOutput().getOverload().get(i).getId()));
                         }
 
@@ -9165,9 +8957,9 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                             shortCircuitOverLoadDeviceID.put(shortCircuitModels.getOutput().getOverload().get(i).getId(), switchSectionId.get(shortCircuitModels.getOutput().getOverload().get(i).getId()));
                         }
 
-                        if (capacitorSectionId.get(shortCircuitModels.getOutput().getOverload().get(i).getId()) != null) {
-                            Objects.requireNonNull(capacitorSectionId.get(shortCircuitModels.getOutput().getOverload().get(i).getId())).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBgTransparentBitmapColor(BitmapImg.Shuntcapacitor(), Color.parseColor(shortCircuitModels.getOutput().getOverloadColor())), 90, 0)));
-                            shortCircuitOverLoadDeviceID.put(shortCircuitModels.getOutput().getOverload().get(i).getId(), capacitorSectionId.get(shortCircuitModels.getOutput().getOverload().get(i).getId()));
+                        if (shuntCapacitorSectionId.get(shortCircuitModels.getOutput().getOverload().get(i).getId()) != null) {
+                            Objects.requireNonNull(shuntCapacitorSectionId.get(shortCircuitModels.getOutput().getOverload().get(i).getId())).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBgTransparentBitmapColor(BitmapImg.Shuntcapacitor(), Color.parseColor(shortCircuitModels.getOutput().getOverloadColor())), 90, 0)));
+                            shortCircuitOverLoadDeviceID.put(shortCircuitModels.getOutput().getOverload().get(i).getId(), shuntCapacitorSectionId.get(shortCircuitModels.getOutput().getOverload().get(i).getId()));
                         }
 
                         if (spotloadSectionId.get(shortCircuitModels.getOutput().getOverload().get(i).getId()) != null) {
@@ -9226,11 +9018,11 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                             shortCircuitUnderVoltageDeviceID.put(shortCircuitModels.getOutput().getUndervoltage().get(i).getId(), breakerSectionId.get(shortCircuitModels.getOutput().getUndervoltage().get(i).getId()));
                         }
 
-                        if (transformerSectionId.get(shortCircuitModels.getOutput().getUndervoltage().get(i).getId()) != null) {
+                        if (twoWindingTransformerSectionId.get(shortCircuitModels.getOutput().getUndervoltage().get(i).getId()) != null) {
                             @SuppressLint("UseCompatLoadingForDrawables") Drawable drawable = getResources().getDrawable(R.drawable.transformer);
                             Bitmap bitmap = drawableToBitmap(drawable);
-                            Objects.requireNonNull(transformerSectionId.get(shortCircuitModels.getOutput().getUndervoltage().get(i).getId())).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBitmapColor(bitmap, Color.parseColor(shortCircuitModels.getOutput().getUndervoltageColor())), 0, 90)));
-                            shortCircuitUnderVoltageDeviceID.put(shortCircuitModels.getOutput().getUndervoltage().get(i).getId(), transformerSectionId.get(shortCircuitModels.getOutput().getUndervoltage().get(i).getId()));
+                            Objects.requireNonNull(twoWindingTransformerSectionId.get(shortCircuitModels.getOutput().getUndervoltage().get(i).getId())).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBitmapColor(bitmap, Color.parseColor(shortCircuitModels.getOutput().getUndervoltageColor())), 0, 90)));
+                            shortCircuitUnderVoltageDeviceID.put(shortCircuitModels.getOutput().getUndervoltage().get(i).getId(), twoWindingTransformerSectionId.get(shortCircuitModels.getOutput().getUndervoltage().get(i).getId()));
                         }
 
                         if (fuseSectionId.get(shortCircuitModels.getOutput().getUndervoltage().get(i).getId()) != null) {
@@ -9254,9 +9046,9 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                             shortCircuitUnderVoltageDeviceID.put(shortCircuitModels.getOutput().getUndervoltage().get(i).getId(), switchSectionId.get(shortCircuitModels.getOutput().getUndervoltage().get(i).getId()));
                         }
 
-                        if (capacitorSectionId.get(shortCircuitModels.getOutput().getUndervoltage().get(i).getId()) != null) {
-                            Objects.requireNonNull(capacitorSectionId.get(shortCircuitModels.getOutput().getUndervoltage().get(i).getId())).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBgTransparentBitmapColor(BitmapImg.Shuntcapacitor(), Color.parseColor(shortCircuitModels.getOutput().getUndervoltageColor())), 90, 0)));
-                            shortCircuitUnderVoltageDeviceID.put(shortCircuitModels.getOutput().getUndervoltage().get(i).getId(), capacitorSectionId.get(shortCircuitModels.getOutput().getUndervoltage().get(i).getId()));
+                        if (shuntCapacitorSectionId.get(shortCircuitModels.getOutput().getUndervoltage().get(i).getId()) != null) {
+                            Objects.requireNonNull(shuntCapacitorSectionId.get(shortCircuitModels.getOutput().getUndervoltage().get(i).getId())).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBgTransparentBitmapColor(BitmapImg.Shuntcapacitor(), Color.parseColor(shortCircuitModels.getOutput().getUndervoltageColor())), 90, 0)));
+                            shortCircuitUnderVoltageDeviceID.put(shortCircuitModels.getOutput().getUndervoltage().get(i).getId(), shuntCapacitorSectionId.get(shortCircuitModels.getOutput().getUndervoltage().get(i).getId()));
                         }
 
                         if (spotloadSectionId.get(shortCircuitModels.getOutput().getUndervoltage().get(i).getId()) != null) {
@@ -9382,10 +9174,10 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                             Objects.requireNonNull(breakerSectionId.get(loadAllocationModel.getOutput().getOverVoltage())).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBitmapColor(bitmap, Color.parseColor(loadAllocationModel.getOutput().getOverVoltageColor())), 0, 0)));
                         }
 
-                        if (transformerSectionId.get(loadAllocationModel.getOutput().getOverVoltage()) != null) {
+                        if (twoWindingTransformerSectionId.get(loadAllocationModel.getOutput().getOverVoltage()) != null) {
                             @SuppressLint("UseCompatLoadingForDrawables") Drawable drawable = getResources().getDrawable(R.drawable.transformer);
                             Bitmap bitmap = drawableToBitmap(drawable);
-                            Objects.requireNonNull(transformerSectionId.get(loadAllocationModel.getOutput().getOverVoltage())).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBitmapColor(bitmap, Color.parseColor(loadAllocationModel.getOutput().getOverVoltageColor())), 93, 0)));
+                            Objects.requireNonNull(twoWindingTransformerSectionId.get(loadAllocationModel.getOutput().getOverVoltage())).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBitmapColor(bitmap, Color.parseColor(loadAllocationModel.getOutput().getOverVoltageColor())), 93, 0)));
                         }
 
                         if (fuseSectionId.get(loadAllocationModel.getOutput().getOverVoltage()) != null) {
@@ -9407,8 +9199,8 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                             Objects.requireNonNull(switchSectionId.get(loadAllocationModel.getOutput().getOverVoltage())).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBitmapColor(paddedBitmap, Color.parseColor(loadAllocationModel.getOutput().getOverVoltageColor())), 0, 0)));
                         }
 
-                        if (capacitorSectionId.get(loadAllocationModel.getOutput().getOverVoltage()) != null) {
-                            Objects.requireNonNull(capacitorSectionId.get(loadAllocationModel.getOutput().getOverVoltage())).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBgTransparentBitmapColor(BitmapImg.Shuntcapacitor(), Color.parseColor(loadAllocationModel.getOutput().getOverVoltageColor())), 90, 0)));
+                        if (shuntCapacitorSectionId.get(loadAllocationModel.getOutput().getOverVoltage()) != null) {
+                            Objects.requireNonNull(shuntCapacitorSectionId.get(loadAllocationModel.getOutput().getOverVoltage())).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBgTransparentBitmapColor(BitmapImg.Shuntcapacitor(), Color.parseColor(loadAllocationModel.getOutput().getOverVoltageColor())), 90, 0)));
                         }
 
                         if (spotloadSectionId.get(loadAllocationModel.getOutput().getOverVoltage()) != null) {
@@ -9457,10 +9249,10 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                             Objects.requireNonNull(breakerSectionId.get(loadAllocationModel.getOutput().getOverload())).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBitmapColor(bitmap, Color.parseColor(loadAllocationModel.getOutput().getOverloadColor())), 0, 0)));
                         }
 
-                        if (transformerSectionId.get(loadAllocationModel.getOutput().getOverload()) != null) {
+                        if (twoWindingTransformerSectionId.get(loadAllocationModel.getOutput().getOverload()) != null) {
                             @SuppressLint("UseCompatLoadingForDrawables") Drawable drawable = getResources().getDrawable(R.drawable.transformer);
                             Bitmap bitmap = drawableToBitmap(drawable);
-                            Objects.requireNonNull(transformerSectionId.get(loadAllocationModel.getOutput().getOverload())).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBitmapColor(bitmap, Color.parseColor(loadAllocationModel.getOutput().getOverloadColor())), 93, 0)));
+                            Objects.requireNonNull(twoWindingTransformerSectionId.get(loadAllocationModel.getOutput().getOverload())).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBitmapColor(bitmap, Color.parseColor(loadAllocationModel.getOutput().getOverloadColor())), 93, 0)));
                         }
 
                         if (fuseSectionId.get(loadAllocationModel.getOutput().getOverload()) != null) {
@@ -9482,8 +9274,8 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                             Objects.requireNonNull(switchSectionId.get(loadAllocationModel.getOutput().getOverload())).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBitmapColor(paddedBitmap, Color.parseColor(loadAllocationModel.getOutput().getOverloadColor())), 0, 0)));
                         }
 
-                        if (capacitorSectionId.get(loadAllocationModel.getOutput().getOverload()) != null) {
-                            Objects.requireNonNull(capacitorSectionId.get(loadAllocationModel.getOutput().getOverload())).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBgTransparentBitmapColor(BitmapImg.Shuntcapacitor(), Color.parseColor(loadAllocationModel.getOutput().getOverloadColor())), 90, 0)));
+                        if (shuntCapacitorSectionId.get(loadAllocationModel.getOutput().getOverload()) != null) {
+                            Objects.requireNonNull(shuntCapacitorSectionId.get(loadAllocationModel.getOutput().getOverload())).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBgTransparentBitmapColor(BitmapImg.Shuntcapacitor(), Color.parseColor(loadAllocationModel.getOutput().getOverloadColor())), 90, 0)));
                         }
 
                         if (spotloadSectionId.get(loadAllocationModel.getOutput().getOverload()) != null) {
@@ -9532,10 +9324,10 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                             Objects.requireNonNull(breakerSectionId.get(loadAllocationModel.getOutput().getUndervoltage())).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBitmapColor(bitmap, Color.parseColor(loadAllocationModel.getOutput().getUndervoltageColor())), 0, 0)));
                         }
 
-                        if (transformerSectionId.get(loadAllocationModel.getOutput().getUndervoltage()) != null) {
+                        if (twoWindingTransformerSectionId.get(loadAllocationModel.getOutput().getUndervoltage()) != null) {
                             @SuppressLint("UseCompatLoadingForDrawables") Drawable drawable = getResources().getDrawable(R.drawable.transformer);
                             Bitmap bitmap = drawableToBitmap(drawable);
-                            Objects.requireNonNull(transformerSectionId.get(loadAllocationModel.getOutput().getUndervoltage())).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBitmapColor(bitmap, Color.parseColor(loadAllocationModel.getOutput().getUndervoltageColor())), 93, 0)));
+                            Objects.requireNonNull(twoWindingTransformerSectionId.get(loadAllocationModel.getOutput().getUndervoltage())).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBitmapColor(bitmap, Color.parseColor(loadAllocationModel.getOutput().getUndervoltageColor())), 93, 0)));
                         }
 
                         if (fuseSectionId.get(loadAllocationModel.getOutput().getUndervoltage()) != null) {
@@ -9557,8 +9349,8 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                             Objects.requireNonNull(switchSectionId.get(loadAllocationModel.getOutput().getUndervoltage())).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBitmapColor(paddedBitmap, Color.parseColor(loadAllocationModel.getOutput().getUndervoltageColor())), 0, 0)));
                         }
 
-                        if (capacitorSectionId.get(loadAllocationModel.getOutput().getUndervoltage()) != null) {
-                            Objects.requireNonNull(capacitorSectionId.get(loadAllocationModel.getOutput().getUndervoltage())).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBgTransparentBitmapColor(BitmapImg.Shuntcapacitor(), Color.parseColor(loadAllocationModel.getOutput().getUndervoltageColor())), 90, 0)));
+                        if (shuntCapacitorSectionId.get(loadAllocationModel.getOutput().getUndervoltage()) != null) {
+                            Objects.requireNonNull(shuntCapacitorSectionId.get(loadAllocationModel.getOutput().getUndervoltage())).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBgTransparentBitmapColor(BitmapImg.Shuntcapacitor(), Color.parseColor(loadAllocationModel.getOutput().getUndervoltageColor())), 90, 0)));
                         }
 
                         if (spotloadSectionId.get(loadAllocationModel.getOutput().getUndervoltage()) != null) {
@@ -9662,11 +9454,11 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                         }
                     }
 
-                    if (transformerList != null && !transformerList.isEmpty()) {
-                        for (int i = 0; i < transformerList.size(); i++) {
+                    if (twoWindingTransformerList != null && !twoWindingTransformerList.isEmpty()) {
+                        for (int i = 0; i < twoWindingTransformerList.size(); i++) {
                             @SuppressLint("UseCompatLoadingForDrawables") Drawable drawable = getResources().getDrawable(R.drawable.transformer);
                             Bitmap bitmap = drawableToBitmap(drawable);
-                            transformerList.get(i).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBitmapColor(bitmap, Color.BLACK), 0, 93)));
+                            twoWindingTransformerList.get(i).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBitmapColor(bitmap, Color.BLACK), 0, 93)));
                         }
                     }
 
@@ -9731,10 +9523,10 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                                 Objects.requireNonNull(breakerSectionId.get(loadFlowOverVoltageSectionId.get(i))).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBitmapColor(bitmap, Color.parseColor(overVoltageColors)), 0, 95)));
                             }
 
-                            if (transformerSectionId.containsKey(loadFlowOverVoltageSectionId.get(i))) {
+                            if (twoWindingTransformerSectionId.containsKey(loadFlowOverVoltageSectionId.get(i))) {
                                 @SuppressLint("UseCompatLoadingForDrawables") Drawable drawable = getResources().getDrawable(R.drawable.transformer);
                                 Bitmap bitmap = drawableToBitmap(drawable);
-                                Objects.requireNonNull(transformerSectionId.get(loadFlowOverVoltageSectionId.get(i))).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBitmapColor(bitmap, Color.parseColor(overVoltageColors)), 0, 93)));
+                                Objects.requireNonNull(twoWindingTransformerSectionId.get(loadFlowOverVoltageSectionId.get(i))).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBitmapColor(bitmap, Color.parseColor(overVoltageColors)), 0, 93)));
                             }
 
                             if (fuseSectionId.containsKey(loadFlowOverVoltageSectionId.get(i))) {
@@ -9756,8 +9548,8 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                                 Objects.requireNonNull(switchSectionId.get(loadFlowOverVoltageSectionId.get(i))).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBitmapColor(paddedBitmap, Color.parseColor(overVoltageColors)), 0, 0)));
                             }
 
-                            if (capacitorSectionId.containsKey(loadFlowOverVoltageSectionId.get(i))) {
-                                Objects.requireNonNull(capacitorSectionId.get(loadFlowOverVoltageSectionId.get(i))).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBgTransparentBitmapColor(BitmapImg.Shuntcapacitor(), Color.parseColor(overVoltageColors)), 90, 0)));
+                            if (shuntCapacitorSectionId.containsKey(loadFlowOverVoltageSectionId.get(i))) {
+                                Objects.requireNonNull(shuntCapacitorSectionId.get(loadFlowOverVoltageSectionId.get(i))).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBgTransparentBitmapColor(BitmapImg.Shuntcapacitor(), Color.parseColor(overVoltageColors)), 90, 0)));
                             }
 
                             if (spotloadSectionId.containsKey(loadFlowOverVoltageSectionId.get(i))) {
@@ -9797,10 +9589,10 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                                 Objects.requireNonNull(breakerSectionId.get(loadFlowUnderVoltageSectionId.get(i))).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBitmapColor(bitmap, Color.parseColor(underVoltageColors)), 0, 95)));
                             }
 
-                            if (transformerSectionId.containsKey(loadFlowUnderVoltageSectionId.get(i))) {
+                            if (twoWindingTransformerSectionId.containsKey(loadFlowUnderVoltageSectionId.get(i))) {
                                 @SuppressLint("UseCompatLoadingForDrawables") Drawable drawable = getResources().getDrawable(R.drawable.transformer);
                                 Bitmap bitmap = drawableToBitmap(drawable);
-                                Objects.requireNonNull(transformerSectionId.get(loadFlowUnderVoltageSectionId.get(i))).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBitmapColor(bitmap, Color.parseColor(underVoltageColors)), 0, 93)));
+                                Objects.requireNonNull(twoWindingTransformerSectionId.get(loadFlowUnderVoltageSectionId.get(i))).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBitmapColor(bitmap, Color.parseColor(underVoltageColors)), 0, 93)));
                             }
 
                             if (fuseSectionId.containsKey(loadFlowUnderVoltageSectionId.get(i))) {
@@ -9822,8 +9614,8 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                                 Objects.requireNonNull(switchSectionId.get(loadFlowUnderVoltageSectionId.get(i))).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBitmapColor(paddedBitmap, Color.parseColor(underVoltageColors)), 0, 0)));
                             }
 
-                            if (capacitorSectionId.containsKey(loadFlowUnderVoltageSectionId.get(i))) {
-                                Objects.requireNonNull(capacitorSectionId.get(loadFlowUnderVoltageSectionId.get(i))).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBgTransparentBitmapColor(BitmapImg.Shuntcapacitor(), Color.parseColor(underVoltageColors)), 90, 0)));
+                            if (shuntCapacitorSectionId.containsKey(loadFlowUnderVoltageSectionId.get(i))) {
+                                Objects.requireNonNull(shuntCapacitorSectionId.get(loadFlowUnderVoltageSectionId.get(i))).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBgTransparentBitmapColor(BitmapImg.Shuntcapacitor(), Color.parseColor(underVoltageColors)), 90, 0)));
                             }
 
                             if (spotloadSectionId.containsKey(loadFlowUnderVoltageSectionId.get(i))) {
@@ -9863,10 +9655,10 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                                 Objects.requireNonNull(breakerSectionId.get(loadFlowOverLoadSectionId.get(i))).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBitmapColor(bitmap, Color.parseColor(overloadColors)), 0, 95)));
                             }
 
-                            if (transformerSectionId.containsKey(loadFlowOverLoadSectionId.get(i))) {
+                            if (twoWindingTransformerSectionId.containsKey(loadFlowOverLoadSectionId.get(i))) {
                                 @SuppressLint("UseCompatLoadingForDrawables") Drawable drawable = getResources().getDrawable(R.drawable.transformer);
                                 Bitmap bitmap = drawableToBitmap(drawable);
-                                Objects.requireNonNull(transformerSectionId.get(loadFlowOverLoadSectionId.get(i))).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBitmapColor(bitmap, Color.parseColor(overloadColors)), 0, 93)));
+                                Objects.requireNonNull(twoWindingTransformerSectionId.get(loadFlowOverLoadSectionId.get(i))).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBitmapColor(bitmap, Color.parseColor(overloadColors)), 0, 93)));
                             }
 
                             if (fuseSectionId.containsKey(loadFlowOverLoadSectionId.get(i))) {
@@ -9888,8 +9680,8 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                                 Objects.requireNonNull(switchSectionId.get(loadFlowOverLoadSectionId.get(i))).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBitmapColor(paddedBitmap, Color.parseColor(overloadColors)), 0, 0)));
                             }
 
-                            if (capacitorSectionId.containsKey(loadFlowOverLoadSectionId.get(i))) {
-                                Objects.requireNonNull(capacitorSectionId.get(loadFlowOverLoadSectionId.get(i))).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBgTransparentBitmapColor(BitmapImg.Shuntcapacitor(), Color.parseColor(overloadColors)), 90, 0)));
+                            if (shuntCapacitorSectionId.containsKey(loadFlowOverLoadSectionId.get(i))) {
+                                Objects.requireNonNull(shuntCapacitorSectionId.get(loadFlowOverLoadSectionId.get(i))).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBgTransparentBitmapColor(BitmapImg.Shuntcapacitor(), Color.parseColor(overloadColors)), 90, 0)));
                             }
 
                             if (spotloadSectionId.containsKey(loadFlowOverLoadSectionId.get(i))) {
@@ -9940,11 +9732,11 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                         }
                     }
 
-                    if (transformerList != null && !transformerList.isEmpty()) {
-                        for (int i = 0; i < transformerList.size(); i++) {
+                    if (twoWindingTransformerList != null && !twoWindingTransformerList.isEmpty()) {
+                        for (int i = 0; i < twoWindingTransformerList.size(); i++) {
                             @SuppressLint("UseCompatLoadingForDrawables") Drawable drawable = getResources().getDrawable(R.drawable.transformer);
                             Bitmap bitmap = drawableToBitmap(drawable);
-                            transformerList.get(i).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBitmapColor(bitmap, Color.BLACK), 0, 93)));
+                            twoWindingTransformerList.get(i).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBitmapColor(bitmap, Color.BLACK), 0, 93)));
                         }
                     }
 
@@ -10009,10 +9801,10 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                                 Objects.requireNonNull(breakerSectionId.get(shortCircuitRatingSectionId.get(i))).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBitmapColor(bitmap, Color.parseColor(ratingColors)), 0, 95)));
                             }
 
-                            if (transformerSectionId.containsKey(shortCircuitRatingSectionId.get(i))) {
+                            if (twoWindingTransformerSectionId.containsKey(shortCircuitRatingSectionId.get(i))) {
                                 @SuppressLint("UseCompatLoadingForDrawables") Drawable drawable = getResources().getDrawable(R.drawable.transformer);
                                 Bitmap bitmap = drawableToBitmap(drawable);
-                                Objects.requireNonNull(transformerSectionId.get(shortCircuitRatingSectionId.get(i))).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBitmapColor(bitmap, Color.parseColor(ratingColors)), 0, 93)));
+                                Objects.requireNonNull(twoWindingTransformerSectionId.get(shortCircuitRatingSectionId.get(i))).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBitmapColor(bitmap, Color.parseColor(ratingColors)), 0, 93)));
                             }
 
                             if (fuseSectionId.containsKey(shortCircuitRatingSectionId.get(i))) {
@@ -10034,8 +9826,8 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                                 Objects.requireNonNull(switchSectionId.get(shortCircuitRatingSectionId.get(i))).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBitmapColor(paddedBitmap, Color.parseColor(ratingColors)), 0, 0)));
                             }
 
-                            if (capacitorSectionId.containsKey(shortCircuitRatingSectionId.get(i))) {
-                                Objects.requireNonNull(capacitorSectionId.get(shortCircuitRatingSectionId.get(i))).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBgTransparentBitmapColor(BitmapImg.Shuntcapacitor(), Color.parseColor(ratingColors)), 90, 0)));
+                            if (shuntCapacitorSectionId.containsKey(shortCircuitRatingSectionId.get(i))) {
+                                Objects.requireNonNull(shuntCapacitorSectionId.get(shortCircuitRatingSectionId.get(i))).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBgTransparentBitmapColor(BitmapImg.Shuntcapacitor(), Color.parseColor(ratingColors)), 90, 0)));
                             }
 
                             if (spotloadSectionId.containsKey(shortCircuitRatingSectionId.get(i))) {
@@ -10075,10 +9867,10 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                                 Objects.requireNonNull(breakerSectionId.get(shortCircuitOverVoltageSectionId.get(i))).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBitmapColor(bitmap, Color.parseColor(overVoltageColors)), 0, 95)));
                             }
 
-                            if (transformerSectionId.containsKey(shortCircuitOverVoltageSectionId.get(i))) {
+                            if (twoWindingTransformerSectionId.containsKey(shortCircuitOverVoltageSectionId.get(i))) {
                                 @SuppressLint("UseCompatLoadingForDrawables") Drawable drawable = getResources().getDrawable(R.drawable.transformer);
                                 Bitmap bitmap = drawableToBitmap(drawable);
-                                Objects.requireNonNull(transformerSectionId.get(shortCircuitOverVoltageSectionId.get(i))).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBitmapColor(bitmap, Color.parseColor(overVoltageColors)), 0, 93)));
+                                Objects.requireNonNull(twoWindingTransformerSectionId.get(shortCircuitOverVoltageSectionId.get(i))).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBitmapColor(bitmap, Color.parseColor(overVoltageColors)), 0, 93)));
                             }
 
                             if (fuseSectionId.containsKey(shortCircuitOverVoltageSectionId.get(i))) {
@@ -10100,8 +9892,8 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                                 Objects.requireNonNull(switchSectionId.get(shortCircuitOverVoltageSectionId.get(i))).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBitmapColor(paddedBitmap, Color.parseColor(overVoltageColors)), 0, 0)));
                             }
 
-                            if (capacitorSectionId.containsKey(shortCircuitOverVoltageSectionId.get(i))) {
-                                Objects.requireNonNull(capacitorSectionId.get(shortCircuitOverVoltageSectionId.get(i))).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBgTransparentBitmapColor(BitmapImg.Shuntcapacitor(), Color.parseColor(overVoltageColors)), 90, 0)));
+                            if (shuntCapacitorSectionId.containsKey(shortCircuitOverVoltageSectionId.get(i))) {
+                                Objects.requireNonNull(shuntCapacitorSectionId.get(shortCircuitOverVoltageSectionId.get(i))).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBgTransparentBitmapColor(BitmapImg.Shuntcapacitor(), Color.parseColor(overVoltageColors)), 90, 0)));
                             }
 
                             if (spotloadSectionId.containsKey(shortCircuitOverVoltageSectionId.get(i))) {
@@ -10141,10 +9933,10 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                                 Objects.requireNonNull(breakerSectionId.get(shortCircuitUnderVoltageSectionId.get(i))).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBitmapColor(bitmap, Color.parseColor(underVoltageColors)), 0, 95)));
                             }
 
-                            if (transformerSectionId.containsKey(shortCircuitUnderVoltageSectionId.get(i))) {
+                            if (twoWindingTransformerSectionId.containsKey(shortCircuitUnderVoltageSectionId.get(i))) {
                                 @SuppressLint("UseCompatLoadingForDrawables") Drawable drawable = getResources().getDrawable(R.drawable.transformer);
                                 Bitmap bitmap = drawableToBitmap(drawable);
-                                Objects.requireNonNull(transformerSectionId.get(shortCircuitUnderVoltageSectionId.get(i))).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBitmapColor(bitmap, Color.parseColor(underVoltageColors)), 0, 93)));
+                                Objects.requireNonNull(twoWindingTransformerSectionId.get(shortCircuitUnderVoltageSectionId.get(i))).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBitmapColor(bitmap, Color.parseColor(underVoltageColors)), 0, 93)));
                             }
 
                             if (fuseSectionId.containsKey(shortCircuitUnderVoltageSectionId.get(i))) {
@@ -10166,8 +9958,8 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                                 Objects.requireNonNull(switchSectionId.get(shortCircuitUnderVoltageSectionId.get(i))).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBitmapColor(paddedBitmap, Color.parseColor(underVoltageColors)), 0, 0)));
                             }
 
-                            if (capacitorSectionId.containsKey(shortCircuitUnderVoltageSectionId.get(i))) {
-                                Objects.requireNonNull(capacitorSectionId.get(shortCircuitUnderVoltageSectionId.get(i))).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBgTransparentBitmapColor(BitmapImg.Shuntcapacitor(), Color.parseColor(underVoltageColors)), 90, 0)));
+                            if (shuntCapacitorSectionId.containsKey(shortCircuitUnderVoltageSectionId.get(i))) {
+                                Objects.requireNonNull(shuntCapacitorSectionId.get(shortCircuitUnderVoltageSectionId.get(i))).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBgTransparentBitmapColor(BitmapImg.Shuntcapacitor(), Color.parseColor(underVoltageColors)), 90, 0)));
                             }
 
                             if (spotloadSectionId.containsKey(shortCircuitUnderVoltageSectionId.get(i))) {
@@ -10207,10 +9999,10 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                                 Objects.requireNonNull(breakerSectionId.get(shortCircuitOverLoadSectionId.get(i))).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBitmapColor(bitmap, Color.parseColor(overloadColors)), 0, 95)));
                             }
 
-                            if (transformerSectionId.containsKey(shortCircuitOverLoadSectionId.get(i))) {
+                            if (twoWindingTransformerSectionId.containsKey(shortCircuitOverLoadSectionId.get(i))) {
                                 @SuppressLint("UseCompatLoadingForDrawables") Drawable drawable = getResources().getDrawable(R.drawable.transformer);
                                 Bitmap bitmap = drawableToBitmap(drawable);
-                                Objects.requireNonNull(transformerSectionId.get(shortCircuitOverLoadSectionId.get(i))).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBitmapColor(bitmap, Color.parseColor(overloadColors)), 0, 93)));
+                                Objects.requireNonNull(twoWindingTransformerSectionId.get(shortCircuitOverLoadSectionId.get(i))).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBitmapColor(bitmap, Color.parseColor(overloadColors)), 0, 93)));
                             }
 
                             if (fuseSectionId.containsKey(shortCircuitOverLoadSectionId.get(i))) {
@@ -10232,8 +10024,8 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                                 Objects.requireNonNull(switchSectionId.get(shortCircuitOverLoadSectionId.get(i))).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBitmapColor(paddedBitmap, Color.parseColor(overloadColors)), 0, 0)));
                             }
 
-                            if (capacitorSectionId.containsKey(shortCircuitOverLoadSectionId.get(i))) {
-                                Objects.requireNonNull(capacitorSectionId.get(shortCircuitOverLoadSectionId.get(i))).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBgTransparentBitmapColor(BitmapImg.Shuntcapacitor(), Color.parseColor(overloadColors)), 90, 0)));
+                            if (shuntCapacitorSectionId.containsKey(shortCircuitOverLoadSectionId.get(i))) {
+                                Objects.requireNonNull(shuntCapacitorSectionId.get(shortCircuitOverLoadSectionId.get(i))).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBgTransparentBitmapColor(BitmapImg.Shuntcapacitor(), Color.parseColor(overloadColors)), 90, 0)));
                             }
 
                             if (spotloadSectionId.containsKey(shortCircuitOverLoadSectionId.get(i))) {
@@ -10299,10 +10091,10 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                             Objects.requireNonNull(breakerSectionId.get(tracing.getOutput().get(i))).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBitmapColor(bitmap, Color.GREEN), 0, 95)));
                         }
 
-                        if (transformerSectionId.get(tracing.getOutput().get(i)) != null) {
+                        if (twoWindingTransformerSectionId.get(tracing.getOutput().get(i)) != null) {
                             @SuppressLint("UseCompatLoadingForDrawables") Drawable drawable = getResources().getDrawable(R.drawable.transformer);
                             Bitmap bitmap = drawableToBitmap(drawable);
-                            Objects.requireNonNull(transformerSectionId.get(tracing.getOutput().get(i))).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBitmapColor(bitmap, Color.GREEN), 0, 93)));
+                            Objects.requireNonNull(twoWindingTransformerSectionId.get(tracing.getOutput().get(i))).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBitmapColor(bitmap, Color.GREEN), 0, 93)));
                         }
 
                         if (fuseSectionId.get(tracing.getOutput().get(i)) != null) {
@@ -10324,8 +10116,8 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                             Objects.requireNonNull(switchSectionId.get(tracing.getOutput().get(i))).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBitmapColor(paddedBitmap, Color.GREEN), 0, 0)));
                         }
 
-                        if (capacitorSectionId.get(tracing.getOutput().get(i)) != null) {
-                            Objects.requireNonNull(capacitorSectionId.get(tracing.getOutput().get(i))).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBgTransparentBitmapColor(BitmapImg.Shuntcapacitor(), Color.GREEN), 90, 0)));
+                        if (shuntCapacitorSectionId.get(tracing.getOutput().get(i)) != null) {
+                            Objects.requireNonNull(shuntCapacitorSectionId.get(tracing.getOutput().get(i))).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBgTransparentBitmapColor(BitmapImg.Shuntcapacitor(), Color.GREEN), 90, 0)));
                         }
 
                         if (spotloadSectionId.get(tracing.getOutput().get(i)) != null) {
@@ -10365,668 +10157,11 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
 
     }
 
-    @SuppressLint("StaticFieldLeak")
-    private class DefaultColor extends AsyncTask<Void, Void, String> {
-
-        @Override
-        protected void onPreExecute() {
-            super.onPreExecute();
-            progressBarLayout.setVisibility(View.VISIBLE);
-        }
-
-        @SuppressLint("WrongThread")
-        @Override
-        protected String doInBackground(Void... voids) {
-            try {
-                for (int i = 0; i < CaPolylineList.size(); i++) {
-                    CaPolylineList.get(i).setColor(Color.BLACK);
-                }
-
-                for (int i = 0; i < ohPolylineList.size(); i++) {
-                    ohPolylineList.get(i).setColor(Color.BLACK);
-                }
-
-                for (int i = 0; i < unBalPolylineList.size(); i++) {
-                    unBalPolylineList.get(i).setColor(Color.BLACK);
-                }
-
-                for (int i = 0; i < secNodeList.size(); i++) {
-                    secNodeList.get(i).setColor(Color.BLACK);
-                }
-
-                for (int i = 0; i < breakerList.size(); i++) {
-                    @SuppressLint("UseCompatLoadingForDrawables") Drawable drawable = getResources().getDrawable(R.drawable.breaker);
-                    Bitmap bitmap = drawableToBitmap(drawable);
-                    breakerList.get(i).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBitmapColor(bitmap, Color.BLACK), 90, 0)));
-                }
-
-                for (int i = 0; i < transformerList.size(); i++) {
-                    @SuppressLint("UseCompatLoadingForDrawables") Drawable drawable = getResources().getDrawable(R.drawable.transformer);
-                    Bitmap bitmap = drawableToBitmap(drawable);
-                    transformerList.get(i).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBitmapColor(bitmap, Color.BLACK), 0, 90)));
-                }
-
-                for (int i = 0; i < fuseList.size(); i++) {
-                    Bitmap bitmap = OTFToBitmapConverter.convertOTFToBitmap(MapActivity.this, "L", 90f, Color.BLACK);
-                    fuseList.get(i).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBitmapColor(bitmap, Color.BLACK), 0, 90)));
-                }
-
-                for (int i = 0; i < switchedList.size(); i++) {
-                    Bitmap bitmap = OTFToBitmapConverter.convertOTFToBitmap(MapActivity.this, "D", 70f, Color.BLACK);
-                    int paddingLeft = 0; // Left padding in pixels
-                    int paddingTop = 0; // Top padding in pixels
-                    int paddingRight = 0; // Right padding in pixels
-                    int paddingBottom = 12; // Bottom padding in pixels
-                    int newWidth = bitmap.getWidth() + paddingLeft + paddingRight;
-                    int newHeight = bitmap.getHeight() + paddingTop + paddingBottom;
-                    Bitmap paddedBitmap = Bitmap.createBitmap(newWidth, newHeight, bitmap.getConfig());
-                    Canvas canva = new Canvas(paddedBitmap);
-                    canva.drawBitmap(bitmap, paddingLeft, paddingTop, null);
-                    switchedList.get(i).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBitmapColor(paddedBitmap, Color.BLACK), 90, 0)));
-                }
-
-                for (int i = 0; i < capacitorList.size(); i++) {
-                    capacitorList.get(i).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBgTransparentBitmapColor(BitmapImg.Shuntcapacitor(), Color.BLACK), 0, 0)));
-                }
-
-                for (int i = 0; i < spotLoadList.size(); i++) {
-                    int paddingPx = 0;
-                    Bitmap paddedBitmap = Bitmap.createBitmap(BitmapImg.Spotload().getWidth() + paddingPx * 2, // Add padding to both sides
-                            BitmapImg.Spotload().getHeight() + paddingPx * 2, Bitmap.Config.ARGB_8888);
-                    Canvas canvas1 = new Canvas(paddedBitmap);
-                    canvas1.drawBitmap(BitmapImg.Spotload(), paddingPx, 10, null);
-                    spotLoadList.get(i).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBgTransparentBitmapColor(paddedBitmap, Color.BLACK), 0, 70)));
-                }
-            } catch (Exception e) {
-                e.printStackTrace();
-            }
-            return null;
-        }
-
-        @Override
-        protected void onPostExecute(String s) {
-            super.onPostExecute(s);
-            progressBarLayout.setVisibility(View.GONE);
-            binding.map.invalidate();
-        }
-
-    }
-
-    @SuppressLint("StaticFieldLeak")
-    private class LayerColor extends AsyncTask<Void, Void, String> {
-
-        @Override
-        protected void onPreExecute() {
-            super.onPreExecute();
-            progressBarLayout.setVisibility(View.VISIBLE);
-        }
-
-        @SuppressLint("WrongThread")
-        @Override
-        protected String doInBackground(Void... voids) {
-            try {
-                for (int i = 0; i < CaPolylineList.size(); i++) {
-                    CaPolylineList.get(i).setColor(Color.RED);
-                }
-
-                for (int i = 0; i < ohPolylineList.size(); i++) {
-                    ohPolylineList.get(i).setColor(Color.BLUE);
-                }
-
-                for (int i = 0; i < unBalPolylineList.size(); i++) {
-                    unBalPolylineList.get(i).setColor(Color.BLACK);
-                }
-
-                for (int i = 0; i < secNodeList.size(); i++) {
-                    secNodeList.get(i).setColor(Color.BLACK);
-                }
-
-                for (int i = 0; i < breakerList.size(); i++) {
-                    @SuppressLint("UseCompatLoadingForDrawables") Drawable drawable = getResources().getDrawable(R.drawable.breaker);
-                    Bitmap bitmap = drawableToBitmap(drawable);
-                    breakerList.get(i).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBitmapColor(bitmap, Color.BLACK), 90, 0)));
-                }
-
-                for (int i = 0; i < transformerList.size(); i++) {
-                    @SuppressLint("UseCompatLoadingForDrawables") Drawable drawable = getResources().getDrawable(R.drawable.transformer);
-                    Bitmap bitmap = drawableToBitmap(drawable);
-                    transformerList.get(i).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBitmapColor(bitmap, Color.BLACK), 0, 90)));
-                }
-
-                for (int i = 0; i < fuseList.size(); i++) {
-                    Bitmap bitmap = OTFToBitmapConverter.convertOTFToBitmap(MapActivity.this, "L", 90f, Color.BLACK);
-                    fuseList.get(i).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBitmapColor(bitmap, Color.BLACK), 0, 90)));
-                }
-
-                for (int i = 0; i < switchedList.size(); i++) {
-                    Bitmap bitmap = OTFToBitmapConverter.convertOTFToBitmap(MapActivity.this, "D", 70f, Color.BLACK);
-                    int paddingLeft = 0; // Left padding in pixels
-                    int paddingTop = 0; // Top padding in pixels
-                    int paddingRight = 0; // Right padding in pixels
-                    int paddingBottom = 12; // Bottom padding in pixels
-                    int newWidth = bitmap.getWidth() + paddingLeft + paddingRight;
-                    int newHeight = bitmap.getHeight() + paddingTop + paddingBottom;
-                    Bitmap paddedBitmap = Bitmap.createBitmap(newWidth, newHeight, bitmap.getConfig());
-                    Canvas canva = new Canvas(paddedBitmap);
-                    canva.drawBitmap(bitmap, paddingLeft, paddingTop, null);
-                    switchedList.get(i).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBitmapColor(paddedBitmap, Color.BLACK), 90, 0)));
-                }
-
-                for (int i = 0; i < capacitorList.size(); i++) {
-                    capacitorList.get(i).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBgTransparentBitmapColor(BitmapImg.Shuntcapacitor(), Color.BLACK), 0, 0)));
-                }
-
-                for (int i = 0; i < spotLoadList.size(); i++) {
-                    int paddingPx = 0;
-                    Bitmap paddedBitmap = Bitmap.createBitmap(BitmapImg.Spotload().getWidth() + paddingPx * 2, // Add padding to both sides
-                            BitmapImg.Spotload().getHeight() + paddingPx * 2, Bitmap.Config.ARGB_8888);
-                    Canvas canvas1 = new Canvas(paddedBitmap);
-                    canvas1.drawBitmap(BitmapImg.Spotload(), paddingPx, 10, null);
-                    spotLoadList.get(i).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBgTransparentBitmapColor(paddedBitmap, Color.BLACK), 0, 70)));
-                }
-            } catch (Exception e) {
-                e.printStackTrace();
-            }
-            return null;
-        }
-
-        @Override
-        protected void onPostExecute(String s) {
-            super.onPostExecute(s);
-            progressBarLayout.setVisibility(View.GONE);
-            binding.map.invalidate();
-        }
-
-    }
-
-    @SuppressLint("StaticFieldLeak")
-    private class PhaseColor extends AsyncTask<Void, Void, String> {
-
-        @Override
-        protected void onPreExecute() {
-            super.onPreExecute();
-            progressBarLayout.setVisibility(View.VISIBLE);
-        }
-
-        @SuppressLint("WrongThread")
-        @Override
-        protected String doInBackground(Void... voids) {
-            try {
-                for (int i = 0; i < CaPolylineList.size(); i++) {
-                    String str = CaPolylineList.get(i).getSubDescription();
-                    String ReplaceString = str.replace("<br>", "\",\"");
-                    String ReplaceStr = ReplaceString.replace("=", "\":\"");
-                    String st = ReplaceStr.replaceAll("^\"|,\"$", "}");
-                    String str1 = st.replaceFirst("", "{\"");
-
-                    JSONObject jsonObject = new JSONObject(str1);
-
-                    if (jsonObject.getString("\nPhase").equals("1")) {
-                        CaPolylineList.get(i).setColor(Color.parseColor("#000000"));
-                    } else if (jsonObject.getString("\nPhase").equals("2")) {
-                        CaPolylineList.get(i).setColor(Color.parseColor("#ff0000"));
-                    } else if (jsonObject.getString("\nPhase").equals("3")) {
-                        CaPolylineList.get(i).setColor(Color.parseColor("#0000ff"));
-                    } else if (jsonObject.getString("\nPhase").equals("4")) {
-                        CaPolylineList.get(i).setColor(Color.parseColor("#008000"));
-                    } else if (jsonObject.getString("\nPhase").equals("5")) {
-                        CaPolylineList.get(i).setColor(Color.parseColor("#c50ceb"));
-                    } else if (jsonObject.getString("\nPhase").equals("6")) {
-                        CaPolylineList.get(i).setColor(Color.parseColor("#a52a2a"));
-                    } else {
-                        CaPolylineList.get(i).setColor(Color.parseColor("#ffaa10"));
-                    }
-                }
-
-                for (int i = 0; i < ohPolylineList.size(); i++) {
-                    String str = ohPolylineList.get(i).getSubDescription();
-                    String ReplaceString = str.replace("<br>", "\",\"");
-                    String ReplaceStr = ReplaceString.replace("=", "\":\"");
-                    String st = ReplaceStr.replaceAll("^\"|,\"$", "}");
-                    String str1 = st.replaceFirst("", "{\"");
-
-                    JSONObject jsonObject = new JSONObject(str1);
-
-                    if (jsonObject.getString("\nPhase").equals("1")) {
-                        ohPolylineList.get(i).setColor(Color.parseColor("#000000"));
-                    } else if (jsonObject.getString("\nPhase").equals("2")) {
-                        ohPolylineList.get(i).setColor(Color.parseColor("#ff0000"));
-                    } else if (jsonObject.getString("\nPhase").equals("3")) {
-                        ohPolylineList.get(i).setColor(Color.parseColor("#0000ff"));
-                    } else if (jsonObject.getString("\nPhase").equals("4")) {
-                        ohPolylineList.get(i).setColor(Color.parseColor("#008000"));
-                    } else if (jsonObject.getString("\nPhase").equals("5")) {
-                        ohPolylineList.get(i).setColor(Color.parseColor("#c50ceb"));
-                    } else if (jsonObject.getString("\nPhase").equals("6")) {
-                        ohPolylineList.get(i).setColor(Color.parseColor("#a52a2a"));
-                    } else {
-                        ohPolylineList.get(i).setColor(Color.parseColor("#ffaa10"));
-                    }
-                }
-
-                for (int i = 0; i < unBalPolylineList.size(); i++) {
-                    String str = unBalPolylineList.get(i).getSubDescription();
-                    String ReplaceString = str.replace("<br>", "\",\"");
-                    String ReplaceStr = ReplaceString.replace("=", "\":\"");
-                    String st = ReplaceStr.replaceAll("^\"|,\"$", "}");
-                    String str1 = st.replaceFirst("", "{\"");
-                    JSONObject jsonObject = new JSONObject(str1);
-
-                    if (jsonObject.getString("\nPhase").equals("1")) {
-                        unBalPolylineList.get(i).setColor(Color.parseColor("#000000"));
-                    } else if (jsonObject.getString("\nPhase").equals("2")) {
-                        unBalPolylineList.get(i).setColor(Color.parseColor("#ff0000"));
-                    } else if (jsonObject.getString("\nPhase").equals("3")) {
-                        unBalPolylineList.get(i).setColor(Color.parseColor("#0000ff"));
-                    } else if (jsonObject.getString("\nPhase").equals("4")) {
-                        unBalPolylineList.get(i).setColor(Color.parseColor("#008000"));
-                    } else if (jsonObject.getString("\nPhase").equals("5")) {
-                        unBalPolylineList.get(i).setColor(Color.parseColor("#c50ceb"));
-                    } else if (jsonObject.getString("\nPhase").equals("6")) {
-                        unBalPolylineList.get(i).setColor(Color.parseColor("#a52a2a"));
-                    } else {
-                        unBalPolylineList.get(i).setColor(Color.parseColor("#ffaa10"));
-                    }
-
-                }
-
-                for (int i = 0; i < secNodeList.size(); i++) {
-                    String str = secNodeList.get(i).getSubDescription();
-                    String ReplaceString = str.replace("<br>", "\",\"");
-                    String ReplaceStr = ReplaceString.replace("=", "\":\"");
-                    String st = ReplaceStr.replaceAll("^\"|,\"$", "}");
-                    String str1 = st.replaceFirst("", "{\"");
-                    JSONObject jsonObject = new JSONObject(str1);
-
-                    if (jsonObject.getString("\nPhase").equals("1")) {
-                        secNodeList.get(i).setColor(Color.parseColor("#000000"));
-                    } else if (jsonObject.getString("\nPhase").equals("2")) {
-                        secNodeList.get(i).setColor(Color.parseColor("#ff0000"));
-                    } else if (jsonObject.getString("\nPhase").equals("3")) {
-                        secNodeList.get(i).setColor(Color.parseColor("#0000ff"));
-                    } else if (jsonObject.getString("\nPhase").equals("4")) {
-                        secNodeList.get(i).setColor(Color.parseColor("#008000"));
-                    } else if (jsonObject.getString("\nPhase").equals("5")) {
-                        secNodeList.get(i).setColor(Color.parseColor("#c50ceb"));
-                    } else if (jsonObject.getString("\nPhase").equals("6")) {
-                        secNodeList.get(i).setColor(Color.parseColor("#a52a2a"));
-                    } else {
-                        secNodeList.get(i).setColor(Color.parseColor("#ffaa10"));
-                    }
-                }
-
-                for (int i = 0; i < breakerList.size(); i++) {
-                    @SuppressLint("UseCompatLoadingForDrawables") Drawable drawable = getResources().getDrawable(R.drawable.breaker);
-                    Bitmap bitmap = drawableToBitmap(drawable);
-
-                    String str = breakerList.get(i).getSubDescription();
-                    String ReplaceString = str.replace("<br>", "\",\"");
-                    String ReplaceStr = ReplaceString.replace("=", "\":\"");
-                    String st = ReplaceStr.replaceAll("^\"|,\"$", "}");
-                    String str1 = st.replaceFirst("", "{\"");
-                    JSONObject jsonObject = new JSONObject(str1);
-
-                    if (jsonObject.getString("\nPhase").equals("1")) {
-                        breakerList.get(i).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBitmapColor(bitmap, Color.parseColor("#000000")), 90, 0)));
-                    } else if (jsonObject.getString("\nPhase").equals("2")) {
-                        breakerList.get(i).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBitmapColor(bitmap, Color.parseColor("#ff0000")), 90, 0)));
-                    } else if (jsonObject.getString("\nPhase").equals("3")) {
-                        breakerList.get(i).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBitmapColor(bitmap, Color.parseColor("#0000ff")), 90, 0)));
-                    } else if (jsonObject.getString("\nPhase").equals("4")) {
-                        breakerList.get(i).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBitmapColor(bitmap, Color.parseColor("#008000")), 90, 0)));
-                    } else if (jsonObject.getString("\nPhase").equals("5")) {
-                        breakerList.get(i).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBitmapColor(bitmap, Color.parseColor("#c50ceb")), 90, 0)));
-                    } else if (jsonObject.getString("\nPhase").equals("6")) {
-                        breakerList.get(i).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBitmapColor(bitmap, Color.parseColor("#a52a2a")), 90, 0)));
-                    } else {
-                        breakerList.get(i).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBitmapColor(bitmap, Color.parseColor("#ffaa10")), 90, 0)));
-                    }
-                }
-
-                for (int i = 0; i < transformerList.size(); i++) {
-                    @SuppressLint("UseCompatLoadingForDrawables") Drawable drawable = getResources().getDrawable(R.drawable.transformer);
-                    Bitmap bitmap = drawableToBitmap(drawable);
-
-                    String str = transformerList.get(i).getSubDescription();
-                    String ReplaceString = str.replace("<br>", "\",\"");
-                    String ReplaceStr = ReplaceString.replace("=", "\":\"");
-                    String st = ReplaceStr.replaceAll("^\"|,\"$", "}");
-                    String str1 = st.replaceFirst("", "{\"");
-                    JSONObject jsonObject = new JSONObject(str1);
-
-                    if (jsonObject.getString("\nPhase").equals("1")) {
-                        transformerList.get(i).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBitmapColor(bitmap, Color.parseColor("#000000")), 0, 90)));
-                    } else if (jsonObject.getString("\nPhase").equals("2")) {
-                        transformerList.get(i).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBitmapColor(bitmap, Color.parseColor("#ff0000")), 0, 90)));
-                    } else if (jsonObject.getString("\nPhase").equals("3")) {
-                        transformerList.get(i).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBitmapColor(bitmap, Color.parseColor("#0000ff")), 0, 90)));
-                    } else if (jsonObject.getString("\nPhase").equals("4")) {
-                        transformerList.get(i).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBitmapColor(bitmap, Color.parseColor("#008000")), 0, 90)));
-                    } else if (jsonObject.getString("\nPhase").equals("5")) {
-                        transformerList.get(i).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBitmapColor(bitmap, Color.parseColor("#c50ceb")), 0, 90)));
-                    } else if (jsonObject.getString("\nPhase").equals("6")) {
-                        transformerList.get(i).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBitmapColor(bitmap, Color.parseColor("#a52a2a")), 0, 90)));
-                    } else {
-                        transformerList.get(i).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBitmapColor(bitmap, Color.parseColor("#ffaa10")), 0, 90)));
-                    }
-                }
-
-                for (int i = 0; i < fuseList.size(); i++) {
-                    Bitmap bitmap = OTFToBitmapConverter.convertOTFToBitmap(MapActivity.this, "L", 90f, Color.BLACK);
-                    String str = fuseList.get(i).getSubDescription();
-                    String ReplaceString = str.replace("<br>", "\",\"");
-                    String ReplaceStr = ReplaceString.replace("=", "\":\"");
-                    String st = ReplaceStr.replaceAll("^\"|,\"$", "}");
-                    String str1 = st.replaceFirst("", "{\"");
-                    JSONObject jsonObject = new JSONObject(str1);
-
-                    if (jsonObject.getString("\nPhase").equals("1")) {
-                        fuseList.get(i).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBitmapColor(bitmap, Color.parseColor("#000000")), 0, 90)));
-                    } else if (jsonObject.getString("\nPhase").equals("2")) {
-                        fuseList.get(i).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBitmapColor(bitmap, Color.parseColor("#ff0000")), 0, 90)));
-                    } else if (jsonObject.getString("\nPhase").equals("3")) {
-                        fuseList.get(i).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBitmapColor(bitmap, Color.parseColor("#0000ff")), 0, 90)));
-                    } else if (jsonObject.getString("\nPhase").equals("4")) {
-                        fuseList.get(i).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBitmapColor(bitmap, Color.parseColor("#008000")), 0, 90)));
-                    } else if (jsonObject.getString("\nPhase").equals("5")) {
-                        fuseList.get(i).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBitmapColor(bitmap, Color.parseColor("#c50ceb")), 0, 90)));
-                    } else if (jsonObject.getString("\nPhase").equals("6")) {
-                        fuseList.get(i).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBitmapColor(bitmap, Color.parseColor("#a52a2a")), 0, 90)));
-                    } else {
-                        fuseList.get(i).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBitmapColor(bitmap, Color.parseColor("#ffaa10")), 0, 90)));
-                    }
-                }
-
-                for (int i = 0; i < switchedList.size(); i++) {
-                    Bitmap bitmap = OTFToBitmapConverter.convertOTFToBitmap(MapActivity.this, "D", 70f, Color.BLACK);
-                    int paddingLeft = 0; // Left padding in pixels
-                    int paddingTop = 0; // Top padding in pixels
-                    int paddingRight = 0; // Right padding in pixels
-                    int paddingBottom = 12; // Bottom padding in pixels
-                    int newWidth = bitmap.getWidth() + paddingLeft + paddingRight;
-                    int newHeight = bitmap.getHeight() + paddingTop + paddingBottom;
-                    Bitmap paddedBitmap = Bitmap.createBitmap(newWidth, newHeight, bitmap.getConfig());
-                    Canvas canva = new Canvas(paddedBitmap);
-                    canva.drawBitmap(bitmap, paddingLeft, paddingTop, null);
-
-                    String str = switchedList.get(i).getSubDescription();
-                    String ReplaceString = str.replace("<br>", "\",\"");
-                    String ReplaceStr = ReplaceString.replace("=", "\":\"");
-                    String st = ReplaceStr.replaceAll("^\"|,\"$", "}");
-                    String str1 = st.replaceFirst("", "{\"");
-                    JSONObject jsonObject = new JSONObject(str1);
-
-                    if (jsonObject.getString("\nPhase").equals("1")) {
-                        switchedList.get(i).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBitmapColor(paddedBitmap, Color.parseColor("#000000")), 90, 0)));
-                    } else if (jsonObject.getString("\nPhase").equals("2")) {
-                        switchedList.get(i).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBitmapColor(paddedBitmap, Color.parseColor("#ff0000")), 90, 0)));
-                    } else if (jsonObject.getString("\nPhase").equals("3")) {
-                        switchedList.get(i).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBitmapColor(paddedBitmap, Color.parseColor("#0000ff")), 90, 0)));
-                    } else if (jsonObject.getString("\nPhase").equals("4")) {
-                        switchedList.get(i).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBitmapColor(paddedBitmap, Color.parseColor("#008000")), 90, 0)));
-                    } else if (jsonObject.getString("\nPhase").equals("5")) {
-                        switchedList.get(i).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBitmapColor(paddedBitmap, Color.parseColor("#c50ceb")), 90, 0)));
-                    } else if (jsonObject.getString("\nPhase").equals("6")) {
-                        switchedList.get(i).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBitmapColor(paddedBitmap, Color.parseColor("#a52a2a")), 90, 0)));
-                    } else {
-                        switchedList.get(i).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBitmapColor(paddedBitmap, Color.parseColor("#ffaa10")), 90, 0)));
-                    }
-
-                }
-
-                for (int i = 0; i < capacitorList.size(); i++) {
-                    String str = capacitorList.get(i).getSubDescription();
-                    String ReplaceString = str.replace("<br>", "\",\"");
-                    String ReplaceStr = ReplaceString.replace("=", "\":\"");
-                    String st = ReplaceStr.replaceAll("^\"|,\"$", "}");
-                    String str1 = st.replaceFirst("", "{\"");
-                    JSONObject jsonObject = new JSONObject(str1);
-
-                    if (jsonObject.getString("\nPhase").equals("1")) {
-                        capacitorList.get(i).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBgTransparentBitmapColor(BitmapImg.Shuntcapacitor(), Color.parseColor("#000000")), 0, 0)));
-                    } else if (jsonObject.getString("\nPhase").equals("2")) {
-                        capacitorList.get(i).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBgTransparentBitmapColor(BitmapImg.Shuntcapacitor(), Color.parseColor("#ff0000")), 0, 0)));
-                    } else if (jsonObject.getString("\nPhase").equals("3")) {
-                        capacitorList.get(i).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBgTransparentBitmapColor(BitmapImg.Shuntcapacitor(), Color.parseColor("#0000ff")), 0, 0)));
-                    } else if (jsonObject.getString("\nPhase").equals("4")) {
-                        capacitorList.get(i).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBgTransparentBitmapColor(BitmapImg.Shuntcapacitor(), Color.parseColor("#008000")), 0, 0)));
-                    } else if (jsonObject.getString("\nPhase").equals("5")) {
-                        capacitorList.get(i).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBgTransparentBitmapColor(BitmapImg.Shuntcapacitor(), Color.parseColor("#c50ceb")), 0, 0)));
-                    } else if (jsonObject.getString("\nPhase").equals("6")) {
-                        capacitorList.get(i).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBgTransparentBitmapColor(BitmapImg.Shuntcapacitor(), Color.parseColor("#a52a2a")), 0, 0)));
-                    } else {
-                        capacitorList.get(i).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBgTransparentBitmapColor(BitmapImg.Shuntcapacitor(), Color.parseColor("#ffaa10")), 0, 0)));
-                    }
-                }
-
-                for (int i = 0; i < spotLoadList.size(); i++) {
-                    int paddingPx = 0;
-                    Bitmap paddedBitmap = Bitmap.createBitmap(BitmapImg.Spotload().getWidth() + paddingPx * 2, // Add padding to both sides
-                            BitmapImg.Spotload().getHeight() + paddingPx * 2, Bitmap.Config.ARGB_8888);
-                    Canvas canvas1 = new Canvas(paddedBitmap);
-                    canvas1.drawBitmap(BitmapImg.Spotload(), paddingPx, 10, null);
-
-                    String str = spotLoadList.get(i).getSubDescription();
-                    String ReplaceString = str.replace("<br>", "\",\"");
-                    String ReplaceStr = ReplaceString.replace("=", "\":\"");
-                    String st = ReplaceStr.replaceAll("^\"|,\"$", "}");
-                    String str1 = st.replaceFirst("", "{\"");
-                    JSONObject jsonObject = new JSONObject(str1);
-
-                    if (jsonObject.getString("\nPhase").equals("1")) {
-                        spotLoadList.get(i).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBgTransparentBitmapColor(paddedBitmap, Color.parseColor("#000000")), 0, 70)));
-                    } else if (jsonObject.getString("\nPhase").equals("2")) {
-                        spotLoadList.get(i).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBgTransparentBitmapColor(paddedBitmap, Color.parseColor("#ff0000")), 0, 70)));
-                    } else if (jsonObject.getString("\nPhase").equals("3")) {
-                        spotLoadList.get(i).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBgTransparentBitmapColor(paddedBitmap, Color.parseColor("#0000ff")), 0, 70)));
-                    } else if (jsonObject.getString("\nPhase").equals("4")) {
-                        spotLoadList.get(i).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBgTransparentBitmapColor(paddedBitmap, Color.parseColor("#008000")), 0, 70)));
-                    } else if (jsonObject.getString("\nPhase").equals("5")) {
-                        spotLoadList.get(i).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBgTransparentBitmapColor(paddedBitmap, Color.parseColor("#c50ceb")), 0, 70)));
-                    } else if (jsonObject.getString("\nPhase").equals("6")) {
-                        spotLoadList.get(i).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBgTransparentBitmapColor(paddedBitmap, Color.parseColor("#a52a2a")), 0, 70)));
-                    } else {
-                        spotLoadList.get(i).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBgTransparentBitmapColor(paddedBitmap, Color.parseColor("#ffaa10")), 0, 70)));
-                    }
-                }
-            } catch (Exception e) {
-                e.printStackTrace();
-            }
-            return null;
-        }
-
-        @Override
-        protected void onPostExecute(String s) {
-            super.onPostExecute(s);
-            progressBarLayout.setVisibility(View.GONE);
-            binding.map.invalidate();
-        }
-
-    }
-
-    @SuppressLint("StaticFieldLeak")
-    private class SystemVoltage extends AsyncTask<Void, Void, String> {
-
-        @Override
-        protected void onPreExecute() {
-            super.onPreExecute();
-            progressBarLayout.setVisibility(View.VISIBLE);
-        }
-
-        @SuppressLint("WrongThread")
-        @Override
-        protected String doInBackground(Void... voids) {
-            try {
-                for (int i = 0; i < CaPolylineList.size(); i++) {
-
-                    String str = CaPolylineList.get(i).getSubDescription();
-                    String ReplaceString = str.replace("<br>", "\",\"");
-                    String ReplaceStr = ReplaceString.replace("=", "\":\"");
-                    String st = ReplaceStr.replaceAll("^\"|,\"$", "}");
-                    String str1 = st.replaceFirst("", "{\"");
-                    JSONObject jsonObject = new JSONObject(str1);
-
-                    if (jsonObject.getString("\nVoltage").equals("11")) {
-                        CaPolylineList.get(i).setColor(Color.RED);
-                    } else {
-                        CaPolylineList.get(i).setColor(Color.BLUE);
-                    }
-
-                }
-
-                for (int i = 0; i < ohPolylineList.size(); i++) {
-                    String str = ohPolylineList.get(i).getSubDescription();
-                    String ReplaceString = str.replace("<br>", "\",\"");
-                    String ReplaceStr = ReplaceString.replace("=", "\":\"");
-                    String st = ReplaceStr.replaceAll("^\"|,\"$", "}");
-                    String str1 = st.replaceFirst("", "{\"");
-                    JSONObject jsonObject = new JSONObject(str1);
-
-                    if (jsonObject.getString("\nVoltage").equals("11")) {
-                        ohPolylineList.get(i).setColor(Color.RED);
-                    } else {
-                        ohPolylineList.get(i).setColor(Color.BLUE);
-                    }
-
-                }
-
-                for (int i = 0; i < unBalPolylineList.size(); i++) {
-
-                    String str = unBalPolylineList.get(i).getSubDescription();
-                    String ReplaceString = str.replace("<br>", "\",\"");
-                    String ReplaceStr = ReplaceString.replace("=", "\":\"");
-                    String st = ReplaceStr.replaceAll("^\"|,\"$", "}");
-                    String str1 = st.replaceFirst("", "{\"");
-                    JSONObject jsonObject = new JSONObject(str1);
-
-                    if (jsonObject.getString("\nVoltage").equals("11")) {
-                        unBalPolylineList.get(i).setColor(Color.RED);
-                    } else {
-                        unBalPolylineList.get(i).setColor(Color.BLUE);
-                    }
-
-                }
-
-                for (int i = 0; i < secNodeList.size(); i++) {
-
-                    String str = secNodeList.get(i).getSubDescription();
-                    String ReplaceString = str.replace("<br>", "\",\"");
-                    String ReplaceStr = ReplaceString.replace("=", "\":\"");
-                    String st = ReplaceStr.replaceAll("^\"|,\"$", "}");
-                    String str1 = st.replaceFirst("", "{\"");
-                    JSONObject jsonObject = new JSONObject(str1);
-
-                    if (jsonObject.getString("\nVoltage").equals("11")) {
-                        secNodeList.get(i).setColor(Color.RED);
-                    } else {
-                        secNodeList.get(i).setColor(Color.BLUE);
-                    }
-
-                }
-
-                for (int i = 0; i < breakerList.size(); i++) {
-                    @SuppressLint("UseCompatLoadingForDrawables") Drawable drawable = getResources().getDrawable(R.drawable.breaker);
-                    Bitmap bitmap = drawableToBitmap(drawable);
-
-                    String str = breakerList.get(i).getSubDescription();
-                    String ReplaceString = str.replace("<br>", "\",\"");
-                    String ReplaceStr = ReplaceString.replace("=", "\":\"");
-                    String st = ReplaceStr.replaceAll("^\"|,\"$", "}");
-                    String str1 = st.replaceFirst("", "{\"");
-                    JSONObject jsonObject = new JSONObject(str1);
-
-                    if (jsonObject.getString("\nVoltage").equals("11")) {
-                        breakerList.get(i).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBitmapColor(bitmap, Color.RED), 90, 0)));
-                    } else {
-                        breakerList.get(i).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBitmapColor(bitmap, Color.BLUE), 90, 0)));
-                    }
-
-                }
-
-                for (int i = 0; i < transformerList.size(); i++) {
-                    @SuppressLint("UseCompatLoadingForDrawables") Drawable drawable = getResources().getDrawable(R.drawable.transformer);
-                    Bitmap bitmap = drawableToBitmap(drawable);
-
-                    String str = transformerList.get(i).getSubDescription();
-                    String ReplaceString = str.replace("<br>", "\",\"");
-                    String ReplaceStr = ReplaceString.replace("=", "\":\"");
-                    String st = ReplaceStr.replaceAll("^\"|,\"$", "}");
-                    String str1 = st.replaceFirst("", "{\"");
-                    JSONObject jsonObject = new JSONObject(str1);
-
-                    if (jsonObject.getString("\nVoltage").equals("11")) {
-                        transformerList.get(i).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBitmapColor(bitmap, Color.RED), 0, 90)));
-                    } else {
-                        transformerList.get(i).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBitmapColor(bitmap, Color.BLUE), 0, 90)));
-                    }
-
-                }
-
-                for (int i = 0; i < fuseList.size(); i++) {
-                    Bitmap bitmap = OTFToBitmapConverter.convertOTFToBitmap(MapActivity.this, "L", 90f, Color.BLACK);
-                    String str = fuseList.get(i).getSubDescription();
-                    String ReplaceString = str.replace("<br>", "\",\"");
-                    String ReplaceStr = ReplaceString.replace("=", "\":\"");
-                    String st = ReplaceStr.replaceAll("^\"|,\"$", "}");
-                    String str1 = st.replaceFirst("", "{\"");
-                    JSONObject jsonObject = new JSONObject(str1);
-
-                    if (jsonObject.getString("\nVoltage").equals("11")) {
-                        fuseList.get(i).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBitmapColor(bitmap, Color.RED), 0, 90)));
-                    } else {
-                        fuseList.get(i).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBitmapColor(bitmap, Color.BLUE), 0, 90)));
-                    }
-
-                }
-
-                for (int i = 0; i < switchedList.size(); i++) {
-                    Bitmap bitmap = OTFToBitmapConverter.convertOTFToBitmap(MapActivity.this, "D", 70f, Color.BLACK);
-                    int paddingLeft = 0; // Left padding in pixels
-                    int paddingTop = 0; // Top padding in pixels
-                    int paddingRight = 0; // Right padding in pixels
-                    int paddingBottom = 12; // Bottom padding in pixels
-                    int newWidth = bitmap.getWidth() + paddingLeft + paddingRight;
-                    int newHeight = bitmap.getHeight() + paddingTop + paddingBottom;
-                    Bitmap paddedBitmap = Bitmap.createBitmap(newWidth, newHeight, bitmap.getConfig());
-                    Canvas canva = new Canvas(paddedBitmap);
-                    canva.drawBitmap(bitmap, paddingLeft, paddingTop, null);
-
-                    String str = switchedList.get(i).getSubDescription();
-                    String ReplaceString = str.replace("<br>", "\",\"");
-                    String ReplaceStr = ReplaceString.replace("=", "\":\"");
-                    String st = ReplaceStr.replaceAll("^\"|,\"$", "}");
-                    String str1 = st.replaceFirst("", "{\"");
-                    JSONObject jsonObject = new JSONObject(str1);
-
-                    if (jsonObject.getString("\nVoltage").equals("11")) {
-                        switchedList.get(i).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBitmapColor(paddedBitmap, Color.RED), 90, 0)));
-                    } else {
-                        switchedList.get(i).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBitmapColor(paddedBitmap, Color.BLUE), 90, 0)));
-                    }
-
-                }
-
-            } catch (Exception e) {
-                Log.d("Exception", e.getLocalizedMessage());
-                ;
-            }
-            return null;
-        }
-
-        @Override
-        protected void onPostExecute(String s) {
-            super.onPostExecute(s);
-            progressBarLayout.setVisibility(View.GONE);
-            binding.map.invalidate();
-        }
-
-    }
-
     private class ExpandableDeviceAdapter extends BaseExpandableListAdapter {
 
         private final Context context;
         private final ArrayList<Continent> originalList;
-        private final ArrayList<NavigationSection> navigationSections = new ArrayList<>();
+        private final ArrayList<navigationSection> navigationSections = new ArrayList<>();
         private final HashSet<String> expandedKeys = new HashSet<>();
         private String currentSearchQuery = "";
 
@@ -11075,7 +10210,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
         @SuppressLint("SetTextI18n")
         @Override
         public View getGroupView(int groupPosition, boolean isExpanded, View convertView, ViewGroup parent) {
-            NavigationSection navigationSection = (NavigationSection) getGroup(groupPosition);
+            navigationSection navigationSection = (navigationSection) getGroup(groupPosition);
             if (convertView == null) {
                 LayoutInflater layoutInflater = (LayoutInflater) this.context.getSystemService(Context.LAYOUT_INFLATER_SERVICE);
                 convertView = layoutInflater.inflate(R.layout.row_first, null);
@@ -11166,7 +10301,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                 dTypeTv.setText("");
                 img.setVisibility(View.VISIBLE);
                 img.setRotation(expanded ? 90f : 0f);
-                boolean isSourceNodeGroup = continent.getName() != null && continent.getName().toLowerCase().contains("source node");
+                boolean isSourceNodeGroup = continent.getName() != null && continent.getName().toLowerCase().contains("source");
                 recyclerView.setAdapter(new NestedDeviceAdapter(new ArrayList<>(continent.getDeviceList()), key, isSourceNodeGroup));
                 recyclerView.setVisibility(expanded ? View.VISIBLE : View.GONE);
                 childContainer.setOnClickListener(view -> {
@@ -11255,7 +10390,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
 
                 if (continent.getName().contains("Feeder ID")) {
                     networkItems.addAll(continent.getDeviceList());
-                } else if (continent.getName().toLowerCase().contains("source node")) {
+                } else if (continent.getName().toLowerCase().contains("source")) {
                 } else if (continent.getName().toLowerCase().contains("disconnected")
                         || continent.getName().contains("Interconnection")
                         || continent.getName().contains("Isolated")
@@ -11275,7 +10410,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                 }
             }
             if (!loadedSourceNodeItems.isEmpty()) {
-                deviceItems.add(new Continent("Source Node" + " " + "(" + loadedSourceNodeItems.size() + ")", loadedSourceNodeItems));
+                deviceItems.add(new Continent("Source" + " " + "(" + loadedSourceNodeItems.size() + ")", loadedSourceNodeItems));
             }
 
             ArrayList<Object> networkChildren = new ArrayList<>();
@@ -11292,9 +10427,9 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
             int feederCount = !feederNavigationItems.isEmpty() && currentSearchQuery.isEmpty() && feederNavigationCount > 0
                     ? feederNavigationCount
                     : networkChildren.size();
-            navigationSections.add(new NavigationSection("Feeder", networkChildren, feederCount));
-            navigationSections.add(new NavigationSection("Devices", deviceItems));
-            navigationSections.add(new NavigationSection("Topology", topologyItems));
+            navigationSections.add(new navigationSection("Feeder", networkChildren, feederCount));
+            navigationSections.add(new navigationSection("Devices", deviceItems));
+            navigationSections.add(new navigationSection("Topology", topologyItems));
         }
 
         private ArrayList<Object> filterFeederNavigationItems(ArrayList<Object> sourceItems, String query) {
@@ -11980,6 +11115,48 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
         }
     }
 
+    public class BussKmlStyler implements KmlFeature.Styler {
+
+        private int mColor;
+        private MapView mapView;
+
+        public BussKmlStyler(int mColor, MapView mapView) {
+            this.mColor = mColor;
+            this.mapView = mapView;
+        }
+
+        @Override
+        public void onLineString(Polyline polyline, KmlPlacemark kmlPlacemark, KmlLineString kmlLineString) {
+            polyline.setColor(Color.BLACK);
+            polyline.setWidth(10.0f);
+
+            polyline.setOnClickListener((polyline1, mapView, eventPos) -> {
+                //polyline1.isInfoWindowOpen();
+                return true;
+            });
+        }
+
+        @Override
+        public void onPoint(Marker marker, KmlPlacemark kmlPlacemark, KmlPoint kmlPoint) {
+
+        }
+
+        @Override
+        public void onFeature(Overlay overlay, KmlFeature kmlFeature) {
+
+        }
+
+        @Override
+        public void onPolygon(Polygon polygon, KmlPlacemark kmlPlacemark, KmlPolygon kmlPolygon) {
+
+        }
+
+        @Override
+        public void onTrack(Polyline polyline, KmlPlacemark kmlPlacemark, KmlTrack kmlTrack) {
+
+        }
+    }
+
     public class substationKmlStyler implements KmlFeature.Styler {
 
         private int mColor;
@@ -12402,8 +11579,8 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                 marker.setPosition(geoPoint);
                 marker.setRelatedObject(kmlPlacemark);
                 marker.setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_CENTER);
-                transformerSectionId.put(kmlPlacemark.getExtendedData("DeviceNumber"), marker);
-                transformerList.add(marker);
+                twoWindingTransformerSectionId.put(kmlPlacemark.getExtendedData("DeviceNumber"), marker);
+                twoWindingTransformerList.add(marker);
 
                 Bitmap customizedBitmap = null;
                 if (kmlPlacemark.getExtendedData("Status").equalsIgnoreCase("0")) {
@@ -12676,122 +11853,6 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
         }
     }
 
-/*
-    public class NodeKmlStyler implements KmlFeature.Styler {
-
-        private int mColor;
-        private MapView mapView;
-
-        public NodeKmlStyler(int mColor, MapView mapView) {
-            this.mColor = mColor;
-            this.mapView = mapView;
-        }
-
-
-        @Override
-        public void onPoint(Marker marker, KmlPlacemark kmlPlacemark, KmlPoint kmlPoint) {
-            try {
-                int i = kmlPlacemark.mGeometry.mCoordinates.size() - 1;
-                GeoPoint geoPoint = new GeoPoint(kmlPoint.mCoordinates.get(i).getLatitude(), kmlPoint.mCoordinates.get(i).getLongitude());
-                marker.setPosition(geoPoint);
-                marker.setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_CENTER);
-                @SuppressLint("UseCompatLoadingForDrawables") Drawable drawable = getResources().getDrawable(R.drawable.dot);
-                Bitmap bitmap = drawableToBitmap(drawable);
-                marker.setIcon(new BitmapDrawable(mapView.getContext().getResources(), bitmap));
-
-                marker.setOnMarkerClickListener(new Marker.OnMarkerClickListener() {
-                    @Override
-                    public boolean onMarkerClick(Marker marker, MapView mapView) {
-                        networkId = kmlPlacemark.getExtendedData("NetworkId");
-                        nodeId = kmlPlacemark.getExtendedData("NodeId");
-
-                        networkId = kmlPlacemark.getExtendedData("NetworkId");
-                        nodeId = kmlPlacemark.getExtendedData("NodeId");
-                        selectedNodeID = kmlPlacemark.getExtendedData("NodeId");
-
-                        nodeIdX = kmlPlacemark.getExtendedData("X");
-                        nodeIdY = kmlPlacemark.getExtendedData("Y");
-
-                        if (newSectionGeoPointList.isEmpty() && coordinateList.isEmpty()) {
-                            newSectionGeoPointList.add(new GeoPoint(Double.parseDouble(kmlPlacemark.getExtendedData("fromy")), Double.parseDouble(kmlPlacemark.getExtendedData("fromX"))));
-                            coordinateList.add(new GeoPoint(Double.parseDouble(kmlPlacemark.getExtendedData("fromy")), Double.parseDouble(kmlPlacemark.getExtendedData("fromX"))));
-                        } else {
-                            newSectionGeoPointList.clear();
-                            coordinateList.clear();
-                            newSectionGeoPointList.add(new GeoPoint(Double.parseDouble(kmlPlacemark.getExtendedData("fromy")), Double.parseDouble(kmlPlacemark.getExtendedData("fromX"))));
-                            coordinateList.add(new GeoPoint(Double.parseDouble(kmlPlacemark.getExtendedData("fromy")), Double.parseDouble(kmlPlacemark.getExtendedData("fromX"))));
-                        }
-
-                        //nsc
-//                        fromNodeX = Double.parseDouble(kmlPlacemark.getExtendedData("fromy"));
-//                        fromNodeY = Double.parseDouble(kmlPlacemark.getExtendedData("fromX"));
-
-                        newConnectionGeoPoint.add(new GeoPoint(Double.parseDouble(kmlPlacemark.getExtendedData("fromy")), Double.parseDouble(kmlPlacemark.getExtendedData("fromX"))));
-                        fromNodeID = kmlPlacemark.getExtendedData("NodeId");
-                        selectedNode = marker;
-
-                        if (prefManager.getUserType().contains("Analysis")) {
-                            NodeSelected nodeSelected = new NodeSelected(mapView.getContext(), kmlPlacemark.getExtendedData("NodeId"), marker);
-                            nodeSelected.show();
-                        } else if (prefManager.getUserType().contains("Admin")) {
-                            NodeSelected nodeSelected = new NodeSelected(mapView.getContext(), kmlPlacemark.getExtendedData("NodeId"), marker);
-                            nodeSelected.show();
-                        }
-
-                        if (Config.isLoadFlow) {
-                            highlightLoadFlowDevice(marker, "99", kmlPlacemark.getExtendedData("NodeId"));
-                            LoadFlowBox loadFlowBox = new LoadFlowBox(mapView.getContext(), kmlPlacemark.getExtendedData("NodeId"), "41", loadFlowList, kmlPlacemark.getExtendedData("NodeId"));
-                            loadFragment(loadFlowBox, "loadFlowBoxTag");
-                            if (isTracing) {
-                                ReSetColor();
-                            }
-                        } else if (Config.isShortCircuit) {
-                            highlightShortCircuitDevice(marker, "99", kmlPlacemark.getExtendedData("NodeId"));
-                            ShortCircuitBox shortCircuitBox = new ShortCircuitBox(mapView.getContext(), shortCircuitList, kmlPlacemark.getExtendedData("NodeId"), "41");
-                            loadFragment(shortCircuitBox, "shortCircuitBoxTag");
-                            if (isTracing) {
-                                ReSetColor();
-                            }
-                        } else {
-                            highlightDevice(marker, "99", kmlPlacemark.getExtendedData("NodeId"));
-                            if (isTracing) {
-                                ReSetColor();
-                            }
-                        }
-
-                        binding.map.invalidate();
-                        return true;
-                    }
-                });
-
-            } catch (Exception e) {
-                Log.d("Main", e.getMessage());
-            }
-        }
-
-        @Override
-        public void onLineString(Polyline polyline, KmlPlacemark kmlPlacemark, KmlLineString kmlLineString) {
-
-        }
-
-        @Override
-        public void onPolygon(Polygon polygon, KmlPlacemark kmlPlacemark, KmlPolygon kmlPolygon) {
-
-        }
-
-        @Override
-        public void onTrack(Polyline polyline, KmlPlacemark kmlPlacemark, KmlTrack kmlTrack) {
-
-        }
-
-        @Override
-        public void onFeature(Overlay overlay, KmlFeature kmlFeature) {
-
-        }
-
-    }
-*/
-
     public class SwitchKmlStyler implements KmlFeature.Styler {
 
         private int mColor;
@@ -12971,7 +12032,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                 GeoPoint geoPoint = new GeoPoint(kmlPoint.mCoordinates.get(i).getLatitude(), kmlPoint.mCoordinates.get(i).getLongitude());
                 marker.setPosition(geoPoint);
                 marker.setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_CENTER);
-                capacitorSectionId.put(kmlPlacemark.getExtendedData("DeviceNumber"), marker);
+                shuntCapacitorSectionId.put(kmlPlacemark.getExtendedData("DeviceNumber"), marker);
                 capacitorList.add(marker);
 
                 if (spLineSectionList.contains(kmlPlacemark.getExtendedData("DeviceNumber"))) {
@@ -13342,6 +12403,9 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                 marker.setRelatedObject(kmlPlacemark);
                 //marker.setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_CENTER);
 
+                photoVolticSystemSectionId.put(kmlPlacemark.getExtendedData("DeviceNumber"), marker);
+                photoVolticSystemList.add(marker);
+
                 Drawable drawable = getResources().getDrawable(R.drawable.photovoltaic_system);
                 Bitmap photoVolticDevice = drawableToBitmap(drawable);
 
@@ -13430,6 +12494,9 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                 marker.setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_CENTER);
                 Drawable drawable = getResources().getDrawable(R.drawable.bess);
                 Bitmap battry = drawableToBitmap(drawable);
+
+                batterySectionId.put(kmlPlacemark.getExtendedData("DeviceNumber"), marker);
+                batteryList.add(marker);
 
                 //marker.setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingFeaturesToBitmap(battry, 0, 0, 0, 120)));
                 //marker.setRotation((float) ResponseDataUtils.calculateAngles(toY, toX, fromY, fromX));
@@ -13542,10 +12609,13 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                 marker.setRelatedObject(kmlPlacemark);
                 //marker.setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_CENTER);
 
+                WindSectionId.put(kmlPlacemark.getExtendedData("DeviceNumber"), marker);
+                WindList.add(marker);
+
                 Drawable drawable = getResources().getDrawable(R.drawable.wesc);
                 Bitmap wind = drawableToBitmap(drawable);
                 //marker.setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingFeaturesToBitmap(wind, 0, 0, 0, 0)));
-               // marker.setRotation((float) ResponseDataUtils.CalculateAng(fromY, toY, fromX, toX));
+                // marker.setRotation((float) ResponseDataUtils.CalculateAng(fromY, toY, fromX, toX));
 
                 if (spLineSectionList.contains(kmlPlacemark.getExtendedData("DeviceNumber"))) {
                     marker.setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingFeaturesToBitmap(wind, 0, 0, 0, 2)));
@@ -13655,10 +12725,11 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                 marker.setRelatedObject(kmlPlacemark);
                 // marker.setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_CENTER);
 
+                reactorSectionId.put(kmlPlacemark.getExtendedData("DeviceNumber"), marker);
+                reactorList.add(marker);
+
                 Drawable drawable = getResources().getDrawable(R.drawable.shunt_reactor);
                 Bitmap reactor = drawableToBitmap(drawable);
-                //marker.setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(reactor, 0, 0)));
-               //marker.setRotation((float) ResponseDataUtils.CalculateAng(fromY, toY, fromX, toX));
 
                 if (spLineSectionList.contains(kmlPlacemark.getExtendedData("DeviceNumber"))) {
                     marker.setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingFeaturesToBitmap(reactor, 0, 0, 0, 0)));
@@ -13734,42 +12805,6 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
             } catch (Exception e) {
                 throw new RuntimeException(e);
             }
-        }
-
-        @Override
-        public void onLineString(Polyline polyline, KmlPlacemark kmlPlacemark, KmlLineString kmlLineString) {
-        }
-
-        @Override
-        public void onPolygon(Polygon polygon, KmlPlacemark kmlPlacemark, KmlPolygon kmlPolygon) {
-
-        }
-
-        @Override
-        public void onTrack(Polyline polyline, KmlPlacemark kmlPlacemark, KmlTrack kmlTrack) {
-
-        }
-    }
-
-    public class RecloserKmlStyler implements KmlFeature.Styler {
-
-        private int mColor;
-        private MapView mapView;
-
-        public RecloserKmlStyler(int mColor, MapView mapView) {
-            this.mColor = mColor;
-            this.mapView = mapView;
-        }
-
-        @Override
-        public void onFeature(Overlay overlay, KmlFeature kmlFeature) {
-
-        }
-
-        @SuppressLint("UseCompatLoadingForDrawables")
-        @Override
-        public void onPoint(Marker marker, KmlPlacemark kmlPlacemark, KmlPoint kmlPoint) {
-
         }
 
         @Override
@@ -13879,7 +12914,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                         selectedNodeVoltage = kmlPlacemark.getExtendedData("Voltage");
                     }
                     if (TextUtils.isEmpty(selectedNodeVoltage)) {
-                        for (Marker transformerMarker : transformerSectionId.values()) {
+                        for (Marker transformerMarker : twoWindingTransformerSectionId.values()) {
                             if (transformerMarker != null && transformerMarker.getRelatedObject() instanceof KmlPlacemark) {
                                 KmlPlacemark transformerPlacemark = (KmlPlacemark) transformerMarker.getRelatedObject();
                                 String transformerFromNodeId = transformerPlacemark.getExtendedData("FromNodeId");
@@ -14073,10 +13108,10 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
             };
 
             updateDeviceMarker.accept(breakerSectionId, "Breaker");
-            updateDeviceMarker.accept(transformerSectionId, "Transformer");
+            updateDeviceMarker.accept(twoWindingTransformerSectionId, "Transformer");
             updateDeviceMarker.accept(fuseSectionId, "Fuse");
             updateDeviceMarker.accept(switchSectionId, "Switch");
-            updateDeviceMarker.accept(capacitorSectionId, "Capacitor");
+            updateDeviceMarker.accept(shuntCapacitorSectionId, "Capacitor");
             updateDeviceMarker.accept(spotloadSectionId, "Spotload");
 
             BiConsumer<Map<String, Polyline>, String> updateLine = (lineMap, lineType) -> {

@@ -140,8 +140,8 @@ public class UnbalanceMoreInfoDialog extends Dialog {
         if (prefManager.getUserType() != null) {
             jsonObject.addProperty("UserType", prefManager.getUserType());
             jsonObject.addProperty("CYMDBNET", prefManager.getDBName());
-            ApiInterface apiInterface = RetrofitClient.getClient().create(ApiInterface.class);
-            Call<Unbalanced> call = apiInterface.getUnbalancedData("Bearer " + prefManager.getAccessToken(), jsonObject);
+            ApiInterface apiInterface = RetrofitClient.getClient(mainContext).create(ApiInterface.class);
+            Call<Unbalanced> call = apiInterface.getUnbalancedData(jsonObject);
             call.enqueue(new Callback<Unbalanced>() {
                 @SuppressLint("SetTextI18n")
                 @Override
@@ -381,8 +381,8 @@ public class UnbalanceMoreInfoDialog extends Dialog {
         jsonObject.addProperty("Subtype", "UnBalance");
         jsonObject.addProperty("UserType", prefManager.getUserType());
         jsonObject.addProperty("CYMDBNET", prefManager.getDBName());
-        ApiInterface apiInterface = RetrofitClient.getClient().create(ApiInterface.class);
-        Call<EquipmentModel> call = apiInterface.getEquipmentData("Bearer " + prefManager.getAccessToken(), jsonObject);
+        ApiInterface apiInterface = RetrofitClient.getClient(mainContext).create(ApiInterface.class);
+        Call<EquipmentModel> call = apiInterface.getEquipmentData(jsonObject);
         call.enqueue(new Callback<EquipmentModel>() {
             @SuppressLint("SetTextI18n")
             @Override
@@ -586,8 +586,8 @@ public class UnbalanceMoreInfoDialog extends Dialog {
         JsonObject obj = new JsonObject();
         obj.add("Data", dataArray);
 
-        ApiInterface apiInterface = RetrofitClient.getClient().create(ApiInterface.class);
-        Call<UpdateDeviceModel> call = apiInterface.deviceUpdate("Bearer " + prefManager.getAccessToken(), obj);
+        ApiInterface apiInterface = RetrofitClient.getClient(mainContext).create(ApiInterface.class);
+        Call<UpdateDeviceModel> call = apiInterface.deviceUpdate(obj);
         call.enqueue(new Callback<UpdateDeviceModel>() {
             @SuppressLint("SetTextI18n")
             @Override

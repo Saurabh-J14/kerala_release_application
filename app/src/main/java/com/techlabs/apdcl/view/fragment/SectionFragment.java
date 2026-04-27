@@ -86,8 +86,8 @@ public class SectionFragment extends Fragment {
         jsonObject.addProperty("Subtype", eqType);
         jsonObject.addProperty("UserType", prefManager.getUserType());
         String AccessToken = prefManager.getAccessToken();
-        ApiInterface apiInterface = RetrofitClient.getClient().create(ApiInterface.class);
-        Call<EquipmentModel> call = apiInterface.getEquipmentData("Bearer " + AccessToken, jsonObject);
+        ApiInterface apiInterface = RetrofitClient.getClient(requireContext()).create(ApiInterface.class);
+        Call<EquipmentModel> call = apiInterface.getEquipmentData(jsonObject);
         call.enqueue(new Callback<EquipmentModel>() {
             @SuppressLint("SetTextI18n")
             @Override

@@ -176,8 +176,8 @@ public class WindDeviceInfoDialog extends Dialog {
         jsonObject.addProperty("UserType", prefManager.getUserType());
         jsonObject.addProperty("CYMDBNET", prefManager.getDBName());
 
-        ApiInterface apiInterface = RetrofitClient.getClient().create(ApiInterface.class);
-        Call<Wind> call = apiInterface.getWindData("Bearer " + prefManager.getAccessToken(), jsonObject);
+        ApiInterface apiInterface = RetrofitClient.getClient(mainContext).create(ApiInterface.class);
+        Call<Wind> call = apiInterface.getWindData(jsonObject);
         call.enqueue(new Callback<Wind>() {
             @Override
             public void onResponse(@NonNull Call<Wind> call, @NonNull Response<Wind> response) {
@@ -320,8 +320,8 @@ public class WindDeviceInfoDialog extends Dialog {
         binding.shimmerView.setVisibility(View.VISIBLE);
         binding.shimmerView.startShimmer();
 
-        ApiInterface apiInterface = RetrofitClient.getClient().create(ApiInterface.class);
-        Call<Cable> call = apiInterface.getCableData("Bearer " + prefManager.getAccessToken(), requestObject);
+        ApiInterface apiInterface = RetrofitClient.getClient(mainContext).create(ApiInterface.class);
+        Call<Cable> call = apiInterface.getCableData(requestObject);
         call.enqueue(new Callback<Cable>() {
             @SuppressLint("SetTextI18n")
             @Override
@@ -422,8 +422,8 @@ public class WindDeviceInfoDialog extends Dialog {
         binding.shimmerView.setVisibility(View.VISIBLE);
         binding.shimmerView.startShimmer();
 
-        ApiInterface apiInterface = RetrofitClient.getClient().create(ApiInterface.class);
-        Call<Overhead> call = apiInterface.getOverheadData("Bearer " + prefManager.getAccessToken(), requestObject);
+        ApiInterface apiInterface = RetrofitClient.getClient(mainContext).create(ApiInterface.class);
+        Call<Overhead> call = apiInterface.getOverheadData(requestObject);
         call.enqueue(new Callback<Overhead>() {
             @SuppressLint("SetTextI18n")
             @Override
@@ -511,8 +511,8 @@ public class WindDeviceInfoDialog extends Dialog {
         binding.unbalanceInfoLayout.setVisibility(View.GONE);
         binding.shimmerView.setVisibility(View.VISIBLE);
         binding.shimmerView.startShimmer();
-        ApiInterface apiInterface = RetrofitClient.getClient().create(ApiInterface.class);
-        Call<Unbalanced> call = apiInterface.getUnbalancedData("Bearer " + prefManager.getAccessToken(), requestObject);
+        ApiInterface apiInterface = RetrofitClient.getClient(mainContext).create(ApiInterface.class);
+        Call<Unbalanced> call = apiInterface.getUnbalancedData(requestObject);
         call.enqueue(new Callback<Unbalanced>() {
             @Override
             public void onResponse(@NonNull Call<Unbalanced> call, @NonNull Response<Unbalanced> response) {
