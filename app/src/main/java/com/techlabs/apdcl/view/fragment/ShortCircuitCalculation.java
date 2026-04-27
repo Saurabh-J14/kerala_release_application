@@ -312,6 +312,7 @@ public class ShortCircuitCalculation extends Fragment {
             }
         }
     */
+
     private void getCalculationData(String string) {
         Bundle bundle = this.getArguments();
         if (string != null) {
@@ -323,9 +324,8 @@ public class ShortCircuitCalculation extends Fragment {
                 jsonObject.addProperty("Type", "ID");
                 jsonObject.addProperty("Subtype", string);
                 jsonObject.addProperty("CYMDBNET", prefManager.getDBName());
-                String AccessToken = prefManager.getAccessToken();
-                ApiInterface apiInterface = RetrofitClient.getClient().create(ApiInterface.class);
-                Call<ShortCircuitAnalysisModel> call = apiInterface.getShortCircuitCalData("Bearer " + AccessToken, jsonObject);
+                ApiInterface apiInterface = RetrofitClient.getClient(requireContext()).create(ApiInterface.class);
+                Call<ShortCircuitAnalysisModel> call = apiInterface.getShortCircuitCalData(jsonObject);
                 call.enqueue(new Callback<ShortCircuitAnalysisModel>() {
                     @SuppressLint("SetTextI18n")
                     @Override

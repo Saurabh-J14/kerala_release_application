@@ -162,8 +162,8 @@ public class CableMoreInfoDialog extends Dialog {
         binding.shimmerView.startShimmer();
         jsonObject.addProperty("UserType", prefManager.getUserType());
         jsonObject.addProperty("CYMDBNET", prefManager.getDBName());
-        ApiInterface apiInterface = RetrofitClient.getClient().create(ApiInterface.class);
-        Call<Cable> call = apiInterface.getCableData("Bearer " + prefManager.getAccessToken(), jsonObject);
+        ApiInterface apiInterface = RetrofitClient.getClient(mainContext).create(ApiInterface.class);
+        Call<Cable> call = apiInterface.getCableData(jsonObject);
         call.enqueue(new Callback<Cable>() {
             @SuppressLint("SetTextI18n")
             @Override
@@ -512,8 +512,8 @@ public class CableMoreInfoDialog extends Dialog {
         dataArray.add(deviceObject);
         JsonObject obj = new JsonObject();
         obj.add("Data", dataArray);
-        ApiInterface apiInterface = RetrofitClient.getClient().create(ApiInterface.class);
-        Call<UpdateDeviceModel> call = apiInterface.deviceUpdate("Bearer " + prefManager.getAccessToken(), obj);
+        ApiInterface apiInterface = RetrofitClient.getClient(mainContext).create(ApiInterface.class);
+        Call<UpdateDeviceModel> call = apiInterface.deviceUpdate(obj);
         call.enqueue(new Callback<UpdateDeviceModel>() {
             @SuppressLint("SetTextI18n")
             @Override
@@ -572,8 +572,8 @@ public class CableMoreInfoDialog extends Dialog {
         jsonObject.addProperty("Subtype", "Cable");
         jsonObject.addProperty("UserType", prefManager.getUserType());
         jsonObject.addProperty("CYMDBNET", prefManager.getDBName());
-        ApiInterface apiInterface = RetrofitClient.getClient().create(ApiInterface.class);
-        Call<EquipmentModel> call = apiInterface.getEquipmentData("Bearer " + prefManager.getAccessToken(), jsonObject);
+        ApiInterface apiInterface = RetrofitClient.getClient(mainContext).create(ApiInterface.class);
+        Call<EquipmentModel> call = apiInterface.getEquipmentData(jsonObject);
         call.enqueue(new Callback<EquipmentModel>() {
             @SuppressLint("SetTextI18n")
             @Override

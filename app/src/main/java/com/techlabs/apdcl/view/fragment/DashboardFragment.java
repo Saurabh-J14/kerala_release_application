@@ -134,8 +134,8 @@ public class DashboardFragment extends Fragment {
         binding.dashboardLayout.setVisibility(View.GONE);
         binding.shimmerView.setVisibility(View.VISIBLE);
         binding.shimmerView.startShimmer();
-        ApiInterface apiInterface = RetrofitClient.getClient().create(ApiInterface.class);
-        Call<ProjectModel> call = apiInterface.getProject("Bearer " + prefManager.getAccessToken(), prefManager.getUserName());
+        ApiInterface apiInterface = RetrofitClient.getClient(requireContext()).create(ApiInterface.class);
+        Call<ProjectModel> call = apiInterface.getProject(prefManager.getUserName());
         call.enqueue(new Callback<ProjectModel>() {
             @Override
             public void onResponse(@NonNull Call<ProjectModel> call, @NonNull Response<ProjectModel> response) {
@@ -172,9 +172,7 @@ public class DashboardFragment extends Fragment {
         binding.dashboardLayout.setVisibility(View.GONE);
         binding.shimmerView.setVisibility(View.VISIBLE);
         binding.shimmerView.startShimmer();
-
-        ApiInterface apiInterface = RetrofitClient.getClient().create(ApiInterface.class);
-
+        ApiInterface apiInterface = RetrofitClient.getClient(requireContext()).create(ApiInterface.class);
         JsonObject jsonObject = new JsonObject();
         jsonObject.add("NetworkId", new JsonArray());
         jsonObject.addProperty("UserType", prefManager.getUserType());
@@ -187,12 +185,7 @@ public class DashboardFragment extends Fragment {
         jsonObject.addProperty("DashBoardType", "Main");
         jsonObject.addProperty("CYMDBNET", "");
         jsonObject.addProperty("Mode", "Mobile");
-
-        Call<DatabaseModel> call = apiInterface.DatabaseList(
-                "Bearer " + prefManager.getAccessToken(),
-                jsonObject
-        );
-
+        Call<DatabaseModel> call = apiInterface.DatabaseList(jsonObject);
         call.enqueue(new Callback<DatabaseModel>() {
             @Override
             public void onResponse(@NonNull Call<DatabaseModel> call, @NonNull Response<DatabaseModel> response) {
@@ -200,7 +193,6 @@ public class DashboardFragment extends Fragment {
                 binding.dashboardLayout.setVisibility(View.VISIBLE);
                 binding.shimmerView.stopShimmer();
                 binding.shimmerView.setVisibility(View.GONE);
-
                 if (response.code() == 200 && response.body() != null) {
                     DatabaseModel.Output data = response.body().getOutput();
 

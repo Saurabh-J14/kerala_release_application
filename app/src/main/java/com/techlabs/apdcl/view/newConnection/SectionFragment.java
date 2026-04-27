@@ -132,9 +132,8 @@ public class SectionFragment extends Fragment {
         jsonObject.addProperty("UserType", prefManager.getUserType());
         jsonObject.addProperty("CYMDBNET", prefManager.getDBName());
         jsonObject.addProperty("Voltage", bundle.getString("Voltage"));
-        String AccessToken = prefManager.getAccessToken();
-        ApiInterface apiInterface = RetrofitClient.getClient().create(ApiInterface.class);
-        Call<EquipmentModel> call = apiInterface.getEquipmentData("Bearer " + AccessToken, jsonObject);
+        ApiInterface apiInterface = RetrofitClient.getClient(requireContext()).create(ApiInterface.class);
+        Call<EquipmentModel> call = apiInterface.getEquipmentData(jsonObject);
         call.enqueue(new Callback<EquipmentModel>() {
             @SuppressLint("SetTextI18n")
             @Override

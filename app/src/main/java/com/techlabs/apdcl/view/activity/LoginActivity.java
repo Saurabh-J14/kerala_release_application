@@ -142,7 +142,7 @@ public class LoginActivity extends AppCompatActivity {
         JsonObject jsonObject = new JsonObject();
         jsonObject.addProperty("user_id", userName);
         jsonObject.addProperty("password", passWord);
-        ApiInterface apiInterface = RetrofitClient.getClient().create(ApiInterface.class);
+        ApiInterface apiInterface = RetrofitClient.getClient(this).create(ApiInterface.class);
         Call<LoginModel> call = apiInterface.getLogin(jsonObject);
         call.enqueue(new Callback<LoginModel>() {
             @Override
@@ -202,8 +202,8 @@ public class LoginActivity extends AppCompatActivity {
         });
     }
     private void getProjectList(String accessToken, String userId) {
-        ApiInterface apiInterface = RetrofitClient.getClient().create(ApiInterface.class);
-        Call<ProjectModel> call = apiInterface.getProject("Bearer " + accessToken, userId);
+        ApiInterface apiInterface = RetrofitClient.getClient(this).create(ApiInterface.class);
+        Call<ProjectModel> call = apiInterface.getProject(userId);
         call.enqueue(new Callback<ProjectModel>() {
             @Override
             public void onResponse(@NonNull Call<ProjectModel> call, @NonNull Response<ProjectModel> response) {

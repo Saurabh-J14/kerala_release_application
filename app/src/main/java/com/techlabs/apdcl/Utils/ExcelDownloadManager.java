@@ -1,5 +1,7 @@
 package com.techlabs.apdcl.Utils;
 
+import android.content.Context;
+
 import com.google.gson.JsonObject;
 import com.techlabs.apdcl.retrofit.ApiInterface;
 import com.techlabs.apdcl.retrofit.RetrofitClient;
@@ -12,15 +14,17 @@ public class ExcelDownloadManager {
 
     private ApiInterface apiService;
     private PrefManager prefManager;
+    private Context context;
 
-    public ExcelDownloadManager(PrefManager prefManager) {
+    public ExcelDownloadManager(Context context, PrefManager prefManager) {
+        this.context = context;
         this.prefManager = prefManager;
-        apiService = RetrofitClient.getClient().create(ApiInterface.class);
+        apiService = RetrofitClient.getClient(context).create(ApiInterface.class);
     }
 
     public void downloadExcel(JsonObject jsonObject, Callback<ResponseBody> callback) {
         String token = prefManager.getAccessToken();
-        Call<ResponseBody> call = apiService.downloadExcel("Bearer " + token, jsonObject);
+        Call<ResponseBody> call = apiService.downloadExcel(jsonObject);
         call.enqueue(callback);
     }
 }

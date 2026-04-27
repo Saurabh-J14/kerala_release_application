@@ -58,6 +58,7 @@ public class NetworkLoaderDialog extends Dialog {
 
     private NetworkLoaderBinding binding;
     private OnNetworkSelectedListener listener;
+    private Context mainContext;
     private String selectedRegion;
     private String selectedZone;
     private String selectedCircle;
@@ -83,6 +84,7 @@ public class NetworkLoaderDialog extends Dialog {
 
     public NetworkLoaderDialog(@NonNull Context context, String region, String zone, String circle, String division, String substation, String feeder,SelectedFeedersAdapter adapter) {
         super(context);
+        this.mainContext = context;
         this.selectedRegion = region;
         this.selectedZone = zone;
         this.selectedCircle = circle;
@@ -179,7 +181,7 @@ public class NetworkLoaderDialog extends Dialog {
     }
 
     private void getRegions(String selectedDB) {
-        ApiInterface apiInterface = RetrofitClient.getClient().create(ApiInterface.class);
+        ApiInterface apiInterface = RetrofitClient.getClient(mainContext).create(ApiInterface.class);
         JsonObject jsonObject = new JsonObject();
         jsonObject.add("NetworkId", new JsonArray());
         jsonObject.addProperty("UserType", prefManager.getUserType());
@@ -192,7 +194,7 @@ public class NetworkLoaderDialog extends Dialog {
         jsonObject.addProperty("DashBoardType", "Database");
         jsonObject.addProperty("CYMDBNET", selectedDB);
         jsonObject.addProperty("Mode", "Mobile");
-        Call<NetworkIDModel> call = apiInterface.NetworkList("Bearer " + prefManager.getAccessToken(), jsonObject);
+        Call<NetworkIDModel> call = apiInterface.NetworkList(jsonObject);
         call.enqueue(new Callback<NetworkIDModel>() {
             @Override
             public void onResponse(@NonNull Call<NetworkIDModel> call, @NonNull Response<NetworkIDModel> response) {
@@ -264,7 +266,7 @@ public class NetworkLoaderDialog extends Dialog {
     }
 
     private void getGroup(String groupType, String groupValue) {
-        ApiInterface apiInterface = RetrofitClient.getClient().create(ApiInterface.class);
+        ApiInterface apiInterface = RetrofitClient.getClient(mainContext).create(ApiInterface.class);
         JsonObject jsonObject = new JsonObject();
         jsonObject.addProperty("CYMDBNET", prefManager.getDBName());
         jsonObject.addProperty("DashBoardType", "Group");
@@ -277,7 +279,7 @@ public class NetworkLoaderDialog extends Dialog {
         jsonObject.addProperty("Project", prefManager.getProjectName());
         jsonObject.addProperty("UserType", prefManager.getUserType());
         jsonObject.addProperty("Mode", "Mobile");
-        Call<NetworkIDModel> call = apiInterface.NetworkList("Bearer " + prefManager.getAccessToken(), jsonObject);
+        Call<NetworkIDModel> call = apiInterface.NetworkList(jsonObject);
         call.enqueue(new Callback<NetworkIDModel>() {
             @Override
             public void onResponse(@NonNull Call<NetworkIDModel> call, @NonNull Response<NetworkIDModel> response) {

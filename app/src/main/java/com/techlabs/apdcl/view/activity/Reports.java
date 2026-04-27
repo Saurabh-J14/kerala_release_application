@@ -526,9 +526,8 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
                 jsonObject.addProperty("Project", prefManager.getProjectName());
                 jsonObject.addProperty("DashBoardType", "Network");
                 jsonObject.addProperty("Mode", "Mobile");
-                String AccessToken = prefManager.getAccessToken();
-                ApiInterface apiInterface = RetrofitClient.getClient().create(ApiInterface.class);
-                Call<DashBoardModel> call = apiInterface.getDashboardData("Bearer " + AccessToken, jsonObject);
+                ApiInterface apiInterface = RetrofitClient.getClient(this).create(ApiInterface.class);
+                Call<DashBoardModel> call = apiInterface.getDashboardData(jsonObject);
                 call.enqueue(new Callback<DashBoardModel>() {
                     @Override
                     public void onResponse(@NonNull Call<DashBoardModel> call, @NonNull Response<DashBoardModel> response) {
@@ -3934,8 +3933,8 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
             jsonObject.add("NetworkId", jsonArray);
             jsonObject.addProperty("ReportName", loadFlowArgument);
             jsonObject.addProperty("Type", intent.getStringExtra("Type"));
-            ApiInterface apiInterface = RetrofitClient.getClient().create(ApiInterface.class);
-            Call<AbnormalReport> call = apiInterface.getAbnormalReport("Bearer " + prefManager.getAccessToken(), jsonObject);
+            ApiInterface apiInterface = RetrofitClient.getClient(this).create(ApiInterface.class);
+            Call<AbnormalReport> call = apiInterface.getAbnormalReport(jsonObject);
             call.enqueue(new Callback<AbnormalReport>() {
                 @Override
                 public void onResponse(@NonNull Call<AbnormalReport> call, @NonNull Response<AbnormalReport> response) {
@@ -3997,7 +3996,7 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
 
     private void getFeederLoading(String selectedReport) {
         if (selectedReport.contains("Load Flow - Feeder loading")) {
-            downloadManager = new ExcelDownloadManager(prefManager);
+            downloadManager = new ExcelDownloadManager(Reports.this, prefManager);
             JsonObject jsonObject = new JsonObject();
             Intent intent = getIntent();
             JsonArray jsonArray = new Gson().toJsonTree(intent.getStringArrayListExtra("NetworkId")).getAsJsonArray();
@@ -4185,8 +4184,8 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
             jsonObject.add("NetworkId", jsonArray);
             jsonObject.addProperty("ReportName", loadFlowArgument);
             jsonObject.addProperty("Type", intent.getStringExtra("Type"));
-            ApiInterface apiInterface = RetrofitClient.getClient().create(ApiInterface.class);
-            Call<DetailedReport> call = apiInterface.getDetailedReport("Bearer " + prefManager.getAccessToken(), jsonObject);
+            ApiInterface apiInterface = RetrofitClient.getClient(this).create(ApiInterface.class);
+            Call<DetailedReport> call = apiInterface.getDetailedReport(jsonObject);
             call.enqueue(new Callback<DetailedReport>() {
                 @Override
                 public void onResponse(@NonNull Call<DetailedReport> call, @NonNull Response<DetailedReport> response) {
@@ -4254,8 +4253,8 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
             jsonObject.add("NetworkId", jsonArray);
             jsonObject.addProperty("ReportName", loadFlowArgument);
             jsonObject.addProperty("Type", intent.getStringExtra("Type"));
-            ApiInterface apiInterface = RetrofitClient.getClient().create(ApiInterface.class);
-            Call<OverLoadConductorReport> call = apiInterface.getOverLoadConductorReport("Bearer " + prefManager.getAccessToken(), jsonObject);
+            ApiInterface apiInterface = RetrofitClient.getClient(this).create(ApiInterface.class);
+            Call<OverLoadConductorReport> call = apiInterface.getOverLoadConductorReport(jsonObject);
             call.enqueue(new Callback<OverLoadConductorReport>() {
                 @Override
                 public void onResponse(@NonNull Call<OverLoadConductorReport> call, @NonNull Response<OverLoadConductorReport> response) {
@@ -4316,8 +4315,8 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
             jsonObject.add("NetworkId", jsonArray);
             jsonObject.addProperty("ReportName", loadFlowArgument);
             jsonObject.addProperty("Type", intent.getStringExtra("Type"));
-            ApiInterface apiInterface = RetrofitClient.getClient().create(ApiInterface.class);
-            Call<OverLoadLineAndCablesReport> call = apiInterface.getOverLoadLineAndCablesReport("Bearer " + prefManager.getAccessToken(), jsonObject);
+            ApiInterface apiInterface = RetrofitClient.getClient(this).create(ApiInterface.class);
+            Call<OverLoadLineAndCablesReport> call = apiInterface.getOverLoadLineAndCablesReport(jsonObject);
             call.enqueue(new Callback<OverLoadLineAndCablesReport>() {
                 @Override
                 public void onResponse(@NonNull Call<OverLoadLineAndCablesReport> call, @NonNull Response<OverLoadLineAndCablesReport> response) {
@@ -4379,8 +4378,8 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
             jsonObject.add("NetworkId", jsonArray);
             jsonObject.addProperty("ReportName", loadFlowArgument);
             jsonObject.addProperty("Type", intent.getStringExtra("Type"));
-            ApiInterface apiInterface = RetrofitClient.getClient().create(ApiInterface.class);
-            Call<OverLoadTransformerReport> call = apiInterface.getOverLoadTransformerReport("Bearer " + prefManager.getAccessToken(), jsonObject);
+            ApiInterface apiInterface = RetrofitClient.getClient(this).create(ApiInterface.class);
+            Call<OverLoadTransformerReport> call = apiInterface.getOverLoadTransformerReport(jsonObject);
             call.enqueue(new Callback<OverLoadTransformerReport>() {
                 @Override
                 public void onResponse(@NonNull Call<OverLoadTransformerReport> call, @NonNull Response<OverLoadTransformerReport> response) {
@@ -4441,8 +4440,8 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
             jsonObject.add("NetworkId", jsonArray);
             jsonObject.addProperty("ReportName", loadFlowArgument);
             jsonObject.addProperty("Type", intent.getStringExtra("Type"));
-            ApiInterface apiInterface = RetrofitClient.getClient().create(ApiInterface.class);
-            Call<TransformerReport> call = apiInterface.getTransformerReport("Bearer " + prefManager.getAccessToken(), jsonObject);
+            ApiInterface apiInterface = RetrofitClient.getClient(this).create(ApiInterface.class);
+            Call<TransformerReport> call = apiInterface.getTransformerReport(jsonObject);
             call.enqueue(new Callback<TransformerReport>() {
                 @Override
                 public void onResponse(@NonNull Call<TransformerReport> call, @NonNull Response<TransformerReport> response) {
@@ -4505,8 +4504,8 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
             jsonObject.add("NetworkId", jsonArray);
             jsonObject.addProperty("ReportName", selectedReport);
             jsonObject.addProperty("Type", intent.getStringExtra("Type"));
-            ApiInterface apiInterface = RetrofitClient.getClient().create(ApiInterface.class);
-            Call<ShortCircuitDetailedModel> call = apiInterface.ShortCircuitDetailed("Bearer " + prefManager.getAccessToken(), jsonObject);
+            ApiInterface apiInterface = RetrofitClient.getClient(this).create(ApiInterface.class);
+            Call<ShortCircuitDetailedModel> call = apiInterface.ShortCircuitDetailed(jsonObject);
             call.enqueue(new Callback<ShortCircuitDetailedModel>() {
                 @Override
                 public void onResponse(@NonNull Call<ShortCircuitDetailedModel> call, @NonNull Response<ShortCircuitDetailedModel> response) {
@@ -4568,8 +4567,8 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
             jsonObject.add("NetworkId", jsonArray);
             jsonObject.addProperty("ReportName", selectedReport);
             jsonObject.addProperty("Type", intent.getStringExtra("Type"));
-            ApiInterface apiInterface = RetrofitClient.getClient().create(ApiInterface.class);
-            Call<FaultFlowDetailedModel> call = apiInterface.FaultFlowDetailed("Bearer " + prefManager.getAccessToken(), jsonObject);
+            ApiInterface apiInterface = RetrofitClient.getClient(this).create(ApiInterface.class);
+            Call<FaultFlowDetailedModel> call = apiInterface.FaultFlowDetailed(jsonObject);
             call.enqueue(new Callback<FaultFlowDetailedModel>() {
                 @Override
                 public void onResponse(@NonNull Call<FaultFlowDetailedModel> call, @NonNull Response<FaultFlowDetailedModel> response) {
@@ -4624,7 +4623,7 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
     }
     private void getLoadAllocationDetailed(String selectedReport) {
         if (selectedReport.contains("Load Allocation Detail")) {
-            downloadManager = new ExcelDownloadManager(prefManager);
+            downloadManager = new ExcelDownloadManager(Reports.this, prefManager);
             JsonObject jsonObject = new JsonObject();
             Intent intent = getIntent();
             JsonArray jsonArray = new Gson().toJsonTree(intent.getStringArrayListExtra("NetworkId")).getAsJsonArray();

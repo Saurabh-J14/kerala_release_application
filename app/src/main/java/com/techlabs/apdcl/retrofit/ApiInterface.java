@@ -66,146 +66,153 @@ public interface ApiInterface {
     Call<Logout> logout(@Body JsonObject jsonObject);
 
     @GET("Project/")
-    Call<ProjectModel> getProject(@Header("Authorization") String accessToken, @Query("user_id") String userId);
+    Call<ProjectModel> getProject(@Query("user_id") String userId);
+
+    @POST("dashboard/")
+    Call<DashBoardModel> getDashboardData(@Body JsonObject jsonObject);
+
+    @POST("dashboard/")
+    Call<DatabaseModel> DatabaseList(@Body JsonObject body);
+
+    @POST("dashboard/")
+    Call<NetworkIDModel> NetworkList(@Body JsonObject body);
+
+    @POST
+    Call<JsonObject> getNetworkData(@Url String url, @Body JsonObject requestData);
+
+    @POST("LayermodelInfo/")
+    Call<Cable> getCableData(@Body JsonObject jsonObject);
+
+    @POST("LayermodelInfo/")
+    Call<Overhead> getOverheadData(@Body JsonObject jsonObject);
+
+    @POST("LayermodelInfo/")
+    Call<Unbalanced> getUnbalancedData(@Body JsonObject jsonObject);
+
+    @POST("LayermodelInfo/")
+    Call<Breaker> getBreakerData(@Body JsonObject jsonObject);
+
+    @POST("LayermodelInfo/")
+    Call<Fuse> getFuseData(@Body JsonObject jsonObject);
+
+    @POST("LayermodelInfo/")
+    Call<SpotLoad> getSpotLoadData(@Body JsonObject jsonObject);
+
+    @POST("LayermodelInfo/")
+    Call<Switch> getSwitchData(@Body JsonObject jsonObject);
+
+    @POST("LayermodelInfo/")
+    Call<Transformer> getTransformerData(@Body JsonObject jsonObject);
+
+    @POST("LayermodelInfo/")
+    Call<ShuntCapacitor> getShuntCapacitorData(@Body JsonObject jsonObject);
+
+    @POST("LayermodelInfo/")
+    Call<DashboardModel> getSourceData(@Body JsonObject jsonObject);
+
+    @POST("LayermodelInfo/")
+    Call<ShuntReactorModel> getReactorData(@Body JsonObject jsonObject);
+
+    @POST("LayermodelInfo/")
+    Call<Battery> getBatteryData(@Body JsonObject jsonObject);
+
+    @POST("LayermodelInfo/")
+    Call<Wind> getWindData(@Body JsonObject jsonObject);
+
+    @POST("LayermodelInfo/")
+    Call<PhotoVoltaic> getPhotoVoltaicData(@Body JsonObject jsonObject);
+
+    @POST("networkzoomtolayer/")
+    Call<ZoomToLayer> getNetworkZoomToLayer(@Body JsonObject jsonObject);
+
+    @POST("EquipmentInfo/")
+    Call<EquipmentModel> getEquipmentData(@Body JsonObject jsonObject);
+
+    @POST("EquipmentInfo/")
+    Call<ShortCircuitAnalysisModel> getShortCircuitCalData(@Body JsonObject jsonObject);
+
+    @POST("EquipmentInfo/")
+    Call<EquipmentModel> getEquipmentID(@Body JsonObject jsonObject);
+
+    @POST("EquipmentInfo/")
+    Call<PhaseStatus> getPhaseStatus(@Body JsonObject jsonObject);
+
+    @POST("trace/")
+    Call<Tracing> getTracingData(@Body JsonObject jsonObject);
+
+    @POST("topology/")
+    Call<Topology> getTopologyData(@Body JsonObject jsonObject);
+
+    //Load Allocation Analysis
+    @POST("Selected_Feeder/")
+    Call<ResponseBody> getSelectedFeeder(@Body JsonObject jsonObject);
+
+    @POST("loadallocation/")
+    Call<LoadAllocationModel> LoadAllocation(@Body JsonObject jsonObject);
+
+    @POST("analysis_information/")
+    Call<AnalysisInformationModel> AnalysisInformatio(@Body JsonObject jsonObject);
+
+    //Load Flow Analysis
+   /* @GET
+    Call<LoadFlowAnalysis> analysisData(@Url String url);*/
+
+    @POST("loadflow/")
+    Call<LoadFlowModel> LoadFlow(@Body JsonObject jsonObject);
+
+    @POST("loadflowbox/")
+    Call<LoadFlowBoxData> getLoadFlowBoxData(@Body JsonObject jsonObject);
+
+    @POST("loadflowedit/")
+    Call<LoadFlowEdtModel> LoadFlowEdt(@Body JsonObject jsonObject);
+
+    @POST("report/")
+    Call<TransformerReport> getTransformerReport(@Body JsonObject jsonObject);
+
+    @POST("report/")
+    Call<AbnormalReport> getAbnormalReport(@Body JsonObject jsonObject);
+
+    @POST("report/")
+    Call<DetailedReport> getDetailedReport(@Body JsonObject jsonObject);
+
+    @POST("report/")
+    Call<OverLoadConductorReport> getOverLoadConductorReport(@Body JsonObject jsonObject);
+
+    @POST("report/")
+    Call<OverLoadLineAndCablesReport> getOverLoadLineAndCablesReport(@Body JsonObject jsonObject);
+
+    @POST("report/")
+    Call<OverLoadTransformerReport> getOverLoadTransformerReport(@Body JsonObject jsonObject);
+
+    //Short Circuit Analysis
+    @POST("shortcircuit/")
+    Call<ShortCircuitModel> ShortCircuit(@Body JsonObject jsonObject);
+
+    @POST("shortcircuitbox/")
+    Call<ShortCircuitBoxModel> ShortCircuitBox(@Body JsonObject jsonObject);
+
+    @POST("report/")
+    Call<ShortCircuitDetailedModel> ShortCircuitDetailed(@Body JsonObject jsonObject);
+
+    @POST("report/")
+    Call<FaultFlowDetailedModel> FaultFlowDetailed(@Body JsonObject jsonObject);
+
+    @POST("report/")
+    Call<ResponseBody> downloadExcel(@Body JsonObject jsonObject);
 
     @POST("networklist/")
     Call<NetworkResponse> getNetwork(@Header("Authorization") String accessToken);
 
-    @POST("LayermodelInfo/")
-    Call<Cable> getCableData(@Header("Authorization") String accessToken, @Body JsonObject jsonObject);
-
-    @POST("LayermodelInfo/")
-    Call<Overhead> getOverheadData(@Header("Authorization") String accessToken, @Body JsonObject jsonObject);
-
-    @POST("LayermodelInfo/")
-    Call<Unbalanced> getUnbalancedData(@Header("Authorization") String accessToken, @Body JsonObject jsonObject);
-
-    @POST("LayermodelInfo/")
-    Call<Breaker> getBreakerData(@Header("Authorization") String accessToken, @Body JsonObject jsonObject);
-
-    @POST("LayermodelInfo/")
-    Call<Fuse> getFuseData(@Header("Authorization") String accessToken, @Body JsonObject jsonObject);
-
-    @POST("LayermodelInfo/")
-    Call<SpotLoad> getSpotLoadData(@Header("Authorization") String accessToken, @Body JsonObject jsonObject);
-
-    @POST("LayermodelInfo/")
-    Call<Switch> getSwitchData(@Header("Authorization") String accessToken, @Body JsonObject jsonObject);
-
-    @POST("LayermodelInfo/")
-    Call<Transformer> getTransformerData(@Header("Authorization") String accessToken, @Body JsonObject jsonObject);
-
-    @POST("LayermodelInfo/")
-    Call<ShuntCapacitor> getShuntCapacitorData(@Header("Authorization") String accessToken, @Body JsonObject jsonObject);
-
-    @POST("networkzoomtolayer/")
-    Call<ZoomToLayer> getNetworkZoomToLayer(@Header("Authorization") String accessToken, @Body JsonObject jsonObject);
-
-    @POST("LayermodelInfo/")
-    Call<DashboardModel> getSourceData(@Header("Authorization") String accessToken, @Body JsonObject jsonObject);
-
-    @POST("EquipmentInfo/")
-    Call<EquipmentModel> getEquipmentData(@Header("Authorization") String accessToken, @Body JsonObject jsonObject);
-
-    @POST("EquipmentInfo/")
-    Call<ShortCircuitAnalysisModel> getShortCircuitCalData(@Header("Authorization") String accessToken, @Body JsonObject jsonObject);
-
-    @POST("Selected_Feeder/")
-    Call<ResponseBody> getSelectedFeeder(@Header("Authorization") String accessToken, @Body JsonObject jsonObject);
-
-    @POST("trace/")
-    Call<Tracing> getTracingData(@Header("Authorization") String accessToken, @Body JsonObject jsonObject);
-
-    @POST("loadflowbox/")
-    Call<LoadFlowBoxData> getLoadFlowBoxData(@Header("Authorization") String accessToken, @Body JsonObject jsonObject);
-
-    @POST("topology/")
-    Call<Topology> getTopologyData(@Header("Authorization") String accessToken, @Body JsonObject jsonObject);
-
-    @POST("report/")
-    Call<TransformerReport> getTransformerReport(@Header("Authorization") String accessToken, @Body JsonObject jsonObject);
-
-    @POST("report/")
-    Call<AbnormalReport> getAbnormalReport(@Header("Authorization") String accessToken, @Body JsonObject jsonObject);
-
-    @POST("report/")
-    Call<DetailedReport> getDetailedReport(@Header("Authorization") String accessToken, @Body JsonObject jsonObject);
-
-    @POST("report/")
-    Call<OverLoadConductorReport> getOverLoadConductorReport(@Header("Authorization") String accessToken, @Body JsonObject jsonObject);
-
-    @POST("report/")
-    Call<OverLoadLineAndCablesReport> getOverLoadLineAndCablesReport(@Header("Authorization") String accessToken, @Body JsonObject jsonObject);
-
-    @POST("report/")
-    Call<OverLoadTransformerReport> getOverLoadTransformerReport(@Header("Authorization") String accessToken, @Body JsonObject jsonObject);
-
-    @POST("shortcircuit/")
-    Call<ShortCircuitModel> ShortCircuit(@Header("Authorization") String accessToken, @Body JsonObject jsonObject);
-
-    @POST("loadflow/")
-    Call<LoadFlowModel> LoadFlow(@Header("Authorization") String accessToken, @Body JsonObject jsonObject);
-
-    @POST("loadflowedit/")
-    Call<LoadFlowEdtModel> LoadFlowEdt(@Header("Authorization") String accessToken, @Body JsonObject jsonObject);
-
-    @POST("shortcircuitbox/")
-    Call<ShortCircuitBoxModel> ShortCircuitBox(@Header("Authorization") String accessToken, @Body JsonObject jsonObject);
-
-    @POST("report/")
-    Call<ShortCircuitDetailedModel> ShortCircuitDetailed(@Header("Authorization") String accessToken, @Body JsonObject jsonObject);
-
-    @POST("report/")
-    Call<FaultFlowDetailedModel> FaultFlowDetailed(@Header("Authorization") String accessToken, @Body JsonObject jsonObject);
-
-    @POST("report/")
-    Call<ResponseBody> downloadExcel(@Header("Authorization") String accessToken, @Body JsonObject jsonObject);
-
-    @POST("EquipmentInfo/")
-    Call<EquipmentModel> getEquipmentSurveyData(@Header("Authorization") String accessToken, @Body JsonObject jsonObject);
-
-    @POST("EquipmentInfo/")
-    Call<PhaseStatus> getPhaseStatus(@Header("Authorization") String accessToken, @Body JsonObject jsonObject);
-
-    @POST
-    Call<JsonObject> getNetworkData(@Url String url, @Header("Authorization") String accessToken, @Body JsonObject requestData);
-
-    @POST("dashboard/")
-    Call<DashBoardModel> getDashboardData(@Header("Authorization") String accessToken, @Body JsonObject jsonObject);
-
     @POST("networklist/")
-    Call<NewConnectionModel> getNewConnectionData(@Header("Authorization") String accessToken, @Body JsonObject jsonObject);
-
-    @POST("dashboard/")
-    Call<DatabaseModel> DatabaseList(@Header("Authorization") String accessToken, @Body JsonObject body);
-
-    @POST("dashboard/")
-    Call<NetworkIDModel> NetworkList(@Header("Authorization") String accessToken, @Body JsonObject body);
+    Call<NewConnectionModel> getNewConnectionData(@Body JsonObject jsonObject);
 
     @POST("DeviceUpdate/")
-    Call<UpdateDeviceModel> deviceUpdate(@Header("Authorization") String accessToken, @Body JsonObject jsonObject);
+    Call<UpdateDeviceModel> deviceUpdate(@Body JsonObject jsonObject);
 
     @POST("deletefeature/")
-    Call<DeleteSectionModel> deleteSection(@Header("Authorization") String accessToken, @Body JsonObject jsonObject);
-
-    @POST("loadallocation/")
-    Call<LoadAllocationModel> LoadAllocation(@Header("Authorization") String accessToken, @Body JsonObject jsonObject);
-
-    @POST("analysis_information/")
-    Call<AnalysisInformationModel> AnalysisInformatio(@Header("Authorization") String accessToken, @Body JsonObject jsonObject);
+    Call<DeleteSectionModel> deleteSection(@Body JsonObject jsonObject);
 
     @POST("EquipmentInfo/")
-    Call<ConsumerModel> consumerData(@Header("Authorization") String accessToken, @Body JsonObject jsonObject);
+    Call<ConsumerModel> consumerData(@Body JsonObject jsonObject);
 
-    @POST("LayermodelInfo/")
-    Call<ShuntReactorModel> getReactorData(@Header("Authorization") String accessToken, @Body JsonObject jsonObject);
-
-    @POST("LayermodelInfo/")
-    Call<Battery> getBatteryData(@Header("Authorization") String accessToken, @Body JsonObject jsonObject);
-
-    @POST("LayermodelInfo/")
-    Call<Wind> getWindData(@Header("Authorization") String accessToken, @Body JsonObject jsonObject);
-
-    @POST("LayermodelInfo/")
-    Call<PhotoVoltaic> getPhotoVoltaicData(@Header("Authorization") String accessToken, @Body JsonObject jsonObject);
 }

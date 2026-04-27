@@ -122,8 +122,8 @@ public class LoadFlowBox extends Fragment {
         jsonObject.addProperty("DeviceType", type);
         jsonObject.addProperty("CYMDBNET", prefManager.getDBName());
         jsonObject.addProperty("Type", "loadflow");
-        ApiInterface apiInterface = RetrofitClient.getClient().create(ApiInterface.class);
-        Call<LoadFlowBoxData> call = apiInterface.getLoadFlowBoxData("Bearer " + prefManager.getAccessToken(), jsonObject);
+        ApiInterface apiInterface = RetrofitClient.getClient(requireContext()).create(ApiInterface.class);
+        Call<LoadFlowBoxData> call = apiInterface.getLoadFlowBoxData(jsonObject);
         call.enqueue(new Callback<LoadFlowBoxData>() {
             @SuppressLint("ResourceType")
             @Override

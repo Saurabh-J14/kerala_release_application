@@ -20,8 +20,12 @@ import android.location.Location;
 import android.net.ConnectivityManager;
 import android.net.NetworkInfo;
 import android.util.Log;
+import android.view.View;
+import android.view.Window;
+import android.view.WindowManager;
 import android.view.inputmethod.InputMethodManager;
 
+import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.res.ResourcesCompat;
 
 import com.google.gson.JsonObject;
@@ -35,9 +39,9 @@ import java.util.Locale;
 
 public class ResponseDataUtils {
 
-    public static ArrayList<String> NetworkList = new ArrayList<>();
     public static final HashMap<String, String> SXST_MAP = new HashMap<>();
-
+    public static ArrayList<String> NetworkList = new ArrayList<>();
+    private static boolean isExpandable = false;
 
     public static boolean checkInternetConnectionAndInternetAccess(Context ctx) {
         boolean InternetAccess;
@@ -50,14 +54,12 @@ public class ResponseDataUtils {
         return InternetAccess;
     }
 
-    private static boolean isExpandable = false;
+    public static boolean isExpandable() {
+        return isExpandable;
+    }
 
     public static void setExpandable(boolean expandable) {
         isExpandable = expandable;
-    }
-
-    public static boolean isExpandable() {
-        return isExpandable;
     }
 
     public static Bitmap RotateMyBitmap(Bitmap source, float angle) {
@@ -258,6 +260,7 @@ public class ResponseDataUtils {
         canvas.drawBitmap(sourceBitmap, 0, 0, paint);
         return resultBitmap;
     }
+
     public static String formatDateTime(String inputDateTime) {
 
         // Input format
@@ -273,6 +276,7 @@ public class ResponseDataUtils {
 
         return dateTime.format(outputFormatter).toLowerCase();
     }
+
     public static double getSafeDouble(JsonObject obj, String key) {
         try {
             if (obj != null && obj.has(key) && !obj.get(key).isJsonNull()) {
@@ -296,6 +300,19 @@ public class ResponseDataUtils {
         canvas.drawBitmap(originalBitmap, leftPadding, topPadding, null);
 
         return paddedBitmap;
+    }
+
+    public static void setStatusBarTransparent(AppCompatActivity activity) {
+        Window window = activity.getWindow();
+        window.clearFlags(WindowManager.LayoutParams.FLAG_TRANSLUCENT_STATUS);
+        window.addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS);
+        View decorView = window.getDecorView();
+        decorView.setSystemUiVisibility(
+                View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
+                        | View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR
+                        | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
+        );
+        window.setStatusBarColor(Color.parseColor("#183883"));
     }
 
 }

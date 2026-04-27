@@ -546,8 +546,8 @@ public class SectionDeviceDialog extends Dialog {
         jsonObject.addProperty("NodeX", nodeIdX);
         jsonObject.addProperty("NodeY", nodeIdY);
         jsonObject.addProperty("CYMDBNET", dbName);
-        ApiInterface apiInterface = RetrofitClient.getClient().create(ApiInterface.class);
-        Call<PhaseStatus> call = apiInterface.getPhaseStatus("Bearer " + prefManager.getAccessToken(), jsonObject);
+        ApiInterface apiInterface = RetrofitClient.getClient(mainContext).create(ApiInterface.class);
+        Call<PhaseStatus> call = apiInterface.getPhaseStatus(jsonObject);
         call.enqueue(new Callback<PhaseStatus>() {
             @SuppressLint("SetTextI18n")
             @Override
