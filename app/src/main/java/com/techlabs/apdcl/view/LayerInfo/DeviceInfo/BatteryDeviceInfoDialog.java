@@ -36,16 +36,20 @@ import retrofit2.Response;
 public class BatteryDeviceInfoDialog extends Dialog {
 
     private final Context mainContext;
-    private final JsonObject jsonObject;
+    private String networkId;
+    private String voltage;
+    private String deviceNumber;
+    private String deviceType;
     private BatteryDeviceInfoDialogBinding binding;
     private PrefManager prefManager;
-
     private JsonObject requestObject = new JsonObject();
 
-    public BatteryDeviceInfoDialog(@NonNull Context context, JsonObject jsonObject) {
+    public BatteryDeviceInfoDialog(@NonNull Context context, String networkId, String deviceNumber, String deviceType) {
         super(context);
         this.mainContext = context;
-        this.jsonObject = jsonObject;
+        this.networkId = networkId;
+        this.deviceNumber = deviceNumber;
+        this.deviceType = deviceType;
     }
 
     @SuppressLint({"SetTextI18n", "UseCompatLoadingForDrawables"})
@@ -150,18 +154,11 @@ public class BatteryDeviceInfoDialog extends Dialog {
         binding.batteryInfoLayout.setVisibility(View.GONE);
         binding.shimmerView.setVisibility(View.VISIBLE);
         binding.shimmerView.startShimmer();
-
-        if (prefManager.getUserType() == null) {
-            binding.shimmerView.stopShimmer();
-            binding.shimmerView.setVisibility(View.GONE);
-            binding.batteryInfoLayout.setVisibility(View.VISIBLE);
-            Toast.makeText(mainContext, "UserType not found", Toast.LENGTH_SHORT).show();
-            return;
-        }
-
+        JsonObject jsonObject = new JsonObject();
+        jsonObject.addProperty("DeviceNumber", deviceNumber);
+        jsonObject.addProperty("DeviceType", deviceType);
         jsonObject.addProperty("UserType", prefManager.getUserType());
         jsonObject.addProperty("CYMDBNET", prefManager.getDBName());
-
         ApiInterface apiInterface = RetrofitClient.getClient(mainContext).create(ApiInterface.class);
         Call<Battery> call = apiInterface.getBatteryData(jsonObject);
         call.enqueue(new Callback<Battery>() {

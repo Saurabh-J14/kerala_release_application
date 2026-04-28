@@ -38,8 +38,14 @@ public class PrefManager {
     private final String lastLogin = "lastLogin";
     private final String lastLogout = "lastLogout";
 
-    public PrefManager(Context context) {
+   /* public PrefManager(Context context) {
         this.context = context;
+        this.pref = PreferenceManager.getDefaultSharedPreferences(this.context);
+        this.editor = this.pref.edit();
+    }*/
+
+    public PrefManager(Context context) {
+        this.context = context.getApplicationContext();
         this.pref = PreferenceManager.getDefaultSharedPreferences(this.context);
         this.editor = this.pref.edit();
     }

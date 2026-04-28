@@ -33,15 +33,21 @@ import retrofit2.Response;
 public class ShuntReactorDialog extends Dialog {
 
     private final Context mainContext;
-    private final JsonObject jsonObject;
+    private String networkId;
+    private String voltage;
+    private String deviceNumber;
+    private String deviceType;
     private ShuntreactordialogBinding binding;
     private JsonObject requestObject = new JsonObject();
     private PrefManager prefManager;
 
-    public ShuntReactorDialog(@NonNull Context context, JsonObject jsonObject) {
+    public ShuntReactorDialog(@NonNull Context context, String networkId, String voltage, String deviceNumber, String deviceType) {
         super(context);
         this.mainContext = context;
-        this.jsonObject = jsonObject;
+        this.networkId = networkId;
+        this.voltage = voltage;
+        this.deviceNumber = deviceNumber;
+        this.deviceType = deviceType;
     }
 
     @SuppressLint({"UseCompatLoadingForDrawables", "SetTextI18n"})
@@ -179,15 +185,12 @@ public class ShuntReactorDialog extends Dialog {
     }
 
     private void getShuntReactorInfo() {
-        if (prefManager.getUserType() == null) {
-            Toast.makeText(mainContext, "UserType not found", Toast.LENGTH_SHORT).show();
-            return;
-        }
-
         binding.shuntReactorDialog.setVisibility(View.GONE);
         binding.shimmerView.setVisibility(View.VISIBLE);
         binding.shimmerView.startShimmer();
-
+        JsonObject jsonObject = new JsonObject();
+        jsonObject.addProperty("DeviceNumber", deviceNumber);
+        jsonObject.addProperty("DeviceType", deviceType);
         jsonObject.addProperty("UserType", prefManager.getUserType());
         jsonObject.addProperty("CYMDBNET", prefManager.getDBName());
         ApiInterface apiInterface = RetrofitClient.getClient(mainContext).create(ApiInterface.class);
@@ -295,17 +298,17 @@ public class ShuntReactorDialog extends Dialog {
                         binding.ShuntInterrupting.setText("N/A");
                     }
 
-                        if (output.getRatedKVAR() != null) {
-                            binding.shuntRated.setText(output.getRatedKVAR().toString());
-                        }
+                    if (output.getRatedKVAR() != null) {
+                        binding.shuntRated.setText(output.getRatedKVAR().toString());
+                    }
 
-                        if (output.getLossesKW() != null) {
-                            binding.shuntLosses.setText(output.getLossesKW().toString());
-                        }
+                    if (output.getLossesKW() != null) {
+                        binding.shuntLosses.setText(output.getLossesKW().toString());
+                    }
 
-                        if (output.getDeviceStage() != null) {
-                            binding.stageShunt.setText(output.getDeviceStage().toString());
-                        }
+                    if (output.getDeviceStage() != null) {
+                        binding.stageShunt.setText(output.getDeviceStage().toString());
+                    }
 
                     binding.aChkBoxs.setChecked(false);
                     binding.bChkBoxs.setChecked(false);
@@ -391,8 +394,10 @@ public class ShuntReactorDialog extends Dialog {
 
                     if (output.getDeviceType() != null) {
                         if (output.getDeviceType() == 1) binding.cableTypeTv.setText("Cable");
-                        else if (output.getDeviceType() == 2) binding.cableTypeTv.setText("OverHead");
-                        else if (output.getDeviceType() == 23) binding.cableTypeTv.setText("Unbalance");
+                        else if (output.getDeviceType() == 2)
+                            binding.cableTypeTv.setText("OverHead");
+                        else if (output.getDeviceType() == 23)
+                            binding.cableTypeTv.setText("Unbalance");
                     }
 
                     if (output.getDeviceNumber() != null && !output.getDeviceNumber().isEmpty()
@@ -513,8 +518,10 @@ public class ShuntReactorDialog extends Dialog {
 
                     if (output.getDeviceType() != null) {
                         if (output.getDeviceType() == 1) binding.overheadTyeTv.setText("Cable");
-                        else if (output.getDeviceType() == 2) binding.overheadTyeTv.setText("OverHead");
-                        else if (output.getDeviceType() == 23) binding.overheadTyeTv.setText("Unbalance");
+                        else if (output.getDeviceType() == 2)
+                            binding.overheadTyeTv.setText("OverHead");
+                        else if (output.getDeviceType() == 23)
+                            binding.overheadTyeTv.setText("Unbalance");
                     } else {
                         binding.overheadTyeTv.setText("UNDEFINED");
                     }
@@ -527,7 +534,8 @@ public class ShuntReactorDialog extends Dialog {
 
                     if (output.getStatus() != null) {
                         if (output.getStatus() == 0) binding.overheadStatusTv.setText("Connected");
-                        else if (output.getStatus() == 1) binding.overheadStatusTv.setText("DisConnected");
+                        else if (output.getStatus() == 1)
+                            binding.overheadStatusTv.setText("DisConnected");
                         else binding.overheadStatusTv.setText("By Passed");
                     } else {
                         binding.overheadStatusTv.setText("UNDEFINED");

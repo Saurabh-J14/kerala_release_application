@@ -41,21 +41,20 @@ public class OverHeadMoreInfoDialog extends Dialog {
 
     private CableInfoDialogLayoutBinding binding;
     private Context mainContext;
-    private JsonObject jsonObject;
     private PrefManager prefManager;
     private String[] overHeadIdList;
     private String currentLineId;
     private String networkId;
     private String[] statusList = {"Connected", "Disconnected"};
-    private String phase;
-    private OverheadSnippet snippet;
+    private String deviceNumber;
+    private String deviceType;
 
-    public OverHeadMoreInfoDialog(@NonNull Context context, String networkId, JsonObject jsonObject, OverheadSnippet snippet) {
+    public OverHeadMoreInfoDialog(@NonNull Context context, String networkId, String deviceNumber, String deviceType) {
         super(context);
         this.mainContext = context;
-        this.jsonObject = jsonObject;
         this.networkId = networkId;
-        this.snippet = snippet;
+        this.deviceNumber = deviceNumber;
+        this.deviceType = deviceType;
     }
 
     @SuppressLint({"UseCompatLoadingForDrawables", "SetTextI18n", "ClickableViewAccessibility"})
@@ -160,6 +159,9 @@ public class OverHeadMoreInfoDialog extends Dialog {
         binding.overheadInfoLayout.setVisibility(View.GONE);
         binding.shimmerView.startShimmer();
         binding.shimmerView.setVisibility(View.VISIBLE);
+        JsonObject jsonObject = new JsonObject();
+        jsonObject.addProperty("DeviceNumber", deviceNumber);
+        jsonObject.addProperty("DeviceType", deviceType);
         jsonObject.addProperty("UserType", prefManager.getUserType());
         jsonObject.addProperty("CYMDBNET", prefManager.getDBName());
         ApiInterface apiInterface = RetrofitClient.getClient(mainContext).create(ApiInterface.class);
@@ -238,18 +240,18 @@ public class OverHeadMoreInfoDialog extends Dialog {
                                 binding.overheadNumberTv.setText("UNDEFINED");
                             }
 
-                                ArrayAdapter<String> statusAdapters = new ArrayAdapter<>(mainContext, R.layout.custom_spinner, statusList);
-                                statusAdapters.setDropDownViewResource(R.layout.custom_spinner);
-                                binding.overheadStatus.setAdapter(statusAdapters);
-                                if (overhead.getOutput().getStatus() != null) {
-                                    binding.overheadStatus.setSelection(overhead.getOutput().getStatus() == 0 ? 0 : 1);
-                                }
+                            ArrayAdapter<String> statusAdapters = new ArrayAdapter<>(mainContext, R.layout.custom_spinner, statusList);
+                            statusAdapters.setDropDownViewResource(R.layout.custom_spinner);
+                            binding.overheadStatus.setAdapter(statusAdapters);
+                            if (overhead.getOutput().getStatus() != null) {
+                                binding.overheadStatus.setSelection(overhead.getOutput().getStatus() == 0 ? 0 : 1);
+                            }
 
-                                if (overhead.getOutput().getLength() != null) {
-                                    binding.overheadLengthTv.setText(String.format("%.2f m", overhead.getOutput().getLength()));
-                                } else {
-                                    binding.overheadLengthTv.setText("UNDEFINED");
-                                }
+                            if (overhead.getOutput().getLength() != null) {
+                                binding.overheadLengthTv.setText(String.format("%.2f m", overhead.getOutput().getLength()));
+                            } else {
+                                binding.overheadLengthTv.setText("UNDEFINED");
+                            }
 
                             ArrayAdapter<String> statusAdapter = new ArrayAdapter<>(mainContext, R.layout.custom_spinner, statusList);
                             statusAdapter.setDropDownViewResource(R.layout.custom_spinner);
@@ -260,26 +262,6 @@ public class OverHeadMoreInfoDialog extends Dialog {
                             } else {
                                 binding.overheadStatus.setText("Connected", false);
                             }
-
-                                /*if (overhead.getOutput().getLineId() != null && !overhead.getOutput().getLineId().isEmpty() && !overhead.getOutput().getLineId().equals("null")) {
-                                    currentLineId = overhead.getOutput().getLineId();
-                                    overHeadIdList = new String[]{currentLineId};
-                                    ArrayAdapter<String> adapters = new ArrayAdapter<>(mainContext, R.layout.custom_spinner, overHeadIdList);
-                                    adapters.setDropDownViewResource(R.layout.custom_spinner);
-                                    binding.overHeadLineId.setAdapter(adapters);
-                                    int position = adapters.getPosition(currentLineId);
-                                    if (position >= 0) {
-                                        binding.overHeadLineId.setSelection(position);
-                                    }
-                                    adapters.notifyDataSetChanged();
-                                } else {
-                                    currentLineId = "Undefined";
-                                    overHeadIdList = new String[]{"Undefined"};
-                                    ArrayAdapter<String> adapters = new ArrayAdapter<>(mainContext, R.layout.custom_spinner, overHeadIdList);
-                                    adapters.setDropDownViewResource(R.layout.custom_spinner);
-                                    binding.overHeadLineId.setAdapter(adapters);
-                                    binding.overHeadLineId.setSelection(0);
-                                }*/
 
                             if (overhead.getOutput().getLineId() != null && !overhead.getOutput().getLineId().isEmpty() && !overhead.getOutput().getLineId().equals("null")) {
                                 currentLineId = overhead.getOutput().getLineId();
@@ -569,7 +551,7 @@ public class OverHeadMoreInfoDialog extends Dialog {
 
             if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(mainContext)) {
                 if (prefManager.getUserType() != null && prefManager.getUserType().contains("Edit")) {
-                    updateDevice(networkId, deviceType, deviceNumber, id, statusCode, cymdbnet, snippet);
+                    updateDevice(networkId, deviceType, deviceNumber, id, statusCode, cymdbnet);
                 }
             } else {
                 final Dialog dialog = new Dialog(mainContext);
@@ -582,7 +564,7 @@ public class OverHeadMoreInfoDialog extends Dialog {
                 retryBtn.setOnClickListener(view -> {
                     if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(mainContext)) {
                         if (prefManager.getUserType() != null && prefManager.getUserType().contains("Edit")) {
-                            updateDevice(networkId, deviceType, deviceNumber, id, statusCode, cymdbnet, snippet);
+                            updateDevice(networkId, deviceType, deviceNumber, id, statusCode, cymdbnet);
                         }
                         dialog.dismiss();
                     }
@@ -594,7 +576,7 @@ public class OverHeadMoreInfoDialog extends Dialog {
         }
     }
 
-    private void updateDevice(String networkId, String deviceType, String deviceNumber, String id, String status, String cymdbnet, OverheadSnippet snippet) {
+    private void updateDevice(String networkId, String deviceType, String deviceNumber, String id, String status, String cymdbnet) {
         JsonObject deviceObject = new JsonObject();
         deviceObject.addProperty("NetworkId", networkId);
         deviceObject.addProperty("DeviceType", deviceType);
@@ -622,9 +604,6 @@ public class OverHeadMoreInfoDialog extends Dialog {
                                 : "Device updated successfully";
                         Snackbar snack = Snackbar.make(findViewById(android.R.id.content), message, Snackbar.LENGTH_LONG);
                         snack.show();
-                        if (snippet != null) {
-                            snippet.dismiss();
-                        }
                         dismiss();
                     } catch (Exception e) {
                         e.printStackTrace();

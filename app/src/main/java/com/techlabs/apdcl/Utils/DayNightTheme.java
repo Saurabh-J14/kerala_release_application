@@ -6,6 +6,7 @@ import android.content.pm.ApplicationInfo;
 import androidx.appcompat.app.AppCompatDelegate;
 
 import com.google.firebase.crashlytics.FirebaseCrashlytics;
+import com.techlabs.apdcl.retrofit.RetrofitClient;
 
 public class DayNightTheme extends Application {
     @Override

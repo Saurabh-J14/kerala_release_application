@@ -2,25 +2,21 @@ package com.techlabs.apdcl.view.fragment;
 
 import android.animation.ValueAnimator;
 import android.annotation.SuppressLint;
-
 import android.content.Intent;
 import android.graphics.Color;
 import android.os.Bundle;
-
-import androidx.annotation.NonNull;
-import androidx.annotation.Nullable;
-import androidx.fragment.app.Fragment;
-
 import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
-
 import android.view.animation.DecelerateInterpolator;
-
 import android.widget.LinearLayout;
 import android.widget.TextView;
+
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.fragment.app.Fragment;
 
 import com.google.android.material.snackbar.Snackbar;
 import com.google.gson.JsonArray;
@@ -35,8 +31,10 @@ import com.techlabs.apdcl.models.dashboard.DatabaseModel;
 import com.techlabs.apdcl.retrofit.ApiInterface;
 import com.techlabs.apdcl.retrofit.RetrofitClient;
 import com.techlabs.apdcl.view.activity.LoginActivity;
+import com.techlabs.apdcl.view.activity.NewConnection;
 import com.techlabs.apdcl.view.activity.Profile;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import retrofit2.Call;
@@ -45,30 +43,41 @@ import retrofit2.Response;
 
 public class DashboardFragment extends Fragment {
 
-    public FragmentDashboardBinding binding;
+    private final List<ValueAnimator> activeAnimators = new ArrayList<>();
+    private FragmentDashboardBinding binding;
     private PrefManager prefManager;
-
-    public DashboardFragment() {}
-
+    private Call<ProjectModel> projectCall;
+    private Call<DatabaseModel> dashboardCall;
+    private Snackbar activeSnackbar;
 
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
         binding = FragmentDashboardBinding.inflate(inflater, container, false);
         return binding.getRoot();
-
     }
+
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
-        prefManager = new PrefManager(requireContext());
+
+        prefManager = new PrefManager(requireContext().getApplicationContext());
+
         binding.toolbar.setTitle("Dashboard");
         binding.toolbar.inflateMenu(R.menu.dashboard_menu);
         binding.shimmerView.startShimmer();
 
         MenuItem profileItem = binding.toolbar.getMenu().findItem(R.id.menu_profile);
         MenuItem featuresItem = binding.toolbar.getMenu().findItem(R.id.menu_features);
-        featuresItem.getIcon().setTint(getResources().getColor(R.color.white));
+        MenuItem surveyItem = binding.toolbar.getMenu().findItem(R.id.menu_survey);
+
+        if (featuresItem != null && featuresItem.getIcon() != null) {
+            featuresItem.getIcon().setTint(getResources().getColor(R.color.white));
+        }
+
+        if (surveyItem != null && surveyItem.getIcon() != null) {
+            surveyItem.getIcon().setTint(getResources().getColor(R.color.white));
+        }
 
         if (profileItem != null) {
             profileItem.setActionView(R.layout.profile);
@@ -79,18 +88,20 @@ public class DashboardFragment extends Fragment {
             String name = prefManager.getName();
             userLetter.setText(name != null && !name.isEmpty() ? name.substring(0, 1).toUpperCase() : "U");
             profileView.setOnClickListener(v -> {
-                startActivity(new Intent(requireActivity(), Profile.class));
+                if (isAdded() && getContext() != null) {
+                    startActivity(new Intent(requireActivity(), Profile.class));
+                }
             });
 
         } else {
             Log.e("DashboardFragment", "menu_profile item NOT FOUND");
         }
+
         binding.swipeRefresh.setColorSchemeResources(R.color.blue, R.color.fuse_color);
         binding.toolbar.setOnMenuItemClickListener(item -> {
             int id = item.getItemId();
 
             if (item.getItemId() == R.id.menu_features) {
-
                 Fragment fragment = requireActivity()
                         .getSupportFragmentManager()
                         .findFragmentById(R.id.main);
@@ -110,68 +121,111 @@ public class DashboardFragment extends Fragment {
             }
 
             if (id == R.id.menu_profile) {
-                startActivity(new Intent(requireActivity(), Profile.class));
+                if (isAdded() && getContext() != null) {
+                    startActivity(new Intent(requireActivity(), Profile.class));
+                }
                 return true;
             }
-            if (id == R.id.menu_profile) {
+
+            if (id == R.id.menu_survey) {
+                if (isAdded() && getContext() != null) {
+                    Intent intent = new Intent(requireContext(), NewConnection.class);
+                    intent.putExtra("Type", "NSC");
+                    prefManager.setEditMode("NSC");
+                    startActivity(intent);
+                }
                 return true;
             }
             return false;
         });
-        binding.swipeRefresh.setOnRefreshListener(this::getDashboardData);
+
+        binding.swipeRefresh.setOnRefreshListener(() -> {
+            if (isAdded() && getContext() != null) {
+                getDashboardData();
+            }
+        });
 
         if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(requireActivity())) {
             getProject();
         } else {
-            Snackbar.make(requireView(), requireContext().getString(R.string.no_internet_connection), Snackbar.LENGTH_INDEFINITE)
-                    .setAction("Retry", v -> {
-                        getProject();
-                    }).show();
+            showErrorSnackbar(requireContext().getString(R.string.no_internet_connection));
         }
     }
 
+    private void showErrorSnackbar(String message) {
+        if (!isAdded() || getView() == null || binding == null) return;
+
+        if (activeSnackbar != null && activeSnackbar.isShown()) {
+            activeSnackbar.dismiss();
+        }
+        activeSnackbar = Snackbar.make(getView(), message, Snackbar.LENGTH_INDEFINITE)
+                .setAction("Retry", v -> {
+                    if (isAdded()) getProject();
+                });
+        activeSnackbar.show();
+    }
+
     private void getProject() {
+        if (!isAdded() || getContext() == null || binding == null) return;
+
         binding.dashboardLayout.setVisibility(View.GONE);
         binding.shimmerView.setVisibility(View.VISIBLE);
         binding.shimmerView.startShimmer();
+
+        if (projectCall != null && !projectCall.isCanceled()) {
+            projectCall.cancel();
+        }
+
         ApiInterface apiInterface = RetrofitClient.getClient(requireContext()).create(ApiInterface.class);
-        Call<ProjectModel> call = apiInterface.getProject(prefManager.getUserName());
-        call.enqueue(new Callback<ProjectModel>() {
+        projectCall = apiInterface.getProject(prefManager.getUserName());
+
+        projectCall.enqueue(new Callback<ProjectModel>() {
             @Override
             public void onResponse(@NonNull Call<ProjectModel> call, @NonNull Response<ProjectModel> response) {
+                if (!isAdded() || getContext() == null || binding == null) return;
+
                 if (response.code() == 200) {
                     ProjectModel projectModel = response.body();
-                    assert projectModel != null;
-                    List<ProjectModel.ProjectName> projectList = projectModel.getProjectName();
-                    for (ProjectModel.ProjectName project : projectList) {
-                        if ("Survey".equalsIgnoreCase(project.getServerType())) {
-                            prefManager.setDatabaseSurvey(project.getDatabase());
-                        } else if ("Production".equalsIgnoreCase(project.getServerType())) {
-                            prefManager.setProjectName(project.getProjectName());
+                    if (projectModel != null) {
+                        List<ProjectModel.ProjectName> projectList = projectModel.getProjectName();
+                        for (ProjectModel.ProjectName project : projectList) {
+                            if ("Survey".equalsIgnoreCase(project.getServerType())) {
+                                prefManager.setDatabaseSurvey(project.getDatabase());
+                            } else if ("Production".equalsIgnoreCase(project.getServerType())) {
+                                prefManager.setProjectName(project.getProjectName());
+                            }
                         }
+                        getDashboardData();
                     }
-                    getDashboardData();
                 } else if (response.code() == 401) {
-                    prefManager.setIsUserLogin(false);
-                    Intent intent = new Intent(requireActivity(), LoginActivity.class);
-                    startActivity(intent);
-                    requireActivity().finish();
+                    handleLogout();
                 } else {
-                    Snackbar.make(binding.getRoot(), response.code() + " - " + getString(R.string.error_msg), Snackbar.LENGTH_LONG).show();
+                    showErrorSnackbar(response.code() + " - " + getString(R.string.error_msg));
                 }
             }
 
             @Override
             public void onFailure(@NonNull Call<ProjectModel> call, @NonNull Throwable t) {
-                Snackbar.make(binding.getRoot(), getString(R.string.error_msg), Snackbar.LENGTH_LONG).show();
+                if (!isAdded() || getContext() == null || binding == null) return;
+
+                if (call.isCanceled()) return;
+
+                showErrorSnackbar(getString(R.string.error_msg));
             }
         });
     }
 
     private void getDashboardData() {
+        if (!isAdded() || getContext() == null || binding == null) return;
+
         binding.dashboardLayout.setVisibility(View.GONE);
         binding.shimmerView.setVisibility(View.VISIBLE);
         binding.shimmerView.startShimmer();
+
+        if (dashboardCall != null && !dashboardCall.isCanceled()) {
+            dashboardCall.cancel();
+        }
+
         ApiInterface apiInterface = RetrofitClient.getClient(requireContext()).create(ApiInterface.class);
         JsonObject jsonObject = new JsonObject();
         jsonObject.add("NetworkId", new JsonArray());
@@ -185,22 +239,25 @@ public class DashboardFragment extends Fragment {
         jsonObject.addProperty("DashBoardType", "Main");
         jsonObject.addProperty("CYMDBNET", "");
         jsonObject.addProperty("Mode", "Mobile");
-        Call<DatabaseModel> call = apiInterface.DatabaseList(jsonObject);
-        call.enqueue(new Callback<DatabaseModel>() {
+
+        dashboardCall = apiInterface.DatabaseList(jsonObject);
+
+        dashboardCall.enqueue(new Callback<DatabaseModel>() {
             @Override
             public void onResponse(@NonNull Call<DatabaseModel> call, @NonNull Response<DatabaseModel> response) {
+                if (!isAdded() || getContext() == null || binding == null) return;
+
                 binding.swipeRefresh.setRefreshing(false);
                 binding.dashboardLayout.setVisibility(View.VISIBLE);
                 binding.shimmerView.stopShimmer();
                 binding.shimmerView.setVisibility(View.GONE);
+
                 if (response.code() == 200 && response.body() != null) {
                     DatabaseModel.Output data = response.body().getOutput();
 
                     valueAnimator(binding.txtActualKva, data.getCustomeraLoad() != null ? data.getCustomeraLoad().getActualKVA() : 0.0, 1000);
                     valueAnimator(binding.txtConnectedKva, data.getCustomeraLoad() != null ? data.getCustomeraLoad().getConnectedKVA() : 0.0, 1000);
                     valueAnimator(binding.txtCustomer, data.getCustomerCountall() != null ? data.getCustomerCountall().getConsumerCount() : 0, 1000);
-                   /* valueAnimator(binding.txtSubstation, data.getNetworkinfo() != null ? data.getNetworkinfo().getGroup1Count() : 0, 1000);
-                    valueAnimator(binding.txtFeeder, data.getNetworkinfo() != null ? data.getNetworkinfo().getNetworkIdCount() : 0, 1000);*/
                     valueAnimator(binding.txtDtCount, data.getDTCount() != null ? data.getDTCount().getDTCount() : 0, 1000);
                     valueAnimator(binding.txtFuseCount, data.getFuseCount() != null ? data.getFuseCount().getCount() : 0, 1000);
                     valueAnimator(binding.txtBreakerCount, data.getCBCount() != null ? data.getCBCount().getCount() : 0, 1000);
@@ -218,51 +275,63 @@ public class DashboardFragment extends Fragment {
                     updatePoleChart(data.getNetworkinfo() != null ? data.getNetworkinfo().getVoltageWise() : null);
 
                 } else if (response.code() == 401) {
-                    prefManager.setIsUserLogin(false);
-                    startActivity(new Intent(requireActivity(), LoginActivity.class));
-                    requireActivity().finish();
+                    handleLogout();
                 } else {
-                    Snackbar.make(binding.getRoot(), response.message() + " - " + response.code(), Snackbar.LENGTH_LONG).show();
+                    showErrorSnackbar(response.message() + " - " + response.code());
                 }
             }
 
             @Override
             public void onFailure(@NonNull Call<DatabaseModel> call, @NonNull Throwable t) {
+                if (!isAdded() || getContext() == null || binding == null) return;
+
+                if (call.isCanceled()) return;
+
+                binding.swipeRefresh.setRefreshing(false);
                 binding.dashboardLayout.setVisibility(View.VISIBLE);
                 binding.shimmerView.stopShimmer();
                 binding.shimmerView.setVisibility(View.GONE);
-                Snackbar.make(binding.getRoot(), "Something went wrong. Try again.", Snackbar.LENGTH_LONG).show();
+
+                showErrorSnackbar("Something went wrong. Try again.");
             }
         });
     }
+
     private void valueAnimator(final TextView textView, double targetValue, int duration) {
+        if (textView == null || !isAdded() || binding == null) return;
+
         ValueAnimator animator = ValueAnimator.ofFloat(0f, (float) targetValue);
         animator.setDuration(duration);
         animator.setInterpolator(new DecelerateInterpolator());
         animator.addUpdateListener(animation -> {
+            if (!isAdded() || binding == null) return;
+
             float animatedValue = (float) animation.getAnimatedValue();
-            if (textView.getId() == R.id.txtCableLength || textView.getId() == R.id.txtOverHeadLength
-                    || textView.getId() == R.id.txtTotalLength) {
+            if (textView.getId() == R.id.txtCableLength ||
+                    textView.getId() == R.id.txtOverHeadLength ||
+                    textView.getId() == R.id.txtTotalLength) {
                 textView.setText(String.format("%.2f km", animatedValue));
             } else {
                 textView.setText(String.valueOf(Math.round(animatedValue)));
             }
         });
+        activeAnimators.add(animator);
         animator.start();
     }
+
     private void updatePoleChart(List<DatabaseModel.VoltageWise> voltageWise) {
+        if (!isAdded() || getContext() == null || binding == null) return;
 
         binding.donutContainer.removeAllViews();
         if (voltageWise == null || voltageWise.isEmpty()) return;
+
         DatabaseModel.VoltageWise v132_33 = null;
         DatabaseModel.VoltageWise v33 = null;
         DatabaseModel.VoltageWise v33_11 = null;
         DatabaseModel.VoltageWise v11 = null;
 
         for (DatabaseModel.VoltageWise item : voltageWise) {
-
             if (item == null || item.getGroup2() == null) continue;
-
             String group = item.getGroup2().trim();
             String groupNormalized = group.replace(" ", "").toUpperCase();
 
@@ -277,7 +346,7 @@ public class DashboardFragment extends Fragment {
             }
         }
 
-        List<DatabaseModel.VoltageWise> ordered = new java.util.ArrayList<>();
+        List<DatabaseModel.VoltageWise> ordered = new ArrayList<>();
         if (v132_33 != null) ordered.add(v132_33);
         if (v33 != null) ordered.add(v33);
         if (v33_11 != null) ordered.add(v33_11);
@@ -291,32 +360,17 @@ public class DashboardFragment extends Fragment {
         }
 
         for (DatabaseModel.VoltageWise item : ordered) {
-
             if (item == null || item.getGroup2() == null) continue;
-
             String group = item.getGroup2().trim();
             String groupNormalized = group.replace(" ", "").toUpperCase();
 
-            int feeder = item.getNetworkType0Count() != null
-                    ? item.getNetworkType0Count() : 0;
-
-            int pss = item.getNetworkType1Count() != null
-                    ? item.getNetworkType1Count() : 0;
+            int feeder = item.getNetworkType0Count() != null ? item.getNetworkType0Count() : 0;
+            int pss = item.getNetworkType1Count() != null ? item.getNetworkType1Count() : 0;
 
             int feederColor = 0;
             int pssColor = 0;
 
-            if (groupNormalized.contains("11")) {
-                feederColor = R.color.feeder_default;
-                pssColor = R.color.pss;
-            }
-
-            if (groupNormalized.contains("33")) {
-                feederColor = R.color.feeder_default;
-                pssColor = R.color.pss;
-            }
-
-            if (groupNormalized.contains("132")) {
+            if (groupNormalized.contains("11") || groupNormalized.contains("33") || groupNormalized.contains("132")) {
                 feederColor = R.color.feeder_default;
                 pssColor = R.color.pss;
             }
@@ -325,10 +379,11 @@ public class DashboardFragment extends Fragment {
                     feederColor == 0 ? R.color.feeder_11 : feederColor,
                     pssColor == 0 ? R.color.pss_default : pssColor);
         }
-
     }
+
     @SuppressLint("SetTextI18n")
     private void addDonut(String title, int feeder, int pss, int feederColor, int pssColor) {
+        if (!isAdded() || getContext() == null || binding == null) return;
 
         View view = LayoutInflater.from(getContext()).inflate(R.layout.voltage_donut_item, binding.donutContainer, false);
 
@@ -341,13 +396,10 @@ public class DashboardFragment extends Fragment {
         int bgColorRes;
         if (title.startsWith("132/33")) {
             bgColorRes = R.color.pss_132;
-
         } else if (title.startsWith("33/11")) {
             bgColorRes = R.color.pss_33;
-
         } else if (title.startsWith("33")) {
             bgColorRes = R.color.feeder_33;
-
         } else {
             bgColorRes = R.color.feeder_default;
         }
@@ -363,7 +415,6 @@ public class DashboardFragment extends Fragment {
         txtVoltage.setTypeface(null, android.graphics.Typeface.BOLD);
         txtVoltage.setTextColor(Color.BLACK);
         txtVoltage.setPadding(18, 8, 18, 8);
-
         txtVoltage.setBackgroundResource(R.drawable.bg_voltage_label);
 
         android.graphics.drawable.GradientDrawable drawable =
@@ -406,4 +457,60 @@ public class DashboardFragment extends Fragment {
         binding.donutContainer.addView(view);
     }
 
+    private void handleLogout() {
+        if (!isAdded() || requireActivity() == null || requireActivity().isFinishing()) return;
+
+        prefManager.setIsUserLogin(false);
+        Intent intent = new Intent(requireActivity(), LoginActivity.class);
+        intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+        startActivity(intent);
+        requireActivity().finish();
+    }
+
+    @Override
+    public void onDestroyView() {
+        super.onDestroyView();
+
+        if (projectCall != null && !projectCall.isCanceled()) {
+            projectCall.cancel();
+            projectCall = null;
+        }
+        if (dashboardCall != null && !dashboardCall.isCanceled()) {
+            dashboardCall.cancel();
+            dashboardCall = null;
+        }
+
+        for (ValueAnimator animator : activeAnimators) {
+            if (animator != null && animator.isRunning()) {
+                animator.cancel();
+                animator.removeAllUpdateListeners();
+            }
+        }
+        activeAnimators.clear();
+
+        if (activeSnackbar != null && activeSnackbar.isShown()) {
+            activeSnackbar.dismiss();
+            activeSnackbar = null;
+        }
+
+        if (binding != null) {
+            binding.shimmerView.stopShimmer();
+            binding.shimmerView.setVisibility(View.GONE);
+
+            if (binding.swipeRefresh != null) {
+                binding.swipeRefresh.setOnRefreshListener(null);
+            }
+            if (binding.toolbar != null) {
+                binding.toolbar.setOnMenuItemClickListener(null);
+            }
+
+            binding = null;
+        }
+    }
+
+    @Override
+    public void onDestroy() {
+        super.onDestroy();
+        prefManager = null;
+    }
 }
