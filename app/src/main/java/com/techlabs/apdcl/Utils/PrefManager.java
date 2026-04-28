@@ -23,6 +23,7 @@ public class PrefManager {
     private  final String type = "type";
     private  final String editMode = "editMode";
     private final String PREF_DATABASE_NAME = "DatabaseName";
+    private final String PREF_DATABASE = "DatabaseName";
     private final String ProjectName = "ProjectName";
     private final String Report = "report_selection";
     private static final String Profile_Name = "Name";
@@ -119,6 +120,15 @@ public class PrefManager {
 
     public String getDBName() {
         return pref.getString(PREF_DATABASE_NAME, "");
+    }
+
+    public void setDB(String databaseName) {
+        editor.putString(PREF_DATABASE, databaseName);
+        editor.apply();
+    }
+
+    public String getDB() {
+        return pref.getString(PREF_DATABASE, "");
     }
 
 

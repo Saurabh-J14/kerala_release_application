@@ -64,6 +64,7 @@ import com.techlabs.apdcl.adapters.report.ShortCircuitDetailedAdapter;
 import com.techlabs.apdcl.adapters.report.TransformerReportAdapter;
 import com.techlabs.apdcl.databinding.ActivityReportsBinding;
 import com.techlabs.apdcl.models.DashBoardModel;
+import com.techlabs.apdcl.models.ReportNameModel;
 import com.techlabs.apdcl.models.analysis.FaultFlowDetailedModel;
 import com.techlabs.apdcl.models.analysis.ShortCircuitDetailedModel;
 import com.techlabs.apdcl.models.report.AbnormalReport;
@@ -100,7 +101,6 @@ import retrofit2.Response;
 public class Reports extends AppCompatActivity implements DeviceArgument, DataCallback {
 
     private ActivityReportsBinding binding;
-    private final String[] loadFlowValue = {"Load Flow - Abnormal conditions", "Load Flow - Feeder loading", "Load Flow - Detailed", "Load Flow - Overloaded conductors", "Load Flow - Overloaded lines and cables", "Load Flow - Overloaded transformers", "Load Flow - Transformers"};
     private final String[] loadAllocation = {"Load Allocation Detail"};
     private String reportName = null;
     private AbnormalReport abnormalReport;
@@ -140,8 +140,7 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
         Intent intent = getIntent();
         if (intent.getStringExtra("Type") != null) {
             if (Objects.requireNonNull(intent.getStringExtra("Type")).contains("loadflow")) {
-                ArrayAdapter<String> adapter = new ArrayAdapter<>(Reports.this, R.layout.custom_spinner, loadFlowValue);
-                binding.loadFlowValue.setAdapter(adapter);
+                getLoadFlowReportName(intent.getStringArrayListExtra("NetworkId"), intent.getStringExtra("Type"));
             } else {
                 List<String> spinnerItems = new ArrayList<>();
                 if (reportSelection.equals("Short-Circuit - Detailed")) {
@@ -3922,6 +3921,56 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
             }
         }
 
+    }
+
+    private void getLoadFlowReportName(ArrayList<String> networkId, String type) {
+        JsonObject jsonObject = new JsonObject();
+        JsonArray jsonArray = new Gson().toJsonTree(networkId).getAsJsonArray();
+        jsonObject.addProperty("Username", prefManager.getUserName());
+        jsonObject.add("NetworkId", jsonArray);
+        jsonObject.addProperty("Type", type);
+        jsonObject.addProperty("CYMDBNET", prefManager.getDBName());
+        ApiInterface apiInterface = RetrofitClient.getClient(this).create(ApiInterface.class);
+        Call<ReportNameModel> call = apiInterface.getReportName(jsonObject);
+        call.enqueue(new Callback<ReportNameModel>() {
+            @Override
+            public void onResponse(@NonNull Call<ReportNameModel> call, @NonNull Response<ReportNameModel> response) {
+                if (response.code() == 200) {
+                    ReportNameModel reportNameModel = response.body();
+                    assert reportNameModel != null;
+                    if (reportNameModel.getOutput() != null && !reportNameModel.getOutput().isEmpty()) {
+                        ArrayList<String> filtered = new ArrayList<>();
+                        for (String item : reportNameModel.getOutput()) {
+                            if (!"Load Flow - Summary Report".equals(item) && !"Load Flow - Loads".equals(item)) {
+                                filtered.add(item);
+                            }
+                        }
+
+                        if (filtered.contains("Load Flow - Abnormal conditions")) {
+                            filtered.remove("Load Flow - Abnormal conditions");
+                            filtered.add(0, "Load Flow - Abnormal conditions");
+                        }
+
+                        ArrayAdapter<String> adapter = new ArrayAdapter<>(Reports.this, R.layout.custom_spinner, filtered);
+                        binding.loadFlowValue.setAdapter(adapter);
+                        binding.loadFlowValue.setSelection(0);
+                    }
+                } else if (response.code() == 401){
+                    prefManager.setIsUserLogin(false);
+                    startActivity(new Intent(Reports.this, LoginActivity.class));
+                    finish();
+                }else {
+                    Snackbar snack = Snackbar.make(findViewById(android.R.id.content), response.message() + " - " + response.code(), Snackbar.LENGTH_LONG);
+                    snack.show();
+                }
+            }
+
+            @Override
+            public void onFailure(@NonNull Call<ReportNameModel> call, @NonNull Throwable t) {
+                Snackbar snack = Snackbar.make(findViewById(android.R.id.content), getString(R.string.error_msg), Snackbar.LENGTH_LONG);
+                snack.show();
+            }
+        });
     }
 
     private void getAbnormalConditionsReports(String loadFlowArgument) {
