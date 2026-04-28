@@ -12,6 +12,7 @@ import com.techlabs.apdcl.models.Logout;
 import com.techlabs.apdcl.models.NetworkResponse;
 import com.techlabs.apdcl.models.PhaseStatus;
 import com.techlabs.apdcl.models.ProjectModel;
+import com.techlabs.apdcl.models.ReportNameModel;
 import com.techlabs.apdcl.models.ShuntReactorModel;
 import com.techlabs.apdcl.models.Topology;
 import com.techlabs.apdcl.models.analysis.AnalysisInformationModel;
@@ -168,6 +169,9 @@ public interface ApiInterface {
 
     @POST("report/")
     Call<TransformerReport> getTransformerReport(@Body JsonObject jsonObject);
+
+    @POST("reportName/")
+    Call<ReportNameModel> getReportName(@Body JsonObject jsonObject);
 
     @POST("report/")
     Call<AbnormalReport> getAbnormalReport(@Body JsonObject jsonObject);

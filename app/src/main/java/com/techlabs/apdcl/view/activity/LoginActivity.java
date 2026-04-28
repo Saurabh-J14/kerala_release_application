@@ -225,6 +225,7 @@ public class LoginActivity extends AppCompatActivity {
                     for (ProjectModel.ProjectName project : projectList) {
                         if ("Propose".equalsIgnoreCase(project.getServerType())) {
                             prefManager.setDBName(project.getDatabase());
+                            prefManager.setDB(project.getDatabase());
                             prefManager.setProjectName(project.getProjectName());
                         }
                     }

@@ -118,7 +118,7 @@ public class NewConnection extends AppCompatActivity implements SwipeRefreshLayo
         ApiInterface apiInterface = RetrofitClient.getClient(this).create(ApiInterface.class);
         JsonObject jsonObject = new JsonObject();
         jsonObject.addProperty("UserType", prefManager.getType());
-        jsonObject.addProperty("CYMDBNET", prefManager.getDBName());
+        jsonObject.addProperty("CYMDBNET", prefManager.getDB());
         jsonObject.addProperty("DatabaseType", "NewConnection");
 
         newConnectionCall = apiInterface.getNewConnectionData(jsonObject);
