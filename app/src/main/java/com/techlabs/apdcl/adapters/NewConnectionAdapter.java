@@ -96,36 +96,36 @@ public class NewConnectionAdapter extends RecyclerView.Adapter<NewConnectionAdap
                 }
 
                 if (item.getApplicationID() != null && !item.getApplicationID().isEmpty()) {
-                    binding.newConnectionTitleLayout.applicationID.setText(item.getApplicationID().toString());
+                    binding.newConnectionTitleLayout.applicationID.setText(item.getApplicationID());
                 } else {
                     binding.newConnectionTitleLayout.applicationID.setText("");
                 }
 
-                if (item.getBeforePercentageVR() != null && !item.getBeforePercentageVR().toString().isEmpty()) {
-                    binding.newConnectionTitleLayout.beforeVr.setText(item.getBeforePercentageVR().toString());
+                if (item.getBeforePercentageVR() != null && !item.getBeforePercentageVR().isEmpty()) {
+                    binding.newConnectionTitleLayout.beforeVr.setText(item.getBeforePercentageVR());
                 } else {
                     binding.newConnectionTitleLayout.beforeVr.setText("");
                 }
 
-                if (item.getAfterPercentageVR() != null && !item.getAfterPercentageVR().toString().isEmpty()) {
-                    binding.newConnectionTitleLayout.afterVr.setText(item.getAfterPercentageVR().toString());
+                if (item.getAfterPercentageVR() != null && !item.getAfterPercentageVR().isEmpty()) {
+                    binding.newConnectionTitleLayout.afterVr.setText(item.getAfterPercentageVR());
                 } else {
                     binding.newConnectionTitleLayout.afterVr.setText("");
                 }
 
-                if (item.getBeforeDTLoading() != null && !item.getBeforeDTLoading().toString().isEmpty()) {
-                    binding.newConnectionTitleLayout.beforeDtLoading.setText(item.getBeforeDTLoading().toString());
+                if (item.getBeforeDTLoading() != null && !item.getBeforeDTLoading().isEmpty()) {
+                    binding.newConnectionTitleLayout.beforeDtLoading.setText(item.getBeforeDTLoading());
                 } else {
                     binding.newConnectionTitleLayout.beforeDtLoading.setText("");
                 }
 
-                if (item.getAfterDTLoading() != null && !item.getAfterDTLoading().toString().isEmpty()) {
-                    binding.newConnectionTitleLayout.afterDtLoading.setText(item.getAfterDTLoading().toString());
+                if (item.getAfterDTLoading() != null && !item.getAfterDTLoading().isEmpty()) {
+                    binding.newConnectionTitleLayout.afterDtLoading.setText(item.getAfterDTLoading());
                 } else {
                     binding.newConnectionTitleLayout.afterDtLoading.setText("");
                 }
 
-                if (item.getRecomndPhase() != null && !item.getRecomndPhase().toString().isEmpty()) {
+                if (item.getRecomndPhase() != null && !item.getRecomndPhase().isEmpty()) {
                     if (item.getRecomndPhase() == "7") {
                         binding.newConnectionTitleLayout.recomndPhase.setText("ABC");
                     } else if (item.getRecomndPhase() == "3") {
@@ -155,37 +155,37 @@ public class NewConnectionAdapter extends RecyclerView.Adapter<NewConnectionAdap
                     binding.newConnectionContentLayout.nearstConsumerNoTv.setText("");
                 }
 
-                if (item.getApplicationID() != null && !item.getApplicationID().toString().isEmpty()) {
-                    binding.newConnectionContentLayout.applicationID.setText(item.getApplicationID().toString());
+                if (item.getApplicationID() != null && !item.getApplicationID().isEmpty()) {
+                    binding.newConnectionContentLayout.applicationID.setText(item.getApplicationID());
                 } else {
                     binding.newConnectionContentLayout.applicationID.setText("");
                 }
 
-                if (item.getBeforePercentageVR() != null && !item.getBeforePercentageVR().toString().isEmpty()) {
-                    binding.newConnectionContentLayout.beforeVr.setText(item.getBeforePercentageVR().toString());
+                if (item.getBeforePercentageVR() != null && !item.getBeforePercentageVR().isEmpty()) {
+                    binding.newConnectionContentLayout.beforeVr.setText(item.getBeforePercentageVR());
                 } else {
                     binding.newConnectionContentLayout.beforeVr.setText("");
                 }
 
-                if (item.getAfterPercentageVR() != null && !item.getAfterPercentageVR().toString().isEmpty()) {
-                    binding.newConnectionContentLayout.afterVr.setText(item.getAfterPercentageVR().toString());
+                if (item.getAfterPercentageVR() != null && !item.getAfterPercentageVR().isEmpty()) {
+                    binding.newConnectionContentLayout.afterVr.setText(item.getAfterPercentageVR());
                 } else {
                     binding.newConnectionContentLayout.afterVr.setText("");
                 }
 
-                if (item.getBeforeDTLoading() != null && !item.getBeforeDTLoading().toString().isEmpty()) {
-                    binding.newConnectionContentLayout.beforeDtLoading.setText(item.getBeforeDTLoading().toString());
+                if (item.getBeforeDTLoading() != null && !item.getBeforeDTLoading().isEmpty()) {
+                    binding.newConnectionContentLayout.beforeDtLoading.setText(item.getBeforeDTLoading());
                 } else {
                     binding.newConnectionContentLayout.beforeDtLoading.setText("");
                 }
 
-                if (item.getAfterDTLoading() != null && !item.getAfterDTLoading().toString().isEmpty()) {
-                    binding.newConnectionContentLayout.afterDtLoading.setText(item.getAfterDTLoading().toString());
+                if (item.getAfterDTLoading() != null && !item.getAfterDTLoading().isEmpty()) {
+                    binding.newConnectionContentLayout.afterDtLoading.setText(item.getAfterDTLoading());
                 } else {
                     binding.newConnectionContentLayout.afterDtLoading.setText("");
                 }
 
-                if (item.getRecomndPhase() != null && !item.getRecomndPhase().toString().isEmpty()) {
+                if (item.getRecomndPhase() != null && !item.getRecomndPhase().isEmpty()) {
                     if (item.getRecomndPhase() == "7") {
                         binding.newConnectionContentLayout.recomndPhase.setText("ABC");
                     } else if (item.getRecomndPhase() == "3") {
@@ -208,71 +208,99 @@ public class NewConnectionAdapter extends RecyclerView.Adapter<NewConnectionAdap
                 } else {
                     binding.newConnectionContentLayout.status.setText("");
                 }
-                if(item.getBpno() != null && !item.getBpno().toString().isEmpty()){
-                    binding.newConnectionContentLayout.bpNo.setText(item.getBpno().toString());
-                }else {
+                if (item.getBpno() != null && !item.getBpno().isEmpty()) {
+                    binding.newConnectionContentLayout.bpNo.setText(item.getBpno());
+                } else {
                     binding.newConnectionContentLayout.bpNo.setText("");
                 }
-                if(item.getDate() != null && !item.getDate().isEmpty()){
+                if (item.getDate() != null && !item.getDate().isEmpty()) {
                     binding.newConnectionContentLayout.date.setText(item.getDate());
-                }else {
+                } else {
                     binding.newConnectionContentLayout.date.setText("");
                 }
-                if(item.getOperationType() !=null && !item.getOperationType().toString().isEmpty()){
-                    binding.newConnectionContentLayout.operationType.setText(item.getOperationType().toString());
-                }else {binding.newConnectionContentLayout.operationType.setText("");}
+                if (item.getOperationType() != null && !item.getOperationType().isEmpty()) {
+                    binding.newConnectionContentLayout.operationType.setText(item.getOperationType());
+                } else {
+                    binding.newConnectionContentLayout.operationType.setText("");
+                }
 
-                if(item.getDtgisid() != null && !item.getDtgisid().isEmpty()){
+                if (item.getDtgisid() != null && !item.getDtgisid().isEmpty()) {
                     binding.newConnectionContentLayout.dtSwtiched.setText(item.getDtgisid());
-                }else{binding.newConnectionContentLayout.dtSwtiched.setText("");}
+                } else {
+                    binding.newConnectionContentLayout.dtSwtiched.setText("");
+                }
 
-                if(item.getPoleNo() != null && !item.getPoleNo().toString().isEmpty()){
-                    binding.newConnectionContentLayout.poleNo.setText(item.getPoleNo().toString());
-                }else{binding.newConnectionContentLayout.poleNo.setText("");}
+                if (item.getPoleNo() != null && !item.getPoleNo().isEmpty()) {
+                    binding.newConnectionContentLayout.poleNo.setText(item.getPoleNo());
+                } else {
+                    binding.newConnectionContentLayout.poleNo.setText("");
+                }
 
-                if(item.getContractDemand() !=null && !item.getContractDemand().toString().isEmpty()){
-                    binding.newConnectionContentLayout.contractDem.setText(item.getContractDemand().toString());
-                }else{binding.newConnectionContentLayout.contractDem.setText("");}
+                if (item.getContractDemand() != null && !item.getContractDemand().isEmpty()) {
+                    binding.newConnectionContentLayout.contractDem.setText(item.getContractDemand());
+                } else {
+                    binding.newConnectionContentLayout.contractDem.setText("");
+                }
 
-                if(item.getSanctionedLoad() !=null && !item.getSanctionedLoad().toString().isEmpty()){
-                    binding.newConnectionContentLayout.sancLoad.setText(item.getSanctionedLoad().toString());
-                }else{binding.newConnectionContentLayout.sancLoad.setText("");}
+                if (item.getSanctionedLoad() != null && !item.getSanctionedLoad().isEmpty()) {
+                    binding.newConnectionContentLayout.sancLoad.setText(item.getSanctionedLoad());
+                } else {
+                    binding.newConnectionContentLayout.sancLoad.setText("");
+                }
 
-                if(item.getSanctionedPhase() !=null && !item.getSanctionedPhase().toString().isEmpty()){
-                    binding.newConnectionContentLayout.sancPhase.setText(item.getSanctionedPhase().toString());
-                }else{binding.newConnectionContentLayout.sancPhase.setText("");}
+                if (item.getSanctionedPhase() != null && !item.getSanctionedPhase().isEmpty()) {
+                    binding.newConnectionContentLayout.sancPhase.setText(item.getSanctionedPhase());
+                } else {
+                    binding.newConnectionContentLayout.sancPhase.setText("");
+                }
 
-                if(item.getSanctionedCategory() !=null && !item.getSanctionedCategory().toString().isEmpty()){
-                    binding.newConnectionContentLayout.sancCategory.setText(item.getSanctionedCategory().toString());
-                }else{binding.newConnectionContentLayout.sancCategory.setText("");}
+                if (item.getSanctionedCategory() != null && !item.getSanctionedCategory().isEmpty()) {
+                    binding.newConnectionContentLayout.sancCategory.setText(item.getSanctionedCategory());
+                } else {
+                    binding.newConnectionContentLayout.sancCategory.setText("");
+                }
 
-                if(item.getServiceCableLength() !=null && !item.getServiceCableLength().toString().isEmpty()){
-                    binding.newConnectionContentLayout.serCableLength.setText(item.getServiceCableLength().toString());
-                }else{binding.newConnectionContentLayout.serCableLength.setText("");}
+                if (item.getServiceCableLength() != null && !item.getServiceCableLength().isEmpty()) {
+                    binding.newConnectionContentLayout.serCableLength.setText(item.getServiceCableLength());
+                } else {
+                    binding.newConnectionContentLayout.serCableLength.setText("");
+                }
 
-                if(item.getCircle() !=null && !item.getCircle().toString().isEmpty()){
-                    binding.newConnectionContentLayout.circle.setText(item.getCircle().toString());
-                }else{binding.newConnectionContentLayout.circle.setText("");}
+                if (item.getCircle() != null && !item.getCircle().isEmpty()) {
+                    binding.newConnectionContentLayout.circle.setText(item.getCircle());
+                } else {
+                    binding.newConnectionContentLayout.circle.setText("");
+                }
 
-                if(item.getDivision() !=null && !item.getDivision().toString().isEmpty()){
-                    binding.newConnectionContentLayout.division.setText(item.getDivision().toString());
-                }else{binding.newConnectionContentLayout.division.setText("");}
+                if (item.getDivision() != null && !item.getDivision().isEmpty()) {
+                    binding.newConnectionContentLayout.division.setText(item.getDivision());
+                } else {
+                    binding.newConnectionContentLayout.division.setText("");
+                }
 
-                if(item.getSubdivision() !=null && !item.getSubdivision().toString().isEmpty()){
-                    binding.newConnectionContentLayout.subDivision.setText(item.getSubdivision().toString());
-                }else{binding.newConnectionContentLayout.subDivision.setText("");}
+                if (item.getSubdivision() != null && !item.getSubdivision().isEmpty()) {
+                    binding.newConnectionContentLayout.subDivision.setText(item.getSubdivision());
+                } else {
+                    binding.newConnectionContentLayout.subDivision.setText("");
+                }
 
-                if(item.getSection() !=null && !item.getSection().toString().isEmpty()){
-                    binding.newConnectionContentLayout.section.setText(item.getSection().toString());
-                }else{binding.newConnectionContentLayout.section.setText("");}
+                if (item.getSection() != null && !item.getSection().isEmpty()) {
+                    binding.newConnectionContentLayout.section.setText(item.getSection());
+                } else {
+                    binding.newConnectionContentLayout.section.setText("");
+                }
 
-                if(item.getSubstationID() !=null && !item.getSubstationID().toString().isEmpty()){
-                    binding.newConnectionContentLayout.subStnID.setText(item.getSubstationID().toString());
-                }else{binding.newConnectionContentLayout.subStnID.setText("");}
+                if (item.getSubstationID() != null && !item.getSubstationID().isEmpty()) {
+                    binding.newConnectionContentLayout.subStnID.setText(item.getSubstationID());
+                } else {
+                    binding.newConnectionContentLayout.subStnID.setText("");
+                }
 
-                if(item.getSubstationName() !=null && !item.getSubstationName().toString().isEmpty()){
-                    binding.newConnectionContentLayout.subStnName.setText(item.getSubstationName().toString());
-                }else{binding.newConnectionContentLayout.subStnName.setText("");}
+                if (item.getSubstationName() != null && !item.getSubstationName().isEmpty()) {
+                    binding.newConnectionContentLayout.subStnName.setText(item.getSubstationName());
+                } else {
+                    binding.newConnectionContentLayout.subStnName.setText("");
+                }
 
                 if (item.getFeasibility() != null && !item.getFeasibility().isEmpty()) {
                     if (item.getFeasibility().equals("YES")) {
@@ -290,11 +318,11 @@ public class NewConnectionAdapter extends RecyclerView.Adapter<NewConnectionAdap
                 binding.newConnectionTitleLayout.selectTitleBtn.setOnClickListener(onClickListener);
                 binding.newConnectionContentLayout.selectBtn.setOnClickListener(onClickListener);
 
-            binding.foldingCell.setOnClickListener(view -> {
-                binding.foldingCell.initialize(100, Color.BLUE, 3);
-                binding.foldingCell.initialize(30, 100, Color.BLUE, 3);
-                binding.foldingCell.toggle(false);
-            });
+                binding.foldingCell.setOnClickListener(view -> {
+                    binding.foldingCell.initialize(100, Color.BLUE, 3);
+                    binding.foldingCell.initialize(30, 100, Color.BLUE, 3);
+                    binding.foldingCell.toggle(false);
+                });
 
             } catch (Exception e) {
                 e.getLocalizedMessage();

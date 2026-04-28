@@ -19,15 +19,15 @@ import retrofit2.converter.gson.GsonConverterFactory;
 
 public class RetrofitClient {
 
-    private static final String BASE_URL = "http://103.8.43.36:2931/";
+    //    private static final String BASE_URL = "http://103.8.43.36:2931/";
 //    private static final String BASE_URL = "http://192.168.1.14:2931/";
-//    private static final String BASE_URL = "http://192.168.1.57:2967/";
-
-
+    private static final String BASE_URL = "http://192.168.1.57:2967/";
     private static Retrofit retrofit = null;
 
     public static Retrofit getClient(Context context) {
         if (retrofit == null) {
+            final Context appContext = context.getApplicationContext();
+
             OkHttpClient.Builder httpClient = new OkHttpClient.Builder()
                     .connectTimeout(5, TimeUnit.MINUTES)
                     .readTimeout(5, TimeUnit.MINUTES)
@@ -41,13 +41,11 @@ public class RetrofitClient {
                     Request.Builder builder = originalRequest.newBuilder();
 
                     String requestUrl = originalRequest.url().encodedPath();
-
-                    // APIs where token should NOT be added
                     boolean isLoginApi = requestUrl.contains("AdminPanel/user/loginNew/");
                     boolean isVerifyOtpApi = requestUrl.contains("AdminPanel/user/logout/");
 
                     if (!isLoginApi && !isVerifyOtpApi) {
-                        PrefManager pref = new PrefManager(context);
+                        PrefManager pref = new PrefManager(appContext);
                         String accessToken = pref.getAccessToken();
                         if (accessToken != null && !accessToken.isEmpty()) {
                             builder.header("Authorization", "Bearer " + accessToken);
@@ -70,4 +68,5 @@ public class RetrofitClient {
         }
         return retrofit;
     }
+
 }

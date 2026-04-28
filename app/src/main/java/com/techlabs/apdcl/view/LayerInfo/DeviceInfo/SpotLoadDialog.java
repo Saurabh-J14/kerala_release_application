@@ -40,17 +40,21 @@ public class SpotLoadDialog extends Dialog {
 
     private SpotloadinfoLayoutBinding binding;
     private Context mainContext;
-    private JsonObject jsonObject;
+    private String networkId;
+    private String deviceNumber;
+    private String deviceType;
     private JsonObject requestObject = new JsonObject();
     private PrefManager prefManager;
     private List<SpotLoad.Output.CustomerData> customerData;
     private String[] unBalanceIdList;
     private String currentLineId;
 
-    public SpotLoadDialog(@NonNull Context context, JsonObject jsonObject) {
+    public SpotLoadDialog(@NonNull Context context, String networkId, String deviceNumber, String deviceType) {
         super(context);
         this.mainContext = context;
-        this.jsonObject = jsonObject;
+        this.networkId = networkId;
+        this.deviceNumber = deviceNumber;
+        this.deviceType = deviceType;
     }
 
     @SuppressLint({"ResourceType", "SetTextI18n", "UseCompatLoadingForDrawables"})
@@ -253,272 +257,252 @@ public class SpotLoadDialog extends Dialog {
         binding.spotLoadInfoLayout.setVisibility(View.GONE);
         binding.shimmerView.setVisibility(View.VISIBLE);
         binding.shimmerView.startShimmer();
-        if (prefManager.getUserType() != null) {
-            jsonObject.addProperty("UserType", prefManager.getUserType());
-            jsonObject.addProperty("CYMDBNET", prefManager.getDBName());
-            ApiInterface apiInterface = RetrofitClient.getClient(mainContext).create(ApiInterface.class);
-            Call<SpotLoad> call = apiInterface.getSpotLoadData(jsonObject);
-            call.enqueue(new Callback<SpotLoad>() {
-                @SuppressLint({"SetTextI18n", "DefaultLocale"})
-                @Override
-                public void onResponse(@NonNull Call<SpotLoad> call, @NonNull Response<SpotLoad> response) {
-                    binding.spotLoadInfoLayout.setVisibility(View.VISIBLE);
-                    binding.shimmerView.stopShimmer();
-                    binding.shimmerView.setVisibility(View.GONE);
-                    if (response.code() == 200) {
-                        try {
-                            SpotLoad spotLoad = response.body();
-                            assert spotLoad != null;
-                            if (spotLoad.getOutput() != null) {
-                                customerData = spotLoad.getOutput().get(0).getCustomerData();
-                                binding.btnLayout.setWeightSum(3);
-                                binding.cableBtn.setVisibility(View.VISIBLE);
-                                if (spotLoad.getOutput() != null && !spotLoad.getOutput().isEmpty()) {
-                                    int deviceTypeLine = spotLoad.getOutput().get(0).getDeviceTypeLine();
-                                    if (deviceTypeLine == 1) {
-                                        binding.cableBtn.setText("Cable");
-                                    } else if (deviceTypeLine == 2) {
-                                        binding.cableBtn.setText("Balance");
-                                    } else if (deviceTypeLine == 17) {
-                                        binding.cableBtn.setText("UnBalance");
-                                    } else {
-                                        binding.btnLayout.setWeightSum(2);
-                                        binding.cableBtn.setVisibility(View.GONE);
-                                    }
+        JsonObject jsonObject = new JsonObject();
+        jsonObject.addProperty("DeviceNumber", deviceNumber);
+        jsonObject.addProperty("DeviceType", deviceType);
+        jsonObject.addProperty("UserType", prefManager.getUserType());
+        jsonObject.addProperty("CYMDBNET", prefManager.getDBName());
+        ApiInterface apiInterface = RetrofitClient.getClient(mainContext).create(ApiInterface.class);
+        Call<SpotLoad> call = apiInterface.getSpotLoadData(jsonObject);
+        call.enqueue(new Callback<SpotLoad>() {
+            @SuppressLint({"SetTextI18n", "DefaultLocale"})
+            @Override
+            public void onResponse(@NonNull Call<SpotLoad> call, @NonNull Response<SpotLoad> response) {
+                binding.spotLoadInfoLayout.setVisibility(View.VISIBLE);
+                binding.shimmerView.stopShimmer();
+                binding.shimmerView.setVisibility(View.GONE);
+                if (response.code() == 200) {
+                    try {
+                        SpotLoad spotLoad = response.body();
+                        assert spotLoad != null;
+                        if (spotLoad.getOutput() != null) {
+                            customerData = spotLoad.getOutput().get(0).getCustomerData();
+                            binding.btnLayout.setWeightSum(3);
+                            binding.cableBtn.setVisibility(View.VISIBLE);
+                            if (spotLoad.getOutput() != null && !spotLoad.getOutput().isEmpty()) {
+                                int deviceTypeLine = spotLoad.getOutput().get(0).getDeviceTypeLine();
+                                if (deviceTypeLine == 1) {
+                                    binding.cableBtn.setText("Cable");
+                                } else if (deviceTypeLine == 2) {
+                                    binding.cableBtn.setText("Balance");
+                                } else if (deviceTypeLine == 17) {
+                                    binding.cableBtn.setText("UnBalance");
                                 } else {
                                     binding.btnLayout.setWeightSum(2);
                                     binding.cableBtn.setVisibility(View.GONE);
                                 }
+                            } else {
+                                binding.btnLayout.setWeightSum(2);
+                                binding.cableBtn.setVisibility(View.GONE);
+                            }
 
-                                if (!spotLoad.getOutput().get(0).getSectionId().equals("null") && prefManager.getUserType() != null) {
-                                    requestObject.addProperty("DeviceNumber", spotLoad.getOutput().get(0).getLineDeviceNumber());
-                                    requestObject.addProperty("DeviceType", spotLoad.getOutput().get(0).getDeviceTypeLine().toString());
-                                    requestObject.addProperty("UserType", prefManager.getUserType());
-                                    requestObject.addProperty("CYMDBNET", prefManager.getDBName());
-
-                                }
-
-                                if (!spotLoad.getOutput().get(0).getSectionId().isEmpty() && !spotLoad.getOutput().get(0).getSectionId().equals("null") && spotLoad.getOutput().get(0).getSectionId() != null) {
-                                    binding.sectionIdTv.setText(spotLoad.getOutput().get(0).getSectionId());
-                                }
-
-                                if (spotLoad.getOutput().get(0).getCustomerData().get(0).getPhase().get7() != null) {
-                                    if (spotLoad.getOutput().get(0).getCustomerData().get(0).getPhase().get7() == 0) {
-
-                                        binding.singlePhaseCheckedLayout.setVisibility(View.VISIBLE);
-                                        binding.threePhaseCheckedLayout.setVisibility(View.GONE);
-
-                                        if (spotLoad.getOutput().get(0).getCustomerData().get(0).getPhase().get1() == 1) {
-                                            binding.aChkBox.setChecked(true);
-                                            binding.aChkBox.setClickable(true);
-                                        } else {
-                                            binding.aChkBox.setChecked(false);
-                                        }
-
-                                        if (spotLoad.getOutput().get(0).getCustomerData().get(0).getPhase().get2() == 1) {
-                                            binding.bChkBox.setChecked(true);
-                                            binding.bChkBox.setClickable(true);
-                                        } else {
-                                            binding.bChkBox.setChecked(false);
-                                        }
-
-                                        if (spotLoad.getOutput().get(0).getCustomerData().get(0).getPhase().get3() == 1) {
-                                            binding.cChkBox.setChecked(true);
-                                            binding.cChkBox.setClickable(true);
-                                        } else {
-                                            binding.cChkBox.setChecked(false);
-                                        }
-                                        if (spotLoad.getOutput().get(0).getCustomerData().get(0).getPhase().get7() == 1) {
-                                            binding.aChkBox.setChecked(true);
-                                            binding.bChkBox.setChecked(true);
-                                            binding.cChkBox.setChecked(true);
-                                            binding.aChkBox.setClickable(true);
-                                            binding.bChkBox.setClickable(true);
-                                            binding.cChkBox.setClickable(true);
-                                        }
-
-                                        float apA = 0.0f, apB = 0.0f, apC = 0.0f;
-                                        if (spotLoad.getOutput().get(0).getCustomerData().get(0).getActualKW().get1() != null) {
-                                            binding.apATv.setText(String.format("%.2f", apA = Float.parseFloat(spotLoad.getOutput().get(0).getCustomerData().get(0).getActualKW().get1().toString())));
-                                        }
-
-                                        if (spotLoad.getOutput().get(0).getCustomerData().get(0).getActualKW().get2() != null) {
-                                            binding.apBTv.setText(String.format("%.2f", apB = Float.parseFloat(spotLoad.getOutput().get(0).getCustomerData().get(0).getActualKW().get2().toString())));
-                                        }
-
-                                        if (spotLoad.getOutput().get(0).getCustomerData().get(0).getActualKW().get3() != null) {
-                                            binding.apCTv.setText(String.format("%.2f", apC = Float.parseFloat(spotLoad.getOutput().get(0).getCustomerData().get(0).getActualKW().get3().toString())));
-                                        }
-                                        float totalAP = apA + apB + apC;
-                                        binding.apTotalTv.setText(String.format("%.2f", totalAP));
-
-
-                                        float pfA = 0.0f, pfB = 0.0f, pfC = 0.0f;
-                                        if (spotLoad.getOutput().get(0).getCustomerData().get(0).getPowerFactor().get1() != null) {
-                                            binding.pfATv.setText(String.format("%.2f", pfA = Float.parseFloat(spotLoad.getOutput().get(0).getCustomerData().get(0).getPowerFactor().get1().toString())));
-                                        }
-
-                                        if (spotLoad.getOutput().get(0).getCustomerData().get(0).getPowerFactor().get2() != null) {
-                                            binding.pfBTv.setText(String.format("%.2f", pfB = Float.parseFloat(spotLoad.getOutput().get(0).getCustomerData().get(0).getPowerFactor().get2().toString())));
-                                        }
-
-                                        if (spotLoad.getOutput().get(0).getCustomerData().get(0).getPowerFactor().get3() != null) {
-                                            binding.pfCTv.setText(String.format("%.2f", pfC = Float.parseFloat(spotLoad.getOutput().get(0).getCustomerData().get(0).getPowerFactor().get3().toString())));
-                                        }
-                                        float totalPF = pfA + pfB + pfC;
-                                        binding.pfTotalTv.setText(String.format("%.2f", totalPF));
-
-                                        float kwhA = 0.0f, kwhB = 0.0f, kwhC = 0.0f;
-                                        if (spotLoad.getOutput().get(0).getCustomerData().get(0).getKWH().get1() != null) {
-                                            binding.ConsATv.setText(String.format("%.2f", kwhA = Float.parseFloat(spotLoad.getOutput().get(0).getCustomerData().get(0).getKWH().get1().toString())));
-                                        }
-                                        if (spotLoad.getOutput().get(0).getCustomerData().get(0).getKWH().get2() != null) {
-                                            binding.ConsBTv.setText(String.format("%.2f", kwhB = Float.parseFloat(spotLoad.getOutput().get(0).getCustomerData().get(0).getKWH().get2().toString())));
-                                        }
-                                        if (spotLoad.getOutput().get(0).getCustomerData().get(0).getKWH().get3() != null) {
-                                            binding.ConsCTv.setText(String.format("%.2f", kwhC = Float.parseFloat(spotLoad.getOutput().get(0).getCustomerData().get(0).getKWH().get1().toString())));
-                                        }
-                                        float totalKWH = kwhA + kwhB + kwhC;
-                                        binding.ConsTotalTv.setText(String.format("%.2f kWh", totalKWH));
-
-                                        //Capacity
-                                        float kvaA = 0.0f, kvaB = 0.0f, kvaC = 0.0f;
-                                        if (spotLoad.getOutput().get(0).getCustomerData().get(0).getConnectedKVA().get1() != null) {
-                                            binding.ccATv.setText(String.format("%.2f", kvaA = Float.parseFloat(spotLoad.getOutput().get(0).getCustomerData().get(0).getConnectedKVA().get1().toString())));
-                                        }
-
-                                        if (spotLoad.getOutput().get(0).getCustomerData().get(0).getConnectedKVA().get2() != null) {
-                                            binding.ccBTv.setText(String.format("%.2f", kvaB = Float.parseFloat(spotLoad.getOutput().get(0).getCustomerData().get(0).getConnectedKVA().get2().toString())));
-                                        }
-
-                                        if (spotLoad.getOutput().get(0).getCustomerData().get(0).getConnectedKVA().get3() != null) {
-                                            binding.ccCTv.setText(String.format("%.2f", kvaC = Float.parseFloat(spotLoad.getOutput().get(0).getCustomerData().get(0).getConnectedKVA().get3().toString())));
-                                        }
-                                        float totalKVA = kvaA + kvaB + kvaC;
-                                        binding.ccTotalTv.setText(String.format("%.2f kVA", totalKVA));
-
-
-                                    } else {
-
-                                        binding.singlePhaseCheckedLayout.setVisibility(View.GONE);
-                                        binding.threePhaseCheckedLayout.setVisibility(View.VISIBLE);
-
-                                        binding.aChkBox.setChecked(true);
-                                        binding.aChkBox.setClickable(false);
-                                        binding.bChkBox.setChecked(true);
-                                        binding.bChkBox.setClickable(false);
-                                        binding.cChkBox.setChecked(true);
-                                        binding.cChkBox.setClickable(false);
-
-                                        if (spotLoad.getOutput().get(0).getCustomerData().get(0).getActualKW().get7() != null) {
-                                            binding.spApparentPowerTv.setText(String.format("%.2f", Float.parseFloat(spotLoad.getOutput().get(0).getCustomerData().get(0).getActualKW().get7().toString())) + " " + "kVA");
-                                        }
-
-                                        if (spotLoad.getOutput().get(0).getCustomerData().get(0).getPowerFactor().get7() != null) {
-                                            binding.spPowerFactorTv.setText(String.format("%.2f", Float.parseFloat(spotLoad.getOutput().get(0).getCustomerData().get(0).getPowerFactor().get7().toString())) + " " + "%");
-                                        }
-
-                                        if (spotLoad.getOutput().get(0).getCustomerData().get(0).getKWH().get7() != null) {
-                                            binding.spConsumptionTv.setText(spotLoad.getOutput().get(0).getCustomerData().get(0).getKWH().get7().toString() + " " + "kWh");
-                                        }
-
-                                        if (spotLoad.getOutput().get(0).getCustomerData().get(0).getConnectedKVA().get7() != null) {
-                                            binding.spConnectedCapacityTv.setText(String.format("%.2f", Float.parseFloat(spotLoad.getOutput().get(0).getCustomerData().get(0).getConnectedKVA().get7().toString())) + " " + "kVA");
-                                        }
-
-                                        if (spotLoad.getOutput().get(0).getCustomerData().get(0).getCustomerCount().get7() != null) {
-                                            binding.spCustomersTv.setText(spotLoad.getOutput().get(0).getCustomerData().get(0).getCustomerCount().get7().toString());
-                                        }
-
-                                    }
-                                }
-
-                                if (spotLoad.getOutput().get(0).getDeviceNumber() != null) {
-                                    binding.spNumberTv.setText(spotLoad.getOutput().get(0).getDeviceNumber());
-                                }
-
-                                if (spotLoad.getOutput().get(0).getCustomerData() != null) {
-                                    binding.customerNum.setText(spotLoad.getOutput().get(0).getNumberOfCustomer().toString());
-                                }
-
-                                if (spotLoad.getOutput().get(0).getLocation() != null) {
-                                    if (spotLoad.getOutput().get(0).getLocation() == 1) {
-                                        binding.locationTv.setText("At From Node");
-                                    } else if (spotLoad.getOutput().get(0).getLocation() == 2) {
-                                        binding.locationTv.setText("At To Node");
-                                    }
-                                }
-
-                                if (spotLoad.getOutput().get(0).getCustomerData().get(0).getConsumerClassId() != null) {
-                                    binding.spCustomerTypeTv.setText(spotLoad.getOutput().get(0).getCustomerData().get(0).getConsumerClassId());
-                                }
-                                if (spotLoad.getOutput().get(0).getCustomerData().get(0).getLoadYear() != null) {
-                                    binding.spYearTv.setText(spotLoad.getOutput().get(0).getCustomerData().get(0).getLoadYear());
-                                }
-                                //Node Data
-                                if (spotLoad.getOutput().get(0).getFromNodeId() != null && !spotLoad.getOutput().get(0).getFromNodeId().isEmpty() && !spotLoad.getOutput().get(0).getFromNodeId().equals("null")) {
-                                    binding.idFromNodesTv.setText(spotLoad.getOutput().get(0).getFromNodeId());
-                                }
-
-                                if (spotLoad.getOutput().get(0).getFromNodeX() != null) {
-                                    binding.xFromNodesTv.setText(spotLoad.getOutput().get(0).getFromNodeX().toString());
-                                }
-
-                                if (spotLoad.getOutput().get(0).getFromNodeY() != null) {
-                                    binding.yFromNodesTv.setText(spotLoad.getOutput().get(0).getFromNodeY().toString());
-                                }
-
-                                if (spotLoad.getOutput().get(0).getToNodeId() != null && !spotLoad.getOutput().get(0).getToNodeId().isEmpty() && !spotLoad.getOutput().get(0).getToNodeId().equals("null")) {
-                                    binding.idToNodeTv.setText(spotLoad.getOutput().get(0).getToNodeId());
-                                }
-
-                                if (spotLoad.getOutput().get(0).getToNodeX() != null) {
-                                    binding.xToNodeTv.setText(spotLoad.getOutput().get(0).getToNodeX().toString());
-                                }
-
-                                if (spotLoad.getOutput().get(0).getToNodeY() != null) {
-                                    binding.yToNodesTv.setText(spotLoad.getOutput().get(0).getToNodeY().toString());
-                                }
-
-                                if (!spotLoad.getOutput().get(0).getToNodeId().equals("null") || !spotLoad.getOutput().get(0).getFromNodeId().equals("null")) {
-                                    binding.corTypeChk.setChecked(true);
-                                } else {
-                                    binding.corTypeChk.setChecked(false);
-                                }
+                            if (!spotLoad.getOutput().get(0).getSectionId().equals("null") && prefManager.getUserType() != null) {
+                                requestObject.addProperty("DeviceNumber", spotLoad.getOutput().get(0).getLineDeviceNumber());
+                                requestObject.addProperty("DeviceType", spotLoad.getOutput().get(0).getDeviceTypeLine().toString());
+                                requestObject.addProperty("UserType", prefManager.getUserType());
+                                requestObject.addProperty("CYMDBNET", prefManager.getDBName());
 
                             }
-                        } catch (Exception e) {
-                            e.printStackTrace();
+
+                            if (!spotLoad.getOutput().get(0).getSectionId().isEmpty() && !spotLoad.getOutput().get(0).getSectionId().equals("null") && spotLoad.getOutput().get(0).getSectionId() != null) {
+                                binding.sectionIdTv.setText(spotLoad.getOutput().get(0).getSectionId());
+                            }
+
+                            if (spotLoad.getOutput().get(0).getCustomerData().get(0).getPhase().get7() != null) {
+                                if (spotLoad.getOutput().get(0).getCustomerData().get(0).getPhase().get7() == 0) {
+
+                                    binding.singlePhaseCheckedLayout.setVisibility(View.VISIBLE);
+                                    binding.threePhaseCheckedLayout.setVisibility(View.GONE);
+
+                                    if (spotLoad.getOutput().get(0).getCustomerData().get(0).getPhase().get1() == 1) {
+                                        binding.aChkBox.setChecked(true);
+                                        binding.aChkBox.setClickable(true);
+                                    } else {
+                                        binding.aChkBox.setChecked(false);
+                                    }
+
+                                    if (spotLoad.getOutput().get(0).getCustomerData().get(0).getPhase().get2() == 1) {
+                                        binding.bChkBox.setChecked(true);
+                                        binding.bChkBox.setClickable(true);
+                                    } else {
+                                        binding.bChkBox.setChecked(false);
+                                    }
+
+                                    if (spotLoad.getOutput().get(0).getCustomerData().get(0).getPhase().get3() == 1) {
+                                        binding.cChkBox.setChecked(true);
+                                        binding.cChkBox.setClickable(true);
+                                    } else {
+                                        binding.cChkBox.setChecked(false);
+                                    }
+                                    if (spotLoad.getOutput().get(0).getCustomerData().get(0).getPhase().get7() == 1) {
+                                        binding.aChkBox.setChecked(true);
+                                        binding.bChkBox.setChecked(true);
+                                        binding.cChkBox.setChecked(true);
+                                        binding.aChkBox.setClickable(true);
+                                        binding.bChkBox.setClickable(true);
+                                        binding.cChkBox.setClickable(true);
+                                    }
+
+                                    float apA = 0.0f, apB = 0.0f, apC = 0.0f;
+                                    if (spotLoad.getOutput().get(0).getCustomerData().get(0).getActualKW().get1() != null) {
+                                        binding.apATv.setText(String.format("%.2f", apA = Float.parseFloat(spotLoad.getOutput().get(0).getCustomerData().get(0).getActualKW().get1().toString())));
+                                    }
+
+                                    if (spotLoad.getOutput().get(0).getCustomerData().get(0).getActualKW().get2() != null) {
+                                        binding.apBTv.setText(String.format("%.2f", apB = Float.parseFloat(spotLoad.getOutput().get(0).getCustomerData().get(0).getActualKW().get2().toString())));
+                                    }
+
+                                    if (spotLoad.getOutput().get(0).getCustomerData().get(0).getActualKW().get3() != null) {
+                                        binding.apCTv.setText(String.format("%.2f", apC = Float.parseFloat(spotLoad.getOutput().get(0).getCustomerData().get(0).getActualKW().get3().toString())));
+                                    }
+                                    float totalAP = apA + apB + apC;
+                                    binding.apTotalTv.setText(String.format("%.2f", totalAP));
+
+
+                                    float pfA = 0.0f, pfB = 0.0f, pfC = 0.0f;
+                                    if (spotLoad.getOutput().get(0).getCustomerData().get(0).getPowerFactor().get1() != null) {
+                                        binding.pfATv.setText(String.format("%.2f", pfA = Float.parseFloat(spotLoad.getOutput().get(0).getCustomerData().get(0).getPowerFactor().get1().toString())));
+                                    }
+
+                                    if (spotLoad.getOutput().get(0).getCustomerData().get(0).getPowerFactor().get2() != null) {
+                                        binding.pfBTv.setText(String.format("%.2f", pfB = Float.parseFloat(spotLoad.getOutput().get(0).getCustomerData().get(0).getPowerFactor().get2().toString())));
+                                    }
+
+                                    if (spotLoad.getOutput().get(0).getCustomerData().get(0).getPowerFactor().get3() != null) {
+                                        binding.pfCTv.setText(String.format("%.2f", pfC = Float.parseFloat(spotLoad.getOutput().get(0).getCustomerData().get(0).getPowerFactor().get3().toString())));
+                                    }
+                                    float totalPF = pfA + pfB + pfC;
+                                    binding.pfTotalTv.setText(String.format("%.2f", totalPF));
+
+                                    float kwhA = 0.0f, kwhB = 0.0f, kwhC = 0.0f;
+                                    if (spotLoad.getOutput().get(0).getCustomerData().get(0).getKWH().get1() != null) {
+                                        binding.ConsATv.setText(String.format("%.2f", kwhA = Float.parseFloat(spotLoad.getOutput().get(0).getCustomerData().get(0).getKWH().get1().toString())));
+                                    }
+                                    if (spotLoad.getOutput().get(0).getCustomerData().get(0).getKWH().get2() != null) {
+                                        binding.ConsBTv.setText(String.format("%.2f", kwhB = Float.parseFloat(spotLoad.getOutput().get(0).getCustomerData().get(0).getKWH().get2().toString())));
+                                    }
+                                    if (spotLoad.getOutput().get(0).getCustomerData().get(0).getKWH().get3() != null) {
+                                        binding.ConsCTv.setText(String.format("%.2f", kwhC = Float.parseFloat(spotLoad.getOutput().get(0).getCustomerData().get(0).getKWH().get1().toString())));
+                                    }
+                                    float totalKWH = kwhA + kwhB + kwhC;
+                                    binding.ConsTotalTv.setText(String.format("%.2f kWh", totalKWH));
+
+                                    //Capacity
+                                    float kvaA = 0.0f, kvaB = 0.0f, kvaC = 0.0f;
+                                    if (spotLoad.getOutput().get(0).getCustomerData().get(0).getConnectedKVA().get1() != null) {
+                                        binding.ccATv.setText(String.format("%.2f", kvaA = Float.parseFloat(spotLoad.getOutput().get(0).getCustomerData().get(0).getConnectedKVA().get1().toString())));
+                                    }
+
+                                    if (spotLoad.getOutput().get(0).getCustomerData().get(0).getConnectedKVA().get2() != null) {
+                                        binding.ccBTv.setText(String.format("%.2f", kvaB = Float.parseFloat(spotLoad.getOutput().get(0).getCustomerData().get(0).getConnectedKVA().get2().toString())));
+                                    }
+
+                                    if (spotLoad.getOutput().get(0).getCustomerData().get(0).getConnectedKVA().get3() != null) {
+                                        binding.ccCTv.setText(String.format("%.2f", kvaC = Float.parseFloat(spotLoad.getOutput().get(0).getCustomerData().get(0).getConnectedKVA().get3().toString())));
+                                    }
+                                    float totalKVA = kvaA + kvaB + kvaC;
+                                    binding.ccTotalTv.setText(String.format("%.2f kVA", totalKVA));
+
+
+                                } else {
+
+                                    binding.singlePhaseCheckedLayout.setVisibility(View.GONE);
+                                    binding.threePhaseCheckedLayout.setVisibility(View.VISIBLE);
+
+                                    binding.aChkBox.setChecked(true);
+                                    binding.aChkBox.setClickable(false);
+                                    binding.bChkBox.setChecked(true);
+                                    binding.bChkBox.setClickable(false);
+                                    binding.cChkBox.setChecked(true);
+                                    binding.cChkBox.setClickable(false);
+
+                                    if (spotLoad.getOutput().get(0).getCustomerData().get(0).getActualKW().get7() != null) {
+                                        binding.spApparentPowerTv.setText(String.format("%.2f", Float.parseFloat(spotLoad.getOutput().get(0).getCustomerData().get(0).getActualKW().get7().toString())) + " " + "kVA");
+                                    }
+
+                                    if (spotLoad.getOutput().get(0).getCustomerData().get(0).getPowerFactor().get7() != null) {
+                                        binding.spPowerFactorTv.setText(String.format("%.2f", Float.parseFloat(spotLoad.getOutput().get(0).getCustomerData().get(0).getPowerFactor().get7().toString())) + " " + "%");
+                                    }
+
+                                    if (spotLoad.getOutput().get(0).getCustomerData().get(0).getKWH().get7() != null) {
+                                        binding.spConsumptionTv.setText(spotLoad.getOutput().get(0).getCustomerData().get(0).getKWH().get7().toString() + " " + "kWh");
+                                    }
+
+                                    if (spotLoad.getOutput().get(0).getCustomerData().get(0).getConnectedKVA().get7() != null) {
+                                        binding.spConnectedCapacityTv.setText(String.format("%.2f", Float.parseFloat(spotLoad.getOutput().get(0).getCustomerData().get(0).getConnectedKVA().get7().toString())) + " " + "kVA");
+                                    }
+
+                                    if (spotLoad.getOutput().get(0).getCustomerData().get(0).getCustomerCount().get7() != null) {
+                                        binding.spCustomersTv.setText(spotLoad.getOutput().get(0).getCustomerData().get(0).getCustomerCount().get7().toString());
+                                    }
+
+                                }
+                            }
+
+                            if (spotLoad.getOutput().get(0).getDeviceNumber() != null) {
+                                binding.spNumberTv.setText(spotLoad.getOutput().get(0).getDeviceNumber());
+                            }
+
+                            if (spotLoad.getOutput().get(0).getCustomerData() != null) {
+                                binding.customerNum.setText(spotLoad.getOutput().get(0).getNumberOfCustomer().toString());
+                            }
+
+                            if (spotLoad.getOutput().get(0).getLocation() != null) {
+                                if (spotLoad.getOutput().get(0).getLocation() == 1) {
+                                    binding.locationTv.setText("At From Node");
+                                } else if (spotLoad.getOutput().get(0).getLocation() == 2) {
+                                    binding.locationTv.setText("At To Node");
+                                }
+                            }
+
+                            if (spotLoad.getOutput().get(0).getCustomerData().get(0).getConsumerClassId() != null) {
+                                binding.spCustomerTypeTv.setText(spotLoad.getOutput().get(0).getCustomerData().get(0).getConsumerClassId());
+                            }
+                            if (spotLoad.getOutput().get(0).getCustomerData().get(0).getLoadYear() != null) {
+                                binding.spYearTv.setText(spotLoad.getOutput().get(0).getCustomerData().get(0).getLoadYear());
+                            }
+                            //Node Data
+                            if (spotLoad.getOutput().get(0).getFromNodeId() != null && !spotLoad.getOutput().get(0).getFromNodeId().isEmpty() && !spotLoad.getOutput().get(0).getFromNodeId().equals("null")) {
+                                binding.idFromNodesTv.setText(spotLoad.getOutput().get(0).getFromNodeId());
+                            }
+
+                            if (spotLoad.getOutput().get(0).getFromNodeX() != null) {
+                                binding.xFromNodesTv.setText(spotLoad.getOutput().get(0).getFromNodeX().toString());
+                            }
+
+                            if (spotLoad.getOutput().get(0).getFromNodeY() != null) {
+                                binding.yFromNodesTv.setText(spotLoad.getOutput().get(0).getFromNodeY().toString());
+                            }
+
+                            if (spotLoad.getOutput().get(0).getToNodeId() != null && !spotLoad.getOutput().get(0).getToNodeId().isEmpty() && !spotLoad.getOutput().get(0).getToNodeId().equals("null")) {
+                                binding.idToNodeTv.setText(spotLoad.getOutput().get(0).getToNodeId());
+                            }
+
+                            if (spotLoad.getOutput().get(0).getToNodeX() != null) {
+                                binding.xToNodeTv.setText(spotLoad.getOutput().get(0).getToNodeX().toString());
+                            }
+
+                            if (spotLoad.getOutput().get(0).getToNodeY() != null) {
+                                binding.yToNodesTv.setText(spotLoad.getOutput().get(0).getToNodeY().toString());
+                            }
+
+                            if (!spotLoad.getOutput().get(0).getToNodeId().equals("null") || !spotLoad.getOutput().get(0).getFromNodeId().equals("null")) {
+                                binding.corTypeChk.setChecked(true);
+                            } else {
+                                binding.corTypeChk.setChecked(false);
+                            }
+
                         }
-                    } else {
-                        @SuppressLint("InflateParams")
-                        View layout = LayoutInflater.from(mainContext).inflate(R.layout.toast_layout, null);
-                        TextView Ok = layout.findViewById(R.id.okBtn);
-                        @SuppressLint({"MissingInflatedId", "LocalSuppress"}) TextView header = layout.findViewById(R.id.headerTv);
-                        @SuppressLint({"MissingInflatedId", "LocalSuppress"}) TextView description = layout.findViewById(R.id.descripTv);
-                        header.setText(response.message() + " - " + response.code());
-                        description.setText(mainContext.getString(R.string.error_msg));
-                        Toast toast = new Toast(mainContext);
-                        toast.setGravity(Gravity.FILL_HORIZONTAL | Gravity.BOTTOM, 0, 0);
-                        toast.setDuration(Toast.LENGTH_LONG);
-                        toast.setView(layout);
-                        toast.show();
+                    } catch (Exception e) {
+                        e.printStackTrace();
                     }
-                }
-
-                @Override
-                public void onFailure(@NonNull Call<SpotLoad> call, @NonNull Throwable t) {
-
-                    binding.spotLoadInfoLayout.setVisibility(View.VISIBLE);
-                    binding.shimmerView.stopShimmer();
-                    binding.shimmerView.setVisibility(View.GONE);
-                    Log.e("API_FAILURE", "Request failed: " + t.getMessage(), t);
+                } else {
                     @SuppressLint("InflateParams")
                     View layout = LayoutInflater.from(mainContext).inflate(R.layout.toast_layout, null);
                     TextView Ok = layout.findViewById(R.id.okBtn);
                     @SuppressLint({"MissingInflatedId", "LocalSuppress"}) TextView header = layout.findViewById(R.id.headerTv);
                     @SuppressLint({"MissingInflatedId", "LocalSuppress"}) TextView description = layout.findViewById(R.id.descripTv);
-                    header.setText(mainContext.getString(R.string.error));
+                    header.setText(response.message() + " - " + response.code());
                     description.setText(mainContext.getString(R.string.error_msg));
                     Toast toast = new Toast(mainContext);
                     toast.setGravity(Gravity.FILL_HORIZONTAL | Gravity.BOTTOM, 0, 0);
@@ -526,8 +510,29 @@ public class SpotLoadDialog extends Dialog {
                     toast.setView(layout);
                     toast.show();
                 }
-            });
-        }
+            }
+
+            @Override
+            public void onFailure(@NonNull Call<SpotLoad> call, @NonNull Throwable t) {
+
+                binding.spotLoadInfoLayout.setVisibility(View.VISIBLE);
+                binding.shimmerView.stopShimmer();
+                binding.shimmerView.setVisibility(View.GONE);
+                Log.e("API_FAILURE", "Request failed: " + t.getMessage(), t);
+                @SuppressLint("InflateParams")
+                View layout = LayoutInflater.from(mainContext).inflate(R.layout.toast_layout, null);
+                TextView Ok = layout.findViewById(R.id.okBtn);
+                @SuppressLint({"MissingInflatedId", "LocalSuppress"}) TextView header = layout.findViewById(R.id.headerTv);
+                @SuppressLint({"MissingInflatedId", "LocalSuppress"}) TextView description = layout.findViewById(R.id.descripTv);
+                header.setText(mainContext.getString(R.string.error));
+                description.setText(mainContext.getString(R.string.error_msg));
+                Toast toast = new Toast(mainContext);
+                toast.setGravity(Gravity.FILL_HORIZONTAL | Gravity.BOTTOM, 0, 0);
+                toast.setDuration(Toast.LENGTH_LONG);
+                toast.setView(layout);
+                toast.show();
+            }
+        });
     }
 
     private void getCableInfo() {
@@ -1001,7 +1006,6 @@ public class SpotLoadDialog extends Dialog {
                                 currentLineId = "Undefined";
                                 unBalanceIdList = new String[]{"Undefined"};
                             }
-
 
 
                             if (!unbalanced.getOutput().getFromNodeId().isEmpty() && !unbalanced.getOutput().getFromNodeId().equals("null") && unbalanced.getOutput().getFromNodeId() != null) {

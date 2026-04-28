@@ -40,18 +40,20 @@ public class UnbalanceMoreInfoDialog extends Dialog {
 
     private UnbalanceinfoLayoutBinding binding;
     private Context mainContext;
-    private JsonObject jsonObject;
     private PrefManager prefManager;
     private String[] unBalanceIdList;
     private String currentLineId;
     private String networkId;
+    private String deviceNumber;
+    private String deviceType;
     private String[] statusList = {"Connected", "Disconnected"};
 
-    public UnbalanceMoreInfoDialog(@NonNull Context context, String networkId, JsonObject jsonObject) {
+    public UnbalanceMoreInfoDialog(@NonNull Context context, String networkId, String deviceNumber, String deviceType) {
         super(context);
         this.mainContext = context;
-        this.jsonObject = jsonObject;
         this.networkId = networkId;
+        this.deviceNumber = deviceNumber;
+        this.deviceType = deviceType;
     }
 
     @SuppressLint({"UseCompatLoadingForDrawables", "SetTextI18n"})
@@ -137,7 +139,9 @@ public class UnbalanceMoreInfoDialog extends Dialog {
         binding.unbalanceInfoLayout.setVisibility(View.GONE);
         binding.shimmerView.startShimmer();
         binding.shimmerView.setVisibility(View.VISIBLE);
-        if (prefManager.getUserType() != null) {
+            JsonObject jsonObject = new JsonObject();
+            jsonObject.addProperty("DeviceNumber", deviceNumber);
+            jsonObject.addProperty("DeviceType", deviceType);
             jsonObject.addProperty("UserType", prefManager.getUserType());
             jsonObject.addProperty("CYMDBNET", prefManager.getDBName());
             ApiInterface apiInterface = RetrofitClient.getClient(mainContext).create(ApiInterface.class);
@@ -367,11 +371,6 @@ public class UnbalanceMoreInfoDialog extends Dialog {
                     toast.show();
                 }
             });
-        } else {
-            Snackbar snack = Snackbar.make(findViewById(android.R.id.content), "UserType null", Snackbar.LENGTH_INDEFINITE);
-            snack.show();
-        }
-
     }
 
     private void getEquipment() {

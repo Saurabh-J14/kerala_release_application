@@ -10,6 +10,13 @@
         app:showAsAction="always" />
 
     <item
+        android:id="@+id/menu_survey"
+        android:icon="@drawable/new_connection"
+        android:iconTint="@color/white"
+        android:title="Survey"
+        app:showAsAction="always" />
+
+    <item
         android:id="@+id/menu_profile"
         android:actionLayout="@layout/profile"
         android:title="Profile"

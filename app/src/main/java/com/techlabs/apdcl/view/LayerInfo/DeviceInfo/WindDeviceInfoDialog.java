@@ -4,12 +4,9 @@ import android.annotation.SuppressLint;
 import android.app.Dialog;
 import android.content.Context;
 import android.os.Bundle;
-import android.view.Gravity;
-import android.view.LayoutInflater;
 import android.view.View;
 import android.view.Window;
 import android.widget.Button;
-import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -37,15 +34,21 @@ import retrofit2.Response;
 public class WindDeviceInfoDialog extends Dialog {
 
     private final Context mainContext;
-    private final JsonObject jsonObject;
+    private String networkId;
+    private String voltage;
+    private String deviceNumber;
+    private String deviceType;
     private WindDeviceDialogBinding binding;
     private PrefManager prefManager;
     private JsonObject requestObject = new JsonObject();
 
-    public WindDeviceInfoDialog(@NonNull Context context, JsonObject jsonObject) {
+    public WindDeviceInfoDialog(@NonNull Context context, String networkId, String voltage, String deviceNumber, String deviceType) {
         super(context);
         this.mainContext = context;
-        this.jsonObject = jsonObject;
+        this.networkId = networkId;
+        this.voltage = voltage;
+        this.deviceNumber = deviceNumber;
+        this.deviceType = deviceType;
     }
 
     @Override
@@ -154,6 +157,7 @@ public class WindDeviceInfoDialog extends Dialog {
             showNoInternetDialog();
         }
     }
+
     private void setActiveBtn(TextView btn) {
         btn.setBackground(getContext().getDrawable(R.drawable.pop_btn_background));
         btn.setTextColor(getContext().getColor(R.color.black));
@@ -163,19 +167,16 @@ public class WindDeviceInfoDialog extends Dialog {
         btn.setBackground(getContext().getDrawable(R.drawable.background_layout));
         btn.setTextColor(getContext().getColor(R.color.white));
     }
-    private void getWindInfo() {
-        if (prefManager.getUserType() == null) {
-            Toast.makeText(mainContext, "UserType not found", Toast.LENGTH_SHORT).show();
-            return;
-        }
 
+    private void getWindInfo() {
         binding.winddeviceinfo.setVisibility(View.GONE);
         binding.shimmerView.setVisibility(View.VISIBLE);
         binding.shimmerView.startShimmer();
-
+        JsonObject jsonObject = new JsonObject();
+        jsonObject.addProperty("DeviceNumber", deviceNumber);
+        jsonObject.addProperty("DeviceType", deviceType);
         jsonObject.addProperty("UserType", prefManager.getUserType());
         jsonObject.addProperty("CYMDBNET", prefManager.getDBName());
-
         ApiInterface apiInterface = RetrofitClient.getClient(mainContext).create(ApiInterface.class);
         Call<Wind> call = apiInterface.getWindData(jsonObject);
         call.enqueue(new Callback<Wind>() {
@@ -438,8 +439,10 @@ public class WindDeviceInfoDialog extends Dialog {
 
                     if (output.getDeviceType() != null) {
                         if (output.getDeviceType() == 1) binding.overheadTyeTv.setText("Cable");
-                        else if (output.getDeviceType() == 2) binding.overheadTyeTv.setText("OverHead");
-                        else if (output.getDeviceType() == 23) binding.overheadTyeTv.setText("Unbalance");
+                        else if (output.getDeviceType() == 2)
+                            binding.overheadTyeTv.setText("OverHead");
+                        else if (output.getDeviceType() == 23)
+                            binding.overheadTyeTv.setText("Unbalance");
                     }
 
                     if (output.getDeviceNumber() != null) {
@@ -448,7 +451,8 @@ public class WindDeviceInfoDialog extends Dialog {
 
                     if (output.getStatus() != null) {
                         if (output.getStatus() == 0) binding.overheadStatusTv.setText("Connected");
-                        else if (output.getStatus() == 1) binding.overheadStatusTv.setText("DisConnected");
+                        else if (output.getStatus() == 1)
+                            binding.overheadStatusTv.setText("DisConnected");
                         else binding.overheadStatusTv.setText("By Passed");
                     }
 
@@ -525,9 +529,12 @@ public class WindDeviceInfoDialog extends Dialog {
                     Unbalanced.Output output = response.body().getOutput();
 
                     if (output.getDeviceType() != null) {
-                        if (String.valueOf(output.getDeviceType()).equals("1")) binding.untyeTv.setText("Cable");
-                        else if (String.valueOf(output.getDeviceType()).equals("2")) binding.untyeTv.setText("OverHead");
-                        else if (String.valueOf(output.getDeviceType()).equals("23")) binding.untyeTv.setText("Unbalance");
+                        if (String.valueOf(output.getDeviceType()).equals("1"))
+                            binding.untyeTv.setText("Cable");
+                        else if (String.valueOf(output.getDeviceType()).equals("2"))
+                            binding.untyeTv.setText("OverHead");
+                        else if (String.valueOf(output.getDeviceType()).equals("23"))
+                            binding.untyeTv.setText("Unbalance");
                     }
 
                     if (output.getDeviceNumber() != null) {
@@ -536,7 +543,8 @@ public class WindDeviceInfoDialog extends Dialog {
 
                     if (output.getStatus() != null) {
                         if (output.getStatus() == 0) binding.unstatusTv.setText("Connected");
-                        else if (output.getStatus() == 1) binding.unstatusTv.setText("DisConnected");
+                        else if (output.getStatus() == 1)
+                            binding.unstatusTv.setText("DisConnected");
                         else binding.unstatusTv.setText("By Passed");
                     }
 
@@ -548,12 +556,18 @@ public class WindDeviceInfoDialog extends Dialog {
                         binding.unbalanceLineIdTv.setText(output.getLineId());
                     }
 
-                    if (output.getFromNodeId() != null) binding.idFromNodesTv.setText(output.getFromNodeId());
-                    if (output.getFromNodeX() != null) binding.xFromNodesTv.setText(String.valueOf(output.getFromNodeX()));
-                    if (output.getFromNodeY() != null) binding.yFromNodesTv.setText(String.valueOf(output.getFromNodeY()));
-                    if (output.getToNodeId() != null) binding.idToNodeTv.setText(output.getToNodeId());
-                    if (output.getToNodeX() != null) binding.xToNodeTv.setText(String.valueOf(output.getToNodeX()));
-                    if (output.getToNodeY() != null) binding.yToNodesTv.setText(String.valueOf(output.getToNodeY()));
+                    if (output.getFromNodeId() != null)
+                        binding.idFromNodesTv.setText(output.getFromNodeId());
+                    if (output.getFromNodeX() != null)
+                        binding.xFromNodesTv.setText(String.valueOf(output.getFromNodeX()));
+                    if (output.getFromNodeY() != null)
+                        binding.yFromNodesTv.setText(String.valueOf(output.getFromNodeY()));
+                    if (output.getToNodeId() != null)
+                        binding.idToNodeTv.setText(output.getToNodeId());
+                    if (output.getToNodeX() != null)
+                        binding.xToNodeTv.setText(String.valueOf(output.getToNodeX()));
+                    if (output.getToNodeY() != null)
+                        binding.yToNodesTv.setText(String.valueOf(output.getToNodeY()));
 
                     binding.corTypeChk.setChecked(
                             (output.getToNodeId() != null && !output.getToNodeId().equals("null"))

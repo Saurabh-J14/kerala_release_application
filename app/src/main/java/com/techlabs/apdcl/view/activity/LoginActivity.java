@@ -5,7 +5,6 @@ import android.app.Dialog;
 import android.content.Context;
 import android.content.Intent;
 import android.graphics.Color;
-import android.os.Build;
 import android.os.Bundle;
 import android.text.method.HideReturnsTransformationMethod;
 import android.text.method.PasswordTransformationMethod;
@@ -33,10 +32,8 @@ import com.techlabs.apdcl.models.ProjectModel;
 import com.techlabs.apdcl.retrofit.ApiInterface;
 import com.techlabs.apdcl.retrofit.RetrofitClient;
 
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Objects;
-import java.util.Set;
 
 import retrofit2.Call;
 import retrofit2.Callback;
@@ -46,6 +43,21 @@ public class LoginActivity extends AppCompatActivity {
     private PrefManager prefManager;
     private ActivityLoginBinding binding;
     private boolean isPasswordVisible = false;
+
+    public static void setStatusBarTransparent(AppCompatActivity activity) {
+        Window window = activity.getWindow();
+        window.clearFlags(WindowManager.LayoutParams.FLAG_TRANSLUCENT_STATUS);
+        window.addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS);
+
+        View decorView = window.getDecorView();
+        decorView.setSystemUiVisibility(
+                View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
+                        | View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR
+                        | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
+        );
+
+        window.setStatusBarColor(Color.parseColor("#183883"));
+    }
 
     @SuppressLint("ClickableViewAccessibility")
     @Override
@@ -162,7 +174,7 @@ public class LoginActivity extends AppCompatActivity {
                                 prefManager.setEmail(loginModel.getEmail());
                                 prefManager.setLastLogin(loginModel.getStartTime());
 
-                                getProjectList(loginModel.getAccess(), loginModel.getUsername());
+                                getProjectList(loginModel.getUsername());
                                 startActivity(new Intent(LoginActivity.this, SplashScreen.class));
                                 finish();
                             } else {
@@ -201,7 +213,8 @@ public class LoginActivity extends AppCompatActivity {
             }
         });
     }
-    private void getProjectList(String accessToken, String userId) {
+
+    private void getProjectList(String userId) {
         ApiInterface apiInterface = RetrofitClient.getClient(this).create(ApiInterface.class);
         Call<ProjectModel> call = apiInterface.getProject(userId);
         call.enqueue(new Callback<ProjectModel>() {
@@ -227,24 +240,9 @@ public class LoginActivity extends AppCompatActivity {
 
             @Override
             public void onFailure(@NonNull Call<ProjectModel> call, @NonNull Throwable t) {
-                getProjectList(accessToken, userId);
+                getProjectList(userId);
                 Snackbar.make(binding.getRoot(), getString(R.string.error_msg), Snackbar.LENGTH_LONG).show();
             }
         });
-    }
-
-    public static void setStatusBarTransparent(AppCompatActivity activity) {
-        Window window = activity.getWindow();
-        window.clearFlags(WindowManager.LayoutParams.FLAG_TRANSLUCENT_STATUS);
-        window.addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS);
-
-        View decorView = window.getDecorView();
-        decorView.setSystemUiVisibility(
-                View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
-                        | View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR
-                        | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
-        );
-
-        window.setStatusBarColor(Color.parseColor("#183883"));
     }
 }

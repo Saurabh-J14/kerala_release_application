@@ -8,7 +8,6 @@ import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.Window;
-import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -39,18 +38,22 @@ public class SwitchDialog extends Dialog {
 
     private Context mainContext;
     private SwitchInfoLayoutBinding binding;
-    private JsonObject jsonObject;
     private JsonObject requestObject = new JsonObject();
     private PrefManager prefManager;
+    private String networkId;
     private String voltage;
+    private String deviceNumber;
+    private String deviceType;
     private String[] unBalanceIdList;
     private String currentLineId;
 
-    public SwitchDialog(@NonNull Context context, String voltage, JsonObject jsonObject) {
+    public SwitchDialog(@NonNull Context context, String networkId, String voltage, String deviceNumber, String deviceType) {
         super(context);
         this.mainContext = context;
-        this.jsonObject = jsonObject;
+        this.networkId = networkId;
         this.voltage = voltage;
+        this.deviceNumber = deviceNumber;
+        this.deviceType = deviceType;
     }
 
     @SuppressLint({"MissingInflatedId", "UseCompatLoadingForDrawables", "SetTextI18n"})
@@ -243,6 +246,9 @@ public class SwitchDialog extends Dialog {
         binding.switchInfoLayout.setVisibility(View.GONE);
         binding.shimmerView.setVisibility(View.VISIBLE);
         binding.shimmerView.startShimmer();
+        JsonObject jsonObject = new JsonObject();
+        jsonObject.addProperty("DeviceNumber", deviceNumber);
+        jsonObject.addProperty("DeviceType", deviceType);
         jsonObject.addProperty("UserType", prefManager.getUserType());
         jsonObject.addProperty("CYMDBNET", prefManager.getDBName());
         ApiInterface apiInterface = RetrofitClient.getClient(mainContext).create(ApiInterface.class);
@@ -255,12 +261,6 @@ public class SwitchDialog extends Dialog {
                 binding.shimmerView.stopShimmer();
                 binding.shimmerView.setVisibility(View.GONE);
                 if (response.code() == 200) {
-                    ErrorPdfLogger.logApiSuccess(mainContext, "POST", "/LayermodelInfo/", response.message()
-                            + "UserName : " + prefManager.getUserName()
-                            + "CYMDBNET : " + prefManager.getDBName()
-                            + "AccessToken : " + prefManager.getAccessToken()
-                            + "jsonObject : " + jsonObject
-                    );
                     try {
                         Switch sw = response.body();
                         assert sw != null;
@@ -518,7 +518,7 @@ public class SwitchDialog extends Dialog {
                             }
                         }
                     } catch (Exception e) {
-                        ErrorPdfLogger.logCrash(mainContext,e);
+                        ErrorPdfLogger.logCrash(mainContext, e);
                         e.printStackTrace();
                     }
                 } else {
@@ -709,7 +709,7 @@ public class SwitchDialog extends Dialog {
 
                         }
                     } catch (Exception e) {
-                        ErrorPdfLogger.logCrash(mainContext,e);
+                        ErrorPdfLogger.logCrash(mainContext, e);
                         e.printStackTrace();
                     }
                 } else {
@@ -891,7 +891,7 @@ public class SwitchDialog extends Dialog {
                             }
                         }
                     } catch (Exception e) {
-                        ErrorPdfLogger.logCrash(mainContext,e);
+                        ErrorPdfLogger.logCrash(mainContext, e);
                         e.printStackTrace();
                     }
                 } else {
@@ -1035,7 +1035,6 @@ public class SwitchDialog extends Dialog {
                             }
 
 
-
                             if (!unbalanced.getOutput().getFromNodeId().isEmpty() && !unbalanced.getOutput().getFromNodeId().equals("null") && unbalanced.getOutput().getFromNodeId() != null) {
                                 binding.idFromNodesTv.setText(unbalanced.getOutput().getFromNodeId());
                             }
@@ -1068,7 +1067,7 @@ public class SwitchDialog extends Dialog {
 
                         }
                     } catch (Exception e) {
-                        ErrorPdfLogger.logCrash(mainContext,e);
+                        ErrorPdfLogger.logCrash(mainContext, e);
                         e.printStackTrace();
 
                     }

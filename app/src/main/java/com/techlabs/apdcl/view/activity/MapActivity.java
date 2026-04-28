@@ -120,22 +120,22 @@ import com.techlabs.apdcl.models.trace.Tracing;
 import com.techlabs.apdcl.models.zoom.ZoomToLayer;
 import com.techlabs.apdcl.retrofit.ApiInterface;
 import com.techlabs.apdcl.retrofit.RetrofitClient;
-import com.techlabs.apdcl.view.LayerInfo.DeviceInfo.BatterySnippet;
-import com.techlabs.apdcl.view.LayerInfo.DeviceInfo.BreakerSnippet;
-import com.techlabs.apdcl.view.LayerInfo.DeviceInfo.FuseSnippet;
-import com.techlabs.apdcl.view.LayerInfo.DeviceInfo.PhotoVoltaicSnippet;
-import com.techlabs.apdcl.view.LayerInfo.DeviceInfo.RecloserSnippet;
+import com.techlabs.apdcl.view.LayerInfo.DeviceInfo.BatteryDeviceInfoDialog;
+import com.techlabs.apdcl.view.LayerInfo.DeviceInfo.BreakerDialog;
+import com.techlabs.apdcl.view.LayerInfo.DeviceInfo.FuseDialog;
+import com.techlabs.apdcl.view.LayerInfo.DeviceInfo.PhotoVoltaicSystemDialog;
+import com.techlabs.apdcl.view.LayerInfo.DeviceInfo.RecloserDialog;
 import com.techlabs.apdcl.view.LayerInfo.DeviceInfo.SectionLizerMoreInfo;
-import com.techlabs.apdcl.view.LayerInfo.DeviceInfo.ShuntCapacitorSnippet;
-import com.techlabs.apdcl.view.LayerInfo.DeviceInfo.ShuntReactorSnippet;
+import com.techlabs.apdcl.view.LayerInfo.DeviceInfo.ShuntCapacitorDialog;
+import com.techlabs.apdcl.view.LayerInfo.DeviceInfo.ShuntReactorDialog;
 import com.techlabs.apdcl.view.LayerInfo.DeviceInfo.SourceDialog;
-import com.techlabs.apdcl.view.LayerInfo.DeviceInfo.SpotLoadSnippet;
-import com.techlabs.apdcl.view.LayerInfo.DeviceInfo.SwitchSnippet;
-import com.techlabs.apdcl.view.LayerInfo.DeviceInfo.TransformerSnippet;
-import com.techlabs.apdcl.view.LayerInfo.DeviceInfo.WindSnippet;
-import com.techlabs.apdcl.view.LayerInfo.LineInfo.CableSnippet;
-import com.techlabs.apdcl.view.LayerInfo.LineInfo.OverheadSnippet;
-import com.techlabs.apdcl.view.LayerInfo.LineInfo.UnbalanceSnippet;
+import com.techlabs.apdcl.view.LayerInfo.DeviceInfo.SpotLoadDialog;
+import com.techlabs.apdcl.view.LayerInfo.DeviceInfo.SwitchDialog;
+import com.techlabs.apdcl.view.LayerInfo.DeviceInfo.TransformerDialog;
+import com.techlabs.apdcl.view.LayerInfo.DeviceInfo.WindDeviceInfoDialog;
+import com.techlabs.apdcl.view.LayerInfo.LineInfo.CableMoreInfoDialog;
+import com.techlabs.apdcl.view.LayerInfo.LineInfo.OverHeadMoreInfoDialog;
+import com.techlabs.apdcl.view.LayerInfo.LineInfo.UnbalanceMoreInfoDialog;
 import com.techlabs.apdcl.view.fragment.LoadAllocation;
 import com.techlabs.apdcl.view.fragment.LoadFlow;
 import com.techlabs.apdcl.view.fragment.LoadFlowBox;
@@ -10828,18 +10828,18 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                         JsonObject jsonObject = new JsonObject();
                         jsonObject.addProperty("DeviceNumber", kmlPlacemark.getExtendedData("DeviceNumber"));
                         jsonObject.addProperty("DeviceType", kmlPlacemark.getExtendedData("DeviceType"));
-                        CableSnippet cableSnipet = new CableSnippet(MapActivity.this, kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("SectionId"), kmlPlacemark.getExtendedData("CableId"), kmlPlacemark.getExtendedData("Length"), kmlPlacemark.getExtendedData("Voltage"), jsonObject);
-                        cableSnipet.show();
+                        /*CableSnippet cableSnipet = new CableSnippet(MapActivity.this, kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("SectionId"), kmlPlacemark.getExtendedData("CableId"), kmlPlacemark.getExtendedData("Length"), kmlPlacemark.getExtendedData("Voltage"), jsonObject);
+                        cableSnipet.show();*/
+
+                        CableMoreInfoDialog cableMoreInfoDialog = new CableMoreInfoDialog(MapActivity.this, kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("Voltage"), kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("DeviceType"));
+                        cableMoreInfoDialog.show();
                         if (isTracing) {
                             ReSetColor();
                         }
                     } else {
                         highlightSection(polyline, "1");
-                        JsonObject jsonObject = new JsonObject();
-                        jsonObject.addProperty("DeviceNumber", kmlPlacemark.getExtendedData("DeviceNumber"));
-                        jsonObject.addProperty("DeviceType", kmlPlacemark.getExtendedData("DeviceType"));
-                        CableSnippet cableSnipet = new CableSnippet(MapActivity.this, kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("SectionId"), kmlPlacemark.getExtendedData("CableId"), kmlPlacemark.getExtendedData("Length"), kmlPlacemark.getExtendedData("Voltage"), jsonObject);
-                        cableSnipet.show();
+                        CableMoreInfoDialog cableMoreInfoDialog = new CableMoreInfoDialog(MapActivity.this, kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("Voltage"), kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("DeviceType"));
+                        cableMoreInfoDialog.show();
                         if (isTracing) {
                             ReSetColor();
                         }
@@ -10925,21 +10925,15 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                             }
                         } else if (Config.isLoadAllocation) {
                             highlightSection(polyline, "2");
-                            JsonObject jsonObject = new JsonObject();
-                            jsonObject.addProperty("DeviceNumber", kmlPlacemark.getExtendedData("DeviceNumber"));
-                            jsonObject.addProperty("DeviceType", kmlPlacemark.getExtendedData("DeviceType"));
-                            OverheadSnippet overheadSnippet = new OverheadSnippet(MapActivity.this, kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("SectionId"), kmlPlacemark.getExtendedData("LineId"), kmlPlacemark.getExtendedData("Length"), kmlPlacemark.getExtendedData("Voltage"), jsonObject);
-                            overheadSnippet.show();
+                            OverHeadMoreInfoDialog overHeadMoreInfoDialog = new OverHeadMoreInfoDialog(MapActivity.this, kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("DeviceType"));
+                            overHeadMoreInfoDialog.show();
                             if (isTracing) {
                                 ReSetColor();
                             }
                         } else {
                             highlightSection(polyline, "2");
-                            JsonObject jsonObject = new JsonObject();
-                            jsonObject.addProperty("DeviceNumber", kmlPlacemark.getExtendedData("DeviceNumber"));
-                            jsonObject.addProperty("DeviceType", kmlPlacemark.getExtendedData("DeviceType"));
-                            OverheadSnippet overheadSnippet = new OverheadSnippet(MapActivity.this, kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("SectionId"), kmlPlacemark.getExtendedData("LineId"), kmlPlacemark.getExtendedData("Length"), kmlPlacemark.getExtendedData("Voltage"), jsonObject);
-                            overheadSnippet.show();
+                            OverHeadMoreInfoDialog overHeadMoreInfoDialog = new OverHeadMoreInfoDialog(MapActivity.this, kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("DeviceType"));
+                            overHeadMoreInfoDialog.show();
                             if (isTracing) {
                                 ReSetColor();
                             }
@@ -11024,21 +11018,15 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                             }
                         } else if (Config.isLoadAllocation) {
                             highlightSection(polyline, "24");
-                            JsonObject jsonObject = new JsonObject();
-                            jsonObject.addProperty("DeviceNumber", kmlPlacemark.getExtendedData("DeviceNumber"));
-                            jsonObject.addProperty("DeviceType", kmlPlacemark.getExtendedData("DeviceType"));
-                            UnbalanceSnippet unbalanceSnippet = new UnbalanceSnippet(MapActivity.this, kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("SectionId"), kmlPlacemark.getExtendedData("LineId"), kmlPlacemark.getExtendedData("Length"), jsonObject);
-                            unbalanceSnippet.show();
+                            UnbalanceMoreInfoDialog unbalanceMoreInfoDialog = new UnbalanceMoreInfoDialog(MapActivity.this, kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("DeviceType"));
+                            unbalanceMoreInfoDialog.show();
                             if (isTracing) {
                                 ReSetColor();
                             }
                         } else {
                             highlightSection(polyline, "24");
-                            JsonObject jsonObject = new JsonObject();
-                            jsonObject.addProperty("DeviceNumber", kmlPlacemark.getExtendedData("DeviceNumber"));
-                            jsonObject.addProperty("DeviceType", kmlPlacemark.getExtendedData("DeviceType"));
-                            UnbalanceSnippet unbalanceSnippet = new UnbalanceSnippet(MapActivity.this, kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("SectionId"), kmlPlacemark.getExtendedData("LineId"), kmlPlacemark.getExtendedData("Length"), jsonObject);
-                            unbalanceSnippet.show();
+                            UnbalanceMoreInfoDialog unbalanceMoreInfoDialog = new UnbalanceMoreInfoDialog(MapActivity.this, kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("DeviceType"));
+                            unbalanceMoreInfoDialog.show();
                             if (isTracing) {
                                 ReSetColor();
                             }
@@ -11334,21 +11322,15 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                             }
                         } else if (Config.isLoadAllocation) {
                             highlightDevice(marker, "10", kmlPlacemark.getExtendedData("DeviceNumber"));
-                            JsonObject jsonObject = new JsonObject();
-                            jsonObject.addProperty("DeviceNumber", kmlPlacemark.getExtendedData("DeviceNumber"));
-                            jsonObject.addProperty("DeviceType", kmlPlacemark.getExtendedData("DeviceType"));
-                            RecloserSnippet reclosureSnippet = new RecloserSnippet(MapActivity.this, kmlPlacemark.getExtendedData("SectionId"), kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("EquipmentId"), kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("DeviceType"), kmlPlacemark.getExtendedData("Voltage"), jsonObject);
-                            reclosureSnippet.show();
+                            RecloserDialog recloserDialog = new RecloserDialog(MapActivity.this, kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("DeviceType"));
+                            recloserDialog.show();
                             if (isTracing) {
                                 ReSetColor();
                             }
                         } else {
                             highlightDevice(marker, "10", kmlPlacemark.getExtendedData("DeviceNumber"));
-                            JsonObject jsonObject = new JsonObject();
-                            jsonObject.addProperty("DeviceNumber", kmlPlacemark.getExtendedData("DeviceNumber"));
-                            jsonObject.addProperty("DeviceType", kmlPlacemark.getExtendedData("DeviceType"));
-                            RecloserSnippet reclosureSnippet = new RecloserSnippet(MapActivity.this, kmlPlacemark.getExtendedData("SectionId"), kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("EquipmentId"), kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("DeviceType"), kmlPlacemark.getExtendedData("Voltage"), jsonObject);
-                            reclosureSnippet.show();
+                            RecloserDialog recloserDialog = new RecloserDialog(MapActivity.this, kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("DeviceType"));
+                            recloserDialog.show();
                             if (isTracing) {
                                 ReSetColor();
                             }
@@ -11490,11 +11472,8 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                         }
                     } else {
                         highlightDevice(marker1, "8", kmlPlacemark.getExtendedData("DeviceNumber"));
-                        JsonObject jsonObject = new JsonObject();
-                        jsonObject.addProperty("DeviceNumber", kmlPlacemark.getExtendedData("DeviceNumber"));
-                        jsonObject.addProperty("DeviceType", kmlPlacemark.getExtendedData("DeviceType"));
-                        BreakerSnippet breakerSnippet = new BreakerSnippet(MapActivity.this, kmlPlacemark.getExtendedData("SectionId"), kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("EquipmentId"), kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("DeviceType"), kmlPlacemark.getExtendedData("Voltage"), jsonObject);
-                        breakerSnippet.show();
+                        BreakerDialog breakerDialog = new BreakerDialog(MapActivity.this, kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("Voltage"), kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("DeviceType"));
+                        breakerDialog.show();
                         if (isTracing) {
                             ReSetColor();
                         }
@@ -11629,11 +11608,8 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                         }
                     } else {
                         highlightDevice(marker1, "5", kmlPlacemark.getExtendedData("DeviceNumber"));
-                        JsonObject jsonObject = new JsonObject();
-                        jsonObject.addProperty("DeviceNumber", kmlPlacemark.getExtendedData("DeviceNumber"));
-                        jsonObject.addProperty("DeviceType", kmlPlacemark.getExtendedData("DeviceType"));
-                        TransformerSnippet transformerSnippet = new TransformerSnippet(MapActivity.this, kmlPlacemark.getExtendedData("SectionId"), kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("EquipmentId"), kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("DeviceType"), kmlPlacemark.getExtendedData("Voltage"), jsonObject);
-                        transformerSnippet.show();
+                        TransformerDialog transformerDialog = new TransformerDialog(MapActivity.this, kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("Voltage"), kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("DeviceType"));
+                        transformerDialog.show();
                         if (isTracing) {
                             ReSetColor();
                         }
@@ -11775,21 +11751,15 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                             }
                         } else if (Config.isLoadAllocation) {
                             highlightDevice(marker, "14", kmlPlacemark.getExtendedData("DeviceNumber"));
-                            JsonObject jsonObject = new JsonObject();
-                            jsonObject.addProperty("DeviceNumber", kmlPlacemark.getExtendedData("DeviceNumber"));
-                            jsonObject.addProperty("DeviceType", kmlPlacemark.getExtendedData("DeviceType"));
-                            FuseSnippet fuseSnippet = new FuseSnippet(MapActivity.this, kmlPlacemark.getExtendedData("SectionId"), kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("EquipmentId"), kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("DeviceType"), kmlPlacemark.getExtendedData("Voltage"), jsonObject);
-                            fuseSnippet.show();
+                            FuseDialog fuseDialog = new FuseDialog(MapActivity.this, kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("Voltage"), kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("DeviceType"));
+                            fuseDialog.show();
                             if (isTracing) {
                                 ReSetColor();
                             }
                         } else {
                             highlightDevice(marker, "14", kmlPlacemark.getExtendedData("DeviceNumber"));
-                            JsonObject jsonObject = new JsonObject();
-                            jsonObject.addProperty("DeviceNumber", kmlPlacemark.getExtendedData("DeviceNumber"));
-                            jsonObject.addProperty("DeviceType", kmlPlacemark.getExtendedData("DeviceType"));
-                            FuseSnippet fuseSnippet = new FuseSnippet(MapActivity.this, kmlPlacemark.getExtendedData("SectionId"), kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("EquipmentId"), kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("DeviceType"), kmlPlacemark.getExtendedData("Voltage"), jsonObject);
-                            fuseSnippet.show();
+                            FuseDialog fuseDialog = new FuseDialog(MapActivity.this, kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("Voltage"), kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("DeviceType"));
+                            fuseDialog.show();
                             if (isTracing) {
                                 ReSetColor();
                             }
@@ -11935,21 +11905,16 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                             }
                         } else if (Config.isLoadAllocation) {
                             highlightDevice(marker, "13", kmlPlacemark.getExtendedData("DeviceNumber"));
-                            JsonObject jsonObject = new JsonObject();
-                            jsonObject.addProperty("DeviceNumber", kmlPlacemark.getExtendedData("DeviceNumber"));
-                            jsonObject.addProperty("DeviceType", kmlPlacemark.getExtendedData("DeviceType"));
-                            SwitchSnippet switchSnippet = new SwitchSnippet(MapActivity.this, kmlPlacemark.getExtendedData("SectionId"), kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("EquipmentId"), kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("DeviceType"), kmlPlacemark.getExtendedData("Voltage"), jsonObject);
-                            switchSnippet.show();
+                            SwitchDialog switchDialog = new SwitchDialog(MapActivity.this, kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("Voltage"), kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("DeviceType"));
+                            switchDialog.show();
+
                             if (isTracing) {
                                 ReSetColor();
                             }
                         } else {
                             highlightDevice(marker, "13", kmlPlacemark.getExtendedData("DeviceNumber"));
-                            JsonObject jsonObject = new JsonObject();
-                            jsonObject.addProperty("DeviceNumber", kmlPlacemark.getExtendedData("DeviceNumber"));
-                            jsonObject.addProperty("DeviceType", kmlPlacemark.getExtendedData("DeviceType"));
-                            SwitchSnippet switchSnippet = new SwitchSnippet(MapActivity.this, kmlPlacemark.getExtendedData("SectionId"), kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("EquipmentId"), kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("DeviceType"), kmlPlacemark.getExtendedData("Voltage"), jsonObject);
-                            switchSnippet.show();
+                            SwitchDialog switchDialog = new SwitchDialog(MapActivity.this, kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("Voltage"), kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("DeviceType"));
+                            switchDialog.show();
                             if (isTracing) {
                                 ReSetColor();
                             }
@@ -12060,21 +12025,15 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                         }
                     } else if (Config.isLoadAllocation) {
                         highlightDevice(marker1, "61", kmlPlacemark.getExtendedData("DeviceNumber"));
-                        JsonObject jsonObject = new JsonObject();
-                        jsonObject.addProperty("DeviceNumber", kmlPlacemark.getExtendedData("DeviceNumber"));
-                        jsonObject.addProperty("DeviceType", kmlPlacemark.getExtendedData("DeviceType"));
-                        ShuntCapacitorSnippet shuntCapacitorSnippet = new ShuntCapacitorSnippet(MapActivity.this, kmlPlacemark.getExtendedData("SectionId"), kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("EquipmentId"), kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("DeviceType"), jsonObject);
-                        shuntCapacitorSnippet.show();
+                        ShuntCapacitorDialog shuntCapacitorDialog = new ShuntCapacitorDialog(MapActivity.this, kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("Voltage"), kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("DeviceType"));
+                        shuntCapacitorDialog.show();
                         if (isTracing) {
                             ReSetColor();
                         }
                     } else {
                         highlightDevice(marker1, "61", kmlPlacemark.getExtendedData("DeviceNumber"));
-                        JsonObject jsonObject = new JsonObject();
-                        jsonObject.addProperty("DeviceNumber", kmlPlacemark.getExtendedData("DeviceNumber"));
-                        jsonObject.addProperty("DeviceType", kmlPlacemark.getExtendedData("DeviceType"));
-                        ShuntCapacitorSnippet shuntCapacitorSnippet = new ShuntCapacitorSnippet(MapActivity.this, kmlPlacemark.getExtendedData("SectionId"), kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("EquipmentId"), kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("DeviceType"), jsonObject);
-                        shuntCapacitorSnippet.show();
+                        ShuntCapacitorDialog shuntCapacitorDialog = new ShuntCapacitorDialog(MapActivity.this, kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("Voltage"), kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("DeviceType"));
+                        shuntCapacitorDialog.show();
                         if (isTracing) {
                             ReSetColor();
                         }
@@ -12226,21 +12185,15 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                                     }
                                 }
                             }*/
-                            JsonObject jsonObject = new JsonObject();
-                            jsonObject.addProperty("DeviceNumber", kmlPlacemark.getExtendedData("DeviceNumber"));
-                            jsonObject.addProperty("DeviceType", kmlPlacemark.getExtendedData("DeviceType"));
-                            SpotLoadSnippet spotLoadSnippet = new SpotLoadSnippet(MapActivity.this, kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("ConnectedKVA"), kmlPlacemark.getExtendedData("KWHUsage"), kmlPlacemark.getExtendedData("DeviceType"), jsonObject);
-                            spotLoadSnippet.show();
+                            SpotLoadDialog spotLoadDialog = new SpotLoadDialog(MapActivity.this, kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("DeviceType"));
+                            spotLoadDialog.show();
                             if (isTracing) {
                                 ReSetColor();
                             }
                         } else {
                             highlightDevice(marker, "20", kmlPlacemark.getExtendedData("DeviceNumber"));
-                            JsonObject jsonObject = new JsonObject();
-                            jsonObject.addProperty("DeviceNumber", kmlPlacemark.getExtendedData("DeviceNumber"));
-                            jsonObject.addProperty("DeviceType", kmlPlacemark.getExtendedData("DeviceType"));
-                            SpotLoadSnippet spotLoadSnippet = new SpotLoadSnippet(MapActivity.this, kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("ConnectedKVA"), kmlPlacemark.getExtendedData("Customers"), kmlPlacemark.getExtendedData("DeviceType"), jsonObject);
-                            spotLoadSnippet.show();
+                            SpotLoadDialog spotLoadDialog = new SpotLoadDialog(MapActivity.this, kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("DeviceType"));
+                            spotLoadDialog.show();
                             if (isTracing) {
                                 ReSetColor();
                             }
@@ -12422,11 +12375,8 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                 }
 
                 marker.setOnMarkerClickListener((clickedMarker, clickedMapView) -> {
-                    JsonObject jsonObject = new JsonObject();
-                    jsonObject.addProperty("DeviceNumber", kmlPlacemark.getExtendedData("DeviceNumber"));
-                    jsonObject.addProperty("DeviceType", kmlPlacemark.getExtendedData("DeviceType"));
-                    PhotoVoltaicSnippet photoVoltaicSnippet = new PhotoVoltaicSnippet(MapActivity.this, kmlPlacemark.getExtendedData("SectionId"), kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("DeviceType"), jsonObject);
-                    photoVoltaicSnippet.show();
+                    PhotoVoltaicSystemDialog dialog = new PhotoVoltaicSystemDialog(MapActivity.this, kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("DeviceType"));
+                    dialog.show();
                     binding.map.invalidate();
                     /*JsonObject jsonObject = new JsonObject();
                     jsonObject.addProperty("DeviceNumber", kmlPlacemark.getExtendedData("DeviceNumber"));
@@ -12514,49 +12464,9 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                 }
 
                 marker.setOnMarkerClickListener((clickedMarker, clickedMapView) -> {
-
-                    JsonObject jsonObject = new JsonObject();
-                    jsonObject.addProperty("DeviceNumber", kmlPlacemark.getExtendedData("DeviceNumber"));
-                    jsonObject.addProperty("DeviceType", kmlPlacemark.getExtendedData("DeviceType"));
-                    BatterySnippet batterySnippet = new BatterySnippet(MapActivity.this, kmlPlacemark.getExtendedData("SectionId"), kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("DeviceType"), jsonObject);
-                    batterySnippet.show();
+                    BatteryDeviceInfoDialog batteryDeviceInfoDialog = new BatteryDeviceInfoDialog(MapActivity.this, kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("DeviceType"));
+                    batteryDeviceInfoDialog.show();
                     mapView.invalidate();
-
-                   /* networkId = kmlPlacemark.getExtendedData("NetworkId");
-                    nodeId = kmlPlacemark.getExtendedData("ToNodeId");
-
-                    if (prefManager.getUserType().contains("Edit")) {
-                        DelDeviceNumber = kmlPlacemark.getExtendedData("DeviceNumber");
-                        DelDevice.put(kmlPlacemark.getExtendedData("DeviceNumber"), clickedMarker);
-                    }
-
-                    if (Config.isLoadFlow) {
-                        highlightLoadFlowDevice(clickedMarker, kmlPlacemark.getExtendedData("DeviceType"), kmlPlacemark.getExtendedData("DeviceNumber"));
-                        LoadFlowBox loadFlowBox = new LoadFlowBox(clickedMapView.getContext(), kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("DeviceType"), loadFlowList, "");
-                        loadFragment(loadFlowBox, "loadFlowBoxTag");
-                    } else if (Config.isShortCircuit) {
-                        highlightShortCircuitDevice(clickedMarker, kmlPlacemark.getExtendedData("DeviceType"), kmlPlacemark.getExtendedData("DeviceNumber"));
-                        ShortCircuitBox shortCircuitBox = new ShortCircuitBox(clickedMapView.getContext(), shortCircuitList, kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("DeviceType"));
-                        loadFragment(shortCircuitBox, "shortCircuitBoxTag");
-                    } else {
-                        highlightDevice(clickedMarker, kmlPlacemark.getExtendedData("DeviceType"), kmlPlacemark.getExtendedData("DeviceNumber"));
-                        JsonObject jsonObject = new JsonObject();
-                        jsonObject.addProperty("DeviceNumber", kmlPlacemark.getExtendedData("DeviceNumber"));
-                        jsonObject.addProperty("DeviceType", kmlPlacemark.getExtendedData("DeviceType"));
-                        BatterySnippet batterySnippet = new BatterySnippet(MapActivity.this,
-                                kmlPlacemark.getExtendedData("SectionId"),
-                                kmlPlacemark.getExtendedData("DeviceNumber"),
-                                kmlPlacemark.getExtendedData("EquipmentId"),
-                                kmlPlacemark.getExtendedData("NetworkId"),
-                                kmlPlacemark.getExtendedData("DeviceType"),
-                                jsonObject);
-                        batterySnippet.show();
-                    }
-
-                    if (isTracing) {
-                        ReSetColor();
-                    }
-                    binding.map.invalidate();*/
                     return true;
                 });
 
@@ -12631,11 +12541,8 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
 
                 marker.setOnMarkerClickListener((clickedMarker, clickedMapView) -> {
 
-                    JsonObject jsonObject = new JsonObject();
-                    jsonObject.addProperty("DeviceNumber", kmlPlacemark.getExtendedData("DeviceNumber"));
-                    jsonObject.addProperty("DeviceType", kmlPlacemark.getExtendedData("DeviceType"));
-                    WindSnippet windSnippet = new WindSnippet(MapActivity.this, kmlPlacemark.getExtendedData("SectionId"), kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("DeviceType"), jsonObject);
-                    windSnippet.show();
+                    WindDeviceInfoDialog dialog = new WindDeviceInfoDialog(MapActivity.this, kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("Voltage"), kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("DeviceType"));
+                    dialog.show();
 
                    /* networkId = kmlPlacemark.getExtendedData("NetworkId");
                     nodeId = kmlPlacemark.getExtendedData("ToNodeId");
@@ -12747,11 +12654,8 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                     @Override
                     public boolean onMarkerClick(Marker marker, MapView mapView) {
 
-                        JsonObject jsonObject = new JsonObject();
-                        jsonObject.addProperty("DeviceNumber", kmlPlacemark.getExtendedData("DeviceNumber"));
-                        jsonObject.addProperty("DeviceType", kmlPlacemark.getExtendedData("DeviceType"));
-                        ShuntReactorSnippet shuntReactorSnippet = new ShuntReactorSnippet(MapActivity.this, kmlPlacemark.getExtendedData("SectionId"), kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("DeviceType"), jsonObject);
-                        shuntReactorSnippet.show();
+                        ShuntReactorDialog dialog = new ShuntReactorDialog(MapActivity.this, kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("Voltage"), kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("DeviceType"));
+                        dialog.show();
 
                        /* networkId = kmlPlacemark.getExtendedData("NetworkId");
                         nodeId = kmlPlacemark.getExtendedData("ToNodeId");

@@ -33,15 +33,19 @@ import retrofit2.Response;
 public class PhotoVoltaicSystemDialog extends Dialog {
 
     private final Context mainContext;
-    private final JsonObject jsonObject;
+    private String networkId;
+    private String deviceNumber;
+    private String deviceType;
     private final JsonObject requestObject = new JsonObject();
     private PhotovoltaicsystemdialogBinding binding;
     private PrefManager prefManager;
 
-    public PhotoVoltaicSystemDialog(@NonNull Context context, JsonObject jsonObject) {
+    public PhotoVoltaicSystemDialog(@NonNull Context context, String networkId, String deviceNumber, String deviceType) {
         super(context);
         this.mainContext = context;
-        this.jsonObject = jsonObject;
+        this.networkId = networkId;
+        this.deviceNumber = deviceNumber;
+        this.deviceType = deviceType;
     }
 
     @Override
@@ -172,18 +176,11 @@ public class PhotoVoltaicSystemDialog extends Dialog {
         binding.photoVoltaicInfoLayout.setVisibility(View.GONE);
         binding.shimmerView.setVisibility(View.VISIBLE);
         binding.shimmerView.startShimmer();
-
-        if (prefManager.getUserType() == null) {
-            binding.shimmerView.stopShimmer();
-            binding.shimmerView.setVisibility(View.GONE);
-            binding.photoVoltaicInfoLayout.setVisibility(View.VISIBLE);
-            Toast.makeText(mainContext, "UserType not found", Toast.LENGTH_SHORT).show();
-            return;
-        }
-
+        JsonObject jsonObject = new JsonObject();
+        jsonObject.addProperty("DeviceNumber", deviceNumber);
+        jsonObject.addProperty("DeviceType", deviceType);
         jsonObject.addProperty("UserType", prefManager.getUserType());
         jsonObject.addProperty("CYMDBNET", prefManager.getDBName());
-
         ApiInterface apiInterface = RetrofitClient.getClient(mainContext).create(ApiInterface.class);
         Call<PhotoVoltaic> call = apiInterface.getPhotoVoltaicData(jsonObject);
         call.enqueue(new Callback<PhotoVoltaic>() {
@@ -219,8 +216,6 @@ public class PhotoVoltaicSystemDialog extends Dialog {
 
                     if (output.getAcdcconverterid() != null && !output.getAcdcconverterid().isEmpty() && !output.getAcdcconverterid().equals("null")) {
                         binding.shuntId.setText(output.getAcdcconverterid());
-//                    } else if (jsonObject.has("EquipmentId") && !jsonObject.get("EquipmentId").isJsonNull()) {
-//                        binding.shuntId.setText(jsonObject.get("EquipmentId").getAsString());
                     } else if (output.getConvDevicetype() != null) {
                         binding.shuntId.setText(String.valueOf(output.getConvDevicetype()));
                     } else {
@@ -250,12 +245,6 @@ public class PhotoVoltaicSystemDialog extends Dialog {
                             binding.shuntLocation.setText(" ");
                         }
                     }
-
-//                    if (output.getModel() != null && !output.getModel().isEmpty() && !output.getModel().equals("null")) {
-//                        binding.stageShunt.setText(output.getModel());
-//                    } else {
-//                        binding.stageShunt.setText("");
-//                    }
 
                     binding.aChkBox.setChecked(false);
                     binding.bChkBox.setChecked(false);

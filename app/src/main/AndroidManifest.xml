@@ -19,6 +19,7 @@
 
     <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
     <uses-permission android:name="android.permission.READ_MEDIA_VIDEO" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
     <application
         android:name=".Utils.DayNightTheme"
@@ -121,6 +122,10 @@
         <meta-data
             android:name="com.google.android.geo.API_KEY"
             android:value="@string/api_key" />
+
+        <meta-data
+            android:name="leakcanary.display_activity"
+            android:value="true"/>
 
     </application>
 

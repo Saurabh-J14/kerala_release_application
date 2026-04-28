@@ -39,7 +39,6 @@ import retrofit2.Response;
 
 public class CableMoreInfoDialog extends Dialog {
     private Context mainContext;
-    private JsonObject jsonObject;
     private CableInfoDialogLayoutBinding binding;
     private PrefManager prefManager;
     private String[] statusList = {"Connected", "Disconnected"};
@@ -47,17 +46,18 @@ public class CableMoreInfoDialog extends Dialog {
     private String phase;
     private String networkId;
     private String voltage;
+    private String deviceNumber;
+    private String deviceType;
     private String[] cableIdList;
     private String currentLineId;
-    private CableSnippet cableSnippet;
 
-    public CableMoreInfoDialog(@NonNull Context context, String networkId, String voltage, JsonObject jsonObject, CableSnippet cableSnippet) {
+    public CableMoreInfoDialog(@NonNull Context context, String networkId, String voltage, String deviceNumber, String deviceType) {
         super(context);
         this.mainContext = context;
-        this.jsonObject = jsonObject;
         this.networkId = networkId;
         this.voltage = voltage;
-        this.cableSnippet = cableSnippet;
+        this.deviceNumber = deviceNumber;
+        this.deviceType = deviceType;
     }
 
     @SuppressLint({"UseCompatLoadingForDrawables", "SetTextI18n", "ClickableViewAccessibility"})
@@ -160,6 +160,9 @@ public class CableMoreInfoDialog extends Dialog {
         binding.cableInfoLayout.setVisibility(View.GONE);
         binding.shimmerView.setVisibility(View.VISIBLE);
         binding.shimmerView.startShimmer();
+        JsonObject jsonObject = new JsonObject();
+        jsonObject.addProperty("DeviceNumber", deviceNumber);
+        jsonObject.addProperty("DeviceType", deviceType);
         jsonObject.addProperty("UserType", prefManager.getUserType());
         jsonObject.addProperty("CYMDBNET", prefManager.getDBName());
         ApiInterface apiInterface = RetrofitClient.getClient(mainContext).create(ApiInterface.class);
@@ -474,7 +477,7 @@ public class CableMoreInfoDialog extends Dialog {
 
             if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(mainContext)) {
                 if (prefManager.getUserType() != null && prefManager.getUserType().contains("Edit")) {
-                    updateDevice(networkId, deviceType, deviceNumber, id, statusCode, cymdbnet, cableSnippet);
+                    updateDevice(networkId, deviceType, deviceNumber, id, statusCode, cymdbnet);
                 }
             } else {
                 final Dialog dialog = new Dialog(mainContext);
@@ -487,7 +490,7 @@ public class CableMoreInfoDialog extends Dialog {
                 retryBtn.setOnClickListener(view -> {
                     if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(mainContext)) {
                         if (prefManager.getUserType() != null && prefManager.getUserType().contains("Edit")) {
-                            updateDevice(networkId, deviceType, deviceNumber, id, statusCode, cymdbnet, cableSnippet);
+                            updateDevice(networkId, deviceType, deviceNumber, id, statusCode, cymdbnet);
                         }
                         dialog.dismiss();
                     }
@@ -500,7 +503,7 @@ public class CableMoreInfoDialog extends Dialog {
     }
 
     @SuppressLint("UseCompatLoadingForDrawables")
-    private void updateDevice(String networkId, String deviceType, String deviceNumber, String id, String status, String cymdbnet, CableSnippet cableSnippet) {
+    private void updateDevice(String networkId, String deviceType, String deviceNumber, String id, String status, String cymdbnet) {
         JsonObject deviceObject = new JsonObject();
         deviceObject.addProperty("NetworkId", networkId);
         deviceObject.addProperty("DeviceType", deviceType);
@@ -528,9 +531,6 @@ public class CableMoreInfoDialog extends Dialog {
                         Snackbar snack = Snackbar.make(findViewById(android.R.id.content), message, Snackbar.LENGTH_LONG);
                         snack.show();
                         dismiss();
-                        if (cableSnippet != null) {
-                            cableSnippet.dismiss();
-                        }
                     } catch (Exception e) {
                         e.printStackTrace();
                         showErrorToast(response.message(), mainContext.getString(R.string.error_msg));

@@ -38,18 +38,22 @@ import retrofit2.Response;
 public class FuseDialog extends Dialog {
     private Context mainContext;
     private FuseInfoLayoutBinding binding;
-    private JsonObject jsonObject;
     private JsonObject requestObject = new JsonObject();
     private PrefManager prefManager;
+    private String networkId;
     private String voltage;
+    private String deviceNumber;
+    private String deviceType;
     private String[] unBalanceIdList;
     private String currentLineId;
 
-    public FuseDialog(@NonNull Context context, String voltage, JsonObject jsonObject) {
+    public FuseDialog(@NonNull Context context, String networkId, String voltage, String deviceNumber, String deviceType) {
         super(context);
         this.mainContext = context;
-        this.jsonObject = jsonObject;
+        this.networkId = networkId;
         this.voltage = voltage;
+        this.deviceNumber = deviceNumber;
+        this.deviceType = deviceType;
     }
 
     @SuppressLint({"UseCompatLoadingForDrawables", "SetTextI18n"})
@@ -239,90 +243,92 @@ public class FuseDialog extends Dialog {
         binding.breakerInfoLayout.setVisibility(View.GONE);
         binding.shimmerView.setVisibility(View.VISIBLE);
         binding.shimmerView.startShimmer();
-        if (prefManager.getUserType() != null) {
-            jsonObject.addProperty("UserType", prefManager.getUserType());
-            jsonObject.addProperty("CYMDBNET", prefManager.getDBName());
-            ApiInterface apiInterface = RetrofitClient.getClient(mainContext).create(ApiInterface.class);
-            Call<Fuse> call = apiInterface.getFuseData(jsonObject);
-             call.enqueue(new Callback<Fuse>() {
-                @SuppressLint("SetTextI18n")
-                @Override
-                public void onResponse(@NonNull Call<Fuse> call, @NonNull Response<Fuse> response) {
-                    binding.breakerInfoLayout.setVisibility(View.VISIBLE);
-                    binding.shimmerView.stopShimmer();
-                    binding.shimmerView.setVisibility(View.GONE);
-                    if (response.code() == 200) {
-                        ErrorPdfLogger.logApiSuccess(mainContext, "POST", "/LayermodelInfo/", response.message()
-                                + "UserName : " + prefManager.getUserName()
-                                + "CYMDBNET : " + prefManager.getDBName()
-                                + "AccessToken : " + prefManager.getAccessToken()
-                                + "jsonObject : " + jsonObject
-                        );
-                        try {
-                            Fuse fuse = response.body();
-                            assert fuse != null;
-                            if (fuse.getOutput() != null) {
+        JsonObject jsonObject = new JsonObject();
+        jsonObject.addProperty("DeviceNumber", deviceNumber);
+        jsonObject.addProperty("DeviceType", deviceType);
+        jsonObject.addProperty("UserType", prefManager.getUserType());
+        jsonObject.addProperty("CYMDBNET", prefManager.getDBName());
+        ApiInterface apiInterface = RetrofitClient.getClient(mainContext).create(ApiInterface.class);
+        Call<Fuse> call = apiInterface.getFuseData(jsonObject);
+        call.enqueue(new Callback<Fuse>() {
+            @SuppressLint("SetTextI18n")
+            @Override
+            public void onResponse(@NonNull Call<Fuse> call, @NonNull Response<Fuse> response) {
+                binding.breakerInfoLayout.setVisibility(View.VISIBLE);
+                binding.shimmerView.stopShimmer();
+                binding.shimmerView.setVisibility(View.GONE);
+                if (response.code() == 200) {
+                    ErrorPdfLogger.logApiSuccess(mainContext, "POST", "/LayermodelInfo/", response.message()
+                            + "UserName : " + prefManager.getUserName()
+                            + "CYMDBNET : " + prefManager.getDBName()
+                            + "AccessToken : " + prefManager.getAccessToken()
+                            + "jsonObject : " + jsonObject
+                    );
+                    try {
+                        Fuse fuse = response.body();
+                        assert fuse != null;
+                        if (fuse.getOutput() != null) {
 
-                                if (fuse.getOutput().getDeviceTypeLine() != null) {
-                                    binding.btnLayout.setWeightSum(3);
-                                    binding.cableBtn.setVisibility(View.VISIBLE);
-                                    if (fuse.getOutput().getDeviceTypeLine() == 1) {
-                                        binding.cableBtn.setText("Cable");
-                                    } else if (fuse.getOutput().getDeviceTypeLine() == 2) {
-                                        binding.cableBtn.setText("Balance");
-                                    } else if (fuse.getOutput().getDeviceTypeLine() == 17) {
-                                        binding.cableBtn.setText("UnBalance");
-                                    }
-                                } else {
-                                    binding.btnLayout.setWeightSum(2);
-                                    binding.cableBtn.setVisibility(View.GONE);
+                            if (fuse.getOutput().getDeviceTypeLine() != null) {
+                                binding.btnLayout.setWeightSum(3);
+                                binding.cableBtn.setVisibility(View.VISIBLE);
+                                if (fuse.getOutput().getDeviceTypeLine() == 1) {
+                                    binding.cableBtn.setText("Cable");
+                                } else if (fuse.getOutput().getDeviceTypeLine() == 2) {
+                                    binding.cableBtn.setText("Balance");
+                                } else if (fuse.getOutput().getDeviceTypeLine() == 17) {
+                                    binding.cableBtn.setText("UnBalance");
                                 }
+                            } else {
+                                binding.btnLayout.setWeightSum(2);
+                                binding.cableBtn.setVisibility(View.GONE);
+                            }
 
-                                if (fuse.getOutput().getSectionId() != null && fuse.getOutput().getDeviceTypeLine() != null && prefManager.getUserType() != null) {
-                                    requestObject.addProperty("DeviceNumber", fuse.getOutput().getLineDeviceNumber());
-                                    requestObject.addProperty("DeviceType", fuse.getOutput().getDeviceTypeLine().toString());
-                                    requestObject.addProperty("UserType", prefManager.getUserType());
-                                    requestObject.addProperty("CYMDBNET", prefManager.getDBName());
+                            if (fuse.getOutput().getSectionId() != null && fuse.getOutput().getDeviceTypeLine() != null && prefManager.getUserType() != null) {
+                                requestObject.addProperty("DeviceNumber", fuse.getOutput().getLineDeviceNumber());
+                                requestObject.addProperty("DeviceType", fuse.getOutput().getDeviceTypeLine().toString());
+                                requestObject.addProperty("UserType", prefManager.getUserType());
+                                requestObject.addProperty("CYMDBNET", prefManager.getDBName());
+                            }
+
+                            if (!fuse.getOutput().getSectionId().isEmpty() && !fuse.getOutput().getSectionId().equals("null") && fuse.getOutput().getSectionId() != null) {
+                                binding.sectionTv.setText(fuse.getOutput().getSectionId());
+                            }
+
+                            if (fuse.getOutput().getPhase() != null) {
+                                if (fuse.getOutput().getPhase() == 7) {
+                                    binding.aChkBox.setChecked(true);
+                                    binding.bChkBox.setChecked(true);
+                                    binding.cChkBox.setChecked(true);
+                                } else if (fuse.getOutput().getPhase() == 1) {
+                                    binding.aChkBox.setChecked(true);
+                                    binding.bChkBox.setChecked(false);
+                                    binding.cChkBox.setChecked(false);
+                                } else if (fuse.getOutput().getPhase() == 2) {
+                                    binding.bChkBox.setChecked(true);
+                                    binding.cChkBox.setChecked(false);
+                                    binding.aChkBox.setChecked(false);
+                                } else if (fuse.getOutput().getPhase() == 3) {
+                                    binding.cChkBox.setChecked(true);
+                                    binding.aChkBox.setChecked(false);
+                                    binding.bChkBox.setChecked(false);
                                 }
+                            }
 
-                                if (!fuse.getOutput().getSectionId().isEmpty() && !fuse.getOutput().getSectionId().equals("null") && fuse.getOutput().getSectionId() != null) {
-                                    binding.sectionTv.setText(fuse.getOutput().getSectionId());
-                                }
+                            if (fuse.getOutput().getZoneId() != null) {
+                                binding.zoneTv.setText(fuse.getOutput().getZoneId().toString());
+                            } else {
+                                binding.zoneTv.setText("UNDEFINED");
+                            }
 
-                                if (fuse.getOutput().getPhase() != null) {
-                                    if (fuse.getOutput().getPhase() == 7) {
-                                        binding.aChkBox.setChecked(true);
-                                        binding.bChkBox.setChecked(true);
-                                        binding.cChkBox.setChecked(true);
-                                    } else if (fuse.getOutput().getPhase() == 1) {
-                                        binding.aChkBox.setChecked(true);
-                                        binding.bChkBox.setChecked(false);
-                                        binding.cChkBox.setChecked(false);
-                                    } else if (fuse.getOutput().getPhase() == 2) {
-                                        binding.bChkBox.setChecked(true);
-                                        binding.cChkBox.setChecked(false);
-                                        binding.aChkBox.setChecked(false);
-                                    } else if (fuse.getOutput().getPhase() == 3) {
-                                        binding.cChkBox.setChecked(true);
-                                        binding.aChkBox.setChecked(false);
-                                        binding.bChkBox.setChecked(false);
-                                    }
-                                }
-
-                                if (fuse.getOutput().getZoneId() != null) {
-                                    binding.zoneTv.setText(fuse.getOutput().getZoneId().toString());
-                                } else {
-                                    binding.zoneTv.setText("UNDEFINED");
-                                }
-
-                                if (!fuse.getOutput().getEquipmentId().isEmpty() && !fuse.getOutput().getEquipmentId().equals("null") && fuse.getOutput().getEquipmentId() != null) {
-                                    binding.tyeTv.setText(fuse.getOutput().getEquipmentId());
-                                }
+                            if (!fuse.getOutput().getEquipmentId().isEmpty() && !fuse.getOutput().getEquipmentId().equals("null") && fuse.getOutput().getEquipmentId() != null) {
+                                binding.tyeTv.setText(fuse.getOutput().getEquipmentId());
+                            }
 
 
-                                if (!fuse.getOutput().getDeviceNumber().isEmpty() && !fuse.getOutput().getDeviceNumber().equals("null") && fuse.getOutput().getDeviceNumber() != null) {
-                                    binding.numberTv.setText(fuse.getOutput().getDeviceNumber());
-                                }
+                            if (!fuse.getOutput().getDeviceNumber().isEmpty() && !fuse.getOutput().getDeviceNumber().equals("null") && fuse.getOutput().getDeviceNumber() != null) {
+                                binding.numberTv.setText(fuse.getOutput().getDeviceNumber());
+                            }
 
                                 /*if (fuse.getOutput().getStatus() != null) {
                                     if (fuse.getOutput().getStatus() == 0) {
@@ -333,223 +339,200 @@ public class FuseDialog extends Dialog {
                                         binding.stateTv.setText("By Passed");
                                     }
                                 }*/
-                                if (fuse.getOutput().getStatus() != null) {
-                                    if (fuse.getOutput().getStatus() == 0) {
-                                        binding.statusTv.setText("Connected");
-                                    } else if (fuse.getOutput().getStatus() == 1) {
-                                        binding.statusTv.setText("DisConnected");
-                                    } else {
-                                        binding.statusTv.setText("By Passed");
-                                    }
-                                }
-
-                                if (fuse.getOutput().getRatedCurrent() != null && !fuse.getOutput().getRatedCurrent().toString().isEmpty()) {
-                                    binding.ratedCurrent.setText(fuse.getOutput().getRatedCurrent().toString() + " " + "A");
-                                }
-
-                                if (fuse.getOutput().getRatedVoltage() != null && !fuse.getOutput().getRatedVoltage().toString().isEmpty()) {
-                                    binding.ratedVoltage.setText(fuse.getOutput().getRatedVoltage().toString() + " " + "kV");
-                                }
-
-                                if (fuse.getOutput().getReversible() != null) {
-                                    if (fuse.getOutput().getReversible() == 1) {
-                                        binding.reversibleChk.setChecked(true);
-                                    }
+                            if (fuse.getOutput().getStatus() != null) {
+                                if (fuse.getOutput().getStatus() == 0) {
+                                    binding.statusTv.setText("Connected");
+                                } else if (fuse.getOutput().getStatus() == 1) {
+                                    binding.statusTv.setText("DisConnected");
                                 } else {
-                                    binding.reversibleChk.setChecked(false);
+                                    binding.statusTv.setText("By Passed");
                                 }
+                            }
 
-                                if (fuse.getOutput().getLocation() != null) {
-                                    if (fuse.getOutput().getLocation() == 1) {
-                                        binding.location.setText("At From Node");
-                                    } else if (fuse.getOutput().getLocation() == 2) {
-                                        binding.location.setText("At To Node");
-                                    } else {
-                                        binding.location.setText("At Middle Node");
-                                    }
+                            if (fuse.getOutput().getRatedCurrent() != null && !fuse.getOutput().getRatedCurrent().toString().isEmpty()) {
+                                binding.ratedCurrent.setText(fuse.getOutput().getRatedCurrent().toString() + " " + "A");
+                            }
+
+                            if (fuse.getOutput().getRatedVoltage() != null && !fuse.getOutput().getRatedVoltage().toString().isEmpty()) {
+                                binding.ratedVoltage.setText(fuse.getOutput().getRatedVoltage().toString() + " " + "kV");
+                            }
+
+                            if (fuse.getOutput().getReversible() != null) {
+                                if (fuse.getOutput().getReversible() == 1) {
+                                    binding.reversibleChk.setChecked(true);
                                 }
+                            } else {
+                                binding.reversibleChk.setChecked(false);
+                            }
 
-                                if (fuse.getOutput().getClosedPhase() != null) {
-                                    if (fuse.getOutput().getClosedPhase() == 7) {
-                                        binding.stateTv.setText("Close");
-                                    } else if (fuse.getOutput().getClosedPhase() == 0) {
-                                        binding.stateTv.setText("Open");
-                                    }
-                                }
-
-                                if (fuse.getOutput().getDisconnectedPhase() != null) {
-                                    if (fuse.getOutput().getDisconnectedPhase().equals("0") || fuse.getOutput().getDisconnectedPhase().equals("1")) {
-                                        binding.connectedChk.setChecked(true);
-                                    }
+                            if (fuse.getOutput().getLocation() != null) {
+                                if (fuse.getOutput().getLocation() == 1) {
+                                    binding.location.setText("At From Node");
+                                } else if (fuse.getOutput().getLocation() == 2) {
+                                    binding.location.setText("At To Node");
                                 } else {
-                                    binding.connectedChk.setChecked(false);
+                                    binding.location.setText("At Middle Node");
+                                }
+                            }
+
+                            if (fuse.getOutput().getClosedPhase() != null) {
+                                if (fuse.getOutput().getClosedPhase() == 7) {
+                                    binding.stateTv.setText("Close");
+                                } else if (fuse.getOutput().getClosedPhase() == 0) {
+                                    binding.stateTv.setText("Open");
+                                }
+                            }
+
+                            if (fuse.getOutput().getDisconnectedPhase() != null) {
+                                if (fuse.getOutput().getDisconnectedPhase().equals("0") || fuse.getOutput().getDisconnectedPhase().equals("1")) {
+                                    binding.connectedChk.setChecked(true);
+                                }
+                            } else {
+                                binding.connectedChk.setChecked(false);
+                            }
+
+                            if (fuse.getOutput().getDemandType() != null && fuse.getOutput().getIsTotalDemand() != null) {
+                                if (fuse.getOutput().getMeterIndex() != null && !fuse.getOutput().getMeterIndex().isEmpty()) {
+                                    binding.meterIndex.setText(fuse.getOutput().getMeterIndex());
                                 }
 
-                                if (fuse.getOutput().getDemandType() != null && fuse.getOutput().getIsTotalDemand() != null) {
-                                    if (fuse.getOutput().getMeterIndex() != null && !fuse.getOutput().getMeterIndex().isEmpty()) {
-                                        binding.meterIndex.setText(fuse.getOutput().getMeterIndex());
+                                if (fuse.getOutput().getRefrenceTime() != null && !fuse.getOutput().getRefrenceTime().isEmpty()) {
+                                    binding.referenceTime.setText(fuse.getOutput().getRefrenceTime());
+                                }
+                                if (fuse.getOutput().getDemandType().equals("0") && fuse.getOutput().getIsTotalDemand().equals("0")) {
+                                    binding.kwKvarTv.setText("KVA-PF");
+                                    if (!fuse.getOutput().getVal1A().equals("null")) {
+                                        binding.aKwTv.setText(fuse.getOutput().getVal1A().toString() + "KVA");
                                     }
 
-                                    if (fuse.getOutput().getRefrenceTime() != null && !fuse.getOutput().getRefrenceTime().isEmpty()) {
-                                        binding.referenceTime.setText(fuse.getOutput().getRefrenceTime());
+                                    if (!fuse.getOutput().getVal2A().equals("null")) {
+                                        binding.aKvarTv.setText(fuse.getOutput().getVal2A().toString() + "PF%");
                                     }
-                                    if (fuse.getOutput().getDemandType().equals("0") && fuse.getOutput().getIsTotalDemand().equals("0")) {
-                                        binding.kwKvarTv.setText("KVA-PF");
-                                        if (!fuse.getOutput().getVal1A().equals("null")) {
-                                            binding.aKwTv.setText(fuse.getOutput().getVal1A().toString() + "KVA");
-                                        }
 
-                                        if (!fuse.getOutput().getVal2A().equals("null")) {
-                                            binding.aKvarTv.setText(fuse.getOutput().getVal2A().toString() + "PF%");
-                                        }
-
-                                        if (!fuse.getOutput().getVal1B().equals("null")) {
-                                            binding.bKwTv.setText(fuse.getOutput().getVal1B() + "KVA");
-                                        }
-
-                                        if (!fuse.getOutput().getVal2B().equals("null")) {
-                                            binding.bKvarTv.setText(fuse.getOutput().getVal2B().toString() + "PF%");
-                                        }
-
-                                        if (!fuse.getOutput().getVal1C().equals("null")) {
-                                            binding.cKwTv.setText(fuse.getOutput().getVal1C() + "KVA");
-                                        }
-
-                                        if (!fuse.getOutput().getVal2C().equals("null")) {
-                                            binding.cKvarTv.setText(fuse.getOutput().getVal2C().toString() + "PF%");
-                                        }
-
-                                    } else if (fuse.getOutput().getDemandType().equals("2") && fuse.getOutput().getIsTotalDemand().equals("0")) {
-                                        binding.kwKvarTv.setText("KW-PF");
-                                        if (!fuse.getOutput().getVal1A().equals("null")) {
-                                            binding.aKwTv.setText(fuse.getOutput().getVal1A().toString() + "KW");
-                                        }
-
-                                        if (!fuse.getOutput().getVal2A().equals("null")) {
-                                            binding.aKvarTv.setText(fuse.getOutput().getVal2A().toString() + "PF%");
-                                        }
-
-                                        if (!fuse.getOutput().getVal1B().equals("null")) {
-                                            binding.bKwTv.setText(fuse.getOutput().getVal1B().toString() + "KW");
-                                        }
-
-                                        if (!fuse.getOutput().getVal2B().equals("null")) {
-                                            binding.bKvarTv.setText(fuse.getOutput().getVal2B().toString() + "PF%");
-                                        }
-
-                                        if (!fuse.getOutput().getVal1C().equals("null")) {
-                                            binding.cKwTv.setText(fuse.getOutput().getVal1C().toString() + "KW");
-                                        }
-
-                                        if (!fuse.getOutput().getVal2C().equals("null")) {
-                                            binding.cKvarTv.setText(fuse.getOutput().getVal2C().toString() + "PF%");
-                                        }
-                                    } else if (fuse.getOutput().getDemandType().equals("3") && fuse.getOutput().getIsTotalDemand().equals("0")) {
-                                        binding.kwKvarTv.setText("KW-Kvar");
-                                        if (!fuse.getOutput().getVal1A().equals("null")) {
-                                            binding.aKwTv.setText(fuse.getOutput().getVal1A().toString() + "KW");
-                                        }
-
-                                        if (!fuse.getOutput().getVal2A().equals("null")) {
-                                            binding.aKvarTv.setText(fuse.getOutput().getVal2A().toString() + "Kvar");
-                                        }
-
-                                        if (!fuse.getOutput().getVal1B().equals("null")) {
-                                            binding.bKwTv.setText(fuse.getOutput().getVal1B().toString() + "KW");
-                                        }
-
-                                        if (!fuse.getOutput().getVal2B().equals("null")) {
-                                            binding.bKvarTv.setText(fuse.getOutput().getVal2B().toString() + "Kvar");
-                                        }
-
-                                        if (!fuse.getOutput().getVal1C().equals("null")) {
-                                            binding.cKwTv.setText(fuse.getOutput().getVal1C().toString() + "KW");
-                                        }
-
-                                        if (!fuse.getOutput().getVal2C().equals("null")) {
-                                            binding.cKvarTv.setText(fuse.getOutput().getVal2C().toString() + "Kvar");
-                                        }
+                                    if (!fuse.getOutput().getVal1B().equals("null")) {
+                                        binding.bKwTv.setText(fuse.getOutput().getVal1B() + "KVA");
                                     }
-                                } else {
-                                    binding.meterLayout.setVisibility(View.GONE);
-                                    binding.kwKvarTv.setText("KW-Kvar");
-                                    if (fuse.getOutput().getVal1A() != null) {
+
+                                    if (!fuse.getOutput().getVal2B().equals("null")) {
+                                        binding.bKvarTv.setText(fuse.getOutput().getVal2B().toString() + "PF%");
+                                    }
+
+                                    if (!fuse.getOutput().getVal1C().equals("null")) {
+                                        binding.cKwTv.setText(fuse.getOutput().getVal1C() + "KVA");
+                                    }
+
+                                    if (!fuse.getOutput().getVal2C().equals("null")) {
+                                        binding.cKvarTv.setText(fuse.getOutput().getVal2C().toString() + "PF%");
+                                    }
+
+                                } else if (fuse.getOutput().getDemandType().equals("2") && fuse.getOutput().getIsTotalDemand().equals("0")) {
+                                    binding.kwKvarTv.setText("KW-PF");
+                                    if (!fuse.getOutput().getVal1A().equals("null")) {
                                         binding.aKwTv.setText(fuse.getOutput().getVal1A().toString() + "KW");
                                     }
 
-                                    if (fuse.getOutput().getVal2A() != null) {
-                                        binding.aKvarTv.setText(fuse.getOutput().getVal2A().toString() + "Kvar");
+                                    if (!fuse.getOutput().getVal2A().equals("null")) {
+                                        binding.aKvarTv.setText(fuse.getOutput().getVal2A().toString() + "PF%");
                                     }
 
-                                    if (fuse.getOutput().getVal1B() != null) {
+                                    if (!fuse.getOutput().getVal1B().equals("null")) {
                                         binding.bKwTv.setText(fuse.getOutput().getVal1B().toString() + "KW");
                                     }
 
-                                    if (fuse.getOutput().getVal2B() != null) {
-                                        binding.bKvarTv.setText(fuse.getOutput().getVal2B().toString() + "Kvar");
+                                    if (!fuse.getOutput().getVal2B().equals("null")) {
+                                        binding.bKvarTv.setText(fuse.getOutput().getVal2B().toString() + "PF%");
                                     }
 
-                                    if (fuse.getOutput().getVal1C() != null) {
+                                    if (!fuse.getOutput().getVal1C().equals("null")) {
                                         binding.cKwTv.setText(fuse.getOutput().getVal1C().toString() + "KW");
                                     }
 
-                                    if (fuse.getOutput().getVal2C() != null) {
+                                    if (!fuse.getOutput().getVal2C().equals("null")) {
+                                        binding.cKvarTv.setText(fuse.getOutput().getVal2C().toString() + "PF%");
+                                    }
+                                } else if (fuse.getOutput().getDemandType().equals("3") && fuse.getOutput().getIsTotalDemand().equals("0")) {
+                                    binding.kwKvarTv.setText("KW-Kvar");
+                                    if (!fuse.getOutput().getVal1A().equals("null")) {
+                                        binding.aKwTv.setText(fuse.getOutput().getVal1A().toString() + "KW");
+                                    }
+
+                                    if (!fuse.getOutput().getVal2A().equals("null")) {
+                                        binding.aKvarTv.setText(fuse.getOutput().getVal2A().toString() + "Kvar");
+                                    }
+
+                                    if (!fuse.getOutput().getVal1B().equals("null")) {
+                                        binding.bKwTv.setText(fuse.getOutput().getVal1B().toString() + "KW");
+                                    }
+
+                                    if (!fuse.getOutput().getVal2B().equals("null")) {
+                                        binding.bKvarTv.setText(fuse.getOutput().getVal2B().toString() + "Kvar");
+                                    }
+
+                                    if (!fuse.getOutput().getVal1C().equals("null")) {
+                                        binding.cKwTv.setText(fuse.getOutput().getVal1C().toString() + "KW");
+                                    }
+
+                                    if (!fuse.getOutput().getVal2C().equals("null")) {
                                         binding.cKvarTv.setText(fuse.getOutput().getVal2C().toString() + "Kvar");
                                     }
                                 }
-
-                                if (!fuse.getOutput().getFromNodeId().isEmpty() && !fuse.getOutput().getFromNodeId().equals("null") && fuse.getOutput().getFromNodeId() != null) {
-                                    binding.idFromNodesTv.setText(fuse.getOutput().getFromNodeId());
+                            } else {
+                                binding.meterLayout.setVisibility(View.GONE);
+                                binding.kwKvarTv.setText("KW-Kvar");
+                                if (fuse.getOutput().getVal1A() != null) {
+                                    binding.aKwTv.setText(fuse.getOutput().getVal1A().toString() + "KW");
                                 }
 
-                                if (!fuse.getOutput().getToNodeId().isEmpty() && !fuse.getOutput().getToNodeId().equals("null") && fuse.getOutput().getToNodeId() != null) {
-                                    binding.idToNodeTv.setText(fuse.getOutput().getToNodeId());
+                                if (fuse.getOutput().getVal2A() != null) {
+                                    binding.aKvarTv.setText(fuse.getOutput().getVal2A().toString() + "Kvar");
                                 }
 
-                                if (!fuse.getOutput().getToNodeId().equals("null") || !fuse.getOutput().getFromNodeId().equals("null")) {
-                                    binding.corTypeChk.setChecked(true);
-                                } else {
-                                    binding.corTypeChk.setChecked(false);
+                                if (fuse.getOutput().getVal1B() != null) {
+                                    binding.bKwTv.setText(fuse.getOutput().getVal1B().toString() + "KW");
                                 }
 
-                                if (voltage != null) {
-                                    binding.voltageTv.setText(voltage);
+                                if (fuse.getOutput().getVal2B() != null) {
+                                    binding.bKvarTv.setText(fuse.getOutput().getVal2B().toString() + "Kvar");
+                                }
+
+                                if (fuse.getOutput().getVal1C() != null) {
+                                    binding.cKwTv.setText(fuse.getOutput().getVal1C().toString() + "KW");
+                                }
+
+                                if (fuse.getOutput().getVal2C() != null) {
+                                    binding.cKvarTv.setText(fuse.getOutput().getVal2C().toString() + "Kvar");
                                 }
                             }
-                        } catch (Exception e) {
-                            ErrorPdfLogger.logCrash(mainContext,e);
-                            Log.d("exception", e.toString());
-                        }
-                    } else {
-                        ErrorPdfLogger.logApiError(mainContext, "POST", "/LayermodelInfo/", response.message()
-                                + "UserName : " + prefManager.getUserName()
-                                + "CYMDBNET : " + prefManager.getDBName()
-                                + "AccessToken : " + prefManager.getAccessToken()
-                                + "jsonObject : " + jsonObject
-                        );
-                        @SuppressLint("InflateParams")
-                        View layout = LayoutInflater.from(mainContext).inflate(R.layout.toast_layout, null);
-                        TextView Ok = layout.findViewById(R.id.okBtn);
-                        @SuppressLint({"MissingInflatedId", "LocalSuppress"})
-                        TextView header = layout.findViewById(R.id.headerTv);
-                        @SuppressLint({"MissingInflatedId", "LocalSuppress"})
-                        TextView description = layout.findViewById(R.id.descripTv);
-                        header.setText(response.message() + " - " + response.code());
-                        description.setText(mainContext.getString(R.string.error_msg));
-                        Toast toast = new Toast(mainContext);
-                        toast.setGravity(Gravity.FILL_HORIZONTAL | Gravity.BOTTOM, 0, 0);
-                        toast.setDuration(Toast.LENGTH_LONG);
-                        toast.setView(layout);
-                        toast.show();
-                    }
-                }
 
-                @Override
-                public void onFailure(@NonNull Call<Fuse> call, @NonNull Throwable t) {
-                    ErrorPdfLogger.logApiFailure(mainContext, "POST", "/LayermodelInfo/", t);
-                    binding.breakerInfoLayout.setVisibility(View.VISIBLE);
-                    binding.shimmerView.stopShimmer();
-                    binding.shimmerView.setVisibility(View.GONE);
+                            if (!fuse.getOutput().getFromNodeId().isEmpty() && !fuse.getOutput().getFromNodeId().equals("null") && fuse.getOutput().getFromNodeId() != null) {
+                                binding.idFromNodesTv.setText(fuse.getOutput().getFromNodeId());
+                            }
+
+                            if (!fuse.getOutput().getToNodeId().isEmpty() && !fuse.getOutput().getToNodeId().equals("null") && fuse.getOutput().getToNodeId() != null) {
+                                binding.idToNodeTv.setText(fuse.getOutput().getToNodeId());
+                            }
+
+                            if (!fuse.getOutput().getToNodeId().equals("null") || !fuse.getOutput().getFromNodeId().equals("null")) {
+                                binding.corTypeChk.setChecked(true);
+                            } else {
+                                binding.corTypeChk.setChecked(false);
+                            }
+
+                            if (voltage != null) {
+                                binding.voltageTv.setText(voltage);
+                            }
+                        }
+                    } catch (Exception e) {
+                        ErrorPdfLogger.logCrash(mainContext, e);
+                        Log.d("exception", e.toString());
+                    }
+                } else {
+                    ErrorPdfLogger.logApiError(mainContext, "POST", "/LayermodelInfo/", response.message()
+                            + "UserName : " + prefManager.getUserName()
+                            + "CYMDBNET : " + prefManager.getDBName()
+                            + "AccessToken : " + prefManager.getAccessToken()
+                            + "jsonObject : " + jsonObject
+                    );
                     @SuppressLint("InflateParams")
                     View layout = LayoutInflater.from(mainContext).inflate(R.layout.toast_layout, null);
                     TextView Ok = layout.findViewById(R.id.okBtn);
@@ -557,7 +540,7 @@ public class FuseDialog extends Dialog {
                     TextView header = layout.findViewById(R.id.headerTv);
                     @SuppressLint({"MissingInflatedId", "LocalSuppress"})
                     TextView description = layout.findViewById(R.id.descripTv);
-                    header.setText(mainContext.getString(R.string.error));
+                    header.setText(response.message() + " - " + response.code());
                     description.setText(mainContext.getString(R.string.error_msg));
                     Toast toast = new Toast(mainContext);
                     toast.setGravity(Gravity.FILL_HORIZONTAL | Gravity.BOTTOM, 0, 0);
@@ -565,9 +548,30 @@ public class FuseDialog extends Dialog {
                     toast.setView(layout);
                     toast.show();
                 }
-            });
-        }
+            }
 
+            @Override
+            public void onFailure(@NonNull Call<Fuse> call, @NonNull Throwable t) {
+                ErrorPdfLogger.logApiFailure(mainContext, "POST", "/LayermodelInfo/", t);
+                binding.breakerInfoLayout.setVisibility(View.VISIBLE);
+                binding.shimmerView.stopShimmer();
+                binding.shimmerView.setVisibility(View.GONE);
+                @SuppressLint("InflateParams")
+                View layout = LayoutInflater.from(mainContext).inflate(R.layout.toast_layout, null);
+                TextView Ok = layout.findViewById(R.id.okBtn);
+                @SuppressLint({"MissingInflatedId", "LocalSuppress"})
+                TextView header = layout.findViewById(R.id.headerTv);
+                @SuppressLint({"MissingInflatedId", "LocalSuppress"})
+                TextView description = layout.findViewById(R.id.descripTv);
+                header.setText(mainContext.getString(R.string.error));
+                description.setText(mainContext.getString(R.string.error_msg));
+                Toast toast = new Toast(mainContext);
+                toast.setGravity(Gravity.FILL_HORIZONTAL | Gravity.BOTTOM, 0, 0);
+                toast.setDuration(Toast.LENGTH_LONG);
+                toast.setView(layout);
+                toast.show();
+            }
+        });
     }
 
     private void getCableInfo() {
@@ -652,7 +656,9 @@ public class FuseDialog extends Dialog {
 
                             if (!cable.getOutput().getCableId().isEmpty() && cable.getOutput().getCableId() != null) {
                                 binding.ccableIdTv.setText(cable.getOutput().getCableId());
-                            } else { binding.ccableIdTv.setText("UNDEFINED");}
+                            } else {
+                                binding.ccableIdTv.setText("UNDEFINED");
+                            }
 
                             if (cable.getOutput().getNumberOfCableInParallel() != null) {
                                 binding.cnbCablePhaseTv.setText(cable.getOutput().getNumberOfCableInParallel().toString() + "  " + "runs");
@@ -710,14 +716,10 @@ public class FuseDialog extends Dialog {
 
                         }
                     } catch (Exception e) {
-                        ErrorPdfLogger.logCrash(mainContext,e);
+                        ErrorPdfLogger.logCrash(mainContext, e);
                         Log.d("exception", e.toString());
                     }
                 } else {
-                    ErrorPdfLogger.logApiError(mainContext, "POST", "/LayermodelInfo/", response.message()
-                            + "AccessToken : " + prefManager.getAccessToken()
-                            + "jsonObject : " + jsonObject
-                    );
                     @SuppressLint("InflateParams")
                     View layout = LayoutInflater.from(mainContext).inflate(R.layout.toast_layout, null);
                     TextView Ok = layout.findViewById(R.id.okBtn);
@@ -773,10 +775,6 @@ public class FuseDialog extends Dialog {
                 binding.shimmerView.stopShimmer();
                 binding.shimmerView.setVisibility(View.GONE);
                 if (response.code() == 200) {
-                    ErrorPdfLogger.logApiSuccess(mainContext, "POST", "/LayermodelInfo/", response.message()
-                            + "AccessToken : " + prefManager.getAccessToken()
-                            + "jsonObject : " + jsonObject
-                    );
                     try {
                         Overhead overhead = response.body();
                         prefManager.getDBName();
@@ -898,14 +896,10 @@ public class FuseDialog extends Dialog {
 
                         }
                     } catch (Exception e) {
-                        ErrorPdfLogger.logCrash(mainContext,e);
+                        ErrorPdfLogger.logCrash(mainContext, e);
                         Log.d("exception", e.toString());
                     }
                 } else {
-                    ErrorPdfLogger.logApiError(mainContext, "POST", "/LayermodelInfo/", response.message()
-                            + "AccessToken : " + prefManager.getAccessToken()
-                            + "jsonObject : " + jsonObject
-                    );
                     @SuppressLint("InflateParams")
                     View layout = LayoutInflater.from(mainContext).inflate(R.layout.toast_layout, null);
                     TextView Ok = layout.findViewById(R.id.okBtn);
@@ -960,10 +954,6 @@ public class FuseDialog extends Dialog {
                 binding.shimmerView.stopShimmer();
                 binding.shimmerView.setVisibility(View.GONE);
                 if (response.code() == 200) {
-                    ErrorPdfLogger.logApiSuccess(mainContext, "POST", "/LayermodelInfo/", response.message()
-                            + "AccessToken : " + prefManager.getAccessToken()
-                            + "jsonObject : " + jsonObject
-                    );
                     try {
                         Unbalanced unbalanced = response.body();
                         assert unbalanced != null;
@@ -1046,7 +1036,6 @@ public class FuseDialog extends Dialog {
                             }
 
 
-
                             if (!unbalanced.getOutput().getFromNodeId().isEmpty() && !unbalanced.getOutput().getFromNodeId().equals("null") && unbalanced.getOutput().getFromNodeId() != null) {
                                 binding.idFromNodesTv.setText(unbalanced.getOutput().getFromNodeId());
                             }
@@ -1079,15 +1068,11 @@ public class FuseDialog extends Dialog {
 
                         }
                     } catch (Exception e) {
-                        ErrorPdfLogger.logCrash(mainContext,e);
+                        ErrorPdfLogger.logCrash(mainContext, e);
                         e.printStackTrace();
 
                     }
                 } else {
-                    ErrorPdfLogger.logApiError(mainContext, "POST", "/LayermodelInfo/", response.message()
-                            + "AccessToken : " + prefManager.getAccessToken()
-                            + "jsonObject : " + jsonObject
-                    );
                     View layout = LayoutInflater.from(mainContext).inflate(R.layout.toast_layout, null);
                     TextView Ok = layout.findViewById(R.id.okBtn);
                     @SuppressLint({"MissingInflatedId", "LocalSuppress"}) TextView header = layout.findViewById(R.id.headerTv);

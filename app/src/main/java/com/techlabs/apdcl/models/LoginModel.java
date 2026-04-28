@@ -1,9 +1,6 @@
 package com.techlabs.apdcl.models;
 
-import com.google.gson.annotations.Expose;
 import com.google.gson.annotations.SerializedName;
-
-import java.util.List;
 
 import javax.annotation.processing.Generated;
 
@@ -34,75 +31,73 @@ public class LoginModel {
     @SerializedName("Username")
     String Username;
 
-    @SerializedName("permissions")
-    List<Permissions> permissions;
-
     @SerializedName("start_time")
     String start_time;
 
+    public String getRefresh() {
+        return refresh;
+    }
 
     public void setRefresh(String refresh) {
         this.refresh = refresh;
     }
-    public String getRefresh() {
-        return refresh;
+
+    public String getAccess() {
+        return access;
     }
 
     public void setAccess(String access) {
         this.access = access;
     }
-    public String getAccess() {
-        return access;
+
+    public String getMsg() {
+        return msg;
     }
 
     public void setMsg(String msg) {
         this.msg = msg;
     }
-    public String getMsg() {
-        return msg;
+
+    public int getStatus() {
+        return status;
     }
 
     public void setStatus(int status) {
         this.status = status;
     }
-    public int getStatus() {
-        return status;
+
+    public String getUsertype() {
+        return usertype;
     }
 
     public void setUsertype(String usertype) {
         this.usertype = usertype;
     }
-    public String getUsertype() {
-        return usertype;
+
+    public String getEmail() {
+        return email;
     }
 
     public void setEmail(String email) {
         this.email = email;
     }
-    public String getEmail() {
-        return email;
+
+    public String getName() {
+        return Name;
     }
 
     public void setName(String Name) {
         this.Name = Name;
     }
-    public String getName() {
-        return Name;
+
+    public String getUsername() {
+        return Username;
     }
 
     public void setUsername(String Username) {
         this.Username = Username;
     }
-    public String getUsername() {
-        return Username;
-    }
 
-    public void setPermissions(List<Permissions> permissions) {
-        this.permissions = permissions;
-    }
-    public List<Permissions> getPermissions() {
-        return permissions;
-    }
     public String getStartTime() {
         return start_time;
     }
@@ -116,12 +111,12 @@ public class LoginModel {
         @SerializedName("codename")
         String codename;
 
+        public String getCodename() {
+            return codename;
+        }
 
         public void setCodename(String codename) {
             this.codename = codename;
-        }
-        public String getCodename() {
-            return codename;
         }
 
     }
