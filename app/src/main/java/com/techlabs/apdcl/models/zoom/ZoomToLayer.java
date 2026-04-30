@@ -33,6 +33,9 @@ public class ZoomToLayer {
         @SerializedName(value = "DeviceType", alternate = {"devicetype"})
         @Expose
         private Integer deviceType;
+        @SerializedName(value = "Location", alternate = {"location"})
+        @Expose
+        private String location;
 
         public Double getX() {
             return x;
@@ -64,6 +67,14 @@ public class ZoomToLayer {
 
         public void setDeviceType(Integer deviceType) {
             this.deviceType = deviceType;
+        }
+
+        public String getLocation() {
+            return location;
+        }
+
+        public void setDeviceType(String location) {
+            this.location = location;
         }
 
     }

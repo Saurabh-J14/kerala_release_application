@@ -272,6 +272,8 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
     private List<Marker> reactorList = new ArrayList<>();
     private KmlDocument NodeKml = null;
     private FolderOverlay nodeOverLay = null;
+    private KmlDocument intermediateNodeKml = null;
+    private FolderOverlay intermediateNodeOverLay = null;
     private KmlDocument sourceKml = null;
     private FolderOverlay SourceOverLay = null;
     private GeoPoint sourcePoint;
@@ -280,6 +282,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
     private Marker previousSelectedDevice;
     private String deviceType;
     private String sectionID;
+    private String Location;
     private Polyline previousSelectedSection;
     private String sectionType;
     private Marker selectedNode;
@@ -904,20 +907,6 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
 
         binding.navLoadBtn.setOnClickListener(v -> applyCheckedFeeders());
 
-        binding.map.addMapListener(new MapListener() {
-            @Override
-            public boolean onScroll(ScrollEvent event) {
-                handleCenterUTM();
-                return false;
-            }
-
-            @Override
-            public boolean onZoom(ZoomEvent event) {
-                handleCenterUTM();
-                return false;
-            }
-        });
-
         SearchManager searchManager = (SearchManager) getSystemService(Context.SEARCH_SERVICE);
         binding.search.setSearchableInfo(searchManager.getSearchableInfo(MapActivity.this.getComponentName()));
         binding.search.setIconifiedByDefault(false);
@@ -954,10 +943,8 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
         binding.newConnectionLoadFlowStatusImgBtn.setColorFilter(getColor(R.color.blue));
         binding.deleteBtn.setColorFilter(getColor(R.color.blue));
         binding.colorCodeView.setColorFilter(getColor(R.color.blue));
-        // binding.deviceColor.setColorFilter(getColor(R.color.blue));
         binding.drawLine.setColorFilter(getColor(R.color.blue));
         binding.toolsToggleBtn.setColorFilter(getColor(R.color.white));
-        // binding.reloadNetwork.setVisibility(View.GONE);
         binding.navLogo.setOnClickListener(v -> startActivity(new Intent(MapActivity.this, Profile.class)));
 
         binding.drawerBtn.setOnClickListener(v -> {
@@ -1298,6 +1285,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
 
                 if (binding.map.getZoomLevel() < 20) {
                     RemoveNodes();
+                    RemoveIntermediateNodes();
                 }
                 binding.map.isShown();
                 return true;
@@ -1551,12 +1539,6 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                     @Override
                     public void onResponse(@NonNull Call<JsonObject> call, @NonNull Response<JsonObject> response) {
                         if (response.code() == 200) {
-                            ErrorPdfLogger.logApiSuccess(MapActivity.this, "POST", "_NC/networkdata/", "HTTP " + response.code() + " MAP: " + response.message()
-                                    + "NetworkName : " + feederId
-                                    + "UserType : " + prefManager.getUserType()
-                                    + "CYMDBNET : " + prefManager.getDBName()
-                                    + "url : " + "_NC/networkdata/"
-                                    + "AccessToken : " + prefManager.getAccessToken());
                             try {
                                 progressBarLayout.setVisibility(View.GONE);
                                 JsonObject jsonObject1 = response.body();
@@ -1834,11 +1816,6 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
             @Override
             public void onResponse(@NonNull Call<JsonObject> call, @NonNull Response<JsonObject> response) {
                 if (response.code() == 200) {
-                    ErrorPdfLogger.logNewConnection(MapActivity.this, "POST", "NewConnectionData/", "HTTP " + response.code() + " MAP: " + response.message()
-                            + "UserType : " + prefManager.getUserType()
-                            + "CYMDBNET : " + prefManager.getDBName()
-                            + "url : " + prefManager.getProjectName() + "NewConnectionData/"
-                            + "AccessToken : " + prefManager.getAccessToken());
                     try {
                         progressBarLayout.setVisibility(View.GONE);
                         JsonObject responseData = response.body();
@@ -3087,6 +3064,28 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
         });
     }
 
+    private void AddIntermediateNodes() {
+        new Thread(() -> {
+            binding.map.post(() -> {
+                if (intermediateNodeOverLay != null && !binding.map.getOverlays().contains(intermediateNodeOverLay)) {
+                    binding.map.getOverlayManager().add(intermediateNodeOverLay);
+                    binding.map.invalidate();
+                }
+            });
+        }).start();
+    }
+
+    private void RemoveIntermediateNodes() {
+        new Thread(() -> {
+            binding.map.post(() -> {
+                if (binding.map.getOverlays().contains(intermediateNodeOverLay)) {
+                    binding.map.getOverlayManager().remove(intermediateNodeOverLay);
+                    binding.map.invalidate();
+                }
+            });
+        }).start();
+    }
+
     private void loadFragment(Fragment fragment, String tag) {
         FragmentManager fragmentManager = getSupportFragmentManager();
         clearBackStack();
@@ -3098,79 +3097,41 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
         progressBarLayout.setProcessText("Reading Files...");
         progressBarLayout.setVisibility(View.VISIBLE);
         new Thread(() -> {
-            try {
-                JsonObject jsonObject = new JsonObject();
-                jsonObject.addProperty("NetworkName", feederId);
-                jsonObject.addProperty("UserType", prefManager.getUserType());
-                jsonObject.addProperty("CYMDBNET", prefManager.getDBName());
-                String AccessToken = prefManager.getAccessToken();
-                ApiInterface apiInterface = RetrofitClient.getClient(MapActivity.this).create(ApiInterface.class);
-                Call<JsonObject> call = apiInterface.getNetworkData("networkdata/", jsonObject);
-                call.enqueue(new Callback<JsonObject>() {
-                    @SuppressLint("SetTextI18n")
-                    @Override
-                    public void onResponse(@NonNull Call<JsonObject> call, @NonNull Response<JsonObject> response) {
-                        if (response.code() == 200) {
-                            /*ErrorPdfLogger.logApiSuccess(MapActivity.this, "POST", "networkdata/", "HTTP " + response.code() + " MAP: " + response.message()
-                                    + "NetworkName : " + feederId
-                                    + "UserType : " + prefManager.getUserType()
-                                    + "CYMDBNET : " + prefManager.getDBName()
-                                    + "url : " + prefManager.getProjectName()+"networkdata/"
-                                    + "AccessToken : " +prefManager.getAccessToken());*/
-                            try {
-                                progressBarLayout.setVisibility(View.GONE);
-                                JsonObject jsonObject1 = response.body();
-                                while (!ResponseDataUtils.NetworkList.isEmpty()) {
-                                    ResponseDataUtils.NetworkList.clear();
-                                }
-
-                                assert jsonObject1 != null;
-                                JSONObject jsonObject2 = new JSONObject(jsonObject1.toString());
-                                new AddGeoJsonData(binding.map, jsonObject2).execute();
-                                binding.map.postDelayed(() -> {
-                                    handleCenterUTM();
-                                }, 500);
-                                if (!selectedFeeder.isEmpty()) {
-                                    selectedFeeder.remove(feederId);
-                                }
-                            } catch (JSONException e) {
-                                ErrorPdfLogger.logCrash(MapActivity.this, e);
-                                Log.d("Exception", Objects.requireNonNull(e.getLocalizedMessage()));
-                            }
-                        } else {
-                            ErrorPdfLogger.logApiError(MapActivity.this, "POST", "networkdata/", "HTTP " + response.code() + " Map: " + response.message()
-                                    + "NetworkName : " + feederId
-                                    + "UserType : " + prefManager.getUserType()
-                                    + "CYMDBNET : " + prefManager.getDBName()
-                                    + "url : " + prefManager.getProjectName() + "networkdata/"
-                                    + "AccessToken : " + prefManager.getAccessToken());
+            JsonObject jsonObject = new JsonObject();
+            jsonObject.addProperty("NetworkName", feederId);
+            jsonObject.addProperty("UserType", prefManager.getUserType());
+            jsonObject.addProperty("CYMDBNET", prefManager.getDBName());
+            String AccessToken = prefManager.getAccessToken();
+            ApiInterface apiInterface = RetrofitClient.getClient(MapActivity.this).create(ApiInterface.class);
+            Call<JsonObject> call = apiInterface.getNetworkData("networkdata/", jsonObject);
+            call.enqueue(new Callback<JsonObject>() {
+                @SuppressLint("SetTextI18n")
+                @Override
+                public void onResponse(@NonNull Call<JsonObject> call, @NonNull Response<JsonObject> response) {
+                    if (response.code() == 200) {
+                        try {
                             progressBarLayout.setVisibility(View.GONE);
-                            @SuppressLint("InflateParams") View layout = LayoutInflater.from(MapActivity.this).inflate(R.layout.toast_layout, null);
-                            TextView Ok = layout.findViewById(R.id.okBtn);
-                            @SuppressLint({"MissingInflatedId", "LocalSuppress"}) TextView header = layout.findViewById(R.id.headerTv);
-                            @SuppressLint({"MissingInflatedId", "LocalSuppress"}) TextView description = layout.findViewById(R.id.descripTv);
-                            header.setText(response.message() + " - " + response.code());
-                            description.setText(getString(R.string.error_msg));
-                            Ok.setOnClickListener(v -> {
-                                getNetworkData(feederId);
-                            });
-                            Toast toast = new Toast(MapActivity.this);
-                            toast.setGravity(Gravity.FILL_HORIZONTAL | Gravity.BOTTOM, 0, 0);
-                            toast.setDuration(Toast.LENGTH_LONG);
-                            toast.setView(layout);
-                            toast.show();
-                        }
-                    }
+                            JsonObject jsonObject1 = response.body();
+                            while (!ResponseDataUtils.NetworkList.isEmpty()) {
+                                ResponseDataUtils.NetworkList.clear();
+                            }
 
-                    @Override
-                    public void onFailure(@NonNull Call<JsonObject> call, @NonNull Throwable t) {
-                        ErrorPdfLogger.logApiFailure(MapActivity.this, "POST", "networkdata/", t);
+                            assert jsonObject1 != null;
+                            JSONObject jsonObject2 = new JSONObject(jsonObject1.toString());
+                            new AddGeoJsonData(binding.map, jsonObject2).execute();
+                            if (!selectedFeeder.isEmpty()) {
+                                selectedFeeder.remove(feederId);
+                            }
+                        } catch (JSONException e) {
+                            Log.d("Exception", Objects.requireNonNull(e.getLocalizedMessage()));
+                        }
+                    } else {
                         progressBarLayout.setVisibility(View.GONE);
                         @SuppressLint("InflateParams") View layout = LayoutInflater.from(MapActivity.this).inflate(R.layout.toast_layout, null);
                         TextView Ok = layout.findViewById(R.id.okBtn);
                         @SuppressLint({"MissingInflatedId", "LocalSuppress"}) TextView header = layout.findViewById(R.id.headerTv);
                         @SuppressLint({"MissingInflatedId", "LocalSuppress"}) TextView description = layout.findViewById(R.id.descripTv);
-                        header.setText(getString(R.string.error));
+                        header.setText(response.message() + " - " + response.code());
                         description.setText(getString(R.string.error_msg));
                         Ok.setOnClickListener(v -> {
                             getNetworkData(feederId);
@@ -3181,11 +3142,30 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                         toast.setView(layout);
                         toast.show();
                     }
-                });
-            } catch (Exception e) {
-                ErrorPdfLogger.logCrash(MapActivity.this, e);
-                Log.d("Exception", e.getLocalizedMessage());
-            }
+                }
+
+                @Override
+                public void onFailure(@NonNull Call<JsonObject> call, @NonNull Throwable t) {
+                    progressBarLayout.setVisibility(View.GONE);
+                    @SuppressLint("InflateParams")
+                    View layout = LayoutInflater.from(MapActivity.this).inflate(R.layout.toast_layout, null);
+                    TextView Ok = layout.findViewById(R.id.okBtn);
+                    @SuppressLint({"MissingInflatedId", "LocalSuppress"})
+                    TextView header = layout.findViewById(R.id.headerTv);
+                    @SuppressLint({"MissingInflatedId", "LocalSuppress"})
+                    TextView description = layout.findViewById(R.id.descripTv);
+                    header.setText(getString(R.string.error));
+                    description.setText(getString(R.string.error_msg));
+                    Ok.setOnClickListener(v -> {
+                        getNetworkData(feederId);
+                    });
+                    Toast toast = new Toast(MapActivity.this);
+                    toast.setGravity(Gravity.FILL_HORIZONTAL | Gravity.BOTTOM, 0, 0);
+                    toast.setDuration(Toast.LENGTH_LONG);
+                    toast.setView(layout);
+                    toast.show();
+                }
+            });
         }).start();
     }
 
@@ -4574,31 +4554,31 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                                         } else {
                                             if (zoomToLayer.getOutput().get(0).getDeviceType().toString().contains("8")) {
                                                 if (breakerSectionId.get(zoomToLayer.getOutput().get(0).getDeviceNumber()) != null) {
-                                                    highlightDevice(breakerSectionId.get(zoomToLayer.getOutput().get(0).getDeviceNumber()), zoomToLayer.getOutput().get(0).getDeviceType().toString(), zoomToLayer.getOutput().get(0).getDeviceNumber());
+                                                    highlightDevice(breakerSectionId.get(zoomToLayer.getOutput().get(0).getDeviceNumber()), zoomToLayer.getOutput().get(0).getDeviceType().toString(), zoomToLayer.getOutput().get(0).getDeviceNumber(), zoomToLayer.getOutput().get(0).getLocation());
                                                 }
                                             } else if (zoomToLayer.getOutput().get(0).getDeviceType().toString().contains("10")) {
                                                 if (reclosureSectionId.get(zoomToLayer.getOutput().get(0).getDeviceNumber()) != null) {
-                                                    highlightDevice(reclosureSectionId.get(zoomToLayer.getOutput().get(0).getDeviceNumber()), zoomToLayer.getOutput().get(0).getDeviceType().toString(), zoomToLayer.getOutput().get(0).getDeviceNumber());
+                                                    highlightDevice(reclosureSectionId.get(zoomToLayer.getOutput().get(0).getDeviceNumber()), zoomToLayer.getOutput().get(0).getDeviceType().toString(), zoomToLayer.getOutput().get(0).getDeviceNumber(), zoomToLayer.getOutput().get(0).getLocation());
                                                 }
                                             } else if (zoomToLayer.getOutput().get(0).getDeviceType().toString().contains("5")) {
                                                 if (twoWindingTransformerSectionId.get(zoomToLayer.getOutput().get(0).getDeviceNumber()) != null) {
-                                                    highlightDevice(twoWindingTransformerSectionId.get(zoomToLayer.getOutput().get(0).getDeviceNumber()), zoomToLayer.getOutput().get(0).getDeviceType().toString(), zoomToLayer.getOutput().get(0).getDeviceNumber());
+                                                    highlightDevice(twoWindingTransformerSectionId.get(zoomToLayer.getOutput().get(0).getDeviceNumber()), zoomToLayer.getOutput().get(0).getDeviceType().toString(), zoomToLayer.getOutput().get(0).getDeviceNumber(), zoomToLayer.getOutput().get(0).getLocation());
                                                 }
                                             } else if (zoomToLayer.getOutput().get(0).getDeviceType().toString().contains("14")) {
                                                 if (fuseSectionId.get(zoomToLayer.getOutput().get(0).getDeviceNumber()) != null) {
-                                                    highlightDevice(fuseSectionId.get(zoomToLayer.getOutput().get(0).getDeviceNumber()), zoomToLayer.getOutput().get(0).getDeviceType().toString(), zoomToLayer.getOutput().get(0).getDeviceNumber());
+                                                    highlightDevice(fuseSectionId.get(zoomToLayer.getOutput().get(0).getDeviceNumber()), zoomToLayer.getOutput().get(0).getDeviceType().toString(), zoomToLayer.getOutput().get(0).getDeviceNumber(), zoomToLayer.getOutput().get(0).getLocation());
                                                 }
                                             } else if (zoomToLayer.getOutput().get(0).getDeviceType().toString().contains("13")) {
                                                 if (switchSectionId.get(zoomToLayer.getOutput().get(0).getDeviceNumber()) != null) {
-                                                    highlightDevice(switchSectionId.get(zoomToLayer.getOutput().get(0).getDeviceNumber()), zoomToLayer.getOutput().get(0).getDeviceType().toString(), zoomToLayer.getOutput().get(0).getDeviceNumber());
+                                                    highlightDevice(switchSectionId.get(zoomToLayer.getOutput().get(0).getDeviceNumber()), zoomToLayer.getOutput().get(0).getDeviceType().toString(), zoomToLayer.getOutput().get(0).getDeviceNumber(), zoomToLayer.getOutput().get(0).getLocation());
                                                 }
                                             } else if (zoomToLayer.getOutput().get(0).getDeviceType().toString().contains("61")) {
                                                 if (shuntCapacitorSectionId.get(zoomToLayer.getOutput().get(0).getDeviceNumber()) != null) {
-                                                    highlightDevice(shuntCapacitorSectionId.get(zoomToLayer.getOutput().get(0).getDeviceNumber()), zoomToLayer.getOutput().get(0).getDeviceType().toString(), zoomToLayer.getOutput().get(0).getDeviceNumber());
+                                                    highlightDevice(shuntCapacitorSectionId.get(zoomToLayer.getOutput().get(0).getDeviceNumber()), zoomToLayer.getOutput().get(0).getDeviceType().toString(), zoomToLayer.getOutput().get(0).getDeviceNumber(), zoomToLayer.getOutput().get(0).getLocation());
                                                 }
                                             } else if (zoomToLayer.getOutput().get(0).getDeviceType().toString().contains("20")) {
                                                 if (spotloadSectionId.get(zoomToLayer.getOutput().get(0).getDeviceNumber()) != null) {
-                                                    highlightDevice(spotloadSectionId.get(zoomToLayer.getOutput().get(0).getDeviceNumber()), zoomToLayer.getOutput().get(0).getDeviceType().toString(), zoomToLayer.getOutput().get(0).getDeviceNumber());
+                                                    highlightDevice(spotloadSectionId.get(zoomToLayer.getOutput().get(0).getDeviceNumber()), zoomToLayer.getOutput().get(0).getDeviceType().toString(), zoomToLayer.getOutput().get(0).getDeviceNumber(), zoomToLayer.getOutput().get(0).getLocation());
                                                 }
                                             }
                                         }
@@ -5304,12 +5284,13 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
         }
     }
 
-    private void highlightDevice(Marker marker, String type, String ID) {
+    private void highlightDevice(Marker marker, String type, String ID, String location) {
         try {
-            if (previousSelectedDevice != null && deviceType != null && sectionID != null) {
+            if (previousSelectedDevice != null && deviceType != null && sectionID != null && Location != null) {
                 previousSelectedDevice.closeInfoWindow();
-                if (deviceType.contains("8")) {
-                    @SuppressLint("UseCompatLoadingForDrawables") Drawable drawable = getResources().getDrawable(R.drawable.breaker);
+                if (deviceType.equalsIgnoreCase("8")) {
+                    @SuppressLint("UseCompatLoadingForDrawables")
+                    Drawable drawable = getResources().getDrawable(R.drawable.breaker);
                     Bitmap bitmap = drawableToBitmap(drawable);
                     if (secNodeSectionId != null && !secNodeSectionId.isEmpty()) {
                         if (secNodeSectionId.get(sectionID) != null) {
@@ -5320,7 +5301,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                     previousSelectedDevice.setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBitmapColor(bitmap, Color.BLACK), 0, 90)));
                     previousSelectedDevice = null;
                     deviceType = null;
-                } else if (deviceType.contains("10")) {
+                } else if (deviceType.equalsIgnoreCase("10")) {
                     @SuppressLint("UseCompatLoadingForDrawables")
                     Drawable drawable = getResources().getDrawable(R.drawable.reclosed);
                     Bitmap bitmap = drawableToBitmap(drawable);
@@ -5333,7 +5314,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                     previousSelectedDevice.setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBitmapColor(bitmap, Color.BLACK), 0, 90)));
                     previousSelectedDevice = null;
                     deviceType = null;
-                } else if (deviceType.contains("5")) {
+                } else if (deviceType.equalsIgnoreCase("5")) {
                     @SuppressLint("UseCompatLoadingForDrawables") Drawable drawable = getResources().getDrawable(R.drawable.transformer);
                     Bitmap bitmap = drawableToBitmap(drawable);
                     if (secNodeSectionId != null && !secNodeSectionId.isEmpty()) {
@@ -5345,7 +5326,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                     previousSelectedDevice.setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBitmapColor(bitmap, Color.BLACK), 90, 0)));
                     previousSelectedDevice = null;
                     deviceType = null;
-                } else if (deviceType.contains("14")) {
+                } else if (deviceType.equalsIgnoreCase("14")) {
                     if (secNodeSectionId != null && !secNodeSectionId.isEmpty()) {
                         if (secNodeSectionId.get(sectionID) != null) {
                             secNodeSectionId.get(sectionID).getPaint().setColor(Color.BLACK);
@@ -5356,7 +5337,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                     previousSelectedDevice.setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBitmapColor(bitmap, Color.BLACK), 0, 90)));
                     previousSelectedDevice = null;
                     deviceType = null;
-                } else if (deviceType.contains("13")) {
+                } else if (deviceType.equalsIgnoreCase("13")) {
                     Bitmap bitmap = OTFToBitmapConverter.convertOTFToBitmap(MapActivity.this, "D", 70f, Color.BLACK);
                     int paddingLeft = 0; // Left padding in pixels
                     int paddingTop = 0; // Top padding in pixels
@@ -5376,7 +5357,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                     previousSelectedDevice.setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBitmapColor(paddedBitmap, Color.BLACK), 90, 0)));
                     previousSelectedDevice = null;
                     deviceType = null;
-                } else if (deviceType.contains("61")) {
+                } else if (deviceType.equalsIgnoreCase("61")) {
                     if (secNodeSectionId.containsKey(sectionID)) {
                         previousSelectedDevice.setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBgTransparentBitmapColor(BitmapImg.Shuntcapacitor(), Color.BLACK), 0, 0)));
                         previousSelectedDevice = null;
@@ -5392,7 +5373,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                             sectionID = null;
                         }
                     }
-                } else if (deviceType.contains("20")) {
+                } else if (deviceType.equalsIgnoreCase("20")) {
                     int paddingPx = 0;
                     Bitmap paddedBitmap = Bitmap.createBitmap(BitmapImg.Spotload().getWidth() + paddingPx * 2, // Add padding to both sides
                             BitmapImg.Spotload().getHeight() + paddingPx * 2, Bitmap.Config.ARGB_8888);
@@ -5415,7 +5396,102 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                         deviceType = null;
                     }
 
-                } else if (deviceType.contains("99")) {
+                } else if (deviceType.equalsIgnoreCase("45")) {
+                    if (secNodeSectionId != null && !secNodeSectionId.isEmpty()) {
+                        if (secNodeSectionId.get(sectionID) != null) {
+                            secNodeSectionId.get(sectionID).getPaint().setColor(Color.BLACK);
+                        }
+                    }
+
+                    Drawable drawable = getResources().getDrawable(R.drawable.photovoltaic_system);
+                    Bitmap photoVolticDevice = drawableToBitmap(drawable);
+
+                    if (secNodeSectionId.get(sectionID) != null) {
+                        previousSelectedDevice.setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingFeaturesToBitmap(photoVolticDevice, 0, 0, 0, 5)));
+                    } else {
+                        if (Location.equalsIgnoreCase("2")) {
+                            previousSelectedDevice.setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingFeaturesToBitmap(photoVolticDevice, 60, 0, 0, 5)));
+                        } else {
+                            previousSelectedDevice.setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingFeaturesToBitmap(photoVolticDevice, 0, 0, 60, 5)));
+                        }
+                    }
+
+                    previousSelectedDevice = null;
+                    deviceType = null;
+                    Location = null;
+                    sectionID = null;
+                } else if (deviceType.equalsIgnoreCase("80")) {
+                    if (secNodeSectionId != null && !secNodeSectionId.isEmpty()) {
+                        if (secNodeSectionId.get(sectionID) != null) {
+                            secNodeSectionId.get(sectionID).getPaint().setColor(Color.BLACK);
+                        }
+                    }
+
+                    Drawable drawable = getResources().getDrawable(R.drawable.bess);
+                    Bitmap battry = drawableToBitmap(drawable);
+                    if (secNodeSectionId.get(sectionID) != null) {
+                        previousSelectedDevice.setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingFeaturesToBitmap(changeBgTransparentBitmapColor(battry, Color.BLACK), 0, 0, 0, 120)));
+                    } else {
+                        if (Location.equalsIgnoreCase("2")) {
+                            previousSelectedDevice.setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingFeaturesToBitmap(changeBgTransparentBitmapColor(battry, Color.BLACK), 50, 0, 0, 120)));
+                        } else {
+                            previousSelectedDevice.setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingFeaturesToBitmap(changeBgTransparentBitmapColor(battry, Color.BLACK), 0, 120, 50, 0)));
+                        }
+                    }
+
+                    previousSelectedDevice = null;
+                    deviceType = null;
+                    Location = null;
+                    sectionID = null;
+                } else if (deviceType.equalsIgnoreCase("41")) {
+                    if (secNodeSectionId != null && !secNodeSectionId.isEmpty()) {
+                        if (secNodeSectionId.get(sectionID) != null) {
+                            secNodeSectionId.get(sectionID).getPaint().setColor(Color.BLACK);
+                        }
+                    }
+
+                    Drawable drawable = getResources().getDrawable(R.drawable.wesc);
+                    Bitmap wind = drawableToBitmap(drawable);
+
+                    if (secNodeSectionId.get(sectionID) != null) {
+                        previousSelectedDevice.setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingFeaturesToBitmap(changeBgTransparentBitmapColor(wind, Color.BLACK), 0, 0, 0, 2)));
+                    } else {
+                        if (Location.equalsIgnoreCase("2")) {
+                            previousSelectedDevice.setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingFeaturesToBitmap(changeBgTransparentBitmapColor(wind, Color.BLACK), 80, 0, 0, 2)));
+                        } else {
+                            previousSelectedDevice.setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingFeaturesToBitmap(changeBgTransparentBitmapColor(wind, Color.BLACK), 0, 0, 80, 2)));
+                        }
+                    }
+
+                    previousSelectedDevice = null;
+                    deviceType = null;
+                    Location = null;
+                    sectionID = null;
+                } else if (deviceType.equalsIgnoreCase("18")) {
+                    if (secNodeSectionId != null && !secNodeSectionId.isEmpty()) {
+                        if (secNodeSectionId.get(sectionID) != null) {
+                            secNodeSectionId.get(sectionID).getPaint().setColor(Color.BLACK);
+                        }
+                    }
+
+                    Drawable drawable = getResources().getDrawable(R.drawable.shunt_reactor);
+                    Bitmap reactor = drawableToBitmap(drawable);
+
+                    if (secNodeSectionId.get(sectionID) != null) {
+                        previousSelectedDevice.setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingFeaturesToBitmap(changeBgTransparentBitmapColor(reactor, Color.BLACK), 0, 0, 0, 0)));
+                    } else {
+                        if (Location.equalsIgnoreCase("2")) {
+                            previousSelectedDevice.setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingFeaturesToBitmap(changeBgTransparentBitmapColor(reactor, Color.BLACK), 80, 0, 0, 0)));
+                        } else {
+                            previousSelectedDevice.setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingFeaturesToBitmap(changeBgTransparentBitmapColor(reactor, Color.BLACK), 0, 0, 80, 0)));
+                        }
+                    }
+
+                    previousSelectedDevice = null;
+                    deviceType = null;
+                    Location = null;
+                    sectionID = null;
+                } else if (deviceType.equalsIgnoreCase("99")) {
                     @SuppressLint("UseCompatLoadingForDrawables") Drawable drawable = getResources().getDrawable(R.drawable.dot);
                     Bitmap bitmap = drawableToBitmap(drawable);
                     previousSelectedDevice.setIcon(new BitmapDrawable(binding.map.getContext().getResources(), changeBgTransparentBitmapColor(bitmap, Color.BLACK)));
@@ -5429,18 +5505,21 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                     previousSelectedSection.setColor(Color.RED);
                     previousSelectedSection = null;
                     sectionType = null;
+                    RemoveIntermediateNodes();
                 } else if (sectionType.contains("2")) {
                     previousSelectedSection.setColor(Color.BLUE);
                     previousSelectedSection = null;
                     sectionType = null;
+                    RemoveIntermediateNodes();
                 } else if (sectionType.contains("23")) {
                     previousSelectedSection.setColor(Color.BLACK);
                     previousSelectedSection = null;
                     sectionType = null;
+                    RemoveIntermediateNodes();
                 }
             }
 
-            if (type.contains("8")) {
+            if (type.equalsIgnoreCase("8")) {
                 @SuppressLint("UseCompatLoadingForDrawables") Drawable drawable = getResources().getDrawable(R.drawable.breaker);
                 Bitmap bitmap = drawableToBitmap(drawable);
                 marker.setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBitmapColor(bitmap, Color.GREEN), 0, 90)));
@@ -5449,7 +5528,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                         secNodeSectionId.get(ID).getPaint().setColor(Color.GREEN);
                     }
                 }
-            } else if (type.contains("10")) {
+            } else if (type.equalsIgnoreCase("10")) {
                 @SuppressLint("UseCompatLoadingForDrawables")
                 Drawable drawable = getResources().getDrawable(R.drawable.reclosed);
                 Bitmap bitmap = drawableToBitmap(drawable);
@@ -5459,8 +5538,9 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                         secNodeSectionId.get(ID).getPaint().setColor(Color.GREEN);
                     }
                 }
-            } else if (type.contains("5")) {
-                @SuppressLint("UseCompatLoadingForDrawables") Drawable drawable = getResources().getDrawable(R.drawable.transformer);
+            } else if (type.equalsIgnoreCase("5")) {
+                @SuppressLint("UseCompatLoadingForDrawables")
+                Drawable drawable = getResources().getDrawable(R.drawable.transformer);
                 Bitmap bitmap = drawableToBitmap(drawable);
                 marker.setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBitmapColor(bitmap, Color.GREEN), 90, 0)));
                 if (secNodeSectionId != null && !secNodeSectionId.isEmpty()) {
@@ -5468,7 +5548,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                         secNodeSectionId.get(ID).getPaint().setColor(Color.GREEN);
                     }
                 }
-            } else if (type.contains("14")) {
+            } else if (type.equalsIgnoreCase("14")) {
                 Bitmap bitmap = OTFToBitmapConverter.convertOTFToBitmap(MapActivity.this, "L", 90f, Color.BLACK);
                 marker.setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBitmapColor(bitmap, Color.GREEN), 0, 90)));
                 if (secNodeSectionId != null && !secNodeSectionId.isEmpty()) {
@@ -5476,7 +5556,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                         secNodeSectionId.get(ID).getPaint().setColor(Color.GREEN);
                     }
                 }
-            } else if (type.contains("13")) {
+            } else if (type.equalsIgnoreCase("13")) {
                 Bitmap bitmap = OTFToBitmapConverter.convertOTFToBitmap(MapActivity.this, "D", 70f, Color.BLACK);
                 int paddingLeft = 0; // Left padding in pixels
                 int paddingTop = 0; // Top padding in pixels
@@ -5493,7 +5573,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                         secNodeSectionId.get(ID).getPaint().setColor(Color.GREEN);
                     }
                 }
-            } else if (type.contains("61")) {
+            } else if (type.equalsIgnoreCase("61")) {
                 if (secNodeSectionId.containsKey(ID)) {
                     marker.setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBgTransparentBitmapColor(BitmapImg.Shuntcapacitor(), Color.GREEN), 0, 0)));
                 } else {
@@ -5504,7 +5584,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                         secNodeSectionId.get(ID).getPaint().setColor(Color.GREEN);
                     }
                 }
-            } else if (type.contains("20")) {
+            } else if (type.equalsIgnoreCase("20")) {
                 int paddingPx = 0;
                 Bitmap paddedBitmap = Bitmap.createBitmap(BitmapImg.Spotload().getWidth() + paddingPx * 2, // Add padding to both sides
                         BitmapImg.Spotload().getHeight() + paddingPx * 2, Bitmap.Config.ARGB_8888);
@@ -5522,7 +5602,85 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                         secNodeSectionId.get(ID).getPaint().setColor(Color.GREEN);
                     }
                 }
-            } else if (type.contains("99")) {
+            } else if (type.equalsIgnoreCase("45")) {
+                if (secNodeSectionId != null && !secNodeSectionId.isEmpty()) {
+                    if (secNodeSectionId.get(ID) != null) {
+                        secNodeSectionId.get(ID).getPaint().setColor(Color.GREEN);
+                    }
+                }
+
+                Drawable drawable = getResources().getDrawable(R.drawable.photovoltaic_system);
+                Bitmap photoVolticDevice = drawableToBitmap(drawable);
+                if (secNodeSectionId.get(ID) != null) {
+                    marker.setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingFeaturesToBitmap(changeBgTransparentBitmapColor(photoVolticDevice, Color.GREEN), 0, 0, 0, 5)));
+                } else {
+                    if (location.equalsIgnoreCase("2")) {
+                        marker.setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingFeaturesToBitmap(changeBgTransparentBitmapColor(photoVolticDevice, Color.GREEN), 60, 0, 0, 5)));
+                    } else {
+                        marker.setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingFeaturesToBitmap(changeBgTransparentBitmapColor(photoVolticDevice, Color.GREEN), 0, 0, 60, 5)));
+                    }
+                }
+
+            } else if (type.equalsIgnoreCase("80")) {
+                if (secNodeSectionId != null && !secNodeSectionId.isEmpty()) {
+                    if (secNodeSectionId.get(ID) != null) {
+                        secNodeSectionId.get(ID).getPaint().setColor(Color.GREEN);
+                    }
+                }
+
+                Drawable drawable = getResources().getDrawable(R.drawable.bess);
+                Bitmap battry = drawableToBitmap(drawable);
+                if (secNodeSectionId.get(ID) != null) {
+                    marker.setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingFeaturesToBitmap(changeBgTransparentBitmapColor(battry, Color.GREEN), 0, 0, 0, 120)));
+                } else {
+                    if (location.equalsIgnoreCase("2")) {
+                        marker.setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingFeaturesToBitmap(changeBgTransparentBitmapColor(battry, Color.GREEN), 50, 0, 0, 120)));
+                    } else {
+                        marker.setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingFeaturesToBitmap(changeBgTransparentBitmapColor(battry, Color.GREEN), 0, 120, 50, 0)));
+                    }
+                }
+
+            } else if (type.equalsIgnoreCase("41")) {
+                if (secNodeSectionId != null && !secNodeSectionId.isEmpty()) {
+                    if (secNodeSectionId.get(ID) != null) {
+                        secNodeSectionId.get(ID).getPaint().setColor(Color.GREEN);
+                    }
+                }
+
+                Drawable drawable = getResources().getDrawable(R.drawable.wesc);
+                Bitmap wind = drawableToBitmap(drawable);
+
+                if (secNodeSectionId.get(ID) != null) {
+                    marker.setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingFeaturesToBitmap(changeBgTransparentBitmapColor(wind, Color.GREEN), 0, 0, 0, 2)));
+                } else {
+                    if (location.equalsIgnoreCase("2")) {
+                        marker.setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingFeaturesToBitmap(changeBgTransparentBitmapColor(wind, Color.GREEN), 80, 0, 0, 2)));
+                    } else {
+                        marker.setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingFeaturesToBitmap(changeBgTransparentBitmapColor(wind, Color.GREEN), 0, 0, 80, 2)));
+                    }
+                }
+
+            } else if (type.equalsIgnoreCase("18")) {
+                if (secNodeSectionId != null && !secNodeSectionId.isEmpty()) {
+                    if (secNodeSectionId.get(ID) != null) {
+                        secNodeSectionId.get(ID).getPaint().setColor(Color.GREEN);
+                    }
+                }
+
+                Drawable drawable = getResources().getDrawable(R.drawable.shunt_reactor);
+                Bitmap reactor = drawableToBitmap(drawable);
+
+                if (secNodeSectionId.get(ID) != null) {
+                    marker.setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingFeaturesToBitmap(changeBgTransparentBitmapColor(reactor, Color.GREEN), 0, 0, 0, 0)));
+                } else {
+                    if (location.equalsIgnoreCase("2")) {
+                        marker.setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingFeaturesToBitmap(changeBgTransparentBitmapColor(reactor, Color.GREEN), 80, 0, 0, 0)));
+                    } else {
+                        marker.setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingFeaturesToBitmap(changeBgTransparentBitmapColor(reactor, Color.GREEN), 0, 0, 80, 0)));
+                    }
+                }
+
+            } else if (type.equalsIgnoreCase("99")) {
                 @SuppressLint("UseCompatLoadingForDrawables") Drawable drawable1 = getResources().getDrawable(R.drawable.node);
                 Bitmap bitmap1 = drawableToBitmap(drawable1);
                 marker.setIcon(new BitmapDrawable(binding.map.getContext().getResources(), changeBgTransparentBitmapColor(bitmap1, Color.GREEN)));
@@ -5531,6 +5689,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
             previousSelectedDevice = marker;
             sectionID = ID;
             deviceType = type;
+            Location = location;
         } catch (Exception e) {
             e.printStackTrace();
         }
@@ -5539,24 +5698,27 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
     private void highlightSection(Polyline polyline, String type) {
         try {
             if (previousSelectedSection != null && sectionType != null) {
-                if (sectionType.contains("1")) {
+                if (sectionType.equalsIgnoreCase("1")) {
                     previousSelectedSection.setColor(Color.RED);
                     previousSelectedSection = null;
                     sectionType = null;
-                } else if (sectionType.contains("2")) {
+                    RemoveIntermediateNodes();
+                } else if (sectionType.equalsIgnoreCase("2")) {
                     previousSelectedSection.setColor(Color.BLUE);
                     previousSelectedSection = null;
                     sectionType = null;
-                } else if (sectionType.contains("23")) {
+                    RemoveIntermediateNodes();
+                } else if (sectionType.equalsIgnoreCase("23")) {
                     previousSelectedSection.setColor(Color.BLACK);
                     previousSelectedSection = null;
                     sectionType = null;
+                    RemoveIntermediateNodes();
                 }
             }
 
             if (previousSelectedDevice != null && deviceType != null) {
                 previousSelectedDevice.closeInfoWindow();
-                if (deviceType.contains("8")) {
+                if (deviceType.equalsIgnoreCase("8")) {
                     @SuppressLint("UseCompatLoadingForDrawables") Drawable drawable = getResources().getDrawable(R.drawable.breaker);
                     Bitmap bitmap = drawableToBitmap(drawable);
                     if (sectionID != null && !sectionID.isEmpty()) {
@@ -5570,7 +5732,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                     previousSelectedDevice.setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBitmapColor(bitmap, Color.BLACK), 0, 90)));
                     previousSelectedDevice = null;
                     deviceType = null;
-                } else if (deviceType.contains("10")) {
+                } else if (deviceType.equalsIgnoreCase("10")) {
                     @SuppressLint("UseCompatLoadingForDrawables")
                     Drawable drawable = getResources().getDrawable(R.drawable.reclosed);
                     Bitmap bitmap = drawableToBitmap(drawable);
@@ -5585,7 +5747,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                     previousSelectedDevice.setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBitmapColor(bitmap, Color.BLACK), 0, 90)));
                     previousSelectedDevice = null;
                     deviceType = null;
-                } else if (deviceType.contains("5")) {
+                } else if (deviceType.equalsIgnoreCase("5")) {
                     @SuppressLint("UseCompatLoadingForDrawables") Drawable drawable = getResources().getDrawable(R.drawable.transformer);
                     Bitmap bitmap = drawableToBitmap(drawable);
                     if (sectionID != null && !sectionID.isEmpty()) {
@@ -5599,7 +5761,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                     previousSelectedDevice.setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBitmapColor(bitmap, Color.BLACK), 90, 0)));
                     previousSelectedDevice = null;
                     deviceType = null;
-                } else if (deviceType.contains("14")) {
+                } else if (deviceType.equalsIgnoreCase("14")) {
                     if (sectionID != null && !sectionID.isEmpty()) {
                         if (secNodeSectionId != null && !secNodeSectionId.isEmpty()) {
                             if (secNodeSectionId.get(sectionID) != null) {
@@ -5612,7 +5774,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                     previousSelectedDevice.setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBitmapColor(bitmap, Color.BLACK), 0, 90)));
                     previousSelectedDevice = null;
                     deviceType = null;
-                } else if (deviceType.contains("13")) {
+                } else if (deviceType.equalsIgnoreCase("13")) {
                     Bitmap bitmap = OTFToBitmapConverter.convertOTFToBitmap(MapActivity.this, "D", 70f, Color.BLACK);
                     int paddingLeft = 0; // Left padding in pixels
                     int paddingTop = 0; // Top padding in pixels
@@ -5634,7 +5796,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                     previousSelectedDevice.setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBitmapColor(paddedBitmap, Color.BLACK), 90, 0)));
                     previousSelectedDevice = null;
                     deviceType = null;
-                } else if (deviceType.contains("61")) {
+                } else if (deviceType.equalsIgnoreCase("61")) {
                     if (sectionID != null && !sectionID.isEmpty()) {
                         if (secNodeSectionId != null && !secNodeSectionId.isEmpty()) {
                             if (secNodeSectionId.get(sectionID) != null) {
@@ -5646,7 +5808,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                     previousSelectedDevice.setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBgTransparentBitmapColor(BitmapImg.Shuntcapacitor(), Color.BLACK), 90, 0)));
                     previousSelectedDevice = null;
                     deviceType = null;
-                } else if (deviceType.contains("20")) {
+                } else if (deviceType.equalsIgnoreCase("20")) {
                     int paddingPx = 0;
                     Bitmap paddedBitmap = Bitmap.createBitmap(BitmapImg.Spotload().getWidth() + paddingPx * 2, // Add padding to both sides
                             BitmapImg.Spotload().getHeight() + paddingPx * 2, Bitmap.Config.ARGB_8888);
@@ -5670,7 +5832,102 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                         previousSelectedDevice = null;
                         deviceType = null;
                     }
-                } else if (deviceType.contains("99")) {
+                } else if (deviceType.equalsIgnoreCase("45")) {
+                    if (secNodeSectionId != null && !secNodeSectionId.isEmpty()) {
+                        if (secNodeSectionId.get(sectionID) != null) {
+                            secNodeSectionId.get(sectionID).getPaint().setColor(Color.BLACK);
+                        }
+                    }
+
+                    Drawable drawable = getResources().getDrawable(R.drawable.photovoltaic_system);
+                    Bitmap photoVolticDevice = drawableToBitmap(drawable);
+
+                    if (secNodeSectionId.get(sectionID) != null) {
+                        previousSelectedDevice.setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingFeaturesToBitmap(photoVolticDevice, 0, 0, 0, 5)));
+                    } else {
+                        if (Location.equalsIgnoreCase("2")) {
+                            previousSelectedDevice.setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingFeaturesToBitmap(photoVolticDevice, 60, 0, 0, 5)));
+                        } else {
+                            previousSelectedDevice.setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingFeaturesToBitmap(photoVolticDevice, 0, 0, 60, 5)));
+                        }
+                    }
+
+                    previousSelectedDevice = null;
+                    deviceType = null;
+                    Location = null;
+                    sectionID = null;
+                } else if (deviceType.equalsIgnoreCase("80")) {
+                    if (secNodeSectionId != null && !secNodeSectionId.isEmpty()) {
+                        if (secNodeSectionId.get(sectionID) != null) {
+                            secNodeSectionId.get(sectionID).getPaint().setColor(Color.BLACK);
+                        }
+                    }
+
+                    Drawable drawable = getResources().getDrawable(R.drawable.bess);
+                    Bitmap battry = drawableToBitmap(drawable);
+                    if (secNodeSectionId.get(sectionID) != null) {
+                        previousSelectedDevice.setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingFeaturesToBitmap(changeBgTransparentBitmapColor(battry, Color.BLACK), 0, 0, 0, 120)));
+                    } else {
+                        if (Location.equalsIgnoreCase("2")) {
+                            previousSelectedDevice.setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingFeaturesToBitmap(changeBgTransparentBitmapColor(battry, Color.BLACK), 50, 0, 0, 120)));
+                        } else {
+                            previousSelectedDevice.setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingFeaturesToBitmap(changeBgTransparentBitmapColor(battry, Color.BLACK), 0, 120, 50, 0)));
+                        }
+                    }
+
+                    previousSelectedDevice = null;
+                    deviceType = null;
+                    Location = null;
+                    sectionID = null;
+                } else if (deviceType.equalsIgnoreCase("41")) {
+                    if (secNodeSectionId != null && !secNodeSectionId.isEmpty()) {
+                        if (secNodeSectionId.get(sectionID) != null) {
+                            secNodeSectionId.get(sectionID).getPaint().setColor(Color.BLACK);
+                        }
+                    }
+
+                    Drawable drawable = getResources().getDrawable(R.drawable.wesc);
+                    Bitmap wind = drawableToBitmap(drawable);
+
+                    if (secNodeSectionId.get(sectionID) != null) {
+                        previousSelectedDevice.setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingFeaturesToBitmap(changeBgTransparentBitmapColor(wind, Color.BLACK), 0, 0, 0, 2)));
+                    } else {
+                        if (Location.equalsIgnoreCase("2")) {
+                            previousSelectedDevice.setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingFeaturesToBitmap(changeBgTransparentBitmapColor(wind, Color.BLACK), 80, 0, 0, 2)));
+                        } else {
+                            previousSelectedDevice.setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingFeaturesToBitmap(changeBgTransparentBitmapColor(wind, Color.BLACK), 0, 0, 80, 2)));
+                        }
+                    }
+
+                    previousSelectedDevice = null;
+                    deviceType = null;
+                    Location = null;
+                    sectionID = null;
+                } else if (deviceType.equalsIgnoreCase("18")) {
+                    if (secNodeSectionId != null && !secNodeSectionId.isEmpty()) {
+                        if (secNodeSectionId.get(sectionID) != null) {
+                            secNodeSectionId.get(sectionID).getPaint().setColor(Color.BLACK);
+                        }
+                    }
+
+                    Drawable drawable = getResources().getDrawable(R.drawable.shunt_reactor);
+                    Bitmap reactor = drawableToBitmap(drawable);
+
+                    if (secNodeSectionId.get(sectionID) != null) {
+                        previousSelectedDevice.setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingFeaturesToBitmap(changeBgTransparentBitmapColor(reactor, Color.BLACK), 0, 0, 0, 0)));
+                    } else {
+                        if (Location.equalsIgnoreCase("2")) {
+                            previousSelectedDevice.setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingFeaturesToBitmap(changeBgTransparentBitmapColor(reactor, Color.BLACK), 80, 0, 0, 0)));
+                        } else {
+                            previousSelectedDevice.setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingFeaturesToBitmap(changeBgTransparentBitmapColor(reactor, Color.BLACK), 0, 0, 80, 0)));
+                        }
+                    }
+
+                    previousSelectedDevice = null;
+                    deviceType = null;
+                    Location = null;
+                    sectionID = null;
+                } else if (deviceType.equalsIgnoreCase("99")) {
                     @SuppressLint("UseCompatLoadingForDrawables") Drawable drawable = getResources().getDrawable(R.drawable.dot);
                     Bitmap bitmap = drawableToBitmap(drawable);
                     previousSelectedDevice.setIcon(new BitmapDrawable(binding.map.getContext().getResources(), changeBgTransparentBitmapColor(bitmap, Color.BLACK)));
@@ -5682,6 +5939,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
             polyline.setColor(Color.GREEN);
             previousSelectedSection = polyline;
             sectionType = type;
+            AddIntermediateNodes();
         } catch (Exception e) {
             e.printStackTrace();
         }
@@ -7505,7 +7763,8 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                             object.optJSONObject("battery"),
                             object.optJSONObject("Reactor"),
                             object.optJSONObject("wind"),
-                            object.optJSONObject("Bus")
+                            object.optJSONObject("Bus"),
+                            object.optJSONObject("intermediatepoint")
                     };
 
                     for (JSONObject layer : layers) {
@@ -7589,6 +7848,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                             }
                         }
                     }
+
                     if (!object.getJSONObject("cables_data2").getJSONArray("features").toString().contains("[]") || !object.getJSONObject("oh_data2").getJSONArray("features").toString().contains("[]") || !object.getJSONObject("oh_data2").getJSONArray("features").toString().contains("[]") || !object.getJSONObject("HEADNODE").getJSONArray("features").toString().contains("[]")) {
 
                         if (!object.getJSONObject("HEADNODE").getJSONArray("features").toString().equals("[]")) {
@@ -7875,7 +8135,6 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                                             continentList.get(i).getDeviceList().add(type);
                                             continentList.get(i).setName("Breaker" + " " + "(" + continentList.get(i).getDeviceList().size() + ")");
                                         }
-
                                     }
                                 }
                             } else {
@@ -8221,6 +8480,20 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                                 NodeKml.parseGeoJSON(object.getJSONObject("node_data2").toString());
                                 KmlFeature.Styler styler = new NodeKmlStyler(Color.BLUE, binding.map, polylineMap);
                                 nodeOverLay = (FolderOverlay) NodeKml.mKmlRoot.buildOverlay(binding.map, null, styler, NodeKml);
+                            }
+                        }
+
+                        if (!object.getJSONObject("intermediatepoint").getJSONArray("features").toString().equals("[]")) {
+                            if (intermediateNodeKml != null) {
+                                intermediateNodeKml.parseGeoJSON(object.getJSONObject("intermediatepoint").toString());
+                                KmlFeature.Styler styler = new interMediateNode(Color.BLUE, binding.map, polylineMap);
+                                FolderOverlay folderOverlay = (FolderOverlay) intermediateNodeKml.mKmlRoot.buildOverlay(binding.map, null, styler, intermediateNodeKml);
+                                intermediateNodeOverLay.add(folderOverlay);
+                            } else {
+                                intermediateNodeKml = new KmlDocument();
+                                intermediateNodeKml.parseGeoJSON(object.getJSONObject("intermediatepoint").toString());
+                                KmlFeature.Styler styler = new interMediateNode(Color.BLUE, binding.map, polylineMap);
+                                intermediateNodeOverLay = (FolderOverlay) intermediateNodeKml.mKmlRoot.buildOverlay(binding.map, null, styler, intermediateNodeKml);
                             }
                         }
 
@@ -10828,9 +11101,6 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                         JsonObject jsonObject = new JsonObject();
                         jsonObject.addProperty("DeviceNumber", kmlPlacemark.getExtendedData("DeviceNumber"));
                         jsonObject.addProperty("DeviceType", kmlPlacemark.getExtendedData("DeviceType"));
-                        /*CableSnippet cableSnipet = new CableSnippet(MapActivity.this, kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("SectionId"), kmlPlacemark.getExtendedData("CableId"), kmlPlacemark.getExtendedData("Length"), kmlPlacemark.getExtendedData("Voltage"), jsonObject);
-                        cableSnipet.show();*/
-
                         CableMoreInfoDialog cableMoreInfoDialog = new CableMoreInfoDialog(MapActivity.this, kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("Voltage"), kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("DeviceType"));
                         cableMoreInfoDialog.show();
                         if (isTracing) {
@@ -11321,14 +11591,14 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                                 ReSetColor();
                             }
                         } else if (Config.isLoadAllocation) {
-                            highlightDevice(marker, "10", kmlPlacemark.getExtendedData("DeviceNumber"));
+                            highlightDevice(marker, "10", kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("Location"));
                             RecloserDialog recloserDialog = new RecloserDialog(MapActivity.this, kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("DeviceType"));
                             recloserDialog.show();
                             if (isTracing) {
                                 ReSetColor();
                             }
                         } else {
-                            highlightDevice(marker, "10", kmlPlacemark.getExtendedData("DeviceNumber"));
+                            highlightDevice(marker, "10", kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("Location"));
                             RecloserDialog recloserDialog = new RecloserDialog(MapActivity.this, kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("DeviceType"));
                             recloserDialog.show();
                             if (isTracing) {
@@ -11471,7 +11741,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                             ReSetColor();
                         }
                     } else {
-                        highlightDevice(marker1, "8", kmlPlacemark.getExtendedData("DeviceNumber"));
+                        highlightDevice(marker1, "8", kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("Location"));
                         BreakerDialog breakerDialog = new BreakerDialog(MapActivity.this, kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("Voltage"), kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("DeviceType"));
                         breakerDialog.show();
                         if (isTracing) {
@@ -11607,7 +11877,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                             ReSetColor();
                         }
                     } else {
-                        highlightDevice(marker1, "5", kmlPlacemark.getExtendedData("DeviceNumber"));
+                        highlightDevice(marker1, "5", kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("Location"));
                         TransformerDialog transformerDialog = new TransformerDialog(MapActivity.this, kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("Voltage"), kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("DeviceType"));
                         transformerDialog.show();
                         if (isTracing) {
@@ -11750,14 +12020,14 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                                 ReSetColor();
                             }
                         } else if (Config.isLoadAllocation) {
-                            highlightDevice(marker, "14", kmlPlacemark.getExtendedData("DeviceNumber"));
+                            highlightDevice(marker, "14", kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("Location"));
                             FuseDialog fuseDialog = new FuseDialog(MapActivity.this, kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("Voltage"), kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("DeviceType"));
                             fuseDialog.show();
                             if (isTracing) {
                                 ReSetColor();
                             }
                         } else {
-                            highlightDevice(marker, "14", kmlPlacemark.getExtendedData("DeviceNumber"));
+                            highlightDevice(marker, "14", kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("Location"));
                             FuseDialog fuseDialog = new FuseDialog(MapActivity.this, kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("Voltage"), kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("DeviceType"));
                             fuseDialog.show();
                             if (isTracing) {
@@ -11904,7 +12174,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                                 ReSetColor();
                             }
                         } else if (Config.isLoadAllocation) {
-                            highlightDevice(marker, "13", kmlPlacemark.getExtendedData("DeviceNumber"));
+                            highlightDevice(marker, "13", kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("Location"));
                             SwitchDialog switchDialog = new SwitchDialog(MapActivity.this, kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("Voltage"), kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("DeviceType"));
                             switchDialog.show();
 
@@ -11912,7 +12182,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                                 ReSetColor();
                             }
                         } else {
-                            highlightDevice(marker, "13", kmlPlacemark.getExtendedData("DeviceNumber"));
+                            highlightDevice(marker, "13", kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("Location"));
                             SwitchDialog switchDialog = new SwitchDialog(MapActivity.this, kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("Voltage"), kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("DeviceType"));
                             switchDialog.show();
                             if (isTracing) {
@@ -12024,14 +12294,14 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                             ReSetColor();
                         }
                     } else if (Config.isLoadAllocation) {
-                        highlightDevice(marker1, "61", kmlPlacemark.getExtendedData("DeviceNumber"));
+                        highlightDevice(marker1, "61", kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("Location"));
                         ShuntCapacitorDialog shuntCapacitorDialog = new ShuntCapacitorDialog(MapActivity.this, kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("Voltage"), kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("DeviceType"));
                         shuntCapacitorDialog.show();
                         if (isTracing) {
                             ReSetColor();
                         }
                     } else {
-                        highlightDevice(marker1, "61", kmlPlacemark.getExtendedData("DeviceNumber"));
+                        highlightDevice(marker1, "61", kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("Location"));
                         ShuntCapacitorDialog shuntCapacitorDialog = new ShuntCapacitorDialog(MapActivity.this, kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("Voltage"), kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("DeviceType"));
                         shuntCapacitorDialog.show();
                         if (isTracing) {
@@ -12169,7 +12439,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                                 ReSetColor();
                             }
                         } else if (Config.isLoadAllocation) {
-                            highlightDevice(marker, "20", kmlPlacemark.getExtendedData("DeviceNumber"));
+                            highlightDevice(marker, "20", kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("Location"));
                            /* if (spLineSectionList.contains(kmlPlacemark.getExtendedData("DeviceNumber"))) {
                                 marker.setIcon(new BitmapDrawable(mapView.getContext().getResources(), ResponseDataUtils.addPaddingToBitmap(changeBgTransparentBitmapColor(paddedBitmap, Color.GREEN), 0, 0)));
                                 if (!secNodeSectionId.isEmpty()) {
@@ -12191,7 +12461,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                                 ReSetColor();
                             }
                         } else {
-                            highlightDevice(marker, "20", kmlPlacemark.getExtendedData("DeviceNumber"));
+                            highlightDevice(marker, "20", kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("Location"));
                             SpotLoadDialog spotLoadDialog = new SpotLoadDialog(MapActivity.this, kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("DeviceType"));
                             spotLoadDialog.show();
                             if (isTracing) {
@@ -12350,11 +12620,10 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                 double fromY = Double.parseDouble(kmlPlacemark.getExtendedData("FromNode_Y_l"));
                 double toX = Double.parseDouble(kmlPlacemark.getExtendedData("ToNode_X_l"));
                 double toY = Double.parseDouble(kmlPlacemark.getExtendedData("ToNode_Y_l"));
-                int i = kmlPlacemark.mGeometry.mCoordinates.size() - 1;
-                GeoPoint geoPoint = new GeoPoint(kmlPoint.mCoordinates.get(i).getLatitude(), kmlPoint.mCoordinates.get(i).getLongitude());
+                int index = kmlPlacemark.mGeometry.mCoordinates.size() - 1;
+                GeoPoint geoPoint = new GeoPoint(kmlPoint.mCoordinates.get(index).getLatitude(), kmlPoint.mCoordinates.get(index).getLongitude());
                 marker.setPosition(geoPoint);
                 marker.setRelatedObject(kmlPlacemark);
-                //marker.setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_CENTER);
 
                 photoVolticSystemSectionId.put(kmlPlacemark.getExtendedData("DeviceNumber"), marker);
                 photoVolticSystemList.add(marker);
@@ -12375,26 +12644,48 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                 }
 
                 marker.setOnMarkerClickListener((clickedMarker, clickedMapView) -> {
-                    PhotoVoltaicSystemDialog dialog = new PhotoVoltaicSystemDialog(MapActivity.this, kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("DeviceType"));
-                    dialog.show();
-                    binding.map.invalidate();
-                    /*JsonObject jsonObject = new JsonObject();
-                    jsonObject.addProperty("DeviceNumber", kmlPlacemark.getExtendedData("DeviceNumber"));
-                    jsonObject.addProperty("DeviceType", kmlPlacemark.getExtendedData("DeviceType"));
-                    PhotoVoltaicSnippet photoVoltaicSnippet = new PhotoVoltaicSnippet(MapActivity.this,
-                            kmlPlacemark.getExtendedData("SectionId"),
-                            kmlPlacemark.getExtendedData("DeviceNumber"),
-                            kmlPlacemark.getExtendedData("EquipmentId"),
-                            kmlPlacemark.getExtendedData("NetworkId"),
-                            kmlPlacemark.getExtendedData("DeviceType"),
-                            jsonObject);
-                    photoVoltaicSnippet.show();*/
+                    networkId = kmlPlacemark.getExtendedData("NetworkId");
+                    nodeId = kmlPlacemark.getExtendedData("ToNodeId");
+
+                    if (prefManager.getUserType().contains("Edit")) {
+                        DelDeviceNumber = kmlPlacemark.getExtendedData("DeviceNumber");
+                        DelDevice.put(kmlPlacemark.getExtendedData("DeviceNumber"), marker);
+                    }
+
+                    if (Config.isLoadFlow) {
+                        highlightLoadFlowDevice(marker, "45", kmlPlacemark.getExtendedData("DeviceNumber"));
+                        LoadFlowBox loadFlowBox = new LoadFlowBox(mapView.getContext(), kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("DeviceType"), loadFlowList, kmlPlacemark.getExtendedData("EquipmentId"));
+                        loadFragment(loadFlowBox, "loadFlowBoxTag");
+                        if (isTracing) {
+                            ReSetColor();
+                        }
+                    } else if (Config.isShortCircuit) {
+                        highlightShortCircuitDevice(marker, "45", kmlPlacemark.getExtendedData("DeviceNumber"));
+                        ShortCircuitBox shortCircuitBox = new ShortCircuitBox(mapView.getContext(), shortCircuitList, kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("DeviceType"));
+                        loadFragment(shortCircuitBox, "shortCircuitBoxTag");
+                        if (isTracing) {
+                            ReSetColor();
+                        }
+                    } else if (Config.isLoadAllocation) {
+                        highlightDevice(marker, "45", kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("Location"));
+                        PhotoVoltaicSystemDialog photoVoltaicSystemDialog = new PhotoVoltaicSystemDialog(MapActivity.this, kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("DeviceType"));
+                        photoVoltaicSystemDialog.show();
+                        if (isTracing) {
+                            ReSetColor();
+                        }
+                    } else {
+                        highlightDevice(marker, "45", kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("Location"));
+                        PhotoVoltaicSystemDialog photoVoltaicSystemDialog = new PhotoVoltaicSystemDialog(MapActivity.this, kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("DeviceType"));
+                        photoVoltaicSystemDialog.show();
+                        if (isTracing) {
+                            ReSetColor();
+                        }
+                    }
                     mapView.invalidate();
                     return true;
                 });
 
             } catch (Exception e) {
-                ErrorPdfLogger.logCrash(MapActivity.this, e);
                 Log.d("Exception", e.getLocalizedMessage());
             }
         }
@@ -12448,9 +12739,6 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                 batterySectionId.put(kmlPlacemark.getExtendedData("DeviceNumber"), marker);
                 batteryList.add(marker);
 
-                //marker.setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingFeaturesToBitmap(battry, 0, 0, 0, 120)));
-                //marker.setRotation((float) ResponseDataUtils.calculateAngles(toY, toX, fromY, fromX));
-
                 if (spLineSectionList.contains(kmlPlacemark.getExtendedData("DeviceNumber"))) {
                     marker.setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingFeaturesToBitmap(battry, 0, 0, 0, 120)));
                     marker.setRotation((float) ResponseDataUtils.CalculateAng(fromY, toY, fromX, toX) + 90);
@@ -12464,8 +12752,43 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                 }
 
                 marker.setOnMarkerClickListener((clickedMarker, clickedMapView) -> {
-                    BatteryDeviceInfoDialog batteryDeviceInfoDialog = new BatteryDeviceInfoDialog(MapActivity.this, kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("DeviceType"));
-                    batteryDeviceInfoDialog.show();
+                    networkId = kmlPlacemark.getExtendedData("NetworkId");
+                    nodeId = kmlPlacemark.getExtendedData("ToNodeId");
+
+                    if (prefManager.getUserType().contains("Edit")) {
+                        DelDeviceNumber = kmlPlacemark.getExtendedData("DeviceNumber");
+                        DelDevice.put(kmlPlacemark.getExtendedData("DeviceNumber"), marker);
+                    }
+
+                    if (Config.isLoadFlow) {
+                        //highlightLoadFlowDevice(marker, "80", kmlPlacemark.getExtendedData("DeviceNumber"));
+                        LoadFlowBox loadFlowBox = new LoadFlowBox(mapView.getContext(), kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("DeviceType"), loadFlowList, kmlPlacemark.getExtendedData("EquipmentId"));
+                        loadFragment(loadFlowBox, "loadFlowBoxTag");
+                        if (isTracing) {
+                            ReSetColor();
+                        }
+                    } else if (Config.isShortCircuit) {
+                        //highlightShortCircuitDevice(marker, "80", kmlPlacemark.getExtendedData("DeviceNumber"));
+                        ShortCircuitBox shortCircuitBox = new ShortCircuitBox(mapView.getContext(), shortCircuitList, kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("DeviceType"));
+                        loadFragment(shortCircuitBox, "shortCircuitBoxTag");
+                        if (isTracing) {
+                            ReSetColor();
+                        }
+                    } else if (Config.isLoadAllocation) {
+                        highlightDevice(marker, "80", kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("Location"));
+                        BatteryDeviceInfoDialog batteryDeviceInfoDialog = new BatteryDeviceInfoDialog(MapActivity.this, kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("DeviceType"));
+                        batteryDeviceInfoDialog.show();
+                        if (isTracing) {
+                            ReSetColor();
+                        }
+                    } else {
+                        highlightDevice(marker, "80", kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("Location"));
+                        BatteryDeviceInfoDialog batteryDeviceInfoDialog = new BatteryDeviceInfoDialog(MapActivity.this, kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("DeviceType"));
+                        batteryDeviceInfoDialog.show();
+                        if (isTracing) {
+                            ReSetColor();
+                        }
+                    }
                     mapView.invalidate();
                     return true;
                 });
@@ -12517,15 +12840,12 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                 GeoPoint geoPoint = new GeoPoint(kmlPoint.mCoordinates.get(i).getLatitude(), kmlPoint.mCoordinates.get(i).getLongitude());
                 marker.setPosition(geoPoint);
                 marker.setRelatedObject(kmlPlacemark);
-                //marker.setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_CENTER);
 
                 WindSectionId.put(kmlPlacemark.getExtendedData("DeviceNumber"), marker);
                 WindList.add(marker);
 
                 Drawable drawable = getResources().getDrawable(R.drawable.wesc);
                 Bitmap wind = drawableToBitmap(drawable);
-                //marker.setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingFeaturesToBitmap(wind, 0, 0, 0, 0)));
-                // marker.setRotation((float) ResponseDataUtils.CalculateAng(fromY, toY, fromX, toX));
 
                 if (spLineSectionList.contains(kmlPlacemark.getExtendedData("DeviceNumber"))) {
                     marker.setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingFeaturesToBitmap(wind, 0, 0, 0, 2)));
@@ -12540,44 +12860,43 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                 }
 
                 marker.setOnMarkerClickListener((clickedMarker, clickedMapView) -> {
-
-                    WindDeviceInfoDialog dialog = new WindDeviceInfoDialog(MapActivity.this, kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("Voltage"), kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("DeviceType"));
-                    dialog.show();
-
-                   /* networkId = kmlPlacemark.getExtendedData("NetworkId");
+                    networkId = kmlPlacemark.getExtendedData("NetworkId");
                     nodeId = kmlPlacemark.getExtendedData("ToNodeId");
 
                     if (prefManager.getUserType().contains("Edit")) {
                         DelDeviceNumber = kmlPlacemark.getExtendedData("DeviceNumber");
-                        DelDevice.put(kmlPlacemark.getExtendedData("DeviceNumber"), clickedMarker);
+                        DelDevice.put(kmlPlacemark.getExtendedData("DeviceNumber"), marker);
                     }
 
                     if (Config.isLoadFlow) {
-                        highlightLoadFlowDevice(clickedMarker, kmlPlacemark.getExtendedData("DeviceType"), kmlPlacemark.getExtendedData("DeviceNumber"));
-                        LoadFlowBox loadFlowBox = new LoadFlowBox(clickedMapView.getContext(), kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("DeviceType"), loadFlowList, "");
+                        //highlightLoadFlowDevice(marker, "41", kmlPlacemark.getExtendedData("DeviceNumber"));
+                        LoadFlowBox loadFlowBox = new LoadFlowBox(mapView.getContext(), kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("DeviceType"), loadFlowList, kmlPlacemark.getExtendedData("EquipmentId"));
                         loadFragment(loadFlowBox, "loadFlowBoxTag");
+                        if (isTracing) {
+                            ReSetColor();
+                        }
                     } else if (Config.isShortCircuit) {
-                        highlightShortCircuitDevice(clickedMarker, kmlPlacemark.getExtendedData("DeviceType"), kmlPlacemark.getExtendedData("DeviceNumber"));
-                        ShortCircuitBox shortCircuitBox = new ShortCircuitBox(clickedMapView.getContext(), shortCircuitList, kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("DeviceType"));
+                        //highlightShortCircuitDevice(marker, "41", kmlPlacemark.getExtendedData("DeviceNumber"));
+                        ShortCircuitBox shortCircuitBox = new ShortCircuitBox(mapView.getContext(), shortCircuitList, kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("DeviceType"));
                         loadFragment(shortCircuitBox, "shortCircuitBoxTag");
+                        if (isTracing) {
+                            ReSetColor();
+                        }
+                    } else if (Config.isLoadAllocation) {
+                        highlightDevice(marker, "41", kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("Location"));
+                        WindDeviceInfoDialog dialog = new WindDeviceInfoDialog(MapActivity.this, kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("Voltage"), kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("DeviceType"));
+                        dialog.show();
+                        if (isTracing) {
+                            ReSetColor();
+                        }
                     } else {
-                        highlightDevice(clickedMarker, kmlPlacemark.getExtendedData("DeviceType"), kmlPlacemark.getExtendedData("DeviceNumber"));
-                        JsonObject jsonObject = new JsonObject();
-                        jsonObject.addProperty("DeviceNumber", kmlPlacemark.getExtendedData("DeviceNumber"));
-                        jsonObject.addProperty("DeviceType", kmlPlacemark.getExtendedData("DeviceType"));
-                        WindSnippet windSnippet = new WindSnippet(MapActivity.this,
-                                kmlPlacemark.getExtendedData("SectionId"),
-                                kmlPlacemark.getExtendedData("DeviceNumber"),
-                                kmlPlacemark.getExtendedData("EquipmentId"),
-                                kmlPlacemark.getExtendedData("NetworkId"),
-                                kmlPlacemark.getExtendedData("DeviceType"),
-                                jsonObject);
-                        windSnippet.show();
+                        highlightDevice(marker, "41", kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("Location"));
+                        WindDeviceInfoDialog dialog = new WindDeviceInfoDialog(MapActivity.this, kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("Voltage"), kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("DeviceType"));
+                        dialog.show();
+                        if (isTracing) {
+                            ReSetColor();
+                        }
                     }
-
-                    if (isTracing) {
-                        ReSetColor();
-                    }*/
                     mapView.invalidate();
                     return true;
                 });
@@ -12630,7 +12949,6 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                 GeoPoint geoPoint = new GeoPoint(kmlPoint.mCoordinates.get(i).getLatitude(), kmlPoint.mCoordinates.get(i).getLongitude());
                 marker.setPosition(geoPoint);
                 marker.setRelatedObject(kmlPlacemark);
-                // marker.setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_CENTER);
 
                 reactorSectionId.put(kmlPlacemark.getExtendedData("DeviceNumber"), marker);
                 reactorList.add(marker);
@@ -12653,11 +12971,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                 marker.setOnMarkerClickListener(new Marker.OnMarkerClickListener() {
                     @Override
                     public boolean onMarkerClick(Marker marker, MapView mapView) {
-
-                        ShuntReactorDialog dialog = new ShuntReactorDialog(MapActivity.this, kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("Voltage"), kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("DeviceType"));
-                        dialog.show();
-
-                       /* networkId = kmlPlacemark.getExtendedData("NetworkId");
+                        networkId = kmlPlacemark.getExtendedData("NetworkId");
                         nodeId = kmlPlacemark.getExtendedData("ToNodeId");
 
                         if (prefManager.getUserType().contains("Edit")) {
@@ -12666,41 +12980,34 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                         }
 
                         if (Config.isLoadFlow) {
-                            highlightLoadFlowDevice(marker, "18", kmlPlacemark.getExtendedData("DeviceNumber"));
+                            //highlightLoadFlowDevice(marker, "18", kmlPlacemark.getExtendedData("DeviceNumber"));
                             LoadFlowBox loadFlowBox = new LoadFlowBox(mapView.getContext(), kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("DeviceType"), loadFlowList, kmlPlacemark.getExtendedData("EquipmentId"));
                             loadFragment(loadFlowBox, "loadFlowBoxTag");
                             if (isTracing) {
                                 ReSetColor();
                             }
                         } else if (Config.isShortCircuit) {
-                            highlightShortCircuitDevice(marker, "18", kmlPlacemark.getExtendedData("DeviceNumber"));
+                            //highlightShortCircuitDevice(marker, "18", kmlPlacemark.getExtendedData("DeviceNumber"));
                             ShortCircuitBox shortCircuitBox = new ShortCircuitBox(mapView.getContext(), shortCircuitList, kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("DeviceType"));
                             loadFragment(shortCircuitBox, "shortCircuitBoxTag");
                             if (isTracing) {
                                 ReSetColor();
                             }
                         } else if (Config.isLoadAllocation) {
-                            highlightDevice(marker, "18", kmlPlacemark.getExtendedData("DeviceNumber"));
-                            JsonObject jsonObject = new JsonObject();
-                            jsonObject.addProperty("DeviceNumber", kmlPlacemark.getExtendedData("DeviceNumber"));
-                            jsonObject.addProperty("DeviceType", kmlPlacemark.getExtendedData("DeviceType"));
-                            ShuntReactorSnippet shuntReactorSnippet = new ShuntReactorSnippet(MapActivity.this, kmlPlacemark.getExtendedData("SectionId"), kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("EquipmentId"), kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("DeviceType"), jsonObject);
-                            shuntReactorSnippet.show();
+                            highlightDevice(marker, "18", kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("Location"));
+                            ShuntReactorDialog dialog = new ShuntReactorDialog(MapActivity.this, kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("Voltage"), kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("DeviceType"));
+                            dialog.show();
                             if (isTracing) {
                                 ReSetColor();
                             }
                         } else {
-                            highlightDevice(marker, "18", kmlPlacemark.getExtendedData("DeviceNumber"));
-                            JsonObject jsonObject = new JsonObject();
-                            jsonObject.addProperty("DeviceNumber", kmlPlacemark.getExtendedData("DeviceNumber"));
-                            jsonObject.addProperty("DeviceType", kmlPlacemark.getExtendedData("DeviceType"));
-                            ShuntReactorSnippet shuntReactorSnippet = new ShuntReactorSnippet(MapActivity.this, kmlPlacemark.getExtendedData("SectionId"), kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("EquipmentId"), kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("DeviceType"), jsonObject);
-                            shuntReactorSnippet.show();
+                            highlightDevice(marker, "18", kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("Location"));
+                            ShuntReactorDialog dialog = new ShuntReactorDialog(MapActivity.this, kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("Voltage"), kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("DeviceType"));
+                            dialog.show();
                             if (isTracing) {
                                 ReSetColor();
                             }
-                        }*/
-
+                        }
                         mapView.invalidate();
                         return true;
                     }
@@ -12750,9 +13057,11 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                 Bitmap bitmap = drawableToBitmap(drawable);
                 marker.setIcon(new BitmapDrawable(mapView.getContext().getResources(), bitmap));
 
-                if (prefManager.getUserType() != null && prefManager.getUserType().contains("Edit")) {
+                /*if (prefManager.getUserType() != null && prefManager.getUserType().contains("Edit")) {
                     marker.setDraggable(true);
-                }
+                }*/
+
+                marker.setDraggable(true);
 
                 String markerNodeId = kmlPlacemark.getExtendedData("NodeId");
                 marker.setId(markerNodeId);
@@ -12860,7 +13169,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                             ReSetColor();
                         }
                     } else {
-                        highlightDevice(marker1, "99", markerNodeId);
+                        highlightDevice(marker1, "99", markerNodeId, "0");
                         if (isTracing) {
                             ReSetColor();
                         }
@@ -12903,6 +13212,251 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
 
                         updateConnectedPolyLines(nodeId, newPosition);
                         updateConnectedDevices(nodeId, newPosition);
+
+                        mapView.invalidate();
+                    }
+                });
+
+            } catch (Exception e) {
+                ErrorPdfLogger.logCrash(MapActivity.this, e);
+                Log.d("Main", e.getMessage());
+            }
+        }
+
+        private void updateConnectedPolyLines(String nodeId, GeoPoint newPosition) {
+            Polyline startPolyline = polylineMap.get(nodeId + "_start");
+            Polyline endPolyline = polylineMap.get(nodeId + "_end");
+
+            if (startPolyline != null) {
+                List<GeoPoint> points = startPolyline.getPoints();
+                points.set(0, newPosition);
+                startPolyline.setPoints(points);
+
+                KmlPlacemark polylinePlacemark = (KmlPlacemark) startPolyline.getRelatedObject();
+                if (polylinePlacemark != null) {
+                    polylinePlacemark.setExtendedData("fromX", String.valueOf(newPosition.getLongitude()));
+                    polylinePlacemark.setExtendedData("fromy", String.valueOf(newPosition.getLatitude()));
+
+                    KmlLineString lineString = (KmlLineString) polylinePlacemark.mGeometry;
+                    if (lineString != null && !lineString.mCoordinates.isEmpty()) {
+                        lineString.mCoordinates.get(0).setLatitude(newPosition.getLatitude());
+                        lineString.mCoordinates.get(0).setLongitude(newPosition.getLongitude());
+                    }
+                }
+            }
+
+            if (endPolyline != null) {
+                List<GeoPoint> points = endPolyline.getPoints();
+                points.set(points.size() - 1, newPosition);
+                endPolyline.setPoints(points);
+
+                KmlPlacemark polylinePlacemark = (KmlPlacemark) endPolyline.getRelatedObject();
+                if (polylinePlacemark != null) {
+                    polylinePlacemark.setExtendedData("toX", String.valueOf(newPosition.getLongitude()));
+                    polylinePlacemark.setExtendedData("toY", String.valueOf(newPosition.getLatitude()));
+
+                    KmlLineString lineString = (KmlLineString) polylinePlacemark.mGeometry;
+                    if (lineString != null && !lineString.mCoordinates.isEmpty()) {
+                        lineString.mCoordinates.get(lineString.mCoordinates.size() - 1).setLatitude(newPosition.getLatitude());
+                        lineString.mCoordinates.get(lineString.mCoordinates.size() - 1).setLongitude(newPosition.getLongitude());
+                    }
+                }
+            }
+        }
+
+        @SuppressWarnings("unchecked")
+        private void updateConnectedDevices(String nodeId, GeoPoint newPosition) {
+            BiConsumer<Map<String, Marker>, String> updateDeviceMarker = (deviceMap, deviceType) -> {
+                for (Map.Entry<String, Marker> entry : deviceMap.entrySet()) {
+                    Marker deviceMarker = entry.getValue();
+                    Object relatedObject = deviceMarker.getRelatedObject();
+                    if (!(relatedObject instanceof KmlPlacemark)) {
+                        Log.w("NodeKml", deviceType + " marker's related object is not a KmlPlacemark: " + (relatedObject != null ? relatedObject.getClass().getSimpleName() : "null") + ", Marker ID: " + entry.getKey());
+                        continue;
+                    }
+
+                    KmlPlacemark devicePlacemark = (KmlPlacemark) relatedObject;
+                    String fromNodeId = devicePlacemark.getExtendedData("FromNodeId");
+                    String toNodeId = devicePlacemark.getExtendedData("ToNodeId");
+                    if (nodeId.equals(fromNodeId) || nodeId.equals(toNodeId)) {
+                        double fromX = parseDoubleSafe(devicePlacemark.getExtendedData("FromNode_X_l"));
+                        double fromY = parseDoubleSafe(devicePlacemark.getExtendedData("FromNode_Y_l"));
+                        double toX = parseDoubleSafe(devicePlacemark.getExtendedData("ToNode_X_l"));
+                        double toY = parseDoubleSafe(devicePlacemark.getExtendedData("ToNode_Y_l"));
+
+                        if (Double.isNaN(fromX) || Double.isNaN(fromY) || Double.isNaN(toX) || Double.isNaN(toY)) {
+                            Log.w("NodeKml", "Invalid node coordinates for " + deviceType);
+                            continue;
+                        }
+
+                        GeoPoint currentPos = deviceMarker.getPosition();
+                        double distanceTotal = Math.hypot(toX - fromX, toY - fromY);
+                        double distanceFromFromNode = Math.hypot(currentPos.getLongitude() - fromX, currentPos.getLatitude() - fromY);
+                        double t = (distanceTotal > 0) ? distanceFromFromNode / distanceTotal : 0;
+
+                        if (nodeId.equals(fromNodeId)) {
+                            fromX = newPosition.getLongitude();
+                            fromY = newPosition.getLatitude();
+                            devicePlacemark.setExtendedData("FromNode_X_l", String.valueOf(fromX));
+                            devicePlacemark.setExtendedData("FromNode_Y_l", String.valueOf(fromY));
+                        } else {
+                            toX = newPosition.getLongitude();
+                            toY = newPosition.getLatitude();
+                            devicePlacemark.setExtendedData("ToNode_X_l", String.valueOf(toX));
+                            devicePlacemark.setExtendedData("ToNode_Y_l", String.valueOf(toY));
+                        }
+
+                        double newX = fromX + t * (toX - fromX);
+                        double newY = fromY + t * (toY - fromY);
+                        GeoPoint newDevicePos = new GeoPoint(newY, newX);
+                        deviceMarker.setPosition(newDevicePos);
+
+                        KmlPoint kmlPoint = (KmlPoint) devicePlacemark.mGeometry;
+                        if (kmlPoint != null && !kmlPoint.mCoordinates.isEmpty()) {
+                            kmlPoint.mCoordinates.get(0).setLatitude(newY);
+                            kmlPoint.mCoordinates.get(0).setLongitude(newX);
+                        }
+                    }
+                }
+            };
+
+            updateDeviceMarker.accept(breakerSectionId, "Breaker");
+            updateDeviceMarker.accept(twoWindingTransformerSectionId, "Transformer");
+            updateDeviceMarker.accept(fuseSectionId, "Fuse");
+            updateDeviceMarker.accept(switchSectionId, "Switch");
+            updateDeviceMarker.accept(shuntCapacitorSectionId, "Capacitor");
+            updateDeviceMarker.accept(spotloadSectionId, "Spotload");
+
+            BiConsumer<Map<String, Polyline>, String> updateLine = (lineMap, lineType) -> {
+                for (Map.Entry<String, Polyline> entry : lineMap.entrySet()) {
+                    Polyline line = entry.getValue();
+                    Object relatedObject = line.getRelatedObject();
+                    if (!(relatedObject instanceof KmlPlacemark)) {
+                        Log.w("NodeKml", lineType + " polyline's related object is not a KmlPlacemark: " + (relatedObject != null ? relatedObject.getClass().getSimpleName() : "null") + ", Polyline ID: " + entry.getKey());
+                        continue;
+                    }
+
+                    KmlPlacemark linePlacemark = (KmlPlacemark) relatedObject;
+                    String fromNodeId = linePlacemark.getExtendedData("FromNodeId");
+                    String toNodeId = linePlacemark.getExtendedData("ToNodeId");
+
+                    if (nodeId.equals(fromNodeId) || nodeId.equals(toNodeId)) {
+                        List<GeoPoint> points = line.getPoints();
+                        KmlLineString lineString = (KmlLineString) linePlacemark.mGeometry;
+                        if (lineString == null || lineString.mCoordinates.isEmpty()) {
+                            Log.w("NodeKml", "Invalid KmlLineString for " + lineType + ", Polyline ID: " + entry.getKey());
+                            continue;
+                        }
+
+                        if (nodeId.equals(fromNodeId)) {
+                            points.set(0, newPosition);
+                            linePlacemark.setExtendedData("fromX", String.valueOf(newPosition.getLongitude()));
+                            linePlacemark.setExtendedData("fromy", String.valueOf(newPosition.getLatitude()));
+                            lineString.mCoordinates.get(0).setLatitude(newPosition.getLatitude());
+                            lineString.mCoordinates.get(0).setLongitude(newPosition.getLongitude());
+                        } else {
+                            points.set(points.size() - 1, newPosition);
+                            linePlacemark.setExtendedData("toX", String.valueOf(newPosition.getLongitude()));
+                            linePlacemark.setExtendedData("toY", String.valueOf(newPosition.getLatitude()));
+                            lineString.mCoordinates.get(lineString.mCoordinates.size() - 1).setLatitude(newPosition.getLatitude());
+                            lineString.mCoordinates.get(lineString.mCoordinates.size() - 1).setLongitude(newPosition.getLongitude());
+                        }
+
+                        line.setPoints(points);
+                    }
+                }
+            };
+
+            updateLine.accept(OhSectionId, "Overhead");
+            updateLine.accept(UnBalSectionId, "Unbalance");
+            updateLine.accept(secNodeSectionId, "SectionNode");
+            updateLine.accept(CaSectionId, "Cable");
+        }
+
+        private double parseDoubleSafe(String value) {
+            try {
+                return Double.parseDouble(value);
+            } catch (Exception e) {
+                return Double.NaN;
+            }
+        }
+
+        @Override
+        public void onLineString(Polyline polyline, KmlPlacemark kmlPlacemark, KmlLineString kmlLineString) {
+        }
+
+        @Override
+        public void onPolygon(Polygon polygon, KmlPlacemark kmlPlacemark, KmlPolygon kmlPolygon) {
+        }
+
+        @Override
+        public void onTrack(Polyline polyline, KmlPlacemark kmlPlacemark, KmlTrack kmlTrack) {
+        }
+
+        @Override
+        public void onFeature(Overlay overlay, KmlFeature kmlFeature) {
+        }
+    }
+
+    public class interMediateNode implements KmlFeature.Styler {
+        private int mColor;
+        private MapView mapView;
+        private Map<String, Polyline> polylineMap;
+
+
+        @SuppressWarnings("unchecked")
+        public interMediateNode(int mColor, MapView mapView, Map<String, Polyline> polylineMap) {
+            this.mColor = mColor;
+            this.mapView = mapView;
+            this.polylineMap = polylineMap;
+        }
+
+        @Override
+        public void onPoint(Marker marker, KmlPlacemark kmlPlacemark, KmlPoint kmlPoint) {
+            try {
+                int i = kmlPlacemark.mGeometry.mCoordinates.size() - 1;
+                GeoPoint geoPoint = new GeoPoint(kmlPoint.mCoordinates.get(i).getLatitude(), kmlPoint.mCoordinates.get(i).getLongitude());
+                marker.setPosition(geoPoint);
+                marker.setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_CENTER);
+
+                @SuppressLint("UseCompatLoadingForDrawables")
+                Drawable drawable = mapView.getContext().getResources().getDrawable(R.drawable.dot);
+                Bitmap bitmap = drawableToBitmap(drawable);
+                marker.setIcon(new BitmapDrawable(mapView.getContext().getResources(), ResponseDataUtils.changeBgTransparentBitmapColor(bitmap, Color.RED)));
+
+                /*if (prefManager.getUserType() != null && prefManager.getUserType().contains("Edit")) {
+                    marker.setDraggable(true);
+                }*/
+
+                marker.setDraggable(true);
+
+                marker.setOnMarkerDragListener(new Marker.OnMarkerDragListener() {
+                    @Override
+                    public void onMarkerDragStart(Marker marker) {
+                    }
+
+                    @Override
+                    public void onMarkerDrag(Marker marker) {
+                        mapView.invalidate();
+                    }
+
+                    @Override
+                    public void onMarkerDragEnd(Marker marker) {
+                        GeoPoint newPosition = marker.getPosition();
+                        String nodeId = marker.getId();
+
+                        kmlPlacemark.setExtendedData("CoordX", String.valueOf(newPosition.getLongitude()));
+                        kmlPlacemark.setExtendedData("CoordY", String.valueOf(newPosition.getLatitude()));
+                        kmlPoint.mCoordinates.get(i).setLatitude(newPosition.getLatitude());
+                        kmlPoint.mCoordinates.get(i).setLongitude(newPosition.getLongitude());
+
+                        newSectionGeoPointList.clear();
+                        coordinateList.clear();
+                        newSectionGeoPointList.add(newPosition);
+                        coordinateList.add(newPosition);
+
+                        updateConnectedPolyLines(nodeId, newPosition);
+                        //updateConnectedDevices(nodeId, newPosition);
 
                         mapView.invalidate();
                     }
