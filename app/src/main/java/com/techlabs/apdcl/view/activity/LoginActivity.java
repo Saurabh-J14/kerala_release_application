@@ -155,7 +155,7 @@ public class LoginActivity extends AppCompatActivity {
         jsonObject.addProperty("user_id", userName);
         jsonObject.addProperty("password", passWord);
         ApiInterface apiInterface = RetrofitClient.getClient(this).create(ApiInterface.class);
-        Call<LoginModel> call = apiInterface.getLogin(jsonObject);
+        Call<LoginModel> call = apiInterface.login(jsonObject);
         call.enqueue(new Callback<LoginModel>() {
             @Override
             public void onResponse(@NonNull Call<LoginModel> call, @NonNull Response<LoginModel> response) {
@@ -173,7 +173,6 @@ public class LoginActivity extends AppCompatActivity {
                                 prefManager.setName(loginModel.getName());
                                 prefManager.setEmail(loginModel.getEmail());
                                 prefManager.setLastLogin(loginModel.getStartTime());
-
                                 getProjectList(loginModel.getUsername());
                                 startActivity(new Intent(LoginActivity.this, SplashScreen.class));
                                 finish();
@@ -182,7 +181,7 @@ public class LoginActivity extends AppCompatActivity {
                                 binding.passwordEdtTxt.setVisibility(View.VISIBLE);
                                 binding.imgVisible.setVisibility(View.VISIBLE);
                                 binding.loginBtn.setVisibility(View.VISIBLE);
-                                Snackbar snack = Snackbar.make(findViewById(android.R.id.content), "Incorrect username and password", Snackbar.LENGTH_SHORT);
+                                Snackbar snack = Snackbar.make(findViewById(android.R.id.content), getString(R.string.error_msg), Snackbar.LENGTH_SHORT);
                                 snack.show();
                             }
                         }
@@ -191,7 +190,6 @@ public class LoginActivity extends AppCompatActivity {
                         Log.d("Exception", Objects.requireNonNull(e.getLocalizedMessage()));
                     }
                 } else {
-                    ErrorPdfLogger.logApiError(LoginActivity.this, "POST", "AdminPanel/user/login/", "HTTP " + response.code() + " : " + response.message());
                     binding.userNameEdtTxt.setVisibility(View.VISIBLE);
                     binding.passwordEdtTxt.setVisibility(View.VISIBLE);
                     binding.imgVisible.setVisibility(View.VISIBLE);
@@ -216,7 +214,7 @@ public class LoginActivity extends AppCompatActivity {
 
     private void getProjectList(String userId) {
         ApiInterface apiInterface = RetrofitClient.getClient(this).create(ApiInterface.class);
-        Call<ProjectModel> call = apiInterface.getProject(userId);
+        Call<ProjectModel> call = apiInterface.project(userId);
         call.enqueue(new Callback<ProjectModel>() {
             @Override
             public void onResponse(@NonNull Call<ProjectModel> call, @NonNull Response<ProjectModel> response) {

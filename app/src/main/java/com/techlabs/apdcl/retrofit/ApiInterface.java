@@ -9,7 +9,6 @@ import com.techlabs.apdcl.models.Line.Overhead;
 import com.techlabs.apdcl.models.Line.Unbalanced;
 import com.techlabs.apdcl.models.LoginModel;
 import com.techlabs.apdcl.models.Logout;
-import com.techlabs.apdcl.models.NetworkResponse;
 import com.techlabs.apdcl.models.PhaseStatus;
 import com.techlabs.apdcl.models.ProjectModel;
 import com.techlabs.apdcl.models.ReportNameModel;
@@ -53,7 +52,6 @@ import okhttp3.ResponseBody;
 import retrofit2.Call;
 import retrofit2.http.Body;
 import retrofit2.http.GET;
-import retrofit2.http.Header;
 import retrofit2.http.POST;
 import retrofit2.http.Query;
 import retrofit2.http.Url;
@@ -61,13 +59,13 @@ import retrofit2.http.Url;
 public interface ApiInterface {
 
     @POST("AdminPanel/user/loginNew/")
-    Call<LoginModel> getLogin(@Body JsonObject jsonObject);
+    Call<LoginModel> login(@Body JsonObject jsonObject);
 
     @POST("AdminPanel/user/logout/")
     Call<Logout> logout(@Body JsonObject jsonObject);
 
     @GET("Project/")
-    Call<ProjectModel> getProject(@Query("user_id") String userId);
+    Call<ProjectModel> project(@Query("user_id") String userId);
 
     @POST("dashboard/")
     Call<DashBoardModel> getDashboardData(@Body JsonObject jsonObject);
@@ -144,7 +142,6 @@ public interface ApiInterface {
     @POST("topology/")
     Call<Topology> getTopologyData(@Body JsonObject jsonObject);
 
-    //Load Allocation Analysis
     @POST("Selected_Feeder/")
     Call<ResponseBody> getSelectedFeeder(@Body JsonObject jsonObject);
 
@@ -153,10 +150,6 @@ public interface ApiInterface {
 
     @POST("analysis_information/")
     Call<AnalysisInformationModel> AnalysisInformatio(@Body JsonObject jsonObject);
-
-    //Load Flow Analysis
-   /* @GET
-    Call<LoadFlowAnalysis> analysisData(@Url String url);*/
 
     @POST("loadflow/")
     Call<LoadFlowModel> LoadFlow(@Body JsonObject jsonObject);
@@ -188,7 +181,6 @@ public interface ApiInterface {
     @POST("report/")
     Call<OverLoadTransformerReport> getOverLoadTransformerReport(@Body JsonObject jsonObject);
 
-    //Short Circuit Analysis
     @POST("shortcircuit/")
     Call<ShortCircuitModel> ShortCircuit(@Body JsonObject jsonObject);
 
@@ -203,9 +195,6 @@ public interface ApiInterface {
 
     @POST("report/")
     Call<ResponseBody> downloadExcel(@Body JsonObject jsonObject);
-
-    @POST("networklist/")
-    Call<NetworkResponse> getNetwork(@Header("Authorization") String accessToken);
 
     @POST("networklist/")
     Call<NewConnectionModel> getNewConnectionData(@Body JsonObject jsonObject);

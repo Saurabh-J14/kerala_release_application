@@ -177,7 +177,7 @@ public class DashboardFragment extends Fragment {
         }
 
         ApiInterface apiInterface = RetrofitClient.getClient(requireContext()).create(ApiInterface.class);
-        projectCall = apiInterface.getProject(prefManager.getUserName());
+        projectCall = apiInterface.project(prefManager.getUserName());
 
         projectCall.enqueue(new Callback<ProjectModel>() {
             @Override
