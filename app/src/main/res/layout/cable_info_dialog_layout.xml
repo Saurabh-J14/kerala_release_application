@@ -280,7 +280,7 @@
                         android:background="@color/bg"/>
 
                     <LinearLayout
-                        android:visibility="gone"
+                        android:visibility="visible"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:orientation="horizontal"
@@ -298,15 +298,16 @@
                             android:textSize="12sp"
                             android:textStyle="bold" />
 
-                        <Spinner
-                            android:id="@+id/typeSpinnertv"
+                        <AutoCompleteTextView
+                            android:id="@+id/SpinnerTvType"
                             style="@style/tag_spinner_style"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_centerVertical="true"
                             android:layout_weight="0.83"
+                            android:textSize="12sp"
                             android:gravity="center_vertical"
-                            android:padding="4sp"
+                            android:padding="2sp"
                             android:prompt="@string/defaults"
                             android:spinnerMode="dropdown" />
 
@@ -1109,7 +1110,7 @@
                     android:visibility="gone">
 
                     <LinearLayout
-                        android:visibility="gone"
+                        android:visibility="visible"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:orientation="horizontal"
@@ -1127,17 +1128,18 @@
                             android:textSize="12sp"
                             android:textStyle="bold" />
 
-                        <TextView
-                            android:id="@+id/overheadTye_tv"
+                        <AutoCompleteTextView
+                            android:id="@+id/typeSpinner"
+                            style="@style/tag_spinner_style"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_weight="0.92"
-                            android:padding="4sp"
-                            android:text=""
-                            android:background="@drawable/edt_txt_background"
-                            android:textColor="@color/black"
+                            android:layout_centerVertical="true"
+                            android:layout_weight="0.83"
+                            android:gravity="center_vertical"
+                            android:padding="2sp"
                             android:textSize="12sp"
-                            android:textStyle="bold" />
+                            android:prompt="@string/defaults"
+                            android:spinnerMode="dropdown" />
 
                     </LinearLayout>
 
