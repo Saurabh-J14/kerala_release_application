@@ -4,6 +4,7 @@ import android.annotation.SuppressLint;
 import android.app.Dialog;
 import android.content.Context;
 import android.os.Bundle;
+import android.util.Log;
 import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -18,6 +19,7 @@ import androidx.annotation.NonNull;
 import com.airbnb.lottie.LottieAnimationView;
 import com.google.android.material.snackbar.Snackbar;
 import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.techlabs.apdcl.R;
 import com.techlabs.apdcl.Utils.PrefManager;
@@ -28,6 +30,7 @@ import com.techlabs.apdcl.models.Line.Unbalanced;
 import com.techlabs.apdcl.models.del.UpdateDeviceModel;
 import com.techlabs.apdcl.retrofit.ApiInterface;
 import com.techlabs.apdcl.retrofit.RetrofitClient;
+import com.techlabs.apdcl.view.activity.MapActivity;
 
 import java.util.Arrays;
 import java.util.Objects;
@@ -35,6 +38,7 @@ import java.util.Objects;
 import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
+import retrofit2.Retrofit;
 
 public class UnbalanceMoreInfoDialog extends Dialog {
 
@@ -47,13 +51,18 @@ public class UnbalanceMoreInfoDialog extends Dialog {
     private String deviceNumber;
     private String deviceType;
     private String[] statusList = {"Connected", "Disconnected"};
+    private String voltage;
+    private String currentDeviceType;
+    private String[] typeList = {"Cable", "OverHead", "Unbalance"};
 
-    public UnbalanceMoreInfoDialog(@NonNull Context context, String networkId, String deviceNumber, String deviceType) {
+    public UnbalanceMoreInfoDialog(@NonNull Context context, String networkId, String voltage, String deviceNumber, String deviceType) {
         super(context);
         this.mainContext = context;
         this.networkId = networkId;
+        this.voltage = voltage;
         this.deviceNumber = deviceNumber;
         this.deviceType = deviceType;
+        this.currentDeviceType = deviceType;
     }
 
     @SuppressLint({"UseCompatLoadingForDrawables", "SetTextI18n"})
@@ -129,6 +138,27 @@ public class UnbalanceMoreInfoDialog extends Dialog {
         binding.statusTv.setOnClickListener(v -> binding.statusTv.showDropDown());
         binding.unbalanceLineIdTv.setThreshold(0);
         binding.unbalanceLineIdTv.setOnClickListener(v -> binding.unbalanceLineIdTv.showDropDown());
+
+        ArrayAdapter<String> typeAdapter = new ArrayAdapter<>(mainContext, R.layout.custom_spinner, typeList);
+        typeAdapter.setDropDownViewResource(R.layout.custom_spinner);
+        binding.typeSpinnertv.setAdapter(typeAdapter);
+        binding.typeSpinnertv.setOnClickListener(v -> binding.typeSpinnertv.showDropDown());
+
+        binding.typeSpinnertv.setOnItemClickListener((parent, view, position, id) -> {
+            String selectedType = parent.getItemAtPosition(position).toString();
+
+            switch (selectedType) {
+                case "Cable":
+                    deviceType = "1";
+                    break;
+                case "OverHead":
+                    deviceType = "2";
+                    break;
+                case "Unbalance":
+                    deviceType = "23";
+                    break;
+            }
+        });
 
         binding.okbtns.setOnClickListener(view -> checkDetails());
 
@@ -228,6 +258,18 @@ public class UnbalanceMoreInfoDialog extends Dialog {
                                 if (!unbalanced.getOutput().getStatus().toString().isEmpty() && !unbalanced.getOutput().getStatus().toString().equals("null") && unbalanced.getOutput().getStatus() != null) {
                                     binding.statusTv.setSelection(unbalanced.getOutput().getStatus() == 0 ? 0 : 1);
                                 }*/
+
+                                if (unbalanced.getOutput().getDeviceType() != null) {
+                                    if (unbalanced.getOutput().getDeviceType() == 1) {
+                                        binding.typeSpinnertv.setText("Cable",false);
+                                    } else if (unbalanced.getOutput().getDeviceType() == 2) {
+                                        binding.typeSpinnertv.setText("OverHead",false);
+                                    } else if (unbalanced.getOutput().getDeviceType() == 23) {
+                                        binding.typeSpinnertv.setText("Unbalance",false);
+                                    }
+                                } else {
+                                    binding.typeSpinnertv.setText("UNDEFINED");
+                                }
 
                                 ArrayAdapter<String> statusAdapter = new ArrayAdapter<>(mainContext, R.layout.custom_spinner, statusList);
                                 statusAdapter.setDropDownViewResource(R.layout.custom_spinner);
@@ -537,7 +579,28 @@ public class UnbalanceMoreInfoDialog extends Dialog {
         } else {
             String deviceNumber = binding.deviceNumberTv.getText().toString().trim();
             String statusCode = status.equals("Connected") ? "0" : "1";
-            String deviceType = "2";
+            String selectedType = binding.typeSpinnertv.getText().toString().trim();
+
+            final String newDeviceType;
+
+            if (selectedType.equals("Cable")) {
+                newDeviceType = "1";
+            } else if (selectedType.equals("Overhead")) {
+                newDeviceType = "2";
+            } else if (selectedType.equals("Unbalance")) {
+                newDeviceType = "23";
+            } else {
+                newDeviceType = currentDeviceType;
+            }
+
+            boolean isTypeChanged = !newDeviceType.equals(currentDeviceType);
+
+            String lengthValue;
+            if (binding.lengthTv.getText() != null) {
+                lengthValue = binding.lengthTv.getText().toString().replace(" m", "").trim();
+            } else {
+                lengthValue = "0";
+            }
             String cymdbnet = prefManager.getDBName() != null ? prefManager.getDBName() : "";
 
             if (networkId == null) {
@@ -546,8 +609,10 @@ public class UnbalanceMoreInfoDialog extends Dialog {
             }
 
             if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(mainContext)) {
-                if (prefManager.getUserType() != null && prefManager.getUserType().contains("Edit")) {
-                    updateDevice(networkId, deviceType, deviceNumber, id, statusCode, cymdbnet);
+                if (isTypeChanged) {
+                    updateLineType(id, newDeviceType, deviceNumber, cymdbnet, statusCode, binding.sectionTv.getText().toString(), "1", "1", lengthValue);
+                } else {
+                    updateDevice(networkId, currentDeviceType, deviceNumber, id, statusCode, cymdbnet);
                 }
             } else {
                 final Dialog dialog = new Dialog(mainContext);
@@ -560,7 +625,12 @@ public class UnbalanceMoreInfoDialog extends Dialog {
                 retryBtn.setOnClickListener(view -> {
                     if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(mainContext)) {
                         if (prefManager.getUserType() != null && prefManager.getUserType().contains("Edit")) {
-                            updateDevice(networkId, deviceType, deviceNumber, id, statusCode, cymdbnet);
+                            if (isTypeChanged) {
+                                updateLineType(id, newDeviceType, deviceNumber, cymdbnet, statusCode, binding.sectionTv.getText().toString(), "1", "1", lengthValue);
+
+                            } else {
+                                updateDevice(networkId, currentDeviceType, deviceNumber, id, statusCode, cymdbnet);
+                            }
                         }
                         dialog.dismiss();
                     }
@@ -612,6 +682,87 @@ public class UnbalanceMoreInfoDialog extends Dialog {
             @Override
             public void onFailure(@NonNull Call<UpdateDeviceModel> call, @NonNull Throwable t) {
                 showErrorToast(mainContext.getString(R.string.error), mainContext.getString(R.string.error_msg));
+            }
+        });
+    }
+    private void updateLineType(String eqp, String deviceType, String deviceNumber, String dbName, String status, String sectionId, String phase, String location, String length) {
+        JsonObject jsonObject1 = new JsonObject();
+        jsonObject1.addProperty("NetworkId", networkId);
+        jsonObject1.addProperty("Username", prefManager.getUserName());
+        jsonObject1.addProperty("DeviceNumber", deviceNumber);
+        jsonObject1.addProperty("SectionID", sectionId);
+        jsonObject1.addProperty("DeviceType", deviceType);
+        jsonObject1.addProperty("Phase", phase);
+        jsonObject1.addProperty("Location", location);
+        jsonObject1.addProperty("Status", Integer.parseInt(status));
+        try {
+            jsonObject1.addProperty("Length", Double.parseDouble(length));
+        } catch (Exception e) {
+            jsonObject1.addProperty("Length", length);
+        }
+        jsonObject1.addProperty("CYMDBNET", dbName);
+        jsonObject1.addProperty("ID", eqp);
+        jsonObject1.addProperty("is_switch", true);
+        JsonArray jsonArray1 = new JsonArray();
+        jsonArray1.add(jsonObject1);
+        JsonObject jsonObject2 = new JsonObject();
+        jsonObject2.add("Data", jsonArray1);
+        Retrofit retrofit = RetrofitClient.getClient(mainContext);
+        ApiInterface apiInterface = retrofit.create(ApiInterface.class);
+        Call<UpdateDeviceModel> call = apiInterface.deviceUpdate(jsonObject2);
+        call.enqueue(new Callback<UpdateDeviceModel>() {
+            @Override
+            public void onResponse(@NonNull Call<UpdateDeviceModel> call, @NonNull Response<UpdateDeviceModel> response) {
+                if (response.code() == 200) {
+
+                    try {
+                        UpdateDeviceModel updateModel = response.body();
+                        String message = "Device switched successfully";
+
+                        if (updateModel != null && updateModel.getResults() != null && !updateModel.getResults().isEmpty()) {
+                            message = updateModel.getResults().get(0).getMessage();
+                        }
+
+                        if (response.code() == 200) {
+                            String newDeviceNumberValue = deviceNumber;
+                            if (updateModel != null && updateModel.getOutput() != null) {
+                                for (java.util.Map.Entry<String, JsonElement> entry : updateModel.getOutput().entrySet()) {
+                                    JsonObject featureCollection = entry.getValue().getAsJsonObject();
+                                    if (featureCollection.has("features") && featureCollection.getAsJsonArray("features").size() > 0) {
+                                        JsonObject properties = featureCollection.getAsJsonArray("features").get(0).getAsJsonObject().getAsJsonObject("properties");
+                                        if (properties != null && properties.has("DeviceNumber")) {
+                                            newDeviceNumberValue = properties.get("DeviceNumber").getAsString();
+                                        }
+                                        break;
+                                    }
+                                }
+                            }
+
+                            final String newDeviceNumber = newDeviceNumberValue;
+
+                            if (mainContext instanceof MapActivity) {
+                                ((MapActivity) mainContext).switchLineType(currentDeviceType, deviceType, deviceNumber, newDeviceNumber, networkId, sectionId, eqp, length, voltage);
+                            }
+
+                            Snackbar.make(binding.getRoot(), message, Snackbar.LENGTH_LONG).show();
+                            dismiss();
+
+                        } else {
+                            Snackbar.make(binding.getRoot(), message, Snackbar.LENGTH_LONG).show();
+                        }
+
+                    } catch (Exception e) {
+                        Log.d("Exception", e.getMessage());
+                    }
+
+                } else {
+                    Snackbar.make(binding.getRoot(), response.message() + " - " + response.code(), Snackbar.LENGTH_LONG).setAction("Retry", v -> updateLineType(eqp, deviceType, deviceNumber, dbName, status, sectionId, phase, location, length)).show();
+                }
+            }
+
+            @Override
+            public void onFailure(@NonNull Call<UpdateDeviceModel> call, @NonNull Throwable t) {
+                Snackbar.make(binding.getRoot(), mainContext.getString(R.string.error_msg), Snackbar.LENGTH_LONG).setAction("Retry", v -> updateLineType(eqp, deviceType, deviceNumber, dbName, status, sectionId, phase, location, length)).show();
             }
         });
     }

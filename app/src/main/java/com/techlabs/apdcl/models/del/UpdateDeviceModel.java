@@ -1,5 +1,6 @@
 package com.techlabs.apdcl.models.del;
 
+import com.google.gson.JsonObject;
 import com.google.gson.annotations.Expose;
 import com.google.gson.annotations.SerializedName;
 
@@ -13,6 +14,10 @@ public class UpdateDeviceModel {
     @SerializedName("status")
     @Expose
     private Integer status;
+
+    @SerializedName("output")
+    @Expose
+    private JsonObject output;
 
     public List<Result> getResults() {
         return results;
@@ -28,6 +33,14 @@ public class UpdateDeviceModel {
 
     public void setStatus(Integer status) {
         this.status = status;
+    }
+
+    public JsonObject getOutput() {
+        return output;
+    }
+
+    public void setOutput(JsonObject output) {
+        this.output = output;
     }
 
     public class Result {
