@@ -117,29 +117,6 @@
                 android:visibility="gone">
 
                 <ImageButton
-                    android:id="@+id/zoom_out"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="7dp"
-                    android:background="@null"
-                    android:paddingLeft="2sp"
-                    android:paddingRight="2sp"
-                    android:src="@drawable/minimum"
-                    app:tint="@color/blue" />
-
-                <ImageButton
-                    android:id="@+id/zoom_in"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="7dp"
-                    android:layout_marginBottom="7dp"
-                    android:background="@null"
-                    android:paddingLeft="2sp"
-                    android:paddingRight="2sp"
-                    android:src="@drawable/maximum"
-                    app:tint="@color/blue" />
-
-                <ImageButton
                     android:id="@+id/upTracing"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
@@ -162,17 +139,6 @@
                     app:tint="@color/blue" />
 
                 <ImageButton
-                    android:id="@+id/location_marker"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="7dp"
-                    android:background="@null"
-                    android:paddingLeft="2sp"
-                    android:paddingRight="2sp"
-                    android:src="@drawable/location_markers"
-                    app:tint="@color/blue" />
-
-                <ImageButton
                     android:id="@+id/analysis_img_btn"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
@@ -181,17 +147,6 @@
                     android:paddingLeft="2sp"
                     android:paddingRight="2sp"
                     android:src="@drawable/renewable"
-                    app:tint="@color/blue" />
-
-                <ImageButton
-                    android:id="@+id/new_connection_loadFlow_status_imgBtn"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="7dp"
-                    android:background="@null"
-                    android:paddingLeft="2sp"
-                    android:paddingRight="2sp"
-                    android:src="@drawable/new_connection_loadflow"
                     app:tint="@color/blue" />
 
                 <ImageButton
@@ -206,16 +161,53 @@
                     android:visibility="visible"
                     app:tint="@color/blue" />
 
-               <!-- <ImageButton
-                    android:id="@+id/reloadNetwork"
+            </LinearLayout>
+
+            <ImageButton
+                android:id="@+id/nsc_toggle_btn"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:background="@drawable/round_fab_bg"
+                android:clipToOutline="true"
+                android:contentDescription="Tools"
+                android:padding="6dp"
+                android:scaleType="centerInside"
+                android:src="@drawable/nsc"
+                app:tint="@color/white" />
+
+            <LinearLayout
+                android:id="@+id/nsc_container"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="5dp"
+                android:gravity="center"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <ImageButton
+                    android:id="@+id/feasibility"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="7dp"
+                    android:background="@drawable/add_section_background"
+                    android:paddingLeft="2sp"
+                    android:paddingRight="2sp"
+                    android:src="@drawable/feasibility_analysis"
+                    android:visibility="visible"
+                    app:tint="@color/blue" />
+
+                <ImageButton
+                    android:id="@+id/new_connection_loadFlow_status_imgBtn"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="7dp"
                     android:background="@null"
                     android:paddingLeft="2sp"
                     android:paddingRight="2sp"
-                    android:src="@drawable/ic_cycle"
-                    app:tint="@color/blue" />-->
+                    android:src="@drawable/new_connection_loadflow"
+                    android:visibility="visible"
+                    app:tint="@color/blue" />
 
                 <ImageButton
                     android:id="@+id/deleteBtn"
@@ -226,7 +218,7 @@
                     android:paddingLeft="2sp"
                     android:paddingRight="2sp"
                     android:src="@drawable/delete"
-                    android:visibility="gone"
+                    android:visibility="visible"
                     app:tint="@color/blue" />
 
                 <ImageButton
@@ -238,22 +230,45 @@
                     android:padding="3dp"
                     android:paddingLeft="2sp"
                     android:paddingRight="2sp"
-                    android:src="@drawable/new_line" />
-
-               <!-- <ImageButton
-                    android:id="@+id/device_color"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="7dp"
-                    android:background="@drawable/add_section_background"
-                    android:padding="3dp"
-                    android:paddingLeft="2sp"
-                    android:paddingRight="2sp"
-                    android:src="@drawable/color_code"
-                    android:visibility="visible"
-                    app:tint="@color/blue" />-->
+                    android:src="@drawable/new_line"
+                    android:visibility="visible" />
 
             </LinearLayout>
+
+            <ImageButton
+                android:id="@+id/zoom_out"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="7dp"
+                android:background="@null"
+                android:paddingLeft="2sp"
+                android:paddingRight="2sp"
+                android:src="@drawable/minimum"
+                app:tint="@color/blue" />
+
+            <ImageButton
+                android:id="@+id/zoom_in"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="7dp"
+                android:layout_marginBottom="7dp"
+                android:background="@null"
+                android:paddingLeft="2sp"
+                android:paddingRight="2sp"
+                android:src="@drawable/maximum"
+                app:tint="@color/blue" />
+
+            <ImageButton
+                android:id="@+id/location_marker"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="7dp"
+                android:background="@null"
+                android:paddingLeft="2sp"
+                android:paddingRight="2sp"
+                android:src="@drawable/location_markers"
+                app:tint="@color/blue" />
+
         </LinearLayout>
 
         <LinearLayout
@@ -469,10 +484,10 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
+                    android:letterSpacing="0.05"
                     android:text="POWERED BY TRIDENT TECH LABS"
                     android:textColor="#757575"
                     android:textSize="10sp"
-                    android:letterSpacing="0.05"
                     android:textStyle="bold" />
 
                 <TextView
@@ -516,9 +531,9 @@
                 android:layout_marginTop="10dp"
                 android:layout_weight="1"
                 android:background="@android:color/white"
-                android:groupIndicator="@drawable/expand_indicater"
                 android:divider="@android:color/transparent"
                 android:dividerHeight="8dp"
+                android:groupIndicator="@drawable/expand_indicater"
                 android:visibility="visible" />
 
             <Button

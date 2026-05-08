@@ -141,7 +141,6 @@ public class Profile extends AppCompatActivity {
         prefManager.setUserType(null);
         prefManager.setAccessToken(null);
         prefManager.setUserName(null);
-        prefManager.setType(null);
         prefManager.setName(null);
         prefManager.setDesignation(null);
         prefManager.setEmail(null);

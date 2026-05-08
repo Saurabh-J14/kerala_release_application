@@ -70,6 +70,11 @@ public class DashboardFragment extends Fragment {
         MenuItem profileItem = binding.toolbar.getMenu().findItem(R.id.menu_profile);
         MenuItem featuresItem = binding.toolbar.getMenu().findItem(R.id.menu_features);
         MenuItem surveyItem = binding.toolbar.getMenu().findItem(R.id.menu_survey);
+        if (prefManager.getUserType().equalsIgnoreCase("Admin") || prefManager.getUserType().equalsIgnoreCase("Edit")) {
+            binding.toolbar.getMenu().getItem(1).setVisible(true);
+        } else {
+            binding.toolbar.getMenu().getItem(1).setVisible(false);
+        }
 
         if (featuresItem != null && featuresItem.getIcon() != null) {
             featuresItem.getIcon().setTint(getResources().getColor(R.color.white));

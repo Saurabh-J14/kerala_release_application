@@ -1,18 +1,14 @@
 package com.techlabs.apdcl.view.activity;
 
 import android.annotation.SuppressLint;
-import android.app.Dialog;
 import android.content.Intent;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
-import android.util.Log;
 import android.view.Menu;
 import android.view.MenuInflater;
 import android.view.MenuItem;
 import android.view.View;
-import android.view.Window;
-import android.widget.Button;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
@@ -21,7 +17,6 @@ import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
 
-import com.airbnb.lottie.LottieAnimationView;
 import com.google.android.material.snackbar.Snackbar;
 import com.google.gson.JsonObject;
 import com.techlabs.apdcl.R;
@@ -36,7 +31,6 @@ import com.techlabs.apdcl.retrofit.RetrofitClient;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
 
 import retrofit2.Call;
 import retrofit2.Callback;
@@ -47,7 +41,6 @@ public class NewConnection extends AppCompatActivity implements SwipeRefreshLayo
     private NewConnectionAdapter newConnectionAdapter;
     private PrefManager prefManager;
     private Call<NewConnectionModel> newConnectionCall;
-    private Dialog noInternetDialog;
     private Snackbar activeSnackbar;
     private Handler refreshHandler;
     private Runnable refreshRunnable;
@@ -58,9 +51,7 @@ public class NewConnection extends AppCompatActivity implements SwipeRefreshLayo
         super.onCreate(savedInstanceState);
         binding = ActivityNewConnectionBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
-
         prefManager = new PrefManager(getApplicationContext());
-
         setSupportActionBar(binding.toolbar);
         binding.refreshLayout.setOnRefreshListener(this);
         binding.refreshLayout.setColorSchemeColors(ContextCompat.getColor(this, R.color.blue));
@@ -68,28 +59,14 @@ public class NewConnection extends AppCompatActivity implements SwipeRefreshLayo
         if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(NewConnection.this)) {
             getNewConnection();
         } else {
-            final Dialog dialog = new Dialog(NewConnection.this);
-            dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
-            dialog.setContentView(R.layout.no_internet_dialog);
-            Objects.requireNonNull(dialog.getWindow()).setBackgroundDrawable(NewConnection.this.getDrawable(R.drawable.pop_background));
-            LottieAnimationView lottieAnimationView = dialog.findViewById(R.id.animation_view);
-            Button RetryBtn = dialog.findViewById(R.id.btnDialog);
-            lottieAnimationView.playAnimation();
-
-            noInternetDialog = dialog;
-
-            RetryBtn.setOnClickListener(new View.OnClickListener() {
-                @Override
-                public void onClick(View view) {
-                    if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(NewConnection.this)) {
-                        getNewConnection();
-                        dialog.dismiss();
-                    }
+            Snackbar snackbar = Snackbar.make(binding.getRoot(), getString(R.string.no_internet_connection), Snackbar.LENGTH_INDEFINITE);
+            snackbar.setAction("Retry", v -> {
+                if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(NewConnection.this)) {
+                    snackbar.dismiss();
+                    getNewConnection();
                 }
             });
-            dialog.setCanceledOnTouchOutside(false);
-            dialog.setCancelable(false);
-            dialog.show();
+            snackbar.show();
         }
 
         binding.connectionFilter.setOnQueryTextListener(new SearchView.OnQueryTextListener() {
@@ -110,24 +87,19 @@ public class NewConnection extends AppCompatActivity implements SwipeRefreshLayo
 
     private void getNewConnection() {
         binding.shimmerViewContainer.startShimmer();
-
         if (newConnectionCall != null && !newConnectionCall.isCanceled()) {
             newConnectionCall.cancel();
         }
-
         ApiInterface apiInterface = RetrofitClient.getClient(this).create(ApiInterface.class);
         JsonObject jsonObject = new JsonObject();
-        jsonObject.addProperty("UserType", prefManager.getType());
+        jsonObject.addProperty("UserType", prefManager.getUserType());
         jsonObject.addProperty("CYMDBNET", prefManager.getDB());
         jsonObject.addProperty("DatabaseType", "NewConnection");
-
         newConnectionCall = apiInterface.getNewConnectionData(jsonObject);
-
         newConnectionCall.enqueue(new Callback<NewConnectionModel>() {
             @Override
             public void onResponse(@NonNull Call<NewConnectionModel> call, @NonNull Response<NewConnectionModel> response) {
                 if (isFinishing() || binding == null) return;
-
                 if (response.code() == 200) {
                     ErrorPdfLogger.logNewConnection(NewConnection.this, "POST", "MSEDCL_NC/networklist/", "New Connection data");
                     binding.shimmerViewContainer.stopShimmer();
@@ -180,12 +152,9 @@ public class NewConnection extends AppCompatActivity implements SwipeRefreshLayo
             @Override
             public void onFailure(@NonNull Call<NewConnectionModel> call, @NonNull Throwable t) {
                 if (isFinishing() || call.isCanceled() || binding == null) return;
-
-                ErrorPdfLogger.logNewConnection(NewConnection.this, "POST", "MSEDCL_NC/networklist/", Log.getStackTraceString(t));
                 binding.shimmerViewContainer.stopShimmer();
                 binding.shimmerViewContainer.setVisibility(View.GONE);
                 binding.recyclerView.setVisibility(View.VISIBLE);
-
                 if (!isFinishing()) {
                     activeSnackbar = Snackbar.make(findViewById(android.R.id.content), getString(R.string.error_msg), Snackbar.LENGTH_LONG);
                     activeSnackbar.show();
@@ -242,10 +211,6 @@ public class NewConnection extends AppCompatActivity implements SwipeRefreshLayo
 
         if (refreshHandler != null && refreshRunnable != null) {
             refreshHandler.removeCallbacks(refreshRunnable);
-        }
-
-        if (noInternetDialog != null && noInternetDialog.isShowing()) {
-            noInternetDialog.dismiss();
         }
 
         if (activeSnackbar != null && activeSnackbar.isShown()) {
