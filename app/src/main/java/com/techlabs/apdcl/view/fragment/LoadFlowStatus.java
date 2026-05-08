@@ -74,7 +74,7 @@ public class LoadFlowStatus extends BottomSheetDialogFragment {
     private void getStatus() {
         ApiInterface apiInterface = RetrofitClient.getClient(requireContext()).create(ApiInterface.class);
         JsonObject jsonObject = new JsonObject();
-        jsonObject.addProperty("UserType", prefManager.getType());
+        jsonObject.addProperty("UserType", prefManager.getUserType());
         jsonObject.addProperty("CYMDBNET", prefManager.getDBName());
         jsonObject.addProperty("DatabaseType", "NewConnection");
         Call<NewConnectionModel> call = apiInterface.getNewConnectionData(jsonObject);

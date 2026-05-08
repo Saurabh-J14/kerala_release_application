@@ -194,6 +194,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
 
     private static final int REQUEST_CODE_CHILD_ACTIVITY = 123;
     final boolean[] isExpanded = {false};
+    final boolean[] isNSC = {false};
     private final Map<String, Polyline> secNodeSectionId = new HashMap<>();
     private final ArrayList<Object> feederNavigationItems = new ArrayList<>();
     private final ArrayList<Object> feederSearchItems = new ArrayList<>();
@@ -377,6 +378,25 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
         super.onCreate(savedInstanceState);
         setContentView(binding.getRoot());
         setStatusBarTransparent(this);
+        binding.drawerBtn.setColorFilter(getColor(R.color.blue));
+        binding.searchIcon.setColorFilter(getColor(R.color.blue));
+        binding.zoomOut.setColorFilter(getColor(R.color.blue));
+        binding.zoomIn.setColorFilter(getColor(R.color.blue));
+        binding.downTracing.setColorFilter(getColor(R.color.blue));
+        binding.upTracing.setColorFilter(getColor(R.color.blue));
+        binding.locationMarker.setColorFilter(getColor(R.color.blue));
+        binding.analysisImgBtn.setColorFilter(getColor(R.color.blue));
+        binding.mapLayer.setColorFilter(getColor(R.color.blue));
+        binding.reportBtn.setColorFilter(getColor(R.color.blue));
+        binding.reportBtn.setVisibility(View.GONE);
+        binding.newConnectionLoadFlowStatusImgBtn.setColorFilter(getColor(R.color.blue));
+        binding.deleteBtn.setColorFilter(getColor(R.color.blue));
+        binding.colorCodeView.setColorFilter(getColor(R.color.blue));
+        binding.drawLine.setColorFilter(getColor(R.color.blue));
+        binding.feasibility.setColorFilter(getColor(R.color.blue));
+        binding.toolsToggleBtn.setColorFilter(getColor(R.color.white));
+        binding.nscToggleBtn.setColorFilter(getColor(R.color.white));
+
         polylineMap = new HashMap<>();
         progressBarLayout = binding.progressBarLayout;
         progressBarLayout.startAnimation(200);
@@ -406,47 +426,6 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
         checkedFeederIds.addAll(rvAdapter.getSelectedItems());
         getFeederNavigationData();
         updateNavLoadButton();
-
-        if (prefManager.getUserType().contains("View")) {
-            binding.analysisImgBtn.setVisibility(View.GONE);
-            binding.deleteBtn.setVisibility(View.GONE);
-            binding.newConnectionLoadFlowStatusImgBtn.setVisibility(View.GONE);
-            binding.drawLine.setVisibility(View.GONE);
-            binding.deleteBtn.setVisibility(View.GONE);
-            //binding.reloadNetwork.setVisibility(View.VISIBLE);
-        } else if (prefManager.getUserType().contains("Edit")) {
-            binding.analysisImgBtn.setVisibility(View.VISIBLE);
-            binding.drawLine.setVisibility(View.VISIBLE);
-            binding.deleteBtn.setVisibility(View.VISIBLE);
-            // binding.reloadNetwork.setVisibility(View.GONE);
-            binding.newConnectionLoadFlowStatusImgBtn.setVisibility(View.VISIBLE);
-            binding.newConnectionLoadFlowStatusImgBtn.setOnClickListener(v -> {
-                ArrayList<String> networkIDs = intent.getStringArrayListExtra("NetworkId");
-                if (networkIDs != null && !networkIDs.isEmpty()) {
-                    binding.newConnectionLoadFlowStatusImgBtn.setColorFilter(Color.GREEN);
-                    showFeasibilityDialog(MapActivity.this, networkIDs, new DialogInterface.OnDismissListener() {
-                        @Override
-                        public void onDismiss(DialogInterface dialog) {
-                            binding.newConnectionLoadFlowStatusImgBtn.setColorFilter(getColor(R.color.blue));
-                        }
-                    });
-                }
-            });
-        } else if (prefManager.getUserType().contains("Analysis")) {
-            binding.drawLine.setVisibility(View.GONE);
-            binding.deleteBtn.setVisibility(View.GONE);
-            binding.analysisImgBtn.setVisibility(View.VISIBLE);
-            binding.deleteBtn.setVisibility(View.GONE);
-            // binding.reloadNetwork.setVisibility(View.VISIBLE);
-            binding.newConnectionLoadFlowStatusImgBtn.setVisibility(View.GONE);
-        } else if (prefManager.getType().contains("Admin")) {
-            binding.drawLine.setVisibility(View.GONE);
-            binding.deleteBtn.setVisibility(View.GONE);
-            binding.analysisImgBtn.setVisibility(View.VISIBLE);
-            binding.deleteBtn.setVisibility(View.GONE);
-            //binding.reloadNetwork.setVisibility(View.VISIBLE);
-            binding.newConnectionLoadFlowStatusImgBtn.setVisibility(View.GONE);
-        }
 
         binding.mapLayer.setOnClickListener(v -> {
             PopupMenu popupMenu = new PopupMenu(this, v);
@@ -931,22 +910,6 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
             binding.navVersion.setText("Version");
         }
 
-        binding.drawerBtn.setColorFilter(getColor(R.color.blue));
-        binding.searchIcon.setColorFilter(getColor(R.color.blue));
-        binding.zoomOut.setColorFilter(getColor(R.color.blue));
-        binding.zoomIn.setColorFilter(getColor(R.color.blue));
-        binding.downTracing.setColorFilter(getColor(R.color.blue));
-        binding.upTracing.setColorFilter(getColor(R.color.blue));
-        binding.locationMarker.setColorFilter(getColor(R.color.blue));
-        binding.analysisImgBtn.setColorFilter(getColor(R.color.blue));
-        binding.mapLayer.setColorFilter(getColor(R.color.blue));
-        binding.reportBtn.setColorFilter(getColor(R.color.blue));
-        binding.reportBtn.setVisibility(View.GONE);
-        binding.newConnectionLoadFlowStatusImgBtn.setColorFilter(getColor(R.color.blue));
-        binding.deleteBtn.setColorFilter(getColor(R.color.blue));
-        binding.colorCodeView.setColorFilter(getColor(R.color.blue));
-        binding.drawLine.setColorFilter(getColor(R.color.blue));
-        binding.toolsToggleBtn.setColorFilter(getColor(R.color.white));
         binding.navLogo.setOnClickListener(v -> startActivity(new Intent(MapActivity.this, Profile.class)));
 
         binding.drawerBtn.setOnClickListener(v -> {
@@ -1039,6 +1002,8 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
         });
 
         if (Objects.equals(intent.getStringExtra("Type"), "NSC")) {
+            binding.nscToggleBtn.setVisibility(VISIBLE);
+            binding.toolsToggleBtn.setVisibility(GONE);
             if (intent.getStringArrayListExtra("NetworkId") != null && !Objects.requireNonNull(intent.getStringArrayListExtra("NetworkId")).isEmpty()) {
                 if (!intent.getStringArrayListExtra("NetworkId").get(0).trim().isEmpty()) {
                     if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(MapActivity.this)) {
@@ -1071,6 +1036,8 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                 }
             }
         } else {
+            binding.nscToggleBtn.setVisibility(GONE);
+            binding.toolsToggleBtn.setVisibility(VISIBLE);
             if (intent.getStringArrayListExtra("NetworkId") != null && !intent.getStringArrayListExtra("NetworkId").isEmpty()) {
                 if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(MapActivity.this)) {
                     JsonArray jsonArray = new Gson().toJsonTree(intent.getStringArrayListExtra("NetworkId")).getAsJsonArray();
@@ -1091,8 +1058,18 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                     }
                     if (selectedFeeder != null && !selectedFeeder.isEmpty() && selectedFeeder.get(0) != null) {
                         getNetworkData(selectedFeeder.get(0).trim());
+                        //getNetworkData(intent.getStringArrayListExtra("NetworkId").get(0));
                     }
                 } else {
+                    Snackbar snackbar = Snackbar.make(binding.getRoot(), getString(R.string.no_internet_connection), Snackbar.LENGTH_INDEFINITE);
+                    snackbar.setAction("Retry", v -> {
+                        if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(this)) {
+                            snackbar.dismiss();
+                            getNetworkData(selectedFeeder.get(0).trim());
+                        }
+                    });
+                    snackbar.show();
+
                     final Dialog dialog = new Dialog(MapActivity.this);
                     dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
                     dialog.setContentView(R.layout.no_internet_dialog);
@@ -1126,7 +1103,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                         .translationY(-binding.toolsContainer.getHeight() / 3f)
                         .setDuration(300)
                         .setInterpolator(new AccelerateDecelerateInterpolator())
-                        .withEndAction(() -> binding.toolsContainer.setVisibility(View.GONE))
+                        .withEndAction(() -> binding.toolsContainer.setVisibility(GONE))
                         .start();
 
                 binding.toolsToggleBtn.animate()
@@ -1134,11 +1111,18 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                         .setDuration(250)
                         .setInterpolator(new DecelerateInterpolator())
                         .start();
+                binding.toolsToggleBtn.setBackground(getDrawable(R.drawable.round_fab_bg));
 
                 isExpanded[0] = false;
 
             } else {
-                binding.toolsContainer.setVisibility(View.VISIBLE);
+                if (isNSC[0]) {
+                    binding.nscContainer.setVisibility(GONE);
+                    binding.nscToggleBtn.setBackground(getDrawable(R.drawable.round_fab_bg));
+                    isNSC[0] = false;
+                }
+
+                binding.toolsContainer.setVisibility(VISIBLE);
                 binding.toolsContainer.setAlpha(0f);
                 binding.toolsContainer.setScaleY(0.8f);
                 binding.toolsContainer.setTranslationY(-binding.toolsContainer.getHeight() / 3f);
@@ -1157,7 +1141,52 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                         .setInterpolator(new OvershootInterpolator())
                         .start();
 
+                binding.toolsToggleBtn.setBackground(getDrawable(R.drawable.selected_bg));
+
                 isExpanded[0] = true;
+            }
+        });
+
+        binding.nscToggleBtn.setOnClickListener(v -> {
+            if (isNSC[0]) {
+                binding.nscContainer.animate()
+                        .alpha(0f)
+                        .scaleY(0.8f)
+                        .translationY(-binding.nscContainer.getHeight() / 3f)
+                        .setDuration(300)
+                        .setInterpolator(new AccelerateDecelerateInterpolator())
+                        .withEndAction(() -> binding.nscContainer.setVisibility(GONE))
+                        .start();
+
+                binding.nscToggleBtn.setBackground(getDrawable(R.drawable.round_fab_bg));
+
+                isNSC[0] = false;
+
+            } else {
+                if (isExpanded[0]) {
+                    binding.toolsContainer.setVisibility(GONE);
+                    binding.toolsToggleBtn.animate().rotation(0f).setDuration(250).start();
+                    binding.toolsToggleBtn.setBackground(getDrawable(R.drawable.round_fab_bg));
+                    isExpanded[0] = false;
+                }
+
+                binding.toolsContainer.setVisibility(GONE);
+                binding.nscContainer.setVisibility(VISIBLE);
+                binding.nscContainer.setAlpha(0f);
+                binding.nscContainer.setScaleY(0.8f);
+                binding.nscContainer.setTranslationY(-binding.nscContainer.getHeight() / 3f);
+
+                binding.nscContainer.animate()
+                        .alpha(1f)
+                        .scaleY(1f)
+                        .translationY(0f)
+                        .setDuration(300)
+                        .setInterpolator(new OvershootInterpolator()) // adds bounce feel
+                        .start();
+
+                binding.nscToggleBtn.setBackground(getDrawable(R.drawable.selected_bg));
+
+                isNSC[0] = true;
             }
         });
 
@@ -2851,7 +2880,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
             FeasibilityBinding binding = FeasibilityBinding.inflate(LayoutInflater.from(context));
             ApiInterface apiInterface = RetrofitClient.getClient(MapActivity.this).create(ApiInterface.class);
             JsonObject jsonObject = new JsonObject();
-            jsonObject.addProperty("UserType", prefManager.getType());
+            jsonObject.addProperty("UserType", prefManager.getUserType());
             jsonObject.addProperty("CYMDBNET", prefManager.getDBName());
             jsonObject.addProperty("DatabaseType", "NewConnection");
             Call<NewConnectionModel> call = apiInterface.getNewConnectionData(jsonObject);
@@ -11371,14 +11400,14 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                             }
                         } else if (Config.isLoadAllocation) {
                             highlightSection(polyline, "2");
-                            OverHeadMoreInfoDialog overHeadMoreInfoDialog = new OverHeadMoreInfoDialog(MapActivity.this, kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("Voltage"),  kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("DeviceType"));
+                            OverHeadMoreInfoDialog overHeadMoreInfoDialog = new OverHeadMoreInfoDialog(MapActivity.this, kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("Voltage"), kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("DeviceType"));
                             overHeadMoreInfoDialog.show();
                             if (isTracing) {
                                 ReSetColor();
                             }
                         } else {
                             highlightSection(polyline, "2");
-                            OverHeadMoreInfoDialog overHeadMoreInfoDialog = new OverHeadMoreInfoDialog(MapActivity.this, kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("Voltage"),  kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("DeviceType"));
+                            OverHeadMoreInfoDialog overHeadMoreInfoDialog = new OverHeadMoreInfoDialog(MapActivity.this, kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("Voltage"), kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("DeviceType"));
                             overHeadMoreInfoDialog.show();
                             if (isTracing) {
                                 ReSetColor();
@@ -11464,7 +11493,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                             }
                         } else if (Config.isLoadAllocation) {
                             highlightSection(polyline, "24");
-                            UnbalanceMoreInfoDialog unbalanceMoreInfoDialog = new UnbalanceMoreInfoDialog(MapActivity.this, kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("Voltage"),  kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("DeviceType"));
+                            UnbalanceMoreInfoDialog unbalanceMoreInfoDialog = new UnbalanceMoreInfoDialog(MapActivity.this, kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("Voltage"), kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("DeviceType"));
                             unbalanceMoreInfoDialog.show();
                             if (isTracing) {
                                 ReSetColor();
@@ -13445,6 +13474,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                 }
             }
         }
+
         @SuppressWarnings("unchecked")
         private void updateConnectedDevices(String nodeId, GeoPoint newPosition) {
             JsonArray dataArray = new JsonArray();
@@ -13465,7 +13495,10 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                         if (!nodeId.equals(parts[0]) && !nodeId.equals(parts[1])) {
                             continue;
                         }
-                        double fromX;double fromY;double toX;double toY;
+                        double fromX;
+                        double fromY;
+                        double toX;
+                        double toY;
                         try {
                             fromX = Double.parseDouble(parts[9]);
                             fromY = Double.parseDouble(parts[10]);

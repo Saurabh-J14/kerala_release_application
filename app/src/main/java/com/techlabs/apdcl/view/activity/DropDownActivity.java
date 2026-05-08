@@ -104,25 +104,14 @@ public class DropDownActivity extends AppCompatActivity {
         if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(DropDownActivity.this)) {
             new Handler(Looper.getMainLooper()).postDelayed(this::getDatabaseList, 3000);
         } else {
-            final Dialog dialog = new Dialog(DropDownActivity.this);
-            dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
-            dialog.setContentView(R.layout.no_internet_dialog);
-            Objects.requireNonNull(dialog.getWindow()).setBackgroundDrawable(DropDownActivity.this.getDrawable(R.drawable.pop_background));
-            LottieAnimationView lottieAnimationView = dialog.findViewById(R.id.animation_view);
-            Button RetryBtn = dialog.findViewById(R.id.btnDialog);
-            lottieAnimationView.playAnimation();
-            RetryBtn.setOnClickListener(new View.OnClickListener() {
-                @Override
-                public void onClick(View view) {
-                    if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(DropDownActivity.this)) {
-                        getDatabaseList();
-                        dialog.dismiss();
-                    }
+            Snackbar snackbar = Snackbar.make(binding.getRoot(), getString(R.string.no_internet_connection), Snackbar.LENGTH_INDEFINITE);
+            snackbar.setAction("Retry", v -> {
+                if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(DropDownActivity.this)) {
+                    snackbar.dismiss();
+                    getDatabaseList();
                 }
             });
-            dialog.setCanceledOnTouchOutside(false);
-            dialog.setCancelable(false);
-            dialog.show();
+            snackbar.show();
         }
 
         binding.swipeRefreshLayout.setColorSchemeResources(R.color.blue, R.color.fuse_color);
@@ -159,11 +148,6 @@ public class DropDownActivity extends AppCompatActivity {
 
         binding.loadNetworkBtn.setOnClickListener(v -> {
             if (!ResponseDataUtils.NetworkList.isEmpty()) {
-                if (prefManager.getType().contains("Edit")) {
-                    prefManager.setUserType("Analysis");
-                } else {
-                    prefManager.setUserType(prefManager.getType());
-                }
                 Intent intent = new Intent(DropDownActivity.this, MapActivity.class);
                 intent.putExtra("NetworkId", ResponseDataUtils.NetworkList);
                 intent.putExtra("Type", "Normal");
@@ -278,7 +262,6 @@ public class DropDownActivity extends AppCompatActivity {
         binding.feederIdSpin.setOnClickListener(v -> {
             binding.feederIdSpin.showDropDown();
         });
-
 
     }
 
@@ -852,7 +835,11 @@ public class DropDownActivity extends AppCompatActivity {
     public boolean onCreateOptionsMenu(Menu menu) {
         MenuInflater inflater = getMenuInflater();
         inflater.inflate(R.menu.nav_toll_menu, menu);
-        menu.getItem(0).setVisible(prefManager.getType().contains("Admin"));
+        if (prefManager.getUserType().equalsIgnoreCase("Admin") || prefManager.getUserType().equalsIgnoreCase("Edit")) {
+            menu.getItem(0).setVisible(true);
+        } else {
+            menu.getItem(0).setVisible(false);
+        }
         return true;
     }
 
@@ -878,10 +865,8 @@ public class DropDownActivity extends AppCompatActivity {
                 break;
 
             case R.id.nav_nsc:
-                if (prefManager.getType().contains("Admin")) {
-                    Intent intent = new Intent(DropDownActivity.this, NewConnection.class);
-                    startActivity(intent);
-                }
+                Intent intent = new Intent(DropDownActivity.this, NewConnection.class);
+                startActivity(intent);
                 break;
         }
         return super.onOptionsItemSelected(item);

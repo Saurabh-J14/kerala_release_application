@@ -68,11 +68,11 @@ public class TreeActivity extends AppCompatActivity {
         LoadNetworkBtn.setOnClickListener(v -> {
             if (!ResponseDataUtils.NetworkList.isEmpty()) {
                 if (ResponseDataUtils.NetworkList.size() < 4){
-                    if (prefManager.getType().contains("Edit")) {
+                    /*if (prefManager.getType().contains("Edit")) {
                         prefManager.setUserType("Analysis");
                     } else {
                         prefManager.setUserType(prefManager.getType());
-                    }
+                    }*/
                     Intent intent = new Intent(TreeActivity.this, MapActivity.class);
                     intent.putStringArrayListExtra("NetworkId", ResponseDataUtils.NetworkList);
                     intent.putExtra("Type", "Normal");
@@ -296,7 +296,7 @@ public class TreeActivity extends AppCompatActivity {
     public boolean onCreateOptionsMenu(Menu menu) {
         MenuInflater inflater = getMenuInflater();
         inflater.inflate(R.menu.nav_toll_menu, menu);
-        menu.getItem(0).setVisible(prefManager.getType().contains("Edit"));
+        //menu.getItem(0).setVisible(prefManager.getType().contains("Edit"));
         return true;
     }
 
@@ -319,11 +319,11 @@ public class TreeActivity extends AppCompatActivity {
                 break;*/
 
             case R.id.nav_nsc:
-                if (prefManager.getType().contains("Edit")) {
+               /* if (prefManager.getType().contains("Edit")) {
                     Intent intent = new Intent(TreeActivity.this, NewConnection.class);
                     startActivity(intent);
                     finish();
-                }
+                }*/
                 break;
         }
         return super.onOptionsItemSelected(item);

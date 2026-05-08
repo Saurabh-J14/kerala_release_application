@@ -20,7 +20,7 @@ public class PrefManager {
     private  final String UserName = "UserName";
     private  final String UserType = "userType";
     private  final String AccessToken = "accessToken";
-    private  final String type = "type";
+    //private  final String type = "type";
     private  final String editMode = "editMode";
     private final String PREF_DATABASE_NAME = "DatabaseName";
     private final String PREF_DATABASE = "DatabaseName";
@@ -101,14 +101,14 @@ public class PrefManager {
                 editor.apply();
     }
 
-    public void setType(String b) {
+   /* public void setType(String b) {
         this.editor.putString(type, b);
         this.editor.commit();
     }
 
     public String getType() {
         return this.pref.getString(type, "");
-    }
+    }*/
 
     public void setEditMode(String b) {
         this.editor.putString(editMode, b);
