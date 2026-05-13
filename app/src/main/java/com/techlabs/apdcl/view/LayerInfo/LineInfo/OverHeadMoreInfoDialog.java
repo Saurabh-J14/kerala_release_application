@@ -732,7 +732,7 @@ public class OverHeadMoreInfoDialog extends Dialog {
                             final String newDeviceNumber = newDeviceNumberValue;
 
                             if (mainContext instanceof MapActivity) {
-                                ((MapActivity) mainContext).switchLineType(currentDeviceType, deviceType, deviceNumber, newDeviceNumber, networkId, sectionId, eqp, length, voltage);
+                                ((MapActivity) mainContext).getUpdateLineType(currentDeviceType, deviceType, deviceNumber, newDeviceNumber, networkId, sectionId, eqp, length, voltage);
                             }
 
                             Snackbar.make(binding.getRoot(), message, Snackbar.LENGTH_LONG).show();

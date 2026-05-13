@@ -333,6 +333,14 @@ public class NewConnectionAdapter extends RecyclerView.Adapter<NewConnectionAdap
         private void openMapActivity(NewConnectionModel.Output item) {
             Intent intent = new Intent(mainContext, MapActivity.class);
             prefManager.setUserType("Edit");
+            String activeDatabase = prefManager.getDatabaseSurvey();
+            if (activeDatabase == null || activeDatabase.trim().isEmpty()) {
+                activeDatabase = prefManager.getDBName();
+            }
+            if (activeDatabase != null && !activeDatabase.isEmpty()) {
+                prefManager.setDatabaseSurvey(activeDatabase);
+                prefManager.setDBName(activeDatabase);
+            }
             ArrayList<String> list1 = new ArrayList<>();
             list1.add(item.getFeederid());
             intent.putStringArrayListExtra("NetworkId", list1);
