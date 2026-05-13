@@ -61,6 +61,17 @@ public class SectionFragment extends Fragment {
         ArrayAdapter<String> typeAdapters = new ArrayAdapter<>(requireActivity(), R.layout.custom_spinner, typeList);
         binding.typeSpinnerBar.setAdapter(typeAdapters);
 
+        String selectedType = Args.getNSCSelectedType().getValue();
+        if (selectedType == null || selectedType.trim().isEmpty()) {
+            selectedType = "Cable";
+        }
+        int defaultPosition = 0;
+        for (int i = 0; i < typeList.length; i++) {
+            if (typeList[i].equalsIgnoreCase(selectedType)) {
+                defaultPosition = i;
+                break;
+            }
+        }
         ArrayAdapter<String> statusAdapters = new ArrayAdapter<>(requireActivity(), R.layout.custom_spinner, statusList);
         binding.statusSpinnersBar.setAdapter(statusAdapters);
         Bundle bundle = this.getArguments();
@@ -101,6 +112,9 @@ public class SectionFragment extends Fragment {
 
             }
         });
+
+        binding.typeSpinnerBar.setSelection(defaultPosition);
+        Args.setNSCSelectedType(typeList[defaultPosition]);
 
         Args.getIsNSCSectionValidate().observe(getViewLifecycleOwner(), aBoolean -> {
             if (aBoolean) {

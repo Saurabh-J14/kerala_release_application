@@ -7625,7 +7625,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
         binding.map.invalidate();
     }
 
-    public void switchLineType(String oldDeviceType, String newDeviceType, String oldDeviceNumber, String newDeviceNumber, String networkId, String sectionId, String eqp, String length, String voltage) {
+    public void getUpdateLineType(String oldDeviceType, String newDeviceType, String oldDeviceNumber, String newDeviceNumber, String networkId, String sectionId, String eqp, String length, String voltage) {
 
         Polyline movedPolyline;
 
@@ -7718,11 +7718,25 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
         }
 
         movedPolyline.setColor(color);
+        movedPolyline.getPaint().setColor(color);
+        movedPolyline.getOutlinePaint().setColor(color);
         movedPolyline.setWidth(3.5f);
         movedPolyline.setEnabled(true);
         movedPolyline.setVisible(true);
         movedPolyline.setGeodesic(true);
         movedPolyline.setDensityMultiplier(7.5f);
+
+        if ("1".equals(newDeviceType)) {
+            movedPolyline.getPaint().setStrokeJoin(Paint.Join.ROUND);
+            movedPolyline.getOutlinePaint().setPathEffect(new DashPathEffect(new float[]{10, 20}, Path.Direction.CW.ordinal()));
+        } else if ("2".equals(newDeviceType)) {
+            movedPolyline.getPaint().setStrokeJoin(Paint.Join.ROUND);
+            movedPolyline.getOutlinePaint().setPathEffect(null);
+        } else if ("23".equals(newDeviceType)) {
+            movedPolyline.getPaint().setStrokeJoin(Paint.Join.ROUND);
+            movedPolyline.getPaint().setStrokeCap(Paint.Cap.BUTT);
+            movedPolyline.getOutlinePaint().setPathEffect(null);
+        }
 
         movedPolyline.setOnClickListener((polyline1, mapView, eventPos) -> {
 
@@ -7756,7 +7770,6 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
             mapView.invalidate();
             return true;
         });
-
         if (continentList != null) {
             for (int i = 0; i < continentList.size(); i++) {
                 Continent continent = continentList.get(i);
@@ -8691,13 +8704,13 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                         if (!object.getJSONObject("intermediatepoint").getJSONArray("features").toString().equals("[]")) {
                             if (intermediateNodeKml != null) {
                                 intermediateNodeKml.parseGeoJSON(object.getJSONObject("intermediatepoint").toString());
-                                KmlFeature.Styler styler = new interMediateNode(Color.BLUE, binding.map, polylineMap);
+                                KmlFeature.Styler styler = new InterMediateNode(Color.BLUE, binding.map, polylineMap);
                                 FolderOverlay folderOverlay = (FolderOverlay) intermediateNodeKml.mKmlRoot.buildOverlay(binding.map, null, styler, intermediateNodeKml);
                                 intermediateNodeOverLay.add(folderOverlay);
                             } else {
                                 intermediateNodeKml = new KmlDocument();
                                 intermediateNodeKml.parseGeoJSON(object.getJSONObject("intermediatepoint").toString());
-                                KmlFeature.Styler styler = new interMediateNode(Color.BLUE, binding.map, polylineMap);
+                                KmlFeature.Styler styler = new InterMediateNode(Color.BLUE, binding.map, polylineMap);
                                 intermediateNodeOverLay = (FolderOverlay) intermediateNodeKml.mKmlRoot.buildOverlay(binding.map, null, styler, intermediateNodeKml);
                             }
                         }
@@ -11773,7 +11786,11 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                     marker.setIcon(new BitmapDrawable(mapView.getContext().getResources(), addPaddingToBitmap(customizedBitmap, 0, 0)));
                     marker.setRotation((float) ResponseDataUtils.CalculateAng(Double.parseDouble(kmlPlacemark.getExtendedData("FromNode_X_l")), Double.parseDouble(kmlPlacemark.getExtendedData("ToNode_X_l")), Double.parseDouble(kmlPlacemark.getExtendedData("FromNode_Y_l")), Double.parseDouble(kmlPlacemark.getExtendedData("ToNode_Y_l"))));
                 }
-
+                marker.setTitle(
+                        Objects.toString(kmlPlacemark.getExtendedData("FromNodeId"), "") + "|" + Objects.toString(kmlPlacemark.getExtendedData("ToNodeId"), "") + "|" + Objects.toString(kmlPlacemark.getExtendedData("SectionId"), "") + "|" + Objects.toString(kmlPlacemark.getExtendedData("DeviceNumber"), "") + "|" +
+                                Objects.toString(kmlPlacemark.getExtendedData("DeviceType"), "") + "|" + Objects.toString(kmlPlacemark.getExtendedData("Location"), "") + "|" + Objects.toString(kmlPlacemark.getExtendedData("EquipmentId"), "") + "|" + Objects.toString(kmlPlacemark.getExtendedData("ClosedPhase"), "") + "|" + Objects.toString(kmlPlacemark.getExtendedData("NetworkId"), "") + "|" +
+                                Objects.toString(kmlPlacemark.getExtendedData("FromNode_X_l"), "") + "|" + Objects.toString(kmlPlacemark.getExtendedData("FromNode_Y_l"), "") + "|" + Objects.toString(kmlPlacemark.getExtendedData("ToNode_X_l"), "") + "|" + Objects.toString(kmlPlacemark.getExtendedData("ToNode_Y_l"), "")
+                );
                 marker.setOnMarkerClickListener(new Marker.OnMarkerClickListener() {
                     @Override
                     public boolean onMarkerClick(Marker marker, MapView mapView) {
@@ -11921,6 +11938,12 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                     marker.setRotation((float) ResponseDataUtils.CalculateAng(fromX, toX, fromY, toY));
                 }
 
+                marker.setTitle(
+                        Objects.toString(kmlPlacemark.getExtendedData("FromNodeId"), "") + "|" + Objects.toString(kmlPlacemark.getExtendedData("ToNodeId"), "") + "|" + Objects.toString(kmlPlacemark.getExtendedData("SectionId"), "") + "|" + Objects.toString(kmlPlacemark.getExtendedData("DeviceNumber"), "") + "|" +
+                                Objects.toString(kmlPlacemark.getExtendedData("DeviceType"), "") + "|" + Objects.toString(kmlPlacemark.getExtendedData("Location"), "") + "|" + Objects.toString(kmlPlacemark.getExtendedData("EquipmentId"), "") + "|" + Objects.toString(kmlPlacemark.getExtendedData("ClosedPhase"), "") + "|" + Objects.toString(kmlPlacemark.getExtendedData("NetworkId"), "") + "|" +
+                                Objects.toString(kmlPlacemark.getExtendedData("FromNode_X_l"), "") + "|" + Objects.toString(kmlPlacemark.getExtendedData("FromNode_Y_l"), "") + "|" + Objects.toString(kmlPlacemark.getExtendedData("ToNode_X_l"), "") + "|" + Objects.toString(kmlPlacemark.getExtendedData("ToNode_Y_l"), "")
+                );
+
                 marker.setOnMarkerClickListener((marker1, mapView) -> {
 
                     networkId = kmlPlacemark.getExtendedData("NetworkId");
@@ -12057,7 +12080,11 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
 
 //                    marker.setRotation((float) ResponseDataUtils.CalculateAng(Double.parseDouble(kmlPlacemark.getExtendedData("FromNode_X_l")), Double.parseDouble(kmlPlacemark.getExtendedData("FromNode_Y_l")), Double.parseDouble(kmlPlacemark.getExtendedData("ToNode_X_l")), Double.parseDouble(kmlPlacemark.getExtendedData("ToNode_Y_l"))));
                 }
-
+                marker.setTitle(
+                        Objects.toString(kmlPlacemark.getExtendedData("FromNodeId"), "") + "|" + Objects.toString(kmlPlacemark.getExtendedData("ToNodeId"), "") + "|" + Objects.toString(kmlPlacemark.getExtendedData("SectionId"), "") + "|" + Objects.toString(kmlPlacemark.getExtendedData("DeviceNumber"), "") + "|" +
+                                Objects.toString(kmlPlacemark.getExtendedData("DeviceType"), "") + "|" + Objects.toString(kmlPlacemark.getExtendedData("Location"), "") + "|" + Objects.toString(kmlPlacemark.getExtendedData("EquipmentId"), "") + "|" + Objects.toString(kmlPlacemark.getExtendedData("ClosedPhase"), "") + "|" + Objects.toString(kmlPlacemark.getExtendedData("NetworkId"), "") + "|" +
+                                Objects.toString(kmlPlacemark.getExtendedData("FromNode_X_l"), "") + "|" + Objects.toString(kmlPlacemark.getExtendedData("FromNode_Y_l"), "") + "|" + Objects.toString(kmlPlacemark.getExtendedData("ToNode_X_l"), "") + "|" + Objects.toString(kmlPlacemark.getExtendedData("ToNode_Y_l"), "")
+                );
                 marker.setOnMarkerClickListener((marker1, mapView) -> {
 
                     networkId = kmlPlacemark.getExtendedData("NetworkId");
@@ -12197,7 +12224,11 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                 }
 
                 marker.setRotation((float) ResponseDataUtils.CalculateAng(fromY, toY, fromX, toX));
-
+                marker.setTitle(
+                        Objects.toString(kmlPlacemark.getExtendedData("FromNodeId"), "") + "|" + Objects.toString(kmlPlacemark.getExtendedData("ToNodeId"), "") + "|" + Objects.toString(kmlPlacemark.getExtendedData("SectionId"), "") + "|" + Objects.toString(kmlPlacemark.getExtendedData("DeviceNumber"), "") + "|" +
+                                Objects.toString(kmlPlacemark.getExtendedData("DeviceType"), "") + "|" + Objects.toString(kmlPlacemark.getExtendedData("Location"), "") + "|" + Objects.toString(kmlPlacemark.getExtendedData("EquipmentId"), "") + "|" + Objects.toString(kmlPlacemark.getExtendedData("ClosedPhase"), "") + "|" + Objects.toString(kmlPlacemark.getExtendedData("NetworkId"), "") + "|" +
+                                Objects.toString(kmlPlacemark.getExtendedData("FromNode_X_l"), "") + "|" + Objects.toString(kmlPlacemark.getExtendedData("FromNode_Y_l"), "") + "|" + Objects.toString(kmlPlacemark.getExtendedData("ToNode_X_l"), "") + "|" + Objects.toString(kmlPlacemark.getExtendedData("ToNode_Y_l"), "")
+                );
                 marker.setOnMarkerClickListener(new Marker.OnMarkerClickListener() {
                     @Override
                     public boolean onMarkerClick(Marker marker, MapView mapView) {
@@ -12351,7 +12382,11 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                 }
 
                 marker.setRotation((float) ResponseDataUtils.CalculateAng(fromY, toY, fromX, toX));
-
+                marker.setTitle(
+                        Objects.toString(kmlPlacemark.getExtendedData("FromNodeId"), "") + "|" + Objects.toString(kmlPlacemark.getExtendedData("ToNodeId"), "") + "|" + Objects.toString(kmlPlacemark.getExtendedData("SectionId"), "") + "|" + Objects.toString(kmlPlacemark.getExtendedData("DeviceNumber"), "") + "|" +
+                                Objects.toString(kmlPlacemark.getExtendedData("DeviceType"), "") + "|" + Objects.toString(kmlPlacemark.getExtendedData("Location"), "") + "|" + Objects.toString(kmlPlacemark.getExtendedData("EquipmentId"), "") + "|" + Objects.toString(kmlPlacemark.getExtendedData("ClosedPhase"), "") + "|" + Objects.toString(kmlPlacemark.getExtendedData("NetworkId"), "") + "|" +
+                                Objects.toString(kmlPlacemark.getExtendedData("FromNode_X_l"), "") + "|" + Objects.toString(kmlPlacemark.getExtendedData("FromNode_Y_l"), "") + "|" + Objects.toString(kmlPlacemark.getExtendedData("ToNode_X_l"), "") + "|" + Objects.toString(kmlPlacemark.getExtendedData("ToNode_Y_l"), "")
+                );
                 marker.setOnMarkerClickListener(new Marker.OnMarkerClickListener() {
                     @Override
                     public boolean onMarkerClick(Marker marker, MapView mapView) {
@@ -12482,7 +12517,11 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                     marker.setRotation((float) ResponseDataUtils.calculate(Double.parseDouble(kmlPlacemark.getExtendedData("FromNode_X_l")), Double.parseDouble(kmlPlacemark.getExtendedData("FromNode_Y_l")), Double.parseDouble(kmlPlacemark.getExtendedData("ToNode_X_l")), Double.parseDouble(kmlPlacemark.getExtendedData("ToNode_Y_l"))));
                     marker.setIcon(new BitmapDrawable(mapView.getContext().getResources(), addPaddingToBitmap(changeBgTransparentBitmapColor(BitmapImg.Shuntcapacitor(), Color.BLACK), 0, 0)));
                 }
-
+                marker.setTitle(
+                        Objects.toString(kmlPlacemark.getExtendedData("FromNodeId"), "") + "|" + Objects.toString(kmlPlacemark.getExtendedData("ToNodeId"), "") + "|" + Objects.toString(kmlPlacemark.getExtendedData("SectionId"), "") + "|" + Objects.toString(kmlPlacemark.getExtendedData("DeviceNumber"), "") + "|" +
+                                Objects.toString(kmlPlacemark.getExtendedData("DeviceType"), "") + "|" + Objects.toString(kmlPlacemark.getExtendedData("Location"), "") + "|" + Objects.toString(kmlPlacemark.getExtendedData("EquipmentId"), "") + "|" + Objects.toString(kmlPlacemark.getExtendedData("ClosedPhase"), "") + "|" + Objects.toString(kmlPlacemark.getExtendedData("NetworkId"), "") + "|" +
+                                Objects.toString(kmlPlacemark.getExtendedData("FromNode_X_l"), "") + "|" + Objects.toString(kmlPlacemark.getExtendedData("FromNode_Y_l"), "") + "|" + Objects.toString(kmlPlacemark.getExtendedData("ToNode_X_l"), "") + "|" + Objects.toString(kmlPlacemark.getExtendedData("ToNode_Y_l"), "")
+                );
                 marker.setOnMarkerClickListener((marker1, mapView) -> {
                     if (Config.isLoadFlow) {
                         highlightLoadFlowDevice(marker1, "61", kmlPlacemark.getExtendedData("DeviceNumber"));
@@ -12617,7 +12656,11 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
 //                    marker.setRotation((float) ResponseDataUtils.calculateAngles(Double.parseDouble(kmlPlacemark.getExtendedData("FromNode_X_l")), Double.parseDouble(kmlPlacemark.getExtendedData("ToNode_Y_l")), Double.parseDouble(kmlPlacemark.getExtendedData("FromNode_Y_l")), Double.parseDouble(kmlPlacemark.getExtendedData("ToNode_Y_l"))));
                     marker.setRotation((float) ResponseDataUtils.calculateAngles(Double.parseDouble(kmlPlacemark.getExtendedData("FromNode_X_l")), Double.parseDouble(kmlPlacemark.getExtendedData("FromNode_Y_l")), Double.parseDouble(kmlPlacemark.getExtendedData("ToNode_X_l")), Double.parseDouble(kmlPlacemark.getExtendedData("ToNode_Y_l"))));
                 }
-
+                marker.setTitle(
+                        Objects.toString(kmlPlacemark.getExtendedData("FromNodeId"), "") + "|" + Objects.toString(kmlPlacemark.getExtendedData("ToNodeId"), "") + "|" + Objects.toString(kmlPlacemark.getExtendedData("SectionId"), "") + "|" + Objects.toString(kmlPlacemark.getExtendedData("DeviceNumber"), "") + "|" +
+                                Objects.toString(kmlPlacemark.getExtendedData("DeviceType"), "") + "|" + Objects.toString(kmlPlacemark.getExtendedData("Location"), "") + "|" + Objects.toString(kmlPlacemark.getExtendedData("EquipmentId"), "") + "|" + Objects.toString(kmlPlacemark.getExtendedData("ClosedPhase"), "") + "|" + Objects.toString(kmlPlacemark.getExtendedData("NetworkId"), "") + "|" +
+                                Objects.toString(kmlPlacemark.getExtendedData("FromNode_X_l"), "") + "|" + Objects.toString(kmlPlacemark.getExtendedData("FromNode_Y_l"), "") + "|" + Objects.toString(kmlPlacemark.getExtendedData("ToNode_X_l"), "") + "|" + Objects.toString(kmlPlacemark.getExtendedData("ToNode_Y_l"), "")
+                );
                 marker.setOnMarkerClickListener(new Marker.OnMarkerClickListener() {
                     @Override
                     public boolean onMarkerClick(Marker marker, MapView mapView) {
@@ -12847,7 +12890,11 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                     }
                     marker.setRotation((float) ResponseDataUtils.CalculateAng(fromY, toY, fromX, toX));
                 }
-
+                marker.setTitle(
+                        Objects.toString(kmlPlacemark.getExtendedData("FromNodeId"), "") + "|" + Objects.toString(kmlPlacemark.getExtendedData("ToNodeId"), "") + "|" + Objects.toString(kmlPlacemark.getExtendedData("SectionId"), "") + "|" + Objects.toString(kmlPlacemark.getExtendedData("DeviceNumber"), "") + "|" +
+                                Objects.toString(kmlPlacemark.getExtendedData("DeviceType"), "") + "|" + Objects.toString(kmlPlacemark.getExtendedData("Location"), "") + "|" + Objects.toString(kmlPlacemark.getExtendedData("EquipmentId"), "") + "|" + Objects.toString(kmlPlacemark.getExtendedData("ClosedPhase"), "") + "|" + Objects.toString(kmlPlacemark.getExtendedData("NetworkId"), "") + "|" +
+                                Objects.toString(kmlPlacemark.getExtendedData("FromNode_X_l"), "") + "|" + Objects.toString(kmlPlacemark.getExtendedData("FromNode_Y_l"), "") + "|" + Objects.toString(kmlPlacemark.getExtendedData("ToNode_X_l"), "") + "|" + Objects.toString(kmlPlacemark.getExtendedData("ToNode_Y_l"), "")
+                );
                 marker.setOnMarkerClickListener((clickedMarker, clickedMapView) -> {
                     networkId = kmlPlacemark.getExtendedData("NetworkId");
                     nodeId = kmlPlacemark.getExtendedData("ToNodeId");
@@ -12955,7 +13002,11 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                     }
                     marker.setRotation((float) ResponseDataUtils.CalculateAng(fromY, toY, fromX, toX));
                 }
-
+                marker.setTitle(
+                        Objects.toString(kmlPlacemark.getExtendedData("FromNodeId"), "") + "|" + Objects.toString(kmlPlacemark.getExtendedData("ToNodeId"), "") + "|" + Objects.toString(kmlPlacemark.getExtendedData("SectionId"), "") + "|" + Objects.toString(kmlPlacemark.getExtendedData("DeviceNumber"), "") + "|" +
+                                Objects.toString(kmlPlacemark.getExtendedData("DeviceType"), "") + "|" + Objects.toString(kmlPlacemark.getExtendedData("Location"), "") + "|" + Objects.toString(kmlPlacemark.getExtendedData("EquipmentId"), "") + "|" + Objects.toString(kmlPlacemark.getExtendedData("ClosedPhase"), "") + "|" + Objects.toString(kmlPlacemark.getExtendedData("NetworkId"), "") + "|" +
+                                Objects.toString(kmlPlacemark.getExtendedData("FromNode_X_l"), "") + "|" + Objects.toString(kmlPlacemark.getExtendedData("FromNode_Y_l"), "") + "|" + Objects.toString(kmlPlacemark.getExtendedData("ToNode_X_l"), "") + "|" + Objects.toString(kmlPlacemark.getExtendedData("ToNode_Y_l"), "")
+                );
                 marker.setOnMarkerClickListener((clickedMarker, clickedMapView) -> {
                     networkId = kmlPlacemark.getExtendedData("NetworkId");
                     nodeId = kmlPlacemark.getExtendedData("ToNodeId");
@@ -13063,7 +13114,11 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                     }
                     marker.setRotation((float) ResponseDataUtils.CalculateAng(fromY, toY, fromX, toX));
                 }
-
+                marker.setTitle(
+                        Objects.toString(kmlPlacemark.getExtendedData("FromNodeId"), "") + "|" + Objects.toString(kmlPlacemark.getExtendedData("ToNodeId"), "") + "|" + Objects.toString(kmlPlacemark.getExtendedData("SectionId"), "") + "|" + Objects.toString(kmlPlacemark.getExtendedData("DeviceNumber"), "") + "|" +
+                                Objects.toString(kmlPlacemark.getExtendedData("DeviceType"), "") + "|" + Objects.toString(kmlPlacemark.getExtendedData("Location"), "") + "|" + Objects.toString(kmlPlacemark.getExtendedData("EquipmentId"), "") + "|" + Objects.toString(kmlPlacemark.getExtendedData("ClosedPhase"), "") + "|" + Objects.toString(kmlPlacemark.getExtendedData("NetworkId"), "") + "|" +
+                                Objects.toString(kmlPlacemark.getExtendedData("FromNode_X_l"), "") + "|" + Objects.toString(kmlPlacemark.getExtendedData("FromNode_Y_l"), "") + "|" + Objects.toString(kmlPlacemark.getExtendedData("ToNode_X_l"), "") + "|" + Objects.toString(kmlPlacemark.getExtendedData("ToNode_Y_l"), "")
+                );
                 marker.setOnMarkerClickListener((clickedMarker, clickedMapView) -> {
                     networkId = kmlPlacemark.getExtendedData("NetworkId");
                     nodeId = kmlPlacemark.getExtendedData("ToNodeId");
@@ -13172,7 +13227,11 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                     }
                     marker.setRotation((float) ResponseDataUtils.CalculateAng(fromY, toY, fromX, toX));
                 }
-
+                marker.setTitle(
+                        Objects.toString(kmlPlacemark.getExtendedData("FromNodeId"), "") + "|" + Objects.toString(kmlPlacemark.getExtendedData("ToNodeId"), "") + "|" + Objects.toString(kmlPlacemark.getExtendedData("SectionId"), "") + "|" + Objects.toString(kmlPlacemark.getExtendedData("DeviceNumber"), "") + "|" +
+                                Objects.toString(kmlPlacemark.getExtendedData("DeviceType"), "") + "|" + Objects.toString(kmlPlacemark.getExtendedData("Location"), "") + "|" + Objects.toString(kmlPlacemark.getExtendedData("EquipmentId"), "") + "|" + Objects.toString(kmlPlacemark.getExtendedData("ClosedPhase"), "") + "|" + Objects.toString(kmlPlacemark.getExtendedData("NetworkId"), "") + "|" +
+                                Objects.toString(kmlPlacemark.getExtendedData("FromNode_X_l"), "") + "|" + Objects.toString(kmlPlacemark.getExtendedData("FromNode_Y_l"), "") + "|" + Objects.toString(kmlPlacemark.getExtendedData("ToNode_X_l"), "") + "|" + Objects.toString(kmlPlacemark.getExtendedData("ToNode_Y_l"), "")
+                );
                 marker.setOnMarkerClickListener(new Marker.OnMarkerClickListener() {
                     @Override
                     public boolean onMarkerClick(Marker marker, MapView mapView) {
@@ -13402,46 +13461,40 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                     public void onMarkerDragEnd(Marker marker) {
 
                         GeoPoint newPosition = marker.getPosition();
-                        GeoPoint oldPosition = new GeoPoint(Double.parseDouble(kmlPlacemark.getExtendedData("fromy")),
-                                Double.parseDouble(kmlPlacemark.getExtendedData("fromX")));
                         String nodeId = marker.getId();
                         if (nodeId == null || nodeId.trim().isEmpty()) {
                             nodeId = kmlPlacemark.getExtendedData("NodeId");
                         }
-
                         final String finalNodeId = nodeId;
-                        final GeoPoint finalNewPosition = newPosition;
-                        final GeoPoint finalOldPosition = oldPosition;
 
 
                         new AlertDialog.Builder(mapView.getContext())
-                                .setTitle("Update Node")
+                                .setTitle("Update node position")
                                 .setMessage("Do you want to update the node position?")
                                 .setPositiveButton("Yes", (dialog, which) -> {
-
-                                    kmlPlacemark.setExtendedData("fromX", String.valueOf(finalNewPosition.getLongitude()));
-                                    kmlPlacemark.setExtendedData("fromy", String.valueOf(finalNewPosition.getLatitude()));
-                                    kmlPoint.mCoordinates.get(i).setLatitude(finalNewPosition.getLatitude());
-                                    kmlPoint.mCoordinates.get(i).setLongitude(finalNewPosition.getLongitude());
+                                    UTMConverter.Result nodeUtm = UTMConverter.fromLatLon(newPosition.getLatitude(), newPosition.getLongitude());
+                                    kmlPlacemark.setExtendedData("fromX",String.valueOf(nodeUtm.easting));
+                                    kmlPlacemark.setExtendedData("fromy", String.valueOf(nodeUtm.northing));
+                                    kmlPoint.mCoordinates.get(i).setLatitude(newPosition.getLatitude());
+                                    kmlPoint.mCoordinates.get(i).setLongitude(newPosition.getLongitude());
 
                                     newSectionGeoPointList.clear();
                                     coordinateList.clear();
-                                    newSectionGeoPointList.add(finalNewPosition);
-                                    coordinateList.add(finalNewPosition);
+                                    newSectionGeoPointList.add(newPosition);
+                                    coordinateList.add(newPosition);
 
-                                    updateConnectedPolyLines(finalNodeId, finalNewPosition);
-                                    updateConnectedDevices(finalNodeId, finalNewPosition);
+                                    updateConnectedPolyLines(finalNodeId, newPosition);
+                                    updateConnectedDevices(finalNodeId, newPosition);
 
                                     mapView.invalidate();
                                 })
-                                .setNegativeButton("No", (dialog, which) -> {
-
-                                    marker.setPosition(finalOldPosition);
-
-                                    updateConnectedPolyLines(finalNodeId, finalOldPosition);
-                                    updateConnectedDevices(finalNodeId, finalOldPosition);
-
+                                .setNegativeButton("Cancel", (dialog, which) -> {
+                                    if (kmlPlacemark.getExtendedData("fromX") != null && kmlPlacemark.getExtendedData("fromy") != null) {
+                                        GeoPoint originalPosition = UTMConversion.convert(Double.parseDouble(kmlPlacemark.getExtendedData("fromX")), Double.parseDouble(kmlPlacemark.getExtendedData("fromy")));
+                                        marker.setPosition(originalPosition);
+                                    }
                                     mapView.invalidate();
+                                    dialog.cancel();
                                 })
                                 .setCancelable(false)
                                 .show();
@@ -13495,10 +13548,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                         if (!nodeId.equals(parts[0]) && !nodeId.equals(parts[1])) {
                             continue;
                         }
-                        double fromX;
-                        double fromY;
-                        double toX;
-                        double toY;
+                        double fromX;double fromY;double toX;double toY;
                         try {
                             fromX = Double.parseDouble(parts[9]);
                             fromY = Double.parseDouble(parts[10]);
@@ -13508,45 +13558,100 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                             Log.w("NodeKml", "Invalid node coordinates for " + mapType);
                             continue;
                         }
-                        GeoPoint currentPos = deviceMarker.getPosition();
-                        double distanceTotal = Math.hypot(toX - fromX, toY - fromY);
-                        double distanceFromFromNode = Math.hypot(currentPos.getLongitude() - fromX, currentPos.getLatitude() - fromY);
-                        double t = distanceTotal > 0 ? distanceFromFromNode / distanceTotal : 0;
                         if (nodeId.equals(parts[0])) {
-                            fromX = newPosition.getLongitude();
-                            fromY = newPosition.getLatitude();
+                            UTMConverter.Result nodeUtm = UTMConverter.fromLatLon(newPosition.getLatitude(), newPosition.getLongitude());
+                            fromX = nodeUtm.easting;
+                            fromY = nodeUtm.northing;
                             parts[9] = String.valueOf(fromX);
                             parts[10] = String.valueOf(fromY);
                         } else {
-                            toX = newPosition.getLongitude();
-                            toY = newPosition.getLatitude();
+                            UTMConverter.Result nodeUtm = UTMConverter.fromLatLon(newPosition.getLatitude(), newPosition.getLongitude());
+                            toX = nodeUtm.easting;
+                            toY = nodeUtm.northing;
                             parts[11] = String.valueOf(toX);
                             parts[12] = String.valueOf(toY);
                         }
-                        GeoPoint newDevicePos = new GeoPoint(fromY + t * (toY - fromY), fromX + t * (toX - fromX));
+                        GeoPoint newDevicePos;
+                        if ("Spotload".equals(mapType)) {
+                            if (nodeId.equals(parts[1])) {
+                                newDevicePos = newPosition;
+                            } else {
+                                continue;
+                            }
+                        } else {
+                            double newX = (fromX + toX) / 2.0;
+                            double newY = (fromY + toY) / 2.0;
+                            newDevicePos = UTMConversion.convert(newX, newY);
+                        }
                         deviceMarker.setPosition(newDevicePos);
                         Object relatedObject = deviceMarker.getRelatedObject();
-                        if (relatedObject instanceof KmlPoint) {
-                            KmlPoint kmlPoint = (KmlPoint) relatedObject;
-                            if (kmlPoint.mCoordinates != null && !kmlPoint.mCoordinates.isEmpty()) {
-                                kmlPoint.mCoordinates.get(0).setLatitude(newDevicePos.getLatitude());
-                                kmlPoint.mCoordinates.get(0).setLongitude(newDevicePos.getLongitude());
+                        if (relatedObject instanceof KmlPlacemark) {
+                            KmlPlacemark devicePlacemark = (KmlPlacemark) relatedObject;
+                            if (devicePlacemark.mGeometry instanceof KmlPoint) {
+                                KmlPoint kmlPoint = (KmlPoint) devicePlacemark.mGeometry;
+                                if (kmlPoint.mCoordinates != null && !kmlPoint.mCoordinates.isEmpty()) {
+                                    kmlPoint.mCoordinates.get(0).setLatitude(newDevicePos.getLatitude());
+                                    kmlPoint.mCoordinates.get(0).setLongitude(newDevicePos.getLongitude());
+                                }
+                            }
+                            if ("Breaker".equals(mapType)) {
+                                if ("7".equalsIgnoreCase(devicePlacemark.getExtendedData("ClosedPhase"))) {
+                                    deviceMarker.setRotation((float) ResponseDataUtils.CalculateAng(fromY, toY, fromX, toX));
+                                } else {
+                                    deviceMarker.setRotation((float) ResponseDataUtils.CalculateAng(fromX, toX, fromY, toY));
+                                }
+                            } else if ("Transformer".equals(mapType)) {
+                                if ("0".equalsIgnoreCase(devicePlacemark.getExtendedData("Status"))) {
+                                    deviceMarker.setRotation((float) ResponseDataUtils.CalculateAng(fromY, toY, fromX, toX));
+                                } else {
+                                    deviceMarker.setRotation((float) ResponseDataUtils.CalculateAng(fromX, toX, fromY, toY));
+                                }
                             }
                         }
+                        if ("Fuse".equals(mapType) || "Switch".equals(mapType)) {
+                            deviceMarker.setRotation((float) ResponseDataUtils.CalculateAng(fromY, toY, fromX, toX));
+                        } else if ("Capacitor".equals(mapType)) {
+                            if (spLineSectionList.contains(parts[3])) {
+                                deviceMarker.setRotation((float) ResponseDataUtils.CalculateAng(fromX, toX, fromY, toY));
+                            } else {
+                                deviceMarker.setRotation((float) ResponseDataUtils.CalculateAng(fromX, toY, toX, fromY));
+                            }
+                        } else if ("Spotload".equals(mapType)) {
+                            if (spLineSectionList.contains(parts[3])) {
+                                deviceMarker.setRotation((float) ResponseDataUtils.calculateAngles(toX, toY, fromX, fromY) + 90);
+                            } else {
+                                deviceMarker.setRotation((float) ResponseDataUtils.calculateAngles(fromX, fromY, toX, toY));
+                            }
+                        } else if ("PhotoVoltaic".equals(mapType) || "Battery".equals(mapType) || "Wind".equals(mapType) || "Reactor".equals(mapType) || "Reclosure".equals(mapType)) {
+                            if (spLineSectionList.contains(parts[3])) {
+                                deviceMarker.setRotation((float) ResponseDataUtils.CalculateAng(fromY, toY, fromX, toX) + 90);
+                            } else {
+                                deviceMarker.setRotation((float) ResponseDataUtils.CalculateAng(fromY, toY, fromX, toX));
+                            }
+                        }
+                        deviceMarker.setIcon(deviceMarker.getIcon());
+
                         deviceMarker.setTitle(String.join("|", parts));
                         JsonArray xArray = new JsonArray();
                         JsonArray yArray = new JsonArray();
-                        xArray.add(Math.round(UTMConverter.fromLatLon(fromY, fromX).easting * 1000.0) / 1000.0);
-                        xArray.add(Math.round(UTMConverter.fromLatLon(toY, toX).easting * 1000.0) / 1000.0);
-                        yArray.add(Math.round(UTMConverter.fromLatLon(fromY, fromX).northing * 1000.0) / 1000.0);
-                        yArray.add(Math.round(UTMConverter.fromLatLon(toY, toX).northing * 1000.0) / 1000.0);
+                        xArray.add(Math.round(fromX * 1000.0) / 1000.0);
+                        xArray.add(Math.round(toX * 1000.0) / 1000.0);
+                        yArray.add(Math.round(fromY * 1000.0) / 1000.0);
+                        yArray.add(Math.round(toY * 1000.0) / 1000.0);
                         UTMConverter.Result nodeUtm = UTMConverter.fromLatLon(newPosition.getLatitude(), newPosition.getLongitude());
                         JsonObject sectionData = new JsonObject();
                         sectionData.addProperty("Username", prefManager.getUserName());
                         sectionData.addProperty("SectionId", parts[2]);
                         sectionData.addProperty("Phase", "7");
                         sectionData.addProperty("NetworkId", parts[8]);
-                        sectionData.addProperty("FromNodeID", Math.round(nodeUtm.easting * 1000.0) / 1000.0 + "_" + Math.round(nodeUtm.northing * 1000.0) / 1000.0);
+                        String newNodeId = Math.round(nodeUtm.easting * 1000.0) / 1000.0 + "_" + Math.round(nodeUtm.northing * 1000.0) / 1000.0;
+                        if (nodeId.equals(parts[0])) {
+                            sectionData.addProperty("FromNodeID", newNodeId);
+                            sectionData.addProperty("ToNodeID", parts[1]);
+                        } else {
+                            sectionData.addProperty("FromNodeID", parts[0]);
+                            sectionData.addProperty("ToNodeID", newNodeId);
+                        }
                         sectionData.addProperty("CYMDBNET", prefManager.getDBName());
                         sectionData.add("X", xArray);
                         sectionData.add("Y", yArray);
@@ -13556,7 +13661,8 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                         deviceData.addProperty("Location", parts[5]);
                         deviceData.addProperty("Status", "0");
                         deviceData.addProperty("EquipmentID", parts[6]);
-                        String sectionKey = parts[2] + "|" + parts[8] + "|" + parts[0];
+                        String baseNode = nodeId.equals(parts[0]) ? newNodeId : parts[0];
+                        String sectionKey = parts[2] + "|" + parts[8] + "|" + baseNode;
                         JsonObject wrapper = sectionGroupMap.get(sectionKey);
                         if (wrapper == null) {
                             wrapper = new JsonObject();
@@ -13610,7 +13716,14 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                         sectionData.addProperty("SectionId", linePlacemark.getExtendedData("SectionId"));
                         sectionData.addProperty("Phase", linePlacemark.getExtendedData("Phase"));
                         sectionData.addProperty("NetworkId", linePlacemark.getExtendedData("NetworkId"));
-                        sectionData.addProperty("FromNodeID", Math.round(nodeUtm.easting * 1000.0) / 1000.0 + "_" + Math.round(nodeUtm.northing * 1000.0) / 1000.0);
+                        String newNodeId = Math.round(nodeUtm.easting * 1000.0) / 1000.0 + "_" + Math.round(nodeUtm.northing * 1000.0) / 1000.0;
+                        if (nodeId.equals(fromNodeId)) {
+                            sectionData.addProperty("FromNodeID", newNodeId);
+                            sectionData.addProperty("ToNodeID", toNodeId);
+                        } else {
+                            sectionData.addProperty("FromNodeID", fromNodeId);
+                            sectionData.addProperty("ToNodeID", newNodeId);
+                        }
                         sectionData.addProperty("CYMDBNET", prefManager.getDBName());
                         sectionData.add("X", xArray);
                         sectionData.add("Y", yArray);
@@ -13642,17 +13755,18 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
             updateMap.accept(switchSectionId, "Switch");
             updateMap.accept(shuntCapacitorSectionId, "Capacitor");
             updateMap.accept(spotloadSectionId, "Spotload");
+            updateMap.accept(photoVolticSystemSectionId, "PhotoVoltaic");
+            updateMap.accept(batterySectionId, "Battery");
+            updateMap.accept(WindSectionId, "Wind");
+            updateMap.accept(reclosureSectionId, "Reclosure");
+            updateMap.accept(reactorSectionId, "Reactor");
             updateMap.accept(CaSectionId, "Cable");
             updateMap.accept(OhSectionId, "Overhead");
             updateMap.accept(UnBalSectionId, "Unbalance");
             updateMap.accept(secNodeSectionId, "SectionNode");
 
-            /*for (JsonObject wrapper : sectionGroupMap.values()) {
+            for (JsonObject wrapper : sectionGroupMap.values()) {
                 dataArray.add(wrapper);
-            }*/
-            if (!sectionGroupMap.isEmpty()) {
-                JsonObject first = sectionGroupMap.values().iterator().next();
-                dataArray.add(first);
             }
 
             if (dataArray.size() > 0) {
@@ -13700,14 +13814,14 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
         }
     }
 
-    public class interMediateNode implements KmlFeature.Styler {
+    public class InterMediateNode implements KmlFeature.Styler {
         private int mColor;
         private MapView mapView;
         private Map<String, Polyline> polylineMap;
 
 
         @SuppressWarnings("unchecked")
-        public interMediateNode(int mColor, MapView mapView, Map<String, Polyline> polylineMap) {
+        public InterMediateNode(int mColor, MapView mapView, Map<String, Polyline> polylineMap) {
             this.mColor = mColor;
             this.mapView = mapView;
             this.polylineMap = polylineMap;
@@ -13726,11 +13840,9 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                 Bitmap bitmap = drawableToBitmap(drawable);
                 marker.setIcon(new BitmapDrawable(mapView.getContext().getResources(), ResponseDataUtils.changeBgTransparentBitmapColor(bitmap, Color.RED)));
 
-                /*if (prefManager.getUserType() != null && prefManager.getUserType().contains("Edit")) {
+                if (prefManager.getUserType() != null && prefManager.getUserType().contains("Edit")) {
                     marker.setDraggable(true);
-                }*/
-
-                marker.setDraggable(true);
+                }
 
                 marker.setOnMarkerDragListener(new Marker.OnMarkerDragListener() {
                     @Override
@@ -13747,8 +13859,9 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                         GeoPoint newPosition = marker.getPosition();
                         String nodeId = marker.getId();
 
-                        kmlPlacemark.setExtendedData("CoordX", String.valueOf(newPosition.getLongitude()));
-                        kmlPlacemark.setExtendedData("CoordY", String.valueOf(newPosition.getLatitude()));
+                        UTMConverter.Result nodeUtm = UTMConverter.fromLatLon(newPosition.getLatitude(), newPosition.getLongitude());
+                        kmlPlacemark.setExtendedData("CoordX", String.valueOf(nodeUtm.easting));
+                        kmlPlacemark.setExtendedData("CoordY", String.valueOf(nodeUtm.northing));
                         kmlPoint.mCoordinates.get(i).setLatitude(newPosition.getLatitude());
                         kmlPoint.mCoordinates.get(i).setLongitude(newPosition.getLongitude());
 
@@ -13758,7 +13871,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                         coordinateList.add(newPosition);
 
                         updateConnectedPolyLines(nodeId, newPosition);
-                        //updateConnectedDevices(nodeId, newPosition);
+//                        updateConnectedDevices(nodeId, newPosition);
 
                         mapView.invalidate();
                     }

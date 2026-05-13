@@ -137,6 +137,7 @@ public class DashboardFragment extends Fragment {
                     Intent intent = new Intent(requireContext(), NewConnection.class);
                     intent.putExtra("Type", "NSC");
                     prefManager.setEditMode("NSC");
+                    prefManager.setDatabaseSurvey(prefManager.getDatabaseSurvey());
                     startActivity(intent);
                 }
                 return true;
@@ -194,7 +195,7 @@ public class DashboardFragment extends Fragment {
                     if (projectModel != null) {
                         List<ProjectModel.ProjectName> projectList = projectModel.getProjectName();
                         for (ProjectModel.ProjectName project : projectList) {
-                            if ("Survey".equalsIgnoreCase(project.getServerType())) {
+                            if ("Propose".equalsIgnoreCase(project.getServerType())) {
                                 prefManager.setDatabaseSurvey(project.getDatabase());
                             } else if ("Production".equalsIgnoreCase(project.getServerType())) {
                                 prefManager.setProjectName(project.getProjectName());

@@ -450,7 +450,6 @@ public class SectionDeviceDialog extends Dialog {
             resetValidationFlagsForTitle(title);
             if ("Section".equals(title)) {
                 binding.sectionIdEdt.setText("SEC_" + applicationId);
-                Args.setNSCSelectedType("");
             }
 
             /* if (adapter.getItemCount() > 1 && !adapter.getPageTitle(tabPosition).equals("Section")) {
