@@ -15,7 +15,7 @@
         android:textStyle="normal"
         android:background="@drawable/table_content_cell_bg"/>
 
-    <TextView
+    <EditText
         android:id="@+id/aKva"
         android:layout_width="100dp"
         android:layout_weight="1"
@@ -26,7 +26,7 @@
         android:textStyle="normal"
         android:background="@drawable/table_content_cell_bg"/>
 
-    <TextView
+    <EditText
         android:id="@+id/actualPF"
         android:layout_width="100dp"
         android:layout_weight="1"
@@ -37,7 +37,7 @@
         android:textStyle="normal"
         android:background="@drawable/table_content_cell_bg"/>
 
-    <TextView
+    <EditText
         android:id="@+id/connectedKva"
         android:layout_width="100dp"
         android:layout_weight="1"
@@ -59,7 +59,7 @@
         android:textStyle="normal"
         android:background="@drawable/table_content_cell_bg"/>
 
-    <TextView
+    <EditText
         android:id="@+id/Cust"
         android:layout_width="100dp"
         android:layout_weight="1"

@@ -396,7 +396,7 @@
                         <TextView
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_weight="1.20"
+                            android:layout_weight="1.15"
                             android:padding="5sp"
                             android:text="@string/status"
                             android:textColor="@color/black"
@@ -421,7 +421,7 @@
                             style="@style/tag_spinner_style"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_weight=".85"
+                            android:layout_weight=".98"
                             android:gravity="center_horizontal"
                             android:padding="2sp"
                             android:textSize="12sp"
@@ -708,7 +708,8 @@
                         android:id="@+id/meterLayout"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:orientation="vertical">
+                        android:orientation="vertical"
+                        android:visibility="gone">
 
                         <View
                             android:layout_width="match_parent"

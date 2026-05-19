@@ -8,6 +8,7 @@ import android.util.Log;
 import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
+import android.view.MotionEvent;
 import android.view.Window;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
@@ -54,7 +55,7 @@ public class OverHeadMoreInfoDialog extends Dialog {
     private String voltage;
     private String currentDeviceType;
     private String phase;
-    private String[] typeList = {"Cable", "OverHead", "Unbalance"};
+    private String[] typeList = {"Cable", "Overhead", "UnbalanceOverhead"};
 
     public OverHeadMoreInfoDialog(@NonNull Context context, String networkId, String voltage, String deviceNumber, String deviceType) {
         super(context);
@@ -94,7 +95,6 @@ public class OverHeadMoreInfoDialog extends Dialog {
 
         binding.overheadStatus.setThreshold(0);
         binding.overheadStatus.setOnClickListener(v -> binding.overheadStatus.showDropDown());
-        binding.overHeadLineId.setThreshold(0);
         binding.overHeadLineId.setOnClickListener(v -> binding.overHeadLineId.showDropDown());
 
         ArrayAdapter<String> typeAdapter = new ArrayAdapter<>(mainContext, R.layout.custom_spinner, typeList);
@@ -105,9 +105,6 @@ public class OverHeadMoreInfoDialog extends Dialog {
 
         if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(getContext())) {
             getOverheadInfo();
-            if (prefManager.getUserType().contains("Edit")) {
-                getEquipment();
-            }
         } else {
             final Dialog dialog = new Dialog(getContext());
             dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
@@ -121,9 +118,6 @@ public class OverHeadMoreInfoDialog extends Dialog {
                 public void onClick(View view) {
                     if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(getContext())) {
                         getOverheadInfo();
-                        if (prefManager.getUserType().contains("Edit")) {
-                            getEquipment();
-                        }
                     }
                 }
             });
@@ -168,19 +162,22 @@ public class OverHeadMoreInfoDialog extends Dialog {
 
         binding.canclebtns.setOnClickListener(v -> dismiss());
 
-        binding.typeSpinner.setOnItemClickListener((parent, view, position, id) -> {
+        binding.typeSpinner.setOnItemClickListener((parent, view, position, ids) -> {
+
             String selectedType = parent.getItemAtPosition(position).toString();
 
-            switch (selectedType) {
-                case "Cable":
-                    deviceType = "1";
-                    break;
-                case "OverHead":
-                    deviceType = "2";
-                    break;
-                case "Unbalance":
-                    deviceType = "23";
-                    break;
+            if (selectedType.equals("Cable")) {
+                deviceType = "1";
+                binding.idTv.setText("Cable Id");
+            } else {
+                binding.idTv.setText("Line Id");
+                deviceType = selectedType.equals("Overhead") ? "2" : "23";
+            }
+            binding.headerTitle.setText(selectedType);
+            binding.cableBtn.setText(selectedType);
+
+            if (prefManager.getUserType() != null && prefManager.getUserType().contains("Edit")) {
+                getEquipment(selectedType, voltage);
             }
         });
 
@@ -257,9 +254,9 @@ public class OverHeadMoreInfoDialog extends Dialog {
                                 if (overhead.getOutput().getDeviceType() == 1) {
                                     binding.typeSpinner.setText("Cable",false);
                                 } else if (overhead.getOutput().getDeviceType() == 2) {
-                                    binding.typeSpinner.setText("OverHead",false);
+                                    binding.typeSpinner.setText("Overhead",false);
                                 } else if (overhead.getOutput().getDeviceType() == 23) {
-                                    binding.typeSpinner.setText("Unbalance",false);
+                                    binding.typeSpinner.setText("UnbalanceOverhead",false);
                                 }
                             } else {
                                 binding.typeSpinner.setText("UNDEFINED");
@@ -296,16 +293,10 @@ public class OverHeadMoreInfoDialog extends Dialog {
 
                             if (overhead.getOutput().getLineId() != null && !overhead.getOutput().getLineId().isEmpty() && !overhead.getOutput().getLineId().equals("null")) {
                                 currentLineId = overhead.getOutput().getLineId();
-                                overHeadIdList = new String[]{currentLineId};
+                                binding.overHeadLineId.setText(overhead.getOutput().getLineId(), false);
                             } else {
                                 currentLineId = "Undefined";
-                                overHeadIdList = new String[]{"Undefined"};
                             }
-                            ArrayAdapter<String> idAdapter = new ArrayAdapter<>(mainContext, R.layout.custom_spinner, overHeadIdList);
-                            idAdapter.setDropDownViewResource(R.layout.custom_spinner);
-                            binding.overHeadLineId.setAdapter(idAdapter);
-                            binding.overHeadLineId.setText(currentLineId, false);
-                            idAdapter.notifyDataSetChanged();
 
                             if (overhead.getOutput().getNominalRating() != null && !overhead.getOutput().getNominalRating().toString().isEmpty() && !overhead.getOutput().getNominalRating().equals("null")) {
                                 binding.ohNominalRating.setText(overhead.getOutput().getNominalRating().toString() + " " + "A");
@@ -401,11 +392,14 @@ public class OverHeadMoreInfoDialog extends Dialog {
         });
     }
 
-    private void getEquipment() {
+    private void getEquipment(String eqType , String voltage) {
+        String subtype = (eqType == null || eqType.trim().isEmpty()) ? "Overhead" : eqType.trim();
+        binding.idTv.setText("Cable".equals(subtype) ? "Cable Id" : "Line Id");
         JsonObject jsonObject = new JsonObject();
         jsonObject.addProperty("NetworkId", networkId);
-        jsonObject.addProperty("Type", "Equipment");
-        jsonObject.addProperty("Subtype", "Overhead");
+        jsonObject.addProperty("Type", "Voltage");
+        jsonObject.addProperty("Voltage", voltage);
+        jsonObject.addProperty("Subtype", subtype);
         jsonObject.addProperty("UserType", prefManager.getUserType());
         jsonObject.addProperty("CYMDBNET", prefManager.getDBName());
         ApiInterface apiInterface = RetrofitClient.getClient(mainContext).create(ApiInterface.class);
@@ -420,23 +414,18 @@ public class OverHeadMoreInfoDialog extends Dialog {
                         if (equipmentModel == null) {
                             return;
                         }
-                        if (equipmentModel.getAllEquipmentId() != null
-                                && equipmentModel.getAllEquipmentId().getEquipmentId() != null
-                                && !equipmentModel.getAllEquipmentId().getEquipmentId().isEmpty()) {
-                            overHeadIdList = equipmentModel.getAllEquipmentId().getEquipmentId().toArray(new String[0]);
-                            if (currentLineId != null && !currentLineId.equals("Undefined") && !Arrays.asList(overHeadIdList).contains(currentLineId)) {
-                                String[] tempList = new String[overHeadIdList.length + 1];
-                                System.arraycopy(overHeadIdList, 0, tempList, 0, overHeadIdList.length);
-                                tempList[overHeadIdList.length] = currentLineId;
-                                overHeadIdList = tempList;
-                            }
-                        } else {
-                            overHeadIdList = currentLineId != null ? new String[]{currentLineId} : new String[]{"Undefined"};
+                        if (equipmentModel.getAllEquipmentId() != null && equipmentModel.getEquipmentId() != null && !equipmentModel.getEquipmentId().isEmpty()) {
+                            binding.overHeadLineId.setText("", false);
                         }
-                        ArrayAdapter<String> idAdapter = new ArrayAdapter<>(mainContext, R.layout.custom_spinner, overHeadIdList);
+                        ArrayAdapter<String> idAdapter = new ArrayAdapter<>(mainContext, R.layout.custom_spinner, equipmentModel.getEquipmentId());
                         idAdapter.setDropDownViewResource(R.layout.custom_spinner);
                         binding.overHeadLineId.setAdapter(idAdapter);
-                        binding.overHeadLineId.setText(currentLineId != null ? currentLineId : "Undefined", false);
+                        binding.overHeadLineId.setThreshold(0);
+                        if (!currentLineId.isEmpty() && idAdapter.getPosition(currentLineId) != -1) {
+                            binding.overHeadLineId.setText(currentLineId, false);
+                        } else {
+                            binding.overHeadLineId.setText(equipmentModel.getEquipmentId().get(0), false);
+                        }
                         idAdapter.notifyDataSetChanged();
                     } catch (Exception e) {
                         overHeadIdList = currentLineId != null ? new String[]{currentLineId} : new String[]{"Undefined"};
@@ -464,7 +453,7 @@ public class OverHeadMoreInfoDialog extends Dialog {
                     TextView description = layout.findViewById(R.id.descripTv);
                     header.setText(response.message() + " - " + response.code());
                     description.setText(mainContext.getString(R.string.error_msg));
-                    Ok.setOnClickListener(v -> getEquipment());
+                    Ok.setOnClickListener(v -> getEquipment(subtype,voltage));
                     Toast toast = new Toast(mainContext);
                     toast.setGravity(Gravity.FILL_HORIZONTAL | Gravity.BOTTOM, 0, 0);
                     toast.setDuration(Toast.LENGTH_LONG);
@@ -578,9 +567,9 @@ public class OverHeadMoreInfoDialog extends Dialog {
 
             if (selectedType.equals("Cable")) {
                 newDeviceType = "1";
-            } else if (selectedType.equals("OverHead")) {
+            } else if (selectedType.equals("Overhead")) {
                 newDeviceType = "2";
-            } else if (selectedType.equals("Unbalance")) {
+            } else if (selectedType.equals("UnbalanceOverhead")) {
                 newDeviceType = "23";
             } else {
                 newDeviceType = currentDeviceType;

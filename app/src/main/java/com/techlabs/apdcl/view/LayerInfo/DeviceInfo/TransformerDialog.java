@@ -76,7 +76,7 @@ public class TransformerDialog extends Dialog {
         MainLayoutBackGround.setBackground(getContext().getDrawable(R.drawable.pop_layout_background));
         prefManager = new PrefManager(mainContext);
 
-        binding.headerTitle.setText("Transformer");
+        binding.headerTitle.setText("Two Winding Transformer");
 
         binding.btnLayout.setBackground(getContext().getDrawable(R.drawable.background_layout));
         binding.cableBtn.setBackground(getContext().getDrawable(R.drawable.background_layout));
@@ -101,7 +101,7 @@ public class TransformerDialog extends Dialog {
         if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(getContext())) {
             getTransformerDetails();
             if (prefManager.getUserType().contains("Edit")) {
-                getEquipment();
+                getEquipment(voltage);
             }
         } else {
             final Dialog dialog = new Dialog(getContext());
@@ -117,7 +117,7 @@ public class TransformerDialog extends Dialog {
                     if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(getContext())) {
                         getTransformerDetails();
                         if (prefManager.getUserType().contains("Edit")) {
-                            getEquipment();
+                            getEquipment(voltage);
                         }
                         dialog.dismiss();
                     }
@@ -609,10 +609,11 @@ public class TransformerDialog extends Dialog {
         });
     }
 
-    private void getEquipment() {
+    private void getEquipment(String voltage) {
         JsonObject jsonObject = new JsonObject();
         jsonObject.addProperty("NetworkId", networkId);
-        jsonObject.addProperty("Type", "Equipment");
+        jsonObject.addProperty("Type", "Voltage");
+        jsonObject.addProperty("Voltage", voltage);
         jsonObject.addProperty("Subtype", "Transformer");
         jsonObject.addProperty("UserType", prefManager.getUserType());
         jsonObject.addProperty("CYMDBNET", prefManager.getDBName());
@@ -628,10 +629,8 @@ public class TransformerDialog extends Dialog {
                         if (equipmentModel == null) {
                             return;
                         }
-                        if (equipmentModel.getAllEquipmentId() != null
-                                && equipmentModel.getAllEquipmentId().getEquipmentId() != null
-                                && !equipmentModel.getAllEquipmentId().getEquipmentId().isEmpty()) {
-                            dtIdList = equipmentModel.getAllEquipmentId().getEquipmentId().toArray(new String[0]);
+                        if (equipmentModel.getEquipmentId() != null && !equipmentModel.getEquipmentId().isEmpty()) {
+                            dtIdList = equipmentModel.getEquipmentId().toArray(new String[0]);
                             if (currentLineId != null && !currentLineId.equals("Undefined") && !Arrays.asList(dtIdList).contains(currentLineId)) {
                                 String[] tempList = new String[dtIdList.length + 1];
                                 System.arraycopy(dtIdList, 0, tempList, 0, dtIdList.length);
@@ -639,20 +638,26 @@ public class TransformerDialog extends Dialog {
                                 dtIdList = tempList;
                             }
                         } else {
-                            dtIdList = currentLineId != null ? new String[]{currentLineId} : new String[]{"Undefined"};
+                            dtIdList = new String[0];
+                            Snackbar.make(binding.getRoot(), "No EquipmentId found for voltage " + voltage, Snackbar.LENGTH_LONG).show();
                         }
                         ArrayAdapter<String> idAdapter = new ArrayAdapter<>(mainContext, R.layout.custom_spinner, dtIdList);
                         idAdapter.setDropDownViewResource(R.layout.custom_spinner);
                         binding.dtIDSpinner.setAdapter(idAdapter);
-                        binding.dtIDSpinner.setText(currentLineId != null ? currentLineId : "Undefined", false);
+                        if (dtIdList.length > 0) {
+                            binding.dtIDSpinner.setText(currentLineId != null ? currentLineId : "Undefined", false);
+                        } else {
+                            binding.dtIDSpinner.setText("", false);
+                        }
                         idAdapter.notifyDataSetChanged();
                     } catch (Exception e) {
                         ErrorPdfLogger.logCrash(mainContext, e);
-                        dtIdList = currentLineId != null ? new String[]{currentLineId} : new String[]{"Undefined"};
+                        dtIdList = new String[0];
+                        Snackbar.make(binding.getRoot(), "No EquipmentId found for voltage " + voltage, Snackbar.LENGTH_LONG).show();
                         ArrayAdapter<String> idAdapter = new ArrayAdapter<>(mainContext, R.layout.custom_spinner, dtIdList);
                         idAdapter.setDropDownViewResource(R.layout.custom_spinner);
                         binding.dtIDSpinner.setAdapter(idAdapter);
-                        binding.dtIDSpinner.setText(currentLineId != null ? currentLineId : "Undefined", false);
+                        binding.dtIDSpinner.setText("", false);
                         idAdapter.notifyDataSetChanged();
                     }
                 } else {
@@ -665,7 +670,7 @@ public class TransformerDialog extends Dialog {
                     TextView description = layout.findViewById(R.id.descripTv);
                     header.setText(response.message() + " - " + response.code());
                     description.setText(mainContext.getString(R.string.error_msg));
-                    Ok.setOnClickListener(v -> getEquipment());
+                    Ok.setOnClickListener(v -> getEquipment(voltage));
                     Toast toast = new Toast(mainContext);
                     toast.setGravity(Gravity.FILL_HORIZONTAL | Gravity.BOTTOM, 0, 0);
                     toast.setDuration(Toast.LENGTH_LONG);

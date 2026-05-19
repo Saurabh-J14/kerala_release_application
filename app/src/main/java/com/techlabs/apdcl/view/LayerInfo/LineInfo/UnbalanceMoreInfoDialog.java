@@ -8,6 +8,7 @@ import android.util.Log;
 import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
+import android.view.MotionEvent;
 import android.view.Window;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
@@ -53,7 +54,7 @@ public class UnbalanceMoreInfoDialog extends Dialog {
     private String[] statusList = {"Connected", "Disconnected"};
     private String voltage;
     private String currentDeviceType;
-    private String[] typeList = {"Cable", "OverHead", "Unbalance"};
+    private String[] typeList = {"Cable", "Overhead", "UnbalanceOverhead"};
 
     public UnbalanceMoreInfoDialog(@NonNull Context context, String networkId, String voltage, String deviceNumber, String deviceType) {
         super(context);
@@ -93,7 +94,6 @@ public class UnbalanceMoreInfoDialog extends Dialog {
 
         if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(getContext())) {
             getUnbalancedInfo();
-            getEquipment();
         } else {
             final Dialog dialog = new Dialog(getContext());
             dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
@@ -106,7 +106,6 @@ public class UnbalanceMoreInfoDialog extends Dialog {
                 @Override
                 public void onClick(View view) {
                     getUnbalancedInfo();
-                    getEquipment();
                 }
             });
             dialog.setCanceledOnTouchOutside(false);
@@ -136,7 +135,6 @@ public class UnbalanceMoreInfoDialog extends Dialog {
 
         binding.statusTv.setThreshold(0);
         binding.statusTv.setOnClickListener(v -> binding.statusTv.showDropDown());
-        binding.unbalanceLineIdTv.setThreshold(0);
         binding.unbalanceLineIdTv.setOnClickListener(v -> binding.unbalanceLineIdTv.showDropDown());
 
         ArrayAdapter<String> typeAdapter = new ArrayAdapter<>(mainContext, R.layout.custom_spinner, typeList);
@@ -147,16 +145,17 @@ public class UnbalanceMoreInfoDialog extends Dialog {
         binding.typeSpinnertv.setOnItemClickListener((parent, view, position, id) -> {
             String selectedType = parent.getItemAtPosition(position).toString();
 
-            switch (selectedType) {
-                case "Cable":
-                    deviceType = "1";
-                    break;
-                case "OverHead":
-                    deviceType = "2";
-                    break;
-                case "Unbalance":
-                    deviceType = "23";
-                    break;
+            if (selectedType.equals("Cable")) {
+                deviceType = "1";
+                binding.unbalanceIdTv.setText("Cable ID");
+            } else {
+                binding.unbalanceIdTv.setText("Line ID");
+                deviceType = selectedType.equals("Overhead") ? "2" : "23";
+            }
+            binding.headerTitle.setText(selectedType);
+            binding.unbalanceTvBtn.setText(selectedType);
+            if (prefManager.getUserType() != null && prefManager.getUserType().contains("Edit")) {
+                getEquipment(selectedType,voltage);
             }
         });
 
@@ -232,9 +231,9 @@ public class UnbalanceMoreInfoDialog extends Dialog {
                                     if (unbalanced.getOutput().getDeviceType().toString().equals("1")) {
                                         binding.deviceTypeTv.setText("Cable");
                                     } else if (unbalanced.getOutput().getDeviceType().toString().equals("2")) {
-                                        binding.deviceTypeTv.setText("OverHead");
+                                        binding.deviceTypeTv.setText("Overhead");
                                     } else if (unbalanced.getOutput().getDeviceType().toString().equals("23")) {
-                                        binding.deviceTypeTv.setText("Unbalance");
+                                        binding.deviceTypeTv.setText("UnbalanceOverhead");
                                     }
                                 }
 
@@ -242,30 +241,13 @@ public class UnbalanceMoreInfoDialog extends Dialog {
                                     binding.deviceNumberTv.setText(unbalanced.getOutput().getDeviceNumber());
                                 }
 
-                                /*if (!unbalanced.getOutput().getStatus().toString().isEmpty() && !unbalanced.getOutput().getStatus().toString().equals("null") && unbalanced.getOutput().getStatus() != null) {
-                                    if (unbalanced.getOutput().getStatus().toString().equals("0")) {
-                                        binding.statusTv.setText("Connected");
-                                    } else if (unbalanced.getOutput().getStatus().toString().equals("1")) {
-                                        binding.statusTv.setText("DisConnected");
-                                    } else {
-                                        binding.statusTv.setText("By Passed");
-                                    }
-                                }*/
-
-                                /*ArrayAdapter<String> statusAdapters = new ArrayAdapter<>(mainContext, R.layout.custom_spinner, statusList);
-                                statusAdapters.setDropDownViewResource(R.layout.custom_spinner);
-                                binding.statusTv.setAdapter(statusAdapters);
-                                if (!unbalanced.getOutput().getStatus().toString().isEmpty() && !unbalanced.getOutput().getStatus().toString().equals("null") && unbalanced.getOutput().getStatus() != null) {
-                                    binding.statusTv.setSelection(unbalanced.getOutput().getStatus() == 0 ? 0 : 1);
-                                }*/
-
                                 if (unbalanced.getOutput().getDeviceType() != null) {
                                     if (unbalanced.getOutput().getDeviceType() == 1) {
                                         binding.typeSpinnertv.setText("Cable",false);
                                     } else if (unbalanced.getOutput().getDeviceType() == 2) {
-                                        binding.typeSpinnertv.setText("OverHead",false);
+                                        binding.typeSpinnertv.setText("Overhead",false);
                                     } else if (unbalanced.getOutput().getDeviceType() == 23) {
-                                        binding.typeSpinnertv.setText("Unbalance",false);
+                                        binding.typeSpinnertv.setText("UnbalanceOverhead",false);
                                     }
                                 } else {
                                     binding.typeSpinnertv.setText("UNDEFINED");
@@ -286,65 +268,11 @@ public class UnbalanceMoreInfoDialog extends Dialog {
                                 }
 
                                 if (!unbalanced.getOutput().getLineId().isEmpty() && !unbalanced.getOutput().getLineId().equals("null") && unbalanced.getOutput().getLineId() != null) {
-                                    binding.unbalanceLineIdTv.setText(unbalanced.getOutput().getLineId());
-                                }
-
-                                /*if (!unbalanced.getOutput().getLineId().isEmpty() && !unbalanced.getOutput().getLineId().equals("null") && unbalanced.getOutput().getLineId() != null) {
                                     currentLineId = unbalanced.getOutput().getLineId();
-                                    unBalanceIdList = new String[]{currentLineId};
-                                    ArrayAdapter<String> adapters = new ArrayAdapter<>(mainContext, R.layout.custom_spinner, unBalanceIdList);
-                                    adapters.setDropDownViewResource(R.layout.custom_spinner);
-                                    binding.unbalanceLineIdTv.setAdapter(adapters);
-                                    int position = adapters.getPosition(currentLineId);
-                                    if (position >= 0) {
-                                        binding.unbalanceLineIdTv.setSelection(position);
-                                    }
-                                    adapters.notifyDataSetChanged();
+                                    binding.unbalanceLineIdTv.setText(unbalanced.getOutput().getLineId(),false);
                                 } else {
                                     currentLineId = "Undefined";
-                                    unBalanceIdList = new String[]{"Undefined"};
-                                    ArrayAdapter<String> adapters = new ArrayAdapter<>(mainContext, R.layout.custom_spinner, unBalanceIdList);
-                                    adapters.setDropDownViewResource(R.layout.custom_spinner);
-                                    binding.unbalanceLineIdTv.setAdapter(adapters);
-                                    binding.unbalanceLineIdTv.setSelection(0);
-                                }*/
-                                if (unbalanced.getOutput().getLineId() != null && !unbalanced.getOutput().getLineId().isEmpty() && !unbalanced.getOutput().getLineId().equals("null")) {
-                                    currentLineId = unbalanced.getOutput().getLineId();
-                                    unBalanceIdList = new String[]{currentLineId};
-                                } else {
-                                    currentLineId = "Undefined";
-                                    unBalanceIdList = new String[]{"Undefined"};
                                 }
-                                ArrayAdapter<String> idAdapter = new ArrayAdapter<>(mainContext, R.layout.custom_spinner, unBalanceIdList);
-                                idAdapter.setDropDownViewResource(R.layout.custom_spinner);
-                                binding.unbalanceLineIdTv.setAdapter(idAdapter);
-                                binding.unbalanceLineIdTv.setText(currentLineId, false);
-                                idAdapter.notifyDataSetChanged();
-
-                                //Comment
-//                                    if (!jsonObject.getString("PositiveSequenceResistance").isEmpty() && !jsonObject.getString("PositiveSequenceResistance").equals("null") && jsonObject.getString("PositiveSequenceResistance") != null){
-//                                        OverHeadPositiveFirstTv.setText(jsonObject.getString("PositiveSequenceResistance")+" "+"R + jXΩ/km");
-//                                    }else {
-//                                        OverHeadPositiveFirstTv.setText("Not Available");
-//                                    }
-//
-//                                    if (!jsonObject.getString("PositiveSequenceReactance").isEmpty() && !jsonObject.getString("PositiveSequenceReactance").equals("null") && jsonObject.getString("PositiveSequenceReactance") != null){
-//                                        OverHeadPositiveSecondTv.setText(jsonObject.getString("PositiveSequenceReactance")+" "+"G + jBµS/km");
-//                                    }else {
-//                                        OverHeadPositiveSecondTv.setText("Not Available");
-//                                    }
-//
-//                                    if (!jsonObject.getString("ZeroSequenceResistance").isEmpty() && !jsonObject.getString("ZeroSequenceResistance").equals("null") && jsonObject.getString("ZeroSequenceResistance") != null){
-//                                        OverHeadZeroFirstTv.setText(jsonObject.getString("ZeroSequenceResistance")+" "+"R + jXΩ/km");
-//                                    }else {
-//                                        OverHeadZeroFirstTv.setText("Not Available");
-//                                    }
-//
-//                                    if (!jsonObject.getString("ZeroSequenceReactance").isEmpty() && !jsonObject.getString("ZeroSequenceReactance").equals("null") && jsonObject.getString("ZeroSequenceReactance") != null){
-//                                        OverHeadZeroSecondTv.setText(jsonObject.getString("ZeroSequenceReactance")+" "+"G + jBµS/km");
-//                                    }else {
-//                                        OverHeadZeroSecondTv.setText("Not Available");
-//                                    }
 
                                 if (!unbalanced.getOutput().getFromNodeId().isEmpty() && !unbalanced.getOutput().getFromNodeId().equals("null") && unbalanced.getOutput().getFromNodeId() != null) {
                                     binding.idFromNodesTv.setText(unbalanced.getOutput().getFromNodeId());
@@ -415,11 +343,14 @@ public class UnbalanceMoreInfoDialog extends Dialog {
             });
     }
 
-    private void getEquipment() {
+    private void getEquipment(String eqType ,String voltage) {
+        String subtype = (eqType == null || eqType.trim().isEmpty()) ? "UnbalanceOverhead" : eqType.trim();
+        binding.unbalanceIdTv.setText("Cable".equals(subtype) ? "Cable Id" : "Line Id");
         JsonObject jsonObject = new JsonObject();
         jsonObject.addProperty("NetworkId", networkId);
-        jsonObject.addProperty("Type", "Equipment");
-        jsonObject.addProperty("Subtype", "UnBalance");
+        jsonObject.addProperty("Type", "Voltage");
+        jsonObject.addProperty("Voltage", voltage);
+        jsonObject.addProperty("Subtype", subtype);
         jsonObject.addProperty("UserType", prefManager.getUserType());
         jsonObject.addProperty("CYMDBNET", prefManager.getDBName());
         ApiInterface apiInterface = RetrofitClient.getClient(mainContext).create(ApiInterface.class);
@@ -432,21 +363,18 @@ public class UnbalanceMoreInfoDialog extends Dialog {
                     try {
                         EquipmentModel equipmentModel = response.body();
                         assert equipmentModel != null;
-                        if (!equipmentModel.getAllEquipmentId().getEquipmentId().isEmpty()) {
-                            unBalanceIdList = equipmentModel.getAllEquipmentId().getEquipmentId().toArray(new String[0]);
-                            if (currentLineId != null && !currentLineId.equals("Undefined") && !Arrays.asList(unBalanceIdList).contains(currentLineId)) {
-                                String[] tempList = new String[unBalanceIdList.length + 1];
-                                System.arraycopy(unBalanceIdList, 0, tempList, 0, unBalanceIdList.length);
-                                tempList[unBalanceIdList.length] = currentLineId;
-                                unBalanceIdList = tempList;
-                            }
-                        } else {
-                            unBalanceIdList = currentLineId != null ? new String[]{currentLineId} : new String[]{"Undefined"};
+                        if (!equipmentModel.getEquipmentId().isEmpty()) {
+                            binding.unbalanceLineIdTv.setText("", false);
                         }
-                        ArrayAdapter<String> idAdapter = new ArrayAdapter<>(mainContext, R.layout.custom_spinner, unBalanceIdList);
+                        ArrayAdapter<String> idAdapter = new ArrayAdapter<>(mainContext, R.layout.custom_spinner, equipmentModel.getEquipmentId());
                         idAdapter.setDropDownViewResource(R.layout.custom_spinner);
                         binding.unbalanceLineIdTv.setAdapter(idAdapter);
-                        binding.unbalanceLineIdTv.setText(currentLineId != null ? currentLineId : "Undefined", false);
+                        binding.unbalanceLineIdTv.setThreshold(0);
+                        if (!currentLineId.isEmpty() && idAdapter.getPosition(currentLineId) != -1) {
+                            binding.unbalanceLineIdTv.setText(currentLineId, false);
+                        } else {
+                            binding.unbalanceLineIdTv.setText(equipmentModel.getEquipmentId().get(0), false);
+                        }
                         idAdapter.notifyDataSetChanged();
 
                     } catch (Exception e) {
@@ -498,7 +426,7 @@ public class UnbalanceMoreInfoDialog extends Dialog {
                 TextView description = layout.findViewById(R.id.descripTv);
                 header.setText(mainContext.getString(R.string.error));
                 description.setText(mainContext.getString(R.string.error_msg));
-                Ok.setOnClickListener(v -> getEquipment());
+                Ok.setOnClickListener(v -> getEquipment(subtype,voltage));
                 Toast toast = new Toast(mainContext);
                 toast.setGravity(Gravity.FILL_HORIZONTAL | Gravity.BOTTOM, 0, 0);
                 toast.setDuration(Toast.LENGTH_LONG);
@@ -587,7 +515,7 @@ public class UnbalanceMoreInfoDialog extends Dialog {
                 newDeviceType = "1";
             } else if (selectedType.equals("Overhead")) {
                 newDeviceType = "2";
-            } else if (selectedType.equals("Unbalance")) {
+            } else if (selectedType.equals("UnbalanceOverhead")) {
                 newDeviceType = "23";
             } else {
                 newDeviceType = currentDeviceType;

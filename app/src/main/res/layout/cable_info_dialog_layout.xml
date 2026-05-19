@@ -309,7 +309,12 @@
                             android:gravity="center_vertical"
                             android:padding="2sp"
                             android:prompt="@string/defaults"
-                            android:spinnerMode="dropdown" />
+                            android:spinnerMode="dropdown"
+                            android:cursorVisible="false"
+                            android:focusable="false"
+                            android:focusableInTouchMode="false"
+                            android:inputType="none"
+                            android:textIsSelectable="false"/>
 
                     </LinearLayout>
 
@@ -490,6 +495,7 @@
                         android:layout_marginTop="2dp">
 
                         <TextView
+                            android:id="@+id/eupID"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_weight="1.50"
@@ -512,6 +518,7 @@
                             android:textSize="12sp"
                             android:ellipsize="end"
                             android:singleLine="true"
+                            app:errorEnabled="false"
                             android:scrollHorizontally="false"
                             android:prompt="@string/defaults"
                             android:spinnerMode="dropdown" />
@@ -1281,6 +1288,7 @@
                         android:layout_marginTop="3dp">
 
                         <TextView
+                            android:id="@+id/idTv"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_weight="1.50"
@@ -1304,7 +1312,13 @@
                             android:scrollHorizontally="false"
                             android:prompt="@string/defaults"
                             android:textSize="12sp"
-                            android:spinnerMode="dropdown" />
+                            android:spinnerMode="dropdown"
+                            android:cursorVisible="false"
+                            android:focusable="false"
+                            android:focusableInTouchMode="false"
+                            android:inputType="none"
+                            app:errorEnabled="false"
+                            android:textIsSelectable="false"/>
 
                     </LinearLayout>
                     <View

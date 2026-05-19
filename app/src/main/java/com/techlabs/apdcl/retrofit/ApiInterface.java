@@ -3,6 +3,7 @@ package com.techlabs.apdcl.retrofit;
 import com.google.gson.JsonObject;
 import com.techlabs.apdcl.models.ConsumerModel;
 import com.techlabs.apdcl.models.DashBoardModel;
+import com.techlabs.apdcl.models.DeleteFeature;
 import com.techlabs.apdcl.models.EquipmentModel;
 import com.techlabs.apdcl.models.Line.Cable;
 import com.techlabs.apdcl.models.Line.Overhead;
@@ -207,5 +208,8 @@ public interface ApiInterface {
 
     @POST("EquipmentInfo/")
     Call<ConsumerModel> consumerData(@Body JsonObject jsonObject);
+
+    @POST("deletefeature/")
+    Call<DeleteFeature> DeleteFeatures(@Body JsonObject jsonObject);
 
 }

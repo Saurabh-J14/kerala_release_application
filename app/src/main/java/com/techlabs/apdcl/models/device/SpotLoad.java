@@ -36,19 +36,22 @@ public class SpotLoad {
         Integer phase;
 
         @SerializedName("LoadValue1")
-        Float loadValue1;
+        String loadValue1;
 
         @SerializedName("LoadValue2")
-        Float loadValue2;
+        String loadValue2;
 
         @SerializedName("KWHUsage")
         Integer kWHUsage;
 
         @SerializedName("ConnectedKVA")
-        Float connectedKVA;
+        String connectedKVA;
 
         @SerializedName("NumberOfCustomer")
-        Float numberOfCustomer;
+        String numberOfCustomer;
+
+        @SerializedName("LoadValueType")
+        String loadValueType;
 
         @SerializedName("DeviceTypeLine")
         Integer deviceTypeLine;
@@ -120,17 +123,17 @@ public class SpotLoad {
             return phase;
         }
 
-        public void setLoadValue1(Float LoadValue1) {
+        public void setLoadValue1(String LoadValue1) {
             this.loadValue1 = LoadValue1;
         }
-        public Float getLoadValue1() {
+        public String getLoadValue1() {
             return loadValue1;
         }
 
-        public void setLoadValue2(Float LoadValue2) {
+        public void setLoadValue2(String LoadValue2) {
             this.loadValue2 = LoadValue2;
         }
-        public Float getLoadValue2() {
+        public String getLoadValue2() {
             return loadValue2;
         }
 
@@ -141,18 +144,25 @@ public class SpotLoad {
             return kWHUsage;
         }
 
-        public void setConnectedKVA(Float ConnectedKVA) {
+        public void setConnectedKVA(String ConnectedKVA) {
             this.connectedKVA = ConnectedKVA;
         }
-        public Float getConnectedKVA() {
+        public String getConnectedKVA() {
             return connectedKVA;
         }
 
-        public void setNumberOfCustomer(Float NumberOfCustomer) {
+        public void setNumberOfCustomer(String NumberOfCustomer) {
             this.numberOfCustomer = NumberOfCustomer;
         }
-        public Float getNumberOfCustomer() {
+        public String getNumberOfCustomer() {
             return numberOfCustomer;
+        }
+
+        public void setLoadValueType(String LoadValueType) {
+            this.loadValueType = LoadValueType;
+        }
+        public String getLoadValueType() {
+            return loadValueType;
         }
 
         public void setDeviceTypeLine(Integer DeviceTypeLine) {
@@ -232,10 +242,10 @@ public class SpotLoad {
             String consumerClassId;
 
             @SerializedName("LockDuringLoadAllocation")
-            Integer lockDuringLoadAllocation;
+            String lockDuringLoadAllocation;
 
             @SerializedName("Status")
-            Integer status;
+            String status;
 
             @SerializedName("LoadYear")
             String loadYear;
@@ -250,7 +260,7 @@ public class SpotLoad {
             Phase phase;
 
             @SerializedName("ActualKW")
-             ActualKW actualKW;
+            ActualKW actualKW;
             @SerializedName("PowerFactor")
             PowerFactor powerFactor;
 
@@ -262,7 +272,6 @@ public class SpotLoad {
 
             @SerializedName("CustomerCount")
             CustomerCount customerCount;
-
 
             public void setCustomerNumber(String CustomerNumber) {
                 this.customerNumber = CustomerNumber;
@@ -278,17 +287,17 @@ public class SpotLoad {
                 return consumerClassId;
             }
 
-            public void setLockDuringLoadAllocation(Integer LockDuringLoadAllocation) {
+            public void setLockDuringLoadAllocation(String LockDuringLoadAllocation) {
                 this.lockDuringLoadAllocation = LockDuringLoadAllocation;
             }
-            public Integer getLockDuringLoadAllocation() {
+            public String getLockDuringLoadAllocation() {
                 return lockDuringLoadAllocation;
             }
 
-            public void setStatus(Integer Status) {
+            public void setStatus(String Status) {
                 this.status = Status;
             }
-            public Integer getStatus() {
+            public String getStatus() {
                 return status;
             }
 
@@ -325,7 +334,7 @@ public class SpotLoad {
             }
 
             public ActualKW getActualKW() {
-               return actualKW;
+                return actualKW;
             }
 
             public void setPowerFactor(PowerFactor PowerFactor) {
@@ -360,46 +369,46 @@ public class SpotLoad {
 
                 @SerializedName("1")
                 @Expose
-                private Float _1;
+                private String _1;
                 @SerializedName("2")
                 @Expose
-                private Float _2;
+                private String _2;
                 @SerializedName("3")
                 @Expose
-                private Float _3;
+                private String _3;
                 @SerializedName("7")
                 @Expose
-                private Float _7;
+                private String _7;
 
-                public Float get1() {
+                public String get1() {
                     return _1;
                 }
 
-                public void set1(Float _1) {
+                public void set1(String _1) {
                     this._1 = _1;
                 }
 
-                public Float get2() {
+                public String get2() {
                     return _2;
                 }
 
-                public void set2(Float _2) {
+                public void set2(String _2) {
                     this._2 = _2;
                 }
 
-                public Float get3() {
+                public String get3() {
                     return _3;
                 }
 
-                public void set3(Float _3) {
+                public void set3(String _3) {
                     this._3 = _3;
                 }
 
-                public Float get7() {
+                public String get7() {
                     return _7;
                 }
 
-                public void set7(Float _7) {
+                public void set7(String _7) {
                     this._7 = _7;
                 }
 
@@ -409,46 +418,46 @@ public class SpotLoad {
 
                 @SerializedName("1")
                 @Expose
-                private Float _1;
+                private String _1;
                 @SerializedName("2")
                 @Expose
-                private Float _2;
+                private String _2;
                 @SerializedName("3")
                 @Expose
-                private Float _3;
+                private String _3;
                 @SerializedName("7")
                 @Expose
-                private Float _7;
+                private String _7;
 
-                public Float get1() {
+                public String get1() {
                     return _1;
                 }
 
-                public void set1(Float _1) {
+                public void set1(String _1) {
                     this._1 = _1;
                 }
 
-                public Float get2() {
+                public String get2() {
                     return _2;
                 }
 
-                public void set2(Float _2) {
+                public void set2(String _2) {
                     this._2 = _2;
                 }
 
-                public Float get3() {
+                public String get3() {
                     return _3;
                 }
 
-                public void set3(Float _3) {
+                public void set3(String _3) {
                     this._3 = _3;
                 }
 
-                public Float get7() {
+                public String get7() {
                     return _7;
                 }
 
-                public void set7(Float _7) {
+                public void set7(String _7) {
                     this._7 = _7;
                 }
             }
@@ -456,95 +465,94 @@ public class SpotLoad {
 
                 @SerializedName("1")
                 @Expose
-                private Float _1;
+                private String _1;
                 @SerializedName("2")
                 @Expose
-                private Float _2;
+                private String _2;
                 @SerializedName("3")
                 @Expose
-                private Float _3;
+                private String _3;
                 @SerializedName("7")
                 @Expose
-                private Float _7;
+                private String _7;
 
-                public Float get1() {
+                public String get1() {
                     return _1;
                 }
 
-                public void set1(Float _1) {
+                public void set1(String _1) {
                     this._1 = _1;
                 }
 
-                public Float get2() {
+                public String get2() {
                     return _2;
                 }
 
-                public void set2(Float _2) {
+                public void set2(String _2) {
                     this._2 = _2;
                 }
 
-                public Float get3() {
+                public String get3() {
                     return _3;
                 }
 
-                public void set3(Float _3) {
+                public void set3(String _3) {
                     this._3 = _3;
                 }
 
-                public Float get7() {
+                public String get7() {
                     return _7;
                 }
 
-                public void set7(Float _7) {
+                public void set7(String _7) {
                     this._7 = _7;
                 }
-
 
             }
             public class KWH {
 
                 @SerializedName("1")
                 @Expose
-                private Float _1;
+                private String _1;
                 @SerializedName("2")
                 @Expose
-                private Float _2;
+                private String _2;
                 @SerializedName("3")
                 @Expose
-                private Float _3;
+                private String _3;
                 @SerializedName("7")
                 @Expose
-                private Float _7;
+                private String _7;
 
-                public Float get1() {
+                public String get1() {
                     return _1;
                 }
 
-                public void set1(Float _1) {
+                public void set1(String _1) {
                     this._1 = _1;
                 }
 
-                public Float get2() {
+                public String get2() {
                     return _2;
                 }
 
-                public void set2(Float _2) {
+                public void set2(String _2) {
                     this._2 = _2;
                 }
 
-                public Float get3() {
+                public String get3() {
                     return _3;
                 }
 
-                public void set3(Float _3) {
+                public void set3(String _3) {
                     this._3 = _3;
                 }
 
-                public Float get7() {
+                public String get7() {
                     return _7;
                 }
 
-                public void set7(Float _7) {
+                public void set7(String _7) {
                     this._7 = _7;
                 }
             }
@@ -553,46 +561,46 @@ public class SpotLoad {
 
                 @SerializedName("1")
                 @Expose
-                private Float _1;
+                private String _1;
                 @SerializedName("2")
                 @Expose
-                private Float _2;
+                private String _2;
                 @SerializedName("3")
                 @Expose
-                private Float _3;
+                private String _3;
                 @SerializedName("7")
                 @Expose
-                private Float _7;
+                private String _7;
 
-                public Float get1() {
+                public String get1() {
                     return _1;
                 }
 
-                public void set1(Float _1) {
+                public void set1(String _1) {
                     this._1 = _1;
                 }
 
-                public Float get2() {
+                public String get2() {
                     return _2;
                 }
 
-                public void set2(Float _2) {
+                public void set2(String _2) {
                     this._2 = _2;
                 }
 
-                public Float get3() {
+                public String get3() {
                     return _3;
                 }
 
-                public void set3(Float _3) {
+                public void set3(String _3) {
                     this._3 = _3;
                 }
 
-                public Float get7() {
+                public String get7() {
                     return _7;
                 }
 
-                public void set7(Float _7) {
+                public void set7(String _7) {
                     this._7 = _7;
                 }
 

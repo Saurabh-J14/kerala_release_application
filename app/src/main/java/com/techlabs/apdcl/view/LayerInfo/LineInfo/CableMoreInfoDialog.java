@@ -8,6 +8,7 @@ import android.util.Log;
 import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
+import android.view.MotionEvent;
 import android.view.Window;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
@@ -45,7 +46,7 @@ public class CableMoreInfoDialog extends Dialog {
     private CableInfoDialogLayoutBinding binding;
     private PrefManager prefManager;
     private String[] statusList = {"Connected", "Disconnected"};
-    private String[] typeList = {"Cable", "OverHead", "Unbalance"};
+    private String[] typeList = {"Cable", "Overhead", "UnbalanceOverhead"};
     private String phase;
     private String networkId;
     private String voltage;
@@ -92,9 +93,6 @@ public class CableMoreInfoDialog extends Dialog {
 
         if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(getContext())) {
             getCableInfo();
-            if (prefManager.getUserType().contains("Edit")) {
-                getEquipment();
-            }
         } else {
             final Dialog dialog = new Dialog(getContext());
             dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
@@ -107,9 +105,6 @@ public class CableMoreInfoDialog extends Dialog {
                 @Override
                 public void onClick(View view) {
                     getCableInfo();
-                    if (prefManager.getUserType().contains("Edit")) {
-                        getEquipment();
-                    }
                 }
             });
             dialog.setCanceledOnTouchOutside(false);
@@ -157,7 +152,6 @@ public class CableMoreInfoDialog extends Dialog {
 
         binding.statusSpinnersBar.setThreshold(0);
         binding.statusSpinnersBar.setOnClickListener(v -> binding.statusSpinnersBar.showDropDown());
-        binding.cableIdSpinnerBar.setThreshold(0);
         binding.cableIdSpinnerBar.setOnClickListener(v -> binding.cableIdSpinnerBar.showDropDown());
         ArrayAdapter<String> typeAdapter = new ArrayAdapter<>(mainContext, R.layout.custom_spinner, typeList);
         typeAdapter.setDropDownViewResource(R.layout.custom_spinner);
@@ -165,21 +159,23 @@ public class CableMoreInfoDialog extends Dialog {
         binding.SpinnerTvType.setOnClickListener(v -> binding.SpinnerTvType.showDropDown());
 
         binding.SpinnerTvType.setOnItemClickListener((parent, view, position, id) -> {
+
             String selectedType = parent.getItemAtPosition(position).toString();
 
-            switch (selectedType) {
-                case "Cable":
-                    deviceType = "1";
-                    break;
-                case "OverHead":
-                    deviceType = "2";
-                    break;
-                case "Unbalance":
-                    deviceType = "23";
-                    break;
+            if (selectedType.equals("Cable")) {
+                deviceType = "1";
+                binding.eupID.setText("Cable ID");
+            } else {
+                binding.eupID.setText("Line ID");
+                deviceType = selectedType.equals("Overhead") ? "2" : "23";
             }
-        });
-    }
+            binding.headerTitle.setText(selectedType);
+            binding.cableBtn.setText(selectedType);
+
+            if (prefManager.getUserType() != null && prefManager.getUserType().contains("Edit")) {
+                getEquipment(selectedType, voltage);
+            }
+        });    }
 
     private void getCableInfo() {
         binding.cableInfoLayout.setVisibility(View.GONE);
@@ -252,9 +248,9 @@ public class CableMoreInfoDialog extends Dialog {
                                 if (cable.getOutput().getDeviceType() == 1) {
                                     binding.SpinnerTvType.setText("Cable",false);
                                 } else if (cable.getOutput().getDeviceType() == 2) {
-                                    binding.SpinnerTvType.setText("OverHead",false);
+                                    binding.SpinnerTvType.setText("Overhead",false);
                                 } else if (cable.getOutput().getDeviceType() == 23) {
-                                    binding.SpinnerTvType.setText("Unbalance",false);
+                                    binding.SpinnerTvType.setText("UnbalanceOverhead",false);
                                 }
                             } else {
                                 binding.SpinnerTvType.setText("UNDEFINED");
@@ -286,16 +282,10 @@ public class CableMoreInfoDialog extends Dialog {
 
                             if (cable.getOutput().getCableId() != null && !cable.getOutput().getCableId().isEmpty() && !cable.getOutput().getCableId().equals("null")) {
                                 currentLineId = cable.getOutput().getCableId();
-                                cableIdList = new String[]{currentLineId};
+                                binding.cableIdSpinnerBar.setText(cable.getOutput().getCableId(), false);
                             } else {
                                 currentLineId = "Undefined";
-                                cableIdList = new String[]{"Undefined"};
                             }
-                            ArrayAdapter<String> idAdapter = new ArrayAdapter<>(mainContext, R.layout.custom_spinner, cableIdList);
-                            idAdapter.setDropDownViewResource(R.layout.custom_spinner);
-                            binding.cableIdSpinnerBar.setAdapter(idAdapter);
-                            binding.cableIdSpinnerBar.setText(currentLineId, false);
-                            idAdapter.notifyDataSetChanged();
 
                             if (cable.getOutput().getNumberOfCableInParallel() != null) {
                                 binding.nbCablePhaseTv.setText(cable.getOutput().getNumberOfCableInParallel().toString() + " " + "runs");
@@ -326,7 +316,7 @@ public class CableMoreInfoDialog extends Dialog {
                             }
 
                             if (cable.getOutput().getSizeMm2() != null) {
-                                binding.conductorSizeTv.setText(cable.getOutput().getSizeMm2().toString() + " " + "AWG");
+                                binding.conductorSizeTv.setText(cable.getOutput().getSizeMm2().toString() + " " + "mm²");
                             }
 
                             if (cable.getOutput().getInsulationType() != null && !cable.getOutput().getInsulationType().equals("null")) {
@@ -509,8 +499,8 @@ public class CableMoreInfoDialog extends Dialog {
             String selectedType = binding.SpinnerTvType.getText().toString().trim();
             String newDeviceType = currentDeviceType;
             if (selectedType.equals("Cable")) newDeviceType = "1";
-            else if (selectedType.equals("OverHead")) newDeviceType = "2";
-            else if (selectedType.equals("Unbalance")) newDeviceType = "23";
+            else if (selectedType.equals("Overhead")) newDeviceType = "2";
+            else if (selectedType.equals("UnbalanceOverhead")) newDeviceType = "23";
             boolean isTypeChanged = !newDeviceType.equals(currentDeviceType);
             String lengthValue = "0";
             if (binding.lengthTv.getText() != null) {
@@ -612,11 +602,14 @@ public class CableMoreInfoDialog extends Dialog {
         toast.show();
     }
 
-    private void getEquipment() {
+    private void getEquipment(String eqType , String voltage) {
+        String subtype = (eqType == null || eqType.trim().isEmpty()) ? "Cable" : eqType.trim();
+        binding.eupID.setText(subtype.equals("Cable") ? "Cable ID" : "Line ID");
         JsonObject jsonObject = new JsonObject();
         jsonObject.addProperty("NetworkId", networkId);
-        jsonObject.addProperty("Type", "Equipment");
-        jsonObject.addProperty("Subtype", "Cable");
+        jsonObject.addProperty("Type", "Voltage");
+        jsonObject.addProperty("Voltage", voltage);
+        jsonObject.addProperty("Subtype", subtype);
         jsonObject.addProperty("UserType", prefManager.getUserType());
         jsonObject.addProperty("CYMDBNET", prefManager.getDBName());
         ApiInterface apiInterface = RetrofitClient.getClient(mainContext).create(ApiInterface.class);
@@ -632,23 +625,18 @@ public class CableMoreInfoDialog extends Dialog {
                             Log.e("EQUIPMENT_RESPONSE", "Body is null");
                             return;
                         }
-                        if (equipmentModel.getAllEquipmentId() != null
-                                && equipmentModel.getAllEquipmentId().getEquipmentId() != null
-                                && !equipmentModel.getAllEquipmentId().getEquipmentId().isEmpty()) {
-                            cableIdList = equipmentModel.getAllEquipmentId().getEquipmentId().toArray(new String[0]);
-                            if (currentLineId != null && !currentLineId.equals("Undefined") && !Arrays.asList(cableIdList).contains(currentLineId)) {
-                                String[] tempList = new String[cableIdList.length + 1];
-                                System.arraycopy(cableIdList, 0, tempList, 0, cableIdList.length);
-                                tempList[cableIdList.length] = currentLineId;
-                                cableIdList = tempList;
-                            }
-                        } else {
-                            cableIdList = currentLineId != null ? new String[]{currentLineId} : new String[]{"Undefined"};
+                        if (equipmentModel.getEquipmentId() != null && !equipmentModel.getEquipmentId().isEmpty()) {
+                            binding.cableIdSpinnerBar.setText("", false);
                         }
-                        ArrayAdapter<String> idAdapter = new ArrayAdapter<>(mainContext, R.layout.custom_spinner, cableIdList);
+                        ArrayAdapter<String> idAdapter = new ArrayAdapter<>(mainContext, R.layout.custom_spinner, equipmentModel.getEquipmentId());
                         idAdapter.setDropDownViewResource(R.layout.custom_spinner);
                         binding.cableIdSpinnerBar.setAdapter(idAdapter);
-                        binding.cableIdSpinnerBar.setText(currentLineId != null ? currentLineId : "Undefined", false);
+                        binding.cableIdSpinnerBar.setThreshold(0);
+                        if (!currentLineId.isEmpty() && idAdapter.getPosition(currentLineId) != -1) {
+                            binding.cableIdSpinnerBar.setText(currentLineId, false);
+                        } else {
+                            binding.cableIdSpinnerBar.setText(equipmentModel.getEquipmentId().get(0), false);
+                        }
                         idAdapter.notifyDataSetChanged();
                     } catch (Exception e) {
                         cableIdList = currentLineId != null ? new String[]{currentLineId} : new String[]{"Undefined"};
@@ -668,9 +656,7 @@ public class CableMoreInfoDialog extends Dialog {
                     TextView description = layout.findViewById(R.id.descripTv);
                     header.setText(response.message() + " - " + response.code());
                     description.setText(mainContext.getString(R.string.error_msg));
-                    Ok.setOnClickListener(v -> {
-                        getEquipment();
-                    });
+                    Ok.setOnClickListener(v -> getEquipment(subtype,voltage));
                     Toast toast = new Toast(mainContext);
                     toast.setGravity(Gravity.FILL_HORIZONTAL | Gravity.BOTTOM, 0, 0);
                     toast.setDuration(Toast.LENGTH_LONG);

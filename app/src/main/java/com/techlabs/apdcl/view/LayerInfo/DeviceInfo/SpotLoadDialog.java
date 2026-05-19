@@ -43,6 +43,13 @@ public class SpotLoadDialog extends Dialog {
     private String networkId;
     private String deviceNumber;
     private String deviceType;
+    private String sectionID;
+    private String phase;
+    private String location;
+    private String loadType;
+    private String sectionId;
+
+    private String fromNodeId;
     private JsonObject requestObject = new JsonObject();
     private PrefManager prefManager;
     private List<SpotLoad.Output.CustomerData> customerData;
@@ -245,7 +252,7 @@ public class SpotLoadDialog extends Dialog {
         binding.customDetails.setOnClickListener(v -> {
             if (!binding.spNumberTv.getText().toString().trim().isEmpty()) {
                 if (customerData != null && !customerData.isEmpty()) {
-                    CustomerDetailsDialog custombtnDialog = new CustomerDetailsDialog(mainContext, binding.spNumberTv.getText().toString().trim(), customerData);
+                    CustomerDetailsDialog custombtnDialog = new CustomerDetailsDialog(mainContext,  customerData, deviceNumber, location, loadType, sectionId, fromNodeId, networkId, phase);
                     custombtnDialog.show();
                 }
             }
@@ -306,7 +313,14 @@ public class SpotLoadDialog extends Dialog {
 
                             if (!spotLoad.getOutput().get(0).getSectionId().isEmpty() && !spotLoad.getOutput().get(0).getSectionId().equals("null") && spotLoad.getOutput().get(0).getSectionId() != null) {
                                 binding.sectionIdTv.setText(spotLoad.getOutput().get(0).getSectionId());
+                                sectionID = spotLoad.getOutput().get(0).getSectionId();
                             }
+
+                            deviceNumber = spotLoad.getOutput().get(0).getDeviceNumber();
+                            location = spotLoad.getOutput().get(0).getLocation().toString();
+                            loadType = spotLoad.getOutput().get(0).getLoadValueType();
+                            sectionId = spotLoad.getOutput().get(0).getSectionId();
+                            networkId = spotLoad.getOutput().get(0).getNetworkId();
 
                             if (spotLoad.getOutput().get(0).getCustomerData().get(0).getPhase().get7() != null) {
                                 if (spotLoad.getOutput().get(0).getCustomerData().get(0).getPhase().get7() == 0) {
@@ -464,6 +478,7 @@ public class SpotLoadDialog extends Dialog {
                             //Node Data
                             if (spotLoad.getOutput().get(0).getFromNodeId() != null && !spotLoad.getOutput().get(0).getFromNodeId().isEmpty() && !spotLoad.getOutput().get(0).getFromNodeId().equals("null")) {
                                 binding.idFromNodesTv.setText(spotLoad.getOutput().get(0).getFromNodeId());
+                                fromNodeId = spotLoad.getOutput().get(0).getFromNodeId();
                             }
 
                             if (spotLoad.getOutput().get(0).getFromNodeX() != null) {

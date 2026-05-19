@@ -58,6 +58,7 @@ import android.view.inputmethod.InputMethodManager;
 import android.widget.ArrayAdapter;
 import android.widget.BaseExpandableListAdapter;
 import android.widget.Button;
+import android.widget.CheckBox;
 import android.widget.Filter;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
@@ -364,6 +365,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
     private SelectedFeedersAdapter rvAdapter;
     private int feederNavigationCount = 0;
     private GeoPoint keralaPoint = new GeoPoint(9.892074740592033, 76.70871567141407);
+    private final LinkedHashMap<String, PendingNodeUpdate> pendingNodeUpdates = new LinkedHashMap<>();
 
     @SuppressLint({"ClickableViewAccessibility", "MissingInflatedId", "WrongViewCast", "NonConstantResourceId", "UseCompatLoadingForDrawables", "NotifyDataSetChanged", "SetTextI18n"})
     @Override
@@ -393,8 +395,9 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
         binding.deleteBtn.setColorFilter(getColor(R.color.blue));
         binding.colorCodeView.setColorFilter(getColor(R.color.blue));
         binding.drawLine.setColorFilter(getColor(R.color.blue));
-        binding.feasibility.setColorFilter(getColor(R.color.blue));
+        binding.feasibilityIc.setColorFilter(getColor(R.color.blue));
         binding.toolsToggleBtn.setColorFilter(getColor(R.color.white));
+        binding.nodeUpdate.setColorFilter(getColor(R.color.white));
         binding.nscToggleBtn.setColorFilter(getColor(R.color.white));
 
         polylineMap = new HashMap<>();
@@ -426,6 +429,18 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
         checkedFeederIds.addAll(rvAdapter.getSelectedItems());
         getFeederNavigationData();
         updateNavLoadButton();
+
+        binding.newConnectionLoadFlowStatusImgBtn.setOnClickListener(v -> {
+            ArrayList<String> networkIDs = intent.getStringArrayListExtra("NetworkId");
+            if (networkIDs != null && !networkIDs.isEmpty()) {
+                showFeasibilityDialog(MapActivity.this, networkIDs, dialog -> {
+                });
+            } else {
+                Toast.makeText(MapActivity.this, "No Network ID found!", Toast.LENGTH_SHORT).show();
+            }
+        });
+
+        binding.nodeUpdate.setOnClickListener(v -> dialogPendingNodeUpdate());
 
         binding.mapLayer.setOnClickListener(v -> {
             PopupMenu popupMenu = new PopupMenu(this, v);
@@ -1003,6 +1018,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
 
         if (Objects.equals(intent.getStringExtra("Type"), "NSC")) {
             binding.nscToggleBtn.setVisibility(VISIBLE);
+            binding.nodeUpdate.setVisibility(VISIBLE);
             binding.toolsToggleBtn.setVisibility(GONE);
             if (intent.getStringArrayListExtra("NetworkId") != null && !Objects.requireNonNull(intent.getStringArrayListExtra("NetworkId")).isEmpty()) {
                 if (!intent.getStringArrayListExtra("NetworkId").get(0).trim().isEmpty()) {
@@ -1037,6 +1053,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
             }
         } else {
             binding.nscToggleBtn.setVisibility(GONE);
+            binding.nodeUpdate.setVisibility(GONE);
             binding.toolsToggleBtn.setVisibility(VISIBLE);
             if (intent.getStringArrayListExtra("NetworkId") != null && !intent.getStringArrayListExtra("NetworkId").isEmpty()) {
                 if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(MapActivity.this)) {
@@ -1546,6 +1563,47 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                 sectionDialog.setCancelable(false);
                 sectionDialog.show();
             }
+        });
+
+        binding.feasibilityIc.setOnClickListener(v -> {
+
+            if (prefManager.getUserType().contains("Edit")) {
+                popupMenu.getMenu().findItem(R.id.analysis_loadflow).setVisible(false);
+                popupMenu.getMenu().findItem(R.id.analysis_shortcircuit).setVisible(false);
+                popupMenu.getMenu().findItem(R.id.analysis_loadAllocation).setVisible(false);
+                popupMenu.getMenu().findItem(R.id.feasibility_after).setVisible(true);
+                popupMenu.getMenu().findItem(R.id.feasibility_before).setVisible(true);
+                popupMenu.getMenu().findItem(R.id.feasibility_after).setEnabled(isrEnabled);
+            } else {
+                popupMenu.getMenu().findItem(R.id.analysis_loadflow).setVisible(true);
+                popupMenu.getMenu().findItem(R.id.analysis_shortcircuit).setVisible(true);
+                popupMenu.getMenu().findItem(R.id.analysis_loadAllocation).setVisible(true);
+                popupMenu.getMenu().findItem(R.id.feasibility_before).setVisible(false);
+                popupMenu.getMenu().findItem(R.id.feasibility_after).setVisible(false);
+                popupMenu.getMenu().findItem(R.id.feasibility_after).setEnabled(false);
+            }
+
+            popupMenu.setOnMenuItemClickListener(item -> {
+                switch (item.getItemId()) {
+
+                    case R.id.feasibility_before:
+                        if (prefManager.getUserType().contains("Edit")) {
+                            LoadFlowEdt(intent.getStringArrayListExtra("NetworkId"), prefManager.getUserName(), "before", intent.getStringExtra("NearstConsumerNo"));
+                        }
+                        return true;
+
+                    case R.id.feasibility_after:
+                        if (prefManager.getUserType().contains("Edit")) {
+                            LoadFlowEdt(intent.getStringArrayListExtra("NetworkId"), prefManager.getUserName(), "After", intent.getStringExtra("NearstConsumerNo"));
+                        }
+                        return true;
+
+                    default:
+                        return false;
+                }
+            });
+
+            popupMenu.show();
         });
 
         MapEventsOverlay evOverlay = new MapEventsOverlay(this, this);
@@ -13297,6 +13355,157 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
         }
     }
 
+    private static class PendingNodeUpdate {
+        final String nodeId;
+        final Marker marker;
+        final KmlPlacemark placemark;
+        final KmlPoint kmlPoint;
+        final int coordinateIndex;
+        final GeoPoint originalPosition;
+        GeoPoint newPosition;
+        boolean selected;
+
+        PendingNodeUpdate(String nodeId, Marker marker, KmlPlacemark placemark, KmlPoint kmlPoint, int coordinateIndex, GeoPoint originalPosition, GeoPoint newPosition) {
+            this.nodeId = nodeId;
+            this.marker = marker;
+            this.placemark = placemark;
+            this.kmlPoint = kmlPoint;
+            this.coordinateIndex = coordinateIndex;
+            this.originalPosition = originalPosition;
+            this.newPosition = newPosition;
+            this.selected = true;
+        }
+    }
+
+    private void registerPendingNode(String nodeId, Marker marker, KmlPlacemark kmlPlacemark, KmlPoint kmlPoint, int coordinateIndex, GeoPoint newPosition) {
+        GeoPoint originalPosition = new GeoPoint(
+                kmlPoint.mCoordinates.get(coordinateIndex).getLatitude(),
+                kmlPoint.mCoordinates.get(coordinateIndex).getLongitude()
+        );
+        PendingNodeUpdate pendingNodeUpdate = pendingNodeUpdates.get(nodeId);
+        if (pendingNodeUpdate == null) {
+            pendingNodeUpdate = new PendingNodeUpdate(
+                    nodeId,
+                    marker,
+                    kmlPlacemark,
+                    kmlPoint,
+                    coordinateIndex,
+                    originalPosition,
+                    new GeoPoint(newPosition.getLatitude(), newPosition.getLongitude())
+            );
+            pendingNodeUpdates.put(nodeId, pendingNodeUpdate);
+        } else {
+            pendingNodeUpdate.newPosition = new GeoPoint(newPosition.getLatitude(), newPosition.getLongitude());
+            pendingNodeUpdate.selected = true;
+        }
+        binding.map.invalidate();
+    }
+
+    private void applyPendingNode(PendingNodeUpdate pendingNodeUpdate) {
+        if (pendingNodeUpdate == null) {
+            return;
+        }
+        GeoPoint newPosition = pendingNodeUpdate.newPosition;
+        UTMConverter.Result nodeUtm = UTMConverter.fromLatLon(newPosition.getLatitude(), newPosition.getLongitude());
+        pendingNodeUpdate.placemark.setExtendedData("fromX", String.valueOf(nodeUtm.easting));
+        pendingNodeUpdate.placemark.setExtendedData("fromy", String.valueOf(nodeUtm.northing));
+        pendingNodeUpdate.kmlPoint.mCoordinates.get(pendingNodeUpdate.coordinateIndex).setLatitude(newPosition.getLatitude());
+        pendingNodeUpdate.kmlPoint.mCoordinates.get(pendingNodeUpdate.coordinateIndex).setLongitude(newPosition.getLongitude());
+        NodeKmlStyler updater = new NodeKmlStyler(Color.BLUE, binding.map, polylineMap);
+        updater.updateConnectedPolyLines(pendingNodeUpdate.nodeId, newPosition);
+        updater.updateConnectedDevices(pendingNodeUpdate.nodeId, newPosition);
+    }
+
+    private void revertPendingNode(PendingNodeUpdate pendingNodeUpdate) {
+        if (pendingNodeUpdate == null) {
+            return;
+        }
+        GeoPoint originalPosition = pendingNodeUpdate.originalPosition;
+        pendingNodeUpdate.kmlPoint.mCoordinates.get(pendingNodeUpdate.coordinateIndex).setLatitude(originalPosition.getLatitude());
+        pendingNodeUpdate.kmlPoint.mCoordinates.get(pendingNodeUpdate.coordinateIndex).setLongitude(originalPosition.getLongitude());
+        pendingNodeUpdate.placemark.setExtendedData("fromX", String.valueOf(originalPosition.getLongitude()));
+        pendingNodeUpdate.placemark.setExtendedData("fromy", String.valueOf(originalPosition.getLatitude()));
+        if (pendingNodeUpdate.marker != null) {
+            pendingNodeUpdate.marker.setPosition(originalPosition);
+        }
+        binding.map.invalidate();
+    }
+
+    private void dialogPendingNodeUpdate() {
+        if (pendingNodeUpdates.isEmpty()) {
+            Toast.makeText(MapActivity.this, "No pending node updates", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        View dialogView = LayoutInflater.from(MapActivity.this).inflate(R.layout.node_update_dialog, null);
+        LinearLayout container = dialogView.findViewById(R.id.node_update_container);
+        TextView title = dialogView.findViewById(R.id.node_update_title);
+        Button cancelBtn = dialogView.findViewById(R.id.node_update_cancel);
+        Button updateBtn = dialogView.findViewById(R.id.node_update_confirm);
+
+        title.setText("Pending Node Updates");
+        container.removeAllViews();
+
+        LinkedHashMap<String, CheckBox> checkboxMap = new LinkedHashMap<>();
+        for (PendingNodeUpdate pendingNodeUpdate : pendingNodeUpdates.values()) {
+            CheckBox checkBox = new CheckBox(MapActivity.this);
+            checkBox.setText(pendingNodeUpdate.nodeId);
+            checkBox.setChecked(pendingNodeUpdate.selected);
+            checkBox.setTextColor(getColor(R.color.black));
+            checkBox.setPadding(8, 8, 8, 8);
+            container.addView(checkBox);
+            checkboxMap.put(pendingNodeUpdate.nodeId, checkBox);
+        }
+
+        AlertDialog dialog = new AlertDialog.Builder(MapActivity.this).setView(dialogView)
+                .setCancelable(true)
+                .create();
+
+        cancelBtn.setOnClickListener(v -> {
+            for (PendingNodeUpdate pendingNodeUpdate : pendingNodeUpdates.values()) {
+                revertPendingNode(pendingNodeUpdate);
+            }
+            pendingNodeUpdates.clear();
+            dialog.dismiss();
+            binding.map.invalidate();
+        });
+        updateBtn.setOnClickListener(v -> {
+            ArrayList<String> selectedNodeIds = new ArrayList<>();
+            for (Map.Entry<String, CheckBox> entry : checkboxMap.entrySet()) {
+                PendingNodeUpdate pendingNodeUpdate = pendingNodeUpdates.get(entry.getKey());
+                if (pendingNodeUpdate != null) {
+                    pendingNodeUpdate.selected = entry.getValue().isChecked();
+                    if (pendingNodeUpdate.selected) {
+                        selectedNodeIds.add(entry.getKey());
+                    } else {
+                        revertPendingNode(pendingNodeUpdate);
+                    }
+                }
+            }
+
+            if (selectedNodeIds.isEmpty()) {
+                for (PendingNodeUpdate pendingNodeUpdate : pendingNodeUpdates.values()) {
+                    revertPendingNode(pendingNodeUpdate);
+                }
+                pendingNodeUpdates.clear();
+                dialog.dismiss();
+                binding.map.invalidate();
+                return;
+            }
+
+            for (String nodeId : selectedNodeIds) {
+                PendingNodeUpdate pendingNodeUpdate = pendingNodeUpdates.remove(nodeId);
+                applyPendingNode(pendingNodeUpdate);
+            }
+
+            dialog.dismiss();
+            binding.map.invalidate();
+        });
+
+        dialog.show();
+        Objects.requireNonNull(dialog.getWindow()).setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+    }
+
     public class NodeKmlStyler implements KmlFeature.Styler {
         private int mColor;
         private MapView mapView;
@@ -13466,38 +13675,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                             nodeId = kmlPlacemark.getExtendedData("NodeId");
                         }
                         final String finalNodeId = nodeId;
-
-
-                        new AlertDialog.Builder(mapView.getContext())
-                                .setTitle("Update node position")
-                                .setMessage("Do you want to update the node position?")
-                                .setPositiveButton("Yes", (dialog, which) -> {
-                                    UTMConverter.Result nodeUtm = UTMConverter.fromLatLon(newPosition.getLatitude(), newPosition.getLongitude());
-                                    kmlPlacemark.setExtendedData("fromX",String.valueOf(nodeUtm.easting));
-                                    kmlPlacemark.setExtendedData("fromy", String.valueOf(nodeUtm.northing));
-                                    kmlPoint.mCoordinates.get(i).setLatitude(newPosition.getLatitude());
-                                    kmlPoint.mCoordinates.get(i).setLongitude(newPosition.getLongitude());
-
-                                    newSectionGeoPointList.clear();
-                                    coordinateList.clear();
-                                    newSectionGeoPointList.add(newPosition);
-                                    coordinateList.add(newPosition);
-
-                                    updateConnectedPolyLines(finalNodeId, newPosition);
-                                    updateConnectedDevices(finalNodeId, newPosition);
-
-                                    mapView.invalidate();
-                                })
-                                .setNegativeButton("Cancel", (dialog, which) -> {
-                                    if (kmlPlacemark.getExtendedData("fromX") != null && kmlPlacemark.getExtendedData("fromy") != null) {
-                                        GeoPoint originalPosition = UTMConversion.convert(Double.parseDouble(kmlPlacemark.getExtendedData("fromX")), Double.parseDouble(kmlPlacemark.getExtendedData("fromy")));
-                                        marker.setPosition(originalPosition);
-                                    }
-                                    mapView.invalidate();
-                                    dialog.cancel();
-                                })
-                                .setCancelable(false)
-                                .show();
+                        registerPendingNode(finalNodeId, marker, kmlPlacemark, kmlPoint, i, newPosition);
                     }
                 });
 
@@ -13507,7 +13685,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
             }
         }
 
-        private void updateConnectedPolyLines(String nodeId, GeoPoint newPosition) {
+        void updateConnectedPolyLines(String nodeId, GeoPoint newPosition) {
             Polyline startPolyline = polylineMap.get(nodeId + "_start");
             Polyline endPolyline = polylineMap.get(nodeId + "_end");
 
@@ -13529,7 +13707,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
         }
 
         @SuppressWarnings("unchecked")
-        private void updateConnectedDevices(String nodeId, GeoPoint newPosition) {
+        void updateConnectedDevices(String nodeId, GeoPoint newPosition) {
             JsonArray dataArray = new JsonArray();
             java.util.LinkedHashMap<String, JsonObject> sectionGroupMap = new java.util.LinkedHashMap<>();
             BiConsumer<Map<?, ?>, String> updateMap = (map, mapType) -> {

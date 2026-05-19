@@ -186,7 +186,7 @@
                 android:visibility="gone">
 
                 <ImageButton
-                    android:id="@+id/feasibility"
+                    android:id="@+id/feasibilityIc"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="7dp"
@@ -268,6 +268,16 @@
                 android:paddingRight="2sp"
                 android:src="@drawable/location_markers"
                 app:tint="@color/blue" />
+
+            <ImageButton
+                android:id="@+id/nodeUpdate"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="7dp"
+                android:background="@drawable/round_fab_bg"
+                android:padding="5dp"
+                android:src="@drawable/ic_node_update"
+                app:tint="@color/white" />
 
         </LinearLayout>
 
