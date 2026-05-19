@@ -506,6 +506,7 @@
                         android:focusableInTouchMode="false"
                         android:inputType="none"
                         android:textIsSelectable="false"
+                        app:errorEnabled="false"
                         style="@style/tag_spinner_style" />
 
                 </LinearLayout>
