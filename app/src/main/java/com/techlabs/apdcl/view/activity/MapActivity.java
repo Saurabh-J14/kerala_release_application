@@ -1959,6 +1959,15 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                         }
 
                         if (!responseData1.getJSONObject("output").getJSONObject("spotload2").getJSONArray("features").toString().contains("[]")) {
+                            JSONObject spotloadObject = responseData1.getJSONObject("output").getJSONObject("spotload2");
+                            for (int i = 0; i < spotloadObject.getJSONArray("features").length(); i++) {
+                                JSONObject geometry = spotloadObject.getJSONArray("features").getJSONObject(i).getJSONObject("geometry");
+                                if ("Point".equalsIgnoreCase(geometry.getString("type"))) {
+                                    JSONArray point = geometry.getJSONArray("coordinates");
+                                    GeoPoint latLon = UTMConversion.convert(point.getDouble(0), point.getDouble(1));
+                                    geometry.put("coordinates", new JSONArray().put(latLon.getLongitude()).put(latLon.getLatitude()));
+                                }
+                            }
                             KmlDocument SpotLoadKml = new KmlDocument();
                             SpotLoadKml.parseGeoJSON(responseData1.getJSONObject("output").getJSONObject("spotload2").toString());
                             KmlFeature.Styler styler = new SpotLoadKmlStyler(Color.BLUE, binding.map);
