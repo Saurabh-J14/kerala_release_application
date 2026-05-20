@@ -114,7 +114,7 @@
     <string name="z_abc">Z[ABC] :-</string>
     <string name="equivalent_impedances_y_abc">Equivalent Impedances ( Y[ABC] )</string>
     <string name="y_abc">Y[ABC] :-</string>
-    <string name="distribution_transformer">Transformer</string>
+    <string name="distribution_transformer">Two Winding Transformer</string>
     <string name="transformer">Transformer</string>
     <string name="nodes">Nodes</string>
     <string name="fuse_atfrom_node">Fuse AtFromNode</string>
@@ -136,7 +136,7 @@
     <string name="a_b_c">A B C</string>
     <string name="details">Details</string>
     <string name="unbalance">UnBalance</string>
-    <string name="amacity">Amacity</string>
+    <string name="amacity">Ampacity</string>
     <string name="hint_search_mess">Search here</string>
     <string name="tree_node">Tree Node</string>
     <string name="load_flow_analysis">Load Flow Analysis</string>

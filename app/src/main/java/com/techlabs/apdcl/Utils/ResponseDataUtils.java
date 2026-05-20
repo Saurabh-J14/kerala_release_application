@@ -315,4 +315,22 @@ public class ResponseDataUtils {
         window.setStatusBarColor(Color.parseColor("#183883"));
     }
 
+    public static String formatToZeroDot(double value) {
+        int intValue = (int) value;   // decimal remove
+        return String.format("0.%02d", intValue);
+    }
+
+    // KW → KVA
+    public static double kwToKva(double kw, double pf) {
+        if (pf <= 0) return 0;
+        //return kw / 0.pf;
+        return kw / pf;
+    }
+
+    // KVA → KW
+    public static double kvaToKw(double kva, double pf) {
+        //return kva * 0.pf;
+        return kva * pf;
+    }
+
 }

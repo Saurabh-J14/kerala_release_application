@@ -1,27 +1,54 @@
 package com.techlabs.apdcl.adapters.CustAdapter;
 
 import android.annotation.SuppressLint;
+import android.app.ProgressDialog;
 import android.content.Context;
+import android.text.Editable;
+import android.text.TextWatcher;
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.Toast;
+
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
+
+import com.google.gson.JsonObject;
+import com.techlabs.apdcl.Utils.OnCustomer;
+import com.techlabs.apdcl.Utils.PrefManager;
 import com.techlabs.apdcl.adapters.DisplayItem;
 import com.techlabs.apdcl.databinding.CustomersLayoutBinding;
 import com.techlabs.apdcl.databinding.ChildRowLayoutBinding;
+import com.techlabs.apdcl.models.DeleteFeature;
+import com.techlabs.apdcl.models.device.SpotLoad;
 import com.techlabs.apdcl.models.device.SpotLoad.Output.CustomerData;
+import com.techlabs.apdcl.retrofit.ApiInterface;
+import com.techlabs.apdcl.retrofit.RetrofitClient;
+
+import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Random;
+
+import retrofit2.Call;
+import retrofit2.Callback;
+import retrofit2.Response;
+import retrofit2.Retrofit;
 
 public class CustomersAdapter extends RecyclerView.Adapter<CustomersAdapter.ParentViewHolder> {
 
-    private Context mainContext;
-    private List<CustomerData> customerDataList;
-    private Map<String, CustomerCommonData> customerCommonDataMap;
-    private Map<String, List<DisplayItem>> customerChildMap;
+    private final Context mainContext;
+    private final PrefManager prefManager;
+    private final String deviceNumber;
+    private final String networkId;
+    private final List<SpotLoad.Output.CustomerData> customerDataList;
+    private final Map<String, CustomerCommonData> customerCommonDataMap;
+    private final Map<String, List<DisplayItem>> customerChildMap;
+    private final Map<String, Boolean> selectedCustomerMap;
+    private OnCustomer onCustomers;
 
     private static class CustomerCommonData {
         String customerNumber;
@@ -29,48 +56,58 @@ public class CustomersAdapter extends RecyclerView.Adapter<CustomersAdapter.Pare
         String status;
         String loadYear;
 
-        CustomerCommonData(CustomerData customer) {
+        CustomerCommonData(SpotLoad.Output.CustomerData customer) {
             this.customerNumber = customer.getCustomerNumber() != null && !customer.getCustomerNumber().isEmpty()
                     ? customer.getCustomerNumber() : "";
             this.consumerClassId = customer.getConsumerClassId() != null && !customer.getConsumerClassId().isEmpty()
                     ? customer.getConsumerClassId() : "";
             this.status = customer.getStatus() != null
-                    ? (customer.getStatus() == 0 ? "Connected" : customer.getStatus() == 1 ? "Disconnected" : "Unknown")
+                    ? (Integer.parseInt(customer.getStatus()) == 0 ? "Connected" : Integer.parseInt(customer.getStatus()) == 1 ? "Disconnected" : "Unknown")
                     : "N/A";
             this.loadYear = customer.getLoadYear() != null ? customer.getLoadYear() : "";
         }
     }
 
-    public CustomersAdapter(Context mainContext, List<CustomerData> customerDataList) {
+    public CustomersAdapter(Context mainContext, List<SpotLoad.Output.CustomerData> customerDataList, String deviceNumber, String networkId) {
         this.mainContext = mainContext;
+        this.prefManager = new PrefManager(mainContext);
+        this.deviceNumber = deviceNumber;
+        this.networkId = networkId;
         this.customerDataList = customerDataList;
         this.customerCommonDataMap = new HashMap<>();
         this.customerChildMap = new HashMap<>();
+        this.selectedCustomerMap = new HashMap<>();
 
-        for (CustomerData customer : customerDataList) {
+        for (SpotLoad.Output.CustomerData customer : customerDataList) {
             if (customer != null) {
                 String customerKey = customer.getCustomerNumber() != null ? customer.getCustomerNumber() : String.valueOf(System.currentTimeMillis());
                 customerCommonDataMap.putIfAbsent(customerKey, new CustomerCommonData(customer));
-
-                List<DisplayItem> childItems = new ArrayList<>();
-                if (customer.getPhase() != null) {
-                    boolean isPhaseA = customer.getPhase().get1() != null && customer.getPhase().get1() != 0;
-                    boolean isPhaseB = customer.getPhase().get2() != null && customer.getPhase().get2() != 0;
-                    boolean isPhaseC = customer.getPhase().get3() != null && customer.getPhase().get3() != 0;
-                    boolean isPhaseABC = customer.getPhase().get7() != null && customer.getPhase().get7() != 0;
-
-                    if (isPhaseABC) {
-                        childItems.add(new DisplayItem(customer, 7));
-                    } else {
-                        if (isPhaseA) childItems.add(new DisplayItem(customer, 1));
-                        if (isPhaseB) childItems.add(new DisplayItem(customer, 2));
-                        if (isPhaseC) childItems.add(new DisplayItem(customer, 3));
-                    }
-                } else {
-                    childItems.add(new DisplayItem(customer, -1));
-                }
-                customerChildMap.put(customerKey, childItems);
+                customerChildMap.put(customerKey, childIItems(customer));
+                selectedCustomerMap.put(customerKey, false);
             }
+        }
+    }
+
+    public void setCallback(OnCustomer callback) {
+        this.onCustomers = callback;
+    }
+
+    public void validateAndCollect() {
+        for (int i = 0; i < customerDataList.size(); i++) {
+            SpotLoad.Output.CustomerData data = customerDataList.get(i);
+
+            if (data.getCustomerNumber() == null ||
+                    data.getCustomerNumber().trim().isEmpty()) {
+
+                if (onCustomers != null) {
+                    onCustomers.onError("Consumer name missing at row " + (i + 1));
+                }
+                return;
+            }
+        }
+
+        if (onCustomers != null) {
+            onCustomers.onSuccess(new ArrayList<>(customerDataList));
         }
     }
 
@@ -79,12 +116,12 @@ public class CustomersAdapter extends RecyclerView.Adapter<CustomersAdapter.Pare
     public ParentViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
         LayoutInflater layoutInflater = LayoutInflater.from(parent.getContext());
         CustomersLayoutBinding binding = CustomersLayoutBinding.inflate(layoutInflater, parent, false);
-        return new ParentViewHolder(binding, customerCommonDataMap, customerChildMap);
+        return new ParentViewHolder(binding, customerCommonDataMap, customerChildMap, selectedCustomerMap);
     }
 
     @Override
     public void onBindViewHolder(@NonNull ParentViewHolder holder, int position) {
-        CustomerData customer = customerDataList.get(position);
+        SpotLoad.Output.CustomerData customer = customerDataList.get(position);
         holder.bindView(customer);
     }
 
@@ -93,22 +130,224 @@ public class CustomersAdapter extends RecyclerView.Adapter<CustomersAdapter.Pare
         return customerDataList.size();
     }
 
+    public boolean addCustomer() {
+        if (customerDataList == null || customerDataList.isEmpty()) {
+            return false;
+        }
+
+        SpotLoad.Output.CustomerData template = customerDataList.get(customerDataList.size() - 1);
+        SpotLoad.Output output = null;
+        try {
+            Field field = template.getClass().getDeclaredField("this$0");
+            field.setAccessible(true);
+            Object outer = field.get(template);
+            if (outer instanceof SpotLoad.Output) {
+                output = (SpotLoad.Output) outer;
+            }
+        } catch (Exception ignored) {
+        }
+        if (output == null) {
+            output = new SpotLoad().new Output();
+        }
+
+        SpotLoad.Output.CustomerData newCustomer = output.new CustomerData();
+        Random random = new Random();
+        String value;
+        boolean exists;
+        do {
+            value = String.valueOf(random.nextInt(9000) + 1000);
+            exists = false;
+            for (int i = 0; i < customerDataList.size(); i++) {
+                SpotLoad.Output.CustomerData data = customerDataList.get(i);
+                if (data != null && value.equals(data.getCustomerNumber())) {
+                    exists = true;
+                    break;
+                }
+            }
+        } while (exists);
+        newCustomer.setCustomerNumber(value);
+        newCustomer.setConsumerClassId(template.getConsumerClassId() != null ? template.getConsumerClassId() : "");
+        newCustomer.setStatus((template.getStatus() != null ? template.getStatus() : "0"));
+        newCustomer.setLoadYear(template.getLoadYear() != null ? template.getLoadYear() : "");
+        newCustomer.setNormalPriority(template.getNormalPriority());
+        newCustomer.setEmergencyPriority(template.getEmergencyPriority());
+        newCustomer.setLockDuringLoadAllocation(template.getLockDuringLoadAllocation());
+
+        SpotLoad.Output.Phase phase = output.new Phase();
+        if (template.getPhase() != null) {
+            phase.set1(template.getPhase().get1() != null ? template.getPhase().get1() : 0);
+            phase.set2(template.getPhase().get2() != null ? template.getPhase().get2() : 0);
+            phase.set3(template.getPhase().get3() != null ? template.getPhase().get3() : 0);
+            phase.set7(template.getPhase().get7() != null ? template.getPhase().get7() : 0);
+        } else {
+            phase.set1(0);
+            phase.set2(0);
+            phase.set3(0);
+            phase.set7(0);
+        }
+        newCustomer.setPhase(phase);
+
+        SpotLoad.Output.CustomerData.ActualKW actualKW = newCustomer.new ActualKW();
+        actualKW.set1("0.0");
+        actualKW.set2("0.0");
+        actualKW.set3("0.0");
+        actualKW.set7("0.0");
+        newCustomer.setActualKW(actualKW);
+
+        SpotLoad.Output.CustomerData.PowerFactor powerFactor = newCustomer.new PowerFactor();
+        powerFactor.set1("0.0");
+        powerFactor.set2("0.0");
+        powerFactor.set3("0.0");
+        powerFactor.set7("0.0");
+        newCustomer.setPowerFactor(powerFactor);
+
+        SpotLoad.Output.CustomerData.ConnectedKVA connectedKVA = newCustomer.new ConnectedKVA();
+        connectedKVA.set1("0.0");
+        connectedKVA.set2("0.0");
+        connectedKVA.set3("0.0");
+        connectedKVA.set7("0.0");
+        newCustomer.setConnectedKVA(connectedKVA);
+
+        SpotLoad.Output.CustomerData.KWH kwh = newCustomer.new KWH();
+        kwh.set1("0.0");
+        kwh.set2("0.0");
+        kwh.set3("0.0");
+        kwh.set7("0.0");
+        newCustomer.setKWH(kwh);
+
+        SpotLoad.Output.CustomerData.CustomerCount customerCount = newCustomer.new CustomerCount();
+        customerCount.set1("0.0");
+        customerCount.set2("0.0");
+        customerCount.set3("0.0");
+        customerCount.set7("0.0");
+        newCustomer.setCustomerCount(customerCount);
+
+        customerDataList.add(newCustomer);
+
+        String customerKey = newCustomer.getCustomerNumber();
+        customerCommonDataMap.putIfAbsent(customerKey, new CustomerCommonData(newCustomer));
+        customerChildMap.put(customerKey, childIItems(newCustomer));
+        selectedCustomerMap.put(customerKey, false);
+        notifyItemInserted(customerDataList.size() - 1);
+        return true;
+    }
+
+    public boolean removeCustomer() {
+        if (customerDataList == null || customerDataList.size() <= 1) {
+            return false;
+        }
+        List<String> selectedKeys = new ArrayList<>();
+        for (int i = 0; i < customerDataList.size(); i++) {
+            SpotLoad.Output.CustomerData data = customerDataList.get(i);
+            String key = data != null && data.getCustomerNumber() != null ? data.getCustomerNumber() : null;
+            if (key != null && Boolean.TRUE.equals(selectedCustomerMap.get(key))) {
+                selectedKeys.add(key);
+            }
+        }
+
+        if (selectedKeys.isEmpty()) {
+            Toast.makeText(mainContext, "Please select at least one customer", Toast.LENGTH_SHORT).show();
+            return false;
+        }
+
+        if (customerDataList.size() - selectedKeys.size() < 1) {
+            Toast.makeText(mainContext, "At least one customer is required", Toast.LENGTH_SHORT).show();
+            return false;
+        }
+
+        ProgressDialog progressDialog = new ProgressDialog(mainContext);
+        progressDialog.setTitle("Please Wait");
+        progressDialog.setMessage("Deleting data...");
+        progressDialog.setCancelable(false);
+        progressDialog.show();
+
+        Retrofit retrofit = RetrofitClient.getClient(mainContext);
+        ApiInterface apiInterface = retrofit.create(ApiInterface.class);
+        for (String customerKey : selectedKeys) {
+            JsonObject jsonObject = new JsonObject();
+            jsonObject.addProperty("DeviceType", 20);
+            jsonObject.addProperty("NetworkId", networkId != null ? networkId : "");
+            jsonObject.addProperty("CustomerNumber", customerKey);
+            jsonObject.addProperty("CYMDBNET", prefManager.getDBName());
+            jsonObject.addProperty("DeviceNumber", deviceNumber != null && !deviceNumber.trim().isEmpty() ? deviceNumber : customerKey);
+
+            Call<DeleteFeature> call = apiInterface.DeleteFeatures(jsonObject);
+            call.enqueue(new Callback<DeleteFeature>() {
+                @Override
+                public void onResponse(@NonNull Call<DeleteFeature> call, @NonNull Response<DeleteFeature> response) {
+                    progressDialog.dismiss();
+                    Log.d("DeleteFeature", "code=" + response.code() + ", body=" + response.body());
+                    if (response.code() == 200) {
+                        int removeIndex = -1;
+                        for (int i = 0; i < customerDataList.size(); i++) {
+                            SpotLoad.Output.CustomerData data = customerDataList.get(i);
+                            if (data != null && customerKey.equals(data.getCustomerNumber())) {
+                                removeIndex = i;
+                                break;
+                            }
+                        }
+                        if (removeIndex >= 0) {
+                            customerDataList.remove(removeIndex);
+                            customerCommonDataMap.remove(customerKey);
+                            customerChildMap.remove(customerKey);
+                            selectedCustomerMap.remove(customerKey);
+                            notifyDataSetChanged();
+                        }
+                        return;
+                    }
+                    Toast.makeText(mainContext, "Unable to delete customer (" + response.code() + ")", Toast.LENGTH_SHORT).show();
+                }
+
+                @Override
+                public void onFailure(@NonNull Call<DeleteFeature> call, @NonNull Throwable t) {
+                    progressDialog.dismiss();
+                    Log.d("DeleteFeature", "failure=" + t.getLocalizedMessage(), t);
+                    Toast.makeText(mainContext, t.getLocalizedMessage(), Toast.LENGTH_SHORT).show();
+                }
+            });
+        }
+        return true;
+    }
+
+    private List<DisplayItem> childIItems(SpotLoad.Output.CustomerData customer) {
+        List<DisplayItem> childItems = new ArrayList<>();
+        if (customer.getPhase() != null) {
+            boolean isPhaseA = customer.getPhase().get1() != null && customer.getPhase().get1() != 0;
+            boolean isPhaseB = customer.getPhase().get2() != null && customer.getPhase().get2() != 0;
+            boolean isPhaseC = customer.getPhase().get3() != null && customer.getPhase().get3() != 0;
+            boolean isPhaseABC = customer.getPhase().get7() != null && customer.getPhase().get7() != 0;
+
+            if (isPhaseABC) {
+                childItems.add(new DisplayItem(customer, 7));
+            } else {
+                if (isPhaseA) childItems.add(new DisplayItem(customer, 1));
+                if (isPhaseB) childItems.add(new DisplayItem(customer, 2));
+                if (isPhaseC) childItems.add(new DisplayItem(customer, 3));
+            }
+        } else {
+            childItems.add(new DisplayItem(customer, -1));
+        }
+        return childItems;
+    }
     public static class ParentViewHolder extends RecyclerView.ViewHolder {
-        private CustomersLayoutBinding binding;
-        private Map<String, CustomerCommonData> customerCommonDataMap;
-        private Map<String, List<DisplayItem>> customerChildMap;
+        private final CustomersLayoutBinding binding;
+        private final Map<String, CustomerCommonData> customerCommonDataMap;
+        private final Map<String, List<DisplayItem>> customerChildMap;
+        private final Map<String, Boolean> selectedCustomerMap;
 
         public ParentViewHolder(@NonNull CustomersLayoutBinding binding,
                                 Map<String, CustomerCommonData> customerCommonDataMap,
-                                Map<String, List<DisplayItem>> customerChildMap) {
+                                Map<String, List<DisplayItem>> customerChildMap,
+                                Map<String, Boolean> selectedCustomerMap) {
             super(binding.getRoot());
             this.binding = binding;
             this.customerCommonDataMap = customerCommonDataMap;
             this.customerChildMap = customerChildMap;
+            this.selectedCustomerMap = selectedCustomerMap;
         }
 
         @SuppressLint("SetTextI18n")
-        public void bindView(CustomerData customer) {
+        public void bindView(SpotLoad.Output.CustomerData customer) {
             String customerKey = customer.getCustomerNumber() != null ? customer.getCustomerNumber() : String.valueOf(System.currentTimeMillis());
             CustomerCommonData commonData = customerCommonDataMap.get(customerKey);
 
@@ -133,11 +372,16 @@ public class CustomersAdapter extends RecyclerView.Adapter<CustomersAdapter.Pare
                     binding.childTable.addView(childBinding.getRoot());
                 }
             }
+
+            binding.customerCheckBox.setOnCheckedChangeListener(null);
+            binding.customerCheckBox.setChecked(Boolean.TRUE.equals(selectedCustomerMap.get(customerKey)));
+            binding.customerCheckBox.setOnCheckedChangeListener((buttonView, isChecked) -> selectedCustomerMap.put(customerKey, isChecked));
         }
+
 
         @SuppressLint({"SetTextI18n", "DefaultLocale"})
         private void bindChildView(ChildRowLayoutBinding binding, DisplayItem displayItem) {
-            CustomerData item = displayItem.getCustomerData();
+            SpotLoad.Output.CustomerData item = displayItem.getCustomerData();
             int phaseValue = displayItem.getPhase();
             binding.aKva.setVisibility(View.GONE);
             binding.actualPF.setVisibility(View.GONE);
@@ -149,92 +393,138 @@ public class CustomersAdapter extends RecyclerView.Adapter<CustomersAdapter.Pare
                 case 1:
                     binding.phase.setText("A");
                     if (item.getActualKW() != null && item.getActualKW().get1() != null) {
-                        binding.aKva.setText(String.format("%.2f", item.getActualKW().get1()));
+                        binding.aKva.setText(String.format("%.2f", Float.parseFloat(item.getActualKW().get1())));
+                        binding.aKva.addTextChangedListener(new SimpleTextWatcher(
+                                text -> item.getActualKW().set1(text)));
                         binding.aKva.setVisibility(View.VISIBLE);
                     }
+
                     if (item.getPowerFactor() != null && item.getPowerFactor().get1() != null) {
-                        binding.actualPF.setText(String.format("%.2f", item.getPowerFactor().get1()));
+                        binding.actualPF.setText(String.format("%.2f", Float.parseFloat(item.getPowerFactor().get1())));
+                        binding.actualPF.addTextChangedListener(new SimpleTextWatcher(
+                                text -> item.getPowerFactor().set1(text)));
                         binding.actualPF.setVisibility(View.VISIBLE);
                     }
+
                     if (item.getConnectedKVA() != null && item.getConnectedKVA().get1() != null) {
-                        binding.connectedKva.setText(String.format("%.2f", item.getConnectedKVA().get1()));
+                        binding.connectedKva.setText(String.format("%.2f", Float.parseFloat(item.getConnectedKVA().get1())));
+                        binding.connectedKva.addTextChangedListener(new SimpleTextWatcher(
+                                text -> item.getConnectedKVA().set1(text)));
                         binding.connectedKva.setVisibility(View.VISIBLE);
                     }
                     if (item.getKWH() != null && item.getKWH().get1() != null) {
-                        binding.kWh.setText(String.format("%.2f", item.getKWH().get1()));
+                        binding.kWh.setText(String.format("%.2f", Float.parseFloat(item.getKWH().get1())));
+                        binding.kWh.addTextChangedListener(new SimpleTextWatcher(
+                                text -> item.getKWH().set1(text)));
                         binding.kWh.setVisibility(View.VISIBLE);
                     }
                     if (item.getCustomerCount() != null && item.getCustomerCount().get1() != null) {
-                        binding.Cust.setText(String.format("%.2f", item.getCustomerCount().get1()));
+                        binding.Cust.setText(String.format("%.2f", Float.parseFloat(item.getCustomerCount().get1())));
+                        binding.Cust.addTextChangedListener(new SimpleTextWatcher(
+                                text -> item.getCustomerCount().set1(text)));
                         binding.Cust.setVisibility(View.VISIBLE);
                     }
                     break;
                 case 2:
                     binding.phase.setText("B");
                     if (item.getActualKW() != null && item.getActualKW().get2() != null) {
-                        binding.aKva.setText(String.format("%.2f", item.getActualKW().get2()));
+                        binding.aKva.setText(String.format("%.2f", Float.parseFloat(item.getActualKW().get2())));
+                        binding.aKva.addTextChangedListener(new SimpleTextWatcher(
+                                text -> item.getActualKW().set2(text)));
                         binding.aKva.setVisibility(View.VISIBLE);
                     }
+
                     if (item.getPowerFactor() != null && item.getPowerFactor().get2() != null) {
-                        binding.actualPF.setText(String.format("%.2f", item.getPowerFactor().get2()));
+                        binding.actualPF.setText(String.format("%.2f", Float.parseFloat(item.getPowerFactor().get2())));
+                        binding.actualPF.addTextChangedListener(new SimpleTextWatcher(
+                                text -> item.getPowerFactor().set2(text)));
                         binding.actualPF.setVisibility(View.VISIBLE);
                     }
+
                     if (item.getConnectedKVA() != null && item.getConnectedKVA().get2() != null) {
-                        binding.connectedKva.setText(String.format("%.2f", item.getConnectedKVA().get2()));
+                        binding.connectedKva.setText(String.format("%.2f", Float.parseFloat(item.getConnectedKVA().get2())));
+                        binding.connectedKva.addTextChangedListener(new SimpleTextWatcher(
+                                text -> item.getConnectedKVA().set2(text)));
                         binding.connectedKva.setVisibility(View.VISIBLE);
                     }
+
                     if (item.getKWH() != null && item.getKWH().get2() != null) {
-                        binding.kWh.setText(String.format("%.2f", item.getKWH().get2()));
+                        binding.kWh.setText(String.format("%.2f", Float.parseFloat(item.getKWH().get2())));
+                        binding.kWh.addTextChangedListener(new SimpleTextWatcher(
+                                text -> item.getKWH().set2(text)));
                         binding.kWh.setVisibility(View.VISIBLE);
                     }
+
                     if (item.getCustomerCount() != null && item.getCustomerCount().get2() != null) {
-                        binding.Cust.setText(String.format("%.2f", item.getCustomerCount().get2()));
+                        binding.Cust.setText(String.format("%.2f", Float.parseFloat(item.getCustomerCount().get2())));
+                        binding.Cust.addTextChangedListener(new SimpleTextWatcher(
+                                text -> item.getCustomerCount().set2(text)));
                         binding.Cust.setVisibility(View.VISIBLE);
                     }
                     break;
                 case 3:
                     binding.phase.setText("C");
                     if (item.getActualKW() != null && item.getActualKW().get3() != null) {
-                        binding.aKva.setText(String.format("%.2f", item.getActualKW().get3()));
+                        binding.aKva.setText(String.format("%.2f", Float.parseFloat(item.getActualKW().get3())));
+                        binding.aKva.addTextChangedListener(new SimpleTextWatcher(
+                                text -> item.getActualKW().set3(text)));
                         binding.aKva.setVisibility(View.VISIBLE);
                     }
                     if (item.getPowerFactor() != null && item.getPowerFactor().get3() != null) {
-                        binding.actualPF.setText(String.format("%.2f", item.getPowerFactor().get3()));
+                        binding.actualPF.setText(String.format("%.2f", Float.parseFloat(item.getPowerFactor().get3())));
+                        binding.actualPF.addTextChangedListener(new SimpleTextWatcher(
+                                text -> item.getPowerFactor().set3(text)));
                         binding.actualPF.setVisibility(View.VISIBLE);
                     }
                     if (item.getConnectedKVA() != null && item.getConnectedKVA().get3() != null) {
-                        binding.connectedKva.setText(String.format("%.2f", item.getConnectedKVA().get3()));
+                        binding.connectedKva.setText(String.format("%.2f", Float.parseFloat(item.getConnectedKVA().get3())));
+                        binding.connectedKva.addTextChangedListener(new SimpleTextWatcher(
+                                text -> item.getConnectedKVA().set3(text)));
                         binding.connectedKva.setVisibility(View.VISIBLE);
                     }
                     if (item.getKWH() != null && item.getKWH().get3() != null) {
-                        binding.kWh.setText(String.format("%.2f", item.getKWH().get3()));
+                        binding.kWh.setText(String.format("%.2f", Float.parseFloat(item.getKWH().get3())));
+                        binding.kWh.addTextChangedListener(new SimpleTextWatcher(
+                                text -> item.getKWH().set3(text)));
                         binding.kWh.setVisibility(View.VISIBLE);
                     }
                     if (item.getCustomerCount() != null && item.getCustomerCount().get3() != null) {
-                        binding.Cust.setText(String.format("%.2f", item.getCustomerCount().get3()));
+                        binding.Cust.setText(String.format("%.2f", Float.parseFloat(item.getCustomerCount().get3())));
+                        binding.Cust.addTextChangedListener(new SimpleTextWatcher(
+                                text -> item.getCustomerCount().set3(text)));
                         binding.Cust.setVisibility(View.VISIBLE);
                     }
                     break;
                 case 7:
                     binding.phase.setText("ABC");
                     if (item.getActualKW() != null && item.getActualKW().get7() != null) {
-                        binding.aKva.setText(String.format("%.2f", item.getActualKW().get7()));
+                        binding.aKva.setText(String.format("%.2f", Float.parseFloat(item.getActualKW().get7())));
+                        binding.aKva.addTextChangedListener(new SimpleTextWatcher(
+                                text -> item.getActualKW().set7(text)));
                         binding.aKva.setVisibility(View.VISIBLE);
                     }
                     if (item.getPowerFactor() != null && item.getPowerFactor().get7() != null) {
-                        binding.actualPF.setText(String.format("%.2f", item.getPowerFactor().get7()));
+                        binding.actualPF.setText(String.format("%.2f", Float.parseFloat(item.getPowerFactor().get7())));
+                        binding.actualPF.addTextChangedListener(new SimpleTextWatcher(
+                                text -> item.getPowerFactor().set7(text)));
                         binding.actualPF.setVisibility(View.VISIBLE);
                     }
                     if (item.getConnectedKVA() != null && item.getConnectedKVA().get7() != null) {
-                        binding.connectedKva.setText(String.format("%.2f", item.getConnectedKVA().get7()));
+                        binding.connectedKva.setText(String.format("%.2f", Float.parseFloat(item.getConnectedKVA().get7())));
+                        binding.connectedKva.addTextChangedListener(new SimpleTextWatcher(
+                                text -> item.getConnectedKVA().set7(text)));
                         binding.connectedKva.setVisibility(View.VISIBLE);
                     }
                     if (item.getKWH() != null && item.getKWH().get7() != null) {
-                        binding.kWh.setText(String.format("%.2f", item.getKWH().get7()));
+                        binding.kWh.setText(String.format("%.2f", Float.parseFloat(item.getKWH().get7())));
+                        binding.kWh.addTextChangedListener(new SimpleTextWatcher(
+                                text -> item.getKWH().set7(text)));
                         binding.kWh.setVisibility(View.VISIBLE);
                     }
                     if (item.getCustomerCount() != null && item.getCustomerCount().get7() != null) {
-                        binding.Cust.setText(String.format("%.2f", item.getCustomerCount().get7()));
+                        binding.Cust.setText(String.format("%.2f", Float.parseFloat(item.getCustomerCount().get7())));
+                        binding.Cust.addTextChangedListener(new SimpleTextWatcher(
+                                text -> item.getCustomerCount().set7(text)));
                         binding.Cust.setVisibility(View.VISIBLE);
                     }
                     break;
@@ -242,6 +532,26 @@ public class CustomersAdapter extends RecyclerView.Adapter<CustomersAdapter.Pare
                     binding.phase.setText("N/A");
                     break;
             }
+        }
+    }
+
+    static class SimpleTextWatcher implements TextWatcher {
+        interface OnChange {
+            void onChange(String text);
+        }
+
+        private final OnChange listener;
+
+        SimpleTextWatcher(OnChange listener) {
+            this.listener = listener;
+        }
+
+        @Override public void beforeTextChanged(CharSequence s, int a, int b, int c) {}
+        @Override public void afterTextChanged(Editable s) {}
+
+        @Override
+        public void onTextChanged(CharSequence s, int a, int b, int c) {
+            listener.onChange(s.toString());
         }
     }
 }

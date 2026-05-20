@@ -480,36 +480,33 @@
                     android:weightSum="2.0">
 
                     <TextView
+                        android:id="@+id/unbalanceIdTv"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_weight="1.70"
+                        android:layout_weight="1.50"
                         android:padding="5sp"
                         android:text="Line ID"
                         android:textColor="@color/blue"
                         android:textSize="12sp"
                         android:textStyle="bold" />
 
-                    <!--<TextView
-                        android:id="@+id/unbalanceLineIdTv"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="0.89"
-                        android:padding="5sp"
-                        android:text=""
-                        android:textColor="@color/black"
-                        android:textSize="10sp"
-                        android:textStyle="bold" />-->
 
                     <AutoCompleteTextView
                         android:id="@+id/unbalanceLineIdTv"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_weight="0.30"
+                        android:layout_weight="0.50"
                         android:padding="5sp"
                         android:text=""
                         android:textColor="@color/black"
                         android:textSize="12sp"
                         android:textStyle="bold"
+                        android:cursorVisible="false"
+                        android:focusable="false"
+                        android:focusableInTouchMode="false"
+                        android:inputType="none"
+                        android:textIsSelectable="false"
+                        app:errorEnabled="false"
                         style="@style/tag_spinner_style" />
 
                 </LinearLayout>
