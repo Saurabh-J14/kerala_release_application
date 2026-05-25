@@ -1417,7 +1417,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
 
         binding.analysisImgBtn.setOnClickListener(v -> {
 
-            if (prefManager.getUserType().contains("Edit")) {
+            /*if (prefManager.getUserType().contains("Edit")) {
                 popupMenu.getMenu().findItem(R.id.analysis_loadflow).setVisible(false);
                 popupMenu.getMenu().findItem(R.id.analysis_shortcircuit).setVisible(false);
                 popupMenu.getMenu().findItem(R.id.analysis_loadAllocation).setVisible(false);
@@ -1431,7 +1431,14 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                 popupMenu.getMenu().findItem(R.id.feasibility_before).setVisible(false);
                 popupMenu.getMenu().findItem(R.id.feasibility_after).setVisible(false);
                 popupMenu.getMenu().findItem(R.id.feasibility_after).setEnabled(false);
-            }
+            }*/
+
+            popupMenu.getMenu().findItem(R.id.analysis_loadflow).setVisible(true);
+            popupMenu.getMenu().findItem(R.id.analysis_shortcircuit).setVisible(true);
+            popupMenu.getMenu().findItem(R.id.analysis_loadAllocation).setVisible(true);
+            popupMenu.getMenu().findItem(R.id.feasibility_before).setVisible(false);
+            popupMenu.getMenu().findItem(R.id.feasibility_after).setVisible(false);
+            popupMenu.getMenu().findItem(R.id.feasibility_after).setEnabled(false);
 
             popupMenu.setOnMenuItemClickListener(item -> {
                 switch (item.getItemId()) {
@@ -1468,7 +1475,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                         }
                         break;
 
-                    case R.id.feasibility_before:
+                    /*case R.id.feasibility_before:
                         if (prefManager.getUserType().contains("Edit")) {
                             LoadFlowEdt(intent.getStringArrayListExtra("NetworkId"), prefManager.getUserName(), "before", intent.getStringExtra("NearstConsumerNo"));
                         }
@@ -1478,7 +1485,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                         if (prefManager.getUserType().contains("Edit")) {
                             LoadFlowEdt(intent.getStringArrayListExtra("NetworkId"), prefManager.getUserName(), "After", intent.getStringExtra("NearstConsumerNo"));
                         }
-                        return true;
+                        return true;*/
 
                     default:
                         return false;
