@@ -78,8 +78,14 @@ public class CustomerDetailsDialog extends Dialog {
 
         if ("NSC".equalsIgnoreCase(prefManager.getEditMode())){
             binding.editLayout.setVisibility(VISIBLE);
-        }else {
+        } else {
             binding.editLayout.setVisibility(GONE);
+        }
+
+        if ("NSC".equalsIgnoreCase(prefManager.getEditMode())){
+            binding.addRemoveView.setVisibility(VISIBLE);
+        }else {
+            binding.addRemoveView.setVisibility(GONE);
         }
 
         if ("1".equalsIgnoreCase(loadType)) {

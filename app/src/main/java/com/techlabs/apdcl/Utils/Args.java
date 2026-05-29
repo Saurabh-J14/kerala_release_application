@@ -31,6 +31,7 @@ public class Args {
     public static MutableLiveData<Bundle> spotLoadParameter = new MutableLiveData<>();
 
     public static MutableLiveData<String> isPhaseValidate = new MutableLiveData<>();
+    public static MutableLiveData<Boolean> isLoadFlowBeforeValidate = new MutableLiveData<>();
 
     public static LiveData<Boolean> getIsSectionValidate() {
         return isSectionValidate;
@@ -163,6 +164,12 @@ public class Args {
     public static void setPhaseValidate(String value) {
         isPhaseValidate.setValue(value);
     }
+
+    public static LiveData<Boolean> getLoadFlowBeforeValidate() {
+        return isLoadFlowBeforeValidate;
+    }
+
+    public static void setLoadFlowBeforeValidate(boolean value) {isLoadFlowBeforeValidate.setValue(value);}
 
     /* New Connection */
 

@@ -1,5 +1,8 @@
 package com.techlabs.apdcl.adapters.CustAdapter;
 
+import static android.view.View.GONE;
+import static android.view.View.VISIBLE;
+
 import android.annotation.SuppressLint;
 import android.app.ProgressDialog;
 import android.content.Context;

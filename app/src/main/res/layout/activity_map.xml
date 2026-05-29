@@ -117,28 +117,6 @@
                 android:visibility="gone">
 
                 <ImageButton
-                    android:id="@+id/upTracing"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="7dp"
-                    android:background="@null"
-                    android:paddingLeft="2sp"
-                    android:paddingRight="2sp"
-                    android:src="@drawable/up_tracing"
-                    app:tint="@color/blue" />
-
-                <ImageButton
-                    android:id="@+id/downTracing"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="7dp"
-                    android:background="@null"
-                    android:paddingLeft="2sp"
-                    android:paddingRight="2sp"
-                    android:src="@drawable/down_tracing"
-                    app:tint="@color/blue" />
-
-                <ImageButton
                     android:id="@+id/analysis_img_btn"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
@@ -198,7 +176,7 @@
                     app:tint="@color/blue" />
 
                 <ImageButton
-                    android:id="@+id/new_connection_loadFlow_status_imgBtn"
+                    android:id="@+id/ncLoadFlowStatusBtn"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="7dp"
@@ -233,6 +211,16 @@
                     android:src="@drawable/new_line"
                     android:visibility="visible" />
 
+                <ImageButton
+                    android:id="@+id/nodeUpdate"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="7dp"
+                    android:background="@drawable/round_fab_bg"
+                    android:padding="5dp"
+                    android:src="@drawable/ic_node_update"
+                    app:tint="@color/white" />
+
             </LinearLayout>
 
             <ImageButton
@@ -259,6 +247,28 @@
                 app:tint="@color/blue" />
 
             <ImageButton
+                android:id="@+id/upTracing"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="7dp"
+                android:background="@null"
+                android:paddingLeft="2sp"
+                android:paddingRight="2sp"
+                android:src="@drawable/up_tracing"
+                app:tint="@color/blue" />
+
+            <ImageButton
+                android:id="@+id/downTracing"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="7dp"
+                android:background="@null"
+                android:paddingLeft="2sp"
+                android:paddingRight="2sp"
+                android:src="@drawable/down_tracing"
+                app:tint="@color/blue" />
+
+            <ImageButton
                 android:id="@+id/location_marker"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
@@ -269,15 +279,6 @@
                 android:src="@drawable/location_markers"
                 app:tint="@color/blue" />
 
-            <ImageButton
-                android:id="@+id/nodeUpdate"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="7dp"
-                android:background="@drawable/round_fab_bg"
-                android:padding="5dp"
-                android:src="@drawable/ic_node_update"
-                app:tint="@color/white" />
 
         </LinearLayout>
 

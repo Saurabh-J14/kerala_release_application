@@ -93,6 +93,9 @@ public class CableMoreInfoDialog extends Dialog {
 
         if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(getContext())) {
             getCableInfo();
+            if (prefManager.getUserType() != null && prefManager.getUserType().contains("Edit")) {
+                getEquipment("Cable", voltage);
+            }
         } else {
             final Dialog dialog = new Dialog(getContext());
             dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
@@ -428,10 +431,13 @@ public class CableMoreInfoDialog extends Dialog {
             status = binding.statusSpinnersBar.getText().toString().trim();
             ArrayAdapter<?> statusAdapter = (ArrayAdapter<?>) binding.statusSpinnersBar.getAdapter();
             boolean isValidStatus = false;
-            for (int i = 0; i < statusAdapter.getCount(); i++) {
-                if (status.equals(statusAdapter.getItem(i).toString())) {
-                    isValidStatus = true;
-                    break;
+            if (statusAdapter != null) {
+                for (int i = 0; i < statusAdapter.getCount(); i++) {
+                    Object item = statusAdapter.getItem(i);
+                    if (item != null && status.equals(item.toString())) {
+                        isValidStatus = true;
+                        break;
+                    }
                 }
             }
             if (!isValidStatus) {
@@ -451,10 +457,13 @@ public class CableMoreInfoDialog extends Dialog {
             id = binding.cableIdSpinnerBar.getText().toString().trim();
             ArrayAdapter<?> idAdapter = (ArrayAdapter<?>) binding.cableIdSpinnerBar.getAdapter();
             boolean isValidId = false;
-            for (int i = 0; i < idAdapter.getCount(); i++) {
-                if (id.equals(idAdapter.getItem(i).toString())) {
-                    isValidId = true;
-                    break;
+            if (idAdapter != null) {
+                for (int i = 0; i < idAdapter.getCount(); i++) {
+                    Object item = idAdapter.getItem(i);
+                    if (item != null && id.equals(item.toString())) {
+                        isValidId = true;
+                        break;
+                    }
                 }
             }
             if (!isValidId) {
@@ -673,23 +682,6 @@ public class CableMoreInfoDialog extends Dialog {
                 binding.cableIdSpinnerBar.setAdapter(idAdapter);
                 binding.cableIdSpinnerBar.setText(currentLineId != null ? currentLineId : "Undefined", false);
                 idAdapter.notifyDataSetChanged();
-//                @SuppressLint("InflateParams")
-//                View layout = LayoutInflater.from(mainContext).inflate(R.layout.toast_layout, null);
-//                TextView Ok = layout.findViewById(R.id.okBtn);
-//                @SuppressLint({"MissingInflatedId", "LocalSuppress"})
-//                TextView header = layout.findViewById(R.id.headerTv);
-//                @SuppressLint({"MissingInflatedId", "LocalSuppress"})
-//                TextView description = layout.findViewById(R.id.descripTv);
-//                header.setText(mainContext.getString(R.string.error));
-//                description.setText(mainContext.getString(R.string.error_msg));
-//                Ok.setOnClickListener(v -> {
-//                    getEquipment();
-//                });
-//                Toast toast = new Toast(mainContext);
-//                toast.setGravity(Gravity.FILL_HORIZONTAL | Gravity.BOTTOM, 0, 0);
-//                toast.setDuration(Toast.LENGTH_LONG);
-//                toast.setView(layout);
-//                toast.show();
             }
         });
     }

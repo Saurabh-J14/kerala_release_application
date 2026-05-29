@@ -44,13 +44,11 @@ public class ShortCircuitBox extends Fragment {
     private FragmentShortCircuitBoxBinding binding;
     private PrefManager prefManager;
     private BottomSheetDialog dialog;
-    private Context mainContext;
     private List<String> list;
     private String deviceNumber;
     private String deviceType;
 
     public ShortCircuitBox(Context mainContext, List<String> list, String deviceNumber, String deviceType) {
-        this.mainContext = mainContext;
         this.list = list;
         this.deviceNumber = deviceNumber;
         this.deviceType = deviceType;
@@ -68,12 +66,12 @@ public class ShortCircuitBox extends Fragment {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
-        prefManager = new PrefManager(mainContext);
+        prefManager = new PrefManager(requireContext());
 
-        if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(mainContext)) {
+        if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(requireContext())) {
             getShortCircuitBox();
         } else {
-            final Dialog dialog = new Dialog(mainContext);
+            final Dialog dialog = new Dialog(requireContext());
             dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
             dialog.setContentView(R.layout.no_internet_dialog);
             Objects.requireNonNull(dialog.getWindow()).setBackgroundDrawable(requireContext().getDrawable(R.drawable.pop_background));
@@ -83,7 +81,7 @@ public class ShortCircuitBox extends Fragment {
             RetryBtn.setOnClickListener(new View.OnClickListener() {
                 @Override
                 public void onClick(View view) {
-                    if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(mainContext)) {
+                    if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(requireContext())) {
                         getShortCircuitBox();
                         dialog.dismiss();
                     }
@@ -110,7 +108,7 @@ public class ShortCircuitBox extends Fragment {
         jsonObject.addProperty("DeviceNumber", deviceNumber);
         jsonObject.addProperty("DeviceType", deviceType);
         jsonObject.addProperty("CYMDBNET", prefManager.getDBName());
-        ApiInterface apiInterface = RetrofitClient.getClient(mainContext).create(ApiInterface.class);
+        ApiInterface apiInterface = RetrofitClient.getClient(requireContext()).create(ApiInterface.class);
         Call<ShortCircuitBoxModel> call = apiInterface.ShortCircuitBox(jsonObject);
         call.enqueue(new Callback<ShortCircuitBoxModel>() {
             @Override
@@ -178,9 +176,17 @@ public class ShortCircuitBox extends Fragment {
 
             @Override
             public void onFailure(@NonNull Call<ShortCircuitBoxModel> call, @NonNull Throwable t) {
-                Snackbar snack = Snackbar.make(getActivity().findViewById(android.R.id.content), mainContext.getString(R.string.error_msg), Snackbar.LENGTH_LONG);
+                Snackbar snack = Snackbar.make(getActivity().findViewById(android.R.id.content), requireContext().getString(R.string.error_msg), Snackbar.LENGTH_LONG);
                 snack.show();
             }
         });
+    }
+
+    @Override
+    public void onDestroyView() {
+        binding = null;
+        prefManager = null;
+        dialog = null;
+        super.onDestroyView();
     }
 }
