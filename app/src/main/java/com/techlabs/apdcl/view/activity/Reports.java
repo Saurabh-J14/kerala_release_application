@@ -11,7 +11,6 @@ import android.net.Uri;
 import android.os.AsyncTask;
 import android.os.Bundle;
 import android.os.Environment;
-import android.provider.DocumentsContract;
 import android.text.Editable;
 import android.text.TextWatcher;
 import android.util.Log;
@@ -23,7 +22,6 @@ import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 
 import androidx.annotation.NonNull;
-import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.app.ActivityCompat;
 import androidx.recyclerview.widget.LinearLayoutManager;
@@ -123,7 +121,6 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
     private DashBoardModel dashBoardModel;
     private ExcelDownloadManager downloadManager;
     private String selectedFilterType = "Load Flow - Abnormal conditions";
-    private static final int REQUEST_CODE_OPEN_DIRECTORY = 1;
     private String selectedReport = null;
     private static final String ROOT_FOLDER = "T-LABS-NetAnalysis";
 
@@ -605,13 +602,10 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
             try {
                 String selectedReport = binding.loadFlowValue.getSelectedItem().toString();
                 File documentsDir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOCUMENTS);
-
-                File appDataDir = new File(documentsDir, "T-LABS-NetAnalysis");
+                File appDataDir = new File(documentsDir, ROOT_FOLDER);
                 if (!appDataDir.exists()) appDataDir.mkdirs();
 
                 File directory = new File(appDataDir, "AnalysisReport");
-                if (!directory.exists()) directory.mkdirs();
-
                 if (!directory.exists()) {
                     directory.mkdirs();
                 }
@@ -3909,7 +3903,6 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
                 snack.setAction("View", new View.OnClickListener() {
                     @Override
                     public void onClick(View v) {
-//                        openFolder();
                         Intent intent = new Intent(Reports.this, PdfViewerActivity.class);
                         startActivity(intent);
                     }
@@ -4069,7 +4062,11 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
                         );
                         try {
                             byte[] rawData = response.body().bytes();
-                            File dir = new File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOCUMENTS), "AnalysisReport");
+                            File documentsDir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOCUMENTS);
+                            File appDataDir = new File(documentsDir, ROOT_FOLDER);
+                            if (!appDataDir.exists()) appDataDir.mkdirs();
+
+                            File dir = new File(appDataDir, "AnalysisReport");
                             if (!dir.exists()) dir.mkdirs();
 
                             String timeStamp = new SimpleDateFormat("yyyyMMdd_HHmmss", Locale.getDefault()).format(new Date());
@@ -4186,7 +4183,6 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
                             workbook.close();
 
                             Snackbar snack = Snackbar.make(findViewById(android.R.id.content), "download successfully!", Snackbar.LENGTH_LONG);
-//                            snack.setAction("Locate", v -> openFolder());
                             snack.setAction("Locate", v -> {
                                 Intent intent = new Intent(Reports.this, PdfViewerActivity.class);
                                 startActivity(intent);
@@ -4698,7 +4694,11 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
                         );
                         try {
                             byte[] rawData = response.body().bytes();
-                            File dir = new File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOCUMENTS), "AnalysisReport");
+                            File documentsDir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOCUMENTS);
+                            File appDataDir = new File(documentsDir, ROOT_FOLDER);
+                            if (!appDataDir.exists()) appDataDir.mkdirs();
+
+                            File dir = new File(appDataDir, "AnalysisReport");
                             if (!dir.exists()) dir.mkdirs();
 
                             String timeStamp = new SimpleDateFormat("yyyyMMdd_HHmmss", Locale.getDefault()).format(new Date());
@@ -4834,7 +4834,6 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
                             workbook.close();
 
                             Snackbar snack = Snackbar.make(findViewById(android.R.id.content), "Download successful!", Snackbar.LENGTH_LONG);
-//                            snack.setAction("Locate", v -> openFolder());
                             snack.setAction("Locate", v -> {
                                 Intent intent = new Intent(Reports.this, PdfViewerActivity.class);
                                 startActivity(intent);
@@ -4912,29 +4911,6 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
         constructorAdapter.filterList(filterdList);
     }
 
-    @Override
-    protected void onActivityResult(int requestCode, int resultCode, @Nullable Intent data) {
-        super.onActivityResult(requestCode, resultCode, data);
-        if (requestCode == REQUEST_CODE_OPEN_DIRECTORY && resultCode == RESULT_OK) {
-            if (data != null) {
-                Uri treeUri = data.getData();
-                final int takeFlags = data.getFlags() & (Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
-                assert treeUri != null;
-                getContentResolver().takePersistableUriPermission(treeUri, Intent.FLAG_GRANT_READ_URI_PERMISSION);
-                openAnalysisReportFolder(treeUri);
-            }
-        }
-    }
-
-    private void openAnalysisReportFolder(Uri treeUri) {
-        Uri analysisReportUri = Uri.withAppendedPath(treeUri, "AnalysisReport");
-        Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
-        intent.addCategory(Intent.CATEGORY_OPENABLE);
-        intent.setType("*/*");
-        intent.putExtra(DocumentsContract.EXTRA_INITIAL_URI, analysisReportUri);
-        startActivityForResult(intent, REQUEST_CODE_OPEN_DIRECTORY);
-    }
-
     private void OverloadedLinesAndCablesFilters(String text) {
         List<OverLoadLineAndCablesReport.Output.Datum> filterdList = new ArrayList<>();
         for (OverLoadLineAndCablesReport.Output.Datum item : overLoadLineAndCablesReport.getOutput().getData()) {
@@ -4987,12 +4963,6 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
             }
         }
         faultFlowDetailedAdapter.filterList(filterdFaultFlowList);
-    }
-
-    private void openFolder() {
-        Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE);
-        intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-        startActivityForResult(intent, REQUEST_CODE_OPEN_DIRECTORY);
     }
 
 }

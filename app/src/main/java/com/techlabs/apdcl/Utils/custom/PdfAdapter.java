@@ -2,7 +2,7 @@ package com.techlabs.apdcl.Utils.custom;
 
 import android.content.Context;
 import android.net.Uri;
-import android.provider.DocumentsContract;
+import android.os.Environment;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -14,9 +14,13 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.techlabs.apdcl.R;
 
+import java.io.File;
 import java.util.List;
 
 public class PdfAdapter extends RecyclerView.Adapter<PdfAdapter.ViewHolder> {
+
+    private static final String ROOT_FOLDER = "T-LABS-NetAnalysis";
+    private static final String ANALYSIS_REPORT_FOLDER = "AnalysisReport";
 
     private Context context;
     private List<Uri> pdfUris;
@@ -64,29 +68,25 @@ public class PdfAdapter extends RecyclerView.Adapter<PdfAdapter.ViewHolder> {
         }
     }
     private String getFileName(Uri uri) {
-        String docId = DocumentsContract.getDocumentId(uri);
-        String[] parts = docId.split("/");
-        String name = parts[parts.length - 1];
-        if (name.length() > 23) {
-            name = name.substring(0, 30);
+        String fallback = uri.getLastPathSegment();
+        if (fallback == null) {
+            return "PDF";
         }
-        return name;
+        int slash = fallback.lastIndexOf('/');
+        if (slash >= 0 && slash < fallback.length() - 1) {
+            fallback = fallback.substring(slash + 1);
+        }
+        return fallback;
     }
     private String getFileDateTime(Uri uri) {
-        try (android.database.Cursor cursor = context.getContentResolver().query(
-                uri,
-                new String[]{
-                        DocumentsContract.Document.COLUMN_LAST_MODIFIED
-                },
-                null, null, null
-        )) {
-            if (cursor != null && cursor.moveToFirst()) {
-                long modified = cursor.getLong(0);
-
+        try {
+            String fileName = getFileName(uri);
+            File documentsDir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOCUMENTS);
+            File file = new File(documentsDir, ROOT_FOLDER + "/" + ANALYSIS_REPORT_FOLDER + "/" + fileName);
+            if (file.exists()) {
                 java.text.SimpleDateFormat sdf =
                         new java.text.SimpleDateFormat("dd MMM yyyy | hh:mm a");
-
-                return sdf.format(new java.util.Date(modified));
+                return sdf.format(new java.util.Date(file.lastModified()));
             }
         } catch (Exception e) {
             e.printStackTrace();

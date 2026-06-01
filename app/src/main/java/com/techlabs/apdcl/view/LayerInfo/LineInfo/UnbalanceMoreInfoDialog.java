@@ -94,6 +94,9 @@ public class UnbalanceMoreInfoDialog extends Dialog {
 
         if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(getContext())) {
             getUnbalancedInfo();
+            if (prefManager.getUserType() != null && prefManager.getUserType().contains("Edit")) {
+                getEquipment("UnbalanceOverhead", voltage);
+            }
         } else {
             final Dialog dialog = new Dialog(getContext());
             dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
@@ -466,10 +469,13 @@ public class UnbalanceMoreInfoDialog extends Dialog {
             status = binding.statusTv.getText().toString().trim();
             ArrayAdapter<?> statusAdapter = (ArrayAdapter<?>) binding.statusTv.getAdapter();
             boolean isValidStatus = false;
-            for (int i = 0; i < statusAdapter.getCount(); i++) {
-                if (status.equals(statusAdapter.getItem(i).toString())) {
-                    isValidStatus = true;
-                    break;
+            if (statusAdapter != null) {
+                for (int i = 0; i < statusAdapter.getCount(); i++) {
+                    Object item = statusAdapter.getItem(i);
+                    if (item != null && status.equals(item.toString())) {
+                        isValidStatus = true;
+                        break;
+                    }
                 }
             }
             if (!isValidStatus) {
@@ -489,10 +495,13 @@ public class UnbalanceMoreInfoDialog extends Dialog {
             id = binding.unbalanceLineIdTv.getText().toString().trim();
             ArrayAdapter<?> idAdapter = (ArrayAdapter<?>) binding.unbalanceLineIdTv.getAdapter();
             boolean isValidId = false;
-            for (int i = 0; i < idAdapter.getCount(); i++) {
-                if (id.equals(idAdapter.getItem(i).toString())) {
-                    isValidId = true;
-                    break;
+            if (idAdapter != null) {
+                for (int i = 0; i < idAdapter.getCount(); i++) {
+                    Object item = idAdapter.getItem(i);
+                    if (item != null && id.equals(item.toString())) {
+                        isValidId = true;
+                        break;
+                    }
                 }
             }
             if (!isValidId) {

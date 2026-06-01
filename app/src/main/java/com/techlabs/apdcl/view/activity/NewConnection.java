@@ -53,6 +53,7 @@ public class NewConnection extends AppCompatActivity implements SwipeRefreshLayo
         setContentView(binding.getRoot());
         prefManager = new PrefManager(getApplicationContext());
         setSupportActionBar(binding.toolbar);
+        binding.shimmerViewContainer.startShimmer();
         binding.refreshLayout.setOnRefreshListener(this);
         binding.refreshLayout.setColorSchemeColors(ContextCompat.getColor(this, R.color.blue));
 
@@ -86,6 +87,8 @@ public class NewConnection extends AppCompatActivity implements SwipeRefreshLayo
     }
 
     private void getNewConnection() {
+        binding.recyclerView.setVisibility(View.GONE);
+        binding.shimmerViewContainer.setVisibility(View.VISIBLE);
         binding.shimmerViewContainer.startShimmer();
         if (newConnectionCall != null && !newConnectionCall.isCanceled()) {
             newConnectionCall.cancel();
@@ -100,12 +103,11 @@ public class NewConnection extends AppCompatActivity implements SwipeRefreshLayo
             @Override
             public void onResponse(@NonNull Call<NewConnectionModel> call, @NonNull Response<NewConnectionModel> response) {
                 if (isFinishing() || binding == null) return;
+                binding.shimmerViewContainer.stopShimmer();
+                binding.shimmerViewContainer.setVisibility(View.GONE);
+                binding.refreshLayout.setRefreshing(false);
                 if (response.code() == 200) {
-                    ErrorPdfLogger.logNewConnection(NewConnection.this, "POST", "MSEDCL_NC/networklist/", "New Connection data");
-                    binding.shimmerViewContainer.stopShimmer();
-                    binding.shimmerViewContainer.setVisibility(View.GONE);
                     binding.recyclerView.setVisibility(View.VISIBLE);
-                    binding.refreshLayout.setRefreshing(false);
                     NewConnectionModel newConnectionModel = response.body();
                     assert newConnectionModel != null;
                     if (newConnectionModel.getOutput() != null && !newConnectionModel.getOutput().isEmpty()) {
@@ -137,9 +139,6 @@ public class NewConnection extends AppCompatActivity implements SwipeRefreshLayo
                     startActivity(new Intent(NewConnection.this, LoginActivity.class));
                     finish();
                 } else {
-                    ErrorPdfLogger.logNewConnection(NewConnection.this, "POST", "MSEDCL_NC/networklist/", "HTTP " + response.code() + " : " + response.message());
-                    binding.shimmerViewContainer.stopShimmer();
-                    binding.shimmerViewContainer.setVisibility(View.GONE);
                     binding.recyclerView.setVisibility(View.VISIBLE);
 
                     if (!isFinishing()) {
@@ -154,6 +153,7 @@ public class NewConnection extends AppCompatActivity implements SwipeRefreshLayo
                 if (isFinishing() || call.isCanceled() || binding == null) return;
                 binding.shimmerViewContainer.stopShimmer();
                 binding.shimmerViewContainer.setVisibility(View.GONE);
+                binding.refreshLayout.setRefreshing(false);
                 binding.recyclerView.setVisibility(View.VISIBLE);
                 if (!isFinishing()) {
                     activeSnackbar = Snackbar.make(findViewById(android.R.id.content), getString(R.string.error_msg), Snackbar.LENGTH_LONG);

@@ -35,6 +35,7 @@ import android.graphics.Typeface;
 import android.graphics.drawable.BitmapDrawable;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
+import android.graphics.drawable.GradientDrawable;
 import android.os.AsyncTask;
 import android.os.Bundle;
 import android.os.StrictMode;
@@ -184,6 +185,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Stack;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.BiConsumer;
 
 import retrofit2.Call;
@@ -362,6 +364,8 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
     private SectionDeviceDialog sectionDialog;
     private PopupMenu popupMenu;
     private boolean isrEnabled = false;
+    private AlertDialog feasibilityDialog;
+    private boolean isFeasibilityDialogRequested = false;
     private SelectedFeedersAdapter rvAdapter;
     private int feederNavigationCount = 0;
     private GeoPoint keralaPoint = new GeoPoint(9.892074740592033, 76.70871567141407);
@@ -391,7 +395,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
         binding.mapLayer.setColorFilter(getColor(R.color.blue));
         binding.reportBtn.setColorFilter(getColor(R.color.blue));
         binding.reportBtn.setVisibility(View.GONE);
-        binding.newConnectionLoadFlowStatusImgBtn.setColorFilter(getColor(R.color.blue));
+        binding.ncLoadFlowStatusBtn.setColorFilter(getColor(R.color.blue));
         binding.deleteBtn.setColorFilter(getColor(R.color.blue));
         binding.colorCodeView.setColorFilter(getColor(R.color.blue));
         binding.drawLine.setColorFilter(getColor(R.color.blue));
@@ -405,6 +409,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
         progressBarLayout.startAnimation(200);
         progressBarLayout.setVisibility(View.GONE);
         prefManager = new PrefManager(MapActivity.this);
+        Args.setLoadFlowBeforeValidate(false);
         Config.isLoadFlow = false;
         Config.isShortCircuit = false;
         Config.isLoadAllocation = false;
@@ -430,13 +435,24 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
         getFeederNavigationData();
         updateNavLoadButton();
 
-        binding.newConnectionLoadFlowStatusImgBtn.setOnClickListener(v -> {
-            ArrayList<String> networkIDs = intent.getStringArrayListExtra("NetworkId");
-            if (networkIDs != null && !networkIDs.isEmpty()) {
-                showFeasibilityDialog(MapActivity.this, networkIDs, dialog -> {
-                });
+        binding.ncLoadFlowStatusBtn.setOnClickListener(v -> {
+            if (isFeasibilityDialogRequested || (feasibilityDialog != null && feasibilityDialog.isShowing())) {
+                isFeasibilityDialogRequested = false;
+                if (feasibilityDialog != null && feasibilityDialog.isShowing()) {
+                    feasibilityDialog.dismiss();
+                }
+                binding.ncLoadFlowStatusBtn.setColorFilter(getColor(R.color.blue));
             } else {
-                Toast.makeText(MapActivity.this, "No Network ID found!", Toast.LENGTH_SHORT).show();
+                ArrayList<String> networkIDs = intent.getStringArrayListExtra("NetworkId");
+                if (networkIDs != null && !networkIDs.isEmpty()) {
+                    isFeasibilityDialogRequested = true;
+                    binding.ncLoadFlowStatusBtn.setColorFilter(getColor(R.color.green));
+                    showFeasibilityDialog(MapActivity.this, networkIDs, dialog -> {
+                        binding.ncLoadFlowStatusBtn.setColorFilter(getColor(R.color.blue));
+                    });
+                } else {
+                    Toast.makeText(MapActivity.this, "No Network ID found!", Toast.LENGTH_SHORT).show();
+                }
             }
         });
 
@@ -1417,22 +1433,6 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
 
         binding.analysisImgBtn.setOnClickListener(v -> {
 
-            /*if (prefManager.getUserType().contains("Edit")) {
-                popupMenu.getMenu().findItem(R.id.analysis_loadflow).setVisible(false);
-                popupMenu.getMenu().findItem(R.id.analysis_shortcircuit).setVisible(false);
-                popupMenu.getMenu().findItem(R.id.analysis_loadAllocation).setVisible(false);
-                popupMenu.getMenu().findItem(R.id.feasibility_after).setVisible(true);
-                popupMenu.getMenu().findItem(R.id.feasibility_before).setVisible(true);
-                popupMenu.getMenu().findItem(R.id.feasibility_after).setEnabled(isrEnabled);
-            } else {
-                popupMenu.getMenu().findItem(R.id.analysis_loadflow).setVisible(true);
-                popupMenu.getMenu().findItem(R.id.analysis_shortcircuit).setVisible(true);
-                popupMenu.getMenu().findItem(R.id.analysis_loadAllocation).setVisible(true);
-                popupMenu.getMenu().findItem(R.id.feasibility_before).setVisible(false);
-                popupMenu.getMenu().findItem(R.id.feasibility_after).setVisible(false);
-                popupMenu.getMenu().findItem(R.id.feasibility_after).setEnabled(false);
-            }*/
-
             popupMenu.getMenu().findItem(R.id.analysis_loadflow).setVisible(true);
             popupMenu.getMenu().findItem(R.id.analysis_shortcircuit).setVisible(true);
             popupMenu.getMenu().findItem(R.id.analysis_loadAllocation).setVisible(true);
@@ -1474,18 +1474,6 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                             return true;
                         }
                         break;
-
-                    /*case R.id.feasibility_before:
-                        if (prefManager.getUserType().contains("Edit")) {
-                            LoadFlowEdt(intent.getStringArrayListExtra("NetworkId"), prefManager.getUserName(), "before", intent.getStringExtra("NearstConsumerNo"));
-                        }
-                        return true;
-
-                    case R.id.feasibility_after:
-                        if (prefManager.getUserType().contains("Edit")) {
-                            LoadFlowEdt(intent.getStringArrayListExtra("NetworkId"), prefManager.getUserName(), "After", intent.getStringExtra("NearstConsumerNo"));
-                        }
-                        return true;*/
 
                     default:
                         return false;
@@ -1569,22 +1557,21 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                 sectionDialog = new SectionDeviceDialog(MapActivity.this, newSectionGeoPointList, intent.getStringArrayListExtra("NetworkId").get(0).trim(), selectedNodeID, intent.getStringExtra("ApplicationID"), nodeIdX, nodeIdY, voltage);
                 sectionDialog.setCancelable(false);
                 sectionDialog.show();
+            } else {
+                Snackbar.make(binding.getRoot(), "Please Select The FromNode!", Snackbar.LENGTH_SHORT).show();
             }
         });
 
         binding.feasibilityIc.setOnClickListener(v -> {
 
             if (prefManager.getUserType().contains("Edit")) {
-                popupMenu.getMenu().findItem(R.id.analysis_loadflow).setVisible(false);
-                popupMenu.getMenu().findItem(R.id.analysis_shortcircuit).setVisible(false);
-                popupMenu.getMenu().findItem(R.id.analysis_loadAllocation).setVisible(false);
                 popupMenu.getMenu().findItem(R.id.feasibility_after).setVisible(true);
                 popupMenu.getMenu().findItem(R.id.feasibility_before).setVisible(true);
                 popupMenu.getMenu().findItem(R.id.feasibility_after).setEnabled(isrEnabled);
+                popupMenu.getMenu().findItem(R.id.analysis_loadflow).setVisible(false);
+                popupMenu.getMenu().findItem(R.id.analysis_shortcircuit).setVisible(false);
+                popupMenu.getMenu().findItem(R.id.analysis_loadAllocation).setVisible(false);
             } else {
-                popupMenu.getMenu().findItem(R.id.analysis_loadflow).setVisible(true);
-                popupMenu.getMenu().findItem(R.id.analysis_shortcircuit).setVisible(true);
-                popupMenu.getMenu().findItem(R.id.analysis_loadAllocation).setVisible(true);
                 popupMenu.getMenu().findItem(R.id.feasibility_before).setVisible(false);
                 popupMenu.getMenu().findItem(R.id.feasibility_after).setVisible(false);
                 popupMenu.getMenu().findItem(R.id.feasibility_after).setEnabled(false);
@@ -2333,10 +2320,17 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
 
                             adapter = new ExpandableDeviceAdapter(MapActivity.this, continentList);
                             binding.navigationmenu.setAdapter(adapter);
-                            isrEnabled = true;
-                            MenuItem afterItem = popupMenu.getMenu().findItem(R.id.feasibility_after);
-                            if (afterItem != null) {
-                                afterItem.setEnabled(true).setVisible(true);
+                            if (Boolean.TRUE.equals(Args.getLoadFlowBeforeValidate().getValue())) {
+                                isrEnabled = true;
+                                MenuItem afterItem = popupMenu.getMenu().findItem(R.id.feasibility_after);
+                                if (afterItem != null) {
+                                    afterItem.setEnabled(true).setVisible(true);
+                                }
+                            } else {
+                                MenuItem afterItem = popupMenu.getMenu().findItem(R.id.feasibility_after);
+                                if (afterItem != null) {
+                                    afterItem.setEnabled(false).setVisible(true);
+                                }
                             }
                         }
 
@@ -2962,8 +2956,6 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                 @Override
                 public void onResponse(@NonNull Call<NewConnectionModel> call, @NonNull Response<NewConnectionModel> response) {
                     if (response.code() == 200) {
-                        ErrorPdfLogger.logApiSuccess(MapActivity.this, "POST", "MSEDCL_NC/networklist/", "HTTP " + response.code() + " MAP_Feasibility: " + response.message()
-                                + "AccessToken : " + prefManager.getAccessToken());
                         NewConnectionModel newConnectionModel = response.body();
                         if (newConnectionModel != null && newConnectionModel.getOutput() != null) {
                             for (NewConnectionModel.Output output : newConnectionModel.getOutput()) {
@@ -2979,32 +2971,35 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                             }
                         }
                     } else if (response.code() == 401) {
-                        ErrorPdfLogger.logApiError(MapActivity.this, "POST", "MSEDCL_NC/networklist/", "HTTP " + response.code() + " MapFeasibility: " + response.message()
-                                + "AccessToken : " + prefManager.getAccessToken());
                         prefManager.setIsUserLogin(false);
                         context.startActivity(new Intent(context, LoginActivity.class));
                     } else {
-                        ErrorPdfLogger.logApiError(MapActivity.this, "POST", "MSEDCL_NC/networklist/", "HTTP " + response.code() + " MapFeasibility: " + response.message()
-                                + "AccessToken : " + prefManager.getAccessToken());
                         Toast.makeText(context, response.message() + " - " + response.code(), Toast.LENGTH_SHORT).show();
                     }
                 }
 
                 @Override
                 public void onFailure(@NonNull Call<NewConnectionModel> call, @NonNull Throwable t) {
-                    ErrorPdfLogger.logApiFailure(MapActivity.this, "POST", "MSEDCL_NC/networklist/", t);
                     Toast.makeText(context, context.getString(R.string.error_msg), Toast.LENGTH_SHORT).show();
                 }
             });
             runOnUiThread(() -> {
+                if (!isFeasibilityDialogRequested) {
+                    return;
+                }
+
                 AlertDialog.Builder builder = new AlertDialog.Builder(context);
                 builder.setView(binding.getRoot());
                 builder.setCancelable(true);
 
                 final AlertDialog dialog = builder.create();
+                feasibilityDialog = dialog;
 
                 if (dialog.getWindow() != null) {
                     dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+                    dialog.getWindow().clearFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND);
+                    dialog.getWindow().addFlags(WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL);
+                    dialog.getWindow().setDimAmount(0f);
                 }
 
                 binding.getRoot().setOnTouchListener(new View.OnTouchListener() {
@@ -3035,11 +3030,16 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                     }
                 });
 
-                dialog.setCanceledOnTouchOutside(true);
+                dialog.setCanceledOnTouchOutside(false);
 
-                if (onDismissListener != null) {
-                    dialog.setOnDismissListener(onDismissListener);
-                }
+                dialog.setOnDismissListener(d -> {
+                    isFeasibilityDialogRequested = false;
+                    feasibilityDialog = null;
+                    MapActivity.this.binding.ncLoadFlowStatusBtn.setColorFilter(getColor(R.color.blue));
+                    if (onDismissListener != null) {
+                        onDismissListener.onDismiss(d);
+                    }
+                });
 
                 dialog.show();
             });
@@ -13373,6 +13373,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
 
     private static class PendingNodeUpdate {
         final String nodeId;
+        final String sourceType;
         final Marker marker;
         final KmlPlacemark placemark;
         final KmlPoint kmlPoint;
@@ -13381,8 +13382,9 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
         GeoPoint newPosition;
         boolean selected;
 
-        PendingNodeUpdate(String nodeId, Marker marker, KmlPlacemark placemark, KmlPoint kmlPoint, int coordinateIndex, GeoPoint originalPosition, GeoPoint newPosition) {
+        PendingNodeUpdate(String nodeId, String sourceType, Marker marker, KmlPlacemark placemark, KmlPoint kmlPoint, int coordinateIndex, GeoPoint originalPosition, GeoPoint newPosition) {
             this.nodeId = nodeId;
+            this.sourceType = sourceType;
             this.marker = marker;
             this.placemark = placemark;
             this.kmlPoint = kmlPoint;
@@ -13393,7 +13395,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
         }
     }
 
-    private void registerPendingNode(String nodeId, Marker marker, KmlPlacemark kmlPlacemark, KmlPoint kmlPoint, int coordinateIndex, GeoPoint newPosition) {
+    private void registerPendingNode(String nodeId, String sourceType, Marker marker, KmlPlacemark kmlPlacemark, KmlPoint kmlPoint, int coordinateIndex, GeoPoint newPosition) {
         GeoPoint originalPosition = new GeoPoint(
                 kmlPoint.mCoordinates.get(coordinateIndex).getLatitude(),
                 kmlPoint.mCoordinates.get(coordinateIndex).getLongitude()
@@ -13402,6 +13404,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
         if (pendingNodeUpdate == null) {
             pendingNodeUpdate = new PendingNodeUpdate(
                     nodeId,
+                    sourceType,
                     marker,
                     kmlPlacemark,
                     kmlPoint,
@@ -13427,9 +13430,15 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
         pendingNodeUpdate.placemark.setExtendedData("fromy", String.valueOf(nodeUtm.northing));
         pendingNodeUpdate.kmlPoint.mCoordinates.get(pendingNodeUpdate.coordinateIndex).setLatitude(newPosition.getLatitude());
         pendingNodeUpdate.kmlPoint.mCoordinates.get(pendingNodeUpdate.coordinateIndex).setLongitude(newPosition.getLongitude());
-        NodeKmlStyler updater = new NodeKmlStyler(Color.BLUE, binding.map, polylineMap);
-        updater.updateConnectedPolyLines(pendingNodeUpdate.nodeId, newPosition);
-        updater.updateConnectedDevices(pendingNodeUpdate.nodeId, newPosition);
+        if ("INTERMEDIATE".equalsIgnoreCase(pendingNodeUpdate.sourceType)) {
+            InterMediateNode updater = new InterMediateNode(Color.BLUE, binding.map, polylineMap);
+            updater.updateIntermediateConnectedLines(pendingNodeUpdate.nodeId, newPosition);
+            updater.updateConnectedDevices(pendingNodeUpdate.nodeId, newPosition, pendingNodeUpdate.placemark, true);
+        } else {
+            NodeKmlStyler updater = new NodeKmlStyler(Color.BLUE, binding.map, polylineMap);
+            updater.updateConnectedPolyLines(pendingNodeUpdate.nodeId, newPosition);
+            updater.updateConnectedDevices(pendingNodeUpdate.nodeId, newPosition, true);
+        }
     }
 
     private void revertPendingNode(PendingNodeUpdate pendingNodeUpdate) {
@@ -13437,19 +13446,29 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
             return;
         }
         GeoPoint originalPosition = pendingNodeUpdate.originalPosition;
+        UTMConverter.Result nodeUtm = UTMConverter.fromLatLon(originalPosition.getLatitude(), originalPosition.getLongitude());
+        pendingNodeUpdate.placemark.setExtendedData("fromX", String.valueOf(nodeUtm.easting));
+        pendingNodeUpdate.placemark.setExtendedData("fromy", String.valueOf(nodeUtm.northing));
         pendingNodeUpdate.kmlPoint.mCoordinates.get(pendingNodeUpdate.coordinateIndex).setLatitude(originalPosition.getLatitude());
         pendingNodeUpdate.kmlPoint.mCoordinates.get(pendingNodeUpdate.coordinateIndex).setLongitude(originalPosition.getLongitude());
-        pendingNodeUpdate.placemark.setExtendedData("fromX", String.valueOf(originalPosition.getLongitude()));
-        pendingNodeUpdate.placemark.setExtendedData("fromy", String.valueOf(originalPosition.getLatitude()));
         if (pendingNodeUpdate.marker != null) {
             pendingNodeUpdate.marker.setPosition(originalPosition);
+        }
+        if ("INTERMEDIATE".equalsIgnoreCase(pendingNodeUpdate.sourceType)) {
+            InterMediateNode updater = new InterMediateNode(Color.BLUE, binding.map, polylineMap);
+            updater.updateIntermediateConnectedLines(pendingNodeUpdate.nodeId, originalPosition);
+            updater.updateConnectedDevices(pendingNodeUpdate.nodeId, originalPosition, pendingNodeUpdate.placemark, false);
+        } else {
+            NodeKmlStyler updater = new NodeKmlStyler(Color.BLUE, binding.map, polylineMap);
+            updater.updateConnectedPolyLines(pendingNodeUpdate.nodeId, originalPosition);
+            updater.updateConnectedDevices(pendingNodeUpdate.nodeId, originalPosition, false);
         }
         binding.map.invalidate();
     }
 
     private void dialogPendingNodeUpdate() {
         if (pendingNodeUpdates.isEmpty()) {
-            Toast.makeText(MapActivity.this, "No pending node updates", Toast.LENGTH_SHORT).show();
+            Snackbar.make(binding.getRoot(), "No pending node updates", Snackbar.LENGTH_SHORT).show();
             return;
         }
 
@@ -13464,12 +13483,26 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
 
         LinkedHashMap<String, CheckBox> checkboxMap = new LinkedHashMap<>();
         for (PendingNodeUpdate pendingNodeUpdate : pendingNodeUpdates.values()) {
+
+            LinearLayout itemLayout = new LinearLayout(MapActivity.this);
+            itemLayout.setOrientation(LinearLayout.HORIZONTAL);
+            itemLayout.setGravity(Gravity.CENTER_VERTICAL);
+            LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+            params.bottomMargin = 12;
+            itemLayout.setLayoutParams(params);
+            itemLayout.setPadding(22, 8, 22, 8);
+            GradientDrawable drawable = new GradientDrawable();
+            drawable.setColor(Color.parseColor("#F5F7FB"));
+            drawable.setCornerRadius(22);
+            itemLayout.setBackground(drawable);
+
             CheckBox checkBox = new CheckBox(MapActivity.this);
             checkBox.setText(pendingNodeUpdate.nodeId);
             checkBox.setChecked(pendingNodeUpdate.selected);
             checkBox.setTextColor(getColor(R.color.black));
             checkBox.setPadding(8, 8, 8, 8);
-            container.addView(checkBox);
+            itemLayout.addView(checkBox);
+            container.addView(itemLayout);
             checkboxMap.put(pendingNodeUpdate.nodeId, checkBox);
         }
 
@@ -13487,6 +13520,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
         });
         updateBtn.setOnClickListener(v -> {
             ArrayList<String> selectedNodeIds = new ArrayList<>();
+            ArrayList<String> unselectedNodeIds = new ArrayList<>();
             for (Map.Entry<String, CheckBox> entry : checkboxMap.entrySet()) {
                 PendingNodeUpdate pendingNodeUpdate = pendingNodeUpdates.get(entry.getKey());
                 if (pendingNodeUpdate != null) {
@@ -13495,6 +13529,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                         selectedNodeIds.add(entry.getKey());
                     } else {
                         revertPendingNode(pendingNodeUpdate);
+                        unselectedNodeIds.add(entry.getKey());
                     }
                 }
             }
@@ -13504,9 +13539,14 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                     revertPendingNode(pendingNodeUpdate);
                 }
                 pendingNodeUpdates.clear();
+                Snackbar.make(binding.getRoot(), "No Nodes for update", Snackbar.LENGTH_SHORT).show();
                 dialog.dismiss();
                 binding.map.invalidate();
                 return;
+            }
+
+            for (String nodeId : unselectedNodeIds) {
+                pendingNodeUpdates.remove(nodeId);
             }
 
             for (String nodeId : selectedNodeIds) {
@@ -13679,6 +13719,23 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
 
                     @Override
                     public void onMarkerDrag(Marker marker) {
+                        String nodeId = marker.getId();
+                        if (nodeId == null || nodeId.trim().isEmpty()) {
+                            nodeId = kmlPlacemark.getExtendedData("NodeId");
+                        }
+                        if (nodeId == null || nodeId.trim().isEmpty()) {
+                            nodeId = kmlPlacemark.getExtendedData("ToNodeId");
+                        }
+                        if (nodeId == null || nodeId.trim().isEmpty()) {
+                            nodeId = kmlPlacemark.getExtendedData("FromNodeId");
+                        }
+                        if (nodeId == null || nodeId.trim().isEmpty()) {
+                            nodeId = kmlPlacemark.getExtendedData("DeviceNumber");
+                        }
+                        if (nodeId != null && !nodeId.trim().isEmpty()) {
+                            updateConnectedPolyLines(nodeId, marker.getPosition());
+                            updateConnectedDevices(nodeId, marker.getPosition(), false);
+                        }
                         mapView.invalidate();
                     }
 
@@ -13691,7 +13748,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                             nodeId = kmlPlacemark.getExtendedData("NodeId");
                         }
                         final String finalNodeId = nodeId;
-                        registerPendingNode(finalNodeId, marker, kmlPlacemark, kmlPoint, i, newPosition);
+                        registerPendingNode(finalNodeId, "NODE", marker, kmlPlacemark, kmlPoint, i, newPosition);
                     }
                 });
 
@@ -13723,7 +13780,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
         }
 
         @SuppressWarnings("unchecked")
-        void updateConnectedDevices(String nodeId, GeoPoint newPosition) {
+        void updateConnectedDevices(String nodeId, GeoPoint newPosition, boolean triggerApi) {
             JsonArray dataArray = new JsonArray();
             java.util.LinkedHashMap<String, JsonObject> sectionGroupMap = new java.util.LinkedHashMap<>();
             BiConsumer<Map<?, ?>, String> updateMap = (map, mapType) -> {
@@ -13963,7 +14020,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                 dataArray.add(wrapper);
             }
 
-            if (dataArray.size() > 0) {
+            if (triggerApi && dataArray.size() > 0) {
                 JsonObject root = new JsonObject();
                 root.add("Data", dataArray);
                 progressBarLayout.setProcessText("Updating Connected Node...");
@@ -14009,10 +14066,9 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
     }
 
     public class InterMediateNode implements KmlFeature.Styler {
-        private int mColor;
-        private MapView mapView;
-        private Map<String, Polyline> polylineMap;
-
+        private final int mColor;
+        private final MapView mapView;
+        private final Map<String, Polyline> polylineMap;
 
         @SuppressWarnings("unchecked")
         public InterMediateNode(int mColor, MapView mapView, Map<String, Polyline> polylineMap) {
@@ -14028,6 +14084,20 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                 GeoPoint geoPoint = new GeoPoint(kmlPoint.mCoordinates.get(i).getLatitude(), kmlPoint.mCoordinates.get(i).getLongitude());
                 marker.setPosition(geoPoint);
                 marker.setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_CENTER);
+                String markerNodeId = kmlPlacemark.getExtendedData("NodeId");
+                if (markerNodeId == null || markerNodeId.trim().isEmpty()) {
+                    markerNodeId = kmlPlacemark.getExtendedData("ToNodeId");
+                }
+                if (markerNodeId == null || markerNodeId.trim().isEmpty()) {
+                    markerNodeId = kmlPlacemark.getExtendedData("FromNodeId");
+                }
+                if (markerNodeId == null || markerNodeId.trim().isEmpty()) {
+                    markerNodeId = kmlPlacemark.getExtendedData("DeviceNumber");
+                }
+                if (markerNodeId == null || markerNodeId.trim().isEmpty()) {
+                    markerNodeId = kmlPlacemark.getExtendedData("SectionId");
+                }
+                marker.setId(markerNodeId);
 
                 @SuppressLint("UseCompatLoadingForDrawables")
                 Drawable drawable = mapView.getContext().getResources().getDrawable(R.drawable.dot);
@@ -14035,7 +14105,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                 marker.setIcon(new BitmapDrawable(mapView.getContext().getResources(), ResponseDataUtils.changeBgTransparentBitmapColor(bitmap, Color.RED)));
 
                 if (prefManager.getUserType() != null && prefManager.getUserType().contains("Edit")) {
-                    marker.setDraggable(true);
+//                    marker.setDraggable(true);
                 }
 
                 marker.setOnMarkerDragListener(new Marker.OnMarkerDragListener() {
@@ -14045,6 +14115,22 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
 
                     @Override
                     public void onMarkerDrag(Marker marker) {
+                        String nodeId = marker.getId();
+                        if (nodeId == null || nodeId.trim().isEmpty()) {
+                            nodeId = kmlPlacemark.getExtendedData("NodeId");
+                        }
+                        if (nodeId == null || nodeId.trim().isEmpty()) {
+                            nodeId = kmlPlacemark.getExtendedData("ToNodeId");
+                        }
+                        if (nodeId == null || nodeId.trim().isEmpty()) {
+                            nodeId = kmlPlacemark.getExtendedData("FromNodeId");
+                        }
+                        if (nodeId == null || nodeId.trim().isEmpty()) {
+                            nodeId = kmlPlacemark.getExtendedData("DeviceNumber");
+                        }
+                        if (nodeId != null && !nodeId.trim().isEmpty()) {
+                            updateIntermediateConnectedLines(nodeId, marker.getPosition());
+                        }
                         mapView.invalidate();
                     }
 
@@ -14052,10 +14138,28 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                     public void onMarkerDragEnd(Marker marker) {
                         GeoPoint newPosition = marker.getPosition();
                         String nodeId = marker.getId();
+                        if (nodeId == null || nodeId.trim().isEmpty()) {
+                            nodeId = kmlPlacemark.getExtendedData("NodeId");
+                        }
+                        if (nodeId == null || nodeId.trim().isEmpty()) {
+                            nodeId = kmlPlacemark.getExtendedData("ToNodeId");
+                        }
+                        if (nodeId == null || nodeId.trim().isEmpty()) {
+                            nodeId = kmlPlacemark.getExtendedData("FromNodeId");
+                        }
+                        if (nodeId == null || nodeId.trim().isEmpty()) {
+                            nodeId = kmlPlacemark.getExtendedData("DeviceNumber");
+                        }
 
                         UTMConverter.Result nodeUtm = UTMConverter.fromLatLon(newPosition.getLatitude(), newPosition.getLongitude());
                         kmlPlacemark.setExtendedData("CoordX", String.valueOf(nodeUtm.easting));
                         kmlPlacemark.setExtendedData("CoordY", String.valueOf(nodeUtm.northing));
+
+                        if (nodeId != null && !nodeId.trim().isEmpty()) {
+                            updateIntermediateConnectedLines(nodeId, newPosition);
+                            registerPendingNode(nodeId, "INTERMEDIATE", marker, kmlPlacemark, kmlPoint, i, newPosition);
+                        }
+
                         kmlPoint.mCoordinates.get(i).setLatitude(newPosition.getLatitude());
                         kmlPoint.mCoordinates.get(i).setLongitude(newPosition.getLongitude());
 
@@ -14063,9 +14167,6 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                         coordinateList.clear();
                         newSectionGeoPointList.add(newPosition);
                         coordinateList.add(newPosition);
-
-                        updateConnectedPolyLines(nodeId, newPosition);
-//                        updateConnectedDevices(nodeId, newPosition);
 
                         mapView.invalidate();
                     }
@@ -14077,109 +14178,110 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
             }
         }
 
-        private void updateConnectedPolyLines(String nodeId, GeoPoint newPosition) {
+        private void updateIntermediateConnectedLines(String nodeId, GeoPoint newPosition) {
             Polyline startPolyline = polylineMap.get(nodeId + "_start");
             Polyline endPolyline = polylineMap.get(nodeId + "_end");
 
             if (startPolyline != null) {
                 List<GeoPoint> points = startPolyline.getPoints();
-                points.set(0, newPosition);
-                startPolyline.setPoints(points);
+                if (points != null && !points.isEmpty()) {
+                    points.set(0, newPosition);
+                    startPolyline.setPoints(points);
 
-                KmlPlacemark polylinePlacemark = (KmlPlacemark) startPolyline.getRelatedObject();
-                if (polylinePlacemark != null) {
-                    polylinePlacemark.setExtendedData("fromX", String.valueOf(newPosition.getLongitude()));
-                    polylinePlacemark.setExtendedData("fromy", String.valueOf(newPosition.getLatitude()));
+                    Object relatedObject = startPolyline.getRelatedObject();
+                    if (relatedObject instanceof KmlPlacemark) {
+                        KmlPlacemark polylinePlacemark = (KmlPlacemark) relatedObject;
+                        polylinePlacemark.setExtendedData("fromX", String.valueOf(newPosition.getLongitude()));
+                        polylinePlacemark.setExtendedData("fromy", String.valueOf(newPosition.getLatitude()));
 
-                    KmlLineString lineString = (KmlLineString) polylinePlacemark.mGeometry;
-                    if (lineString != null && !lineString.mCoordinates.isEmpty()) {
-                        lineString.mCoordinates.get(0).setLatitude(newPosition.getLatitude());
-                        lineString.mCoordinates.get(0).setLongitude(newPosition.getLongitude());
+                        if (polylinePlacemark.mGeometry instanceof KmlLineString) {
+                            KmlLineString lineString = (KmlLineString) polylinePlacemark.mGeometry;
+                            if (lineString.mCoordinates != null && !lineString.mCoordinates.isEmpty()) {
+                                lineString.mCoordinates.get(0).setLatitude(newPosition.getLatitude());
+                                lineString.mCoordinates.get(0).setLongitude(newPosition.getLongitude());
+                            }
+                        }
                     }
                 }
             }
 
             if (endPolyline != null) {
                 List<GeoPoint> points = endPolyline.getPoints();
-                points.set(points.size() - 1, newPosition);
-                endPolyline.setPoints(points);
+                if (points != null && !points.isEmpty()) {
+                    points.set(points.size() - 1, newPosition);
+                    endPolyline.setPoints(points);
 
-                KmlPlacemark polylinePlacemark = (KmlPlacemark) endPolyline.getRelatedObject();
-                if (polylinePlacemark != null) {
-                    polylinePlacemark.setExtendedData("toX", String.valueOf(newPosition.getLongitude()));
-                    polylinePlacemark.setExtendedData("toY", String.valueOf(newPosition.getLatitude()));
+                    Object relatedObject = endPolyline.getRelatedObject();
+                    if (relatedObject instanceof KmlPlacemark) {
+                        KmlPlacemark polylinePlacemark = (KmlPlacemark) relatedObject;
+                        polylinePlacemark.setExtendedData("toX", String.valueOf(newPosition.getLongitude()));
+                        polylinePlacemark.setExtendedData("toY", String.valueOf(newPosition.getLatitude()));
 
-                    KmlLineString lineString = (KmlLineString) polylinePlacemark.mGeometry;
-                    if (lineString != null && !lineString.mCoordinates.isEmpty()) {
-                        lineString.mCoordinates.get(lineString.mCoordinates.size() - 1).setLatitude(newPosition.getLatitude());
-                        lineString.mCoordinates.get(lineString.mCoordinates.size() - 1).setLongitude(newPosition.getLongitude());
+                        if (polylinePlacemark.mGeometry instanceof KmlLineString) {
+                            KmlLineString lineString = (KmlLineString) polylinePlacemark.mGeometry;
+                            if (lineString.mCoordinates != null && !lineString.mCoordinates.isEmpty()) {
+                                lineString.mCoordinates.get(lineString.mCoordinates.size() - 1).setLatitude(newPosition.getLatitude());
+                                lineString.mCoordinates.get(lineString.mCoordinates.size() - 1).setLongitude(newPosition.getLongitude());
+                            }
+                        }
                     }
                 }
             }
-        }
 
-        @SuppressWarnings("unchecked")
-        private void updateConnectedDevices(String nodeId, GeoPoint newPosition) {
-            BiConsumer<Map<String, Marker>, String> updateDeviceMarker = (deviceMap, deviceType) -> {
-                for (Map.Entry<String, Marker> entry : deviceMap.entrySet()) {
-                    Marker deviceMarker = entry.getValue();
-                    Object relatedObject = deviceMarker.getRelatedObject();
+            BiConsumer<Map<String, Polyline>, String> updateLine = (lineMap, lineType) -> {
+                for (Map.Entry<String, Polyline> entry : lineMap.entrySet()) {
+                    Polyline line = entry.getValue();
+                    Object relatedObject = line.getRelatedObject();
                     if (!(relatedObject instanceof KmlPlacemark)) {
-                        Log.w("NodeKml", deviceType + " marker's related object is not a KmlPlacemark: " + (relatedObject != null ? relatedObject.getClass().getSimpleName() : "null") + ", Marker ID: " + entry.getKey());
                         continue;
                     }
 
-                    KmlPlacemark devicePlacemark = (KmlPlacemark) relatedObject;
-                    String fromNodeId = devicePlacemark.getExtendedData("FromNodeId");
-                    String toNodeId = devicePlacemark.getExtendedData("ToNodeId");
-                    if (nodeId.equals(fromNodeId) || nodeId.equals(toNodeId)) {
-                        double fromX = parseDoubleSafe(devicePlacemark.getExtendedData("FromNode_X_l"));
-                        double fromY = parseDoubleSafe(devicePlacemark.getExtendedData("FromNode_Y_l"));
-                        double toX = parseDoubleSafe(devicePlacemark.getExtendedData("ToNode_X_l"));
-                        double toY = parseDoubleSafe(devicePlacemark.getExtendedData("ToNode_Y_l"));
-
-                        if (Double.isNaN(fromX) || Double.isNaN(fromY) || Double.isNaN(toX) || Double.isNaN(toY)) {
-                            Log.w("NodeKml", "Invalid node coordinates for " + deviceType);
-                            continue;
-                        }
-
-                        GeoPoint currentPos = deviceMarker.getPosition();
-                        double distanceTotal = Math.hypot(toX - fromX, toY - fromY);
-                        double distanceFromFromNode = Math.hypot(currentPos.getLongitude() - fromX, currentPos.getLatitude() - fromY);
-                        double t = (distanceTotal > 0) ? distanceFromFromNode / distanceTotal : 0;
-
-                        if (nodeId.equals(fromNodeId)) {
-                            fromX = newPosition.getLongitude();
-                            fromY = newPosition.getLatitude();
-                            devicePlacemark.setExtendedData("FromNode_X_l", String.valueOf(fromX));
-                            devicePlacemark.setExtendedData("FromNode_Y_l", String.valueOf(fromY));
-                        } else {
-                            toX = newPosition.getLongitude();
-                            toY = newPosition.getLatitude();
-                            devicePlacemark.setExtendedData("ToNode_X_l", String.valueOf(toX));
-                            devicePlacemark.setExtendedData("ToNode_Y_l", String.valueOf(toY));
-                        }
-
-                        double newX = fromX + t * (toX - fromX);
-                        double newY = fromY + t * (toY - fromY);
-                        GeoPoint newDevicePos = new GeoPoint(newY, newX);
-                        deviceMarker.setPosition(newDevicePos);
-
-                        KmlPoint kmlPoint = (KmlPoint) devicePlacemark.mGeometry;
-                        if (kmlPoint != null && !kmlPoint.mCoordinates.isEmpty()) {
-                            kmlPoint.mCoordinates.get(0).setLatitude(newY);
-                            kmlPoint.mCoordinates.get(0).setLongitude(newX);
-                        }
+                    KmlPlacemark linePlacemark = (KmlPlacemark) relatedObject;
+                    String fromNodeId = linePlacemark.getExtendedData("FromNodeId");
+                    String toNodeId = linePlacemark.getExtendedData("ToNodeId");
+                    if (!nodeId.equals(fromNodeId) && !nodeId.equals(toNodeId)) {
+                        continue;
                     }
+
+                    List<GeoPoint> points = line.getPoints();
+                    if (points == null || points.isEmpty()) {
+                        continue;
+                    }
+
+                    KmlLineString lineString = (KmlLineString) linePlacemark.mGeometry;
+                    if (lineString == null || lineString.mCoordinates.isEmpty()) {
+                        continue;
+                    }
+
+                    if (nodeId.equals(fromNodeId)) {
+                        points.set(0, newPosition);
+                        linePlacemark.setExtendedData("fromX", String.valueOf(newPosition.getLongitude()));
+                        linePlacemark.setExtendedData("fromy", String.valueOf(newPosition.getLatitude()));
+                        lineString.mCoordinates.get(0).setLatitude(newPosition.getLatitude());
+                        lineString.mCoordinates.get(0).setLongitude(newPosition.getLongitude());
+                    } else {
+                        points.set(points.size() - 1, newPosition);
+                        linePlacemark.setExtendedData("toX", String.valueOf(newPosition.getLongitude()));
+                        linePlacemark.setExtendedData("toY", String.valueOf(newPosition.getLatitude()));
+                        lineString.mCoordinates.get(lineString.mCoordinates.size() - 1).setLatitude(newPosition.getLatitude());
+                        lineString.mCoordinates.get(lineString.mCoordinates.size() - 1).setLongitude(newPosition.getLongitude());
+                    }
+
+                    line.setPoints(points);
                 }
             };
 
-            updateDeviceMarker.accept(breakerSectionId, "Breaker");
-            updateDeviceMarker.accept(twoWindingTransformerSectionId, "Transformer");
-            updateDeviceMarker.accept(fuseSectionId, "Fuse");
-            updateDeviceMarker.accept(switchSectionId, "Switch");
-            updateDeviceMarker.accept(shuntCapacitorSectionId, "Capacitor");
-            updateDeviceMarker.accept(spotloadSectionId, "Spotload");
+            updateLine.accept(CaSectionId, "Cable");
+            updateLine.accept(OhSectionId, "Overhead");
+            updateLine.accept(UnBalSectionId, "Unbalance");
+            updateLine.accept(secNodeSectionId, "SectionNode");
+        }
+
+        @SuppressWarnings("unchecked")
+        private void updateConnectedDevices(String nodeId, GeoPoint newPosition, KmlPlacemark nodePlacemark, boolean triggerApi) {
+            JsonArray dataArray = new JsonArray();
+            LinkedHashMap<String, JsonObject> sectionGroupMap = new LinkedHashMap<>();
+            AtomicBoolean matchedAnyLine = new AtomicBoolean(false);
 
             BiConsumer<Map<String, Polyline>, String> updateLine = (lineMap, lineType) -> {
                 for (Map.Entry<String, Polyline> entry : lineMap.entrySet()) {
@@ -14193,45 +14295,153 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                     KmlPlacemark linePlacemark = (KmlPlacemark) relatedObject;
                     String fromNodeId = linePlacemark.getExtendedData("FromNodeId");
                     String toNodeId = linePlacemark.getExtendedData("ToNodeId");
+                    if (!nodeId.equals(fromNodeId) && !nodeId.equals(toNodeId)) {
+                        continue;
+                    }
 
-                    if (nodeId.equals(fromNodeId) || nodeId.equals(toNodeId)) {
-                        List<GeoPoint> points = line.getPoints();
-                        KmlLineString lineString = (KmlLineString) linePlacemark.mGeometry;
-                        if (lineString == null || lineString.mCoordinates.isEmpty()) {
-                            Log.w("NodeKml", "Invalid KmlLineString for " + lineType + ", Polyline ID: " + entry.getKey());
-                            continue;
-                        }
+                    List<GeoPoint> points = line.getPoints();
+                    if (points == null || points.isEmpty()) {
+                        continue;
+                    }
 
-                        if (nodeId.equals(fromNodeId)) {
-                            points.set(0, newPosition);
-                            linePlacemark.setExtendedData("fromX", String.valueOf(newPosition.getLongitude()));
-                            linePlacemark.setExtendedData("fromy", String.valueOf(newPosition.getLatitude()));
-                            lineString.mCoordinates.get(0).setLatitude(newPosition.getLatitude());
-                            lineString.mCoordinates.get(0).setLongitude(newPosition.getLongitude());
-                        } else {
-                            points.set(points.size() - 1, newPosition);
-                            linePlacemark.setExtendedData("toX", String.valueOf(newPosition.getLongitude()));
-                            linePlacemark.setExtendedData("toY", String.valueOf(newPosition.getLatitude()));
-                            lineString.mCoordinates.get(lineString.mCoordinates.size() - 1).setLatitude(newPosition.getLatitude());
-                            lineString.mCoordinates.get(lineString.mCoordinates.size() - 1).setLongitude(newPosition.getLongitude());
-                        }
+                    KmlLineString lineString = (KmlLineString) linePlacemark.mGeometry;
+                    if (lineString == null || lineString.mCoordinates.isEmpty()) {
+                        Log.w("NodeKml", "Invalid KmlLineString for " + lineType + ", Polyline ID: " + entry.getKey());
+                        continue;
+                    }
 
-                        line.setPoints(points);
+                    if (nodeId.equals(fromNodeId)) {
+                        points.set(0, newPosition);
+                        linePlacemark.setExtendedData("fromX", String.valueOf(newPosition.getLongitude()));
+                        linePlacemark.setExtendedData("fromy", String.valueOf(newPosition.getLatitude()));
+                        lineString.mCoordinates.get(0).setLatitude(newPosition.getLatitude());
+                        lineString.mCoordinates.get(0).setLongitude(newPosition.getLongitude());
+                    } else {
+                        points.set(points.size() - 1, newPosition);
+                        linePlacemark.setExtendedData("toX", String.valueOf(newPosition.getLongitude()));
+                        linePlacemark.setExtendedData("toY", String.valueOf(newPosition.getLatitude()));
+                        lineString.mCoordinates.get(lineString.mCoordinates.size() - 1).setLatitude(newPosition.getLatitude());
+                        lineString.mCoordinates.get(lineString.mCoordinates.size() - 1).setLongitude(newPosition.getLongitude());
+                    }
+
+                    line.setPoints(points);
+                    matchedAnyLine.set(true);
+
+                    JsonArray xArray = new JsonArray();
+                    JsonArray yArray = new JsonArray();
+                    for (GeoPoint point : points) {
+                        UTMConverter.Result utm = UTMConverter.fromLatLon(point.getLatitude(), point.getLongitude());
+                        xArray.add(Math.round(utm.easting * 1000.0) / 1000.0);
+                        yArray.add(Math.round(utm.northing * 1000.0) / 1000.0);
+                    }
+
+                    UTMConverter.Result nodeUtm = UTMConverter.fromLatLon(newPosition.getLatitude(), newPosition.getLongitude());
+                    JsonObject sectionData = new JsonObject();
+                    sectionData.addProperty("Username", prefManager.getUserName());
+                    sectionData.addProperty("SectionId", linePlacemark.getExtendedData("SectionId"));
+                    sectionData.addProperty("Phase", linePlacemark.getExtendedData("Phase"));
+                    sectionData.addProperty("NetworkId", linePlacemark.getExtendedData("NetworkId"));
+                    String newNodeId = Math.round(nodeUtm.easting * 1000.0) / 1000.0 + "_" + Math.round(nodeUtm.northing * 1000.0) / 1000.0;
+                    if (nodeId.equals(fromNodeId)) {
+                        sectionData.addProperty("FromNodeID", newNodeId);
+                        sectionData.addProperty("ToNodeID", toNodeId);
+                    } else {
+                        sectionData.addProperty("FromNodeID", fromNodeId);
+                        sectionData.addProperty("ToNodeID", newNodeId);
+                    }
+                    sectionData.addProperty("CYMDBNET", prefManager.getDBName());
+                    sectionData.add("X", xArray);
+                    sectionData.add("Y", yArray);
+
+                    JsonObject deviceData = new JsonObject();
+                    deviceData.addProperty("DeviceNumber", linePlacemark.getExtendedData("DeviceNumber"));
+                    deviceData.addProperty("DeviceType", linePlacemark.getExtendedData("DeviceType"));
+                    deviceData.addProperty("Location", "0");
+                    deviceData.addProperty("Status", "0");
+                    deviceData.addProperty("EquipmentID", "1".equals(linePlacemark.getExtendedData("DeviceType")) ? linePlacemark.getExtendedData("CableId") : linePlacemark.getExtendedData("LineId"));
+
+                    String sectionKey = linePlacemark.getExtendedData("SectionId") + "|" + linePlacemark.getExtendedData("NetworkId") + "|" + linePlacemark.getExtendedData("FromNodeId");
+                    JsonObject wrapper = sectionGroupMap.get(sectionKey);
+                    if (wrapper == null) {
+                        wrapper = new JsonObject();
+                        wrapper.add("Section", sectionData);
+                        JsonArray deviceArray = new JsonArray();
+                        deviceArray.add(deviceData);
+                        wrapper.add("Device", deviceArray);
+                        sectionGroupMap.put(sectionKey, wrapper);
+                    } else {
+                        wrapper.add("Section", sectionData);
+                        wrapper.getAsJsonArray("Device").add(deviceData);
                     }
                 }
             };
 
+            updateLine.accept(CaSectionId, "Cable");
             updateLine.accept(OhSectionId, "Overhead");
             updateLine.accept(UnBalSectionId, "Unbalance");
             updateLine.accept(secNodeSectionId, "SectionNode");
-            updateLine.accept(CaSectionId, "Cable");
-        }
 
-        private double parseDoubleSafe(String value) {
-            try {
-                return Double.parseDouble(value);
-            } catch (Exception e) {
-                return Double.NaN;
+            if (triggerApi && !matchedAnyLine.get() && nodePlacemark != null) {
+                UTMConverter.Result nodeUtm = UTMConverter.fromLatLon(newPosition.getLatitude(), newPosition.getLongitude());
+                JsonObject sectionData = new JsonObject();
+                sectionData.addProperty("Username", prefManager.getUserName());
+                sectionData.addProperty("SectionId", Objects.toString(nodePlacemark.getExtendedData("SectionId"), nodeId));
+                sectionData.addProperty("Phase", Objects.toString(nodePlacemark.getExtendedData("Phase"), "7"));
+                sectionData.addProperty("NetworkId", Objects.toString(nodePlacemark.getExtendedData("NetworkId"), ""));
+                sectionData.addProperty("FromNodeID", Objects.toString(nodePlacemark.getExtendedData("FromNodeId"), nodeId));
+                sectionData.addProperty("ToNodeID", Objects.toString(nodePlacemark.getExtendedData("ToNodeId"), nodeId));
+                sectionData.addProperty("CYMDBNET", prefManager.getDBName());
+                JsonArray xArray = new JsonArray();
+                JsonArray yArray = new JsonArray();
+                xArray.add(Math.round(nodeUtm.easting * 1000.0) / 1000.0);
+                yArray.add(Math.round(nodeUtm.northing * 1000.0) / 1000.0);
+                sectionData.add("X", xArray);
+                sectionData.add("Y", yArray);
+
+                JsonObject deviceData = new JsonObject();
+                deviceData.addProperty("DeviceNumber", nodeId);
+                deviceData.addProperty("DeviceType", Objects.toString(nodePlacemark.getExtendedData("DeviceType"), "SectionNode"));
+                deviceData.addProperty("Location", Objects.toString(nodePlacemark.getExtendedData("Location"), "0"));
+                deviceData.addProperty("Status", Objects.toString(nodePlacemark.getExtendedData("Status"), "0"));
+                deviceData.addProperty("EquipmentID", Objects.toString(nodePlacemark.getExtendedData("EquipmentID"), nodeId));
+
+                JsonObject wrapper = new JsonObject();
+                wrapper.add("Section", sectionData);
+                JsonArray deviceArray = new JsonArray();
+                deviceArray.add(deviceData);
+                wrapper.add("Device", deviceArray);
+                dataArray.add(wrapper);
+            }
+
+            for (JsonObject wrapper : sectionGroupMap.values()) {
+                dataArray.add(wrapper);
+            }
+
+            if (triggerApi && dataArray.size() > 0) {
+                JsonObject root = new JsonObject();
+                root.add("Data", dataArray);
+                progressBarLayout.setProcessText("Updating Connected Node...");
+                progressBarLayout.setVisibility(VISIBLE);
+                Retrofit retrofit = RetrofitClient.getClient(MapActivity.this);
+                ApiInterface apiInterface = retrofit.create(ApiInterface.class);
+                Call<JsonObject> call = apiInterface.getNetworkData("NewConnectionData/", root);
+                call.enqueue(new Callback<JsonObject>() {
+                    @Override
+                    public void onResponse(@NonNull Call<JsonObject> call, @NonNull Response<JsonObject> response) {
+                        progressBarLayout.setVisibility(GONE);
+                        if (response.code() == 200 && response.body() != null) {
+                            Snackbar.make(binding.getRoot(), "Node Updated Successfully", Snackbar.LENGTH_LONG).show();
+                        } else {
+                            Snackbar.make(binding.getRoot(), response.message(), Snackbar.LENGTH_LONG).show();
+                        }
+                    }
+
+                    @Override
+                    public void onFailure(@NonNull Call<JsonObject> call, @NonNull Throwable t) {
+                        progressBarLayout.setVisibility(GONE);
+                        Snackbar.make(binding.getRoot(), getString(R.string.error_msg), Snackbar.LENGTH_LONG).show();
+                    }
+                });
             }
         }
 

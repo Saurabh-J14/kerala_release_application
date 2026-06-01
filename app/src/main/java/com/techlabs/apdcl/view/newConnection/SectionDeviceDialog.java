@@ -288,6 +288,10 @@ public class SectionDeviceDialog extends Dialog {
                             return true;
 
                         case R.id.byPhase:
+                            if (!Boolean.TRUE.equals(Args.getLoadFlowBeforeValidate().getValue())) {
+                                Snackbar.make(binding.getRoot(), "First run Before loadflow", Snackbar.LENGTH_SHORT).show();
+                                return true;
+                            }
                             if (adapter.getTitleList().contains("Section")) {
                                 if (adapter.getItemCount() < 2 && !Objects.equals(adapter.getPageTitle(tabPosition), "SpotLoad By Phase")) {
                                     menuItem.setChecked(!menuItem.isChecked());

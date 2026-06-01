@@ -105,6 +105,9 @@ public class OverHeadMoreInfoDialog extends Dialog {
 
         if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(getContext())) {
             getOverheadInfo();
+            if (prefManager.getUserType() != null && prefManager.getUserType().contains("Edit")) {
+                getEquipment("Overhead", voltage);
+            }
         } else {
             final Dialog dialog = new Dialog(getContext());
             dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
@@ -520,11 +523,16 @@ public class OverHeadMoreInfoDialog extends Dialog {
             status = binding.overheadStatus.getText().toString().trim();
             ArrayAdapter<?> statusAdapter = (ArrayAdapter<?>) binding.overheadStatus.getAdapter();
             boolean isValidStatus = false;
-            for (int i = 0; i < statusAdapter.getCount(); i++) {
-                if (status.equals(statusAdapter.getItem(i).toString())) {
-                    isValidStatus = true;
-                    break;
+            if (statusAdapter != null) {
+                for (int i = 0; i < statusAdapter.getCount(); i++) {
+                    Object item = statusAdapter.getItem(i);
+                    if (item != null && status.equals(item.toString())) {
+                        isValidStatus = true;
+                        break;
+                    }
                 }
+            } else if ("Connected".equals(status) || "Disconnected".equals(status)) {
+                isValidStatus = true;
             }
             if (!isValidStatus) {
                 binding.overheadStatus.setError("Invalid status selected!");
@@ -543,11 +551,16 @@ public class OverHeadMoreInfoDialog extends Dialog {
             id = binding.overHeadLineId.getText().toString().trim();
             ArrayAdapter<?> idAdapter = (ArrayAdapter<?>) binding.overHeadLineId.getAdapter();
             boolean isValidId = false;
-            for (int i = 0; i < idAdapter.getCount(); i++) {
-                if (id.equals(idAdapter.getItem(i).toString())) {
-                    isValidId = true;
-                    break;
+            if (idAdapter != null) {
+                for (int i = 0; i < idAdapter.getCount(); i++) {
+                    Object item = idAdapter.getItem(i);
+                    if (item != null && id.equals(item.toString())) {
+                        isValidId = true;
+                        break;
+                    }
                 }
+            } else if (currentLineId != null && id.equals(currentLineId)) {
+                isValidId = true;
             }
             if (!isValidId) {
                 binding.overHeadLineId.setError("Invalid ID selected!");
