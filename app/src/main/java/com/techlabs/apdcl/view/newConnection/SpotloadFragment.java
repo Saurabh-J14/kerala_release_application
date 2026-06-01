@@ -3,11 +3,12 @@ package com.techlabs.apdcl.view.newConnection;
 import android.annotation.SuppressLint;
 import android.content.Context;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
-import androidx.lifecycle.Observer;
 
 import android.text.Html;
 import android.view.LayoutInflater;
@@ -15,9 +16,16 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ArrayAdapter;
 
+import com.techlabs.apdcl.DataBase.Room.AppDatabase;
+import com.techlabs.apdcl.DataBase.Room.CustomerData;
 import com.techlabs.apdcl.R;
 import com.techlabs.apdcl.Utils.Args;
+import com.techlabs.apdcl.Utils.ResponseDataUtils;
 import com.techlabs.apdcl.databinding.FragmentSpotloadBinding;
+
+import java.util.List;
+import java.util.Locale;
+import java.util.concurrent.Executors;
 
 public class SpotloadFragment extends Fragment {
 
@@ -82,6 +90,85 @@ public class SpotloadFragment extends Fragment {
         binding.customDetails.setOnClickListener(v -> {
             addCustomerInfoDialog = new AddCustomerInfoDialog(requireActivity(), phaseType, phase,applicationID);
             addCustomerInfoDialog.setCancelable(false);
+            addCustomerInfoDialog.setOnDismissListener(dialog -> {
+                Executors.newSingleThreadExecutor().execute(() -> {
+                    AppDatabase appDatabase = AppDatabase.getInstance(mainContext);
+                    List<CustomerData> customerList = appDatabase.customerDataDao().getAll();
+
+                    new Handler(Looper.getMainLooper()).post(() -> {
+                        if (binding == null) {
+                            return;
+                        }
+
+                        if (customerList == null || customerList.isEmpty()) {
+                            if (phaseType.equals("byPhase")) {
+                                binding.ccAEdt.setText("0.0");
+                                binding.ccBEdt.setText("0.0");
+                                binding.ccCEdt.setText("0.0");
+                                binding.connectedCapacityTotalEdt.setText(String.format(Locale.US, "%.3f", 0.0d));
+                                binding.customerAEdt.setText("0.0");
+                                binding.customerBEdt.setText("0.0");
+                                binding.customerCEdt.setText("0.0");
+                                binding.customerTotalTv.setText("0.0");
+                            } else {
+                                binding.spConnectedCapacityEdt.setText("0.0");
+                                binding.spCustomersEdt.setText("0.0");
+                            }
+                            return;
+                        }
+
+                        if (phaseType.equals("byPhase")) {
+                            double connectedA = 0.0d;
+                            double connectedB = 0.0d;
+                            double connectedC = 0.0d;
+                            double customersA = 0.0d;
+                            double customersB = 0.0d;
+                            double customersC = 0.0d;
+
+                            for (CustomerData data : customerList) {
+                                if (data == null) {
+                                    continue;
+                                }
+
+                                connectedA += ResponseDataUtils.getSafeDouble(data.getConnKVAObject(), "1");
+                                connectedB += ResponseDataUtils.getSafeDouble(data.getConnKVAObject(), "2");
+                                connectedC += ResponseDataUtils.getSafeDouble(data.getConnKVAObject(), "3");
+
+                                customersA += ResponseDataUtils.getSafeDouble(data.getCustNoObject(), "1");
+                                customersB += ResponseDataUtils.getSafeDouble(data.getCustNoObject(), "2");
+                                customersC += ResponseDataUtils.getSafeDouble(data.getCustNoObject(), "3");
+                            }
+
+                            double connectedTotal = connectedA + connectedB + connectedC;
+                            double customerTotal = customersA + customersB + customersC;
+
+                            binding.ccAEdt.setText(String.valueOf(connectedA));
+                            binding.ccBEdt.setText(String.valueOf(connectedB));
+                            binding.ccCEdt.setText(String.valueOf(connectedC));
+                            binding.connectedCapacityTotalEdt.setText(String.format(Locale.US, "%.3f", connectedTotal));
+                            binding.customerAEdt.setText(String.valueOf(customersA));
+                            binding.customerBEdt.setText(String.valueOf(customersB));
+                            binding.customerCEdt.setText(String.valueOf(customersC));
+                            binding.customerTotalTv.setText(String.valueOf(customerTotal));
+                        } else {
+                            double connectedTotal = 0.0d;
+                            double customerTotal = 0.0d;
+
+                            for (CustomerData data : customerList) {
+                                if (data == null) {
+                                    continue;
+                                }
+
+                                connectedTotal += ResponseDataUtils.getSafeDouble(data.getConnKVAObject(), "7");
+                                customerTotal += ResponseDataUtils.getSafeDouble(data.getCustNoObject(), "7");
+                            }
+
+                            binding.spConnectedCapacityEdt.setText(String.valueOf(connectedTotal));
+                            binding.spCustomersEdt.setText(String.valueOf(customerTotal));
+                        }
+                    });
+                });
+            });
             addCustomerInfoDialog.show();
         });
 
@@ -170,6 +257,83 @@ public class SpotloadFragment extends Fragment {
     public void onResume() {
         super.onResume();
         getView().requestLayout();
+        Executors.newSingleThreadExecutor().execute(() -> {
+            AppDatabase appDatabase = AppDatabase.getInstance(mainContext);
+            List<CustomerData> customerList = appDatabase.customerDataDao().getAll();
+
+            new Handler(Looper.getMainLooper()).post(() -> {
+                if (binding == null) {
+                    return;
+                }
+
+                if (customerList == null || customerList.isEmpty()) {
+                    if (phaseType.equals("byPhase")) {
+                        binding.ccAEdt.setText("0.0");
+                        binding.ccBEdt.setText("0.0");
+                        binding.ccCEdt.setText("0.0");
+                        binding.connectedCapacityTotalEdt.setText(String.format(Locale.US, "%.3f", 0.0d));
+                        binding.customerAEdt.setText("0.0");
+                        binding.customerBEdt.setText("0.0");
+                        binding.customerCEdt.setText("0.0");
+                        binding.customerTotalTv.setText("0.0");
+                    } else {
+                        binding.spConnectedCapacityEdt.setText("0.0");
+                        binding.spCustomersEdt.setText("0.0");
+                    }
+                    return;
+                }
+
+                if (phaseType.equals("byPhase")) {
+                    double connectedA = 0.0d;
+                    double connectedB = 0.0d;
+                    double connectedC = 0.0d;
+                    double customersA = 0.0d;
+                    double customersB = 0.0d;
+                    double customersC = 0.0d;
+
+                    for (CustomerData data : customerList) {
+                        if (data == null) {
+                            continue;
+                        }
+
+                        connectedA += ResponseDataUtils.getSafeDouble(data.getConnKVAObject(), "1");
+                        connectedB += ResponseDataUtils.getSafeDouble(data.getConnKVAObject(), "2");
+                        connectedC += ResponseDataUtils.getSafeDouble(data.getConnKVAObject(), "3");
+
+                        customersA += ResponseDataUtils.getSafeDouble(data.getCustNoObject(), "1");
+                        customersB += ResponseDataUtils.getSafeDouble(data.getCustNoObject(), "2");
+                        customersC += ResponseDataUtils.getSafeDouble(data.getCustNoObject(), "3");
+                    }
+
+                    double connectedTotal = connectedA + connectedB + connectedC;
+                    double customerTotal = customersA + customersB + customersC;
+
+                    binding.ccAEdt.setText(String.valueOf(connectedA));
+                    binding.ccBEdt.setText(String.valueOf(connectedB));
+                    binding.ccCEdt.setText(String.valueOf(connectedC));
+                    binding.connectedCapacityTotalEdt.setText(String.format(Locale.US, "%.3f", connectedTotal));
+                    binding.customerAEdt.setText(String.valueOf(customersA));
+                    binding.customerBEdt.setText(String.valueOf(customersB));
+                    binding.customerCEdt.setText(String.valueOf(customersC));
+                    binding.customerTotalTv.setText(String.valueOf(customerTotal));
+                } else {
+                    double connectedTotal = 0.0d;
+                    double customerTotal = 0.0d;
+
+                    for (CustomerData data : customerList) {
+                        if (data == null) {
+                            continue;
+                        }
+
+                        connectedTotal += ResponseDataUtils.getSafeDouble(data.getConnKVAObject(), "7");
+                        customerTotal += ResponseDataUtils.getSafeDouble(data.getCustNoObject(), "7");
+                    }
+
+                    binding.spConnectedCapacityEdt.setText(String.valueOf(connectedTotal));
+                    binding.spCustomersEdt.setText(String.valueOf(customerTotal));
+                }
+            });
+        });
     }
 
 }
