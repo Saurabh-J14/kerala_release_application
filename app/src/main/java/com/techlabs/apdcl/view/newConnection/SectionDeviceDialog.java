@@ -3,7 +3,9 @@ package com.techlabs.apdcl.view.newConnection;
 import android.annotation.SuppressLint;
 import android.app.Dialog;
 import android.content.Context;
+import android.os.Handler;
 import android.os.Bundle;
+import android.os.Looper;
 import android.text.Html;
 import android.text.TextUtils;
 import android.util.Log;
@@ -169,17 +171,20 @@ public class SectionDeviceDialog extends Dialog {
         });
 
         binding.canclebtn.setOnClickListener(v -> {
-            if (addDevice != null) {
-                JsonObject jsonObject = new JsonObject();
-                jsonObject.addProperty("isCancel", true);
-                addDevice.addDevice(jsonObject);
-                dismiss();
-            }
-            dismiss();
             new Thread(() -> {
                 try {
                     AppDatabase database = AppDatabase.getInstance(mainContext);
                     database.customerDataDao().deleteAll();
+                    ListDataManager.clearData();
+                    ListDataManager.clearDefaultData();
+                    new Handler(Looper.getMainLooper()).post(() -> {
+                        if (addDevice != null) {
+                            JsonObject jsonObject = new JsonObject();
+                            jsonObject.addProperty("isCancel", true);
+                            addDevice.addDevice(jsonObject);
+                        }
+                        dismiss();
+                    });
                 } catch (Exception e) {
                     Log.e("SpotLoadDatabase", "Error deleting all CustomerData entries: " + e.getMessage(), e);
                 }
@@ -346,6 +351,10 @@ public class SectionDeviceDialog extends Dialog {
                             return true;
 
                         case R.id.threePhase:
+                            if (!Boolean.TRUE.equals(Args.getLoadFlowBeforeValidate().getValue())) {
+                                Snackbar.make(binding.getRoot(), "First run Before loadflow", Snackbar.LENGTH_SHORT).show();
+                                return true;
+                            }
                             if (adapter.getTitleList().contains("Section")) {
                                 if (!isByPhase) {
                                     if (adapter.getItemCount() < 2 && !Objects.equals(adapter.getPageTitle(tabPosition), "SpotLoad")) {
@@ -650,6 +659,8 @@ public class SectionDeviceDialog extends Dialog {
             try {
                 AppDatabase database = AppDatabase.getInstance(mainContext);
                 database.customerDataDao().deleteAll();
+                ListDataManager.clearData();
+                ListDataManager.clearDefaultData();
             } catch (Exception e) {
                 Log.e("SpotLoadDatabase", "Error deleting all CustomerData entries: " + e.getMessage(), e);
             }
