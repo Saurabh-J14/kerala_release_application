@@ -363,12 +363,7 @@ public class TransformerDialog extends Dialog {
                 binding.shimmerView.stopShimmer();
                 binding.shimmerView.setVisibility(View.GONE);
                 if (response.code() == 200) {
-                    ErrorPdfLogger.logApiSuccess(mainContext, "POST", "/LayermodelInfo/", response.message()
-                            + "UserName : " + prefManager.getUserName()
-                            + "CYMDBNET : " + prefManager.getDBName()
-                            + "AccessToken : " + prefManager.getAccessToken()
-                            + "jsonObject : " + jsonObject
-                    );
+
                     try {
                         Transformer transformer = response.body();
                         assert transformer != null;
@@ -451,8 +446,11 @@ public class TransformerDialog extends Dialog {
                                 ArrayAdapter<String> statusAdapter = new ArrayAdapter<>(mainContext, R.layout.custom_spinner, statusList);
                                 statusAdapter.setDropDownViewResource(R.layout.custom_spinner);
                                 binding.statusSpinnersBar.setAdapter(statusAdapter);
-                                if (transformer.getOutput().getStatus() != null) {
-                                    String status = transformer.getOutput().getStatus() == 0 ? "Connected" : "Disconnected";
+                                Integer transformerStatus = transformer.getOutput().getDtStatus() != null
+                                        ? transformer.getOutput().getDtStatus()
+                                        : transformer.getOutput().getStatus();
+                                if (transformerStatus != null) {
+                                    String status = transformerStatus == 0 ? "Connected" : "Disconnected";
                                     binding.statusSpinnersBar.setText(status, false);
                                 } else {
                                     binding.statusSpinnersBar.setText("Connected", false);
@@ -566,12 +564,6 @@ public class TransformerDialog extends Dialog {
                         e.printStackTrace();
                     }
                 } else {
-                    ErrorPdfLogger.logApiError(mainContext, "POST", "/LayermodelInfo/", response.message()
-                            + "UserName : " + prefManager.getUserName()
-                            + "CYMDBNET : " + prefManager.getDBName()
-                            + "AccessToken : " + prefManager.getAccessToken()
-                            + "jsonObject : " + jsonObject
-                    );
                     @SuppressLint("InflateParams")
                     View layout = LayoutInflater.from(mainContext).inflate(R.layout.toast_layout, null);
                     TextView Ok = layout.findViewById(R.id.okBtn);
@@ -589,7 +581,6 @@ public class TransformerDialog extends Dialog {
 
             @Override
             public void onFailure(@NonNull Call<Transformer> call, @NonNull Throwable t) {
-                ErrorPdfLogger.logApiFailure(mainContext, "POST", "/LayermodelInfo/", t);
                 binding.dtInfoLayout.setVisibility(View.VISIBLE);
                 binding.shimmerView.stopShimmer();
                 binding.shimmerView.setVisibility(View.GONE);
@@ -637,10 +628,10 @@ public class TransformerDialog extends Dialog {
                                 tempList[dtIdList.length] = currentLineId;
                                 dtIdList = tempList;
                             }
-                        } else {
+                        } /*else {
                             dtIdList = new String[0];
                             Snackbar.make(binding.getRoot(), "No EquipmentId found for voltage " + voltage, Snackbar.LENGTH_LONG).show();
-                        }
+                        }*/
                         ArrayAdapter<String> idAdapter = new ArrayAdapter<>(mainContext, R.layout.custom_spinner, dtIdList);
                         idAdapter.setDropDownViewResource(R.layout.custom_spinner);
                         binding.dtIDSpinner.setAdapter(idAdapter);
@@ -651,7 +642,6 @@ public class TransformerDialog extends Dialog {
                         }
                         idAdapter.notifyDataSetChanged();
                     } catch (Exception e) {
-                        ErrorPdfLogger.logCrash(mainContext, e);
                         dtIdList = new String[0];
                         Snackbar.make(binding.getRoot(), "No EquipmentId found for voltage " + voltage, Snackbar.LENGTH_LONG).show();
                         ArrayAdapter<String> idAdapter = new ArrayAdapter<>(mainContext, R.layout.custom_spinner, dtIdList);
@@ -831,7 +821,7 @@ public class TransformerDialog extends Dialog {
                                 : "Device updated successfully";
                         Snackbar snack = Snackbar.make(findViewById(android.R.id.content), message, Snackbar.LENGTH_LONG);
                         snack.show();
-                        dismiss();
+                        new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(TransformerDialog.this::dismiss, 350);
                     } catch (Exception e) {
                         ErrorPdfLogger.logCrash(mainContext, e);
                         e.printStackTrace();

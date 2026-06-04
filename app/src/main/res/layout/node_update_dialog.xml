@@ -4,7 +4,7 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_margin="8dp"
-    android:background="@drawable/pop_btn_background"
+    android:background="@drawable/node_bg"
     android:orientation="vertical"
     android:padding="8dp">
 
@@ -12,7 +12,7 @@
         android:id="@+id/node_update_title"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@drawable/background_layout"
+        android:background="@color/blue"
         android:padding="10dp"
         android:text="Pending Node Updates"
         android:textColor="@color/white"
