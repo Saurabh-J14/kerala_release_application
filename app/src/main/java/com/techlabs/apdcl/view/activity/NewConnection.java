@@ -176,7 +176,7 @@ public class NewConnection extends AppCompatActivity implements SwipeRefreshLayo
     public boolean onOptionsItemSelected(@NonNull MenuItem item) {
         if (item.getItemId() == R.id.nav_logout) {
             prefManager.setIsUserLogin(false);
-            startActivity(new Intent(NewConnection.this, LoginActivity.class));
+            startActivity(new Intent(NewConnection.this, Profile.class));
             finish();
         }
         return super.onOptionsItemSelected(item);

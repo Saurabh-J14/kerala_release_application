@@ -43,7 +43,9 @@
 
         <activity
             android:name=".view.activity.Profile"
-            android:exported="false" />
+            android:exported="false"
+            android:screenOrientation="portrait"
+            tools:ignore="LockedOrientationActivity" />
         <activity
             android:name=".view.activity.PdfViewerActivity"
             android:configChanges="orientation|screenSize"
