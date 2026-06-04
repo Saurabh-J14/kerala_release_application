@@ -849,7 +849,7 @@ public class DropDownActivity extends AppCompatActivity {
         switch (item.getItemId()) {
             case R.id.nav_logout:
                 prefManager.setIsUserLogin(false);
-                startActivity(new Intent(DropDownActivity.this, LoginActivity.class));
+                startActivity(new Intent(DropDownActivity.this, Profile.class));
                 finish();
                 break;
 

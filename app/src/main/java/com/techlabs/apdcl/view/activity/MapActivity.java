@@ -7799,6 +7799,8 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
         movedPolyline.setVisible(true);
         movedPolyline.setGeodesic(true);
         movedPolyline.setDensityMultiplier(7.5f);
+        previousSelectedSection = movedPolyline;
+        sectionType = newDeviceType;
 
         if ("1".equals(newDeviceType)) {
             movedPolyline.getPaint().setStrokeJoin(Paint.Join.ROUND);
