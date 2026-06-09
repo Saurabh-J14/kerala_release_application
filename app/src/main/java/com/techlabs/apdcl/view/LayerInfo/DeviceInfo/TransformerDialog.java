@@ -643,7 +643,7 @@ public class TransformerDialog extends Dialog {
                         idAdapter.notifyDataSetChanged();
                     } catch (Exception e) {
                         dtIdList = new String[0];
-                        Snackbar.make(binding.getRoot(), "No EquipmentId found for voltage " + voltage, Snackbar.LENGTH_LONG).show();
+//                        Snackbar.make(binding.getRoot(), "No EquipmentId found for voltage " + voltage, Snackbar.LENGTH_LONG).show();
                         ArrayAdapter<String> idAdapter = new ArrayAdapter<>(mainContext, R.layout.custom_spinner, dtIdList);
                         idAdapter.setDropDownViewResource(R.layout.custom_spinner);
                         binding.dtIDSpinner.setAdapter(idAdapter);
