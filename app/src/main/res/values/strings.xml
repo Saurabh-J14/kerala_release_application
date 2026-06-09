@@ -383,8 +383,8 @@
     <string name="database">Database</string>
     <string name="project_name">Project Name</string>
     <string name="project">Project</string>
-    <string name="after">After (LoadFlow)</string>
-    <string name="before">Before (LoadFlow)</string>
+    <string name="after">LoadFlow (After)</string>
+    <string name="before">LoadFlow (Before)</string>
     <string name="search_icon">Search Icon</string>
     <string name="seach_here">Seach here..</string>
     <string name="dtt">Dt</string>

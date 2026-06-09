@@ -42,6 +42,9 @@ import android.os.StrictMode;
 import android.preference.PreferenceManager;
 import android.text.Editable;
 import android.text.TextUtils;
+import android.text.SpannableString;
+import android.text.Spanned;
+import android.text.style.ForegroundColorSpan;
 import android.text.TextWatcher;
 import android.util.Log;
 import android.view.Gravity;
@@ -428,6 +431,11 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
         binding.map.getController().setZoom(18);
         binding.map.invalidate();
         intent = getIntent();
+        if ("NSC".equalsIgnoreCase(intent.getStringExtra("Type"))) {
+            prefManager.setEditMode("NSC");
+        } else {
+            prefManager.setEditMode("Normal");
+        }
         popupMenu = new PopupMenu(MapActivity.this, binding.analysisImgBtn);
         popupMenu.getMenuInflater().inflate(R.menu.analysis_menu, popupMenu.getMenu());
         rvAdapter = new SelectedFeedersAdapter(this, ResponseDataUtils.NetworkList);
@@ -1565,9 +1573,15 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
         binding.feasibilityIc.setOnClickListener(v -> {
 
             if (prefManager.getUserType().contains("Edit")) {
-                popupMenu.getMenu().findItem(R.id.feasibility_after).setVisible(true);
+                MenuItem afterItem = popupMenu.getMenu().findItem(R.id.feasibility_after);
+                if (afterItem != null) {
+                    afterItem.setVisible(true);
+                    afterItem.setEnabled(isrEnabled);
+                    SpannableString afterTitle = new SpannableString("LoadFlow (After)");
+                    afterTitle.setSpan(new ForegroundColorSpan(isrEnabled ? getColor(R.color.black) : Color.GRAY), 0, afterTitle.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                    afterItem.setTitle(afterTitle);
+                }
                 popupMenu.getMenu().findItem(R.id.feasibility_before).setVisible(true);
-                popupMenu.getMenu().findItem(R.id.feasibility_after).setEnabled(isrEnabled);
                 popupMenu.getMenu().findItem(R.id.analysis_loadflow).setVisible(false);
                 popupMenu.getMenu().findItem(R.id.analysis_shortcircuit).setVisible(false);
                 popupMenu.getMenu().findItem(R.id.analysis_loadAllocation).setVisible(false);
@@ -1587,6 +1601,10 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                         return true;
 
                     case R.id.feasibility_after:
+                        if (!isrEnabled) {
+                            Snackbar.make(binding.getRoot(), "First Load Before Load-Flow", Snackbar.LENGTH_SHORT).show();
+                            return true;
+                        }
                         if (prefManager.getUserType().contains("Edit")) {
                             LoadFlowEdt(intent.getStringArrayListExtra("NetworkId"), prefManager.getUserName(), "After", intent.getStringExtra("NearstConsumerNo"));
                         }
@@ -2325,11 +2343,17 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                                 MenuItem afterItem = popupMenu.getMenu().findItem(R.id.feasibility_after);
                                 if (afterItem != null) {
                                     afterItem.setEnabled(true).setVisible(true);
+                                    SpannableString afterTitle = new SpannableString("LoadFlow (After)");
+                                    afterTitle.setSpan(new ForegroundColorSpan(getColor(R.color.blue)), 0, afterTitle.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                                    afterItem.setTitle(afterTitle);
                                 }
                             } else {
                                 MenuItem afterItem = popupMenu.getMenu().findItem(R.id.feasibility_after);
                                 if (afterItem != null) {
                                     afterItem.setEnabled(false).setVisible(true);
+                                    SpannableString afterTitle = new SpannableString("LoadFlow (After)");
+                                    afterTitle.setSpan(new ForegroundColorSpan(Color.GRAY), 0, afterTitle.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                                    afterItem.setTitle(afterTitle);
                                 }
                             }
                         }
@@ -2416,7 +2440,11 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                                 NodeKml.parseGeoJSON(responseData1.getJSONObject("output").getJSONObject("node_data2").toString());
                                 KmlFeature.Styler styler = new NodeKmlStyler(Color.BLUE, binding.map, polylineMap);
                                 FolderOverlay folderOverlay = (FolderOverlay) NodeKml.mKmlRoot.buildOverlay(binding.map, null, styler, NodeKml);
-                                nodeOverLay.add(folderOverlay);
+                                if (nodeOverLay != null) {
+                                    binding.map.getOverlays().remove(nodeOverLay);
+                                }
+                                nodeOverLay = folderOverlay;
+                                binding.map.getOverlays().add(nodeOverLay);
                                 binding.map.invalidate();
                             } else {
                                 NodeKml = new KmlDocument();
@@ -8768,7 +8796,11 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                                 NodeKml.parseGeoJSON(object.getJSONObject("node_data2").toString());
                                 KmlFeature.Styler styler = new NodeKmlStyler(Color.BLUE, binding.map, polylineMap);
                                 FolderOverlay folderOverlay = (FolderOverlay) NodeKml.mKmlRoot.buildOverlay(binding.map, null, styler, NodeKml);
-                                nodeOverLay.add(folderOverlay);
+                                if (nodeOverLay != null) {
+                                    binding.map.getOverlays().remove(nodeOverLay);
+                                }
+                                nodeOverLay = folderOverlay;
+                                binding.map.getOverlays().add(nodeOverLay);
                             } else {
                                 NodeKml = new KmlDocument();
                                 NodeKml.parseGeoJSON(object.getJSONObject("node_data2").toString());

@@ -347,7 +347,7 @@ public class OverHeadMoreInfoDialog extends Dialog {
                                 binding.yToNodesTv.setText(overhead.getOutput().getToNodeY().toString());
                             }
 
-                            if (overhead.getOutput().getFromNodeId() != null || overhead.getOutput().getFromNodeId() != null) {
+                            if (overhead.getOutput().getFromNodeId() != null || overhead.getOutput().getToNodeId() != null) {
                                 binding.corTypeChk.setChecked(true);
                             } else {
                                 binding.corTypeChk.setChecked(false);
