@@ -3,15 +3,22 @@
     xmlns:app="http://schemas.android.com/apk/res-auto">
 
     <item
+        android:id="@+id/menu_sxst"
+        android:icon="@drawable/ic_sxst"
+        android:title="SXST"
+        android:iconTint="@color/white"
+        app:showAsAction="always" />
+
+    <item
         android:id="@+id/menu_features"
-        android:icon="@drawable/features"
+        android:icon="@drawable/ic_grid"
         android:title="Features"
         android:iconTint="@color/white"
         app:showAsAction="always" />
 
     <item
         android:id="@+id/menu_survey"
-        android:icon="@drawable/new_connection"
+        android:icon="@drawable/ic_export"
         android:iconTint="@color/white"
         android:title="Survey"
         app:showAsAction="always" />
