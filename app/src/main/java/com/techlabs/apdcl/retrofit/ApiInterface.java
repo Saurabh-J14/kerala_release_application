@@ -40,6 +40,7 @@ import com.techlabs.apdcl.models.device.Transformer;
 import com.techlabs.apdcl.models.device.Wind;
 import com.techlabs.apdcl.models.loadflow.LoadFlowBoxData;
 import com.techlabs.apdcl.models.nsc.NewConnectionModel;
+import com.techlabs.apdcl.models.sxst.SXSTListModel;
 import com.techlabs.apdcl.models.report.AbnormalReport;
 import com.techlabs.apdcl.models.report.DetailedReport;
 import com.techlabs.apdcl.models.report.OverLoadConductorReport;
@@ -199,6 +200,9 @@ public interface ApiInterface {
 
     @POST("networklist/")
     Call<NewConnectionModel> getNewConnectionData(@Body JsonObject jsonObject);
+
+    @GET("SXST/SXSTList/")
+    Call<SXSTListModel> getSXSTList();
 
     @POST("DeviceUpdate/")
     Call<UpdateDeviceModel> deviceUpdate(@Body JsonObject jsonObject);

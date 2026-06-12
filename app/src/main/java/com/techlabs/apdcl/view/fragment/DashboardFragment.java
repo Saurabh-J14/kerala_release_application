@@ -33,6 +33,7 @@ import com.techlabs.apdcl.retrofit.RetrofitClient;
 import com.techlabs.apdcl.view.activity.LoginActivity;
 import com.techlabs.apdcl.view.activity.NewConnection;
 import com.techlabs.apdcl.view.activity.Profile;
+import com.techlabs.apdcl.view.activity.SXSTListActivity;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -70,6 +71,7 @@ public class DashboardFragment extends Fragment {
         MenuItem profileItem = binding.toolbar.getMenu().findItem(R.id.menu_profile);
         MenuItem featuresItem = binding.toolbar.getMenu().findItem(R.id.menu_features);
         MenuItem surveyItem = binding.toolbar.getMenu().findItem(R.id.menu_survey);
+        MenuItem sxstItem = binding.toolbar.getMenu().findItem(R.id.menu_sxst);
         if (prefManager.getUserType().equalsIgnoreCase("Admin") || prefManager.getUserType().equalsIgnoreCase("Edit")) {
             binding.toolbar.getMenu().getItem(1).setVisible(true);
         } else {
@@ -100,6 +102,10 @@ public class DashboardFragment extends Fragment {
 
         } else {
             Log.e("DashboardFragment", "menu_profile item NOT FOUND");
+        }
+
+        if (sxstItem != null && sxstItem.getIcon() != null) {
+            sxstItem.getIcon().setTint(getResources().getColor(R.color.white));
         }
 
         binding.swipeRefresh.setColorSchemeResources(R.color.blue, R.color.fuse_color);
@@ -139,6 +145,13 @@ public class DashboardFragment extends Fragment {
                     prefManager.setEditMode("NSC");
                     prefManager.setDatabaseSurvey(prefManager.getDatabaseSurvey());
                     startActivity(intent);
+                }
+                return true;
+            }
+
+            if (id == R.id.menu_sxst) {
+                if (isAdded() && getContext() != null) {
+                    startActivity(new Intent(requireActivity(), SXSTListActivity.class));
                 }
                 return true;
             }
