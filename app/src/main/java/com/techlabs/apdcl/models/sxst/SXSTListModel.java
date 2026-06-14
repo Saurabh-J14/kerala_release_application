@@ -47,7 +47,7 @@ public class SXSTListModel {
 
         @SerializedName("id")
         @Expose
-        private Integer id;
+        private String id;
 
         @SerializedName("file_name")
         @Expose
@@ -93,11 +93,11 @@ public class SXSTListModel {
         @Expose
         private Boolean active;
 
-        public Integer getId() {
+        public String getId() {
             return id;
         }
 
-        public void setId(Integer id) {
+        public void setId(String id) {
             this.id = id;
         }
 
