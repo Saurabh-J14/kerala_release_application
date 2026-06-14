@@ -105,7 +105,7 @@ dependencies {
     implementation "androidx.room:room-runtime:2.8.4"
     annotationProcessor "androidx.room:room-compiler:2.8.4"
 
-    debugImplementation 'com.squareup.leakcanary:leakcanary-android:2.12'
-    androidTestImplementation 'com.squareup.leakcanary:leakcanary-android-instrumentation:2.12'
+    /*debugImplementation 'com.squareup.leakcanary:leakcanary-android:2.12'
+    androidTestImplementation 'com.squareup.leakcanary:leakcanary-android-instrumentation:2.12'*/
 
 }
