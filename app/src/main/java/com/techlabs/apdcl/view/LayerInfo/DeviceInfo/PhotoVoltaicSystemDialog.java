@@ -36,16 +36,20 @@ public class PhotoVoltaicSystemDialog extends Dialog {
     private String networkId;
     private String deviceNumber;
     private String deviceType;
+    private boolean isSxstDevice;
+    private String sxstId;
     private final JsonObject requestObject = new JsonObject();
     private PhotovoltaicsystemdialogBinding binding;
     private PrefManager prefManager;
 
-    public PhotoVoltaicSystemDialog(@NonNull Context context, String networkId, String deviceNumber, String deviceType) {
+    public PhotoVoltaicSystemDialog(@NonNull Context context, String networkId, String deviceNumber, String deviceType, boolean isSxstDevice, String sxstId) {
         super(context);
         this.mainContext = context;
         this.networkId = networkId;
         this.deviceNumber = deviceNumber;
         this.deviceType = deviceType;
+        this.isSxstDevice = isSxstDevice;
+        this.sxstId = sxstId;
     }
 
     @Override
@@ -181,8 +185,14 @@ public class PhotoVoltaicSystemDialog extends Dialog {
         jsonObject.addProperty("DeviceType", deviceType);
         jsonObject.addProperty("UserType", prefManager.getUserType());
         jsonObject.addProperty("CYMDBNET", prefManager.getDBName());
+        if (isSxstDevice) {
+            jsonObject.addProperty("type", "ssxt");
+            if (sxstId != null && !sxstId.isEmpty()) {
+                jsonObject.addProperty("id", sxstId);
+            }
+        }
         ApiInterface apiInterface = RetrofitClient.getClient(mainContext).create(ApiInterface.class);
-        Call<PhotoVoltaic> call = apiInterface.getPhotoVoltaicData(jsonObject);
+        Call<PhotoVoltaic> call = isSxstDevice ? apiInterface.getSXSTPhotoVoltaicData(jsonObject) : apiInterface.getPhotoVoltaicData(jsonObject);
         call.enqueue(new Callback<PhotoVoltaic>() {
             @Override
             public void onResponse(@NonNull Call<PhotoVoltaic> call, @NonNull Response<PhotoVoltaic> response) {

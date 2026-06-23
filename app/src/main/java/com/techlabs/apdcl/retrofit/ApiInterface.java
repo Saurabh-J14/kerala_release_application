@@ -33,6 +33,7 @@ import com.techlabs.apdcl.models.device.Breaker;
 import com.techlabs.apdcl.models.device.DashboardModel;
 import com.techlabs.apdcl.models.device.Fuse;
 import com.techlabs.apdcl.models.device.PhotoVoltaic;
+import com.techlabs.apdcl.models.device.SXSTSourceModel;
 import com.techlabs.apdcl.models.device.ShuntCapacitor;
 import com.techlabs.apdcl.models.device.SpotLoad;
 import com.techlabs.apdcl.models.device.Switch;
@@ -201,9 +202,6 @@ public interface ApiInterface {
     @POST("networklist/")
     Call<NewConnectionModel> getNewConnectionData(@Body JsonObject jsonObject);
 
-    @GET("SXST/SXSTList/")
-    Call<SXSTListModel> getSXSTList();
-
     @POST("DeviceUpdate/")
     Call<UpdateDeviceModel> deviceUpdate(@Body JsonObject jsonObject);
 
@@ -215,5 +213,44 @@ public interface ApiInterface {
 
     @POST("deletefeature/")
     Call<DeleteFeature> DeleteFeatures(@Body JsonObject jsonObject);
+
+
+    @GET("SXST/SXSTList/")
+    Call<SXSTListModel> getSXSTList();
+    @POST("SXST/SSXT_LayermodelInfo/")
+    Call<Breaker> getSXSTBreakerData(@Body JsonObject jsonObject);
+
+    @POST("SXST/SSXT_LayermodelInfo/")
+    Call<Fuse> getSXSTFuseData(@Body JsonObject jsonObject);
+
+    @POST("SXST/SSXT_LayermodelInfo/")
+    Call<SpotLoad> getSXSTSpotLoadData(@Body JsonObject jsonObject);
+
+    @POST("SXST/SSXT_LayermodelInfo/")
+    Call<Switch> getSXSTSwitchData(@Body JsonObject jsonObject);
+
+    @POST("SXST/SSXT_LayermodelInfo/")
+    Call<Transformer> getSXSTTransformerData(@Body JsonObject jsonObject);
+
+    @POST("SXST/SSXT_LayermodelInfo/")
+    Call<ShuntReactorModel> getSXSTReactorData(@Body JsonObject jsonObject);
+
+    @POST("SXST/SSXT_LayermodelInfo/")
+    Call<Battery> getSXSTBatteryData(@Body JsonObject jsonObject);
+
+    @POST("SXST/SSXT_LayermodelInfo/")
+    Call<Wind> getSXSTWindData(@Body JsonObject jsonObject);
+
+    @POST("SXST/SSXT_LayermodelInfo/")
+    Call<PhotoVoltaic> getSXSTPhotoVoltaicData(@Body JsonObject jsonObject);
+
+    @POST("SXST/SSXT_LayermodelInfo/")
+    Call<SXSTSourceModel> getSXSTSourceData(@Body JsonObject jsonObject);
+
+    @POST("SXST/SSXT_LayermodelInfo/")
+    Call<Cable> getSXSTCableData(@Body JsonObject jsonObject);
+
+    @POST("SXST/SSXT_LayermodelInfo/")
+    Call<Overhead> getSXSTOverheadData(@Body JsonObject jsonObject);
 
 }

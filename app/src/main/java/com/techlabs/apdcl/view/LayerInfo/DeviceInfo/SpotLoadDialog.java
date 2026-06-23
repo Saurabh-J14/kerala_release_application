@@ -49,6 +49,8 @@ public class SpotLoadDialog extends Dialog {
     private String location;
     private String loadType;
     private String sectionId;
+    private boolean isSxstDevice;
+    private String sxstId;
 
     private String fromNodeId;
     private JsonObject requestObject = new JsonObject();
@@ -57,12 +59,14 @@ public class SpotLoadDialog extends Dialog {
     private String[] unBalanceIdList;
     private String currentLineId;
 
-    public SpotLoadDialog(@NonNull Context context, String networkId, String deviceNumber, String deviceType) {
+    public SpotLoadDialog(@NonNull Context context, String networkId, String deviceNumber, String deviceType, boolean isSxstDevice, String sxstId) {
         super(context);
         this.mainContext = context;
         this.networkId = networkId;
         this.deviceNumber = deviceNumber;
         this.deviceType = deviceType;
+        this.isSxstDevice = isSxstDevice;
+        this.sxstId = sxstId;
     }
 
     @SuppressLint({"ResourceType", "SetTextI18n", "UseCompatLoadingForDrawables"})
@@ -278,8 +282,14 @@ public class SpotLoadDialog extends Dialog {
         jsonObject.addProperty("DeviceType", deviceType);
         jsonObject.addProperty("UserType", prefManager.getUserType());
         jsonObject.addProperty("CYMDBNET", prefManager.getDBName());
+        if (isSxstDevice) {
+            jsonObject.addProperty("type", "ssxt");
+            if (sxstId != null && !sxstId.isEmpty()) {
+                jsonObject.addProperty("id", sxstId);
+            }
+        }
         ApiInterface apiInterface = RetrofitClient.getClient(mainContext).create(ApiInterface.class);
-        Call<SpotLoad> call = apiInterface.getSpotLoadData(jsonObject);
+        Call<SpotLoad> call = isSxstDevice ? apiInterface.getSXSTSpotLoadData(jsonObject) : apiInterface.getSpotLoadData(jsonObject);
         call.enqueue(new Callback<SpotLoad>() {
             @SuppressLint({"SetTextI18n", "DefaultLocale"})
             @Override

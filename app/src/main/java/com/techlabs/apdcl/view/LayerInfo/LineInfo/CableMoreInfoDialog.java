@@ -55,8 +55,10 @@ public class CableMoreInfoDialog extends Dialog {
     private String[] cableIdList;
     private String currentLineId;
     private String currentDeviceType;
+    private boolean isSxstDevice;
+    private String sxstId;
 
-    public CableMoreInfoDialog(@NonNull Context context, String networkId, String voltage, String deviceNumber, String deviceType) {
+    public CableMoreInfoDialog(@NonNull Context context, String networkId, String voltage, String deviceNumber, String deviceType, boolean isSxstDevice, String sxstId) {
         super(context);
         this.mainContext = context;
         this.networkId = networkId;
@@ -64,6 +66,8 @@ public class CableMoreInfoDialog extends Dialog {
         this.deviceNumber = deviceNumber;
         this.deviceType = deviceType;
         this.currentDeviceType = deviceType;
+        this.isSxstDevice = isSxstDevice;
+        this.sxstId = sxstId;
     }
 
     @SuppressLint({"UseCompatLoadingForDrawables", "SetTextI18n", "ClickableViewAccessibility"})
@@ -189,8 +193,14 @@ public class CableMoreInfoDialog extends Dialog {
         jsonObject.addProperty("DeviceType", deviceType);
         jsonObject.addProperty("UserType", prefManager.getUserType());
         jsonObject.addProperty("CYMDBNET", prefManager.getDBName());
+        if (isSxstDevice) {
+            jsonObject.addProperty("type", "ssxt");
+            if (sxstId != null && !sxstId.isEmpty()) {
+                jsonObject.addProperty("id", sxstId);
+            }
+        }
         ApiInterface apiInterface = RetrofitClient.getClient(mainContext).create(ApiInterface.class);
-        Call<Cable> call = apiInterface.getCableData(jsonObject);
+        Call<Cable> call = isSxstDevice ? apiInterface.getSXSTCableData(jsonObject) : apiInterface.getCableData(jsonObject);
         call.enqueue(new Callback<Cable>() {
             @SuppressLint("SetTextI18n")
             @Override

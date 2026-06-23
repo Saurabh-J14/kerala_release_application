@@ -44,13 +44,17 @@ public class RecloserDialog extends Dialog {
     private String networkId;
     private String deviceNumber;
     private String deviceType;
+    private boolean isSxstDevice;
+    private String sxstId;
 
-    public RecloserDialog(@NonNull Context context, String networkId, String deviceNumber, String deviceType) {
+    public RecloserDialog(@NonNull Context context, String networkId, String deviceNumber, String deviceType, boolean isSxstDevice, String sxstId) {
         super(context);
         this.mainContext = context;
         this.networkId = networkId;
         this.deviceNumber = deviceNumber;
         this.deviceType = deviceType;
+        this.isSxstDevice = isSxstDevice;
+        this.sxstId = sxstId;
     }
 
     @SuppressLint({"MissingInflatedId", "UseCompatLoadingForDrawables", "SetTextI18n"})
@@ -248,8 +252,14 @@ public class RecloserDialog extends Dialog {
         jsonObject.addProperty("DeviceType", deviceType);
         jsonObject.addProperty("UserType", prefManager.getUserType());
         jsonObject.addProperty("CYMDBNET", prefManager.getDBName());
+        if (isSxstDevice) {
+            jsonObject.addProperty("type", "ssxt");
+            if (sxstId != null && !sxstId.isEmpty()) {
+                jsonObject.addProperty("id", sxstId);
+            }
+        }
         ApiInterface apiInterface = RetrofitClient.getClient(mainContext).create(ApiInterface.class);
-        Call<Switch> call = apiInterface.getSwitchData(jsonObject);
+        Call<Switch> call = isSxstDevice ? apiInterface.getSXSTSwitchData(jsonObject) : apiInterface.getSwitchData(jsonObject);
         call.enqueue(new Callback<Switch>() {
             @SuppressLint("SetTextI18n")
             @Override
@@ -258,12 +268,6 @@ public class RecloserDialog extends Dialog {
                 binding.shimmerView.stopShimmer();
                 binding.shimmerView.setVisibility(View.GONE);
                 if (response.code() == 200) {
-                    ErrorPdfLogger.logApiSuccess(mainContext, "POST", "/LayermodelInfo/", response.message()
-                            + "UserName : " + prefManager.getUserName()
-                            + "CYMDBNET : " + prefManager.getDBName()
-                            + "AccessToken : " + prefManager.getAccessToken()
-                            + "jsonObject : " + jsonObject
-                    );
                     try {
                         Switch sw = response.body();
                         assert sw != null;
@@ -509,12 +513,6 @@ public class RecloserDialog extends Dialog {
                         e.printStackTrace();
                     }
                 } else {
-                    ErrorPdfLogger.logApiError(mainContext, "POST", "/LayermodelInfo/", response.message()
-                            + "UserName : " + prefManager.getUserName()
-                            + "CYMDBNET : " + prefManager.getDBName()
-                            + "AccessToken : " + prefManager.getAccessToken()
-                            + "jsonObject : " + jsonObject
-                    );
                     @SuppressLint("InflateParams")
                     View layout = LayoutInflater.from(mainContext).inflate(R.layout.toast_layout, null);
                     TextView Ok = layout.findViewById(R.id.okBtn);

@@ -20,8 +20,10 @@ public class SourceAdapter extends FragmentStateAdapter {
     private final String nodeIdY;
     private final String latitude;
     private final String longitude;
+    private final boolean isSxstDevice;
+    private final String sxstId;
 
-    public SourceAdapter(@NonNull FragmentManager fragmentManager, @NonNull Lifecycle lifecycle, Context context, String networkId, String nodeId, String nodeIdX, String nodeIdY, String latitude, String longitude) {
+    public SourceAdapter(@NonNull FragmentManager fragmentManager, @NonNull Lifecycle lifecycle, Context context, String networkId, String nodeId, String nodeIdX, String nodeIdY, String latitude, String longitude, boolean isSxstDevice, String sxstId) {
         super(fragmentManager, lifecycle);
         this.context = context;
         this.networkId = networkId;
@@ -30,6 +32,8 @@ public class SourceAdapter extends FragmentStateAdapter {
         this.nodeIdY = nodeIdY;
         this.latitude = latitude;
         this.longitude = longitude;
+        this.isSxstDevice = isSxstDevice;
+        this.sxstId = sxstId;
     }
 
     @NonNull
@@ -40,6 +44,8 @@ public class SourceAdapter extends FragmentStateAdapter {
                 SourceNetworkFragment sourceNetworkFragment = new SourceNetworkFragment();
                 Bundle bundle1 = new Bundle();
                 bundle1.putString("NodeId", nodeId);
+                bundle1.putBoolean("IsSxstDevice", isSxstDevice);
+                bundle1.putString("SxstId", sxstId);
                 sourceNetworkFragment.setArguments(bundle1);
                 return sourceNetworkFragment;
 
@@ -47,10 +53,12 @@ public class SourceAdapter extends FragmentStateAdapter {
                 SourceFragment sourceFragment = new SourceFragment();
                 Bundle bundle = new Bundle();
                 bundle.putString("NodeId", nodeId);
-                bundle.putString("NodeIdX", nodeIdX);
-                bundle.putString("NodeIdY", nodeIdY);
+                bundle.putString("X", nodeIdX);
+                bundle.putString("Y", nodeIdY);
                 bundle.putString("Latitude", latitude);
                 bundle.putString("Longitude", longitude);
+                bundle.putBoolean("IsSxstDevice", isSxstDevice);
+                bundle.putString("SxstId", sxstId);
                 sourceFragment.setArguments(bundle);
                 return sourceFragment;
             default:

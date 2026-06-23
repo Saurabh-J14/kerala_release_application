@@ -46,16 +46,20 @@ public class BreakerDialog extends Dialog {
     private String voltage;
     private String deviceNumber;
     private String deviceType;
+    private boolean isSxstDevice;
+    private String sxstId;
     private String[] unBalanceIdList;
     private String currentLineId;
 
-    public BreakerDialog(@NonNull Context context, String networkId, String voltage, String deviceNumber, String deviceType) {
+    public BreakerDialog(@NonNull Context context, String networkId, String voltage, String deviceNumber, String deviceType, boolean isSxstDevice, String sxstId) {
         super(context);
         this.mainContext = context;
         this.networkId = networkId;
         this.voltage = voltage;
         this.deviceNumber = deviceNumber;
         this.deviceType = deviceType;
+        this.isSxstDevice = isSxstDevice;
+        this.sxstId = sxstId;
     }
 
     @SuppressLint({"UseCompatLoadingForDrawables", "SetTextI18n"})
@@ -85,26 +89,7 @@ public class BreakerDialog extends Dialog {
             }
         });
 
-        if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(getContext())) {
-            getBreakerInfo();
-        } else {
-            final Dialog dialog = new Dialog(getContext());
-            dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
-            dialog.setContentView(R.layout.no_internet_dialog);
-            Objects.requireNonNull(dialog.getWindow()).setBackgroundDrawable(getContext().getDrawable(R.drawable.pop_background));
-            LottieAnimationView lottieAnimationView = dialog.findViewById(R.id.animation_view);
-            Button RetryBtn = dialog.findViewById(R.id.btnDialog);
-            lottieAnimationView.playAnimation();
-            RetryBtn.setOnClickListener(new View.OnClickListener() {
-                @Override
-                public void onClick(View view) {
-                    getBreakerInfo();
-                }
-            });
-            dialog.setCanceledOnTouchOutside(false);
-            dialog.setCancelable(false);
-            dialog.show();
-        }
+        getBreakerInfo();
 
         binding.breakerBtn.setOnClickListener(view -> {
             binding.breakerBtn.setBackground(getContext().getDrawable(R.drawable.pop_btn_background));
@@ -259,8 +244,14 @@ public class BreakerDialog extends Dialog {
         jsonObject.addProperty("DeviceType", deviceType);
         jsonObject.addProperty("UserType", prefManager.getUserType());
         jsonObject.addProperty("CYMDBNET", prefManager.getDBName());
+        if (isSxstDevice) {
+            jsonObject.addProperty("type", "ssxt");
+            if (sxstId != null && !sxstId.isEmpty()) {
+                jsonObject.addProperty("id", sxstId);
+            }
+        }
         ApiInterface apiInterface = RetrofitClient.getClient(mainContext).create(ApiInterface.class);
-        Call<Breaker> call = apiInterface.getBreakerData(jsonObject);
+        Call<Breaker> call = isSxstDevice ? apiInterface.getSXSTBreakerData(jsonObject) : apiInterface.getBreakerData(jsonObject);
         call.enqueue(new Callback<Breaker>() {
             @SuppressLint("SetTextI18n")
             @Override
@@ -269,12 +260,6 @@ public class BreakerDialog extends Dialog {
                 binding.shimmerView.stopShimmer();
                 binding.shimmerView.setVisibility(View.GONE);
                 if (response.code() == 200) {
-                    ErrorPdfLogger.logApiSuccess(mainContext, "POST", "/LayermodelInfo/", response.message()
-                            + "UserName : " + prefManager.getUserName()
-                            + "CYMDBNET : " + prefManager.getDBName()
-                            + "AccessToken : " + prefManager.getAccessToken()
-                            + "jsonObject : " + jsonObject
-                    );
                     try {
                         Breaker breaker = response.body();
                         assert breaker != null;
@@ -604,12 +589,6 @@ public class BreakerDialog extends Dialog {
                         Log.d("exception", e.toString());
                     }
                 } else {
-                    ErrorPdfLogger.logApiError(mainContext, "POST", "/LayermodelInfo/", response.message()
-                            + "UserName : " + prefManager.getUserName()
-                            + "CYMDBNET : " + prefManager.getDBName()
-                            + "AccessToken : " + prefManager.getAccessToken()
-                            + "jsonObject : " + jsonObject
-                    );
                     @SuppressLint("InflateParams") View layout = LayoutInflater.from(mainContext).inflate(R.layout.toast_layout, null);
                     TextView Ok = layout.findViewById(R.id.okBtn);
                     @SuppressLint({"MissingInflatedId", "LocalSuppress"}) TextView header = layout.findViewById(R.id.headerTv);
@@ -626,7 +605,6 @@ public class BreakerDialog extends Dialog {
 
             @Override
             public void onFailure(@NonNull Call<Breaker> call, @NonNull Throwable t) {
-                ErrorPdfLogger.logApiFailure(mainContext, "POST", "/LayermodelInfo/", t);
                 binding.breakerInfoLayout.setVisibility(View.VISIBLE);
                 binding.shimmerView.stopShimmer();
                 binding.shimmerView.setVisibility(View.GONE);

@@ -30,24 +30,32 @@ import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
 
-public class ShuntReactorDialog extends Dialog {
+public class ReactorDialog extends Dialog {
 
     private final Context mainContext;
     private String networkId;
     private String voltage;
     private String deviceNumber;
     private String deviceType;
+    private boolean isSxstDevice;
+    private String sxstId;
     private ShuntreactordialogBinding binding;
     private JsonObject requestObject = new JsonObject();
     private PrefManager prefManager;
 
-    public ShuntReactorDialog(@NonNull Context context, String networkId, String voltage, String deviceNumber, String deviceType) {
+    public ReactorDialog(@NonNull Context context, String networkId, String voltage, String deviceNumber, String deviceType) {
+        this(context, networkId, voltage, deviceNumber, deviceType, false, null);
+    }
+
+    public ReactorDialog(@NonNull Context context, String networkId, String voltage, String deviceNumber, String deviceType, boolean isSxstDevice, String sxstId) {
         super(context);
         this.mainContext = context;
         this.networkId = networkId;
         this.voltage = voltage;
         this.deviceNumber = deviceNumber;
         this.deviceType = deviceType;
+        this.isSxstDevice = isSxstDevice;
+        this.sxstId = sxstId;
     }
 
     @SuppressLint({"UseCompatLoadingForDrawables", "SetTextI18n"})
@@ -193,8 +201,14 @@ public class ShuntReactorDialog extends Dialog {
         jsonObject.addProperty("DeviceType", deviceType);
         jsonObject.addProperty("UserType", prefManager.getUserType());
         jsonObject.addProperty("CYMDBNET", prefManager.getDBName());
+        if (isSxstDevice) {
+            jsonObject.addProperty("type", "ssxt");
+            if (sxstId != null && !sxstId.isEmpty()) {
+                jsonObject.addProperty("id", sxstId);
+            }
+        }
         ApiInterface apiInterface = RetrofitClient.getClient(mainContext).create(ApiInterface.class);
-        Call<ShuntReactorModel> call = apiInterface.getReactorData(jsonObject);
+        Call<ShuntReactorModel> call = isSxstDevice ? apiInterface.getSXSTReactorData(jsonObject) : apiInterface.getReactorData(jsonObject);
         call.enqueue(new Callback<ShuntReactorModel>() {
             @SuppressLint("SetTextI18n")
             @Override

@@ -60,6 +60,8 @@
             android:layout_height="wrap_content"
             android:orientation="vertical">
             <include layout="@layout/sxst_shimmer_item" />
+            <include layout="@layout/sxst_shimmer_item" />
+            <include layout="@layout/sxst_shimmer_item" />
         </LinearLayout>
     </com.facebook.shimmer.ShimmerFrameLayout>
 

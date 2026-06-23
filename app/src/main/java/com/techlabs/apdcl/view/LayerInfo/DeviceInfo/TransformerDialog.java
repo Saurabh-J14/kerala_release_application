@@ -50,6 +50,8 @@ public class TransformerDialog extends Dialog {
     private String voltage;
     private String deviceNumber;
     private String deviceType;
+    private boolean isSxstDevice;
+    private String sxstId;
     private String[] statusList = {"Connected", "Disconnected"};
     private String[] dtIdList;
     private String networkId;
@@ -57,13 +59,15 @@ public class TransformerDialog extends Dialog {
     private String currentLineId;
     private String[] unBalanceIdList;
 
-    public TransformerDialog(@NonNull Context context, String networkId, String voltage, String deviceNumber, String deviceType) {
+    public TransformerDialog(@NonNull Context context, String networkId, String voltage, String deviceNumber, String deviceType, boolean isSxstDevice, String sxstId) {
         super(context);
         this.mainContext = context;
         this.networkId = networkId;
         this.voltage = voltage;
         this.deviceNumber = deviceNumber;
         this.deviceType = deviceType;
+        this.isSxstDevice = isSxstDevice;
+        this.sxstId = sxstId;
     }
 
     @SuppressLint({"SetTextI18n", "UseCompatLoadingForDrawables", "ClickableViewAccessibility"})
@@ -353,8 +357,14 @@ public class TransformerDialog extends Dialog {
         jsonObject.addProperty("DeviceType", deviceType);
         jsonObject.addProperty("UserType", prefManager.getUserType());
         jsonObject.addProperty("CYMDBNET", prefManager.getDBName());
+        if (isSxstDevice) {
+            jsonObject.addProperty("type", "ssxt");
+            if (sxstId != null && !sxstId.isEmpty()) {
+                jsonObject.addProperty("id", sxstId);
+            }
+        }
         ApiInterface apiInterface = RetrofitClient.getClient(mainContext).create(ApiInterface.class);
-        Call<Transformer> call = apiInterface.getTransformerData(jsonObject);
+        Call<Transformer> call = isSxstDevice ? apiInterface.getSXSTTransformerData(jsonObject) : apiInterface.getTransformerData(jsonObject);
         call.enqueue(new Callback<Transformer>() {
             @SuppressLint("SetTextI18n")
             @Override

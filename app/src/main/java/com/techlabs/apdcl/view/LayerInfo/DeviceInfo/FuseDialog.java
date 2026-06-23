@@ -44,16 +44,20 @@ public class FuseDialog extends Dialog {
     private String voltage;
     private String deviceNumber;
     private String deviceType;
+    private boolean isSxstDevice;
+    private String sxstId;
     private String[] unBalanceIdList;
     private String currentLineId;
 
-    public FuseDialog(@NonNull Context context, String networkId, String voltage, String deviceNumber, String deviceType) {
+    public FuseDialog(@NonNull Context context, String networkId, String voltage, String deviceNumber, String deviceType, boolean isSxstDevice, String sxstId) {
         super(context);
         this.mainContext = context;
         this.networkId = networkId;
         this.voltage = voltage;
         this.deviceNumber = deviceNumber;
         this.deviceType = deviceType;
+        this.isSxstDevice = isSxstDevice;
+        this.sxstId = sxstId;
     }
 
     @SuppressLint({"UseCompatLoadingForDrawables", "SetTextI18n"})
@@ -248,8 +252,14 @@ public class FuseDialog extends Dialog {
         jsonObject.addProperty("DeviceType", deviceType);
         jsonObject.addProperty("UserType", prefManager.getUserType());
         jsonObject.addProperty("CYMDBNET", prefManager.getDBName());
+        if (isSxstDevice) {
+            jsonObject.addProperty("type", "ssxt");
+            if (sxstId != null && !sxstId.isEmpty()) {
+                jsonObject.addProperty("id", sxstId);
+            }
+        }
         ApiInterface apiInterface = RetrofitClient.getClient(mainContext).create(ApiInterface.class);
-        Call<Fuse> call = apiInterface.getFuseData(jsonObject);
+        Call<Fuse> call = isSxstDevice ? apiInterface.getSXSTFuseData(jsonObject) : apiInterface.getFuseData(jsonObject);
         call.enqueue(new Callback<Fuse>() {
             @SuppressLint("SetTextI18n")
             @Override
@@ -258,12 +268,6 @@ public class FuseDialog extends Dialog {
                 binding.shimmerView.stopShimmer();
                 binding.shimmerView.setVisibility(View.GONE);
                 if (response.code() == 200) {
-                    ErrorPdfLogger.logApiSuccess(mainContext, "POST", "/LayermodelInfo/", response.message()
-                            + "UserName : " + prefManager.getUserName()
-                            + "CYMDBNET : " + prefManager.getDBName()
-                            + "AccessToken : " + prefManager.getAccessToken()
-                            + "jsonObject : " + jsonObject
-                    );
                     try {
                         Fuse fuse = response.body();
                         assert fuse != null;
@@ -527,12 +531,6 @@ public class FuseDialog extends Dialog {
                         Log.d("exception", e.toString());
                     }
                 } else {
-                    ErrorPdfLogger.logApiError(mainContext, "POST", "/LayermodelInfo/", response.message()
-                            + "UserName : " + prefManager.getUserName()
-                            + "CYMDBNET : " + prefManager.getDBName()
-                            + "AccessToken : " + prefManager.getAccessToken()
-                            + "jsonObject : " + jsonObject
-                    );
                     @SuppressLint("InflateParams")
                     View layout = LayoutInflater.from(mainContext).inflate(R.layout.toast_layout, null);
                     TextView Ok = layout.findViewById(R.id.okBtn);
@@ -552,7 +550,7 @@ public class FuseDialog extends Dialog {
 
             @Override
             public void onFailure(@NonNull Call<Fuse> call, @NonNull Throwable t) {
-                ErrorPdfLogger.logApiFailure(mainContext, "POST", "/LayermodelInfo/", t);
+                ErrorPdfLogger.logApiFailure(mainContext, "POST", isSxstDevice ? "/SXST/SSXT_LayermodelInfo/" : "/LayermodelInfo/", t);
                 binding.breakerInfoLayout.setVisibility(View.VISIBLE);
                 binding.shimmerView.stopShimmer();
                 binding.shimmerView.setVisibility(View.GONE);

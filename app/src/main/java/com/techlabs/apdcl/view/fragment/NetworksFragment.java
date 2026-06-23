@@ -100,6 +100,7 @@ public class NetworksFragment extends Fragment implements NetworkIdAdapter.OnNet
             jsonObject.addProperty("TransformerTapOperationMode", "Normal");
             jsonObject.addProperty("EquipmentRatings", "0");
             jsonObject.addProperty("ProtectiveDeviceRatings", "0");
+            jsonObject.addProperty("Loadflowtype", "Database");
             jsonObject.addProperty("GroundingTransformerDB_FlagLevel1", "100");
             jsonObject.addProperty("GroundingTransformerDB_FlagLevel2", "100");
             jsonObject.addProperty("GroundingTransformerDB_FlagLevel3", "100");
