@@ -24,6 +24,7 @@ import com.techlabs.apdcl.Utils.PrefManager;
 import com.techlabs.apdcl.Utils.ResponseDataUtils;
 import com.techlabs.apdcl.databinding.FragmentSourceNetworkBinding;
 import com.techlabs.apdcl.models.device.DashboardModel;
+import com.techlabs.apdcl.models.device.SXSTSourceModel;
 import com.techlabs.apdcl.retrofit.ApiInterface;
 import com.techlabs.apdcl.retrofit.RetrofitClient;
 
@@ -35,7 +36,8 @@ public class SourceNetworkFragment extends Fragment {
     private FragmentSourceNetworkBinding binding;
     private String[] networkTypeList = {"UNDEFINED"};
     private PrefManager prefManager;
-
+    private boolean isSxstDevice;
+    private String sxstId;
 
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
@@ -50,6 +52,10 @@ public class SourceNetworkFragment extends Fragment {
         MainLayoutBackGround.setBackground(getContext().getDrawable(R.drawable.pop_layout_background));
         prefManager = new PrefManager(getActivity());
         Bundle bundle = this.getArguments();
+        if (bundle != null) {
+            isSxstDevice = bundle.getBoolean("IsSxstDevice", false);
+            sxstId = bundle.getString("SxstId");
+        }
 
         if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(getActivity())) {
             if (bundle.getString("NodeId") != null) {
@@ -83,7 +89,6 @@ public class SourceNetworkFragment extends Fragment {
 
         ArrayAdapter<String> networkTypeAdapter = new ArrayAdapter<>(getActivity(), R.layout.custom_spinner, networkTypeList);
         binding.networkTypeSpinner.setAdapter(networkTypeAdapter);
-
     }
 
     private void getNetworkInfo(String nodeId) {
@@ -93,6 +98,88 @@ public class SourceNetworkFragment extends Fragment {
         jsonObject.addProperty("UserType", prefManager.getUserType());
         jsonObject.addProperty("CYMDBNET", prefManager.getDBName());
         ApiInterface apiInterface = RetrofitClient.getClient(requireContext()).create(ApiInterface.class);
+
+        if (isSxstDevice) {
+            jsonObject.addProperty("type", "ssxt");
+            if (sxstId != null && !sxstId.isEmpty()) {
+                jsonObject.addProperty("id", sxstId);
+            }
+
+            Call<SXSTSourceModel> call = apiInterface.getSXSTSourceData(jsonObject);
+            call.enqueue(new Callback<SXSTSourceModel>() {
+                @SuppressLint("SetTextI18n")
+                @Override
+                public void onResponse(@NonNull Call<SXSTSourceModel> call, @NonNull Response<SXSTSourceModel> response) {
+                    if (response.code() == 200 && response.body() != null && response.body().getOutput() != null && !response.body().getOutput().isEmpty()) {
+                        SXSTSourceModel.Output source = response.body().getOutput().get(0);
+
+                        if (source.getNetworkId() != null && !source.getNetworkId().isBlank()) {
+                            binding.networkName.setText(source.getNetworkId());
+                        } else {
+                            binding.networkName.setText(getString(R.string.undefined));
+                        }
+
+                        String networkTypeText = source.getNetworkType();
+                        if (networkTypeText == null || networkTypeText.isBlank()) {
+                            networkTypeText = getString(R.string.undefined);
+                        }
+                        ArrayAdapter<String> networkTypeAdapter = new ArrayAdapter<>(getActivity(), R.layout.custom_spinner, new String[]{networkTypeText});
+                        binding.networkTypeSpinner.setAdapter(networkTypeAdapter);
+                        binding.networkTypeSpinner.setSelection(0);
+
+                        if (source.getGroup1() != null && !source.getGroup1().isBlank()) {
+                            binding.areaSpinner.setText(source.getGroup1());
+                        } else {
+                            binding.areaSpinner.setText("");
+                        }
+
+                        if (source.getGroup2() != null && !source.getGroup2().isBlank()) {
+                            binding.voltageLevelSpinner.setText(source.getGroup2());
+                        } else {
+                            binding.voltageLevelSpinner.setText("");
+                        }
+
+                        if (source.getGroup3() != null && !source.getGroup3().isBlank()) {
+                            binding.regionSpinner.setText(source.getGroup3());
+                        } else {
+                            binding.regionSpinner.setText("");
+                        }
+                    } else {
+                        @SuppressLint("InflateParams")
+                        View layout = LayoutInflater.from(getActivity()).inflate(R.layout.toast_layout, null);
+                        TextView Ok = layout.findViewById(R.id.okBtn);
+                        @SuppressLint({"MissingInflatedId", "LocalSuppress"}) TextView header = layout.findViewById(R.id.headerTv);
+                        @SuppressLint({"MissingInflatedId", "LocalSuppress"}) TextView description = layout.findViewById(R.id.descripTv);
+                        header.setText(response.message() + " - " + response.code());
+                        description.setText(getString(R.string.error_msg));
+                        Ok.setOnClickListener(v -> getNetworkInfo(nodeId));
+                        Toast toast = new Toast(getActivity());
+                        toast.setGravity(Gravity.FILL_HORIZONTAL | Gravity.BOTTOM, 0, 0);
+                        toast.setDuration(Toast.LENGTH_LONG);
+                        toast.setView(layout);
+                        toast.show();
+                    }
+                }
+
+                @Override
+                public void onFailure(@NonNull Call<SXSTSourceModel> call, @NonNull Throwable t) {
+                    View layout = LayoutInflater.from(getActivity()).inflate(R.layout.toast_layout, null);
+                    TextView Ok = layout.findViewById(R.id.okBtn);
+                    @SuppressLint({"MissingInflatedId", "LocalSuppress"}) TextView header = layout.findViewById(R.id.headerTv);
+                    @SuppressLint({"MissingInflatedId", "LocalSuppress"}) TextView description = layout.findViewById(R.id.descripTv);
+                    header.setText(getActivity().getString(R.string.error));
+                    description.setText(getString(R.string.error_msg));
+                    Ok.setOnClickListener(v -> getNetworkInfo(nodeId));
+                    Toast toast = new Toast(getActivity());
+                    toast.setGravity(Gravity.FILL_HORIZONTAL | Gravity.BOTTOM, 0, 0);
+                    toast.setDuration(Toast.LENGTH_LONG);
+                    toast.setView(layout);
+                    toast.show();
+                }
+            });
+            return;
+        }
+
         Call<DashboardModel> call = apiInterface.getSourceData(jsonObject);
         call.enqueue(new Callback<DashboardModel>() {
             @SuppressLint("SetTextI18n")

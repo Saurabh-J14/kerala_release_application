@@ -47,11 +47,7 @@ public class SXSTListActivity extends AppCompatActivity implements SwipeRefreshL
 
         prefManager = new PrefManager(getApplicationContext());
         setSupportActionBar(binding.toolbar);
-        if (getSupportActionBar() != null) {
-            getSupportActionBar().setDisplayHomeAsUpEnabled(true);
-            getSupportActionBar().setDisplayShowHomeEnabled(true);
-        }
-
+        binding.toolbar.setNavigationIcon(null);
         binding.toolbar.setTitle("SXST Load");
         binding.refreshLayout.setOnRefreshListener(this);
         binding.refreshLayout.setColorSchemeColors(ContextCompat.getColor(this, R.color.blue));
@@ -173,18 +169,10 @@ public class SXSTListActivity extends AppCompatActivity implements SwipeRefreshL
     }
 
     @Override
-    public void onLoadClick(SXSTListModel.Output item) {
-        Snackbar.make(binding.getRoot(), "Load: " + safe(item.getFileName()), Snackbar.LENGTH_SHORT).show();
-    }
+    public void onLoadClick(SXSTListModel.Output item) {}
 
     @Override
-    public void onDeleteClick(SXSTListModel.Output item) {
-        Snackbar.make(binding.getRoot(), "Delete: " + safe(item.getFileName()), Snackbar.LENGTH_SHORT).show();
-    }
-
-    private String safe(String value) {
-        return value == null || value.trim().isEmpty() ? "UNDEFINED" : value.trim();
-    }
+    public void onDeleteClick(SXSTListModel.Output item) {}
 
     @Override
     protected void onDestroy() {

@@ -5,12 +5,14 @@ import org.osmdroid.util.GeoPoint;
 public class UTMConversion {
 
     public static GeoPoint convert(double easting, double northing) {
+        return convert(easting, northing, 43);
+    }
+
+    public static GeoPoint convert(double easting, double northing, int zone) {
 
         if (isLatLon(easting, northing)) {
             return new GeoPoint(northing, easting);
         }
-
-        int zone = 43;
         boolean isNorthern = true;
 
         double a = 6378137.0;

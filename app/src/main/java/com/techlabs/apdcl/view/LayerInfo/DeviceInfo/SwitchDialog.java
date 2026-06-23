@@ -44,16 +44,24 @@ public class SwitchDialog extends Dialog {
     private String voltage;
     private String deviceNumber;
     private String deviceType;
+    private boolean isSxstDevice;
+    private String sxstId;
     private String[] unBalanceIdList;
     private String currentLineId;
 
     public SwitchDialog(@NonNull Context context, String networkId, String voltage, String deviceNumber, String deviceType) {
+        this(context, networkId, voltage, deviceNumber, deviceType, false, null);
+    }
+
+    public SwitchDialog(@NonNull Context context, String networkId, String voltage, String deviceNumber, String deviceType, boolean isSxstDevice, String sxstId) {
         super(context);
         this.mainContext = context;
         this.networkId = networkId;
         this.voltage = voltage;
         this.deviceNumber = deviceNumber;
         this.deviceType = deviceType;
+        this.isSxstDevice = isSxstDevice;
+        this.sxstId = sxstId;
     }
 
     @SuppressLint({"MissingInflatedId", "UseCompatLoadingForDrawables", "SetTextI18n"})
@@ -247,12 +255,29 @@ public class SwitchDialog extends Dialog {
         binding.shimmerView.setVisibility(View.VISIBLE);
         binding.shimmerView.startShimmer();
         JsonObject jsonObject = new JsonObject();
+        String resolvedDbName = prefManager.getDBName();
+        if (resolvedDbName == null || resolvedDbName.trim().isEmpty()) {
+            resolvedDbName = prefManager.getDatabaseSurvey();
+        }
+        if (resolvedDbName == null) {
+            resolvedDbName = "";
+        }
+        if (isSxstDevice && !resolvedDbName.isEmpty()) {
+            prefManager.setDBName(resolvedDbName);
+        }
+        final String dbName = resolvedDbName;
         jsonObject.addProperty("DeviceNumber", deviceNumber);
         jsonObject.addProperty("DeviceType", deviceType);
         jsonObject.addProperty("UserType", prefManager.getUserType());
-        jsonObject.addProperty("CYMDBNET", prefManager.getDBName());
+        jsonObject.addProperty("CYMDBNET", dbName);
+        if (isSxstDevice) {
+            jsonObject.addProperty("type", "ssxt");
+            if (sxstId != null && !sxstId.isEmpty()) {
+                jsonObject.addProperty("id", sxstId);
+            }
+        }
         ApiInterface apiInterface = RetrofitClient.getClient(mainContext).create(ApiInterface.class);
-        Call<Switch> call = apiInterface.getSwitchData(jsonObject);
+        Call<Switch> call = isSxstDevice ? apiInterface.getSXSTSwitchData(jsonObject) : apiInterface.getSwitchData(jsonObject);
         call.enqueue(new Callback<Switch>() {
             @SuppressLint("SetTextI18n")
             @Override
@@ -284,7 +309,7 @@ public class SwitchDialog extends Dialog {
                                 requestObject.addProperty("DeviceNumber", sw.getOutput().getLineDeviceNumber().toString());
                                 requestObject.addProperty("DeviceType", sw.getOutput().getDeviceTypeLine().toString());
                                 requestObject.addProperty("UserType", prefManager.getUserType());
-                                requestObject.addProperty("CYMDBNET", prefManager.getDBName());
+                                requestObject.addProperty("CYMDBNET", dbName);
                             }
 
                             if (!sw.getOutput().getSectionId().isEmpty() && !sw.getOutput().getSectionId().equals("null") && sw.getOutput().getSectionId() != null) {

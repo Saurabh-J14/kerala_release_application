@@ -40,16 +40,24 @@ public class BatteryDeviceInfoDialog extends Dialog {
     private String voltage;
     private String deviceNumber;
     private String deviceType;
+    private boolean isSxstDevice;
+    private String sxstId;
     private BatteryDeviceInfoDialogBinding binding;
     private PrefManager prefManager;
     private JsonObject requestObject = new JsonObject();
 
     public BatteryDeviceInfoDialog(@NonNull Context context, String networkId, String deviceNumber, String deviceType) {
+        this(context, networkId, deviceNumber, deviceType, false, null);
+    }
+
+    public BatteryDeviceInfoDialog(@NonNull Context context, String networkId, String deviceNumber, String deviceType, boolean isSxstDevice, String sxstId) {
         super(context);
         this.mainContext = context;
         this.networkId = networkId;
         this.deviceNumber = deviceNumber;
         this.deviceType = deviceType;
+        this.isSxstDevice = isSxstDevice;
+        this.sxstId = sxstId;
     }
 
     @SuppressLint({"SetTextI18n", "UseCompatLoadingForDrawables"})
@@ -155,12 +163,29 @@ public class BatteryDeviceInfoDialog extends Dialog {
         binding.shimmerView.setVisibility(View.VISIBLE);
         binding.shimmerView.startShimmer();
         JsonObject jsonObject = new JsonObject();
+        String resolvedDbName = prefManager.getDBName();
+        if (resolvedDbName == null || resolvedDbName.trim().isEmpty()) {
+            resolvedDbName = prefManager.getDatabaseSurvey();
+        }
+        if (resolvedDbName == null) {
+            resolvedDbName = "";
+        }
+        if (isSxstDevice && !resolvedDbName.isEmpty()) {
+            prefManager.setDBName(resolvedDbName);
+        }
+        final String dbName = resolvedDbName;
         jsonObject.addProperty("DeviceNumber", deviceNumber);
         jsonObject.addProperty("DeviceType", deviceType);
         jsonObject.addProperty("UserType", prefManager.getUserType());
-        jsonObject.addProperty("CYMDBNET", prefManager.getDBName());
+        jsonObject.addProperty("CYMDBNET", dbName);
+        if (isSxstDevice) {
+            jsonObject.addProperty("type", "ssxt");
+            if (sxstId != null && !sxstId.isEmpty()) {
+                jsonObject.addProperty("id", sxstId);
+            }
+        }
         ApiInterface apiInterface = RetrofitClient.getClient(mainContext).create(ApiInterface.class);
-        Call<Battery> call = apiInterface.getBatteryData(jsonObject);
+        Call<Battery> call = isSxstDevice ? apiInterface.getSXSTBatteryData(jsonObject) : apiInterface.getBatteryData(jsonObject);
         call.enqueue(new Callback<Battery>() {
             @Override
             public void onResponse(@NonNull Call<Battery> call, @NonNull Response<Battery> response) {
@@ -192,7 +217,7 @@ public class BatteryDeviceInfoDialog extends Dialog {
                         requestObject.addProperty("DeviceNumber", output.getLineDeviceNumber());
                         requestObject.addProperty("DeviceType", output.getDeviceTypeLine().toString());
                         requestObject.addProperty("UserType", prefManager.getUserType());
-                        requestObject.addProperty("CYMDBNET", prefManager.getDBName());
+                        requestObject.addProperty("CYMDBNET", dbName);
                     }
 
                     if (output.getSectionId() != null && !output.getSectionId().isEmpty() && !output.getSectionId().equals("null")) {

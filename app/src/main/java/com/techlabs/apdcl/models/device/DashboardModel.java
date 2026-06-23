@@ -17,7 +17,7 @@ public class DashboardModel {
         this.output = output;
     }
 
-    public class Output {
+    public static class Output {
 
         @SerializedName("DeviceNumber")
         @Expose

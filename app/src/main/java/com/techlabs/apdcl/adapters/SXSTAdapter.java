@@ -62,9 +62,10 @@ public class SXSTAdapter extends RecyclerView.Adapter<SXSTAdapter.ViewHolder> {
             String lower = query.trim().toLowerCase(Locale.US);
             for (SXSTListModel.Output item : originalItems) {
                 String fileName = safe(item.getFileName()).toLowerCase(Locale.US);
+                String fileID = safe(item.getId()).toLowerCase(Locale.US);
                 String filePath = safe(item.getFilePath()).toLowerCase(Locale.US);
                 String uploadedBy = safe(item.getUploadedByName()).toLowerCase(Locale.US);
-                if (fileName.contains(lower) || filePath.contains(lower) || uploadedBy.contains(lower)) {
+                if (/*fileName.contains(lower) || filePath.contains(lower) || uploadedBy.contains(lower) ||*/ fileID.contains(lower)) {
                     items.add(item);
                 }
             }
@@ -119,6 +120,7 @@ public class SXSTAdapter extends RecyclerView.Adapter<SXSTAdapter.ViewHolder> {
 
         void bind(SXSTListModel.Output item) {
             binding.fileNameTv.setText(safe(item.getFileName()));
+            binding.fileIdTv.setText(safe(item.getId()));
             binding.filePathTv.setText(safe(item.getFilePath()));
             binding.fileSizeTv.setText(formatSize(item.getFileSize()));
             binding.uploadedAtTv.setText(formatDateTime(item.getUploadedAt()));
