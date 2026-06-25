@@ -4,6 +4,7 @@ import com.google.gson.JsonObject;
 import com.techlabs.apdcl.models.ConsumerModel;
 import com.techlabs.apdcl.models.DashBoardModel;
 import com.techlabs.apdcl.models.DeleteFeature;
+import com.techlabs.apdcl.models.DeviceIdModel;
 import com.techlabs.apdcl.models.EquipmentModel;
 import com.techlabs.apdcl.models.Line.Cable;
 import com.techlabs.apdcl.models.Line.Overhead;
@@ -15,6 +16,7 @@ import com.techlabs.apdcl.models.ProjectModel;
 import com.techlabs.apdcl.models.ReportNameModel;
 import com.techlabs.apdcl.models.ShuntReactorModel;
 import com.techlabs.apdcl.models.Topology;
+import com.techlabs.apdcl.models.VoltageModel;
 import com.techlabs.apdcl.models.analysis.AnalysisInformationModel;
 import com.techlabs.apdcl.models.analysis.FaultFlowDetailedModel;
 import com.techlabs.apdcl.models.analysis.LoadAllocationModel;
@@ -252,5 +254,14 @@ public interface ApiInterface {
 
     @POST("SXST/SSXT_LayermodelInfo/")
     Call<Overhead> getSXSTOverheadData(@Body JsonObject jsonObject);
-
+    @POST("SXST/EquipmentInfo/")
+    Call<EquipmentModel> getSXSTEquipment(@Body JsonObject jsonObject);
+    @POST("SXST/EquipmentInfo/")
+    Call<VoltageModel> getSXSTVoltage(@Body JsonObject jsonObject);
+    @POST("SXST/EquipmentInfo/")
+    Call<DeviceIdModel> getSXSTDeviceId(@Body JsonObject jsonObject);
+    @POST("SXST/EquipmentInfo/")
+    Call<PhaseStatus> checkSXSTPhase(@Body JsonObject jsonObject);
+    @POST("SXST/ssxt_NewConnectionData/")
+    Call<JsonObject> getSXSTNewConnectionData(@Body JsonObject jsonObject);
 }

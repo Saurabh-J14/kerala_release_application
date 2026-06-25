@@ -7,6 +7,29 @@
             android:title="Transformer"
             app:showAsAction="collapseActionView"/>
 
+
+    <item
+        android:id="@+id/switching_protective_device_menu"
+        android:title="Switching and Protective Devices"
+        app:showAsAction="never">
+
+        <menu>
+            <item
+                android:id="@+id/fuse_menu"
+                android:title="@string/fuse" />
+
+            <item
+                android:id="@+id/breaker_menu"
+                android:title="@string/breaker" />
+
+            <item
+                android:id="@+id/switched_menu"
+                android:title="@string/switched" />
+
+        </menu>
+
+    </item>
+
     <item
         android:id="@+id/spotLoad_menu"
         android:title="SpotLoad"
@@ -23,5 +46,9 @@
         </menu>
     </item>
 
+    <item
+        android:id="@+id/shunt_capacitor_menu"
+        android:title="@string/shunt_capacitor"
+        app:showAsAction="collapseActionView"/>
 
 </menu>

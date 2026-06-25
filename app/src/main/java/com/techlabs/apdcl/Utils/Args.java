@@ -33,6 +33,8 @@ public class Args {
     public static MutableLiveData<String> isPhaseValidate = new MutableLiveData<>();
     public static MutableLiveData<Boolean> isLoadFlowBeforeValidate = new MutableLiveData<>();
 
+    public static MutableLiveData<String> sectionTypeSelection = new MutableLiveData<>();
+
     public static LiveData<Boolean> getIsSectionValidate() {
         return isSectionValidate;
     }
@@ -239,5 +241,12 @@ public class Args {
 
     public static void setNSCSelectedType(String type) {nscSelectedType.setValue(type);}
     public static LiveData<String> getNSCSelectedType() {return nscSelectedType;}
+    public static LiveData<String> getSectionTypeSelection() {
+        return sectionTypeSelection;
+    }
+
+    public static void setSectionTypeSelection(String value) {
+        sectionTypeSelection.setValue(value);
+    }
 
 }

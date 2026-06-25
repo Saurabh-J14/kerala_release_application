@@ -147,7 +147,9 @@ import com.techlabs.apdcl.view.fragment.LoadFlow;
 import com.techlabs.apdcl.view.fragment.LoadFlowBox;
 import com.techlabs.apdcl.view.fragment.ShortCircuit;
 import com.techlabs.apdcl.view.fragment.ShortCircuitBox;
+import com.techlabs.apdcl.view.sxst.SectionDeviceSXSTDialog;
 import com.techlabs.apdcl.view.newConnection.SectionDeviceDialog;
+import com.techlabs.apdcl.view.sxst.SourceEditSXSTDialog;
 
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -196,7 +198,7 @@ import retrofit2.Callback;
 import retrofit2.Response;
 import retrofit2.Retrofit;
 
-public class MapActivity extends AppCompatActivity implements SearchView.OnQueryTextListener, SearchView.OnCloseListener, LoadFlowArgument, MapEventsReceiver, ShortCircuitArgument, LoadAllocationArgument, AddDevice {
+public class MapActivity extends AppCompatActivity implements SearchView.OnQueryTextListener, SearchView.OnCloseListener, LoadFlowArgument, MapEventsReceiver, ShortCircuitArgument, LoadAllocationArgument, AddDevice, com.techlabs.apdcl.Utils.callback.AddDevice {
 
     private static final int REQUEST_CODE_CHILD_ACTIVITY = 123;
     final boolean[] isExpanded = {false};
@@ -1080,9 +1082,9 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
         } else if ("SXST".equals(intent.getStringExtra("Type"))) {
             isSxstMode = true;
             currentSxstId = intent.getStringExtra("ID");
-            binding.nscToggleBtn.setVisibility(GONE);
-            binding.nodeUpdate.setVisibility(GONE);
-            binding.toolsToggleBtn.setVisibility(VISIBLE);
+            binding.nscToggleBtn.setVisibility(VISIBLE);
+            binding.nodeUpdate.setVisibility(VISIBLE);
+            binding.toolsToggleBtn.setVisibility(GONE);
             if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(MapActivity.this)) {
                 getNetworkDataSXST(intent.getStringExtra("ID"), prefManager.getUserType());
             } else {
@@ -1559,11 +1561,20 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
         });
 
         binding.drawLine.setOnClickListener(v -> {
-            if (intent.getStringArrayListExtra("NetworkId").get(0).trim() != null && selectedNodeID != null && newSectionGeoPointList != null && nodeIdX != null && nodeIdY != null && !newSectionGeoPointList.isEmpty() && newSectionGeoPointList.size() > 1) {
+            ArrayList<String> networkIds = intent.getStringArrayListExtra("NetworkId");
+            String selectedNetworkId = isSxstMode ? networkId : (networkIds != null && !networkIds.isEmpty() ? networkIds.get(0).trim() : null);
+
+            if (selectedNetworkId != null && selectedNodeID != null && newSectionGeoPointList != null && nodeIdX != null && nodeIdY != null && !newSectionGeoPointList.isEmpty() && newSectionGeoPointList.size() > 1) {
                 String voltage = !TextUtils.isEmpty(selectedNodeVoltage) ? selectedNodeVoltage : defaultVoltage;
-                sectionDialog = new SectionDeviceDialog(MapActivity.this, newSectionGeoPointList, intent.getStringArrayListExtra("NetworkId").get(0).trim(), selectedNodeID, intent.getStringExtra("ApplicationID"), nodeIdX, nodeIdY, voltage);
-                sectionDialog.setCancelable(false);
-                sectionDialog.show();
+                if (isSxstMode) {
+                    SectionDeviceSXSTDialog sxstSectionDialog = new SectionDeviceSXSTDialog(MapActivity.this, newSectionGeoPointList, selectedNetworkId, selectedNodeID, nodeIdX, nodeIdY, voltage, currentSxstId);
+                    sxstSectionDialog.setCancelable(false);
+                    sxstSectionDialog.show();
+                } else {
+                    sectionDialog = new SectionDeviceDialog(MapActivity.this, newSectionGeoPointList, selectedNetworkId, selectedNodeID, intent.getStringExtra("ApplicationID"), nodeIdX, nodeIdY, voltage);
+                    sectionDialog.setCancelable(false);
+                    sectionDialog.show();
+                }
             } else {
                 Snackbar.make(binding.getRoot(), "Please Select The FromNode!", Snackbar.LENGTH_SHORT).show();
             }
@@ -1632,7 +1643,6 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                 jsonObject.addProperty("UserType", userType);
                 jsonObject.addProperty("type", "ssxt");
                 String url = "SXST/ssxt_networkdata/";
-                Log.d("getNetworkDatasxst: ", jsonObject.toString());
                 ApiInterface apiInterface = RetrofitClient.getClient(MapActivity.this).create(ApiInterface.class);
                 Call<JsonObject> call = apiInterface.getNetworkData(url, jsonObject);
                 call.enqueue(new Callback<JsonObject>() {
@@ -1852,7 +1862,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
 
     @Override
     public void addDevice(JsonObject jsonObject) {
-        if (intent.getStringExtra("Type").equals("NSC")) {
+        if (intent.getStringExtra("Type").equals("NSC") || isSxstMode) {
             if (jsonObject.has("isCancel")) {
                 Args.setNSCSectionValidate(false);
                 Args.setNSCIsSpotloadValidate(false);
@@ -1864,6 +1874,21 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                 Args.setNSCIsTransformerValidate(false);
                 addNewNSCSectionDevices(sectionType, jsonObject);
             }
+        }
+    }
+
+    @Override
+    public void addDevice(String sectionType, JsonObject jsonObject) {
+        if (jsonObject.has("isCancel")) {
+            Args.setNSCSectionValidate(false);
+            Args.setNSCIsSpotloadValidate(false);
+            Args.setNSCIsTransformerValidate(false);
+            clearVertexNode();
+        } else {
+            Args.setNSCSectionValidate(false);
+            Args.setNSCIsSpotloadValidate(false);
+            Args.setNSCIsTransformerValidate(false);
+            addNewNSCSectionDevices(sectionType, jsonObject);
         }
     }
 
@@ -1978,6 +2003,19 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
 
     @Override
     public boolean longPressHelper(GeoPoint p) {
+        if (isSxstMode) {
+            if (!coordinateList.isEmpty() && !newSectionGeoPointList.isEmpty() && selectedNodeID != null && nodeIdX != null && nodeIdY != null) {
+                if (!newSectionGeoPointList.contains(p)) {
+                    coordinateList.add(p);
+                    newSectionGeoPointList.add(p);
+                    addNewSections(coordinateList);
+                }
+            } else {
+                Snackbar snack = Snackbar.make(findViewById(android.R.id.content), "Please select From Node!", Snackbar.LENGTH_LONG);
+                snack.show();
+            }
+            return true;
+        }
         if (Objects.requireNonNull(intent.getStringExtra("Type")).contains("NSC")) {
             if (!newSectionGeoPointList.isEmpty() && !coordinateList.isEmpty() && selectedNodeID != null) {
                 newSectionGeoPointList.add(p);
@@ -1996,7 +2034,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
         progressBarLayout.setProcessText("Add New Section");
         progressBarLayout.setVisibility(View.VISIBLE);
         ApiInterface apiInterface = RetrofitClient.getClient(MapActivity.this).create(ApiInterface.class);
-        Call<JsonObject> call = apiInterface.getNetworkData("NewConnectionData/", jsonObject);
+        Call<JsonObject> call = isSxstMode ? apiInterface.getNetworkData("SXST/ssxt_NewConnectionData/",jsonObject) : apiInterface.getNetworkData("NewConnectionData/", jsonObject);
         call.enqueue(new Callback<JsonObject>() {
             @SuppressLint("SetTextI18n")
             @Override
@@ -2008,37 +2046,37 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                         assert responseData != null;
                         JSONObject responseData1 = new JSONObject(responseData.toString());
 
-                        if (!responseData1.getJSONObject("output").getJSONObject("cables_data2").getJSONArray("features").toString().contains("[]")) {
+                        if (!responseData1.getJSONObject("output").getJSONObject("Cable").getJSONArray("features").toString().contains("[]")) {
                             CableKml = new KmlDocument();
-                            CableKml.parseGeoJSON(String.valueOf(responseData1.getJSONObject("output").getJSONObject("cables_data2")));
+                            CableKml.parseGeoJSON(String.valueOf(responseData1.getJSONObject("output").getJSONObject("Cable")));
                             KmlFeature.Styler styler = new MyKmlStyler(Color.BLUE, binding.map);
                             CableFolderOverLay = (FolderOverlay) CableKml.mKmlRoot.buildOverlay(binding.map, null, null, CableKml);
 
                             //Add Cable
                             KmlDocument kmlDocument = new KmlDocument();
-                            kmlDocument.parseGeoJSON(String.valueOf(responseData1.getJSONObject("output").getJSONObject("cables_data2")));
+                            kmlDocument.parseGeoJSON(String.valueOf(responseData1.getJSONObject("output").getJSONObject("Cable")));
                             FolderOverlay newSection = (FolderOverlay) kmlDocument.mKmlRoot.buildOverlay(binding.map, null, styler, kmlDocument);
                             binding.map.getOverlays().add(newSection);
                             binding.map.invalidate();
                         }
 
-                        if (!responseData1.getJSONObject("output").getJSONObject("oh_data2").getJSONArray("features").toString().contains("[]")) {
+                        if (!responseData1.getJSONObject("output").getJSONObject("Overhead").getJSONArray("features").toString().contains("[]")) {
                             OverHeadKml = new KmlDocument();
-                            OverHeadKml.parseGeoJSON(String.valueOf(responseData1.getJSONObject("output").getJSONObject("oh_data2")));
+                            OverHeadKml.parseGeoJSON(String.valueOf(responseData1.getJSONObject("output").getJSONObject("Overhead")));
                             KmlFeature.Styler styler = new OverHeadKmlStyler(Color.BLUE, binding.map);
                             OverheadFolderOverLay = (FolderOverlay) OverHeadKml.mKmlRoot.buildOverlay(binding.map, null, styler, OverHeadKml);
 
                             //Add Overhead
                             KmlDocument kmlDocument = new KmlDocument();
-                            kmlDocument.parseGeoJSON(String.valueOf(responseData1.getJSONObject("output").getJSONObject("oh_data2")));
+                            kmlDocument.parseGeoJSON(String.valueOf(responseData1.getJSONObject("output").getJSONObject("Overhead")));
                             FolderOverlay newSection = (FolderOverlay) kmlDocument.mKmlRoot.buildOverlay(binding.map, null, styler, kmlDocument);
                             binding.map.getOverlays().add(newSection);
                             binding.map.invalidate();
                         }
 
-                        if (!responseData1.getJSONObject("output").getJSONObject("ohunbal_data2").getJSONArray("features").toString().contains("[]")) {
+                        if (!responseData1.getJSONObject("output").getJSONObject("Unbalance").getJSONArray("features").toString().contains("[]")) {
                             KmlDocument UnBalanceKml = new KmlDocument();
-                            UnBalanceKml.parseGeoJSON(String.valueOf(responseData1.getJSONObject("output").getJSONObject("ohunbal_data2")));
+                            UnBalanceKml.parseGeoJSON(String.valueOf(responseData1.getJSONObject("output").getJSONObject("Unbalance")));
                             KmlFeature.Styler styler = new UnbalanceKmlStyler(Color.BLACK, binding.map);
                             UnBalanceFolderOverLay = (FolderOverlay) UnBalanceKml.mKmlRoot.buildOverlay(binding.map, null, styler, UnBalanceKml);
 
@@ -2047,16 +2085,16 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                             binding.map.invalidate();
                         }
 
-                        if (!responseData1.getJSONObject("output").getJSONObject("dt_data2").getJSONArray("features").toString().contains("[]")) {
+                        if (!responseData1.getJSONObject("output").getJSONObject("Transformer").getJSONArray("features").toString().contains("[]")) {
                             KmlDocument DistributionTransferKml = new KmlDocument();
-                            DistributionTransferKml.parseGeoJSON(responseData1.getJSONObject("output").getJSONObject("dt_data2").toString());
+                            DistributionTransferKml.parseGeoJSON(responseData1.getJSONObject("output").getJSONObject("Transformer").toString());
                             KmlFeature.Styler styler = new TransferKmlStyler(Color.BLUE, binding.map);
                             TwoWindingTransferOverLay = (FolderOverlay) DistributionTransferKml.mKmlRoot.buildOverlay(binding.map, null, styler, DistributionTransferKml);
 
                         }
 
-                        if (!responseData1.getJSONObject("output").getJSONObject("spotload2").getJSONArray("features").toString().contains("[]")) {
-                            JSONObject spotloadObject = responseData1.getJSONObject("output").getJSONObject("spotload2");
+                        if (!responseData1.getJSONObject("output").getJSONObject("SpotLoad").getJSONArray("features").toString().contains("[]")) {
+                            JSONObject spotloadObject = responseData1.getJSONObject("output").getJSONObject("SpotLoad");
                             for (int i = 0; i < spotloadObject.getJSONArray("features").length(); i++) {
                                 JSONObject geometry = spotloadObject.getJSONArray("features").getJSONObject(i).getJSONObject("geometry");
                                 if ("Point".equalsIgnoreCase(geometry.getString("type"))) {
@@ -2066,14 +2104,14 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                                 }
                             }
                             KmlDocument SpotLoadKml = new KmlDocument();
-                            SpotLoadKml.parseGeoJSON(responseData1.getJSONObject("output").getJSONObject("spotload2").toString());
+                            SpotLoadKml.parseGeoJSON(responseData1.getJSONObject("output").getJSONObject("SpotLoad").toString());
                             KmlFeature.Styler styler = new SpotLoadKmlStyler(Color.BLUE, binding.map);
                             SpotLoadOverLay = (FolderOverlay) SpotLoadKml.mKmlRoot.buildOverlay(binding.map, null, styler, SpotLoadKml);
                         }
 
-                        if (!responseData1.getJSONObject("output").getJSONObject("node_data2").getJSONArray("features").toString().contains("[]")) {
+                        if (!responseData1.getJSONObject("output").getJSONObject("Node").getJSONArray("features").toString().contains("[]")) {
                             KmlDocument nodeKml = new KmlDocument();
-                            nodeKml.parseGeoJSON(responseData1.getJSONObject("output").getJSONObject("node_data2").toString());
+                            nodeKml.parseGeoJSON(responseData1.getJSONObject("output").getJSONObject("Node").toString());
                             KmlFeature.Styler styler = new NodeKmlStyler(Color.BLUE, binding.map, polylineMap);
                             nodeOverLay = (FolderOverlay) nodeKml.mKmlRoot.buildOverlay(binding.map, null, styler, nodeKml);
 
@@ -2082,6 +2120,10 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                         }
 
                         clearVertexNode();
+                        if (isSxstMode && prefManager.getUserType() != null && prefManager.getUserType().contains("Edit")
+                                && currentSxstId != null && !currentSxstId.trim().isEmpty()) {
+                            getNetworkDataSXST(currentSxstId, prefManager.getUserType());
+                        }
                         binding.map.invalidate();
 
                     } catch (Exception e) {
@@ -2091,11 +2133,6 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                         ;
                     }
                 } else {
-                    ErrorPdfLogger.logNewConnection(MapActivity.this, "POST", "NewConnectionData/", "HTTP " + response.code() + " Map: " + response.message()
-                            + "UserType : " + prefManager.getUserType()
-                            + "CYMDBNET : " + prefManager.getDBName()
-                            + "url : " + prefManager.getProjectName() + "NewConnectionData/"
-                            + "AccessToken : " + prefManager.getAccessToken());
                     progressBarLayout.setVisibility(View.GONE);
                     clearVertexNode();
                     @SuppressLint("InflateParams") View layout = LayoutInflater.from(MapActivity.this).inflate(R.layout.toast_layout, null);
@@ -2117,7 +2154,6 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
 
             @Override
             public void onFailure(@NonNull Call<JsonObject> call, @NonNull Throwable t) {
-                ErrorPdfLogger.logNewConnection(MapActivity.this, "POST", "NewConnectionData/", Log.getStackTraceString(t));
                 progressBarLayout.setVisibility(View.GONE);
                 clearVertexNode();
                 @SuppressLint("InflateParams") View layout = LayoutInflater.from(MapActivity.this).inflate(R.layout.toast_layout, null);
@@ -2143,21 +2179,20 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
         progressBarLayout.setProcessText("Add New Section");
         progressBarLayout.setVisibility(View.VISIBLE);
         ApiInterface apiInterface = RetrofitClient.getClient(MapActivity.this).create(ApiInterface.class);
-        Call<JsonObject> call = apiInterface.getNetworkData("NewConnectionData/", jsonObject);
+        Call<JsonObject> call = isSxstMode ? apiInterface.getNetworkData("SXST/ssxt_NewConnectionData/",jsonObject) : apiInterface.getNetworkData("NewConnectionData/", jsonObject);
         call.enqueue(new Callback<JsonObject>() {
             @SuppressLint({"SetTextI18n", "SuspiciousIndentation"})
             @Override
             public void onResponse(@NonNull Call<JsonObject> call, @NonNull Response<JsonObject> response) {
                 if (response.code() == 200) {
                     try {
-                        ErrorPdfLogger.logNewConnection(MapActivity.this, "POST", "/NewConnectionData/", "SectionType : " + sectionType);
                         progressBarLayout.setVisibility(View.GONE);
                         JsonObject responseData = response.body();
                         assert responseData != null;
                         JSONObject responseData1 = new JSONObject(responseData.toString());
 
-                        if (!responseData1.getJSONObject("output").getJSONObject("cables_data2").getJSONArray("features").toString().contains("[]")) {
-                            JSONObject cableObject = responseData1.getJSONObject("output").getJSONObject("cables_data2");
+                        if (!responseData1.getJSONObject("output").getJSONObject("Cable").getJSONArray("features").toString().contains("[]")) {
+                            JSONObject cableObject = responseData1.getJSONObject("output").getJSONObject("Cable");
                             for (int i = 0; i < cableObject.getJSONArray("features").length(); i++) {
                                 JSONObject geometry = cableObject.getJSONArray("features").getJSONObject(i).getJSONObject("geometry");
                                 if ("LineString".equalsIgnoreCase(geometry.getString("type"))) {
@@ -2179,13 +2214,13 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                             }
                             KmlFeature.Styler styler = new MyKmlStyler(Color.BLUE, binding.map);
                             if (CableKml != null) {
-                                CableKml.parseGeoJSON(String.valueOf(responseData1.getJSONObject("output").getJSONObject("cables_data2")));
+                                CableKml.parseGeoJSON(String.valueOf(responseData1.getJSONObject("output").getJSONObject("Cable")));
                                 FolderOverlay folderOverlay = (FolderOverlay) CableKml.mKmlRoot.buildOverlay(binding.map, null, styler, CableKml);
                                 CableFolderOverLay.add(folderOverlay);
                                 binding.map.invalidate();
                             } else {
                                 CableKml = new KmlDocument();
-                                CableKml.parseGeoJSON(String.valueOf(responseData1.getJSONObject("output").getJSONObject("cables_data2")));
+                                CableKml.parseGeoJSON(String.valueOf(responseData1.getJSONObject("output").getJSONObject("Cable")));
                                 CableFolderOverLay = (FolderOverlay) CableKml.mKmlRoot.buildOverlay(binding.map, null, styler, CableKml);
                                 binding.map.getOverlays().add(CableFolderOverLay);
                                 binding.map.invalidate();
@@ -2195,7 +2230,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
 
                             for (int i = 0; i < continentList.size(); i++) {
                                 if (continentList.get(i).getName().contains("Cable")) {
-                                    DType type = new DType(responseData1.getJSONObject("output").getJSONObject("cables_data2").getJSONArray("features").getJSONObject(0).getJSONObject("properties").getString("SectionId"), Integer.parseInt(responseData1.getJSONObject("output").getJSONObject("cables_data2").getJSONArray("features").getJSONObject(0).getJSONObject("properties").getString("DeviceType")));
+                                    DType type = new DType(responseData1.getJSONObject("output").getJSONObject("Cable").getJSONArray("features").getJSONObject(0).getJSONObject("properties").getString("SectionId"), Integer.parseInt(responseData1.getJSONObject("output").getJSONObject("Cable").getJSONArray("features").getJSONObject(0).getJSONObject("properties").getString("DeviceType")));
                                     continentList.get(i).getDeviceList().add(type);
                                     continentList.get(i).setName("Cable" + " " + "(" + continentList.get(i).getDeviceList().size() + ")");
                                     isCable = true;
@@ -2204,7 +2239,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
 
                             if (!isCable) {
                                 ArrayList<DType> list = new ArrayList<>();
-                                DType type = new DType(responseData1.getJSONObject("output").getJSONObject("cables_data2").getJSONArray("features").getJSONObject(0).getJSONObject("properties").getString("SectionId"), Integer.parseInt(responseData1.getJSONObject("output").getJSONObject("cables_data2").getJSONArray("features").getJSONObject(0).getJSONObject("properties").getString("DeviceType")));
+                                DType type = new DType(responseData1.getJSONObject("output").getJSONObject("Cable").getJSONArray("features").getJSONObject(0).getJSONObject("properties").getString("SectionId"), Integer.parseInt(responseData1.getJSONObject("output").getJSONObject("Cable").getJSONArray("features").getJSONObject(0).getJSONObject("properties").getString("DeviceType")));
                                 list.add(type);
                                 Continent continent = new Continent("Cable" + " " + "(" + list.size() + ")", list);
                                 continentList.add(continent);
@@ -2215,8 +2250,8 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
 
                         }
 
-                        if (!responseData1.getJSONObject("output").getJSONObject("oh_data2").getJSONArray("features").toString().contains("[]")) {
-                            JSONObject ohObject = responseData1.getJSONObject("output").getJSONObject("oh_data2");
+                        if (!responseData1.getJSONObject("output").getJSONObject("Overhead").getJSONArray("features").toString().contains("[]")) {
+                            JSONObject ohObject = responseData1.getJSONObject("output").getJSONObject("Overhead");
                             for (int i = 0; i < ohObject.getJSONArray("features").length(); i++) {
                                 JSONObject geometry = ohObject.getJSONArray("features").getJSONObject(i).getJSONObject("geometry");
                                 if ("LineString".equalsIgnoreCase(geometry.getString("type"))) {
@@ -2238,13 +2273,13 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                             }
                             KmlFeature.Styler styler = new OverHeadKmlStyler(Color.BLUE, binding.map);
                             if (OverHeadKml != null) {
-                                OverHeadKml.parseGeoJSON(String.valueOf(responseData1.getJSONObject("output").getJSONObject("oh_data2")));
+                                OverHeadKml.parseGeoJSON(String.valueOf(responseData1.getJSONObject("output").getJSONObject("Overhead")));
                                 FolderOverlay folderOverlay = (FolderOverlay) OverHeadKml.mKmlRoot.buildOverlay(binding.map, null, styler, OverHeadKml);
                                 OverheadFolderOverLay.add(folderOverlay);
                                 binding.map.invalidate();
                             } else {
                                 OverHeadKml = new KmlDocument();
-                                OverHeadKml.parseGeoJSON(String.valueOf(responseData1.getJSONObject("output").getJSONObject("oh_data2")));
+                                OverHeadKml.parseGeoJSON(String.valueOf(responseData1.getJSONObject("output").getJSONObject("Overhead")));
                                 OverheadFolderOverLay = (FolderOverlay) OverHeadKml.mKmlRoot.buildOverlay(binding.map, null, styler, OverHeadKml);
                                 binding.map.getOverlays().add(OverheadFolderOverLay);
                                 binding.map.invalidate();
@@ -2254,7 +2289,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
 
                             for (int i = 0; i < continentList.size(); i++) {
                                 if (continentList.get(i).getName().contains("Overhead Balance")) {
-                                    DType type = new DType(responseData1.getJSONObject("output").getJSONObject("oh_data2").getJSONArray("features").getJSONObject(0).getJSONObject("properties").getString("SectionId"), Integer.parseInt(responseData1.getJSONObject("output").getJSONObject("oh_data2").getJSONArray("features").getJSONObject(0).getJSONObject("properties").getString("DeviceType")));
+                                    DType type = new DType(responseData1.getJSONObject("output").getJSONObject("Overhead").getJSONArray("features").getJSONObject(0).getJSONObject("properties").getString("SectionId"), Integer.parseInt(responseData1.getJSONObject("output").getJSONObject("Overhead").getJSONArray("features").getJSONObject(0).getJSONObject("properties").getString("DeviceType")));
                                     continentList.get(i).getDeviceList().add(type);
                                     continentList.get(i).setName("Overhead Balance" + " " + "(" + continentList.get(i).getDeviceList().size() + ")");
                                     isOverhead = true;
@@ -2263,7 +2298,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
 
                             if (!isOverhead) {
                                 ArrayList<DType> list = new ArrayList<>();
-                                DType type = new DType(responseData1.getJSONObject("output").getJSONObject("oh_data2").getJSONArray("features").getJSONObject(0).getJSONObject("properties").getString("SectionId"), Integer.parseInt(responseData1.getJSONObject("output").getJSONObject("oh_data2").getJSONArray("features").getJSONObject(0).getJSONObject("properties").getString("DeviceType")));
+                                DType type = new DType(responseData1.getJSONObject("output").getJSONObject("Overhead").getJSONArray("features").getJSONObject(0).getJSONObject("properties").getString("SectionId"), Integer.parseInt(responseData1.getJSONObject("output").getJSONObject("Overhead").getJSONArray("features").getJSONObject(0).getJSONObject("properties").getString("DeviceType")));
                                 list.add(type);
                                 Continent continent = new Continent("Overhead Balance" + " " + "(" + list.size() + ")", list);
                                 continentList.add(continent);
@@ -2274,8 +2309,8 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
 
                         }
 
-                        if (!responseData1.getJSONObject("output").getJSONObject("ohunbal_data2").getJSONArray("features").toString().contains("[]")) {
-                            JSONObject unbalanceObject = responseData1.getJSONObject("output").getJSONObject("ohunbal_data2");
+                        if (!responseData1.getJSONObject("output").getJSONObject("Unbalance").getJSONArray("features").toString().contains("[]")) {
+                            JSONObject unbalanceObject = responseData1.getJSONObject("output").getJSONObject("Unbalance");
                             for (int i = 0; i < unbalanceObject.getJSONArray("features").length(); i++) {
                                 JSONObject geometry = unbalanceObject.getJSONArray("features").getJSONObject(i).getJSONObject("geometry");
                                 if ("LineString".equalsIgnoreCase(geometry.getString("type"))) {
@@ -2297,14 +2332,14 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                             }
 
                             if (UnBalancedKml != null) {
-                                UnBalancedKml.parseGeoJSON(String.valueOf(responseData1.getJSONObject("output").getJSONObject("ohunbal_data2")));
+                                UnBalancedKml.parseGeoJSON(String.valueOf(responseData1.getJSONObject("output").getJSONObject("Unbalance")));
                                 KmlFeature.Styler styler = new UnbalanceKmlStyler(Color.BLACK, binding.map);
                                 FolderOverlay folderOverlay = (FolderOverlay) UnBalancedKml.mKmlRoot.buildOverlay(binding.map, null, styler, UnBalancedKml);
                                 UnBalanceFolderOverLay.add(folderOverlay);
                                 binding.map.invalidate();
                             } else {
                                 UnBalancedKml = new KmlDocument();
-                                UnBalancedKml.parseGeoJSON(String.valueOf(responseData1.getJSONObject("output").getJSONObject("ohunbal_data2")));
+                                UnBalancedKml.parseGeoJSON(String.valueOf(responseData1.getJSONObject("output").getJSONObject("Unbalance")));
                                 KmlFeature.Styler styler = new UnbalanceKmlStyler(Color.BLACK, binding.map);
                                 UnBalanceFolderOverLay = (FolderOverlay) UnBalancedKml.mKmlRoot.buildOverlay(binding.map, null, styler, UnBalancedKml);
                                 binding.map.getOverlays().add(UnBalanceFolderOverLay);
@@ -2315,7 +2350,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
 
                             for (int i = 0; i < continentList.size(); i++) {
                                 if (continentList.get(i).getName().contains("Unbalance")) {
-                                    DType type = new DType(responseData1.getJSONObject("output").getJSONObject("ohunbal_data2").getJSONArray("features").getJSONObject(0).getJSONObject("properties").getString("SectionId"), Integer.parseInt(responseData1.getJSONObject("output").getJSONObject("ohunbal_data2").getJSONArray("features").getJSONObject(0).getJSONObject("properties").getString("DeviceType")));
+                                    DType type = new DType(responseData1.getJSONObject("output").getJSONObject("Unbalance").getJSONArray("features").getJSONObject(0).getJSONObject("properties").getString("SectionId"), Integer.parseInt(responseData1.getJSONObject("output").getJSONObject("Unbalance").getJSONArray("features").getJSONObject(0).getJSONObject("properties").getString("DeviceType")));
                                     continentList.get(i).getDeviceList().add(type);
                                     continentList.get(i).setName("Unbalance" + " " + "(" + continentList.get(i).getDeviceList().size() + ")");
                                     isUnBalenced = true;
@@ -2324,7 +2359,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
 
                             if (!isUnBalenced) {
                                 ArrayList<DType> list = new ArrayList<>();
-                                DType type = new DType(responseData1.getJSONObject("output").getJSONObject("ohunbal_data2").getJSONArray("features").getJSONObject(0).getJSONObject("properties").getString("SectionId"), Integer.parseInt(responseData1.getJSONObject("output").getJSONObject("ohunbal_data2").getJSONArray("features").getJSONObject(0).getJSONObject("properties").getString("DeviceType")));
+                                DType type = new DType(responseData1.getJSONObject("output").getJSONObject("Unbalance").getJSONArray("features").getJSONObject(0).getJSONObject("properties").getString("SectionId"), Integer.parseInt(responseData1.getJSONObject("output").getJSONObject("Unbalance").getJSONArray("features").getJSONObject(0).getJSONObject("properties").getString("DeviceType")));
                                 list.add(type);
                                 Continent continent = new Continent("Unbalance" + " " + "(" + list.size() + ")", list);
                                 continentList.add(continent);
@@ -2335,8 +2370,8 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
 
                         }
 
-                        if (!responseData1.getJSONObject("output").getJSONObject("dt_data2").getJSONArray("features").toString().contains("[]")) {
-                            JSONObject dtObject = responseData1.getJSONObject("output").getJSONObject("dt_data2");
+                        if (!responseData1.getJSONObject("output").getJSONObject("Transformer").getJSONArray("features").toString().contains("[]")) {
+                            JSONObject dtObject = responseData1.getJSONObject("output").getJSONObject("Transformer");
                             for (int i = 0; i < dtObject.getJSONArray("features").length(); i++) {
                                 JSONObject geometry = dtObject.getJSONArray("features").getJSONObject(i).getJSONObject("geometry");
                                 if ("Point".equalsIgnoreCase(geometry.getString("type"))) {
@@ -2346,13 +2381,13 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                                 }
                             }
                             if (TwoWindingTransformerKml != null) {
-                                TwoWindingTransformerKml.parseGeoJSON(responseData1.getJSONObject("output").getJSONObject("dt_data2").toString());
+                                TwoWindingTransformerKml.parseGeoJSON(responseData1.getJSONObject("output").getJSONObject("Transformer").toString());
                                 KmlFeature.Styler styler = new TransferKmlStyler(Color.BLUE, binding.map);
                                 FolderOverlay folderOverlay = (FolderOverlay) TwoWindingTransformerKml.mKmlRoot.buildOverlay(binding.map, null, styler, TwoWindingTransformerKml);
                                 TwoWindingTransferOverLay.add(folderOverlay);
                             } else {
                                 TwoWindingTransformerKml = new KmlDocument();
-                                TwoWindingTransformerKml.parseGeoJSON(responseData1.getJSONObject("output").getJSONObject("dt_data2").toString());
+                                TwoWindingTransformerKml.parseGeoJSON(responseData1.getJSONObject("output").getJSONObject("Transformer").toString());
                                 KmlFeature.Styler styler = new TransferKmlStyler(Color.BLUE, binding.map);
                                 TwoWindingTransferOverLay = (FolderOverlay) TwoWindingTransformerKml.mKmlRoot.buildOverlay(binding.map, null, styler, TwoWindingTransformerKml);
                             }
@@ -2361,7 +2396,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
 
                             for (int i = 0; i < continentList.size(); i++) {
                                 if (continentList.get(i).getName().contains("Two-Winding Transformer")) {
-                                    DType type = new DType(responseData1.getJSONObject("output").getJSONObject("dt_data2").getJSONArray("features").getJSONObject(0).getJSONObject("properties").getString("DeviceNumber"), Integer.parseInt(responseData1.getJSONObject("output").getJSONObject("dt_data2").getJSONArray("features").getJSONObject(0).getJSONObject("properties").getString("DeviceType")));
+                                    DType type = new DType(responseData1.getJSONObject("output").getJSONObject("Transformer").getJSONArray("features").getJSONObject(0).getJSONObject("properties").getString("DeviceNumber"), Integer.parseInt(responseData1.getJSONObject("output").getJSONObject("Transformer").getJSONArray("features").getJSONObject(0).getJSONObject("properties").getString("DeviceType")));
                                     continentList.get(i).getDeviceList().add(type);
                                     continentList.get(i).setName("Two-Winding Transformer" + " " + "(" + continentList.get(i).getDeviceList().size() + ")");
                                     isTransformer = true;
@@ -2370,7 +2405,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
 
                             if (!isTransformer) {
                                 ArrayList<DType> list = new ArrayList<>();
-                                DType type = new DType(responseData1.getJSONObject("output").getJSONObject("dt_data2").getJSONArray("features").getJSONObject(0).getJSONObject("properties").getString("DeviceNumber"), Integer.parseInt(responseData1.getJSONObject("output").getJSONObject("dt_data2").getJSONArray("features").getJSONObject(0).getJSONObject("properties").getString("DeviceType")));
+                                DType type = new DType(responseData1.getJSONObject("output").getJSONObject("Transformer").getJSONArray("features").getJSONObject(0).getJSONObject("properties").getString("DeviceNumber"), Integer.parseInt(responseData1.getJSONObject("output").getJSONObject("Transformer").getJSONArray("features").getJSONObject(0).getJSONObject("properties").getString("DeviceType")));
                                 list.add(type);
                                 Continent continent = new Continent("Two-Winding Transformer" + " " + "(" + list.size() + ")", list);
                                 continentList.add(continent);
@@ -2380,8 +2415,8 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                             binding.navigationmenu.setAdapter(adapter);
                         }
 
-                        if (!responseData1.getJSONObject("output").getJSONObject("spotload2").getJSONArray("features").toString().contains("[]")) {
-                            JSONObject spotloadObject = responseData1.getJSONObject("output").getJSONObject("spotload2");
+                        if (!responseData1.getJSONObject("output").getJSONObject("SpotLoad").getJSONArray("features").toString().contains("[]")) {
+                            JSONObject spotloadObject = responseData1.getJSONObject("output").getJSONObject("SpotLoad");
                             for (int i = 0; i < spotloadObject.getJSONArray("features").length(); i++) {
                                 JSONObject geometry = spotloadObject.getJSONArray("features").getJSONObject(i).getJSONObject("geometry");
                                 if ("Point".equalsIgnoreCase(geometry.getString("type"))) {
@@ -2391,13 +2426,13 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                                 }
                             }
                             if (SpotloadKml != null) {
-                                SpotloadKml.parseGeoJSON(responseData1.getJSONObject("output").getJSONObject("spotload2").toString());
+                                SpotloadKml.parseGeoJSON(responseData1.getJSONObject("output").getJSONObject("SpotLoad").toString());
                                 KmlFeature.Styler styler = new SpotLoadKmlStyler(Color.BLUE, binding.map);
                                 FolderOverlay folderOverlay = (FolderOverlay) SpotloadKml.mKmlRoot.buildOverlay(binding.map, null, styler, SpotloadKml);
                                 SpotLoadOverLay.add(folderOverlay);
                             } else {
                                 SpotloadKml = new KmlDocument();
-                                SpotloadKml.parseGeoJSON(responseData1.getJSONObject("output").getJSONObject("spotload2").toString());
+                                SpotloadKml.parseGeoJSON(responseData1.getJSONObject("output").getJSONObject("SpotLoad").toString());
                                 KmlFeature.Styler styler = new SpotLoadKmlStyler(Color.BLUE, binding.map);
                                 SpotLoadOverLay = (FolderOverlay) SpotloadKml.mKmlRoot.buildOverlay(binding.map, null, styler, SpotloadKml);
                             }
@@ -2406,7 +2441,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
 
                             for (int i = 0; i < continentList.size(); i++) {
                                 if (continentList.get(i).getName().contains("SpotLoad")) {
-                                    DType type = new DType(responseData1.getJSONObject("output").getJSONObject("spotload2").getJSONArray("features").getJSONObject(0).getJSONObject("properties").getString("DeviceNumber"), Integer.parseInt(responseData1.getJSONObject("output").getJSONObject("spotload2").getJSONArray("features").getJSONObject(0).getJSONObject("properties").getString("DeviceType")));
+                                    DType type = new DType(responseData1.getJSONObject("output").getJSONObject("SpotLoad").getJSONArray("features").getJSONObject(0).getJSONObject("properties").getString("DeviceNumber"), Integer.parseInt(responseData1.getJSONObject("output").getJSONObject("SpotLoad").getJSONArray("features").getJSONObject(0).getJSONObject("properties").getString("DeviceType")));
                                     continentList.get(i).getDeviceList().add(type);
                                     continentList.get(i).setName("SpotLoad" + " " + "(" + continentList.get(i).getDeviceList().size() + ")");
                                     isSpotload = true;
@@ -2415,7 +2450,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
 
                             if (!isSpotload) {
                                 ArrayList<DType> list = new ArrayList<>();
-                                DType type = new DType(responseData1.getJSONObject("output").getJSONObject("spotload2").getJSONArray("features").getJSONObject(0).getJSONObject("properties").getString("DeviceNumber"), Integer.parseInt(responseData1.getJSONObject("output").getJSONObject("spotload2").getJSONArray("features").getJSONObject(0).getJSONObject("properties").getString("DeviceType")));
+                                DType type = new DType(responseData1.getJSONObject("output").getJSONObject("SpotLoad").getJSONArray("features").getJSONObject(0).getJSONObject("properties").getString("DeviceNumber"), Integer.parseInt(responseData1.getJSONObject("output").getJSONObject("SpotLoad").getJSONArray("features").getJSONObject(0).getJSONObject("properties").getString("DeviceType")));
                                 list.add(type);
                                 Continent continent = new Continent("SpotLoad" + " " + "(" + list.size() + ")", list);
                                 continentList.add(continent);
@@ -2443,8 +2478,8 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                             }
                         }
 
-                        if (!responseData1.getJSONObject("output").getJSONObject("sectionnodev").getJSONArray("features").toString().contains("[]")) {
-                            JSONObject sectionNodeObject = responseData1.getJSONObject("output").getJSONObject("sectionnodev");
+                        if (!responseData1.getJSONObject("output").getJSONObject("Section").getJSONArray("features").toString().contains("[]")) {
+                            JSONObject sectionNodeObject = responseData1.getJSONObject("output").getJSONObject("Section");
                             for (int i = 0; i < sectionNodeObject.getJSONArray("features").length(); i++) {
                                 JSONObject geometry = sectionNodeObject.getJSONArray("features").getJSONObject(i).getJSONObject("geometry");
                                 if ("LineString".equalsIgnoreCase(geometry.getString("type"))) {
@@ -2511,8 +2546,8 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                             binding.map.invalidate();
                         }
 
-                        if (!responseData1.getJSONObject("output").getJSONObject("node_data2").getJSONArray("features").toString().contains("[]")) {
-                            JSONObject nodeObject = responseData1.getJSONObject("output").getJSONObject("node_data2");
+                        if (!responseData1.getJSONObject("output").getJSONObject("Node").getJSONArray("features").toString().contains("[]")) {
+                            JSONObject nodeObject = responseData1.getJSONObject("output").getJSONObject("Node");
                             for (int i = 0; i < nodeObject.getJSONArray("features").length(); i++) {
                                 JSONObject geometry = nodeObject.getJSONArray("features").getJSONObject(i).getJSONObject("geometry");
                                 if ("Point".equalsIgnoreCase(geometry.getString("type"))) {
@@ -2522,7 +2557,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                                 }
                             }
                             if (NodeKml != null) {
-                                NodeKml.parseGeoJSON(responseData1.getJSONObject("output").getJSONObject("node_data2").toString());
+                                NodeKml.parseGeoJSON(responseData1.getJSONObject("output").getJSONObject("Node").toString());
                                 KmlFeature.Styler styler = new NodeKmlStyler(Color.BLUE, binding.map, polylineMap);
                                 FolderOverlay folderOverlay = (FolderOverlay) NodeKml.mKmlRoot.buildOverlay(binding.map, null, styler, NodeKml);
                                 if (nodeOverLay != null) {
@@ -2533,7 +2568,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                                 binding.map.invalidate();
                             } else {
                                 NodeKml = new KmlDocument();
-                                NodeKml.parseGeoJSON(responseData1.getJSONObject("output").getJSONObject("node_data2").toString());
+                                NodeKml.parseGeoJSON(responseData1.getJSONObject("output").getJSONObject("Node").toString());
                                 KmlFeature.Styler styler = new NodeKmlStyler(Color.BLUE, binding.map, polylineMap);
                                 nodeOverLay = (FolderOverlay) NodeKml.mKmlRoot.buildOverlay(binding.map, null, styler, NodeKml);
                                 binding.map.getOverlays().add(nodeOverLay);
@@ -2554,12 +2589,6 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
 
                     }
                 } else {
-                    ErrorPdfLogger.logNewConnection(
-                            MapActivity.this,
-                            "POST",
-                            "/NewConnectionData/",
-                            "HTTP " + response.code() + " : " + response.message()
-                    );
                     isrEnabled = false;
                     popupMenu.getMenu().findItem(R.id.feasibility_after).setEnabled(false);
                     popupMenu.getMenu().findItem(R.id.feasibility_after).setVisible(false);
@@ -2589,12 +2618,6 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
             @SuppressLint("SuspiciousIndentation")
             @Override
             public void onFailure(@NonNull Call<JsonObject> call, @NonNull Throwable t) {
-                ErrorPdfLogger.logNewConnection(
-                        MapActivity.this,
-                        "POST",
-                        "/NewConnectionData/",
-                        Log.getStackTraceString(t)
-                );
                 isrEnabled = false;
                 popupMenu.getMenu().findItem(R.id.feasibility_after).setEnabled(false);
                 popupMenu.getMenu().findItem(R.id.feasibility_after).setVisible(false);
@@ -8344,23 +8367,22 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                     object = jsonObject.getJSONObject("output");
                     JSONObject[] layers = new JSONObject[]{
                             object.optJSONObject("HEADNODE"),
-                            object.optJSONObject("cables_data2"),
-                            object.optJSONObject("oh_data2"),
-                            object.optJSONObject("ohunbal_data2"),
-                            object.optJSONObject("sectionnodev"),
-                            object.optJSONObject("reclosuredev"),
-                            object.optJSONObject("cb_data2"),
-                            object.optJSONObject("dt_data2"),
-                            object.optJSONObject("fuse_data2"),
-                            object.optJSONObject("switch_data2"),
+                            object.optJSONObject("Cable"),
+                            object.optJSONObject("Overhead"),
+                            object.optJSONObject("Unbalance"),
+                            object.optJSONObject("Section"),
+                            object.optJSONObject("Breaker"),
+                            object.optJSONObject("Transformer"),
+                            object.optJSONObject("Fuse"),
+                            object.optJSONObject("Switch"),
                             object.optJSONObject("shunt_capacitor2"),
-                            object.optJSONObject("spotload2"),
-                            object.optJSONObject("node_data2"),
-                            object.optJSONObject("reclosuredev"),
-                            object.optJSONObject("photovoltaic"),
-                            object.optJSONObject("battery"),
+                            object.optJSONObject("SpotLoad"),
+                            object.optJSONObject("Node"),
+                            object.optJSONObject("Recloser"),
+                            object.optJSONObject("Photovoltaic"),
+                            object.optJSONObject("Battery"),
                             object.optJSONObject("Reactor"),
-                            object.optJSONObject("wind"),
+                            object.optJSONObject("Wind"),
                             object.optJSONObject("Bus"),
                             object.optJSONObject("intermediatepoint")
                     };
@@ -8447,7 +8469,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                         }
                     }
 
-                    if (!object.getJSONObject("cables_data2").getJSONArray("features").toString().contains("[]") || !object.getJSONObject("oh_data2").getJSONArray("features").toString().contains("[]") || !object.getJSONObject("oh_data2").getJSONArray("features").toString().contains("[]") || !object.getJSONObject("HEADNODE").getJSONArray("features").toString().contains("[]")) {
+                    if (!object.getJSONObject("Cable").getJSONArray("features").toString().contains("[]") || !object.getJSONObject("Overhead").getJSONArray("features").toString().contains("[]") || !object.getJSONObject("Overhead").getJSONArray("features").toString().contains("[]") || !object.getJSONObject("HEADNODE").getJSONArray("features").toString().contains("[]")) {
 
                         if (!object.getJSONObject("HEADNODE").getJSONArray("features").toString().equals("[]")) {
                             if (sourceKml != null) {
@@ -8493,9 +8515,9 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                             }
                         }
 
-                        if (!object.getJSONObject("cables_data2").getJSONArray("features").toString().equals("[]")) {
+                        if (!object.getJSONObject("Cable").getJSONArray("features").toString().equals("[]")) {
                             if (CableKml != null) {
-                                CableKml.parseGeoJSON(object.getJSONObject("cables_data2").toString());
+                                CableKml.parseGeoJSON(object.getJSONObject("Cable").toString());
                                 KmlFeature.Styler styler = new MyKmlStyler(Color.BLUE, binding.map);
 
                                 FolderOverlay folderOverlay = (FolderOverlay) CableKml.mKmlRoot.buildOverlay(binding.map, null, styler, CableKml);
@@ -8503,32 +8525,32 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
 
                                 for (int i = 0; i < continentList.size(); i++) {
                                     if (continentList.get(i).getName().contains("Cable")) {
-                                        for (int j = 0; j < object.getJSONObject("cables_data2").getJSONArray("features").length(); j++) {
-                                            DType type = new DType(object.getJSONObject("cables_data2").getJSONArray("features").getJSONObject(j).getJSONObject("properties").getString("SectionId"), Integer.parseInt(object.getJSONObject("cables_data2").getJSONArray("features").getJSONObject(j).getJSONObject("properties").getString("DeviceType")));
+                                        for (int j = 0; j < object.getJSONObject("Cable").getJSONArray("features").length(); j++) {
+                                            DType type = new DType(object.getJSONObject("Cable").getJSONArray("features").getJSONObject(j).getJSONObject("properties").getString("SectionId"), Integer.parseInt(object.getJSONObject("Cable").getJSONArray("features").getJSONObject(j).getJSONObject("properties").getString("DeviceType")));
                                             continentList.get(i).getDeviceList().add(type);
                                             continentList.get(i).setName("Cable" + " " + "(" + continentList.get(i).getDeviceList().size() + ")");
                                         }
                                     }
                                 }
 
-                                for (int j = 0; j < object.getJSONObject("cables_data2").getJSONArray("features").length(); j++) {
-                                    CaObject.getJSONArray("features").put(object.getJSONObject("cables_data2").getJSONArray("features").get(j));
+                                for (int j = 0; j < object.getJSONObject("Cable").getJSONArray("features").length(); j++) {
+                                    CaObject.getJSONArray("features").put(object.getJSONObject("Cable").getJSONArray("features").get(j));
                                 }
 
                             } else {
-                                CaObject = new JSONObject(object.getJSONObject("cables_data2").toString());
+                                CaObject = new JSONObject(object.getJSONObject("Cable").toString());
                                 CableKml = new KmlDocument();
-                                CableKml.parseGeoJSON(object.getJSONObject("cables_data2").toString());
+                                CableKml.parseGeoJSON(object.getJSONObject("Cable").toString());
                                 KmlFeature.Styler styler = new MyKmlStyler(Color.BLUE, binding.map);
                                 CableFolderOverLay = (FolderOverlay) CableKml.mKmlRoot.buildOverlay(binding.map, null, styler, CableKml);
 
                                 ArrayList<DType> list = new ArrayList<>();
                                 DType type;
                                 DeviceName deviceName;
-                                for (int i = 0; i < object.getJSONObject("cables_data2").getJSONArray("features").length(); i++) {
-                                    type = new DType(object.getJSONObject("cables_data2").getJSONArray("features").getJSONObject(i).getJSONObject("properties").getString("DeviceNumber"), Integer.parseInt(object.getJSONObject("cables_data2").getJSONArray("features").getJSONObject(i).getJSONObject("properties").getString("DeviceType")));
+                                for (int i = 0; i < object.getJSONObject("Cable").getJSONArray("features").length(); i++) {
+                                    type = new DType(object.getJSONObject("Cable").getJSONArray("features").getJSONObject(i).getJSONObject("properties").getString("DeviceNumber"), Integer.parseInt(object.getJSONObject("Cable").getJSONArray("features").getJSONObject(i).getJSONObject("properties").getString("DeviceType")));
                                     list.add(type);
-                                    deviceName = new DeviceName(object.getJSONObject("cables_data2").getJSONArray("features").getJSONObject(i).getJSONObject("properties").getString("DeviceNumber"), object.getJSONObject("cables_data2").getJSONArray("features").getJSONObject(i).getJSONObject("properties").getString("DeviceType"));
+                                    deviceName = new DeviceName(object.getJSONObject("Cable").getJSONArray("features").getJSONObject(i).getJSONObject("properties").getString("DeviceNumber"), object.getJSONObject("Cable").getJSONArray("features").getJSONObject(i).getJSONObject("properties").getString("DeviceType"));
                                     mList.add(deviceName);
                                 }
                                 Continent continent = new Continent("Cable" + " " + "(" + list.size() + ")", list);
@@ -8536,40 +8558,40 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                             }
                         }
 
-                        if (!object.getJSONObject("oh_data2").getJSONArray("features").toString().equals("[]")) {
+                        if (!object.getJSONObject("Overhead").getJSONArray("features").toString().equals("[]")) {
                             if (OverHeadKml != null) {
-                                OverHeadKml.parseGeoJSON(object.getJSONObject("oh_data2").toString());
+                                OverHeadKml.parseGeoJSON(object.getJSONObject("Overhead").toString());
                                 KmlFeature.Styler styler = new OverHeadKmlStyler(Color.BLUE, binding.map);
                                 FolderOverlay folderOverlay = (FolderOverlay) OverHeadKml.mKmlRoot.buildOverlay(binding.map, null, styler, OverHeadKml);
                                 OverheadFolderOverLay.add(folderOverlay);
 
                                 for (int i = 0; i < continentList.size(); i++) {
                                     if (continentList.get(i).getName().contains("Overhead Balance")) {
-                                        for (int j = 0; j < object.getJSONObject("oh_data2").getJSONArray("features").length(); j++) {
-                                            DType type = new DType(object.getJSONObject("oh_data2").getJSONArray("features").getJSONObject(j).getJSONObject("properties").getString("SectionId"), Integer.parseInt(object.getJSONObject("oh_data2").getJSONArray("features").getJSONObject(j).getJSONObject("properties").getString("DeviceType")));
+                                        for (int j = 0; j < object.getJSONObject("Overhead").getJSONArray("features").length(); j++) {
+                                            DType type = new DType(object.getJSONObject("Overhead").getJSONArray("features").getJSONObject(j).getJSONObject("properties").getString("SectionId"), Integer.parseInt(object.getJSONObject("Overhead").getJSONArray("features").getJSONObject(j).getJSONObject("properties").getString("DeviceType")));
                                             continentList.get(i).getDeviceList().add(type);
                                             continentList.get(i).setName("Overhead Balance" + " " + "(" + continentList.get(i).getDeviceList().size() + ")");
                                         }
                                     }
                                 }
 
-                                for (int j = 0; j < object.getJSONObject("oh_data2").getJSONArray("features").length(); j++) {
-                                    OhObject.getJSONArray("features").put(object.getJSONObject("oh_data2").getJSONArray("features").get(j));
+                                for (int j = 0; j < object.getJSONObject("Overhead").getJSONArray("features").length(); j++) {
+                                    OhObject.getJSONArray("features").put(object.getJSONObject("Overhead").getJSONArray("features").get(j));
                                 }
 
                             } else {
-                                OhObject = new JSONObject(object.getJSONObject("oh_data2").toString());
+                                OhObject = new JSONObject(object.getJSONObject("Overhead").toString());
                                 OverHeadKml = new KmlDocument();
-                                OverHeadKml.parseGeoJSON(object.getJSONObject("oh_data2").toString());
+                                OverHeadKml.parseGeoJSON(object.getJSONObject("Overhead").toString());
                                 KmlFeature.Styler styler = new OverHeadKmlStyler(Color.BLUE, binding.map);
                                 OverheadFolderOverLay = (FolderOverlay) OverHeadKml.mKmlRoot.buildOverlay(binding.map, null, styler, OverHeadKml);
 
                                 ArrayList<DType> list = new ArrayList<>();
                                 DType type;
-                                for (int i = 0; i < object.getJSONObject("oh_data2").getJSONArray("features").length(); i++) {
-                                    type = new DType(object.getJSONObject("oh_data2").getJSONArray("features").getJSONObject(i).getJSONObject("properties").getString("DeviceNumber"), Integer.parseInt(object.getJSONObject("oh_data2").getJSONArray("features").getJSONObject(i).getJSONObject("properties").getString("DeviceType")));
+                                for (int i = 0; i < object.getJSONObject("Overhead").getJSONArray("features").length(); i++) {
+                                    type = new DType(object.getJSONObject("Overhead").getJSONArray("features").getJSONObject(i).getJSONObject("properties").getString("DeviceNumber"), Integer.parseInt(object.getJSONObject("Overhead").getJSONArray("features").getJSONObject(i).getJSONObject("properties").getString("DeviceType")));
                                     list.add(type);
-                                    DeviceName deviceName = new DeviceName(object.getJSONObject("oh_data2").getJSONArray("features").getJSONObject(i).getJSONObject("properties").getString("DeviceNumber"), object.getJSONObject("oh_data2").getJSONArray("features").getJSONObject(i).getJSONObject("properties").getString("DeviceType"));
+                                    DeviceName deviceName = new DeviceName(object.getJSONObject("Overhead").getJSONArray("features").getJSONObject(i).getJSONObject("properties").getString("DeviceNumber"), object.getJSONObject("Overhead").getJSONArray("features").getJSONObject(i).getJSONObject("properties").getString("DeviceType"));
                                     mList.add(deviceName);
                                     //OhSectionList.add(OhObject.getJSONArray("features").getJSONObject(i).getJSONObject("properties").getString("SectionId"));
                                 }
@@ -8579,39 +8601,39 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
 
                         }
 
-                        if (!object.getJSONObject("ohunbal_data2").getJSONArray("features").toString().equals("[]")) {
+                        if (!object.getJSONObject("Unbalance").getJSONArray("features").toString().equals("[]")) {
                             if (UnBalancedKml != null) {
-                                UnBalancedKml.parseGeoJSON(object.getJSONObject("ohunbal_data2").toString());
+                                UnBalancedKml.parseGeoJSON(object.getJSONObject("Unbalance").toString());
                                 KmlFeature.Styler styler = new UnbalanceKmlStyler(Color.BLACK, binding.map);
                                 FolderOverlay folderOverlay = (FolderOverlay) UnBalancedKml.mKmlRoot.buildOverlay(binding.map, null, styler, UnBalancedKml);
                                 UnBalanceFolderOverLay.add(folderOverlay);
 
                                 for (int i = 0; i < continentList.size(); i++) {
                                     if (continentList.get(i).getName().contains("Unbalance")) {
-                                        for (int j = 0; j < object.getJSONObject("ohunbal_data2").getJSONArray("features").length(); j++) {
-                                            DType type = new DType(object.getJSONObject("ohunbal_data2").getJSONArray("features").getJSONObject(j).getJSONObject("properties").getString("SectionId"), Integer.parseInt(object.getJSONObject("ohunbal_data2").getJSONArray("features").getJSONObject(j).getJSONObject("properties").getString("DeviceType")));
+                                        for (int j = 0; j < object.getJSONObject("Unbalance").getJSONArray("features").length(); j++) {
+                                            DType type = new DType(object.getJSONObject("Unbalance").getJSONArray("features").getJSONObject(j).getJSONObject("properties").getString("SectionId"), Integer.parseInt(object.getJSONObject("Unbalance").getJSONArray("features").getJSONObject(j).getJSONObject("properties").getString("DeviceType")));
                                             continentList.get(i).getDeviceList().add(type);
                                             continentList.get(i).setName("Unbalance" + " " + "(" + continentList.get(i).getDeviceList().size() + ")");
                                         }
                                     }
                                 }
 
-                                for (int j = 0; j < object.getJSONObject("ohunbal_data2").getJSONArray("features").length(); j++) {
-                                    UnBalObject.getJSONArray("features").put(object.getJSONObject("ohunbal_data2").getJSONArray("features").get(j));
+                                for (int j = 0; j < object.getJSONObject("Unbalance").getJSONArray("features").length(); j++) {
+                                    UnBalObject.getJSONArray("features").put(object.getJSONObject("Unbalance").getJSONArray("features").get(j));
                                 }
                             } else {
-                                UnBalObject = new JSONObject(object.getJSONObject("ohunbal_data2").toString());
+                                UnBalObject = new JSONObject(object.getJSONObject("Unbalance").toString());
                                 UnBalancedKml = new KmlDocument();
-                                UnBalancedKml.parseGeoJSON(object.getJSONObject("ohunbal_data2").toString());
+                                UnBalancedKml.parseGeoJSON(object.getJSONObject("Unbalance").toString());
                                 KmlFeature.Styler styler = new UnbalanceKmlStyler(Color.BLACK, binding.map);
                                 UnBalanceFolderOverLay = (FolderOverlay) UnBalancedKml.mKmlRoot.buildOverlay(binding.map, null, styler, UnBalancedKml);
 
                                 ArrayList<DType> list = new ArrayList<>();
                                 DType type;
-                                for (int i = 0; i < object.getJSONObject("ohunbal_data2").getJSONArray("features").length(); i++) {
-                                    type = new DType(object.getJSONObject("ohunbal_data2").getJSONArray("features").getJSONObject(i).getJSONObject("properties").getString("DeviceNumber"), Integer.parseInt(object.getJSONObject("ohunbal_data2").getJSONArray("features").getJSONObject(i).getJSONObject("properties").getString("DeviceType")));
+                                for (int i = 0; i < object.getJSONObject("Unbalance").getJSONArray("features").length(); i++) {
+                                    type = new DType(object.getJSONObject("Unbalance").getJSONArray("features").getJSONObject(i).getJSONObject("properties").getString("DeviceNumber"), Integer.parseInt(object.getJSONObject("Unbalance").getJSONArray("features").getJSONObject(i).getJSONObject("properties").getString("DeviceType")));
                                     list.add(type);
-                                    DeviceName deviceName = new DeviceName(object.getJSONObject("ohunbal_data2").getJSONArray("features").getJSONObject(i).getJSONObject("properties").getString("DeviceNumber"), object.getJSONObject("ohunbal_data2").getJSONArray("features").getJSONObject(i).getJSONObject("properties").getString("DeviceType"));
+                                    DeviceName deviceName = new DeviceName(object.getJSONObject("Unbalance").getJSONArray("features").getJSONObject(i).getJSONObject("properties").getString("DeviceNumber"), object.getJSONObject("Unbalance").getJSONArray("features").getJSONObject(i).getJSONObject("properties").getString("DeviceType"));
                                     mList.add(deviceName);
                                 }
                                 Continent continent = new Continent("Unbalance" + " " + "(" + list.size() + ")", list);
@@ -8620,22 +8642,22 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
 
                         }
 
-                        if (!object.getJSONObject("sectionnodev").getJSONArray("features").toString().equals("[]")) {
+                        if (!object.getJSONObject("Section").getJSONArray("features").toString().equals("[]")) {
                             if (sectionNodeKml != null) {
-                                sectionNodeKml.parseGeoJSON(String.valueOf(object.getJSONObject("sectionnodev")));
+                                sectionNodeKml.parseGeoJSON(String.valueOf(object.getJSONObject("Section")));
                                 KmlFeature.Styler styler = new SectionNodeKmlStyler(Color.BLACK, binding.map);
 
                                 FolderOverlay folderOverlay = (FolderOverlay) sectionNodeKml.mKmlRoot.buildOverlay(binding.map, null, styler, sectionNodeKml);
                                 sectionFolderOverLay.add(folderOverlay);
-                                for (int j = 0; j < object.getJSONObject("sectionnodev").getJSONArray("features").length(); j++) {
-                                    SecNodeObject.getJSONArray("features").put(object.getJSONObject("sectionnodev").getJSONArray("features").get(j));
+                                for (int j = 0; j < object.getJSONObject("Section").getJSONArray("features").length(); j++) {
+                                    SecNodeObject.getJSONArray("features").put(object.getJSONObject("Section").getJSONArray("features").get(j));
                                 }
 
                                 for (int i = 0; i < SecNodeObject.getJSONArray("features").length(); i++) {
                                     spLineSectionList.add(SecNodeObject.getJSONArray("features").getJSONObject(i).getJSONObject("properties").getString("DeviceNumber"));
                                 }
                             } else {
-                                SecNodeObject = new JSONObject(object.getJSONObject("sectionnodev").toString());
+                                SecNodeObject = new JSONObject(object.getJSONObject("Section").toString());
                                 sectionNodeKml = new KmlDocument();
                                 sectionNodeKml.parseGeoJSON(String.valueOf(SecNodeObject));
                                 KmlFeature.Styler styler = new SectionNodeKmlStyler(Color.BLACK, binding.map);
@@ -8684,17 +8706,17 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                             }
                         }
 
-                        if (!object.getJSONObject("reclosuredev").getJSONArray("features").toString().equals("[]")) {
+                        if (!object.getJSONObject("Recloser").getJSONArray("features").toString().equals("[]")) {
                             if (RecloserKml != null) {
-                                RecloserKml.parseGeoJSON(object.getJSONObject("reclosuredev").toString());
+                                RecloserKml.parseGeoJSON(object.getJSONObject("Recloser").toString());
                                 KmlFeature.Styler styler = new ReclouserKmlStyler(Color.BLACK, binding.map);
                                 FolderOverlay folderOverlay = (FolderOverlay) RecloserKml.mKmlRoot.buildOverlay(binding.map, null, styler, RecloserKml);
                                 ReclosureOverLay.add(folderOverlay);
 
                                 for (int i = 0; i < continentList.size(); i++) {
                                     if (continentList.get(i).getName().contains("Recloser")) {
-                                        for (int j = 0; j < object.getJSONObject("reclosuredev").getJSONArray("features").length(); j++) {
-                                            DType type = new DType(object.getJSONObject("reclosuredev").getJSONArray("features").getJSONObject(j).getJSONObject("properties").getString("DeviceNumber"), Integer.parseInt(object.getJSONObject("reclosuredev").getJSONArray("features").getJSONObject(j).getJSONObject("properties").getString("DeviceType")));
+                                        for (int j = 0; j < object.getJSONObject("Recloser").getJSONArray("features").length(); j++) {
+                                            DType type = new DType(object.getJSONObject("Recloser").getJSONArray("features").getJSONObject(j).getJSONObject("properties").getString("DeviceNumber"), Integer.parseInt(object.getJSONObject("Recloser").getJSONArray("features").getJSONObject(j).getJSONObject("properties").getString("DeviceType")));
                                             continentList.get(i).getDeviceList().add(type);
                                             continentList.get(i).setName("Recloser" + " " + "(" + continentList.get(i).getDeviceList().size() + ")");
                                         }
@@ -8702,16 +8724,16 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                                 }
                             } else {
                                 RecloserKml = new KmlDocument();
-                                RecloserKml.parseGeoJSON(object.getJSONObject("reclosuredev").toString());
+                                RecloserKml.parseGeoJSON(object.getJSONObject("Recloser").toString());
                                 KmlFeature.Styler styler = new ReclouserKmlStyler(Color.BLACK, binding.map);
                                 ReclosureOverLay = (FolderOverlay) RecloserKml.mKmlRoot.buildOverlay(binding.map, null, styler, RecloserKml);
 
                                 ArrayList<DType> list = new ArrayList<>();
                                 DType type;
-                                for (int i = 0; i < object.getJSONObject("reclosuredev").getJSONArray("features").length(); i++) {
-                                    type = new DType(object.getJSONObject("reclosuredev").getJSONArray("features").getJSONObject(i).getJSONObject("properties").getString("DeviceNumber"), Integer.parseInt(object.getJSONObject("reclosuredev").getJSONArray("features").getJSONObject(i).getJSONObject("properties").getString("DeviceType")));
+                                for (int i = 0; i < object.getJSONObject("Recloser").getJSONArray("features").length(); i++) {
+                                    type = new DType(object.getJSONObject("Recloser").getJSONArray("features").getJSONObject(i).getJSONObject("properties").getString("DeviceNumber"), Integer.parseInt(object.getJSONObject("Recloser").getJSONArray("features").getJSONObject(i).getJSONObject("properties").getString("DeviceType")));
                                     list.add(type);
-                                    DeviceName deviceName = new DeviceName(object.getJSONObject("reclosuredev").getJSONArray("features").getJSONObject(i).getJSONObject("properties").getString("DeviceNumber"), object.getJSONObject("reclosuredev").getJSONArray("features").getJSONObject(i).getJSONObject("properties").getString("DeviceType"));
+                                    DeviceName deviceName = new DeviceName(object.getJSONObject("Recloser").getJSONArray("features").getJSONObject(i).getJSONObject("properties").getString("DeviceNumber"), object.getJSONObject("Recloser").getJSONArray("features").getJSONObject(i).getJSONObject("properties").getString("DeviceType"));
                                     mList.add(deviceName);
                                 }
                                 Continent continent = new Continent("Recloser" + " " + "(" + list.size() + ")", list);
@@ -8719,17 +8741,17 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                             }
                         }
 
-                        if (object.optJSONObject("cb_data2") != null && !object.getJSONObject("cb_data2").getJSONArray("features").toString().equals("[]")) {
+                        if (object.optJSONObject("Breaker") != null && !object.getJSONObject("Breaker").getJSONArray("features").toString().equals("[]")) {
                             if (BreakerKml != null) {
-                                BreakerKml.parseGeoJSON(object.getJSONObject("cb_data2").toString());
+                                BreakerKml.parseGeoJSON(object.getJSONObject("Breaker").toString());
                                 KmlFeature.Styler styler = new BreakerKmlStyler(Color.BLUE, binding.map);
                                 FolderOverlay folderOverlay = (FolderOverlay) BreakerKml.mKmlRoot.buildOverlay(binding.map, null, styler, BreakerKml);
                                 CircuitBreakerOverLay.add(folderOverlay);
 
                                 for (int i = 0; i < continentList.size(); i++) {
                                     if (continentList.get(i).getName().contains("Breaker")) {
-                                        for (int j = 0; j < object.getJSONObject("cb_data2").getJSONArray("features").length(); j++) {
-                                            DType type = new DType(object.getJSONObject("cb_data2").getJSONArray("features").getJSONObject(j).getJSONObject("properties").getString("DeviceNumber"), Integer.parseInt(object.getJSONObject("cb_data2").getJSONArray("features").getJSONObject(j).getJSONObject("properties").getString("DeviceType")));
+                                        for (int j = 0; j < object.getJSONObject("Breaker").getJSONArray("features").length(); j++) {
+                                            DType type = new DType(object.getJSONObject("Breaker").getJSONArray("features").getJSONObject(j).getJSONObject("properties").getString("DeviceNumber"), Integer.parseInt(object.getJSONObject("Breaker").getJSONArray("features").getJSONObject(j).getJSONObject("properties").getString("DeviceType")));
                                             continentList.get(i).getDeviceList().add(type);
                                             continentList.get(i).setName("Breaker" + " " + "(" + continentList.get(i).getDeviceList().size() + ")");
                                         }
@@ -8737,16 +8759,16 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                                 }
                             } else {
                                 BreakerKml = new KmlDocument();
-                                BreakerKml.parseGeoJSON(object.getJSONObject("cb_data2").toString());
+                                BreakerKml.parseGeoJSON(object.getJSONObject("Breaker").toString());
                                 KmlFeature.Styler styler = new BreakerKmlStyler(Color.BLUE, binding.map);
                                 CircuitBreakerOverLay = (FolderOverlay) BreakerKml.mKmlRoot.buildOverlay(binding.map, null, styler, BreakerKml);
 
                                 ArrayList<DType> list = new ArrayList<>();
                                 DType type;
-                                for (int i = 0; i < object.getJSONObject("cb_data2").getJSONArray("features").length(); i++) {
-                                    type = new DType(object.getJSONObject("cb_data2").getJSONArray("features").getJSONObject(i).getJSONObject("properties").getString("DeviceNumber"), Integer.parseInt(object.getJSONObject("cb_data2").getJSONArray("features").getJSONObject(i).getJSONObject("properties").getString("DeviceType")));
+                                for (int i = 0; i < object.getJSONObject("Breaker").getJSONArray("features").length(); i++) {
+                                    type = new DType(object.getJSONObject("Breaker").getJSONArray("features").getJSONObject(i).getJSONObject("properties").getString("DeviceNumber"), Integer.parseInt(object.getJSONObject("Breaker").getJSONArray("features").getJSONObject(i).getJSONObject("properties").getString("DeviceType")));
                                     list.add(type);
-                                    DeviceName deviceName = new DeviceName(object.getJSONObject("cb_data2").getJSONArray("features").getJSONObject(i).getJSONObject("properties").getString("DeviceNumber"), object.getJSONObject("cb_data2").getJSONArray("features").getJSONObject(i).getJSONObject("properties").getString("DeviceType"));
+                                    DeviceName deviceName = new DeviceName(object.getJSONObject("Breaker").getJSONArray("features").getJSONObject(i).getJSONObject("properties").getString("DeviceNumber"), object.getJSONObject("Breaker").getJSONArray("features").getJSONObject(i).getJSONObject("properties").getString("DeviceType"));
                                     mList.add(deviceName);
                                 }
                                 Continent continent = new Continent("Breaker" + " " + "(" + list.size() + ")", list);
@@ -8754,17 +8776,17 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                             }
                         }
 
-                        if (object.optJSONObject("dt_data2") != null && !object.getJSONObject("dt_data2").getJSONArray("features").toString().equals("[]")) {
+                        if (object.optJSONObject("Transformer") != null && !object.getJSONObject("Transformer").getJSONArray("features").toString().equals("[]")) {
                             if (TwoWindingTransformerKml != null) {
-                                TwoWindingTransformerKml.parseGeoJSON(object.getJSONObject("dt_data2").toString());
+                                TwoWindingTransformerKml.parseGeoJSON(object.getJSONObject("Transformer").toString());
                                 KmlFeature.Styler styler = new TransferKmlStyler(Color.BLUE, binding.map);
                                 FolderOverlay folderOverlay = (FolderOverlay) TwoWindingTransformerKml.mKmlRoot.buildOverlay(binding.map, null, styler, TwoWindingTransformerKml);
                                 TwoWindingTransferOverLay.add(folderOverlay);
 
                                 for (int i = 0; i < continentList.size(); i++) {
                                     if (continentList.get(i).getName().contains("Two-Winding Transformer")) {
-                                        for (int j = 0; j < object.getJSONObject("dt_data2").getJSONArray("features").length(); j++) {
-                                            DType type = new DType(object.getJSONObject("dt_data2").getJSONArray("features").getJSONObject(j).getJSONObject("properties").getString("DeviceNumber"), Integer.parseInt(object.getJSONObject("dt_data2").getJSONArray("features").getJSONObject(j).getJSONObject("properties").getString("DeviceType")));
+                                        for (int j = 0; j < object.getJSONObject("Transformer").getJSONArray("features").length(); j++) {
+                                            DType type = new DType(object.getJSONObject("Transformer").getJSONArray("features").getJSONObject(j).getJSONObject("properties").getString("DeviceNumber"), Integer.parseInt(object.getJSONObject("Transformer").getJSONArray("features").getJSONObject(j).getJSONObject("properties").getString("DeviceType")));
                                             continentList.get(i).getDeviceList().add(type);
                                             continentList.get(i).setName("Two-Winding Transformer" + " " + "(" + continentList.get(i).getDeviceList().size() + ")");
                                         }
@@ -8772,16 +8794,16 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                                 }
                             } else {
                                 TwoWindingTransformerKml = new KmlDocument();
-                                TwoWindingTransformerKml.parseGeoJSON(object.getJSONObject("dt_data2").toString());
+                                TwoWindingTransformerKml.parseGeoJSON(object.getJSONObject("Transformer").toString());
                                 KmlFeature.Styler styler = new TransferKmlStyler(Color.BLUE, binding.map);
                                 TwoWindingTransferOverLay = (FolderOverlay) TwoWindingTransformerKml.mKmlRoot.buildOverlay(binding.map, null, styler, TwoWindingTransformerKml);
 
                                 ArrayList<DType> list = new ArrayList<>();
                                 DType type;
-                                for (int i = 0; i < object.getJSONObject("dt_data2").getJSONArray("features").length(); i++) {
-                                    type = new DType(object.getJSONObject("dt_data2").getJSONArray("features").getJSONObject(i).getJSONObject("properties").getString("DeviceNumber"), Integer.parseInt(object.getJSONObject("dt_data2").getJSONArray("features").getJSONObject(i).getJSONObject("properties").getString("DeviceType")));
+                                for (int i = 0; i < object.getJSONObject("Transformer").getJSONArray("features").length(); i++) {
+                                    type = new DType(object.getJSONObject("Transformer").getJSONArray("features").getJSONObject(i).getJSONObject("properties").getString("DeviceNumber"), Integer.parseInt(object.getJSONObject("Transformer").getJSONArray("features").getJSONObject(i).getJSONObject("properties").getString("DeviceType")));
                                     list.add(type);
-                                    DeviceName deviceName = new DeviceName(object.getJSONObject("dt_data2").getJSONArray("features").getJSONObject(i).getJSONObject("properties").getString("DeviceNumber"), object.getJSONObject("dt_data2").getJSONArray("features").getJSONObject(i).getJSONObject("properties").getString("DeviceType"));
+                                    DeviceName deviceName = new DeviceName(object.getJSONObject("Transformer").getJSONArray("features").getJSONObject(i).getJSONObject("properties").getString("DeviceNumber"), object.getJSONObject("Transformer").getJSONArray("features").getJSONObject(i).getJSONObject("properties").getString("DeviceType"));
                                     mList.add(deviceName);
                                 }
                                 Continent continent = new Continent("Two-Winding Transformer" + " " + "(" + list.size() + ")", list);
@@ -8790,17 +8812,17 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
 
                         }
 
-                        if (!object.getJSONObject("fuse_data2").getJSONArray("features").toString().equals("[]")) {
+                        if (!object.getJSONObject("Fuse").getJSONArray("features").toString().equals("[]")) {
                             if (FuseKml != null) {
-                                FuseKml.parseGeoJSON(object.getJSONObject("fuse_data2").toString());
+                                FuseKml.parseGeoJSON(object.getJSONObject("Fuse").toString());
                                 KmlFeature.Styler styler = new FuseKmlStyler(Color.BLUE, binding.map);
                                 FolderOverlay folderOverlay = (FolderOverlay) FuseKml.mKmlRoot.buildOverlay(binding.map, null, styler, FuseKml);
                                 FuseOverLay.add(folderOverlay);
 
                                 for (int i = 0; i < continentList.size(); i++) {
                                     if (continentList.get(i).getName().contains("Fuse")) {
-                                        for (int j = 0; j < object.getJSONObject("fuse_data2").getJSONArray("features").length(); j++) {
-                                            DType type = new DType(object.getJSONObject("fuse_data2").getJSONArray("features").getJSONObject(j).getJSONObject("properties").getString("DeviceNumber"), Integer.parseInt(object.getJSONObject("fuse_data2").getJSONArray("features").getJSONObject(j).getJSONObject("properties").getString("DeviceType")));
+                                        for (int j = 0; j < object.getJSONObject("Fuse").getJSONArray("features").length(); j++) {
+                                            DType type = new DType(object.getJSONObject("Fuse").getJSONArray("features").getJSONObject(j).getJSONObject("properties").getString("DeviceNumber"), Integer.parseInt(object.getJSONObject("Fuse").getJSONArray("features").getJSONObject(j).getJSONObject("properties").getString("DeviceType")));
                                             continentList.get(i).getDeviceList().add(type);
                                             continentList.get(i).setName("Fuse" + " " + "(" + continentList.get(i).getDeviceList().size() + ")");
                                         }
@@ -8808,16 +8830,16 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                                 }
                             } else {
                                 FuseKml = new KmlDocument();
-                                FuseKml.parseGeoJSON(object.getJSONObject("fuse_data2").toString());
+                                FuseKml.parseGeoJSON(object.getJSONObject("Fuse").toString());
                                 KmlFeature.Styler styler = new FuseKmlStyler(Color.BLUE, binding.map);
                                 FuseOverLay = (FolderOverlay) FuseKml.mKmlRoot.buildOverlay(binding.map, null, styler, FuseKml);
 
                                 ArrayList<DType> list = new ArrayList<>();
                                 DType type;
-                                for (int i = 0; i < object.getJSONObject("fuse_data2").getJSONArray("features").length(); i++) {
-                                    type = new DType(object.getJSONObject("fuse_data2").getJSONArray("features").getJSONObject(i).getJSONObject("properties").getString("DeviceNumber"), Integer.parseInt(object.getJSONObject("fuse_data2").getJSONArray("features").getJSONObject(i).getJSONObject("properties").getString("DeviceType")));
+                                for (int i = 0; i < object.getJSONObject("Fuse").getJSONArray("features").length(); i++) {
+                                    type = new DType(object.getJSONObject("Fuse").getJSONArray("features").getJSONObject(i).getJSONObject("properties").getString("DeviceNumber"), Integer.parseInt(object.getJSONObject("Fuse").getJSONArray("features").getJSONObject(i).getJSONObject("properties").getString("DeviceType")));
                                     list.add(type);
-                                    DeviceName deviceName = new DeviceName(object.getJSONObject("fuse_data2").getJSONArray("features").getJSONObject(i).getJSONObject("properties").getString("DeviceNumber"), object.getJSONObject("fuse_data2").getJSONArray("features").getJSONObject(i).getJSONObject("properties").getString("DeviceType"));
+                                    DeviceName deviceName = new DeviceName(object.getJSONObject("Fuse").getJSONArray("features").getJSONObject(i).getJSONObject("properties").getString("DeviceNumber"), object.getJSONObject("Fuse").getJSONArray("features").getJSONObject(i).getJSONObject("properties").getString("DeviceType"));
                                     mList.add(deviceName);
                                 }
                                 Continent continent = new Continent("Fuse" + " " + "(" + list.size() + ")", list);
@@ -8825,17 +8847,17 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                             }
                         }
 
-                        if (!object.getJSONObject("switch_data2").getJSONArray("features").toString().equals("[]")) {
+                        if (!object.getJSONObject("Switch").getJSONArray("features").toString().equals("[]")) {
                             if (SwitchKml != null) {
-                                SwitchKml.parseGeoJSON(object.getJSONObject("switch_data2").toString());
+                                SwitchKml.parseGeoJSON(object.getJSONObject("Switch").toString());
                                 KmlFeature.Styler styler = new SwitchKmlStyler(Color.BLACK, binding.map);
                                 FolderOverlay folderOverlay = (FolderOverlay) SwitchKml.mKmlRoot.buildOverlay(binding.map, null, styler, SwitchKml);
                                 SwitchOverLay.add(folderOverlay);
 
                                 for (int i = 0; i < continentList.size(); i++) {
                                     if (continentList.get(i).getName().contains("Switch")) {
-                                        for (int j = 0; j < object.getJSONObject("switch_data2").getJSONArray("features").length(); j++) {
-                                            DType type = new DType(object.getJSONObject("switch_data2").getJSONArray("features").getJSONObject(j).getJSONObject("properties").getString("DeviceNumber"), Integer.parseInt(object.getJSONObject("switch_data2").getJSONArray("features").getJSONObject(j).getJSONObject("properties").getString("DeviceType")));
+                                        for (int j = 0; j < object.getJSONObject("Switch").getJSONArray("features").length(); j++) {
+                                            DType type = new DType(object.getJSONObject("Switch").getJSONArray("features").getJSONObject(j).getJSONObject("properties").getString("DeviceNumber"), Integer.parseInt(object.getJSONObject("Switch").getJSONArray("features").getJSONObject(j).getJSONObject("properties").getString("DeviceType")));
                                             continentList.get(i).getDeviceList().add(type);
                                             continentList.get(i).setName("Switch" + " " + "(" + continentList.get(i).getDeviceList().size() + ")");
                                         }
@@ -8843,16 +8865,16 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                                 }
                             } else {
                                 SwitchKml = new KmlDocument();
-                                SwitchKml.parseGeoJSON(object.getJSONObject("switch_data2").toString());
+                                SwitchKml.parseGeoJSON(object.getJSONObject("Switch").toString());
                                 KmlFeature.Styler styler = new SwitchKmlStyler(Color.BLACK, binding.map);
                                 SwitchOverLay = (FolderOverlay) SwitchKml.mKmlRoot.buildOverlay(binding.map, null, styler, SwitchKml);
 
                                 ArrayList<DType> list = new ArrayList<>();
                                 DType type;
-                                for (int i = 0; i < object.getJSONObject("switch_data2").getJSONArray("features").length(); i++) {
-                                    type = new DType(object.getJSONObject("switch_data2").getJSONArray("features").getJSONObject(i).getJSONObject("properties").getString("DeviceNumber"), Integer.parseInt(object.getJSONObject("switch_data2").getJSONArray("features").getJSONObject(i).getJSONObject("properties").getString("DeviceType")));
+                                for (int i = 0; i < object.getJSONObject("Switch").getJSONArray("features").length(); i++) {
+                                    type = new DType(object.getJSONObject("Switch").getJSONArray("features").getJSONObject(i).getJSONObject("properties").getString("DeviceNumber"), Integer.parseInt(object.getJSONObject("Switch").getJSONArray("features").getJSONObject(i).getJSONObject("properties").getString("DeviceType")));
                                     list.add(type);
-                                    DeviceName deviceName = new DeviceName(object.getJSONObject("switch_data2").getJSONArray("features").getJSONObject(i).getJSONObject("properties").getString("DeviceNumber"), object.getJSONObject("switch_data2").getJSONArray("features").getJSONObject(i).getJSONObject("properties").getString("DeviceType"));
+                                    DeviceName deviceName = new DeviceName(object.getJSONObject("Switch").getJSONArray("features").getJSONObject(i).getJSONObject("properties").getString("DeviceNumber"), object.getJSONObject("Switch").getJSONArray("features").getJSONObject(i).getJSONObject("properties").getString("DeviceType"));
                                     mList.add(deviceName);
                                 }
                                 Continent continent = new Continent("Switch" + " " + "(" + list.size() + ")", list);
@@ -8896,17 +8918,17 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                             }
                         }
 
-                        if (!object.getJSONObject("spotload2").getJSONArray("features").toString().equals("[]")) {
+                        if (!object.getJSONObject("SpotLoad").getJSONArray("features").toString().equals("[]")) {
                             if (SpotloadKml != null) {
-                                SpotloadKml.parseGeoJSON(object.getJSONObject("spotload2").toString());
+                                SpotloadKml.parseGeoJSON(object.getJSONObject("SpotLoad").toString());
                                 KmlFeature.Styler styler = new SpotLoadKmlStyler(Color.BLUE, binding.map);
                                 FolderOverlay folderOverlay = (FolderOverlay) SpotloadKml.mKmlRoot.buildOverlay(binding.map, null, styler, SpotloadKml);
                                 SpotLoadOverLay.add(folderOverlay);
 
                                 for (int i = 0; i < continentList.size(); i++) {
                                     if (continentList.get(i).getName().contains("SpotLoad")) {
-                                        for (int j = 0; j < object.getJSONObject("spotload2").getJSONArray("features").length(); j++) {
-                                            DType type = new DType(object.getJSONObject("spotload2").getJSONArray("features").getJSONObject(j).getJSONObject("properties").getString("DeviceNumber"), Integer.parseInt(object.getJSONObject("spotload2").getJSONArray("features").getJSONObject(j).getJSONObject("properties").getString("DeviceType")));
+                                        for (int j = 0; j < object.getJSONObject("SpotLoad").getJSONArray("features").length(); j++) {
+                                            DType type = new DType(object.getJSONObject("SpotLoad").getJSONArray("features").getJSONObject(j).getJSONObject("properties").getString("DeviceNumber"), Integer.parseInt(object.getJSONObject("SpotLoad").getJSONArray("features").getJSONObject(j).getJSONObject("properties").getString("DeviceType")));
                                             continentList.get(i).getDeviceList().add(type);
                                             continentList.get(i).setName("SpotLoad" + " " + "(" + continentList.get(i).getDeviceList().size() + ")");
                                         }
@@ -8914,16 +8936,16 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                                 }
                             } else {
                                 SpotloadKml = new KmlDocument();
-                                SpotloadKml.parseGeoJSON(object.getJSONObject("spotload2").toString());
+                                SpotloadKml.parseGeoJSON(object.getJSONObject("SpotLoad").toString());
                                 KmlFeature.Styler styler = new SpotLoadKmlStyler(Color.BLUE, binding.map);
                                 SpotLoadOverLay = (FolderOverlay) SpotloadKml.mKmlRoot.buildOverlay(binding.map, null, styler, SpotloadKml);
 
                                 ArrayList<DType> list = new ArrayList<>();
                                 DType type;
-                                for (int i = 0; i < object.getJSONObject("spotload2").getJSONArray("features").length(); i++) {
-                                    type = new DType(object.getJSONObject("spotload2").getJSONArray("features").getJSONObject(i).getJSONObject("properties").getString("DeviceNumber"), Integer.parseInt(object.getJSONObject("spotload2").getJSONArray("features").getJSONObject(i).getJSONObject("properties").getString("DeviceType")));
+                                for (int i = 0; i < object.getJSONObject("SpotLoad").getJSONArray("features").length(); i++) {
+                                    type = new DType(object.getJSONObject("SpotLoad").getJSONArray("features").getJSONObject(i).getJSONObject("properties").getString("DeviceNumber"), Integer.parseInt(object.getJSONObject("SpotLoad").getJSONArray("features").getJSONObject(i).getJSONObject("properties").getString("DeviceType")));
                                     list.add(type);
-                                    DeviceName deviceName = new DeviceName(object.getJSONObject("spotload2").getJSONArray("features").getJSONObject(i).getJSONObject("properties").getString("DeviceNumber"), object.getJSONObject("spotload2").getJSONArray("features").getJSONObject(i).getJSONObject("properties").getString("DeviceType"));
+                                    DeviceName deviceName = new DeviceName(object.getJSONObject("SpotLoad").getJSONArray("features").getJSONObject(i).getJSONObject("properties").getString("DeviceNumber"), object.getJSONObject("SpotLoad").getJSONArray("features").getJSONObject(i).getJSONObject("properties").getString("DeviceType"));
                                     mList.add(deviceName);
                                 }
                                 Continent continent = new Continent("SpotLoad" + " " + "(" + list.size() + ")", list);
@@ -8931,16 +8953,16 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                             }
                         }
 
-                        if (!object.getJSONObject("photovoltaic").getJSONArray("features").toString().equals("[]")) {
+                        if (!object.getJSONObject("Photovoltaic").getJSONArray("features").toString().equals("[]")) {
                             if (PhotoVoltaicKml != null) {
-                                PhotoVoltaicKml.parseGeoJSON(object.getJSONObject("photovoltaic").toString());
+                                PhotoVoltaicKml.parseGeoJSON(object.getJSONObject("Photovoltaic").toString());
                                 KmlFeature.Styler styler = new PhotoVoltaicKmlStyler(Color.BLACK, binding.map);
                                 FolderOverlay folderOverlay = (FolderOverlay) PhotoVoltaicKml.mKmlRoot.buildOverlay(binding.map, null, styler, PhotoVoltaicKml);
                                 PhotoVoltaicOverLay.add(folderOverlay);
                                 for (int i = 0; i < continentList.size(); i++) {
                                     if (continentList.get(i).getName().contains("PhotoVoltaic System")) {
-                                        for (int j = 0; j < object.getJSONObject("photovoltaic").getJSONArray("features").length(); j++) {
-                                            DType type = new DType(object.getJSONObject("photovoltaic").getJSONArray("features").getJSONObject(j).getJSONObject("properties").getString("DeviceNumber"), Integer.parseInt(object.getJSONObject("photovoltaic").getJSONArray("features").getJSONObject(j).getJSONObject("properties").getString("DeviceType")));
+                                        for (int j = 0; j < object.getJSONObject("Photovoltaic").getJSONArray("features").length(); j++) {
+                                            DType type = new DType(object.getJSONObject("Photovoltaic").getJSONArray("features").getJSONObject(j).getJSONObject("properties").getString("DeviceNumber"), Integer.parseInt(object.getJSONObject("Photovoltaic").getJSONArray("features").getJSONObject(j).getJSONObject("properties").getString("DeviceType")));
                                             continentList.get(i).getDeviceList().add(type);
                                             continentList.get(i).setName("PhotoVoltic" + " " + "(" + continentList.get(i).getDeviceList().size() + ")");
                                         }
@@ -8948,16 +8970,16 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                                 }
                             } else {
                                 PhotoVoltaicKml = new KmlDocument();
-                                PhotoVoltaicKml.parseGeoJSON(object.getJSONObject("photovoltaic").toString());
+                                PhotoVoltaicKml.parseGeoJSON(object.getJSONObject("Photovoltaic").toString());
                                 KmlFeature.Styler styler = new PhotoVoltaicKmlStyler(Color.BLACK, binding.map);
                                 PhotoVoltaicOverLay = (FolderOverlay) PhotoVoltaicKml.mKmlRoot.buildOverlay(binding.map, null, styler, PhotoVoltaicKml);
 
                                 ArrayList<DType> list = new ArrayList<>();
                                 DType type;
-                                for (int i = 0; i < object.getJSONObject("photovoltaic").getJSONArray("features").length(); i++) {
-                                    type = new DType(object.getJSONObject("photovoltaic").getJSONArray("features").getJSONObject(i).getJSONObject("properties").getString("DeviceNumber"), Integer.parseInt(object.getJSONObject("photovoltaic").getJSONArray("features").getJSONObject(i).getJSONObject("properties").getString("DeviceType")));
+                                for (int i = 0; i < object.getJSONObject("Photovoltaic").getJSONArray("features").length(); i++) {
+                                    type = new DType(object.getJSONObject("Photovoltaic").getJSONArray("features").getJSONObject(i).getJSONObject("properties").getString("DeviceNumber"), Integer.parseInt(object.getJSONObject("Photovoltaic").getJSONArray("features").getJSONObject(i).getJSONObject("properties").getString("DeviceType")));
                                     list.add(type);
-                                    DeviceName deviceName = new DeviceName(object.getJSONObject("photovoltaic").getJSONArray("features").getJSONObject(i).getJSONObject("properties").getString("DeviceNumber"), object.getJSONObject("photovoltaic").getJSONArray("features").getJSONObject(i).getJSONObject("properties").getString("DeviceType"));
+                                    DeviceName deviceName = new DeviceName(object.getJSONObject("Photovoltaic").getJSONArray("features").getJSONObject(i).getJSONObject("properties").getString("DeviceNumber"), object.getJSONObject("Photovoltaic").getJSONArray("features").getJSONObject(i).getJSONObject("properties").getString("DeviceType"));
                                     mList.add(deviceName);
                                 }
                                 Continent continent = new Continent("PhotoVoltaic System" + " " + "(" + list.size() + ")", list);
@@ -8965,16 +8987,16 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                             }
                         }
 
-                        if (!object.getJSONObject("battery").getJSONArray("features").toString().equals("[]")) {
+                        if (!object.getJSONObject("Battery").getJSONArray("features").toString().equals("[]")) {
                             if (BatteryKml != null) {
-                                BatteryKml.parseGeoJSON(object.getJSONObject("battery").toString());
+                                BatteryKml.parseGeoJSON(object.getJSONObject("Battery").toString());
                                 KmlFeature.Styler styler = new BattryKmlStyler(Color.BLACK, binding.map);
                                 FolderOverlay folderOverlay = (FolderOverlay) BatteryKml.mKmlRoot.buildOverlay(binding.map, null, styler, BatteryKml);
                                 BatteryOverLay.add(folderOverlay);
                                 for (int i = 0; i < continentList.size(); i++) {
                                     if (continentList.get(i).getName().contains("BESS")) {
-                                        for (int j = 0; j < object.getJSONObject("battery").getJSONArray("features").length(); j++) {
-                                            DType type = new DType(object.getJSONObject("battery").getJSONArray("features").getJSONObject(j).getJSONObject("properties").getString("DeviceNumber"), Integer.parseInt(object.getJSONObject("battery").getJSONArray("features").getJSONObject(j).getJSONObject("properties").getString("DeviceType")));
+                                        for (int j = 0; j < object.getJSONObject("Battery").getJSONArray("features").length(); j++) {
+                                            DType type = new DType(object.getJSONObject("Battery").getJSONArray("features").getJSONObject(j).getJSONObject("properties").getString("DeviceNumber"), Integer.parseInt(object.getJSONObject("Battery").getJSONArray("features").getJSONObject(j).getJSONObject("properties").getString("DeviceType")));
                                             continentList.get(i).getDeviceList().add(type);
                                             continentList.get(i).setName("Battery" + " " + "(" + continentList.get(i).getDeviceList().size() + ")");
                                         }
@@ -8982,16 +9004,16 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                                 }
                             } else {
                                 BatteryKml = new KmlDocument();
-                                BatteryKml.parseGeoJSON(object.getJSONObject("battery").toString());
+                                BatteryKml.parseGeoJSON(object.getJSONObject("Battery").toString());
                                 KmlFeature.Styler styler = new BattryKmlStyler(Color.BLACK, binding.map);
                                 BatteryOverLay = (FolderOverlay) BatteryKml.mKmlRoot.buildOverlay(binding.map, null, styler, BatteryKml);
 
                                 ArrayList<DType> list = new ArrayList<>();
                                 DType type;
-                                for (int i = 0; i < object.getJSONObject("battery").getJSONArray("features").length(); i++) {
-                                    type = new DType(object.getJSONObject("battery").getJSONArray("features").getJSONObject(i).getJSONObject("properties").getString("DeviceNumber"), Integer.parseInt(object.getJSONObject("battery").getJSONArray("features").getJSONObject(i).getJSONObject("properties").getString("DeviceType")));
+                                for (int i = 0; i < object.getJSONObject("Battery").getJSONArray("features").length(); i++) {
+                                    type = new DType(object.getJSONObject("Battery").getJSONArray("features").getJSONObject(i).getJSONObject("properties").getString("DeviceNumber"), Integer.parseInt(object.getJSONObject("Battery").getJSONArray("features").getJSONObject(i).getJSONObject("properties").getString("DeviceType")));
                                     list.add(type);
-                                    DeviceName deviceName = new DeviceName(object.getJSONObject("battery").getJSONArray("features").getJSONObject(i).getJSONObject("properties").getString("DeviceNumber"), object.getJSONObject("battery").getJSONArray("features").getJSONObject(i).getJSONObject("properties").getString("DeviceType"));
+                                    DeviceName deviceName = new DeviceName(object.getJSONObject("Battery").getJSONArray("features").getJSONObject(i).getJSONObject("properties").getString("DeviceNumber"), object.getJSONObject("Battery").getJSONArray("features").getJSONObject(i).getJSONObject("properties").getString("DeviceType"));
                                     mList.add(deviceName);
                                 }
                                 Continent continent = new Continent("BESS" + " " + "(" + list.size() + ")", list);
@@ -8999,16 +9021,16 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                             }
                         }
 
-                        if (!object.getJSONObject("wind").getJSONArray("features").toString().equals("[]")) {
+                        if (!object.getJSONObject("Wind").getJSONArray("features").toString().equals("[]")) {
                             if (WindKml != null) {
-                                WindKml.parseGeoJSON(object.getJSONObject("wind").toString());
+                                WindKml.parseGeoJSON(object.getJSONObject("Wind").toString());
                                 KmlFeature.Styler styler = new WindKmlStyler(Color.BLACK, binding.map);
                                 FolderOverlay folderOverlay = (FolderOverlay) WindKml.mKmlRoot.buildOverlay(binding.map, null, styler, WindKml);
                                 WindOverLay.add(folderOverlay);
                                 for (int i = 0; i < continentList.size(); i++) {
                                     if (continentList.get(i).getName().contains("WESC")) {
-                                        for (int j = 0; j < object.getJSONObject("wind").getJSONArray("features").length(); j++) {
-                                            DType type = new DType(object.getJSONObject("wind").getJSONArray("features").getJSONObject(j).getJSONObject("properties").getString("DeviceNumber"), Integer.parseInt(object.getJSONObject("wind").getJSONArray("features").getJSONObject(j).getJSONObject("properties").getString("DeviceType")));
+                                        for (int j = 0; j < object.getJSONObject("Wind").getJSONArray("features").length(); j++) {
+                                            DType type = new DType(object.getJSONObject("Wind").getJSONArray("features").getJSONObject(j).getJSONObject("properties").getString("DeviceNumber"), Integer.parseInt(object.getJSONObject("Wind").getJSONArray("features").getJSONObject(j).getJSONObject("properties").getString("DeviceType")));
                                             continentList.get(i).getDeviceList().add(type);
                                             continentList.get(i).setName("Wind" + " " + "(" + continentList.get(i).getDeviceList().size() + ")");
                                         }
@@ -9016,16 +9038,16 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                                 }
                             } else {
                                 WindKml = new KmlDocument();
-                                WindKml.parseGeoJSON(object.getJSONObject("wind").toString());
+                                WindKml.parseGeoJSON(object.getJSONObject("Wind").toString());
                                 KmlFeature.Styler styler = new WindKmlStyler(Color.BLACK, binding.map);
                                 WindOverLay = (FolderOverlay) WindKml.mKmlRoot.buildOverlay(binding.map, null, styler, WindKml);
 
                                 ArrayList<DType> list = new ArrayList<>();
                                 DType type;
-                                for (int i = 0; i < object.getJSONObject("wind").getJSONArray("features").length(); i++) {
-                                    type = new DType(object.getJSONObject("wind").getJSONArray("features").getJSONObject(i).getJSONObject("properties").getString("DeviceNumber"), Integer.parseInt(object.getJSONObject("wind").getJSONArray("features").getJSONObject(i).getJSONObject("properties").getString("DeviceType")));
+                                for (int i = 0; i < object.getJSONObject("Wind").getJSONArray("features").length(); i++) {
+                                    type = new DType(object.getJSONObject("Wind").getJSONArray("features").getJSONObject(i).getJSONObject("properties").getString("DeviceNumber"), Integer.parseInt(object.getJSONObject("Wind").getJSONArray("features").getJSONObject(i).getJSONObject("properties").getString("DeviceType")));
                                     list.add(type);
-                                    DeviceName deviceName = new DeviceName(object.getJSONObject("wind").getJSONArray("features").getJSONObject(i).getJSONObject("properties").getString("DeviceNumber"), object.getJSONObject("wind").getJSONArray("features").getJSONObject(i).getJSONObject("properties").getString("DeviceType"));
+                                    DeviceName deviceName = new DeviceName(object.getJSONObject("Wind").getJSONArray("features").getJSONObject(i).getJSONObject("properties").getString("DeviceNumber"), object.getJSONObject("Wind").getJSONArray("features").getJSONObject(i).getJSONObject("properties").getString("DeviceType"));
                                     mList.add(deviceName);
                                 }
                                 Continent continent = new Continent("WESC" + " " + "(" + list.size() + ")", list);
@@ -9067,9 +9089,9 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                             }
                         }
 
-                        if (!object.getJSONObject("node_data2").getJSONArray("features").toString().equals("[]")) {
+                        if (!object.getJSONObject("Node").getJSONArray("features").toString().equals("[]")) {
                             if (NodeKml != null) {
-                                NodeKml.parseGeoJSON(object.getJSONObject("node_data2").toString());
+                                NodeKml.parseGeoJSON(object.getJSONObject("Node").toString());
                                 KmlFeature.Styler styler = new NodeKmlStyler(Color.BLUE, binding.map, polylineMap);
                                 FolderOverlay folderOverlay = (FolderOverlay) NodeKml.mKmlRoot.buildOverlay(binding.map, null, styler, NodeKml);
                                 if (nodeOverLay != null) {
@@ -9079,7 +9101,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                                 binding.map.getOverlays().add(nodeOverLay);
                             } else {
                                 NodeKml = new KmlDocument();
-                                NodeKml.parseGeoJSON(object.getJSONObject("node_data2").toString());
+                                NodeKml.parseGeoJSON(object.getJSONObject("Node").toString());
                                 KmlFeature.Styler styler = new NodeKmlStyler(Color.BLUE, binding.map, polylineMap);
                                 nodeOverLay = (FolderOverlay) NodeKml.mKmlRoot.buildOverlay(binding.map, null, styler, NodeKml);
                             }
@@ -9265,11 +9287,11 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                     object = jsonObject.getJSONObject("output");
                     int coordinateZone = resolveCoordinateZone(jsonObject, object);
                     JSONObject[] layers = new JSONObject[]{
-                            object.optJSONObject("source_data2"),
+                            object.optJSONObject("Source"),
                             object.optJSONObject("HEADNODE"),
-                            object.optJSONObject("node_data2"),
-                            object.optJSONObject("cables_data2"),
-                            object.optJSONObject("oh_data2"),
+                            object.optJSONObject("Node"),
+                            object.optJSONObject("Cable"),
+                            object.optJSONObject("Overhead"),
                             object.optJSONObject("Breaker"),
                             object.optJSONObject("Switch"),
                             object.optJSONObject("Fuse"),
@@ -9366,23 +9388,23 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                         }
                     }
 
-                    if (!object.getJSONObject("cables_data2").getJSONArray("features").toString().contains("[]") || !object.getJSONObject("oh_data2").getJSONArray("features").toString().contains("[]") || !object.getJSONObject("oh_data2").getJSONArray("features").toString().contains("[]") || !object.getJSONObject("source_data2").getJSONArray("features").toString().contains("[]")) {
+                    if (!object.getJSONObject("Cable").getJSONArray("features").toString().contains("[]") || !object.getJSONObject("Overhead").getJSONArray("features").toString().contains("[]") || !object.getJSONObject("Overhead").getJSONArray("features").toString().contains("[]") || !object.getJSONObject("Source").getJSONArray("features").toString().contains("[]")) {
 
-                        if (object.optJSONObject("source_data2") != null && object.optJSONObject("source_data2").optJSONArray("features") != null && !object.optJSONObject("source_data2").getJSONArray("features").toString().equals("[]")) {
+                        if (object.optJSONObject("Source") != null && object.optJSONObject("Source").optJSONArray("features") != null && !object.optJSONObject("Source").getJSONArray("features").toString().equals("[]")) {
                             if (sourceKml != null) {
-                                sourceKml.parseGeoJSON(object.optJSONObject("source_data2").toString());
+                                sourceKml.parseGeoJSON(object.optJSONObject("Source").toString());
                                 KmlFeature.Styler styler = new SourceKmlStyler(Color.BLUE, binding.map);
                                 FolderOverlay folderOverlay = (FolderOverlay) sourceKml.mKmlRoot.buildOverlay(binding.map, null, styler, sourceKml);
                                 SourceOverLay.add(folderOverlay);
-                                double fromY = Double.parseDouble(object.optJSONObject("source_data2").getJSONArray("features").getJSONObject(0).getJSONObject("properties").getString("fromy"));
-                                double fromX = Double.parseDouble(object.optJSONObject("source_data2").getJSONArray("features").getJSONObject(0).getJSONObject("properties").getString("fromX"));
+                                double fromY = Double.parseDouble(object.optJSONObject("Source").getJSONArray("features").getJSONObject(0).getJSONObject("properties").getString("fromy"));
+                                double fromX = Double.parseDouble(object.optJSONObject("Source").getJSONArray("features").getJSONObject(0).getJSONObject("properties").getString("fromX"));
                                 GeoPoint latLon = UTMConversion.convert(fromX, fromY, coordinateZone);
                                 sourcePoint = new GeoPoint(latLon.getLatitude(), latLon.getLongitude());
 
                                 for (int i = 0; i < continentList.size(); i++) {
                                     if (continentList.get(i).getName().contains("Feeder ID")) {
-                                        for (int j = 0; j < object.optJSONObject("source_data2").getJSONArray("features").length(); j++) {
-                                            DType type = new DType(object.optJSONObject("source_data2").getJSONArray("features").getJSONObject(j).getJSONObject("properties").getString("NetworkId"), 43);
+                                        for (int j = 0; j < object.optJSONObject("Source").getJSONArray("features").length(); j++) {
+                                            DType type = new DType(object.optJSONObject("Source").getJSONArray("features").getJSONObject(j).getJSONObject("properties").getString("NetworkId"), 43);
                                             continentList.get(i).getDeviceList().add(type);
                                             continentList.get(i).setName("Feeder ID" + " " + "(" + continentList.get(i).getDeviceList().size() + ")");
                                         }
@@ -9390,21 +9412,21 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                                 }
                             } else {
                                 sourceKml = new KmlDocument();
-                                sourceKml.parseGeoJSON(object.optJSONObject("source_data2").toString());
+                                sourceKml.parseGeoJSON(object.optJSONObject("Source").toString());
                                 KmlFeature.Styler styler = new SourceKmlStyler(Color.BLUE, binding.map);
                                 SourceOverLay = (FolderOverlay) sourceKml.mKmlRoot.buildOverlay(binding.map, null, styler, sourceKml);
 
-                                double fromY = Double.parseDouble(object.optJSONObject("source_data2").getJSONArray("features").getJSONObject(0).getJSONObject("properties").getString("fromy"));
-                                double fromX = Double.parseDouble(object.optJSONObject("source_data2").getJSONArray("features").getJSONObject(0).getJSONObject("properties").getString("fromX"));
+                                double fromY = Double.parseDouble(object.optJSONObject("Source").getJSONArray("features").getJSONObject(0).getJSONObject("properties").getString("fromy"));
+                                double fromX = Double.parseDouble(object.optJSONObject("Source").getJSONArray("features").getJSONObject(0).getJSONObject("properties").getString("fromX"));
                                 GeoPoint latLon = UTMConversion.convert(fromX, fromY, coordinateZone);
                                 sourcePoint = new GeoPoint(latLon.getLatitude(), latLon.getLongitude());
 
                                 ArrayList<DType> list = new ArrayList<>();
                                 DType type;
-                                for (int i = 0; i < object.optJSONObject("source_data2").getJSONArray("features").length(); i++) {
-                                    type = new DType(object.optJSONObject("source_data2").getJSONArray("features").getJSONObject(i).getJSONObject("properties").getString("NetworkId"), 43);
+                                for (int i = 0; i < object.optJSONObject("Source").getJSONArray("features").length(); i++) {
+                                    type = new DType(object.optJSONObject("Source").getJSONArray("features").getJSONObject(i).getJSONObject("properties").getString("NetworkId"), 43);
                                     list.add(type);
-                                    DeviceName deviceName = new DeviceName(object.optJSONObject("source_data2").getJSONArray("features").getJSONObject(i).getJSONObject("properties").getString("NetworkId"), "43");
+                                    DeviceName deviceName = new DeviceName(object.optJSONObject("Source").getJSONArray("features").getJSONObject(i).getJSONObject("properties").getString("NetworkId"), "43");
                                     mList.add(deviceName);
                                 }
                                 Continent continent = new Continent("Feeder ID" + " " + "(" + list.size() + ")", list);
@@ -9412,9 +9434,9 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                             }
                         }
 
-                        if (!object.getJSONObject("cables_data2").getJSONArray("features").toString().equals("[]")) {
+                        if (!object.getJSONObject("Cable").getJSONArray("features").toString().equals("[]")) {
                             if (CableKml != null) {
-                                CableKml.parseGeoJSON(object.getJSONObject("cables_data2").toString());
+                                CableKml.parseGeoJSON(object.getJSONObject("Cable").toString());
                                 KmlFeature.Styler styler = new MyKmlStyler(Color.BLUE, binding.map);
 
                                 FolderOverlay folderOverlay = (FolderOverlay) CableKml.mKmlRoot.buildOverlay(binding.map, null, styler, CableKml);
@@ -9422,32 +9444,32 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
 
                                 for (int i = 0; i < continentList.size(); i++) {
                                     if (continentList.get(i).getName().contains("Cable")) {
-                                        for (int j = 0; j < object.getJSONObject("cables_data2").getJSONArray("features").length(); j++) {
-                                            DType type = new DType(object.getJSONObject("cables_data2").getJSONArray("features").getJSONObject(j).getJSONObject("properties").getString("SectionId"), Integer.parseInt(object.getJSONObject("cables_data2").getJSONArray("features").getJSONObject(j).getJSONObject("properties").getString("DeviceType")));
+                                        for (int j = 0; j < object.getJSONObject("Cable").getJSONArray("features").length(); j++) {
+                                            DType type = new DType(object.getJSONObject("Cable").getJSONArray("features").getJSONObject(j).getJSONObject("properties").getString("SectionId"), Integer.parseInt(object.getJSONObject("Cable").getJSONArray("features").getJSONObject(j).getJSONObject("properties").getString("DeviceType")));
                                             continentList.get(i).getDeviceList().add(type);
                                             continentList.get(i).setName("Cable" + " " + "(" + continentList.get(i).getDeviceList().size() + ")");
                                         }
                                     }
                                 }
 
-                                for (int j = 0; j < object.getJSONObject("cables_data2").getJSONArray("features").length(); j++) {
-                                    CaObject.getJSONArray("features").put(object.getJSONObject("cables_data2").getJSONArray("features").get(j));
+                                for (int j = 0; j < object.getJSONObject("Cable").getJSONArray("features").length(); j++) {
+                                    CaObject.getJSONArray("features").put(object.getJSONObject("Cable").getJSONArray("features").get(j));
                                 }
 
                             } else {
-                                CaObject = new JSONObject(object.getJSONObject("cables_data2").toString());
+                                CaObject = new JSONObject(object.getJSONObject("Cable").toString());
                                 CableKml = new KmlDocument();
-                                CableKml.parseGeoJSON(object.getJSONObject("cables_data2").toString());
+                                CableKml.parseGeoJSON(object.getJSONObject("Cable").toString());
                                 KmlFeature.Styler styler = new MyKmlStyler(Color.BLUE, binding.map);
                                 CableFolderOverLay = (FolderOverlay) CableKml.mKmlRoot.buildOverlay(binding.map, null, styler, CableKml);
 
                                 ArrayList<DType> list = new ArrayList<>();
                                 DType type;
                                 DeviceName deviceName;
-                                for (int i = 0; i < object.getJSONObject("cables_data2").getJSONArray("features").length(); i++) {
-                                    type = new DType(object.getJSONObject("cables_data2").getJSONArray("features").getJSONObject(i).getJSONObject("properties").getString("DeviceNumber"), Integer.parseInt(object.getJSONObject("cables_data2").getJSONArray("features").getJSONObject(i).getJSONObject("properties").getString("DeviceType")));
+                                for (int i = 0; i < object.getJSONObject("Cable").getJSONArray("features").length(); i++) {
+                                    type = new DType(object.getJSONObject("Cable").getJSONArray("features").getJSONObject(i).getJSONObject("properties").getString("DeviceNumber"), Integer.parseInt(object.getJSONObject("Cable").getJSONArray("features").getJSONObject(i).getJSONObject("properties").getString("DeviceType")));
                                     list.add(type);
-                                    deviceName = new DeviceName(object.getJSONObject("cables_data2").getJSONArray("features").getJSONObject(i).getJSONObject("properties").getString("DeviceNumber"), object.getJSONObject("cables_data2").getJSONArray("features").getJSONObject(i).getJSONObject("properties").getString("DeviceType"));
+                                    deviceName = new DeviceName(object.getJSONObject("Cable").getJSONArray("features").getJSONObject(i).getJSONObject("properties").getString("DeviceNumber"), object.getJSONObject("Cable").getJSONArray("features").getJSONObject(i).getJSONObject("properties").getString("DeviceType"));
                                     mList.add(deviceName);
                                 }
                                 Continent continent = new Continent("Cable" + " " + "(" + list.size() + ")", list);
@@ -9455,40 +9477,40 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                             }
                         }
 
-                        if (!object.getJSONObject("oh_data2").getJSONArray("features").toString().equals("[]")) {
+                        if (!object.getJSONObject("Overhead").getJSONArray("features").toString().equals("[]")) {
                             if (OverHeadKml != null) {
-                                OverHeadKml.parseGeoJSON(object.getJSONObject("oh_data2").toString());
+                                OverHeadKml.parseGeoJSON(object.getJSONObject("Overhead").toString());
                                 KmlFeature.Styler styler = new OverHeadKmlStyler(Color.BLUE, binding.map);
                                 FolderOverlay folderOverlay = (FolderOverlay) OverHeadKml.mKmlRoot.buildOverlay(binding.map, null, styler, OverHeadKml);
                                 OverheadFolderOverLay.add(folderOverlay);
 
                                 for (int i = 0; i < continentList.size(); i++) {
                                     if (continentList.get(i).getName().contains("Overhead Balance")) {
-                                        for (int j = 0; j < object.getJSONObject("oh_data2").getJSONArray("features").length(); j++) {
-                                            DType type = new DType(object.getJSONObject("oh_data2").getJSONArray("features").getJSONObject(j).getJSONObject("properties").getString("SectionId"), Integer.parseInt(object.getJSONObject("oh_data2").getJSONArray("features").getJSONObject(j).getJSONObject("properties").getString("DeviceType")));
+                                        for (int j = 0; j < object.getJSONObject("Overhead").getJSONArray("features").length(); j++) {
+                                            DType type = new DType(object.getJSONObject("Overhead").getJSONArray("features").getJSONObject(j).getJSONObject("properties").getString("SectionId"), Integer.parseInt(object.getJSONObject("Overhead").getJSONArray("features").getJSONObject(j).getJSONObject("properties").getString("DeviceType")));
                                             continentList.get(i).getDeviceList().add(type);
                                             continentList.get(i).setName("Overhead Balance" + " " + "(" + continentList.get(i).getDeviceList().size() + ")");
                                         }
                                     }
                                 }
 
-                                for (int j = 0; j < object.getJSONObject("oh_data2").getJSONArray("features").length(); j++) {
-                                    OhObject.getJSONArray("features").put(object.getJSONObject("oh_data2").getJSONArray("features").get(j));
+                                for (int j = 0; j < object.getJSONObject("Overhead").getJSONArray("features").length(); j++) {
+                                    OhObject.getJSONArray("features").put(object.getJSONObject("Overhead").getJSONArray("features").get(j));
                                 }
 
                             } else {
-                                OhObject = new JSONObject(object.getJSONObject("oh_data2").toString());
+                                OhObject = new JSONObject(object.getJSONObject("Overhead").toString());
                                 OverHeadKml = new KmlDocument();
-                                OverHeadKml.parseGeoJSON(object.getJSONObject("oh_data2").toString());
+                                OverHeadKml.parseGeoJSON(object.getJSONObject("Overhead").toString());
                                 KmlFeature.Styler styler = new OverHeadKmlStyler(Color.BLUE, binding.map);
                                 OverheadFolderOverLay = (FolderOverlay) OverHeadKml.mKmlRoot.buildOverlay(binding.map, null, styler, OverHeadKml);
 
                                 ArrayList<DType> list = new ArrayList<>();
                                 DType type;
-                                for (int i = 0; i < object.getJSONObject("oh_data2").getJSONArray("features").length(); i++) {
-                                    type = new DType(object.getJSONObject("oh_data2").getJSONArray("features").getJSONObject(i).getJSONObject("properties").getString("DeviceNumber"), Integer.parseInt(object.getJSONObject("oh_data2").getJSONArray("features").getJSONObject(i).getJSONObject("properties").getString("DeviceType")));
+                                for (int i = 0; i < object.getJSONObject("Overhead").getJSONArray("features").length(); i++) {
+                                    type = new DType(object.getJSONObject("Overhead").getJSONArray("features").getJSONObject(i).getJSONObject("properties").getString("DeviceNumber"), Integer.parseInt(object.getJSONObject("Overhead").getJSONArray("features").getJSONObject(i).getJSONObject("properties").getString("DeviceType")));
                                     list.add(type);
-                                    DeviceName deviceName = new DeviceName(object.getJSONObject("oh_data2").getJSONArray("features").getJSONObject(i).getJSONObject("properties").getString("DeviceNumber"), object.getJSONObject("oh_data2").getJSONArray("features").getJSONObject(i).getJSONObject("properties").getString("DeviceType"));
+                                    DeviceName deviceName = new DeviceName(object.getJSONObject("Overhead").getJSONArray("features").getJSONObject(i).getJSONObject("properties").getString("DeviceNumber"), object.getJSONObject("Overhead").getJSONArray("features").getJSONObject(i).getJSONObject("properties").getString("DeviceType"));
                                     mList.add(deviceName);
                                     //OhSectionList.add(OhObject.getJSONArray("features").getJSONObject(i).getJSONObject("properties").getString("SectionId"));
                                 }
@@ -9872,9 +9894,9 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                             }
                         }
 
-                        if (!object.getJSONObject("node_data2").getJSONArray("features").toString().equals("[]")) {
+                        if (!object.getJSONObject("Node").getJSONArray("features").toString().equals("[]")) {
                             if (NodeKml != null) {
-                                NodeKml.parseGeoJSON(object.getJSONObject("node_data2").toString());
+                                NodeKml.parseGeoJSON(object.getJSONObject("Node").toString());
                                 KmlFeature.Styler styler = new NodeKmlStyler(Color.BLUE, binding.map, polylineMap);
                                 FolderOverlay folderOverlay = (FolderOverlay) NodeKml.mKmlRoot.buildOverlay(binding.map, null, styler, NodeKml);
                                 if (nodeOverLay != null) {
@@ -9884,7 +9906,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                                 binding.map.getOverlays().add(nodeOverLay);
                             } else {
                                 NodeKml = new KmlDocument();
-                                NodeKml.parseGeoJSON(object.getJSONObject("node_data2").toString());
+                                NodeKml.parseGeoJSON(object.getJSONObject("Node").toString());
                                 KmlFeature.Styler styler = new NodeKmlStyler(Color.BLUE, binding.map, polylineMap);
                                 nodeOverLay = (FolderOverlay) NodeKml.mKmlRoot.buildOverlay(binding.map, null, styler, NodeKml);
                             }
@@ -14621,7 +14643,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                 Bitmap bitmap = drawableToBitmap(drawable);
                 marker.setIcon(new BitmapDrawable(mapView.getContext().getResources(), bitmap));
 
-                if (prefManager.getUserType() != null && prefManager.getUserType().contains("Edit")) {
+                if ((prefManager.getUserType() != null && prefManager.getUserType().contains("Edit")) || isSxstMode) {
                     marker.setDraggable(true);
                 }
 
@@ -14635,14 +14657,26 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                     if (toNodeId != null && toNodeId.trim().isEmpty()) {
                         toNodeId = null;
                     }
-                    selectedNodeID = toNodeId != null ? toNodeId : kmlPlacemark.getExtendedData("NodeId");
-                    nodeIdX = toNodeId != null ? kmlPlacemark.getExtendedData("ToNode_X_l") : kmlPlacemark.getExtendedData("X");
-                    if (nodeIdX == null || nodeIdX.trim().isEmpty()) {
-                        nodeIdX = kmlPlacemark.getExtendedData("fromX");
-                    }
-                    nodeIdY = toNodeId != null ? kmlPlacemark.getExtendedData("ToNode_Y_l") : kmlPlacemark.getExtendedData("Y");
-                    if (nodeIdY == null || nodeIdY.trim().isEmpty()) {
-                        nodeIdY = kmlPlacemark.getExtendedData("fromy");
+                    if (isSxstMode) {
+                        selectedNodeID = kmlPlacemark.getExtendedData("NodeId");
+                        nodeIdX = kmlPlacemark.getExtendedData("X");
+                        if (nodeIdX == null || nodeIdX.trim().isEmpty()) {
+                            nodeIdX = kmlPlacemark.getExtendedData("fromX");
+                        }
+                        nodeIdY = kmlPlacemark.getExtendedData("Y");
+                        if (nodeIdY == null || nodeIdY.trim().isEmpty()) {
+                            nodeIdY = kmlPlacemark.getExtendedData("fromy");
+                        }
+                    } else {
+                        selectedNodeID = toNodeId != null ? toNodeId : kmlPlacemark.getExtendedData("NodeId");
+                        nodeIdX = toNodeId != null ? kmlPlacemark.getExtendedData("ToNode_X_l") : kmlPlacemark.getExtendedData("X");
+                        if (nodeIdX == null || nodeIdX.trim().isEmpty()) {
+                            nodeIdX = kmlPlacemark.getExtendedData("fromX");
+                        }
+                        nodeIdY = toNodeId != null ? kmlPlacemark.getExtendedData("ToNode_Y_l") : kmlPlacemark.getExtendedData("Y");
+                        if (nodeIdY == null || nodeIdY.trim().isEmpty()) {
+                            nodeIdY = kmlPlacemark.getExtendedData("fromy");
+                        }
                     }
                     selectedNodeVoltage = null;
                     for (Polyline polyline : CaSectionId.values()) {

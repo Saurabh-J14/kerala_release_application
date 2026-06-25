@@ -31,10 +31,13 @@ import androidx.core.content.res.ResourcesCompat;
 import com.google.gson.JsonObject;
 import com.techlabs.apdcl.R;
 
+import org.osmdroid.util.GeoPoint;
+
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Locale;
 
 public class ResponseDataUtils {
@@ -331,6 +334,26 @@ public class ResponseDataUtils {
     public static double kvaToKw(double kva, double pf) {
         //return kva * 0.pf;
         return kva * pf;
+    }
+
+    public static float calculateTotalDistance(List<GeoPoint> geoPoints) {
+        float totalDistance = 0f;
+
+        for (int i = 0; i < geoPoints.size() - 1; i++) {
+            GeoPoint start = geoPoints.get(i);
+            GeoPoint end = geoPoints.get(i + 1);
+
+            float[] result = new float[1];
+            Location.distanceBetween(
+                    start.getLatitude(), start.getLongitude(),
+                    end.getLatitude(), end.getLongitude(),
+                    result
+            );
+
+            totalDistance += result[0];
+        }
+
+        return totalDistance;
     }
 
 }
