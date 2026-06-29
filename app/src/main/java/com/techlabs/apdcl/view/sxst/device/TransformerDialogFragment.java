@@ -38,15 +38,20 @@ public class TransformerDialogFragment extends Fragment {
     private final String[] locations = {"At FromNode", "At ToNode"};
     private final String[] status = {"Connected", "DisConnected"};
     private final String networkId;
+    private final String uploadId;
     private FragmentTransformerDialogBinding binding;
     private PrefManager prefManager;
     private int location;
     private String voltage;
 
-    public TransformerDialogFragment(String networkId, int location, String voltage) {
+    public TransformerDialogFragment(String networkId, int location, String voltage, String uploadId) {
         this.networkId = networkId;
         this.location = location;
         this.voltage = voltage;
+        this.uploadId = uploadId;
+        Bundle args = new Bundle();
+        args.putString("UploadId", uploadId);
+        setArguments(args);
     }
 
     @Override
@@ -57,12 +62,24 @@ public class TransformerDialogFragment extends Fragment {
         return binding.getRoot();
     }
 
+    @SuppressLint("ClickableViewAccessibility")
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
         binding.shimmerLayout.startShimmer();
         binding.shimmerLayout.setVisibility(View.VISIBLE);
         binding.dtInfoLayout.setVisibility(View.GONE);
+        binding.deviceNumberEdt.addTextChangedListener(new android.text.TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {}
+            @Override
+            public void afterTextChanged(android.text.Editable s) {
+                Args.deviceNumberChanged.setValue(s.toString());
+            }
+        });
+        Args.deviceNumberChanged.setValue(binding.deviceNumberEdt.getText().toString());
 
         ArrayAdapter<String> statusAdapters = new ArrayAdapter<>(requireActivity(), R.layout.custom_spinner, status);
         binding.statusSpinnerBar.setAdapter(statusAdapters);
@@ -79,7 +96,7 @@ public class TransformerDialogFragment extends Fragment {
         }
 
         if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(requireActivity())) {
-            getTransformerEquipment(networkId, "Transformer", voltage);
+            getTransformerEquipment("Transformer", voltage);
         } else {
             Snackbar.make(binding.getRoot(), "No Internet Connection", Snackbar.LENGTH_LONG).show();
         }
@@ -104,14 +121,15 @@ public class TransformerDialogFragment extends Fragment {
 
     }
 
-    private void getTransformerEquipment(String networkId, String transformer, String voltage) {
+    private void getTransformerEquipment(String transformer, String voltage) {
+        Bundle bundle = this.getArguments();
+        if (bundle == null) bundle = new Bundle();
         JsonObject jsonObject = new JsonObject();
-        jsonObject.addProperty("NetworkId", networkId);
         jsonObject.addProperty("Type", "Voltage");
         jsonObject.addProperty("Voltage", voltage);
         jsonObject.addProperty("Subtype", transformer);
-        jsonObject.addProperty("UserType", "Survey");
-        jsonObject.addProperty("CYMDBNET", prefManager.getDBName());
+        jsonObject.addProperty("UserType", prefManager.getUserType());
+        jsonObject.addProperty("UploadId", bundle.getString("UploadId", uploadId));
         Retrofit retrofit = RetrofitClient.getClient(requireContext());
         ApiInterface apiInterface = retrofit.create(ApiInterface.class);
         Call<EquipmentModel> call = apiInterface.getSXSTEquipment(jsonObject);
@@ -145,7 +163,7 @@ public class TransformerDialogFragment extends Fragment {
                     header.setText(response.message() + " - " + response.code());
                     description.setText(requireContext().getString(R.string.error_msg));
                     Ok.setOnClickListener(v -> {
-                        getTransformerEquipment(networkId, transformer, voltage);
+                        getTransformerEquipment(transformer, voltage);
                     });
                     Toast toast = new Toast(requireContext());
                     toast.setGravity(Gravity.FILL_HORIZONTAL | Gravity.BOTTOM, 0, 0);
@@ -170,7 +188,7 @@ public class TransformerDialogFragment extends Fragment {
                 header.setText(requireContext().getString(R.string.error));
                 description.setText(requireContext().getString(R.string.error_msg));
                 Ok.setOnClickListener(v -> {
-                    getTransformerEquipment(networkId, transformer, voltage);
+                    getTransformerEquipment(transformer, voltage);
                 });
                 Toast toast = new Toast(requireContext());
                 toast.setGravity(Gravity.FILL_HORIZONTAL | Gravity.BOTTOM, 0, 0);
@@ -192,7 +210,7 @@ public class TransformerDialogFragment extends Fragment {
         if (binding != null && binding.equipIdSpinnerBar.getText() != null /*&& !binding.equipIdSpinnerBar.getText().isEmpty()*/ && binding.deviceNumberEdt.getText() != null && binding.statusSpinnerBar.getSelectedItem() != null && binding.locationSpinnerBar.getSelectedItem() != null) {
             Bundle bundle = new Bundle();
             bundle.putString("DeviceNumber", binding.deviceNumberEdt.getText().toString());
-            bundle.putString("DeviceType", "5");
+            bundle.putString("DeviceType", "Transformer");
             if (binding.locationSpinnerBar.getSelectedItem().equals("At ToNode")) {
                 bundle.putString("Location", "2");
             } else {

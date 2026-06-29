@@ -41,14 +41,19 @@ public class FuseDialogFragment extends Fragment {
     private final String[] status = {"Connected", "DisConnected"};
     private final String networkId;
     private final int location;
+    private final String uploadId;
     private FragmentFuseDialogBinding binding;
     private PrefManager prefManager;
     private String voltage;
 
-    public FuseDialogFragment(String networkId, int location, String voltage) {
+    public FuseDialogFragment(String networkId, int location, String voltage, String uploadId) {
         this.networkId = networkId;
         this.location = location;
         this.voltage = voltage;
+        this.uploadId = uploadId;
+        Bundle args = new Bundle();
+        args.putString("UploadId", uploadId);
+        setArguments(args);
     }
 
     @Override
@@ -65,6 +70,17 @@ public class FuseDialogFragment extends Fragment {
         binding.shimmerLayout.startShimmer();
         binding.shimmerLayout.setVisibility(View.VISIBLE);
         binding.cableInfoLayout.setVisibility(View.GONE);
+        binding.deviceNumbersEdt.addTextChangedListener(new android.text.TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {}
+            @Override
+            public void afterTextChanged(android.text.Editable s) {
+                Args.deviceNumberChanged.setValue(s.toString());
+            }
+        });
+        Args.deviceNumberChanged.setValue(binding.deviceNumbersEdt.getText().toString());
 
         ArrayAdapter<String> statusAdapters = new ArrayAdapter<>(requireActivity(), R.layout.custom_spinner, status);
         binding.statusSpinnersBar.setAdapter(statusAdapters);
@@ -81,7 +97,7 @@ public class FuseDialogFragment extends Fragment {
         }
 
         if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(requireContext())) {
-            getFuseEquipment(networkId, "Fuse", voltage);
+            getFuseEquipment("Fuse", voltage);
         } else {
             Snackbar.make(binding.getRoot(), "No Internet Connection", Snackbar.LENGTH_LONG).show();
         }
@@ -112,14 +128,15 @@ public class FuseDialogFragment extends Fragment {
         requireView().requestLayout();
     }
 
-    private void getFuseEquipment(String networkId, String fuse, String voltage) {
+    private void getFuseEquipment(String fuse, String voltage) {
+        Bundle bundle = this.getArguments();
+        if (bundle == null) bundle = new Bundle();
         JsonObject jsonObject = new JsonObject();
-        jsonObject.addProperty("NetworkId", networkId);
         jsonObject.addProperty("Type", "Voltage");
         jsonObject.addProperty("Voltage", voltage);
         jsonObject.addProperty("Subtype", fuse);
-        jsonObject.addProperty("UserType", "Survey");
-        jsonObject.addProperty("CYMDBNET", prefManager.getDBName());
+        jsonObject.addProperty("UserType", prefManager.getUserType());
+        jsonObject.addProperty("UploadId", bundle.getString("UploadId", uploadId));
         Retrofit retrofit = RetrofitClient.getClient(requireContext());
         ApiInterface apiInterface = retrofit.create(ApiInterface.class);
         Call<EquipmentModel> call = apiInterface.getSXSTEquipment(jsonObject);
@@ -155,7 +172,7 @@ public class FuseDialogFragment extends Fragment {
                     header.setText(response.message() + " - " + response.code());
                     description.setText(requireContext().getString(R.string.error_msg));
                     Ok.setOnClickListener(v -> {
-                        getFuseEquipment(networkId, fuse, voltage);
+                        getFuseEquipment(fuse, voltage);
                     });
                     Toast toast = new Toast(requireContext());
                     toast.setGravity(Gravity.FILL_HORIZONTAL | Gravity.BOTTOM, 0, 0);
@@ -180,7 +197,7 @@ public class FuseDialogFragment extends Fragment {
                 header.setText(requireContext().getString(R.string.error));
                 description.setText(requireContext().getString(R.string.error_msg));
                 Ok.setOnClickListener(v -> {
-                    getFuseEquipment(networkId, fuse, voltage);
+                    getFuseEquipment(fuse, voltage);
                 });
                 Toast toast = new Toast(requireContext());
                 toast.setGravity(Gravity.FILL_HORIZONTAL | Gravity.BOTTOM, 0, 0);
@@ -209,7 +226,7 @@ public class FuseDialogFragment extends Fragment {
             if (binding != null && binding.deviceNumbersEdt.getText() != null && binding.locationSpinnersBar.getSelectedItem() != null && binding.statusSpinnersBar.getSelectedItem() != null && binding.equipIdSpinnerBar.getText() != null && !TextUtils.isEmpty(binding.equipIdSpinnerBar.getText())) {
                 Bundle bundle = new Bundle();
                 bundle.putString("DeviceNumber", binding.deviceNumbersEdt.getText().toString().trim());
-                bundle.putString("DeviceType", "14");
+                bundle.putString("DeviceType", "Fuse");
                 if (binding.locationSpinnersBar.getSelectedItem().toString().equals("At ToNode")) {
                     bundle.putString("Location", "2");
                 } else {

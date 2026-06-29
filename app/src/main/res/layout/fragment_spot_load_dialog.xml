@@ -57,15 +57,15 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="0.5"
                 android:background="@drawable/edt_txt_background"
-                android:clickable="false"
-                android:cursorVisible="false"
-                android:focusable="false"
-                android:focusableInTouchMode="false"
+                android:clickable="true"
+                android:cursorVisible="true"
+                android:focusable="true"
+                android:focusableInTouchMode="true"
                 android:inputType="numberDecimal"
                 android:paddingLeft="5sp"
                 android:paddingTop="5dp"
                 android:paddingBottom="5dp"
-                android:text="sp"
+                android:text="SP_"
                 android:textColor="@color/black"
                 android:textSize="14sp"
                 android:textStyle="bold" />
@@ -293,7 +293,7 @@
                         android:enabled="false"
                         android:gravity="center"
                         android:padding="5dp"
-                        android:text="0.0"
+                        android:text="00"
                         android:textColor="#cdcdcd"
                         android:textSize="8sp"
                         android:textStyle="bold" />
@@ -307,7 +307,7 @@
                         android:enabled="false"
                         android:gravity="center"
                         android:padding="5dp"
-                        android:text="0.0"
+                        android:text="00"
                         android:textColor="#cdcdcd"
                         android:textSize="8sp"
                         android:textStyle="bold" />
@@ -321,7 +321,7 @@
                         android:enabled="false"
                         android:gravity="center"
                         android:padding="5dp"
-                        android:text="0.0"
+                        android:text="00"
                         android:textColor="#cdcdcd"
                         android:textSize="8sp"
                         android:textStyle="bold" />
@@ -335,7 +335,7 @@
                         android:enabled="false"
                         android:gravity="center"
                         android:padding="5dp"
-                        android:text="0.0"
+                        android:text="00"
                         android:textSize="8sp"
                         android:textStyle="bold" />
 
@@ -382,7 +382,7 @@
                         android:enabled="false"
                         android:gravity="center"
                         android:padding="5dp"
-                        android:text="0.0"
+                        android:text="00"
                         android:textColor="#cdcdcd"
                         android:textSize="8sp"
                         android:textStyle="bold" />
@@ -396,7 +396,7 @@
                         android:enabled="false"
                         android:gravity="center"
                         android:padding="5dp"
-                        android:text="0.0"
+                        android:text="00"
                         android:textColor="#cdcdcd"
                         android:textSize="8sp"
                         android:textStyle="bold" />
@@ -410,7 +410,7 @@
                         android:enabled="false"
                         android:gravity="center"
                         android:padding="5dp"
-                        android:text="0.0"
+                        android:text="00"
                         android:textColor="#cdcdcd"
                         android:textSize="8sp"
                         android:textStyle="bold" />
@@ -424,7 +424,7 @@
                         android:enabled="false"
                         android:gravity="center"
                         android:padding="5dp"
-                        android:text="0.0"
+                        android:text="00"
                         android:textSize="8sp"
                         android:textStyle="bold" />
 
@@ -471,7 +471,7 @@
                         android:enabled="false"
                         android:gravity="center"
                         android:padding="5dp"
-                        android:text="0.0"
+                        android:text="00"
                         android:textColor="#cdcdcd"
                         android:textSize="8sp"
                         android:textStyle="bold" />
@@ -485,7 +485,7 @@
                         android:enabled="false"
                         android:gravity="center"
                         android:padding="5dp"
-                        android:text="0.0"
+                        android:text="00"
                         android:textColor="#cdcdcd"
                         android:textSize="8sp"
                         android:textStyle="bold" />
@@ -499,7 +499,7 @@
                         android:enabled="false"
                         android:gravity="center"
                         android:padding="5dp"
-                        android:text="0.0"
+                        android:text="00"
                         android:textColor="#cdcdcd"
                         android:textSize="8sp"
                         android:textStyle="bold" />
@@ -513,7 +513,7 @@
                         android:enabled="false"
                         android:gravity="center"
                         android:padding="5dp"
-                        android:text="0.0"
+                        android:text="00"
                         android:textSize="8sp"
                         android:textStyle="bold" />
 
@@ -560,7 +560,7 @@
                         android:enabled="false"
                         android:gravity="center"
                         android:padding="5dp"
-                        android:text="0.0"
+                        android:text="00"
                         android:textColor="#cdcdcd"
                         android:textSize="8sp"
                         android:textStyle="bold" />
@@ -574,7 +574,7 @@
                         android:enabled="false"
                         android:gravity="center"
                         android:padding="5dp"
-                        android:text="0.0"
+                        android:text="00"
                         android:textColor="#cdcdcd"
                         android:textSize="8sp"
                         android:textStyle="bold" />
@@ -588,7 +588,7 @@
                         android:enabled="false"
                         android:gravity="center"
                         android:padding="5dp"
-                        android:text="0.0"
+                        android:text="00"
                         android:textColor="#cdcdcd"
                         android:textSize="8sp"
                         android:textStyle="bold" />
@@ -602,7 +602,7 @@
                         android:enabled="false"
                         android:gravity="center"
                         android:padding="5dp"
-                        android:text="0.0"
+                        android:text="00"
                         android:textSize="8sp"
                         android:textStyle="bold" />
 
@@ -649,7 +649,7 @@
                         android:enabled="false"
                         android:gravity="center"
                         android:padding="5dp"
-                        android:text="0.0"
+                        android:text="00"
                         android:textColor="#cdcdcd"
                         android:textSize="8sp"
                         android:textStyle="bold" />
@@ -663,7 +663,7 @@
                         android:enabled="false"
                         android:gravity="center"
                         android:padding="5dp"
-                        android:text="0.0"
+                        android:text="00"
                         android:textColor="#cdcdcd"
                         android:textSize="8sp"
                         android:textStyle="bold" />
@@ -677,7 +677,7 @@
                         android:enabled="false"
                         android:gravity="center"
                         android:padding="5dp"
-                        android:text="0.0"
+                        android:text="00"
                         android:textColor="#cdcdcd"
                         android:textSize="8sp"
                         android:textStyle="bold" />
@@ -691,7 +691,7 @@
                         android:enabled="false"
                         android:gravity="center"
                         android:padding="5dp"
-                        android:text="0.0"
+                        android:text="00"
                         android:textSize="8sp"
                         android:textStyle="bold" />
 
@@ -786,7 +786,7 @@
                         android:enabled="false"
                         android:inputType="numberDecimal"
                         android:padding="5sp"
-                        android:text="0.0"
+                        android:text="00"
                         android:textColor="#cdcdcd"
                         android:textSize="12sp"
                         android:textStyle="bold" />
@@ -836,7 +836,7 @@
                         android:enabled="false"
                         android:inputType="numberDecimal"
                         android:padding="5sp"
-                        android:text="0.0"
+                        android:text="00"
                         android:textColor="#cdcdcd"
                         android:textSize="12sp"
                         android:textStyle="bold" />
@@ -886,7 +886,7 @@
                         android:enabled="false"
                         android:inputType="numberDecimal"
                         android:padding="5sp"
-                        android:text="0.0"
+                        android:text="00"
                         android:textColor="#cdcdcd"
                         android:textSize="12sp"
                         android:textStyle="bold" />
@@ -936,7 +936,7 @@
                         android:enabled="false"
                         android:inputType="numberDecimal"
                         android:padding="5sp"
-                        android:text="0.0"
+                        android:text="00"
                         android:textColor="#cdcdcd"
                         android:textSize="12sp"
                         android:textStyle="bold" />
@@ -985,7 +985,7 @@
                         android:enabled="false"
                         android:inputType="numberDecimal"
                         android:padding="5sp"
-                        android:text="0.0"
+                        android:text="00"
                         android:textColor="#cdcdcd"
                         android:textSize="12sp"
                         android:textStyle="bold" />

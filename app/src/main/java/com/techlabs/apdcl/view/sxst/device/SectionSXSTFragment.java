@@ -63,9 +63,16 @@ public class SectionSXSTFragment extends Fragment {
 
         ArrayAdapter<String> typeAdapters = new ArrayAdapter<>(requireActivity(), R.layout.custom_spinner, typeList);
         binding.typeSpinnerBar.setAdapter(typeAdapters);
-        String savedType = Args.getSectionTypeSelection().getValue();
-        if (savedType == null || savedType.isEmpty()) {
-            savedType = typeList[0];
+        String savedTypeVal = Args.getSectionTypeSelection().getValue();
+        String savedType = "Cable";
+        if (savedTypeVal != null && !savedTypeVal.isEmpty()) {
+            if (savedTypeVal.equals("1") || savedTypeVal.equalsIgnoreCase("Cable")) {
+                savedType = "Cable";
+            } else if (savedTypeVal.equals("2") || savedTypeVal.equalsIgnoreCase("Overhead")) {
+                savedType = "Overhead";
+            } else if (savedTypeVal.equals("23") || savedTypeVal.equalsIgnoreCase("UnbalanceOverhead")) {
+                savedType = "UnbalanceOverhead";
+            }
         }
         for (int i = 0; i < typeList.length; i++) {
             if (typeList[i].equalsIgnoreCase(savedType)) {
@@ -86,7 +93,7 @@ public class SectionSXSTFragment extends Fragment {
         }
 
         if (args != null && args.getString("voltage") != null) {
-            getEquipment(typeList[0], args.getString("voltage"));
+            getEquipment(savedType, args.getString("voltage"));
         }
 
         binding.typeSpinnerBar.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
@@ -126,6 +133,18 @@ public class SectionSXSTFragment extends Fragment {
             }
             return false;
         });
+
+        binding.deviceNumbersEdt.addTextChangedListener(new android.text.TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {}
+            @Override
+            public void afterTextChanged(android.text.Editable s) {
+                Args.deviceNumberChanged.setValue(s.toString());
+            }
+        });
+        Args.deviceNumberChanged.setValue(binding.deviceNumbersEdt.getText().toString());
 
     }
 
@@ -247,11 +266,11 @@ public class SectionSXSTFragment extends Fragment {
             if (binding.typeSpinnerBar.getSelectedItem() != null && binding.deviceNumbersEdt.getText() != null && binding.equipIdSpinnerBar.getText() != null) {
                 Bundle bundle = new Bundle();
                 if (binding.typeSpinnerBar.getSelectedItem().toString().equals("Cable")) {
-                    bundle.putString("DeviceType", "1");
+                    bundle.putString("DeviceType", "Cable");
                 } else if (binding.typeSpinnerBar.getSelectedItem().toString().equals("Overhead")) {
-                    bundle.putString("DeviceType", "2");
+                    bundle.putString("DeviceType", "Overhead");
                 } else {
-                    bundle.putString("DeviceType", "23");
+                    bundle.putString("DeviceType", "UnbalanceOverhead");
                 }
 
                 if (binding.statusSpinnersBar.getSelectedItem().equals("Connected")) {

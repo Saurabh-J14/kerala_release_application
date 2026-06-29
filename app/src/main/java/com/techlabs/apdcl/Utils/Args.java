@@ -150,6 +150,7 @@ public class Args {
     }
 
     public static MutableLiveData<String> networkId = new MutableLiveData<>();
+    public static MutableLiveData<String> deviceNumberChanged = new MutableLiveData<>();
 
     public static LiveData<String> getNetworkID() {
         return networkId;
