@@ -126,7 +126,8 @@ public class TransformerDialogFragment extends Fragment {
         if (bundle == null) bundle = new Bundle();
         JsonObject jsonObject = new JsonObject();
         jsonObject.addProperty("Type", "Voltage");
-        jsonObject.addProperty("Voltage", voltage);
+        String getVoltage = voltage != null ? voltage.replaceAll("[^0-9.]", "") : "";
+        jsonObject.addProperty("Voltage", getVoltage);
         jsonObject.addProperty("Subtype", transformer);
         jsonObject.addProperty("UserType", prefManager.getUserType());
         jsonObject.addProperty("UploadId", bundle.getString("UploadId", uploadId));

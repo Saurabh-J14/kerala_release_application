@@ -127,7 +127,8 @@ public class CapacitorDialogFragment extends Fragment {
         JsonObject jsonObject = new JsonObject();
         jsonObject.addProperty("NetworkId", networkId);
         jsonObject.addProperty("Type", "Voltage");
-        jsonObject.addProperty("Voltage", voltage);
+        String getVoltage = voltage != null ? voltage.replaceAll("[^0-9.]", "") : "";
+        jsonObject.addProperty("Voltage", getVoltage);
         jsonObject.addProperty("Subtype", shuntcapacitor);
         jsonObject.addProperty("UserType", "Survey");
         jsonObject.addProperty("CYMDBNET", prefManager.getDBName());

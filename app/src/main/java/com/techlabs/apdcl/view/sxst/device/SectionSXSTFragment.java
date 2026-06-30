@@ -25,7 +25,6 @@ import com.techlabs.apdcl.R;
 import com.techlabs.apdcl.Utils.Args;
 import com.techlabs.apdcl.Utils.PrefManager;
 import com.techlabs.apdcl.Utils.ResponseDataUtils;
-import com.techlabs.apdcl.databinding.FragmentSectionBinding;
 import com.techlabs.apdcl.databinding.FragmentSectionSxstBinding;
 import com.techlabs.apdcl.models.EquipmentModel;
 import com.techlabs.apdcl.retrofit.ApiInterface;
@@ -173,7 +172,8 @@ public class SectionSXSTFragment extends Fragment {
         assert bundle != null;
         JsonObject jsonObject = new JsonObject();
         jsonObject.addProperty("Type", "Voltage");
-        jsonObject.addProperty("Voltage", voltage);
+        String getVoltage = voltage != null ? voltage.replaceAll("[^0-9.]", "") : "";
+        jsonObject.addProperty("Voltage", getVoltage);
         jsonObject.addProperty("Subtype", eqType);
         jsonObject.addProperty("UserType", prefManager.getUserType());
         jsonObject.addProperty("UploadId", bundle.getString("UploadId"));

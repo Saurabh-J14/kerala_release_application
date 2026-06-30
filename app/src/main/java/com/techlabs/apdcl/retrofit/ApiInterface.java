@@ -262,6 +262,6 @@ public interface ApiInterface {
     Call<DeviceIdModel> getSXSTDeviceId(@Body JsonObject jsonObject);
     @POST("SXST/EquipmentInfo/")
     Call<PhaseStatus> checkSXSTPhase(@Body JsonObject jsonObject);
-    @POST("SXST/ssxt_NewConnectionData/")
-    Call<JsonObject> getSXSTNewConnectionData(@Body JsonObject jsonObject);
+    @POST("SXST/EquipmentInfo/")
+    Call<EquipmentModel> getEquipmentDataSXST(@Body JsonObject jsonObject);
 }
