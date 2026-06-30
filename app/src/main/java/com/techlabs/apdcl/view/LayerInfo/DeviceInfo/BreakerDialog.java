@@ -256,9 +256,13 @@ public class BreakerDialog extends Dialog {
             @SuppressLint("SetTextI18n")
             @Override
             public void onResponse(@NonNull Call<Breaker> call, @NonNull Response<Breaker> response) {
-                binding.breakerInfoLayout.setVisibility(View.VISIBLE);
-                binding.shimmerView.stopShimmer();
-                binding.shimmerView.setVisibility(View.GONE);
+                BreakerMoreinfoLayoutBinding localBinding = binding;
+                if (localBinding == null) {
+                    return;
+                }
+                localBinding.breakerInfoLayout.setVisibility(View.VISIBLE);
+                localBinding.shimmerView.stopShimmer();
+                localBinding.shimmerView.setVisibility(View.GONE);
                 if (response.code() == 200) {
                     try {
                         Breaker breaker = response.body();

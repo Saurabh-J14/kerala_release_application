@@ -60,7 +60,7 @@
     <string name="yg">YG</string>
     <string name="rated_power">Rated Power</string>
     <string name="losses">Losses</string>
-    <string name="switched">Switched</string>
+    <string name="switched">Switch</string>
     <string name="spot_load">Spot Load</string>
     <string name="settings">Settings</string>
     <string name="load_model">Load Model</string>
@@ -143,6 +143,16 @@
 
     <string-array name="defaults">
         <item>Default</item>
+    </string-array>
+
+    <string-array name="format">
+        <item>kW &amp; PF</item>
+        <item>kVA &amp; PF</item>
+        <item>kW &amp; kVAr</item>
+    </string-array>
+
+    <string-array name="feeder">
+        <item>Feeder</item>
     </string-array>
 
     <string name="convergence_parameters">Convergence Parameters</string>

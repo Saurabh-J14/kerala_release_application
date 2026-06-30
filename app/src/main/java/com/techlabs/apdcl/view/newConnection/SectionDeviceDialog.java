@@ -293,7 +293,7 @@ public class SectionDeviceDialog extends Dialog {
                             return true;
 
                         case R.id.byPhase:
-                            if (!Boolean.TRUE.equals(Args.getLoadFlowBeforeValidate().getValue())) {
+                            if (Args.getLoadFlowBeforeValidate().getValue() == null || !Args.getLoadFlowBeforeValidate().getValue()) {
                                 Snackbar.make(binding.getRoot(), "First run Before loadflow", Snackbar.LENGTH_SHORT).show();
                                 return true;
                             }
@@ -351,7 +351,7 @@ public class SectionDeviceDialog extends Dialog {
                             return true;
 
                         case R.id.threePhase:
-                            if (!Boolean.TRUE.equals(Args.getLoadFlowBeforeValidate().getValue())) {
+                            if (Args.getLoadFlowBeforeValidate().getValue() == null || !Args.getLoadFlowBeforeValidate().getValue()) {
                                 Snackbar.make(binding.getRoot(), "First run Before loadflow", Snackbar.LENGTH_SHORT).show();
                                 return true;
                             }

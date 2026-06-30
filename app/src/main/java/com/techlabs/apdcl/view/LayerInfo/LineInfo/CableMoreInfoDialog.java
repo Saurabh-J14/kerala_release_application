@@ -97,7 +97,7 @@ public class CableMoreInfoDialog extends Dialog {
 
         if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(getContext())) {
             getCableInfo();
-            if (prefManager.getUserType() != null && prefManager.getUserType().contains("Edit")) {
+            if ((prefManager.getUserType() != null && prefManager.getUserType().contains("Edit")) || isSxstDevice) {
                 getEquipment("Cable", voltage);
             }
         } else {
@@ -139,7 +139,7 @@ public class CableMoreInfoDialog extends Dialog {
             binding.headerTitle.setText("Node");
         });
 
-        if (prefManager.getUserType().contains("Edit")) {
+        if (prefManager.getUserType().contains("Edit") || isSxstDevice) {
             binding.editBtnLayout.setVisibility(View.VISIBLE);
             binding.aChkBox.setClickable(true);
             binding.bChkBox.setClickable(true);
@@ -179,7 +179,7 @@ public class CableMoreInfoDialog extends Dialog {
             binding.headerTitle.setText(selectedType);
             binding.cableBtn.setText(selectedType);
 
-            if (prefManager.getUserType() != null && prefManager.getUserType().contains("Edit")) {
+            if ((prefManager.getUserType() != null && prefManager.getUserType().contains("Edit")) || isSxstDevice) {
                 getEquipment(selectedType, voltage);
             }
         });    }
@@ -625,14 +625,22 @@ public class CableMoreInfoDialog extends Dialog {
         String subtype = (eqType == null || eqType.trim().isEmpty()) ? "Cable" : eqType.trim();
         binding.eupID.setText(subtype.equals("Cable") ? "Cable ID" : "Line ID");
         JsonObject jsonObject = new JsonObject();
-        jsonObject.addProperty("NetworkId", networkId);
-        jsonObject.addProperty("Type", "Voltage");
-        jsonObject.addProperty("Voltage", voltage);
-        jsonObject.addProperty("Subtype", subtype);
-        jsonObject.addProperty("UserType", prefManager.getUserType());
-        jsonObject.addProperty("CYMDBNET", prefManager.getDBName());
+        if (isSxstDevice) {
+            jsonObject.addProperty("NetworkId", networkId);
+            jsonObject.addProperty("Type", "Equipment");
+            jsonObject.addProperty("Subtype", subtype);
+            jsonObject.addProperty("UserType", prefManager.getUserType());
+            jsonObject.addProperty("UploadId", sxstId);
+        } else {
+            jsonObject.addProperty("NetworkId", networkId);
+            jsonObject.addProperty("Type", "Voltage");
+            jsonObject.addProperty("Voltage", voltage);
+            jsonObject.addProperty("Subtype", subtype);
+            jsonObject.addProperty("UserType", prefManager.getUserType());
+            jsonObject.addProperty("CYMDBNET", prefManager.getDBName());
+        }
         ApiInterface apiInterface = RetrofitClient.getClient(mainContext).create(ApiInterface.class);
-        Call<EquipmentModel> call = apiInterface.getEquipmentData(jsonObject);
+        Call<EquipmentModel> call = isSxstDevice ? apiInterface.getEquipmentDataSXST(jsonObject) : apiInterface.getEquipmentData(jsonObject);
         call.enqueue(new Callback<EquipmentModel>() {
             @SuppressLint("SetTextI18n")
             @Override
