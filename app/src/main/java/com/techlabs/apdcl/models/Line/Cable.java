@@ -36,7 +36,7 @@ public class Cable {
         private Integer numberOfCableInParallel;
         @SerializedName("CTConnection")
         @Expose
-        private Integer cTConnection;
+        private String cTConnection;
         @SerializedName("X")
         @Expose
         private Object x;
@@ -63,7 +63,7 @@ public class Cable {
         private Float fourthRating;
         @SerializedName("HarmonicModel")
         @Expose
-        private Integer harmonicModel;
+        private String harmonicModel;
         @SerializedName("TCCRepositoryID")
         @Expose
         private Object tCCRepositoryID;
@@ -72,13 +72,13 @@ public class Cable {
         private Float operatingTemperature;
         @SerializedName("Neutral1Type")
         @Expose
-        private Integer neutral1Type;
+        private String neutral1Type;
         @SerializedName("Neutral2Type")
         @Expose
-        private Integer neutral2Type;
+        private String neutral2Type;
         @SerializedName("Neutral3Type")
         @Expose
-        private Integer neutral3Type;
+        private String neutral3Type;
         @SerializedName("Neutral1ID")
         @Expose
         private Object neutral1ID;
@@ -121,15 +121,11 @@ public class Cable {
         @SerializedName("InitFromEquipFlags")
         @Expose
         private Integer initFromEquipFlags;
-        @SerializedName("FromNodeId")
-        @Expose
-        private String fromNodeId;
+
         @SerializedName("FromNodeConnectorIndex")
         @Expose
         private Integer fromNodeConnectorIndex;
-        @SerializedName("ToNodeId")
-        @Expose
-        private String toNodeId;
+
         @SerializedName("ToNodeConnectorIndex")
         @Expose
         private Integer toNodeConnectorIndex;
@@ -148,7 +144,7 @@ public class Cable {
         @SerializedName("BreakPointLocation")
         @Expose
         private Integer breakPointLocation;
-        @SerializedName("FROM_NodeId")
+        @SerializedName(value = "FROM_NodeId", alternate = {"FromNodeId"})
         @Expose
         private String fROMNodeId;
         @SerializedName("FROM_ComponentMask")
@@ -157,10 +153,10 @@ public class Cable {
         @SerializedName("InsulationType")
         @Expose
         private String insulationType;
-        @SerializedName("FROM_NodeId_X")
+        @SerializedName(value = "FROM_NodeId_X", alternate = {"FromNode_X"})
         @Expose
         private Double fROMNodeIdX;
-        @SerializedName("FROM_NodeId_Y")
+        @SerializedName(value = "FROM_NodeId_Y", alternate = {"FromNode_Y"})
         @Expose
         private Double fROMNodeIdY;
         @SerializedName("FROM_ZoneId")
@@ -193,18 +189,18 @@ public class Cable {
         @SerializedName("Installation")
         @Expose
         private Integer installation;
-        @SerializedName("TO_NodeId")
+        @SerializedName(value = "TO_NodeId", alternate = {"ToNodeId"})
         @Expose
         private String tONodeId;
         @SerializedName("TO_ComponentMask")
         @Expose
         private Integer tOComponentMask;
-        @SerializedName("TO_NodeId_X")
+        @SerializedName(value = "TO_NodeId_X", alternate = {"ToNode_X"})
         @Expose
         private Double tONodeIdX;
-        @SerializedName("TO_NodeId_Y")
+        @SerializedName(value = "TO_NodeId_Y", alternate = {"ToNode_Y"})
         @Expose
-        private Float tONodeIdY;
+        private Double tONodeIdY;
         @SerializedName("TO_ZoneId")
         @Expose
         private Object tOZoneId;
@@ -411,11 +407,11 @@ public class Cable {
             this.numberOfCableInParallel = numberOfCableInParallel;
         }
 
-        public Integer getCTConnection() {
+        public String getCTConnection() {
             return cTConnection;
         }
 
-        public void setCTConnection(Integer cTConnection) {
+        public void setCTConnection(String cTConnection) {
             this.cTConnection = cTConnection;
         }
 
@@ -483,11 +479,11 @@ public class Cable {
             this.fourthRating = fourthRating;
         }
 
-        public Integer getHarmonicModel() {
+        public String getHarmonicModel() {
             return harmonicModel;
         }
 
-        public void setHarmonicModel(Integer harmonicModel) {
+        public void setHarmonicModel(String harmonicModel) {
             this.harmonicModel = harmonicModel;
         }
 
@@ -507,27 +503,27 @@ public class Cable {
             this.operatingTemperature = operatingTemperature;
         }
 
-        public Integer getNeutral1Type() {
+        public String getNeutral1Type() {
             return neutral1Type;
         }
 
-        public void setNeutral1Type(Integer neutral1Type) {
+        public void setNeutral1Type(String neutral1Type) {
             this.neutral1Type = neutral1Type;
         }
 
-        public Integer getNeutral2Type() {
+        public String getNeutral2Type() {
             return neutral2Type;
         }
 
-        public void setNeutral2Type(Integer neutral2Type) {
+        public void setNeutral2Type(String neutral2Type) {
             this.neutral2Type = neutral2Type;
         }
 
-        public Integer getNeutral3Type() {
+        public String getNeutral3Type() {
             return neutral3Type;
         }
 
-        public void setNeutral3Type(Integer neutral3Type) {
+        public void setNeutral3Type(String neutral3Type) {
             this.neutral3Type = neutral3Type;
         }
 
@@ -644,11 +640,11 @@ public class Cable {
         }
 
         public String getFromNodeId() {
-            return fromNodeId;
+            return fROMNodeId;
         }
 
         public void setFromNodeId(String fromNodeId) {
-            this.fromNodeId = fromNodeId;
+            this.fROMNodeId = fromNodeId;
         }
 
         public Integer getFromNodeConnectorIndex() {
@@ -660,11 +656,11 @@ public class Cable {
         }
 
         public String getToNodeId() {
-            return toNodeId;
+            return tONodeId;
         }
 
         public void setToNodeId(String toNodeId) {
-            this.toNodeId = toNodeId;
+            this.tONodeId = toNodeId;
         }
 
         public Integer getToNodeConnectorIndex() {
@@ -859,11 +855,11 @@ public class Cable {
             this.tONodeIdX = tONodeIdX;
         }
 
-        public Float getTONodeIdY() {
+        public Double getTONodeIdY() {
             return tONodeIdY;
         }
 
-        public void setTONodeIdY(Float tONodeIdY) {
+        public void setTONodeIdY(Double tONodeIdY) {
             this.tONodeIdY = tONodeIdY;
         }
 

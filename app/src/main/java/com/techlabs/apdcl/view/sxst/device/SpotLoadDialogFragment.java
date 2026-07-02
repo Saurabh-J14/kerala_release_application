@@ -97,7 +97,7 @@ public class SpotLoadDialogFragment extends Fragment {
         });
 
         if (location != 0) {
-            if (location == 1) {
+            if (location == 2) {
                 binding.locationSpinnerBar.setSelection(0);
             } else {
                 binding.locationSpinnerBar.setSelection(1);

@@ -64,9 +64,21 @@ public class CustomersAdapter extends RecyclerView.Adapter<CustomersAdapter.Pare
                     ? customer.getCustomerNumber() : "";
             this.consumerClassId = customer.getConsumerClassId() != null && !customer.getConsumerClassId().isEmpty()
                     ? customer.getConsumerClassId() : "";
-            this.status = customer.getStatus() != null
-                    ? (Integer.parseInt(customer.getStatus()) == 0 ? "Connected" : Integer.parseInt(customer.getStatus()) == 1 ? "Disconnected" : "Unknown")
-                    : "N/A";
+            String s = customer.getStatus();
+            if (s == null) {
+                this.status = "N/A";
+            } else if ("Connected".equalsIgnoreCase(s) || "0".equals(s)) {
+                this.status = "Connected";
+            } else if ("Disconnected".equalsIgnoreCase(s) || "1".equals(s)) {
+                this.status = "Disconnected";
+            } else {
+                try {
+                    int val = Integer.parseInt(s);
+                    this.status = (val == 0 ? "Connected" : val == 1 ? "Disconnected" : "Unknown");
+                } catch (Exception e) {
+                    this.status = s;
+                }
+            }
             this.loadYear = customer.getLoadYear() != null ? customer.getLoadYear() : "";
         }
     }

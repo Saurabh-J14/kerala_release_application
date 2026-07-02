@@ -8,7 +8,6 @@ import android.util.Log;
 import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
-import android.view.MotionEvent;
 import android.view.Window;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
@@ -25,6 +24,7 @@ import com.google.gson.JsonObject;
 import com.techlabs.apdcl.R;
 import com.techlabs.apdcl.Utils.PrefManager;
 import com.techlabs.apdcl.Utils.ResponseDataUtils;
+import com.techlabs.apdcl.Utils.custom.ErrorPdfLogger;
 import com.techlabs.apdcl.databinding.CableInfoDialogLayoutBinding;
 import com.techlabs.apdcl.models.EquipmentModel;
 import com.techlabs.apdcl.models.Line.Cable;
@@ -33,7 +33,6 @@ import com.techlabs.apdcl.retrofit.ApiInterface;
 import com.techlabs.apdcl.retrofit.RetrofitClient;
 import com.techlabs.apdcl.view.activity.MapActivity;
 
-import java.util.Arrays;
 import java.util.Objects;
 
 import retrofit2.Call;
@@ -192,13 +191,12 @@ public class CableMoreInfoDialog extends Dialog {
         jsonObject.addProperty("DeviceNumber", deviceNumber);
         jsonObject.addProperty("DeviceType", deviceType);
         jsonObject.addProperty("UserType", prefManager.getUserType());
-        jsonObject.addProperty("CYMDBNET", prefManager.getDBName());
         if (isSxstDevice) {
             jsonObject.addProperty("type", "ssxt");
             if (sxstId != null && !sxstId.isEmpty()) {
                 jsonObject.addProperty("id", sxstId);
             }
-        }
+        } else {jsonObject.addProperty("CYMDBNET", prefManager.getDBName());}
         ApiInterface apiInterface = RetrofitClient.getClient(mainContext).create(ApiInterface.class);
         Call<Cable> call = isSxstDevice ? apiInterface.getSXSTCableData(jsonObject) : apiInterface.getCableData(jsonObject);
         call.enqueue(new Callback<Cable>() {
@@ -390,6 +388,8 @@ public class CableMoreInfoDialog extends Dialog {
 
             @Override
             public void onFailure(@NonNull Call<Cable> call, @NonNull Throwable t) {
+                ErrorPdfLogger.logApiFailure(mainContext, "POST", "/LayermodelInfo/", t);
+                t.printStackTrace();
                 binding.cableInfoLayout.setVisibility(View.VISIBLE);
                 binding.shimmerView.stopShimmer();
                 binding.shimmerView.setVisibility(View.GONE);
@@ -528,7 +528,7 @@ public class CableMoreInfoDialog extends Dialog {
             String cymdbnet = prefManager.getDBName() != null ? prefManager.getDBName() : "";
 
             if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(mainContext)) {
-                if (prefManager.getUserType() != null && prefManager.getUserType().contains("Edit")) {
+                if (prefManager.getUserType() != null && prefManager.getUserType().contains("Edit") || isSxstDevice) {
                     if (isTypeChanged) {
                         updateLineType(id, newDeviceType, deviceNumber, cymdbnet, statusCode, binding.sectionIdEdt.getText().toString(), phase, "1", lengthValue);
                     } else {
@@ -566,13 +566,17 @@ public class CableMoreInfoDialog extends Dialog {
         deviceObject.addProperty("DeviceNumber", deviceNumber);
         deviceObject.addProperty("ID", id);
         deviceObject.addProperty("Status", status);
-        deviceObject.addProperty("CYMDBNET", cymdbnet);
         JsonArray dataArray = new JsonArray();
         dataArray.add(deviceObject);
         JsonObject obj = new JsonObject();
         obj.add("Data", dataArray);
+        if (isSxstDevice) {
+            obj.addProperty("id", sxstId);
+        } else {
+            deviceObject.addProperty("CYMDBNET", cymdbnet);
+        }
         ApiInterface apiInterface = RetrofitClient.getClient(mainContext).create(ApiInterface.class);
-        Call<UpdateDeviceModel> call = apiInterface.deviceUpdate(obj);
+        Call<UpdateDeviceModel> call = isSxstDevice ? apiInterface.getSXSTDeviceUpdate(obj) : apiInterface.deviceUpdate(obj);
         call.enqueue(new Callback<UpdateDeviceModel>() {
             @SuppressLint("SetTextI18n")
             @Override
@@ -627,8 +631,9 @@ public class CableMoreInfoDialog extends Dialog {
         JsonObject jsonObject = new JsonObject();
         if (isSxstDevice) {
             jsonObject.addProperty("NetworkId", networkId);
-            jsonObject.addProperty("Type", "Equipment");
+            jsonObject.addProperty("Type", "Voltage");
             jsonObject.addProperty("Subtype", subtype);
+            jsonObject.addProperty("Voltage", voltage);
             jsonObject.addProperty("UserType", prefManager.getUserType());
             jsonObject.addProperty("UploadId", sxstId);
         } else {

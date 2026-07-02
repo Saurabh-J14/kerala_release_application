@@ -257,7 +257,7 @@ public class SpotLoadDialog extends Dialog {
         binding.customDetails.setOnClickListener(v -> {
             if (!binding.spNumberTv.getText().toString().trim().isEmpty()) {
                 if (customerData != null && !customerData.isEmpty()) {
-                    CustomerDetailsDialog custombtnDialog = new CustomerDetailsDialog(mainContext,  customerData, deviceNumber, location, loadType, sectionId, fromNodeId, networkId, phase);
+                    CustomerDetailsDialog custombtnDialog = new CustomerDetailsDialog(mainContext,  customerData, deviceNumber, location, loadType, sectionId, fromNodeId, networkId, phase, isSxstDevice, sxstId);
                     custombtnDialog.setOnDismissListener(new DialogInterface.OnDismissListener() {
                         @Override
                         public void onDismiss(DialogInterface dialog) {

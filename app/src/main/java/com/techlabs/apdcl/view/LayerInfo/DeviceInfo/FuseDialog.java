@@ -9,6 +9,7 @@ import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.Window;
+import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -16,15 +17,19 @@ import android.widget.Toast;
 import androidx.annotation.NonNull;
 
 import com.airbnb.lottie.LottieAnimationView;
+import com.google.android.material.snackbar.Snackbar;
+import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.techlabs.apdcl.R;
 import com.techlabs.apdcl.Utils.PrefManager;
 import com.techlabs.apdcl.Utils.ResponseDataUtils;
 import com.techlabs.apdcl.Utils.custom.ErrorPdfLogger;
 import com.techlabs.apdcl.databinding.FuseInfoLayoutBinding;
+import com.techlabs.apdcl.models.EquipmentModel;
 import com.techlabs.apdcl.models.Line.Cable;
 import com.techlabs.apdcl.models.Line.Overhead;
 import com.techlabs.apdcl.models.Line.Unbalanced;
+import com.techlabs.apdcl.models.del.UpdateDeviceModel;
 import com.techlabs.apdcl.models.device.Fuse;
 import com.techlabs.apdcl.retrofit.ApiInterface;
 import com.techlabs.apdcl.retrofit.RetrofitClient;
@@ -48,6 +53,9 @@ public class FuseDialog extends Dialog {
     private String sxstId;
     private String[] unBalanceIdList;
     private String currentLineId;
+
+    private String[] fuseIdList = new String[0];
+    private String[] statusList = {"Connected", "Disconnected"};
 
     public FuseDialog(@NonNull Context context, String networkId, String voltage, String deviceNumber, String deviceType, boolean isSxstDevice, String sxstId) {
         super(context);
@@ -80,6 +88,18 @@ public class FuseDialog extends Dialog {
         binding.editFuseLayout.setVisibility(View.GONE);
         binding.headerTitle.setText("Fuse");
 
+        if (prefManager.getUserType().contains("Edit") || isSxstDevice) {
+            binding.editFuseLayout.setVisibility(View.VISIBLE);
+            binding.aChkBox.setClickable(true);
+            binding.bChkBox.setClickable(true);
+            binding.cChkBox.setClickable(true);
+        } else {
+            binding.editFuseLayout.setVisibility(View.GONE);
+            binding.aChkBox.setClickable(false);
+            binding.bChkBox.setClickable(false);
+            binding.cChkBox.setClickable(false);
+        }
+
         binding.imgClose.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
@@ -87,8 +107,24 @@ public class FuseDialog extends Dialog {
             }
         });
 
+        binding.tyeTv.setThreshold(0);
+        binding.tyeTv.setOnClickListener(v -> binding.tyeTv.showDropDown());
+
+        binding.statusTv.setThreshold(0);
+        binding.statusTv.setOnClickListener(v -> binding.statusTv.showDropDown());
+
+        ArrayAdapter<String> statusAdapter = new ArrayAdapter<>(mainContext, R.layout.custom_spinner, statusList);
+        statusAdapter.setDropDownViewResource(R.layout.custom_spinner);
+        binding.statusTv.setAdapter(statusAdapter);
+
+        binding.okbtns.setOnClickListener(v -> checkDetails());
+        binding.canclebtns.setOnClickListener(v -> dismiss());
+
         if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(getContext())) {
             getFuseInfo();
+            if (prefManager.getUserType().contains("Edit") || isSxstDevice) {
+                getEquipment(voltage);
+            }
         } else {
             final Dialog dialog = new Dialog(getContext());
             dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
@@ -102,6 +138,9 @@ public class FuseDialog extends Dialog {
                 public void onClick(View view) {
                     if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(getContext())) {
                         getFuseInfo();
+                        if (prefManager.getUserType().contains("Edit") || isSxstDevice) {
+                            getEquipment(voltage);
+                        }
                     }
                 }
             });
@@ -325,31 +364,25 @@ public class FuseDialog extends Dialog {
                                 binding.zoneTv.setText("UNDEFINED");
                             }
 
-                            if (!fuse.getOutput().getEquipmentId().isEmpty() && !fuse.getOutput().getEquipmentId().equals("null") && fuse.getOutput().getEquipmentId() != null) {
-                                binding.tyeTv.setText(fuse.getOutput().getEquipmentId());
+                            if (fuse.getOutput().getEquipmentId() != null && !fuse.getOutput().getEquipmentId().isEmpty() && !fuse.getOutput().getEquipmentId().equals("null")) {
+                                binding.tyeTv.setText(fuse.getOutput().getEquipmentId(), false);
+                                currentLineId = fuse.getOutput().getEquipmentId();
+                            } else {
+                                binding.tyeTv.setText("UNDEFINED", false);
+                                currentLineId = "Undefined";
                             }
-
 
                             if (!fuse.getOutput().getDeviceNumber().isEmpty() && !fuse.getOutput().getDeviceNumber().equals("null") && fuse.getOutput().getDeviceNumber() != null) {
                                 binding.numberTv.setText(fuse.getOutput().getDeviceNumber());
                             }
 
-                                /*if (fuse.getOutput().getStatus() != null) {
-                                    if (fuse.getOutput().getStatus() == 0) {
-                                        binding.stateTv.setText("Connected");
-                                    } else if (fuse.getOutput().getStatus() == 1) {
-                                        binding.stateTv.setText("DisConnected");
-                                    } else {
-                                        binding.stateTv.setText("By Passed");
-                                    }
-                                }*/
                             if (fuse.getOutput().getStatus() != null) {
                                 if (fuse.getOutput().getStatus() == 0) {
-                                    binding.statusTv.setText("Connected");
+                                    binding.statusTv.setText("Connected", false);
                                 } else if (fuse.getOutput().getStatus() == 1) {
-                                    binding.statusTv.setText("DisConnected");
+                                    binding.statusTv.setText("DisConnected", false);
                                 } else {
-                                    binding.statusTv.setText("By Passed");
+                                    binding.statusTv.setText("By Passed", false);
                                 }
                             }
 
@@ -1104,6 +1137,243 @@ public class FuseDialog extends Dialog {
                 toast.setView(layout);
                 toast.show();
 
+            }
+        });
+    }
+
+    private void getEquipment(String voltage) {
+        JsonObject jsonObject = new JsonObject();
+        if (isSxstDevice) {
+            jsonObject.addProperty("NetworkId", networkId);
+            jsonObject.addProperty("Type", "Voltage");
+            jsonObject.addProperty("Subtype", "Fuse");
+            jsonObject.addProperty("Voltage", voltage);
+            jsonObject.addProperty("UserType", prefManager.getUserType());
+            jsonObject.addProperty("UploadId", sxstId);
+        } else {
+            jsonObject.addProperty("NetworkId", networkId);
+            jsonObject.addProperty("Type", "Voltage");
+            jsonObject.addProperty("Voltage", voltage);
+            jsonObject.addProperty("Subtype", "Fuse");
+            jsonObject.addProperty("UserType", prefManager.getUserType());
+            jsonObject.addProperty("CYMDBNET", prefManager.getDBName());
+        }
+        ApiInterface apiInterface = RetrofitClient.getClient(mainContext).create(ApiInterface.class);
+        Call<EquipmentModel> call = isSxstDevice ? apiInterface.getEquipmentDataSXST(jsonObject) : apiInterface.getEquipmentData(jsonObject);
+        call.enqueue(new Callback<EquipmentModel>() {
+            @SuppressLint("SetTextI18n")
+            @Override
+            public void onResponse(@NonNull Call<EquipmentModel> call, @NonNull Response<EquipmentModel> response) {
+                if (response.code() == 200) {
+                    try {
+                        EquipmentModel equipmentModel = response.body();
+                        if (equipmentModel == null) {
+                            return;
+                        }
+                        if (equipmentModel.getEquipmentId() != null && !equipmentModel.getEquipmentId().isEmpty()) {
+                            fuseIdList = equipmentModel.getEquipmentId().toArray(new String[0]);
+                            if (currentLineId != null && !currentLineId.equals("Undefined") && !java.util.Arrays.asList(fuseIdList).contains(currentLineId)) {
+                                String[] tempList = new String[fuseIdList.length + 1];
+                                System.arraycopy(fuseIdList, 0, tempList, 0, fuseIdList.length);
+                                tempList[fuseIdList.length] = currentLineId;
+                                fuseIdList = tempList;
+                            }
+                        }
+                        ArrayAdapter<String> idAdapter = new ArrayAdapter<>(mainContext, R.layout.custom_spinner, fuseIdList);
+                        idAdapter.setDropDownViewResource(R.layout.custom_spinner);
+                        binding.tyeTv.setAdapter(idAdapter);
+                        if (fuseIdList.length > 0) {
+                            binding.tyeTv.setText(currentLineId != null ? currentLineId : "Undefined", false);
+                        } else {
+                            binding.tyeTv.setText("", false);
+                        }
+                        idAdapter.notifyDataSetChanged();
+                    } catch (Exception e) {
+                        fuseIdList = new String[0];
+                        ArrayAdapter<String> idAdapter = new ArrayAdapter<>(mainContext, R.layout.custom_spinner, fuseIdList);
+                        idAdapter.setDropDownViewResource(R.layout.custom_spinner);
+                        binding.tyeTv.setAdapter(idAdapter);
+                        binding.tyeTv.setText("", false);
+                        idAdapter.notifyDataSetChanged();
+                    }
+                } else {
+                    @SuppressLint("InflateParams")
+                    View layout = LayoutInflater.from(mainContext).inflate(R.layout.toast_layout, null);
+                    TextView Ok = layout.findViewById(R.id.okBtn);
+                    @SuppressLint({"MissingInflatedId", "LocalSuppress"})
+                    TextView header = layout.findViewById(R.id.headerTv);
+                    @SuppressLint({"MissingInflatedId", "LocalSuppress"})
+                    TextView description = layout.findViewById(R.id.descripTv);
+                    header.setText(response.message() + " - " + response.code());
+                    description.setText(mainContext.getString(R.string.error_msg));
+                    Ok.setOnClickListener(v -> getEquipment(voltage));
+                    Toast toast = new Toast(mainContext);
+                    toast.setGravity(Gravity.FILL_HORIZONTAL | Gravity.BOTTOM, 0, 0);
+                    toast.setDuration(Toast.LENGTH_LONG);
+                    toast.setView(layout);
+                    toast.show();
+                }
+            }
+
+            @Override
+            public void onFailure(@NonNull Call<EquipmentModel> call, @NonNull Throwable t) {
+                fuseIdList = new String[0];
+                ArrayAdapter<String> idAdapter = new ArrayAdapter<>(mainContext, R.layout.custom_spinner, fuseIdList);
+                idAdapter.setDropDownViewResource(R.layout.custom_spinner);
+                binding.tyeTv.setAdapter(idAdapter);
+                binding.tyeTv.setText("", false);
+                idAdapter.notifyDataSetChanged();
+            }
+        });
+    }
+
+    private void checkDetails() {
+        boolean isCancel = false;
+        View focusView = null;
+
+        if (binding.numberTv.getText().toString().trim().isEmpty()) {
+            binding.numberTv.setError("Device Number cannot be empty!");
+            focusView = binding.numberTv;
+            isCancel = true;
+        }
+
+        if (binding.sectionTv.getText().toString().trim().isEmpty()) {
+            binding.sectionTv.setError("Section ID cannot be empty!");
+            focusView = binding.sectionTv;
+            isCancel = true;
+        }
+
+        String status = "";
+        if (binding.statusTv.getText().toString().trim().isEmpty()) {
+            binding.statusTv.setError("Please select a status!");
+            focusView = binding.statusTv;
+            isCancel = true;
+        } else {
+            status = binding.statusTv.getText().toString().trim();
+            ArrayAdapter<?> statusAdapter = (ArrayAdapter<?>) binding.statusTv.getAdapter();
+            boolean isValidStatus = false;
+            for (int i = 0; i < statusAdapter.getCount(); i++) {
+                if (status.equals(statusAdapter.getItem(i).toString())) {
+                    isValidStatus = true;
+                    break;
+                }
+            }
+            if (!isValidStatus) {
+                binding.statusTv.setError("Invalid status selected!");
+                focusView = binding.statusTv;
+                isCancel = true;
+            }
+        }
+
+        String id = "";
+        if (binding.tyeTv.getText().toString().trim().isEmpty()) {
+            binding.tyeTv.setError("Please select an ID!");
+            focusView = binding.tyeTv;
+            isCancel = true;
+        } else {
+            id = binding.tyeTv.getText().toString().trim();
+            ArrayAdapter<?> idAdapter = (ArrayAdapter<?>) binding.tyeTv.getAdapter();
+            boolean isValidId = false;
+            for (int i = 0; i < idAdapter.getCount(); i++) {
+                if (id.equals(idAdapter.getItem(i).toString())) {
+                    isValidId = true;
+                    break;
+                }
+            }
+            if (!isValidId) {
+                binding.tyeTv.setError("Invalid ID selected!");
+                focusView = binding.tyeTv;
+                isCancel = true;
+            }
+        }
+
+        if (isCancel) {
+            focusView.requestFocus();
+        } else {
+            String deviceNumber = binding.numberTv.getText().toString().trim();
+            String statusCode = status.equals("Connected") ? "0" : "1";
+            String deviceType = this.deviceType;
+            String cymdbnet = prefManager.getDBName() != null ? prefManager.getDBName() : "";
+
+            if (networkId == null) {
+                Toast.makeText(mainContext, "Network ID is missing.", Toast.LENGTH_SHORT).show();
+                return;
+            }
+
+            final String finalId = id;
+            if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(mainContext)) {
+                if (prefManager.getUserType() != null && prefManager.getUserType().contains("Edit") || isSxstDevice) {
+                    updateDevice(networkId, deviceType, deviceNumber, finalId, statusCode, cymdbnet);
+                }
+            } else {
+                final Dialog dialog = new Dialog(mainContext);
+                dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
+                dialog.setContentView(R.layout.no_internet_dialog);
+                Objects.requireNonNull(dialog.getWindow()).setBackgroundDrawable(mainContext.getDrawable(R.drawable.pop_background));
+                LottieAnimationView lottieAnimationView = dialog.findViewById(R.id.animation_view);
+                Button retryBtn = dialog.findViewById(R.id.btnDialog);
+                lottieAnimationView.playAnimation();
+                retryBtn.setOnClickListener(view -> {
+                    if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(mainContext)) {
+                        if (prefManager.getUserType() != null && prefManager.getUserType().contains("Edit")) {
+                            updateDevice(networkId, deviceType, deviceNumber, finalId, statusCode, cymdbnet);
+                        }
+                        dialog.dismiss();
+                    }
+                });
+                dialog.setCanceledOnTouchOutside(false);
+                dialog.setCancelable(false);
+                dialog.show();
+            }
+        }
+    }
+
+    private void updateDevice(String networkId, String deviceType, String deviceNumber, String id, String status, String cymdbnet) {
+        JsonObject deviceObject = new JsonObject();
+        deviceObject.addProperty("NetworkId", networkId);
+        deviceObject.addProperty("DeviceType", deviceType);
+        deviceObject.addProperty("DeviceNumber", deviceNumber);
+        deviceObject.addProperty("ID", id);
+        deviceObject.addProperty("Status", status);
+        JsonArray dataArray = new JsonArray();
+        dataArray.add(deviceObject);
+        JsonObject obj = new JsonObject();
+        obj.add("Data", dataArray);
+
+        if (isSxstDevice) {
+            obj.addProperty("id", sxstId);
+        } else {
+            deviceObject.addProperty("CYMDBNET", cymdbnet);
+        }
+
+        ApiInterface apiInterface = RetrofitClient.getClient(mainContext).create(ApiInterface.class);
+        Call<UpdateDeviceModel> call = isSxstDevice ? apiInterface.getSXSTDeviceUpdate(obj) : apiInterface.deviceUpdate(obj);
+        call.enqueue(new Callback<UpdateDeviceModel>() {
+            @SuppressLint("SetTextI18n")
+            @Override
+            public void onResponse(@NonNull Call<UpdateDeviceModel> call, @NonNull Response<UpdateDeviceModel> response) {
+                if (response.code() == 200) {
+                    try {
+                        UpdateDeviceModel updateDeviceModel = response.body();
+                        assert updateDeviceModel != null;
+                        String message = updateDeviceModel.getResults() != null && !updateDeviceModel.getResults().isEmpty()
+                                ? updateDeviceModel.getResults().get(0).getMessage()
+                                : "Device updated successfully";
+                        Snackbar snack = Snackbar.make(findViewById(android.R.id.content), message, Snackbar.LENGTH_LONG);
+                        snack.show();
+                        dismiss();
+                    } catch (Exception e) {
+                        e.printStackTrace();
+                        Toast.makeText(mainContext, response.message(), Toast.LENGTH_SHORT).show();
+                    }
+                } else {
+                    Toast.makeText(mainContext, response.message() + " - " + response.code(), Toast.LENGTH_SHORT).show();
+                }
+            }
+
+            @Override
+            public void onFailure(@NonNull Call<UpdateDeviceModel> call, @NonNull Throwable t) {
+                Toast.makeText(mainContext, t.getMessage(), Toast.LENGTH_SHORT).show();
             }
         });
     }
