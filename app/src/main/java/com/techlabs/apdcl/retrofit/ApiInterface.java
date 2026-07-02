@@ -53,11 +53,14 @@ import com.techlabs.apdcl.models.report.TransformerReport;
 import com.techlabs.apdcl.models.trace.Tracing;
 import com.techlabs.apdcl.models.zoom.ZoomToLayer;
 
+import okhttp3.MultipartBody;
 import okhttp3.ResponseBody;
 import retrofit2.Call;
 import retrofit2.http.Body;
 import retrofit2.http.GET;
+import retrofit2.http.Multipart;
 import retrofit2.http.POST;
+import retrofit2.http.Part;
 import retrofit2.http.Query;
 import retrofit2.http.Url;
 
@@ -216,9 +219,9 @@ public interface ApiInterface {
     @POST("deletefeature/")
     Call<DeleteFeature> DeleteFeatures(@Body JsonObject jsonObject);
 
-
     @GET("SXST/SXSTList/")
     Call<SXSTListModel> getSXSTList();
+
     @POST("SXST/SSXT_LayermodelInfo/")
     Call<Breaker> getSXSTBreakerData(@Body JsonObject jsonObject);
 
@@ -264,4 +267,9 @@ public interface ApiInterface {
     Call<PhaseStatus> checkSXSTPhase(@Body JsonObject jsonObject);
     @POST("SXST/EquipmentInfo/")
     Call<EquipmentModel> getEquipmentDataSXST(@Body JsonObject jsonObject);
+
+    @Multipart
+    @POST("SXST/uploadSXST/")
+    Call<ResponseBody> uploadSXSTFile(@Part MultipartBody.Part file);
+
 }

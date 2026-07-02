@@ -2,11 +2,25 @@ package com.techlabs.apdcl.view.activity;
 
 import android.annotation.SuppressLint;
 import android.content.Intent;
+import android.database.Cursor;
+import android.graphics.Color;
+import android.graphics.drawable.ColorDrawable;
+import android.net.Uri;
 import android.os.Bundle;
+import android.provider.OpenableColumns;
+import android.view.Menu;
+import android.view.MenuInflater;
 import android.view.MenuItem;
 import android.view.View;
+import android.widget.Button;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
+import android.widget.TextView;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.SearchView;
 import androidx.core.content.ContextCompat;
@@ -14,8 +28,8 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
 
 import com.google.android.material.snackbar.Snackbar;
-import com.google.gson.JsonObject;
 import com.techlabs.apdcl.R;
+import com.techlabs.apdcl.Utils.FileUtil;
 import com.techlabs.apdcl.Utils.PrefManager;
 import com.techlabs.apdcl.Utils.ResponseDataUtils;
 import com.techlabs.apdcl.adapters.SXSTAdapter;
@@ -24,19 +38,40 @@ import com.techlabs.apdcl.models.sxst.SXSTListModel;
 import com.techlabs.apdcl.retrofit.ApiInterface;
 import com.techlabs.apdcl.retrofit.RetrofitClient;
 
+import java.io.File;
 import java.util.List;
 
+import okhttp3.MediaType;
+import okhttp3.MultipartBody;
+import okhttp3.RequestBody;
+import okhttp3.ResponseBody;
 import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
+import retrofit2.Retrofit;
 
-public class SXSTListActivity extends AppCompatActivity implements SwipeRefreshLayout.OnRefreshListener, SXSTAdapter.OnItemActionListener {
-
+public class SXSTListActivity extends AppCompatActivity implements SwipeRefreshLayout.OnRefreshListener {
     private ActivitySxstListBinding binding;
     private PrefManager prefManager;
     private SXSTAdapter adapter;
     private Call<SXSTListModel> sxstCall;
     private Snackbar activeSnackbar;
+    private Uri selectedFileUri;
+    private AlertDialog uploadDialog;
+    private Button btnSelect;
+    private Button btnUpload;
+    private ImageView btnCancel;
+    private TextView txtFileName;
+    private final ActivityResultLauncher<String> filePickerLauncher =
+            registerForActivityResult(new ActivityResultContracts.GetContent(),
+                    uri -> {
+                        if (uri != null) {
+                            selectedFileUri = uri;
+                            String name = getFileName(uri);
+                            txtFileName.setText(name);
+                        }
+                    });
+    private LinearLayout layoutUploading;
 
     @SuppressLint("UseCompatLoadingForDrawables")
     @Override
@@ -48,7 +83,7 @@ public class SXSTListActivity extends AppCompatActivity implements SwipeRefreshL
         prefManager = new PrefManager(getApplicationContext());
         setSupportActionBar(binding.toolbar);
         binding.toolbar.setNavigationIcon(null);
-        binding.toolbar.setTitle("SXST Load");
+        binding.toolbar.setTitle("SSXT Load");
         binding.refreshLayout.setOnRefreshListener(this);
         binding.refreshLayout.setColorSchemeColors(ContextCompat.getColor(this, R.color.blue));
         binding.shimmerViewContainer.startShimmer();
@@ -103,7 +138,7 @@ public class SXSTListActivity extends AppCompatActivity implements SwipeRefreshL
                     SXSTListModel model = response.body();
                     List<SXSTListModel.Output> data = model != null ? model.getOutput() : null;
                     if (data != null && !data.isEmpty()) {
-                        adapter = new SXSTAdapter(SXSTListActivity.this, data, SXSTListActivity.this);
+                        adapter = new SXSTAdapter(SXSTListActivity.this, data);
                         binding.recyclerView.setLayoutManager(new LinearLayoutManager(SXSTListActivity.this));
                         binding.recyclerView.setHasFixedSize(true);
                         binding.recyclerView.setAdapter(adapter);
@@ -160,19 +195,36 @@ public class SXSTListActivity extends AppCompatActivity implements SwipeRefreshL
     }
 
     @Override
+    public boolean onCreateOptionsMenu(Menu menu) {
+        /*getMenuInflater().inflate(R.menu.your_menu, menu);
+
+        MenuItem uploadItem = menu.findItem(R.id.menu_upload);
+
+        View actionView = uploadItem.getActionView();
+
+        actionView.setOnClickListener(v -> {
+            showUploadDialog();
+        });
+
+        return true;*/
+
+
+        MenuInflater inflater = getMenuInflater();
+        inflater.inflate(R.menu.file_upload_menu, menu);
+
+        return true;
+    }
+
+    @SuppressLint("NonConstantResourceId")
+    @Override
     public boolean onOptionsItemSelected(@NonNull MenuItem item) {
-        if (item.getItemId() == android.R.id.home) {
-            finish();
-            return true;
+        switch (item.getItemId()) {
+            case R.id.menu_upload:
+                showUploadDialog();
+                break;
         }
         return super.onOptionsItemSelected(item);
     }
-
-    @Override
-    public void onLoadClick(SXSTListModel.Output item) {}
-
-    @Override
-    public void onDeleteClick(SXSTListModel.Output item) {}
 
     @Override
     protected void onDestroy() {
@@ -193,4 +245,111 @@ public class SXSTListActivity extends AppCompatActivity implements SwipeRefreshL
 
         adapter = null;
     }
+
+    private void showUploadDialog() {
+        View view = getLayoutInflater().inflate(R.layout.dialog_upload, null);
+
+        layoutUploading = view.findViewById(R.id.layoutUploading);
+        txtFileName = view.findViewById(R.id.txtFileName);
+        btnSelect = view.findViewById(R.id.btnSelectFile);
+        btnUpload = view.findViewById(R.id.btnUpload);
+        btnCancel = view.findViewById(R.id.btnCancel);
+
+        uploadDialog = new AlertDialog.Builder(this)
+                .setView(view)
+                .setCancelable(false)
+                .create();
+
+        uploadDialog.show();
+
+        if (uploadDialog.getWindow() != null) {
+            uploadDialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+        }
+
+        btnCancel.setOnClickListener(v -> uploadDialog.dismiss());
+
+        btnSelect.setOnClickListener(v -> openFilePicker());
+
+        btnUpload.setOnClickListener(v -> {
+            if (selectedFileUri == null) {
+                Snackbar.make(binding.getRoot(), "Please select a file", Snackbar.LENGTH_SHORT).show();
+                return;
+            }
+            uploadFile(selectedFileUri);
+        });
+    }
+
+    private void showUploading() {
+        layoutUploading.setVisibility(View.VISIBLE);
+        btnSelect.setEnabled(false);
+        btnUpload.setEnabled(false);
+        btnCancel.setEnabled(false);
+        btnUpload.setText("Uploading...");
+    }
+
+    private void hideUploading() {
+        layoutUploading.setVisibility(View.GONE);
+        btnSelect.setEnabled(true);
+        btnUpload.setEnabled(true);
+        btnCancel.setEnabled(true);
+        btnUpload.setText("Upload");
+        uploadDialog.dismiss();
+    }
+
+    private void openFilePicker() {
+        filePickerLauncher.launch("*/*");
+    }
+
+    private String getFileName(Uri uri) {
+        String result = "";
+        Cursor cursor = getContentResolver().query(uri, null, null, null, null);
+
+        if (cursor != null) {
+            int index = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME);
+
+            cursor.moveToFirst();
+
+            result = cursor.getString(index);
+
+            cursor.close();
+        } else {
+            result = uri.getLastPathSegment();
+        }
+        return result;
+    }
+
+    private void uploadFile(Uri uri) {
+        try {
+            showUploading();
+            File file = FileUtil.getFile(this, uri);
+            RequestBody requestBody = RequestBody.create(MediaType.parse("multipart/form-data"), file);
+            MultipartBody.Part filePart = MultipartBody.Part.createFormData("file", file.getName(), requestBody);
+            Retrofit retrofit = RetrofitClient.getClient(this);
+            ApiInterface apiInterface = retrofit.create(ApiInterface.class);
+            apiInterface.uploadSXSTFile(filePart)
+                    .enqueue(new Callback<ResponseBody>() {
+                        @Override
+                        public void onResponse(@NonNull Call<ResponseBody> call, @NonNull Response<ResponseBody> response) {
+                            hideUploading();
+                            if (response.isSuccessful()) {
+                                Snackbar.make(binding.getRoot(), "File Uploaded Successfully", Snackbar.LENGTH_LONG).show();
+                                getSxstList();
+                            } else {
+                                Snackbar.make(binding.getRoot(), "Upload Failed : " + response.code(), Snackbar.LENGTH_LONG).show();
+                            }
+                        }
+
+                        @Override
+                        public void onFailure(@NonNull Call<ResponseBody> call, @NonNull Throwable t) {
+                            hideUploading();
+                            Snackbar.make(binding.getRoot(), getString(R.string.error_msg), Snackbar.LENGTH_LONG).show();
+                        }
+                    });
+
+        } catch (Exception e) {
+            hideUploading();
+            e.printStackTrace();
+        }
+    }
+
 }
