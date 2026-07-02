@@ -272,4 +272,7 @@ public interface ApiInterface {
     @POST("SXST/uploadSXST/")
     Call<ResponseBody> uploadSXSTFile(@Part MultipartBody.Part file);
 
+    @POST("SXST/SXSTDeviceUpdate/")
+    Call<UpdateDeviceModel> getSXSTDeviceUpdate(@Body JsonObject jsonObject);
+
 }
