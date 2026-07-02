@@ -104,7 +104,7 @@ public class TransformerDialog extends Dialog {
 
         if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(getContext())) {
             getTransformerDetails();
-            if (prefManager.getUserType().contains("Edit")) {
+            if (prefManager.getUserType().contains("Edit") || isSxstDevice) {
                 getEquipment(voltage);
             }
         } else {
@@ -120,7 +120,7 @@ public class TransformerDialog extends Dialog {
                 public void onClick(View view) {
                     if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(getContext())) {
                         getTransformerDetails();
-                        if (prefManager.getUserType().contains("Edit")) {
+                        if (prefManager.getUserType().contains("Edit") || isSxstDevice) {
                             getEquipment(voltage);
                         }
                         dialog.dismiss();
@@ -248,7 +248,7 @@ public class TransformerDialog extends Dialog {
             }
         });
 
-        if (prefManager.getUserType().contains("Edit")) {
+        if (prefManager.getUserType().contains("Edit") || isSxstDevice) {
             binding.editTransformerLayout.setVisibility(View.VISIBLE);
             binding.aChkBox.setClickable(true);
             binding.bChkBox.setClickable(true);
@@ -280,73 +280,6 @@ public class TransformerDialog extends Dialog {
         binding.canclebtns.setOnClickListener(v -> dismiss());
     }
 
-    /*private void getNodeInfo() {
-        binding.nodeInfoLayout.setVisibility(View.GONE);
-        binding.shimmerView.setVisibility(View.VISIBLE);
-        binding.shimmerView.startShimmer();
-
-        if (prefManager.getUserType() != null) {
-            JsonObject jsonObject = new JsonObject();
-            jsonObject.addProperty("DeviceNumber", prefManager.getUserType());
-            jsonObject.addProperty("DeviceType", prefManager.getUserType());
-            jsonObject.addProperty("UserType", prefManager.getUserType());
-            jsonObject.addProperty("CYMDBNET", prefManager.getDBName());
-            ApiInterface apiInterface = RetrofitClient.getClient(mainContext).create(ApiInterface.class);
-            Call<Transformer> call = apiInterface.getTransformerData(jsonObject);
-            call.enqueue(new Callback<Transformer>() {
-                @SuppressLint("SetTextI18n")
-                @Override
-                public void onResponse(@NonNull Call<Transformer> call, @NonNull Response<Transformer> response) {
-                    binding.nodeInfoLayout.setVisibility(View.VISIBLE);
-                    binding.shimmerView.stopShimmer();
-                    binding.shimmerView.setVisibility(View.GONE);
-                    if (response.code() == 200) {
-                        try {
-                            Transformer transformer = response.body();
-                            if (transformer == null || transformer.getOutput() == null) return;
-
-                            String fromNode = transformer.getOutput().getFromNodeId();
-                            if (fromNode != null && !fromNode.isEmpty() && !fromNode.equals("null")) {
-                                binding.idFromNodesTv.setText(fromNode);
-                            } else {
-                                binding.idFromNodesTv.setText("UNDEFINED");
-                            }
-
-
-                            String toNode = transformer.getOutput().getToNodeId();
-                            if (toNode != null && !toNode.isEmpty() && !toNode.equals("null")) {
-                                binding.idToNodeTv.setText(toNode);
-                            } else {
-                                binding.idToNodeTv.setText("UNDEFINED");
-                            }
-
-                            // Cord Type checkbox
-                            boolean hasNodes = (fromNode != null && !fromNode.equals("null"))
-                                    || (toNode != null && !toNode.equals("null"));
-                            binding.corTypeChk.setChecked(hasNodes);
-
-                        } catch (Exception e) {
-                            ErrorPdfLogger.logCrash(mainContext, e);
-                            e.printStackTrace();
-                        }
-                    } else {
-                        showErrorToast(response.message() + " - " + response.code(),
-                                mainContext.getString(R.string.error_msg));
-                    }
-                }
-
-                @Override
-                public void onFailure(@NonNull Call<Transformer> call, @NonNull Throwable t) {
-                    ErrorPdfLogger.logApiFailure(mainContext, "POST", "/LayermodelInfo/", t);
-                    binding.nodeInfoLayout.setVisibility(View.VISIBLE);
-                    binding.shimmerView.stopShimmer();
-                    binding.shimmerView.setVisibility(View.GONE);
-                    showErrorToast(mainContext.getString(R.string.error),
-                            mainContext.getString(R.string.error_msg));
-                }
-            });
-        }
-    }*/
 
     private void getTransformerDetails() {
         binding.dtInfoLayout.setVisibility(View.GONE);
@@ -612,14 +545,23 @@ public class TransformerDialog extends Dialog {
 
     private void getEquipment(String voltage) {
         JsonObject jsonObject = new JsonObject();
-        jsonObject.addProperty("NetworkId", networkId);
-        jsonObject.addProperty("Type", "Voltage");
-        jsonObject.addProperty("Voltage", voltage);
-        jsonObject.addProperty("Subtype", "Transformer");
-        jsonObject.addProperty("UserType", prefManager.getUserType());
-        jsonObject.addProperty("CYMDBNET", prefManager.getDBName());
+        if (isSxstDevice) {
+            jsonObject.addProperty("NetworkId", networkId);
+            jsonObject.addProperty("Type", "Voltage");
+            jsonObject.addProperty("Subtype", "Transformer");
+            jsonObject.addProperty("Voltage", voltage);
+            jsonObject.addProperty("UserType", prefManager.getUserType());
+            jsonObject.addProperty("UploadId", sxstId);
+        } else {
+            jsonObject.addProperty("NetworkId", networkId);
+            jsonObject.addProperty("Type", "Voltage");
+            jsonObject.addProperty("Voltage", voltage);
+            jsonObject.addProperty("Subtype", "Transformer");
+            jsonObject.addProperty("UserType", prefManager.getUserType());
+            jsonObject.addProperty("CYMDBNET", prefManager.getDBName());
+        }
         ApiInterface apiInterface = RetrofitClient.getClient(mainContext).create(ApiInterface.class);
-        Call<EquipmentModel> call = apiInterface.getEquipmentData(jsonObject);
+        Call<EquipmentModel> call = isSxstDevice ? apiInterface.getEquipmentDataSXST(jsonObject) : apiInterface.getEquipmentData(jsonObject);
         call.enqueue(new Callback<EquipmentModel>() {
             @SuppressLint("SetTextI18n")
             @Override
@@ -778,7 +720,7 @@ public class TransformerDialog extends Dialog {
             }
 
             if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(mainContext)) {
-                if (prefManager.getUserType() != null && prefManager.getUserType().contains("Edit")) {
+                if (prefManager.getUserType() != null && prefManager.getUserType().contains("Edit") || isSxstDevice) {
                     updateDevice(networkId, deviceType, deviceNumber, id, statusCode, cymdbnet);
                 }
             } else {
@@ -811,13 +753,17 @@ public class TransformerDialog extends Dialog {
         deviceObject.addProperty("DeviceNumber", deviceNumber);
         deviceObject.addProperty("ID", id);
         deviceObject.addProperty("Status", status);
-        deviceObject.addProperty("CYMDBNET", cymdbnet);
         JsonArray dataArray = new JsonArray();
         dataArray.add(deviceObject);
         JsonObject obj = new JsonObject();
         obj.add("Data", dataArray);
+        if (isSxstDevice) {
+            obj.addProperty("id", sxstId);
+        } else {
+            deviceObject.addProperty("CYMDBNET", cymdbnet);
+        }
         ApiInterface apiInterface = RetrofitClient.getClient(mainContext).create(ApiInterface.class);
-        Call<UpdateDeviceModel> call = apiInterface.deviceUpdate(obj);
+        Call<UpdateDeviceModel> call = isSxstDevice ? apiInterface.getSXSTDeviceUpdate(obj) : apiInterface.deviceUpdate(obj);
         call.enqueue(new Callback<UpdateDeviceModel>() {
             @SuppressLint("SetTextI18n")
             @Override

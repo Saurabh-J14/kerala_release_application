@@ -8,7 +8,6 @@ import android.util.Log;
 import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
-import android.view.MotionEvent;
 import android.view.Window;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
@@ -33,7 +32,6 @@ import com.techlabs.apdcl.retrofit.ApiInterface;
 import com.techlabs.apdcl.retrofit.RetrofitClient;
 import com.techlabs.apdcl.view.activity.MapActivity;
 
-import java.util.Arrays;
 import java.util.Objects;
 
 import retrofit2.Call;
@@ -198,13 +196,12 @@ public class OverHeadMoreInfoDialog extends Dialog {
         jsonObject.addProperty("DeviceNumber", deviceNumber);
         jsonObject.addProperty("DeviceType", deviceType);
         jsonObject.addProperty("UserType", prefManager.getUserType());
-        jsonObject.addProperty("CYMDBNET", prefManager.getDBName());
         if (isSxstDevice) {
             jsonObject.addProperty("type", "ssxt");
             if (sxstId != null && !sxstId.isEmpty()) {
                 jsonObject.addProperty("id", sxstId);
             }
-        }
+        } else {jsonObject.addProperty("CYMDBNET", prefManager.getDBName());}
         ApiInterface apiInterface = RetrofitClient.getClient(mainContext).create(ApiInterface.class);
         Call<Overhead> call = isSxstDevice ? apiInterface.getSXSTOverheadData(jsonObject) : apiInterface.getOverheadData(jsonObject);
         call.enqueue(new Callback<Overhead>() {
@@ -652,14 +649,18 @@ public class OverHeadMoreInfoDialog extends Dialog {
         deviceObject.addProperty("DeviceNumber", deviceNumber);
         deviceObject.addProperty("ID", id);
         deviceObject.addProperty("Status", status);
-        deviceObject.addProperty("CYMDBNET", cymdbnet);
         JsonArray dataArray = new JsonArray();
         dataArray.add(deviceObject);
         JsonObject obj = new JsonObject();
         obj.add("Data", dataArray);
+        if (isSxstDevice) {
+            obj.addProperty("id", sxstId);
+        } else {
+            deviceObject.addProperty("CYMDBNET", cymdbnet);
+        }
 
         ApiInterface apiInterface = RetrofitClient.getClient(mainContext).create(ApiInterface.class);
-        Call<UpdateDeviceModel> call = apiInterface.deviceUpdate(obj);
+        Call<UpdateDeviceModel> call = isSxstDevice ? apiInterface.getSXSTDeviceUpdate(obj) : apiInterface.deviceUpdate(obj);
         call.enqueue(new Callback<UpdateDeviceModel>() {
             @SuppressLint("SetTextI18n")
             @Override

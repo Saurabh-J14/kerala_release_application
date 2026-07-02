@@ -896,11 +896,7 @@ public class SectionDeviceSXSTDialog extends Dialog {
                             breakerObject.addProperty("Length", 0);
                         }
 
-                        if (sectionObject1.isEmpty()) {
-                            breakerObject.addProperty("Location", "0");
-                        } else {
-                            breakerObject.addProperty("Location", bundle.getString("Location"));
-                        }
+                        breakerObject.addProperty("Location", bundle.getString("Location"));
 
                         breakerObject.addProperty("ConnectionStatus", bundle.getString("ConnectionStatus"));
                         breakerObject.addProperty("EquipmentId", bundle.getString("EquipmentId"));
@@ -945,11 +941,7 @@ public class SectionDeviceSXSTDialog extends Dialog {
                         switchObject.addProperty("DeviceNumber", bundle.getString("DeviceNumber"));
                         switchObject.addProperty("DeviceType", bundle.getString("DeviceType"));
 
-                        if (sectionObject1.isEmpty()) {
-                            switchObject.addProperty("Location", "0");
-                        } else {
-                            switchObject.addProperty("Location", bundle.getString("Location"));
-                        }
+                        switchObject.addProperty("Location", bundle.getString("Location"));
 
                         switchObject.addProperty("ConnectionStatus", bundle.getString("ConnectionStatus"));
                         switchObject.addProperty("EquipmentId", bundle.getString("EquipmentId"));
@@ -977,11 +969,7 @@ public class SectionDeviceSXSTDialog extends Dialog {
                         fuseObject.addProperty("DeviceNumber", bundle.getString("DeviceNumber"));
                         fuseObject.addProperty("DeviceType", bundle.getString("DeviceType"));
 
-                        if (sectionObject1.isEmpty()) {
-                            fuseObject.addProperty("Location", "0");
-                        } else {
-                            fuseObject.addProperty("Location", bundle.getString("Location"));
-                        }
+                        fuseObject.addProperty("Location", bundle.getString("Location"));
 
                         fuseObject.addProperty("Status", bundle.getString("Status"));
                         fuseObject.addProperty("EquipmentID", bundle.getString("EquipmentID"));
@@ -1008,11 +996,7 @@ public class SectionDeviceSXSTDialog extends Dialog {
                     if (!sectionData.isEmpty()) {
                         transformerObject.addProperty("DeviceNumber", bundle.getString("DeviceNumber"));
                         transformerObject.addProperty("DeviceType", bundle.getString("DeviceType"));
-                        if (sectionObject1.isEmpty()) {
-                            transformerObject.addProperty("Location", "0");
-                        } else {
-                            transformerObject.addProperty("Location", bundle.getString("Location"));
-                        }
+                        transformerObject.addProperty("Location", bundle.getString("Location"));
                         transformerObject.addProperty("Status", bundle.getString("Status"));
                         transformerObject.addProperty("EquipmentID", bundle.getString("EquipmentID"));
                         transformerObject.addProperty("DTCName", bundle.getString("dtName"));
@@ -1040,11 +1024,7 @@ public class SectionDeviceSXSTDialog extends Dialog {
                     if (!sectionData.isEmpty()) {
                         capacitorObject.addProperty("DeviceNumber", bundle.getString("DeviceNumber"));
                         capacitorObject.addProperty("DeviceType", bundle.getString("DeviceType"));
-                        if (sectionObject1.isEmpty()) {
-                            capacitorObject.addProperty("Location", "0");
-                        } else {
-                            capacitorObject.addProperty("Location", bundle.getString("Location"));
-                        }
+                        capacitorObject.addProperty("Location", bundle.getString("Location"));
                         capacitorObject.addProperty("Status", bundle.getString("Status"));
                         capacitorObject.addProperty("EquipmentID", bundle.getString("EquipmentID"));
                         deviceArray.add(capacitorObject);
@@ -1071,11 +1051,7 @@ public class SectionDeviceSXSTDialog extends Dialog {
                         spotLoadObject.addProperty("DeviceNumber", bundle.getString("DeviceNumber"));
                         spotLoadObject.addProperty("DeviceType", bundle.getString("DeviceType"));
 
-                        if (sectionObject1.isEmpty()) {
-                            spotLoadObject.addProperty("Location", "0");
-                        } else {
-                            spotLoadObject.addProperty("Location", bundle.getString("Location"));
-                        }
+                        spotLoadObject.addProperty("Location", bundle.getString("Location"));
 
                         spotLoadObject.addProperty("PhaseType", bundle.getString("PhaseType"));
                         if (bundle.getString("LoadValue") != null) {

@@ -151,7 +151,6 @@ import com.techlabs.apdcl.view.fragment.ShortCircuit;
 import com.techlabs.apdcl.view.fragment.ShortCircuitBox;
 import com.techlabs.apdcl.view.sxst.SectionDeviceSXSTDialog;
 import com.techlabs.apdcl.view.newConnection.SectionDeviceDialog;
-import com.techlabs.apdcl.view.sxst.SourceEditSXSTDialog;
 
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -9925,6 +9924,97 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
             try {
                 if (!jsonObject.toString().isEmpty() && !jsonObject.toString().trim().equals("null")) {
                     object = jsonObject.getJSONObject("output");
+                    // Synthesize section lines for Spotloads with Location 1 or 2 that are missing in the Section layer
+                    try {
+                        String slKey = object.has("Spotload") ? "Spotload" : "SpotLoad";
+                        if (object.has(slKey) && object.optJSONObject(slKey) != null) {
+                            JSONObject spotloadObj = object.optJSONObject(slKey);
+                            JSONArray spotloadFeatures = spotloadObj.optJSONArray("features");
+                            if (spotloadFeatures != null) {
+                                JSONObject sectionObj = object.optJSONObject("Section");
+                                if (sectionObj == null) {
+                                    sectionObj = new JSONObject();
+                                    sectionObj.put("type", "FeatureCollection");
+                                    sectionObj.put("features", new JSONArray());
+                                    object.put("Section", sectionObj);
+                                }
+                                JSONArray sectionFeatures = sectionObj.optJSONArray("features");
+                                if (sectionFeatures == null) {
+                                    sectionFeatures = new JSONArray();
+                                    sectionObj.put("features", sectionFeatures);
+                                }
+                                java.util.HashSet<String> existingSectionIds = new java.util.HashSet<>();
+                                for (int idx = 0; idx < sectionFeatures.length(); idx++) {
+                                    JSONObject feat = sectionFeatures.optJSONObject(idx);
+                                    if (feat != null) {
+                                        JSONObject props = feat.optJSONObject("properties");
+                                        if (props != null) {
+                                            existingSectionIds.add(props.optString("SectionId", ""));
+                                        }
+                                    }
+                                }
+                                for (int idx = 0; idx < spotloadFeatures.length(); idx++) {
+                                    JSONObject spotloadFeat = spotloadFeatures.optJSONObject(idx);
+                                    if (spotloadFeat != null) {
+                                        JSONObject props = spotloadFeat.optJSONObject("properties");
+                                        if (props != null) {
+                                            int loc = props.optInt("Location", 0);
+                                            if (loc == 1 || loc == 2) {
+                                                String secId = props.optString("SectionId", "");
+                                                if (!secId.isEmpty() && !existingSectionIds.contains(secId)) {
+                                                    double fromX = props.optDouble("FromNode_X_l", 0.0);
+                                                    if (fromX == 0.0) fromX = props.optDouble("FromNode_X", 0.0);
+                                                    if (fromX == 0.0) fromX = props.optDouble("FromNodeX", 0.0);
+                                                    
+                                                    double fromY = props.optDouble("FromNode_Y_l", 0.0);
+                                                    if (fromY == 0.0) fromY = props.optDouble("FromNode_Y", 0.0);
+                                                    if (fromY == 0.0) fromY = props.optDouble("FromNodeY", 0.0);
+                                                    
+                                                    double toX = props.optDouble("ToNode_X_l", 0.0);
+                                                    if (toX == 0.0) toX = props.optDouble("ToNode_X", 0.0);
+                                                    if (toX == 0.0) toX = props.optDouble("ToNodeX", 0.0);
+                                                    
+                                                    double toY = props.optDouble("ToNode_Y_l", 0.0);
+                                                    if (toY == 0.0) toY = props.optDouble("ToNode_Y", 0.0);
+                                                    if (toY == 0.0) toY = props.optDouble("ToNodeY", 0.0);
+                                                    
+                                                    if (fromX != 0.0 && fromY != 0.0 && toX != 0.0 && toY != 0.0) {
+                                                        JSONObject newFeat = new JSONObject();
+                                                        newFeat.put("type", "Feature");
+                                                        JSONObject geom = new JSONObject();
+                                                        geom.put("type", "LineString");
+                                                        JSONArray coords = new JSONArray();
+                                                        coords.put(new JSONArray().put(fromX).put(fromY));
+                                                        coords.put(new JSONArray().put(toX).put(toY));
+                                                        geom.put("coordinates", coords);
+                                                        newFeat.put("geometry", geom);
+                                                        
+                                                        JSONObject newProps = new JSONObject();
+                                                        newProps.put("SectionId", secId);
+                                                        newProps.put("NetworkId", props.optString("NetworkId", ""));
+                                                        newProps.put("DeviceNumber", props.optString("DeviceNumber", ""));
+                                                        newProps.put("DeviceType", "SpotLoad");
+                                                        newProps.put("FromNodeId", props.optString("FromNodeId", ""));
+                                                        newProps.put("ToNodeId", props.optString("ToNodeId", ""));
+                                                        newProps.put("FromNode_X", fromX);
+                                                        newProps.put("FromNode_Y", fromY);
+                                                        newProps.put("ToNode_X", toX);
+                                                        newProps.put("ToNode_Y", toY);
+                                                        newProps.put("color", props.optString("color", "#583a2b"));
+                                                        newFeat.put("properties", newProps);
+                                                        sectionFeatures.put(newFeat);
+                                                        existingSectionIds.add(secId);
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    } catch (Exception e) {
+                        e.printStackTrace();
+                    }
                     int coordinateZone = resolveCoordinateZone(jsonObject, object);
                     activeCoordinateZone = coordinateZone;
                     JSONObject[] layers = new JSONObject[]{
@@ -9937,7 +10027,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                             object.optJSONObject("Switch"),
                             object.optJSONObject("Fuse"),
                             object.optJSONObject("Transformer"),
-                            object.optJSONObject("SpotLoad"),
+                            object.optJSONObject(object.has("Spotload") ? "Spotload" : "SpotLoad"),
                             object.optJSONObject("Photovoltaic"),
                             object.optJSONObject("Battery"),
                             object.optJSONObject("Wind"),
@@ -10364,17 +10454,18 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                             }
                         }
 
-                        if (!object.getJSONObject("SpotLoad").getJSONArray("features").toString().equals("[]")) {
+                        String spotloadKey = object.has("Spotload") ? "Spotload" : "SpotLoad";
+                        if (object.has(spotloadKey) && !object.getJSONObject(spotloadKey).getJSONArray("features").toString().equals("[]")) {
                             if (SpotloadKml != null) {
-                                SpotloadKml.parseGeoJSON(object.getJSONObject("SpotLoad").toString());
+                                SpotloadKml.parseGeoJSON(object.getJSONObject(spotloadKey).toString());
                                 KmlFeature.Styler styler = new SpotLoadKmlStyler(Color.BLUE, binding.map);
                                 FolderOverlay folderOverlay = (FolderOverlay) SpotloadKml.mKmlRoot.buildOverlay(binding.map, null, styler, SpotloadKml);
                                 SpotLoadOverLay.add(folderOverlay);
 
                                 for (int i = 0; i < continentList.size(); i++) {
                                     if (continentList.get(i).getName().contains("SpotLoad")) {
-                                        for (int j = 0; j < object.getJSONObject("SpotLoad").getJSONArray("features").length(); j++) {
-                                            DType type = new DType(object.getJSONObject("SpotLoad").getJSONArray("features").getJSONObject(j).getJSONObject("properties").getString("DeviceNumber"), Integer.parseInt(object.getJSONObject("SpotLoad").getJSONArray("features").getJSONObject(j).getJSONObject("properties").getString("DeviceType")));
+                                        for (int j = 0; j < object.getJSONObject(spotloadKey).getJSONArray("features").length(); j++) {
+                                            DType type = new DType(object.getJSONObject(spotloadKey).getJSONArray("features").getJSONObject(j).getJSONObject("properties").getString("DeviceNumber"), Integer.parseInt(object.getJSONObject(spotloadKey).getJSONArray("features").getJSONObject(j).getJSONObject("properties").getString("DeviceType")));
                                             continentList.get(i).getDeviceList().add(type);
                                             continentList.get(i).setName("SpotLoad" + " " + "(" + continentList.get(i).getDeviceList().size() + ")");
                                         }
@@ -10382,16 +10473,16 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                                 }
                             } else {
                                 SpotloadKml = new KmlDocument();
-                                SpotloadKml.parseGeoJSON(object.getJSONObject("SpotLoad").toString());
+                                SpotloadKml.parseGeoJSON(object.getJSONObject(spotloadKey).toString());
                                 KmlFeature.Styler styler = new SpotLoadKmlStyler(Color.BLUE, binding.map);
                                 SpotLoadOverLay = (FolderOverlay) SpotloadKml.mKmlRoot.buildOverlay(binding.map, null, styler, SpotloadKml);
 
                                 ArrayList<DType> list = new ArrayList<>();
                                 DType type;
-                                for (int i = 0; i < object.getJSONObject("SpotLoad").getJSONArray("features").length(); i++) {
-                                    type = new DType(object.getJSONObject("SpotLoad").getJSONArray("features").getJSONObject(i).getJSONObject("properties").getString("DeviceNumber"), Integer.parseInt(object.getJSONObject("SpotLoad").getJSONArray("features").getJSONObject(i).getJSONObject("properties").getString("DeviceType")));
+                                for (int i = 0; i < object.getJSONObject(spotloadKey).getJSONArray("features").length(); i++) {
+                                    type = new DType(object.getJSONObject(spotloadKey).getJSONArray("features").getJSONObject(i).getJSONObject("properties").getString("DeviceNumber"), Integer.parseInt(object.getJSONObject(spotloadKey).getJSONArray("features").getJSONObject(i).getJSONObject("properties").getString("DeviceType")));
                                     list.add(type);
-                                    DeviceName deviceName = new DeviceName(object.getJSONObject("SpotLoad").getJSONArray("features").getJSONObject(i).getJSONObject("properties").getString("DeviceNumber"), object.getJSONObject("SpotLoad").getJSONArray("features").getJSONObject(i).getJSONObject("properties").getString("DeviceType"));
+                                    DeviceName deviceName = new DeviceName(object.getJSONObject(spotloadKey).getJSONArray("features").getJSONObject(i).getJSONObject("properties").getString("DeviceNumber"), object.getJSONObject(spotloadKey).getJSONArray("features").getJSONObject(i).getJSONObject("properties").getString("DeviceType"));
                                     mList.add(deviceName);
                                 }
                                 Continent continent = new Continent("SpotLoad" + " " + "(" + list.size() + ")", list);
@@ -13473,12 +13564,12 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
         }
     }
 
-    public class substationKmlStyler implements KmlFeature.Styler {
+    public class SubstationKmlStyler implements KmlFeature.Styler {
 
         private int mColor;
         private MapView mapView;
 
-        public substationKmlStyler(int mColor, MapView mapView) {
+        public SubstationKmlStyler(int mColor, MapView mapView) {
             this.mColor = mColor;
             this.mapView = mapView;
         }
@@ -14443,12 +14534,14 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                         if (CaObject.getJSONArray("features").getJSONObject(j).getJSONObject("properties").getString("SectionId").equals(kmlPlacemark.getExtendedData("SectionId")) && CaObject.getJSONArray("features").getJSONObject(j).getJSONObject("geometry").getJSONArray("coordinates").length() > 2 && kmlPlacemark.getExtendedData("Location").equals("2")) {
                             String fromy = String.valueOf(CaObject.getJSONArray("features").getJSONObject(j).getJSONObject("geometry").getJSONArray("coordinates").getJSONArray(CaObject.getJSONArray("features").getJSONObject(j).getJSONObject("geometry").getJSONArray("coordinates").length() - 2).get(0));
                             String fromx = String.valueOf(CaObject.getJSONArray("features").getJSONObject(j).getJSONObject("geometry").getJSONArray("coordinates").getJSONArray(CaObject.getJSONArray("features").getJSONObject(j).getJSONObject("geometry").getJSONArray("coordinates").length() - 2).get(1));
-                            marker.setRotation((float) ResponseDataUtils.CalculateAng(Double.valueOf(fromy), Double.valueOf(fromx), toY, toX));
+//                            marker.setRotation((float) ResponseDataUtils.CalculateAng(Double.valueOf(fromy), Double.valueOf(fromx), toY, toX));
+                            marker.setRotation((float) ResponseDataUtils.CalculateAng(Double.valueOf(fromy), toY, Double.valueOf(fromx), toX));
                         } else if (CaObject.getJSONArray("features").getJSONObject(j).getJSONObject("properties").getString("SectionId").equals(kmlPlacemark.getExtendedData("SectionId")) && CaObject.getJSONArray("features").getJSONObject(j).getJSONObject("geometry").getJSONArray("coordinates").length() > 2 && !kmlPlacemark.getExtendedData("Location").equals("2")) {
                             String toy = String.valueOf(CaObject.getJSONArray("features").getJSONObject(j).getJSONObject("geometry").getJSONArray("coordinates").getJSONArray(1).get(0));
                             String tox = String.valueOf(CaObject.getJSONArray("features").getJSONObject(j).getJSONObject("geometry").getJSONArray("coordinates").getJSONArray(1).get(1));
                             marker.setIcon(new BitmapDrawable(mapView.getContext().getResources(), addPaddingToBitmap(SwitchBitmap, 0, 80)));
-                            marker.setRotation((float) ResponseDataUtils.CalculateAng(fromY, fromX, Double.valueOf(toy), Double.valueOf(tox)));
+//                            marker.setRotation((float) ResponseDataUtils.CalculateAng(fromY, fromX, Double.valueOf(toy), Double.valueOf(tox)));
+                            marker.setRotation((float) ResponseDataUtils.CalculateAng(fromY, Double.valueOf(toy), fromX, Double.valueOf(tox)));
                         }
                     }
                 } else if (OhSectionList.contains(kmlPlacemark.getExtendedData("SectionId"))) {
@@ -14457,11 +14550,13 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                         if (OhObject.getJSONArray("features").getJSONObject(k).getJSONObject("properties").getString("SectionId").equals(kmlPlacemark.getExtendedData("SectionId")) && OhObject.getJSONArray("features").getJSONObject(k).getJSONObject("geometry").getJSONArray("coordinates").length() > 2 && kmlPlacemark.getExtendedData("Location").equals("2")) {
                             String fromy = String.valueOf(OhObject.getJSONArray("features").getJSONObject(k).getJSONObject("geometry").getJSONArray("coordinates").getJSONArray(OhObject.getJSONArray("features").getJSONObject(k).getJSONObject("geometry").getJSONArray("coordinates").length() - 2).get(0));
                             String fromx = String.valueOf(OhObject.getJSONArray("features").getJSONObject(k).getJSONObject("geometry").getJSONArray("coordinates").getJSONArray(OhObject.getJSONArray("features").getJSONObject(k).getJSONObject("geometry").getJSONArray("coordinates").length() - 2).get(1));
-                            marker.setRotation((float) ResponseDataUtils.CalculateAng(Double.parseDouble(fromy), Double.parseDouble(fromx), toY, toX));
+//                            marker.setRotation((float) ResponseDataUtils.CalculateAng(Double.parseDouble(fromy), Double.parseDouble(fromx), toY, toX));
+                            marker.setRotation((float) ResponseDataUtils.CalculateAng(Double.parseDouble(fromy), toY, Double.parseDouble(fromx), toX));
                         } else if (OhObject.getJSONArray("features").getJSONObject(k).getJSONObject("properties").getString("SectionId").equals(kmlPlacemark.getExtendedData("SectionId")) && OhObject.getJSONArray("features").getJSONObject(k).getJSONObject("geometry").getJSONArray("coordinates").length() > 2 && !kmlPlacemark.getExtendedData("Location").equals("2")) {
                             String tox = String.valueOf(OhObject.getJSONArray("features").getJSONObject(k).getJSONObject("geometry").getJSONArray("coordinates").getJSONArray(1).get(1));
                             String toy = String.valueOf(OhObject.getJSONArray("features").getJSONObject(k).getJSONObject("geometry").getJSONArray("coordinates").getJSONArray(1).get(0));
-                            marker.setRotation((float) ResponseDataUtils.CalculateAng(fromY, fromX, Double.valueOf(toy), Double.valueOf(tox)));
+//                            marker.setRotation((float) ResponseDataUtils.CalculateAng(fromY, fromX, Double.valueOf(toy), Double.valueOf(tox)));
+                            marker.setRotation((float) ResponseDataUtils.CalculateAng(fromY, Double.valueOf(toy), fromX, Double.valueOf(tox)));
                         }
                     }
                 }
@@ -14712,8 +14807,13 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                 double toX_d = Double.parseDouble(toXValue);
                 double toY_d = Double.parseDouble(toYValue);
 
-                int i = kmlPlacemark.mGeometry.mCoordinates.size() - 1;
-                GeoPoint geoPoint = new GeoPoint(kmlPoint.mCoordinates.get(i).getLatitude(), kmlPoint.mCoordinates.get(i).getLongitude());
+                GeoPoint geoPoint;
+                if ("2".equals(kmlPlacemark.getExtendedData("Location")) && toX_d != 0.0 && toY_d != 0.0) {
+                    geoPoint = UTMConversion.convert(toX_d, toY_d, activeCoordinateZone);
+                } else {
+                    int i = kmlPlacemark.mGeometry.mCoordinates.size() - 1;
+                    geoPoint = new GeoPoint(kmlPoint.mCoordinates.get(i).getLatitude(), kmlPoint.mCoordinates.get(i).getLongitude());
+                }
                 marker.setPosition(geoPoint);
                 marker.setRelatedObject(kmlPlacemark);
                 spotloadSectionId.put(kmlPlacemark.getExtendedData("DeviceNumber"), marker);
@@ -14725,12 +14825,25 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                 Canvas canvas1 = new Canvas(paddedBitmap);
                 canvas1.drawBitmap(BitmapImg.Spotload(), paddingPx, 10, null);
 
-                if (spLineSectionList.contains(kmlPlacemark.getExtendedData("DeviceNumber"))) {
+                double startX = fromX_d;
+                double startY = fromY_d;
+                double endX = toX_d;
+                double endY = toY_d;
+
+                if ("2".equals(kmlPlacemark.getExtendedData("Location"))) {
+                    startX = toX_d;
+                    startY = toY_d;
+                    endX = fromX_d;
+                    endY = fromY_d;
+                }
+
+                String loc = Objects.toString(kmlPlacemark.getExtendedData("Location"), "");
+                if ("1".equals(loc) || "2".equals(loc) || spLineSectionList.contains(kmlPlacemark.getExtendedData("DeviceNumber"))) {
                     marker.setIcon(new BitmapDrawable(mapView.getContext().getResources(), addPaddingToBitmap(changeBgTransparentBitmapColor(paddedBitmap, Color.BLACK), 0, 0)));
-                    marker.setRotation((float) ResponseDataUtils.calculateAngles(fromY_d, fromX_d, toY_d, toX_d));
+                    marker.setRotation((float) ResponseDataUtils.calculateAngles(startY, startX, endY, endX));
                 } else {
                     marker.setIcon(new BitmapDrawable(mapView.getContext().getResources(), addPaddingToBitmap(changeBgTransparentBitmapColor(BitmapImg.Spotload(), Color.BLACK), 0, 70)));
-                    marker.setRotation((float) ResponseDataUtils.calculateAngles(fromX_d, fromY_d, toX_d, toY_d));
+                    marker.setRotation((float) ResponseDataUtils.calculateAngles(startX, startY, endX, endY));
                 }
                 marker.setTitle(
                         fromNodeId + "|" + toNodeId + "|" + Objects.toString(kmlPlacemark.getExtendedData("SectionId"), "") + "|" + Objects.toString(kmlPlacemark.getExtendedData("DeviceNumber"), "") + "|" +

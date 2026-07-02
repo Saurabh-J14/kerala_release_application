@@ -54,8 +54,10 @@ public class CustomerDetailsDialog extends Dialog {
     private String networkId;
     private String phase;
     private String fromNodeId;
+    private boolean isSxstDevice;
+    private String sxstId;
 
-    public CustomerDetailsDialog(@NonNull Context context,  List<SpotLoad.Output.CustomerData> customerData, String deviceNumber, String location, String loadType, String sectionId, String fromNodeId, String networkId, String phase) {
+    public CustomerDetailsDialog(@NonNull Context context,  List<SpotLoad.Output.CustomerData> customerData, String deviceNumber, String location, String loadType, String sectionId, String fromNodeId, String networkId, String phase, boolean isSxstDevice, String sxstId) {
         super(context);
         this.mainContext = context;
         this.customerData = customerData;
@@ -66,6 +68,8 @@ public class CustomerDetailsDialog extends Dialog {
         this.fromNodeId = fromNodeId;
         this.networkId = networkId;
         this.phase = phase;
+        this.isSxstDevice = isSxstDevice;
+        this.sxstId = sxstId;
     }
 
     @SuppressLint("UseCompatLoadingForDrawables")
@@ -76,13 +80,13 @@ public class CustomerDetailsDialog extends Dialog {
         setContentView(binding.getRoot());
         prefManager = new PrefManager(mainContext);
 
-        if ("NSC".equalsIgnoreCase(prefManager.getEditMode())){
+        if ("NSC".equalsIgnoreCase(prefManager.getEditMode()) || isSxstDevice){
             binding.editLayout.setVisibility(VISIBLE);
         } else {
             binding.editLayout.setVisibility(GONE);
         }
 
-        if ("NSC".equalsIgnoreCase(prefManager.getEditMode())){
+        if ("NSC".equalsIgnoreCase(prefManager.getEditMode()) || isSxstDevice){
             binding.addRemoveView.setVisibility(VISIBLE);
         }else {
             binding.addRemoveView.setVisibility(GONE);
@@ -603,6 +607,9 @@ public class CustomerDetailsDialog extends Dialog {
             dataArray.add(wrapper);
 
             JsonObject root = new JsonObject();
+            if (isSxstDevice) {
+                root.addProperty("id", sxstId);
+            }
             root.add("Data", dataArray);
             updateCustomer(root);
         } catch (Exception e) {
@@ -618,7 +625,7 @@ public class CustomerDetailsDialog extends Dialog {
         progressDialog.show();
         Retrofit retrofit = RetrofitClient.getClient(mainContext);
         ApiInterface apiInterface = retrofit.create(ApiInterface.class);
-        Call<JsonObject> call = apiInterface.getNetworkData("NewConnectionData/", root);
+        Call<JsonObject> call = isSxstDevice ? apiInterface.getNetworkData("SXST/ssxt_NewConnectionData/", root) : apiInterface.getNetworkData("NewConnectionData/", root);
         call.enqueue(new Callback<JsonObject>() {
             @Override
             public void onResponse(@NonNull Call<JsonObject> call, @NonNull Response<JsonObject> response) {
