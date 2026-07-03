@@ -25,6 +25,7 @@ import com.google.gson.Gson;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.techlabs.apdcl.R;
+import com.techlabs.apdcl.Utils.Config;
 import com.techlabs.apdcl.Utils.PrefManager;
 import com.techlabs.apdcl.Utils.ResponseDataUtils;
 import com.techlabs.apdcl.databinding.FragmentShortCircuitBoxBinding;
@@ -107,6 +108,7 @@ public class ShortCircuitBox extends Fragment {
         jsonObject.add("NetworkId", jsonArray);
         jsonObject.addProperty("DeviceNumber", deviceNumber);
         jsonObject.addProperty("DeviceType", deviceType);
+        jsonObject.addProperty("task_id", Config.shortCircuitTaskId);
         jsonObject.addProperty("CYMDBNET", prefManager.getDBName());
         ApiInterface apiInterface = RetrofitClient.getClient(requireContext()).create(ApiInterface.class);
         Call<ShortCircuitBoxModel> call = apiInterface.ShortCircuitBox(jsonObject);

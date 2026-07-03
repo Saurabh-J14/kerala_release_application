@@ -1088,6 +1088,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
             }
         } else if ("SXST".equals(intent.getStringExtra("Type"))) {
             isSxstMode = true;
+            Config.isSXSTMode = true;
             currentSxstId = intent.getStringExtra("ID");
             binding.nscToggleBtn.setVisibility(VISIBLE);
             binding.nodeUpdate.setVisibility(VISIBLE);
@@ -1106,6 +1107,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
             }
         } else {
             isSxstMode = false;
+            Config.isSXSTMode = false;
             currentSxstId = null;
             binding.nscToggleBtn.setVisibility(GONE);
             binding.nodeUpdate.setVisibility(GONE);
@@ -1476,10 +1478,17 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                         }
 
                     case R.id.analysis_shortcircuit:
-                        if (intent.getStringArrayListExtra("NetworkId") != null) {
+                        if (intent.getStringArrayListExtra("NetworkId") != null || isSxstMode) {
                             shortCircuit = new ShortCircuit(MapActivity.this);
                             Bundle bundle = new Bundle();
-                            bundle.putStringArrayList("Network", intent.getStringArrayListExtra("NetworkId"));
+                            ArrayList<String> networkList = intent.getStringArrayListExtra("NetworkId");
+                            if (networkList == null && isSxstMode) {
+                                networkList = new ArrayList<>();
+                                if (networkId != null) {
+                                    networkList.add(networkId);
+                                }
+                            }
+                            bundle.putStringArrayList("Network", networkList);
                             bundle.putString("Index", "0");
                             bundle.putString("NodeId", null);
                             shortCircuit.setArguments(bundle);
@@ -1524,10 +1533,18 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                     startActivityForResult(intent1, REQUEST_CODE_CHILD_ACTIVITY);
                 }
             } else if (Config.isShortCircuit) {
-                if (intent.getStringArrayListExtra("NetworkId") != null) {
+                if (intent.getStringArrayListExtra("NetworkId") != null || isSxstMode) {
                     Intent intent1 = new Intent(this, Reports.class);
-                    intent1.putStringArrayListExtra("NetworkId", intent.getStringArrayListExtra("NetworkId"));
+                    ArrayList<String> networkList = intent.getStringArrayListExtra("NetworkId");
+                    if (networkList == null && isSxstMode) {
+                        networkList = new ArrayList<>();
+                        if (networkId != null) {
+                            networkList.add(networkId);
+                        }
+                    }
+                    intent1.putStringArrayListExtra("NetworkId", networkList);
                     intent1.putExtra("Type", "shortcircuit");
+                    intent1.putExtra("isSxstMode", isSxstMode);
                     startActivityForResult(intent1, REQUEST_CODE_CHILD_ACTIVITY);
                 }
             } else if (Config.isLoadAllocation) {
@@ -4469,109 +4486,238 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
 
     @SuppressLint("SetTextI18n")
     private void ShortCircuitAnalysis(JsonObject jsonObject) {
-        progressBarLayout.setProcessText("Short Circuit Analysis Run..");
+        jsonObject.addProperty("SCtype", isSxstMode ? "SXST" : "Database");
+        if (isSxstMode) {
+            jsonObject.remove("CYMDBNET");
+            String path = getIntent() != null ? getIntent().getStringExtra("FilePath") : null;
+            if (path != null && !path.isEmpty()) {
+                jsonObject.addProperty("SXST_PATH", path);
+            }
+        } else if (!jsonObject.has("CYMDBNET") && prefManager.getDBName() != null) {
+            jsonObject.addProperty("CYMDBNET", prefManager.getDBName());
+        }
+        progressBarLayout.setProcessText("Short Circuit Analysis Run...");
         progressBarLayout.setVisibility(View.VISIBLE);
-        ApiInterface apiInterface = RetrofitClient.getClient(MapActivity.this).create(ApiInterface.class);
-        Call<ShortCircuitModel> call = apiInterface.ShortCircuit(jsonObject);
-        call.enqueue(new Callback<ShortCircuitModel>() {
+
+        new Thread(new Runnable() {
             @Override
-            public void onResponse(@NonNull Call<ShortCircuitModel> call, @NonNull Response<ShortCircuitModel> response) {
-                if (response.code() == 200) {
-                    ErrorPdfLogger.logAnalysis(MapActivity.this, "POST", "shortcircuit/", "Success" + response.code() + " ShortCircuitAnalysis: " + response.message()
-                            + "jsonObject : " + jsonObject
-                            + "CYMDBNET : " + prefManager.getDBName()
-                            + "AccessToken : " + prefManager.getAccessToken());
-                    try {
-                        progressBarLayout.setVisibility(View.GONE);
-                        ShortCircuitModel shortCircuitModel = response.body();
-                        assert shortCircuitModel != null;
-                        if (shortCircuitModel.getOutput().getStatus().contains("Success")) {
-                            overVolatgeCount = shortCircuitModel.getOutput().getOverVoltage().size();
-                            underVolatgeCount = shortCircuitModel.getOutput().getUndervoltage().size();
-                            overLoadCount = shortCircuitModel.getOutput().getOverload().size();
-                            ratingCount = shortCircuitModel.getOutput().getShortCircuitRating().size();
-
-                            if (CaPolylineList != null && !CaPolylineList.isEmpty()) {
-                                for (int j = 0; j < CaPolylineList.size(); j++) {
-                                    CaPolylineList.get(j).getPaint().setColor(Color.BLACK);
-                                }
+            public void run() {
+                try {
+                    Retrofit retrofit = RetrofitClient.getClient(MapActivity.this);
+                    ApiInterface apiInterface = retrofit.create(ApiInterface.class);
+                    Call<JsonObject> call = apiInterface.ShortCircuit(jsonObject);
+                    Response<JsonObject> response = call.execute();
+                    if (response.code() == 200 && response.body() != null) {
+                        JsonObject body = response.body();
+                        if (body.has("success") && body.get("success").getAsBoolean()) {
+                            if (body.has("message") && !body.get("message").isJsonNull()) {
+                                String initialMsg = body.get("message").getAsString();
+                                runOnUiThread(() -> progressBarLayout.setProcessText(initialMsg));
                             }
 
-                            if (ohPolylineList != null && !ohPolylineList.isEmpty()) {
-                                for (int j = 0; j < ohPolylineList.size(); j++) {
-                                    ohPolylineList.get(j).getPaint().setColor(Color.BLACK);
-                                }
-                            }
+                            JsonObject data = body.getAsJsonObject("data");
+                            if (data != null && data.has("task_id")) {
+                                String taskId = data.get("task_id").getAsString();
+                                Config.shortCircuitTaskId = taskId;
+                                boolean taskFinished = false;
+                                int attempts = 0;
+                                int maxAttempts = 120; // 4 minutes
 
-                            if (unBalPolylineList != null && !unBalPolylineList.isEmpty()) {
-                                for (int j = 0; j < unBalPolylineList.size(); j++) {
-                                    unBalPolylineList.get(j).getPaint().setColor(Color.BLACK);
-                                }
-                            }
+                                while (attempts < maxAttempts && !taskFinished) {
+                                    try {
+                                        Thread.sleep(2000);
+                                        attempts++;
+                                        final int currentAttempt = attempts;
 
-                            new ShortCircuitAnalysis(response.body()).execute();
-                            List<ShortCircuitModel.Output.Message> messageList = shortCircuitModel.getOutput().getMessage();
-                            if (messageList != null && !messageList.isEmpty()) {
-                                runOnUiThread(() -> {
-                                    LinearLayout logPanel = findViewById(R.id.log_panel);
-                                    LinearLayout tableLayout = findViewById(R.id.tableLayout);
-                                    ImageView closeBtn = findViewById(R.id.closeBtn);
+                                        Call<JsonObject> statusCall = apiInterface.getLoadFlowStatus(taskId);
+                                        Response<JsonObject> statusResponse = statusCall.execute();
 
-                                    logPanel.setVisibility(View.VISIBLE);
-                                    tableLayout.removeAllViews();
-                                    closeBtn.setOnClickListener(v -> logPanel.setVisibility(View.GONE));
+                                        if (statusResponse.code() == 200 && statusResponse.body() != null) {
+                                            JsonObject statusJson = statusResponse.body();
 
-                                    for (ShortCircuitModel.Output.Message msg : messageList) {
-                                        TableRow row = new TableRow(MapActivity.this);
+                                            if (statusJson.has("message") && !statusJson.get("message").isJsonNull()) {
+                                                String msg = statusJson.get("message").getAsString();
+                                                if (msg.contains("All CYME reports saved to")) {
+                                                    msg = "All CYME reports saving...";
+                                                }
+                                                final String displayMsg = msg;
+                                                runOnUiThread(() -> progressBarLayout.setProcessText(displayMsg + " (" + (currentAttempt * 2) + "s)"));
+                                            } else {
+                                                runOnUiThread(() -> progressBarLayout.setProcessText("Calculating (" + (currentAttempt * 2) + "s)..."));
+                                            }
 
-                                        TableLayout.LayoutParams rowParams = new TableLayout.LayoutParams(
-                                                TableLayout.LayoutParams.MATCH_PARENT,
-                                                TableLayout.LayoutParams.WRAP_CONTENT
-                                        );
-                                        rowParams.setMargins(0, 1, 0, 0);
-                                        row.setLayoutParams(rowParams);
+                                            if (statusJson.has("state")) {
+                                                String state = statusJson.get("state").getAsString();
+                                                if (state.equalsIgnoreCase("SUCCESS")) {
+                                                    taskFinished = true;
+                                                    if (statusJson.has("result") && !statusJson.get("result").isJsonNull()) {
+                                                        JsonObject resultObj = statusJson.getAsJsonObject("result");
+                                                        if (resultObj != null && resultObj.has("success") && !resultObj.get("success").getAsBoolean()) {
+                                                            final String errorMsg = (resultObj.has("message") && !resultObj.get("message").isJsonNull())
+                                                                ? resultObj.get("message").getAsString()
+                                                                : "Short circuit analysis reported errors.";
+                                                            runOnUiThread(() -> {
+                                                                Config.isShortCircuit = false;
+                                                                binding.reportBtn.setVisibility(GONE);
+                                                                progressBarLayout.setVisibility(GONE);
+                                                                Snackbar.make(binding.getRoot(), errorMsg, Snackbar.LENGTH_LONG).show();
+                                                            });
+                                                        } else if (resultObj != null && resultObj.has("data") && !resultObj.get("data").isJsonNull()) {
+                                                            JsonObject dataObj = resultObj.getAsJsonObject("data");
 
-                                        row.addView(createTextView(msg.getSeverity()));
-                                        row.addView(createTextView(String.valueOf(msg.getCode())));
-                                        row.addView(createTextView(msg.getMessages()));
+                                                            JsonObject shortCircuitModelJson = new JsonObject();
+                                                            shortCircuitModelJson.add("output", dataObj);
 
-                                        tableLayout.addView(row);
+                                                            ShortCircuitModel shortCircuitModel = new Gson().fromJson(shortCircuitModelJson, ShortCircuitModel.class);
+                                                            if (shortCircuitModel != null && shortCircuitModel.getOutput() != null) {
+                                                                runOnUiThread(() -> {
+                                                                    try {
+                                                                        binding.reportBtn.setVisibility(VISIBLE);
+                                                                        progressBarLayout.setVisibility(GONE);
+                                                                        if (shortCircuitModel.getOutput().getStatus().contains("Success")) {
+                                                                            overVolatgeCount = shortCircuitModel.getOutput().getOverVoltage().size();
+                                                                            underVolatgeCount = shortCircuitModel.getOutput().getUndervoltage().size();
+                                                                            overLoadCount = shortCircuitModel.getOutput().getOverload().size();
+                                                                            ratingCount = shortCircuitModel.getOutput().getShortCircuitRating().size();
+
+                                                                            if (CaPolylineList != null && !CaPolylineList.isEmpty()) {
+                                                                                for (int j = 0; j < CaPolylineList.size(); j++) {
+                                                                                    CaPolylineList.get(j).getPaint().setColor(Color.BLACK);
+                                                                                }
+                                                                            }
+
+                                                                            if (ohPolylineList != null && !ohPolylineList.isEmpty()) {
+                                                                                for (int j = 0; j < ohPolylineList.size(); j++) {
+                                                                                    ohPolylineList.get(j).getPaint().setColor(Color.BLACK);
+                                                                                }
+                                                                            }
+
+                                                                            if (unBalPolylineList != null && !unBalPolylineList.isEmpty()) {
+                                                                                for (int j = 0; j < unBalPolylineList.size(); j++) {
+                                                                                    unBalPolylineList.get(j).getPaint().setColor(Color.BLACK);
+                                                                                }
+                                                                            }
+
+                                                                            new ShortCircuitAnalysis(shortCircuitModel).execute();
+                                                                            List<ShortCircuitModel.Output.Message> messageList = shortCircuitModel.getOutput().getMessage();
+                                                                            if (messageList != null && !messageList.isEmpty()) {
+                                                                                LinearLayout logPanel = findViewById(R.id.log_panel);
+                                                                                LinearLayout tableLayout = findViewById(R.id.tableLayout);
+                                                                                ImageView closeBtn = findViewById(R.id.closeBtn);
+
+                                                                                logPanel.setVisibility(View.VISIBLE);
+                                                                                tableLayout.removeAllViews();
+                                                                                closeBtn.setOnClickListener(v -> logPanel.setVisibility(View.GONE));
+
+                                                                                for (ShortCircuitModel.Output.Message msg : messageList) {
+                                                                                    TableRow row = new TableRow(MapActivity.this);
+                                                                                    TableLayout.LayoutParams rowParams = new TableLayout.LayoutParams(
+                                                                                            TableLayout.LayoutParams.MATCH_PARENT,
+                                                                                            TableLayout.LayoutParams.WRAP_CONTENT
+                                                                                    );
+                                                                                    rowParams.setMargins(0, 1, 0, 0);
+                                                                                    row.setLayoutParams(rowParams);
+
+                                                                                    row.addView(createTextView(msg.getSeverity()));
+                                                                                    row.addView(createTextView(String.valueOf(msg.getCode())));
+                                                                                    row.addView(createTextView(msg.getMessages()));
+
+                                                                                    tableLayout.addView(row);
+                                                                                }
+                                                                            }
+                                                                        } else {
+                                                                            Snackbar.make(binding.getRoot(), "There is a technical issue. Please check the license.", Snackbar.LENGTH_SHORT).show();
+                                                                        }
+                                                                    } catch (Exception e) {
+                                                                        Config.isShortCircuit = false;
+                                                                        binding.reportBtn.setVisibility(GONE);
+                                                                        progressBarLayout.setVisibility(GONE);
+                                                                        Log.d("Exception", e.getLocalizedMessage());
+                                                                    }
+                                                                });
+                                                            } else {
+                                                                runOnUiThread(() -> {
+                                                                    Config.isShortCircuit = false;
+                                                                    binding.reportBtn.setVisibility(GONE);
+                                                                    progressBarLayout.setVisibility(GONE);
+                                                                    Snackbar.make(binding.getRoot(), "Failed to parse short circuit output.", Snackbar.LENGTH_LONG).show();
+                                                                });
+                                                            }
+                                                        } else {
+                                                            runOnUiThread(() -> {
+                                                                Config.isShortCircuit = false;
+                                                                binding.reportBtn.setVisibility(GONE);
+                                                                progressBarLayout.setVisibility(GONE);
+                                                                Snackbar.make(binding.getRoot(), "No data found in short circuit result.", Snackbar.LENGTH_LONG).show();
+                                                            });
+                                                        }
+                                                    } else {
+                                                        runOnUiThread(() -> {
+                                                            Config.isShortCircuit = false;
+                                                            binding.reportBtn.setVisibility(GONE);
+                                                            progressBarLayout.setVisibility(GONE);
+                                                            Snackbar.make(binding.getRoot(), "No result details received from short circuit.", Snackbar.LENGTH_LONG).show();
+                                                        });
+                                                    }
+                                                } else if (state.equalsIgnoreCase("FAILURE") || state.equalsIgnoreCase("FAILED") || state.equalsIgnoreCase("ERROR")) {
+                                                    taskFinished = true;
+                                                    runOnUiThread(() -> {
+                                                        Config.isShortCircuit = false;
+                                                        binding.reportBtn.setVisibility(GONE);
+                                                        progressBarLayout.setVisibility(GONE);
+                                                        Snackbar.make(binding.getRoot(), "Short circuit task failed on server.", Snackbar.LENGTH_LONG).show();
+                                                    });
+                                                }
+                                            }
+                                        }
+                                    } catch (Exception e) {
+                                        Log.e("ShortCircuitPolling", "Error polling status", e);
                                     }
+                                }
 
+                                if (!taskFinished) {
+                                    runOnUiThread(() -> {
+                                        Config.isShortCircuit = false;
+                                        binding.reportBtn.setVisibility(GONE);
+                                        progressBarLayout.setVisibility(GONE);
+                                        Snackbar.make(binding.getRoot(), "Short circuit analysis timed out.", Snackbar.LENGTH_LONG).show();
+                                    });
+                                }
+                            } else {
+                                runOnUiThread(() -> {
+                                    Config.isShortCircuit = false;
+                                    binding.reportBtn.setVisibility(GONE);
+                                    progressBarLayout.setVisibility(GONE);
+                                    Snackbar.make(binding.getRoot(), "Invalid server response data.", Snackbar.LENGTH_LONG).show();
                                 });
                             }
                         } else {
-                            ErrorPdfLogger.logAnalysis(MapActivity.this, "POST", "shortcircuit/", "Error:" + response.code() + " ShortCircutAnalysis: " + response.message()
-                                    + "jsonObject : " + jsonObject
-                                    + "CYMDBNET : " + prefManager.getDBName()
-                                    + "AccessToken : " + prefManager.getAccessToken());
-                            Snackbar.make(binding.getRoot(), "There is a technical issue. Please check the license.", Snackbar.LENGTH_SHORT).show();
+                            runOnUiThread(() -> {
+                                Config.isShortCircuit = false;
+                                binding.reportBtn.setVisibility(GONE);
+                                progressBarLayout.setVisibility(GONE);
+                                Snackbar.make(binding.getRoot(), "Short circuit task start failed.", Snackbar.LENGTH_LONG).show();
+                            });
                         }
-                    } catch (Exception e) {
-                        ErrorPdfLogger.logAnalysis(MapActivity.this, e);
-                        progressBarLayout.setVisibility(View.GONE);
-                        Log.d("Exception", e.getLocalizedMessage());
+                    } else {
+                        runOnUiThread(() -> {
+                            Config.isShortCircuit = false;
+                            binding.reportBtn.setVisibility(GONE);
+                            progressBarLayout.setVisibility(GONE);
+                            Snackbar snack = Snackbar.make(findViewById(android.R.id.content), response.message() + " - " + response.code(), Snackbar.LENGTH_SHORT);
+                            snack.show();
+                        });
                     }
-                } else {
-                    progressBarLayout.setVisibility(View.GONE);
-                    Snackbar snack = Snackbar.make(findViewById(android.R.id.content), response.message() + " - " + response.code(), Snackbar.LENGTH_LONG);
-                    snack.show();
+                } catch (Exception e) {
+                    runOnUiThread(() -> {
+                        Config.isShortCircuit = false;
+                        binding.reportBtn.setVisibility(GONE);
+                        progressBarLayout.setVisibility(GONE);
+                        Snackbar.make(findViewById(android.R.id.content), getString(R.string.error_msg), Snackbar.LENGTH_SHORT).show();
+                    });
                 }
             }
-
-            @Override
-            public void onFailure(@NonNull Call<ShortCircuitModel> call, @NonNull Throwable t) {
-                ErrorPdfLogger.logAnalysis(MapActivity.this, "POST", "shortcircuit/ (Failure)", Log.getStackTraceString(t));
-                progressBarLayout.setVisibility(View.GONE);
-                Snackbar.make(binding.getRoot(), getString(R.string.error_msg), Snackbar.LENGTH_INDEFINITE)
-                        .setAction("Retry", new View.OnClickListener() {
-                            @Override
-                            public void onClick(View v) {
-                                ShortCircuitAnalysis(jsonObject);
-                            }
-                        }).show();
-            }
-        });
+        }).start();
     }
 
     private void LoadAllocationAnalysis(JsonObject jsonObject) {
@@ -16271,7 +16417,9 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                             sectionData.addProperty("FromNodeID", parts[0]);
                             sectionData.addProperty("ToNodeID", newNodeId);
                         }
-                        sectionData.addProperty("CYMDBNET", prefManager.getDBName());
+                        if (!isSxstMode) {
+                            sectionData.addProperty("CYMDBNET", prefManager.getDBName());
+                        }
                         sectionData.add("X", xArray);
                         sectionData.add("Y", yArray);
                         JsonObject deviceData = new JsonObject();
@@ -16349,7 +16497,9 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                             sectionData.addProperty("FromNodeID", fromNodeId);
                             sectionData.addProperty("ToNodeID", newNodeId);
                         }
-                        sectionData.addProperty("CYMDBNET", prefManager.getDBName());
+                        if (!isSxstMode) {
+                            sectionData.addProperty("CYMDBNET", prefManager.getDBName());
+                        }
                         sectionData.add("X", xArray);
                         sectionData.add("Y", yArray);
                         JsonObject deviceData = new JsonObject();
@@ -16397,6 +16547,9 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
             if (triggerApi && dataArray.size() > 0) {
                 JsonObject root = new JsonObject();
                 root.add("Data", dataArray);
+                if (isSxstMode) {
+                    root.addProperty("id", currentSxstId);
+                }
                 progressBarLayout.setProcessText("Updating Connected Node...");
                 progressBarLayout.setVisibility(VISIBLE);
                 Retrofit retrofit = RetrofitClient.getClient(MapActivity.this);
@@ -16753,7 +16906,9 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                         sectionData.addProperty("FromNodeID", fromNodeId);
                         sectionData.addProperty("ToNodeID", newNodeId);
                     }
-                    sectionData.addProperty("CYMDBNET", prefManager.getDBName());
+                    if (!isSxstMode) {
+                        sectionData.addProperty("CYMDBNET", prefManager.getDBName());
+                    }
                     sectionData.add("X", xArray);
                     sectionData.add("Y", yArray);
 
@@ -16794,7 +16949,9 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                 sectionData.addProperty("NetworkId", Objects.toString(nodePlacemark.getExtendedData("NetworkId"), ""));
                 sectionData.addProperty("FromNodeID", Objects.toString(nodePlacemark.getExtendedData("FromNodeId"), nodeId));
                 sectionData.addProperty("ToNodeID", Objects.toString(nodePlacemark.getExtendedData("ToNodeId"), nodeId));
-                sectionData.addProperty("CYMDBNET", prefManager.getDBName());
+                if (!isSxstMode) {
+                    sectionData.addProperty("CYMDBNET", prefManager.getDBName());
+                }
                 JsonArray xArray = new JsonArray();
                 JsonArray yArray = new JsonArray();
                 xArray.add(Math.round(nodeUtm.easting * 1000.0) / 1000.0);
@@ -16824,6 +16981,9 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
             if (triggerApi && dataArray.size() > 0) {
                 JsonObject root = new JsonObject();
                 root.add("Data", dataArray);
+                if (isSxstMode) {
+                    root.addProperty("id", currentSxstId);
+                }
                 progressBarLayout.setProcessText("Updating Connected Node...");
                 progressBarLayout.setVisibility(VISIBLE);
                 Retrofit retrofit = RetrofitClient.getClient(MapActivity.this);
