@@ -419,7 +419,7 @@ public class TransformerDialog extends Dialog {
                                     }
                                 }
 
-                                if (!transformer.getOutput().getFaultIndicator().toString().isEmpty() && !transformer.getOutput().getFaultIndicator().toString().equals("null") && transformer.getOutput().getFaultIndicator() != null) {
+                                if (transformer.getOutput().getFaultIndicator() != null && !transformer.getOutput().getFaultIndicator().toString().isEmpty() && !transformer.getOutput().getFaultIndicator().toString().equals("null")) {
                                     if (transformer.getOutput().getFaultIndicator() == 1) {
                                         binding.dtFaultIndicatorTv.setText("Visual Fault Indicator");
                                     } else if (transformer.getOutput().getFaultIndicator() == 2) {

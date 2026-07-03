@@ -224,6 +224,76 @@
             </LinearLayout>
 
             <ImageButton
+                android:id="@+id/SXSTToggleBtn"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:background="@drawable/round_fab_bg"
+                android:clipToOutline="true"
+                android:contentDescription="Tools"
+                android:padding="8dp"
+                android:layout_marginTop="6dp"
+                android:scaleType="centerInside"
+                android:src="@drawable/ic_sxst"
+                android:visibility="gone"
+                app:tint="@color/white" />
+
+            <LinearLayout
+                android:id="@+id/tools_container_SXST"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="5dp"
+                android:gravity="center"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <ImageButton
+                    android:id="@+id/analysisSXST_img_btn"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="7dp"
+                    android:background="@null"
+                    android:paddingLeft="2sp"
+                    android:paddingRight="2sp"
+                    android:src="@drawable/renewable"
+                    app:tint="@color/blue" />
+
+                <ImageButton
+                    android:id="@+id/reportBtnSXST"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="7dp"
+                    android:background="@null"
+                    android:paddingLeft="2sp"
+                    android:paddingRight="2sp"
+                    android:src="@drawable/report"
+                    android:visibility="visible"
+                    app:tint="@color/blue" />
+
+                <ImageButton
+                    android:id="@+id/draw_line_sxst"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="7dp"
+                    android:background="@drawable/add_section_background"
+                    android:padding="3dp"
+                    android:paddingLeft="2sp"
+                    android:paddingRight="2sp"
+                    android:src="@drawable/new_line"
+                    android:visibility="visible" />
+
+                <ImageButton
+                    android:id="@+id/nodeUpdateSXST"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="7dp"
+                    android:background="@drawable/round_fab_bg"
+                    android:padding="5dp"
+                    android:src="@drawable/ic_node_update"
+                    app:tint="@color/white" />
+
+            </LinearLayout>
+
+            <ImageButton
                 android:id="@+id/zoom_out"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"

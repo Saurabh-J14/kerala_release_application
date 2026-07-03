@@ -11,6 +11,7 @@ import java.util.List;
 public class Config {
 
     public static String sectionId = null;
+    public static String loadFlowTaskId = "";
     public static boolean isLoadFlow = false;
     public static boolean isShortCircuit = false;
     public static boolean isLoadAllocation = false;

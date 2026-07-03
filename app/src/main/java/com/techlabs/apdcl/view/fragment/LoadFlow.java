@@ -124,7 +124,10 @@ public class LoadFlow extends BottomSheetDialogFragment {
         FragmentManager fragmentManager = requireActivity().getSupportFragmentManager();
 
         if (bundle != null) {
-            List<String> list = new ArrayList<String>((ArrayList<String>) Objects.requireNonNull(bundle.get("Network")));
+            List<String> list = new ArrayList<>();
+            if (bundle.get("Network") != null) {
+                list = new ArrayList<String>((ArrayList<String>) bundle.get("Network"));
+            }
             adapter = new LoadFlowViewPagerAdapter(fragmentManager, getLifecycle(), context, list);
             viewPager2.setAdapter(adapter);
             viewPager2.setOffscreenPageLimit(2);

@@ -1091,7 +1091,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
             currentSxstId = intent.getStringExtra("ID");
             binding.nscToggleBtn.setVisibility(VISIBLE);
             binding.nodeUpdate.setVisibility(VISIBLE);
-            binding.toolsToggleBtn.setVisibility(GONE);
+            binding.toolsToggleBtn.setVisibility(VISIBLE);
             if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(MapActivity.this)) {
                 getNetworkDataSXST(intent.getStringExtra("ID"), prefManager.getUserType());
             } else {
@@ -1451,7 +1451,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
 
             popupMenu.getMenu().findItem(R.id.analysis_loadflow).setVisible(true);
             popupMenu.getMenu().findItem(R.id.analysis_shortcircuit).setVisible(true);
-            popupMenu.getMenu().findItem(R.id.analysis_loadAllocation).setVisible(true);
+            popupMenu.getMenu().findItem(R.id.analysis_loadAllocation).setVisible(false);
             popupMenu.getMenu().findItem(R.id.feasibility_before).setVisible(false);
             popupMenu.getMenu().findItem(R.id.feasibility_after).setVisible(false);
             popupMenu.getMenu().findItem(R.id.feasibility_after).setEnabled(false);
@@ -1459,10 +1459,17 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
             popupMenu.setOnMenuItemClickListener(item -> {
                 switch (item.getItemId()) {
                     case R.id.analysis_loadflow:
-                        if (intent.getStringArrayListExtra("NetworkId") != null) {
+                        if (intent.getStringArrayListExtra("NetworkId") != null || isSxstMode) {
                             loadFlow = new LoadFlow(MapActivity.this);
                             Bundle bundle = new Bundle();
-                            bundle.putStringArrayList("Network", intent.getStringArrayListExtra("NetworkId"));
+                            ArrayList<String> networkList = intent.getStringArrayListExtra("NetworkId");
+                            if (networkList == null && isSxstMode) {
+                                networkList = new ArrayList<>();
+                                if (networkId != null) {
+                                    networkList.add(networkId);
+                                }
+                            }
+                            bundle.putStringArrayList("Network", networkList);
                             loadFlow.setArguments(bundle);
                             loadFlow.show(getSupportFragmentManager(), loadFlow.getTag());
                             return true;
@@ -1502,10 +1509,18 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
 
         binding.reportBtn.setOnClickListener(view -> {
             if (Config.isLoadFlow) {
-                if (intent.getStringArrayListExtra("NetworkId") != null) {
+                if (intent.getStringArrayListExtra("NetworkId") != null || isSxstMode) {
                     Intent intent1 = new Intent(this, Reports.class);
-                    intent1.putStringArrayListExtra("NetworkId", intent.getStringArrayListExtra("NetworkId"));
+                    ArrayList<String> networkList = intent.getStringArrayListExtra("NetworkId");
+                    if (networkList == null && isSxstMode) {
+                        networkList = new ArrayList<>();
+                        if (networkId != null) {
+                            networkList.add(networkId);
+                        }
+                    }
+                    intent1.putStringArrayListExtra("NetworkId", networkList);
                     intent1.putExtra("Type", "loadflow");
+                    intent1.putExtra("isSxstMode", isSxstMode);
                     startActivityForResult(intent1, REQUEST_CODE_CHILD_ACTIVITY);
                 }
             } else if (Config.isShortCircuit) {
@@ -4165,7 +4180,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
         binding.map.invalidate();
     }
 
-    private void LoadFlowAnalysis(JsonObject jsonObject) {
+    /*private void LoadFlowAnalysis(JsonObject jsonObject) {
         progressBarLayout.setProcessText("Load-Flow Analysis Run...");
         progressBarLayout.setVisibility(VISIBLE);
         new Thread(new Runnable() {
@@ -4235,6 +4250,202 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                         snack.show();
                     }
                 });
+            }
+        }).start();
+    }*/
+    private void LoadFlowAnalysis(JsonObject jsonObject) {
+        progressBarLayout.setProcessText("Load-Flow Analysis Run...");
+        progressBarLayout.setVisibility(VISIBLE);
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                try {
+                    Retrofit retrofit = RetrofitClient.getClient(MapActivity.this);
+                    ApiInterface apiInterface = retrofit.create(ApiInterface.class);
+                    Call<JsonObject> call = apiInterface.LoadFlow(jsonObject);
+                    Response<JsonObject> response = call.execute();
+                    if (response.code() == 200 && response.body() != null) {
+                        JsonObject body = response.body();
+                        if (body.has("success") && body.get("success").getAsBoolean()) {
+                            if (body.has("message") && !body.get("message").isJsonNull()) {
+                                String initialMsg = body.get("message").getAsString();
+                                runOnUiThread(() -> progressBarLayout.setProcessText(initialMsg));
+                            }
+                            
+                        JsonObject data = body.getAsJsonObject("data");
+                        if (data != null && data.has("task_id")) {
+                             String taskId = data.get("task_id").getAsString();
+                             Config.loadFlowTaskId = taskId;
+                             boolean taskFinished = false;
+                             int attempts = 0;
+                             int maxAttempts = 120; // 4 minutes
+                                
+                         while (attempts < maxAttempts && !taskFinished) {
+                            try {
+                                  Thread.sleep(2000);
+                                  attempts++;
+                                  final int currentAttempt = attempts;
+                                        
+                                  Call<JsonObject> statusCall = apiInterface.getLoadFlowStatus(taskId);
+                                  Response<JsonObject> statusResponse = statusCall.execute();
+
+                            if (statusResponse.code() == 200 && statusResponse.body() != null) {
+                                 JsonObject statusJson = statusResponse.body();
+                                            
+                                 if (statusJson.has("message") && !statusJson.get("message").isJsonNull()) {
+                                      String msg = statusJson.get("message").getAsString();
+                                      if (msg.contains("All CYME reports saved to")) {
+                                           msg = "All CYME reports saving...";
+                                      }
+                                          final String displayMsg = msg;
+                                          runOnUiThread(() -> progressBarLayout.setProcessText(displayMsg + " (" + (currentAttempt * 2) + "s)"));
+                                      } else {
+                                          runOnUiThread(() -> progressBarLayout.setProcessText("Calculating (" + (currentAttempt * 2) + "s)..."));
+                                     }
+                                            
+                                     if (statusJson.has("state")) {
+                                          String state = statusJson.get("state").getAsString();
+                                           if (state.equalsIgnoreCase("SUCCESS")) {
+                                                taskFinished = true;
+                                                if (statusJson.has("result") && !statusJson.get("result").isJsonNull()) {
+                                                     JsonObject resultObj = statusJson.getAsJsonObject("result");
+                                                     if (resultObj != null && resultObj.has("success") && !resultObj.get("success").getAsBoolean()) {
+                                                         final String errorMsg = (resultObj.has("message") && !resultObj.get("message").isJsonNull()) 
+                                                             ? resultObj.get("message").getAsString() 
+                                                             : "Load flow analysis reported errors.";
+                                                         runOnUiThread(() -> {
+                                                             Config.isLoadFlow = false;
+                                                             binding.reportBtn.setVisibility(GONE);
+                                                             progressBarLayout.setVisibility(GONE);
+                                                             Snackbar.make(binding.getRoot(), errorMsg, Snackbar.LENGTH_LONG).show();
+                                                         });
+                                                     } else if (resultObj != null && resultObj.has("data") && !resultObj.get("data").isJsonNull()) {
+                                                          JsonObject dataObj = resultObj.getAsJsonObject("data");
+                                                            
+                                                          JsonObject loadFlowModelJson = new JsonObject();
+                                                          loadFlowModelJson.add("output", dataObj);
+                                                            
+                                                          LoadFlowModel loadFlowModel = new Gson().fromJson(loadFlowModelJson, LoadFlowModel.class);
+                                                      if (loadFlowModel != null && loadFlowModel.getOutput() != null) {
+                                                           runOnUiThread(() -> {
+                                                            try {
+                                                                 binding.reportBtn.setVisibility(GONE);
+                                                                 progressBarLayout.setVisibility(GONE);
+                                                                 if (!loadFlowModel.getOutput().getStatus().contains("Failed")) {
+                                                                        overLoadCount = loadFlowModel.getOutput().getOverload().size();
+                                                                        overVolatgeCount = loadFlowModel.getOutput().getOverVoltage().size();
+                                                                        underVolatgeCount = loadFlowModel.getOutput().getUndervoltage().size();
+
+                                                                        if (CaPolylineList != null && !CaPolylineList.isEmpty()) {
+                                                                                for (int j = 0; j < CaPolylineList.size(); j++) {
+                                                                                    CaPolylineList.get(j).getPaint().setColor(Color.BLACK);
+                                                                                }
+                                                                            }
+
+                                                                        if (ohPolylineList != null && !ohPolylineList.isEmpty()) {
+                                                                                for (int j = 0; j < ohPolylineList.size(); j++) {
+                                                                                    ohPolylineList.get(j).getPaint().setColor(Color.BLACK);
+                                                                                }
+                                                                            }
+
+                                                                        if (unBalPolylineList != null && !unBalPolylineList.isEmpty()) {
+                                                                                for (int j = 0; j < unBalPolylineList.size(); j++) {
+                                                                                    unBalPolylineList.get(j).getPaint().setColor(Color.BLACK);
+                                                                                }
+                                                                            }
+
+                                                                            new LoadFlowAnalysis(loadFlowModel).execute();
+                                                                        } else {
+                                                                        Snackbar.make(binding.getRoot(), getString(R.string.error_msg), Snackbar.LENGTH_LONG).show();
+                                                                 }
+                                                            } catch (Exception e) {
+                                                                    Config.isLoadFlow = false;
+                                                                    binding.reportBtn.setVisibility(GONE);
+                                                                    progressBarLayout.setVisibility(GONE);
+                                                                    Log.d("Exception", e.getLocalizedMessage());
+                                                            }
+                                                            });
+                                                      } else {
+                                                          runOnUiThread(() -> {
+                                                              Config.isLoadFlow = false;
+                                                              binding.reportBtn.setVisibility(GONE);
+                                                              progressBarLayout.setVisibility(GONE);
+                                                              Snackbar.make(binding.getRoot(), "Failed to parse load flow output.", Snackbar.LENGTH_LONG).show();
+                                                          });
+                                                      }
+                                                     } else {
+                                                         runOnUiThread(() -> {
+                                                             Config.isLoadFlow = false;
+                                                             binding.reportBtn.setVisibility(GONE);
+                                                             progressBarLayout.setVisibility(GONE);
+                                                             Snackbar.make(binding.getRoot(), "No data found in load flow result.", Snackbar.LENGTH_LONG).show();
+                                                         });
+                                                     }
+                                                  } else {
+                                                      runOnUiThread(() -> {
+                                                          Config.isLoadFlow = false;
+                                                          binding.reportBtn.setVisibility(GONE);
+                                                          progressBarLayout.setVisibility(GONE);
+                                                          Snackbar.make(binding.getRoot(), "No result details received from load flow.", Snackbar.LENGTH_LONG).show();
+                                                      });
+                                                  }
+                                                } else if (state.equalsIgnoreCase("FAILURE") || state.equalsIgnoreCase("FAILED") || state.equalsIgnoreCase("ERROR")) {
+                                                    taskFinished = true;
+                                                    runOnUiThread(() -> {
+                                                        Config.isLoadFlow = false;
+                                                        binding.reportBtn.setVisibility(GONE);
+                                                        progressBarLayout.setVisibility(GONE);
+                                                        Snackbar.make(binding.getRoot(), "Load flow task failed on server.", Snackbar.LENGTH_LONG).show();
+                                                    });
+                                                }
+                                            }
+                                        }
+                                    } catch (Exception e) {
+                                        Log.e("LoadFlowPolling", "Error polling status", e);
+                                    }
+                                }
+
+                                if (!taskFinished) {
+                                    runOnUiThread(() -> {
+                                        Config.isLoadFlow = false;
+                                        binding.reportBtn.setVisibility(GONE);
+                                        progressBarLayout.setVisibility(GONE);
+                                        Snackbar.make(binding.getRoot(), "Load flow analysis timed out.", Snackbar.LENGTH_LONG).show();
+                                    });
+                                }
+                            } else {
+                                runOnUiThread(() -> {
+                                    Config.isLoadFlow = false;
+                                    binding.reportBtn.setVisibility(GONE);
+                                    progressBarLayout.setVisibility(GONE);
+                                    Snackbar.make(binding.getRoot(), "Invalid server response data.", Snackbar.LENGTH_LONG).show();
+                                });
+                            }
+                        } else {
+                            runOnUiThread(() -> {
+                                Config.isLoadFlow = false;
+                                binding.reportBtn.setVisibility(GONE);
+                                progressBarLayout.setVisibility(GONE);
+                                Snackbar.make(binding.getRoot(), "Load flow task start failed.", Snackbar.LENGTH_LONG).show();
+                            });
+                        }
+                    } else {
+                        runOnUiThread(() -> {
+                            Config.isLoadFlow = false;
+                            binding.reportBtn.setVisibility(GONE);
+                            progressBarLayout.setVisibility(GONE);
+                            Snackbar snack = Snackbar.make(findViewById(android.R.id.content), response.message() + " - " + response.code(), Snackbar.LENGTH_SHORT);
+                            snack.show();
+                        });
+                    }
+                } catch (Exception e) {
+                    runOnUiThread(() -> {
+                        Config.isLoadFlow = false;
+                        binding.reportBtn.setVisibility(GONE);
+                        progressBarLayout.setVisibility(GONE);
+                        Snackbar.make(findViewById(android.R.id.content), getString(R.string.error_msg), Snackbar.LENGTH_SHORT).show();
+                    });
+                }
             }
         }).start();
     }
@@ -9924,6 +10135,21 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
             try {
                 if (!jsonObject.toString().isEmpty() && !jsonObject.toString().trim().equals("null")) {
                     object = jsonObject.getJSONObject("output");
+                    if (object.has("Source")) {
+                        org.json.JSONObject sourceObj = object.optJSONObject("Source");
+                        if (sourceObj != null) {
+                            org.json.JSONArray features = sourceObj.optJSONArray("features");
+                            if (features != null && features.length() > 0) {
+                                org.json.JSONObject feat = features.optJSONObject(0);
+                                if (feat != null) {
+                                    org.json.JSONObject props = feat.optJSONObject("properties");
+                                    if (props != null && props.has("NetworkId")) {
+                                        networkId = props.optString("NetworkId");
+                                    }
+                                }
+                            }
+                        }
+                    }
                     // Synthesize section lines for Spotloads with Location 1 or 2 that are missing in the Section layer
                     try {
                         String slKey = object.has("Spotload") ? "Spotload" : "SpotLoad";
@@ -16175,7 +16401,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                 progressBarLayout.setVisibility(VISIBLE);
                 Retrofit retrofit = RetrofitClient.getClient(MapActivity.this);
                 ApiInterface apiInterface = retrofit.create(ApiInterface.class);
-                Call<JsonObject> call = apiInterface.getNetworkData("NewConnectionData/", root);
+                Call<JsonObject> call = apiInterface.getNetworkData(isSxstMode ? "SXST/ssxt_NewConnectionData/" : "NewConnectionData/", root);
                 call.enqueue(new Callback<JsonObject>() {
                     @Override
                     public void onResponse(@NonNull Call<JsonObject> call, @NonNull Response<JsonObject> response) {
@@ -16602,7 +16828,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                 progressBarLayout.setVisibility(VISIBLE);
                 Retrofit retrofit = RetrofitClient.getClient(MapActivity.this);
                 ApiInterface apiInterface = retrofit.create(ApiInterface.class);
-                Call<JsonObject> call = apiInterface.getNetworkData("NewConnectionData/", root);
+                Call<JsonObject> call = apiInterface.getNetworkData(isSxstMode ? "SXST/ssxt_NewConnectionData/" : "NewConnectionData/", root);
                 call.enqueue(new Callback<JsonObject>() {
                     @Override
                     public void onResponse(@NonNull Call<JsonObject> call, @NonNull Response<JsonObject> response) {
