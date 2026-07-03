@@ -5,6 +5,7 @@
     <item
         android:id="@+id/menu_upload"
         app:actionLayout="@layout/file_upload_layout"
+        android:title="SXST"
         app:showAsAction="always"/>
 
 </menu>

@@ -64,12 +64,29 @@ public class SXSTListActivity extends AppCompatActivity implements SwipeRefreshL
     private final ActivityResultLauncher<String> filePickerLauncher =
             registerForActivityResult(new ActivityResultContracts.GetContent(),
                     uri -> {
-                        if (uri != null) {
-                            selectedFileUri = uri;
-                            String name = getFileName(uri);
-                            txtFileName.setText(name);
+                        if (uri == null) return;
+
+                        String fileName = getFileName(uri);
+
+                        if (fileName == null || !fileName.toLowerCase().endsWith(".sxst")) {
+                            selectedFileUri = null;
+                            txtFileName.setText("No file selected");
+                            Snackbar.make(binding.getRoot(), "Please select only .sxst file", Snackbar.LENGTH_LONG).show();
+                            return;
                         }
+
+                        selectedFileUri = uri;
+                        txtFileName.setText(fileName);
                     });
+    /* private final ActivityResultLauncher<String> filePickerLauncher =
+             registerForActivityResult(new ActivityResultContracts.GetContent(),
+                     uri -> {
+                         if (uri != null) {
+                             selectedFileUri = uri;
+                             String name = getFileName(uri);
+                             txtFileName.setText(name);
+                         }
+                     });*/
     private LinearLayout layoutUploading;
 
     @SuppressLint("UseCompatLoadingForDrawables")
@@ -267,7 +284,13 @@ public class SXSTListActivity extends AppCompatActivity implements SwipeRefreshL
 
         btnUpload.setOnClickListener(v -> {
             if (selectedFileUri == null) {
-                Snackbar.make(binding.getRoot(), "Please select a file", Snackbar.LENGTH_SHORT).show();
+                Snackbar.make(binding.getRoot(), "Please select a .sxst file", Snackbar.LENGTH_SHORT).show();
+                return;
+            }
+
+            String fileName = getFileName(selectedFileUri);
+            if (fileName == null || !fileName.toLowerCase().endsWith(".sxst")) {
+                Snackbar.make(binding.getRoot(), "Invalid file. Please select a .sxst file.", Snackbar.LENGTH_LONG).show();
                 return;
             }
             uploadFile(selectedFileUri);
