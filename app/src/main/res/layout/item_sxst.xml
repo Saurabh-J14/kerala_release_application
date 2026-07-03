@@ -204,6 +204,14 @@
                 android:textAllCaps="false"
                 app:backgroundTint="@color/red"
                 app:cornerRadius="12dp" />
+
+            <ProgressBar
+                android:id="@+id/deleteProgress"
+                android:layout_width="32dp"
+                android:layout_height="32dp"
+                android:layout_gravity="center"
+                android:visibility="gone"/>
+
         </LinearLayout>
     </LinearLayout>
 

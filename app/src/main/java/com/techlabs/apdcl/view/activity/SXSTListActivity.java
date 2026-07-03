@@ -9,7 +9,6 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.provider.OpenableColumns;
 import android.view.Menu;
-import android.view.MenuInflater;
 import android.view.MenuItem;
 import android.view.View;
 import android.widget.Button;
@@ -83,7 +82,7 @@ public class SXSTListActivity extends AppCompatActivity implements SwipeRefreshL
         prefManager = new PrefManager(getApplicationContext());
         setSupportActionBar(binding.toolbar);
         binding.toolbar.setNavigationIcon(null);
-        binding.toolbar.setTitle("SSXT Load");
+        binding.toolbar.setTitle("SXST Load");
         binding.refreshLayout.setOnRefreshListener(this);
         binding.refreshLayout.setColorSchemeColors(ContextCompat.getColor(this, R.color.blue));
         binding.shimmerViewContainer.startShimmer();
@@ -133,7 +132,6 @@ public class SXSTListActivity extends AppCompatActivity implements SwipeRefreshL
                 binding.shimmerViewContainer.stopShimmer();
                 binding.shimmerViewContainer.setVisibility(View.GONE);
                 binding.refreshLayout.setRefreshing(false);
-
                 if (response.code() == 200) {
                     SXSTListModel model = response.body();
                     List<SXSTListModel.Output> data = model != null ? model.getOutput() : null;
@@ -196,33 +194,30 @@ public class SXSTListActivity extends AppCompatActivity implements SwipeRefreshL
 
     @Override
     public boolean onCreateOptionsMenu(Menu menu) {
-        /*getMenuInflater().inflate(R.menu.your_menu, menu);
+
+        getMenuInflater().inflate(R.menu.file_upload_menu, menu);
 
         MenuItem uploadItem = menu.findItem(R.id.menu_upload);
 
         View actionView = uploadItem.getActionView();
 
-        actionView.setOnClickListener(v -> {
-            showUploadDialog();
-        });
-
-        return true;*/
-
-
-        MenuInflater inflater = getMenuInflater();
-        inflater.inflate(R.menu.file_upload_menu, menu);
+        if (actionView != null) {
+            actionView.setOnClickListener(v -> showUploadDialog());
+        }
 
         return true;
     }
 
-    @SuppressLint("NonConstantResourceId")
     @Override
     public boolean onOptionsItemSelected(@NonNull MenuItem item) {
+
         switch (item.getItemId()) {
+
             case R.id.menu_upload:
                 showUploadDialog();
                 break;
         }
+
         return super.onOptionsItemSelected(item);
     }
 
@@ -331,6 +326,7 @@ public class SXSTListActivity extends AppCompatActivity implements SwipeRefreshL
                         @Override
                         public void onResponse(@NonNull Call<ResponseBody> call, @NonNull Response<ResponseBody> response) {
                             hideUploading();
+                            resetUploadDialog();
                             if (response.isSuccessful()) {
                                 Snackbar.make(binding.getRoot(), "File Uploaded Successfully", Snackbar.LENGTH_LONG).show();
                                 getSxstList();
@@ -342,6 +338,7 @@ public class SXSTListActivity extends AppCompatActivity implements SwipeRefreshL
                         @Override
                         public void onFailure(@NonNull Call<ResponseBody> call, @NonNull Throwable t) {
                             hideUploading();
+                            resetUploadDialog();
                             Snackbar.make(binding.getRoot(), getString(R.string.error_msg), Snackbar.LENGTH_LONG).show();
                         }
                     });
@@ -349,6 +346,31 @@ public class SXSTListActivity extends AppCompatActivity implements SwipeRefreshL
         } catch (Exception e) {
             hideUploading();
             e.printStackTrace();
+        }
+    }
+
+    private void resetUploadDialog() {
+        selectedFileUri = null;
+        if (txtFileName != null) {
+            txtFileName.setText("No file selected");
+            txtFileName.setTextColor(Color.parseColor("#6B7280"));
+        }
+
+        if (layoutUploading != null) {
+            layoutUploading.setVisibility(View.GONE);
+        }
+
+        if (btnUpload != null) {
+            btnUpload.setText("Upload");
+            btnUpload.setEnabled(true);
+        }
+
+        if (btnSelect != null) {
+            btnSelect.setEnabled(true);
+        }
+
+        if (btnCancel != null) {
+            btnCancel.setEnabled(true);
         }
     }
 

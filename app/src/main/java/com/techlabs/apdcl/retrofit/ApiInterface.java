@@ -4,6 +4,7 @@ import com.google.gson.JsonObject;
 import com.techlabs.apdcl.models.ConsumerModel;
 import com.techlabs.apdcl.models.DashBoardModel;
 import com.techlabs.apdcl.models.DeleteFeature;
+import com.techlabs.apdcl.models.DeleteSXSTModel;
 import com.techlabs.apdcl.models.DeviceIdModel;
 import com.techlabs.apdcl.models.EquipmentModel;
 import com.techlabs.apdcl.models.Line.Cable;
@@ -257,14 +258,19 @@ public interface ApiInterface {
 
     @POST("SXST/SSXT_LayermodelInfo/")
     Call<Overhead> getSXSTOverheadData(@Body JsonObject jsonObject);
+
     @POST("SXST/EquipmentInfo/")
     Call<EquipmentModel> getSXSTEquipment(@Body JsonObject jsonObject);
+
     @POST("SXST/EquipmentInfo/")
     Call<VoltageModel> getSXSTVoltage(@Body JsonObject jsonObject);
+
     @POST("SXST/EquipmentInfo/")
     Call<DeviceIdModel> getSXSTDeviceId(@Body JsonObject jsonObject);
+
     @POST("SXST/EquipmentInfo/")
     Call<PhaseStatus> checkSXSTPhase(@Body JsonObject jsonObject);
+
     @POST("SXST/EquipmentInfo/")
     Call<EquipmentModel> getEquipmentDataSXST(@Body JsonObject jsonObject);
 
@@ -274,5 +280,8 @@ public interface ApiInterface {
 
     @POST("SXST/SXSTDeviceUpdate/")
     Call<UpdateDeviceModel> getSXSTDeviceUpdate(@Body JsonObject jsonObject);
+
+    @POST("SXST/SXSTDelete/")
+    Call<DeleteSXSTModel> deleteSXST(@Body JsonObject jsonObject);
 
 }
