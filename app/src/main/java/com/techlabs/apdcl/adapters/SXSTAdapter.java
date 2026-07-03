@@ -199,6 +199,7 @@ public class SXSTAdapter extends RecyclerView.Adapter<SXSTAdapter.ViewHolder> {
                 Intent intent = new Intent(context, MapActivity.class);
                 intent.putExtra("Type", "SXST");
                 intent.putExtra("ID", item.getId());
+                intent.putExtra("FilePath", item.getFilePath());
                 context.startActivity(intent);
             });
 

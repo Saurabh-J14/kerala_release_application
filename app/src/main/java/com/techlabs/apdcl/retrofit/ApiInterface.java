@@ -62,6 +62,7 @@ import retrofit2.http.GET;
 import retrofit2.http.Multipart;
 import retrofit2.http.POST;
 import retrofit2.http.Part;
+import retrofit2.http.Path;
 import retrofit2.http.Query;
 import retrofit2.http.Url;
 
@@ -160,8 +161,8 @@ public interface ApiInterface {
     @POST("analysis_information/")
     Call<AnalysisInformationModel> AnalysisInformatio(@Body JsonObject jsonObject);
 
-    @POST("loadflow/")
-    Call<LoadFlowModel> LoadFlow(@Body JsonObject jsonObject);
+    @POST("LoadflowAnalysis/")
+    Call<JsonObject> LoadFlow(@Body JsonObject jsonObject);
 
     @POST("loadflowbox/")
     Call<LoadFlowBoxData> getLoadFlowBoxData(@Body JsonObject jsonObject);
@@ -283,5 +284,8 @@ public interface ApiInterface {
 
     @POST("SXST/SXSTDelete/")
     Call<DeleteSXSTModel> deleteSXST(@Body JsonObject jsonObject);
+
+    @GET("status/{taskId}")
+    Call<JsonObject> getLoadFlowStatus(@Path("taskId") String taskId);
 
 }
