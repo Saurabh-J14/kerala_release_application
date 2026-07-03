@@ -4,13 +4,22 @@ import android.annotation.SuppressLint;
 import android.content.Context;
 import android.content.Intent;
 import android.view.LayoutInflater;
+import android.view.View;
 import android.view.ViewGroup;
+import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.google.android.material.snackbar.Snackbar;
+import com.google.gson.JsonObject;
+import com.techlabs.apdcl.R;
+import com.techlabs.apdcl.Utils.ResponseDataUtils;
 import com.techlabs.apdcl.databinding.ItemSxstBinding;
+import com.techlabs.apdcl.models.DeleteSXSTModel;
 import com.techlabs.apdcl.models.sxst.SXSTListModel;
+import com.techlabs.apdcl.retrofit.ApiInterface;
+import com.techlabs.apdcl.retrofit.RetrofitClient;
 import com.techlabs.apdcl.view.activity.MapActivity;
 
 import java.time.Instant;
@@ -20,6 +29,10 @@ import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+
+import retrofit2.Call;
+import retrofit2.Callback;
+import retrofit2.Response;
 
 public class SXSTAdapter extends RecyclerView.Adapter<SXSTAdapter.ViewHolder> {
 
@@ -99,6 +112,74 @@ public class SXSTAdapter extends RecyclerView.Adapter<SXSTAdapter.ViewHolder> {
         }
     }
 
+    private void DeleteSXST(String id, String fileName, String folderName, ItemSxstBinding binding) {
+        JsonObject jsonObject = new JsonObject();
+        jsonObject.addProperty("id", id);
+        jsonObject.addProperty("FolderName", folderName);
+        jsonObject.addProperty("file_name", fileName);
+        jsonObject.addProperty("UploadId", id);
+        ApiInterface apiInterface = RetrofitClient.getClient(context).create(ApiInterface.class);
+        Call<DeleteSXSTModel> call = apiInterface.deleteSXST(jsonObject);
+        call.enqueue(new Callback<DeleteSXSTModel>() {
+            @Override
+            public void onResponse(@NonNull Call<DeleteSXSTModel> call, @NonNull Response<DeleteSXSTModel> response) {
+                binding.deleteProgress.setVisibility(View.GONE);
+                binding.deleteBtn.setVisibility(View.VISIBLE);
+                binding.deleteBtn.setEnabled(true);
+                DeleteSXSTModel deleteSXSTModel = response.body();
+                if (deleteSXSTModel != null && "200".equals(deleteSXSTModel.getStatus())) {
+                    removeItemById(id);
+                } else {
+                    Toast.makeText(context, deleteSXSTModel != null ? response.message() : "Delete failed", Toast.LENGTH_SHORT).show();
+                }
+            }
+
+            @Override
+            public void onFailure(@NonNull Call<DeleteSXSTModel> call, @NonNull Throwable t) {
+                binding.deleteProgress.setVisibility(View.GONE);
+                binding.deleteBtn.setVisibility(View.VISIBLE);
+                binding.deleteBtn.setEnabled(true);
+                Toast.makeText(context, context.getString(R.string.error_msg), Toast.LENGTH_SHORT).show();
+            }
+        });
+    }
+
+    private void removeItemById(String id) {
+        int position = -1;
+        for (int i = 0; i < items.size(); i++) {
+            if (id.equals(items.get(i).getId())) {
+                position = i;
+                break;
+            }
+        }
+
+        if (position != -1) {
+            items.remove(position);
+            notifyItemRemoved(position);
+        }
+
+        for (int i = 0; i < originalItems.size(); i++) {
+            if (id.equals(originalItems.get(i).getId())) {
+                originalItems.remove(i);
+                break;
+            }
+        }
+    }
+
+    private void showDeleteDialog(SXSTListModel.Output item, ItemSxstBinding binding) {
+        new com.google.android.material.dialog.MaterialAlertDialogBuilder(context)
+                .setTitle("Delete SXST File")
+                .setIcon(R.drawable.delete)
+                .setMessage("Are you sure you want to delete this SXST file?\n\nThis action cannot be undone.")
+                .setNegativeButton("Cancel", (dialog, which) -> dialog.dismiss())
+                .setPositiveButton("Delete", (dialog, which) -> {
+                    binding.deleteBtn.setEnabled(false);
+                    binding.deleteBtn.setVisibility(View.INVISIBLE);
+                    binding.deleteProgress.setVisibility(View.VISIBLE);
+                    DeleteSXST(item.getId(), item.getFileName(), item.getFolderName(), binding);
+                }).show();
+    }
+
     class ViewHolder extends RecyclerView.ViewHolder {
         private final ItemSxstBinding binding;
 
@@ -122,8 +203,20 @@ public class SXSTAdapter extends RecyclerView.Adapter<SXSTAdapter.ViewHolder> {
             });
 
             binding.deleteBtn.setOnClickListener(v -> {
-
+                if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(context)) {
+                    showDeleteDialog(item, binding);
+                } else {
+                    Snackbar snackbar = Snackbar.make(binding.getRoot(), context.getString(R.string.no_internet_connection), Snackbar.LENGTH_INDEFINITE);
+                    snackbar.setAction("Retry", view -> {
+                        if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(context)) {
+                            snackbar.dismiss();
+                            showDeleteDialog(item, binding);
+                        }
+                    });
+                    snackbar.show();
+                }
             });
         }
     }
+
 }
