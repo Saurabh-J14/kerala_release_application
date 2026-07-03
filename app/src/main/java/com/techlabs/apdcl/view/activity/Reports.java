@@ -3954,9 +3954,7 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
             jsonObject.add("NetworkId", jsonArray);
             jsonObject.addProperty("ReportName", loadFlowArgument);
             jsonObject.addProperty("Type", intent.getStringExtra("Type"));
-            if (isSXSTMode) {
-                jsonObject.addProperty("task_id", Config.loadFlowTaskId);
-            }
+            jsonObject.addProperty("task_id", Config.loadFlowTaskId);
             ApiInterface apiInterface = RetrofitClient.getClient(this).create(ApiInterface.class);
             Call<AbnormalReport> call = apiInterface.getAbnormalReport(jsonObject);
             call.enqueue(new Callback<AbnormalReport>() {
@@ -4006,9 +4004,7 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
             jsonObject.add("NetworkId", jsonArray);
             jsonObject.addProperty("ReportName", selectedReport);
             jsonObject.addProperty("Type", intent.getStringExtra("Type"));
-            if (isSXSTMode) {
-                jsonObject.addProperty("task_id", Config.loadFlowTaskId);
-            }
+            jsonObject.addProperty("task_id", Config.loadFlowTaskId);
             downloadManager.downloadExcel(jsonObject, new Callback<ResponseBody>() {
                 @Override
                 public void onResponse(@NonNull Call<ResponseBody> call, @NonNull Response<ResponseBody> response) {
@@ -4186,9 +4182,7 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
             jsonObject.add("NetworkId", jsonArray);
             jsonObject.addProperty("ReportName", loadFlowArgument);
             jsonObject.addProperty("Type", intent.getStringExtra("Type"));
-            if (isSXSTMode) {
-                jsonObject.addProperty("task_id", Config.loadFlowTaskId);
-            }
+            jsonObject.addProperty("task_id", Config.loadFlowTaskId);
             ApiInterface apiInterface = RetrofitClient.getClient(this).create(ApiInterface.class);
             Call<DetailedReport> call = apiInterface.getDetailedReport(jsonObject);
             call.enqueue(new Callback<DetailedReport>() {
@@ -4244,9 +4238,7 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
             jsonObject.add("NetworkId", jsonArray);
             jsonObject.addProperty("ReportName", loadFlowArgument);
             jsonObject.addProperty("Type", intent.getStringExtra("Type"));
-            if (isSXSTMode) {
-                jsonObject.addProperty("task_id", Config.loadFlowTaskId);
-            }
+            jsonObject.addProperty("task_id", Config.loadFlowTaskId);
             ApiInterface apiInterface = RetrofitClient.getClient(this).create(ApiInterface.class);
             Call<OverLoadConductorReport> call = apiInterface.getOverLoadConductorReport(jsonObject);
             call.enqueue(new Callback<OverLoadConductorReport>() {
@@ -4293,9 +4285,7 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
             jsonObject.add("NetworkId", jsonArray);
             jsonObject.addProperty("ReportName", loadFlowArgument);
             jsonObject.addProperty("Type", intent.getStringExtra("Type"));
-            if (isSXSTMode) {
-                jsonObject.addProperty("task_id", Config.loadFlowTaskId);
-            }
+            jsonObject.addProperty("task_id", Config.loadFlowTaskId);
             ApiInterface apiInterface = RetrofitClient.getClient(this).create(ApiInterface.class);
             Call<OverLoadLineAndCablesReport> call = apiInterface.getOverLoadLineAndCablesReport(jsonObject);
             call.enqueue(new Callback<OverLoadLineAndCablesReport>() {
@@ -4343,9 +4333,7 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
             jsonObject.add("NetworkId", jsonArray);
             jsonObject.addProperty("ReportName", loadFlowArgument);
             jsonObject.addProperty("Type", intent.getStringExtra("Type"));
-            if (isSXSTMode) {
-                jsonObject.addProperty("task_id", Config.loadFlowTaskId);
-            }
+            jsonObject.addProperty("task_id", Config.loadFlowTaskId);
             ApiInterface apiInterface = RetrofitClient.getClient(this).create(ApiInterface.class);
             Call<OverLoadTransformerReport> call = apiInterface.getOverLoadTransformerReport(jsonObject);
             call.enqueue(new Callback<OverLoadTransformerReport>() {
@@ -4392,9 +4380,7 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
             jsonObject.add("NetworkId", jsonArray);
             jsonObject.addProperty("ReportName", loadFlowArgument);
             jsonObject.addProperty("Type", intent.getStringExtra("Type"));
-            if (isSXSTMode) {
-                jsonObject.addProperty("task_id", Config.loadFlowTaskId);
-            }
+            jsonObject.addProperty("task_id", Config.loadFlowTaskId);
             ApiInterface apiInterface = RetrofitClient.getClient(this).create(ApiInterface.class);
             Call<TransformerReport> call = apiInterface.getTransformerReport(jsonObject);
             call.enqueue(new Callback<TransformerReport>() {
@@ -4443,6 +4429,7 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
             jsonObject.add("NetworkId", jsonArray);
             jsonObject.addProperty("ReportName", selectedReport);
             jsonObject.addProperty("Type", intent.getStringExtra("Type"));
+            jsonObject.addProperty("task_id", Config.shortCircuitTaskId);
             ApiInterface apiInterface = RetrofitClient.getClient(this).create(ApiInterface.class);
             Call<ShortCircuitDetailedModel> call = apiInterface.ShortCircuitDetailed(jsonObject);
             call.enqueue(new Callback<ShortCircuitDetailedModel>() {
@@ -4506,6 +4493,7 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
             jsonObject.add("NetworkId", jsonArray);
             jsonObject.addProperty("ReportName", selectedReport);
             jsonObject.addProperty("Type", intent.getStringExtra("Type"));
+            jsonObject.addProperty("task_id", Config.shortCircuitTaskId);
             ApiInterface apiInterface = RetrofitClient.getClient(this).create(ApiInterface.class);
             Call<FaultFlowDetailedModel> call = apiInterface.FaultFlowDetailed(jsonObject);
             call.enqueue(new Callback<FaultFlowDetailedModel>() {

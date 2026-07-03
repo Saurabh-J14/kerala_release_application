@@ -191,8 +191,8 @@ public interface ApiInterface {
     @POST("report/")
     Call<OverLoadTransformerReport> getOverLoadTransformerReport(@Body JsonObject jsonObject);
 
-    @POST("shortcircuit/")
-    Call<ShortCircuitModel> ShortCircuit(@Body JsonObject jsonObject);
+    @POST("shortcircuitnew/")
+    Call<JsonObject> ShortCircuit(@Body JsonObject jsonObject);
 
     @POST("shortcircuitbox/")
     Call<ShortCircuitBoxModel> ShortCircuitBox(@Body JsonObject jsonObject);
