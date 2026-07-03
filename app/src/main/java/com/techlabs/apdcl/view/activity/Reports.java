@@ -7,7 +7,6 @@ import android.content.pm.PackageManager;
 import android.graphics.Bitmap;
 import android.graphics.drawable.BitmapDrawable;
 import android.graphics.drawable.Drawable;
-import android.net.Uri;
 import android.os.AsyncTask;
 import android.os.Bundle;
 import android.os.Environment;
@@ -47,6 +46,7 @@ import com.itextpdf.layout.element.Table;
 import com.itextpdf.layout.properties.TextAlignment;
 import com.itextpdf.layout.properties.UnitValue;
 import com.techlabs.apdcl.R;
+import com.techlabs.apdcl.Utils.Config;
 import com.techlabs.apdcl.Utils.DataCallback;
 import com.techlabs.apdcl.Utils.DeviceArgument;
 import com.techlabs.apdcl.Utils.ExcelDownloadManager;
@@ -118,6 +118,7 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
     private ShortCircuitDetailedAdapter shortCircuitDetailedAdapter;
     private FaultFlowDetailedAdapter faultFlowDetailedAdapter;
     private PrefManager prefManager;
+    private boolean isSXSTMode = false;
     private DashBoardModel dashBoardModel;
     private ExcelDownloadManager downloadManager;
     private String selectedFilterType = "Load Flow - Abnormal conditions";
@@ -135,6 +136,7 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
         setSupportActionBar(binding.toolbar);
 
         Intent intent = getIntent();
+        isSXSTMode = intent.getBooleanExtra("isSxstMode", false);
         if (intent.getStringExtra("Type") != null) {
             if (Objects.requireNonNull(intent.getStringExtra("Type")).contains("loadflow")) {
                 getLoadFlowReportName(intent.getStringArrayListExtra("NetworkId"), intent.getStringExtra("Type"));
@@ -528,37 +530,11 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
                     @Override
                     public void onResponse(@NonNull Call<DashBoardModel> call, @NonNull Response<DashBoardModel> response) {
                         if (response.code() == 200 && response.body() != null && response.body().getOutput() != null) {
-                            ErrorPdfLogger.logApiSuccess(Reports.this, "POST", "/dashboard/", response.message()
-                                    + "UserType : " + prefManager.getUserType()
-                                    + "Group5 : " + ""
-                                    + "Group4 : " + ""
-                                    + "Group3 : " + ""
-                                    + "Group2 : " + ""
-                                    + "Group1 : " + ""
-                                    + "CYMDBNET : " + prefManager.getDBName()
-                                    + "Project : " + prefManager.getProjectName()
-                                    + "DashBoardType : " + "Network"
-                                    + "Mode : " + "Moblie"
-                                    + "AccessToken : " + prefManager.getAccessToken()
-                            );
                             binding.downloadProgress.setVisibility(View.GONE);
                             binding.downloadReportBtn.setVisibility(View.GONE);
                             dashBoardModel = response.body();
                             new generatePDf().execute();
                         } else {
-                            ErrorPdfLogger.logApiError(Reports.this, "POST", "/dashboard/", response.message()
-                                    + "UserType : " + prefManager.getUserType()
-                                    + "Group5 : " + ""
-                                    + "Group4 : " + ""
-                                    + "Group3 : " + ""
-                                    + "Group2 : " + ""
-                                    + "Group1 : " + ""
-                                    + "CYMDBNET : " + prefManager.getDBName()
-                                    + "Project : " + prefManager.getProjectName()
-                                    + "DashBoardType : " + "Network"
-                                    + "Mode : " + "Moblie"
-                                    + "AccessToken : " + prefManager.getAccessToken()
-                            );
                             binding.downloadProgress.setVisibility(View.GONE);
                             binding.downloadReportBtn.setVisibility(View.GONE);
                             Snackbar snack = Snackbar.make(findViewById(android.R.id.content), response.message(), Snackbar.LENGTH_LONG);
@@ -3922,7 +3898,10 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
         jsonObject.addProperty("Username", prefManager.getUserName());
         jsonObject.add("NetworkId", jsonArray);
         jsonObject.addProperty("Type", type);
-        jsonObject.addProperty("CYMDBNET", prefManager.getDBName());
+        if (!isSXSTMode) {
+            jsonObject.addProperty("CYMDBNET", prefManager.getDBName());
+        }
+        jsonObject.addProperty("task_id", Config.loadFlowTaskId);
         ApiInterface apiInterface = RetrofitClient.getClient(this).create(ApiInterface.class);
         Call<ReportNameModel> call = apiInterface.getReportName(jsonObject);
         call.enqueue(new Callback<ReportNameModel>() {
@@ -3975,6 +3954,9 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
             jsonObject.add("NetworkId", jsonArray);
             jsonObject.addProperty("ReportName", loadFlowArgument);
             jsonObject.addProperty("Type", intent.getStringExtra("Type"));
+            if (isSXSTMode) {
+                jsonObject.addProperty("task_id", Config.loadFlowTaskId);
+            }
             ApiInterface apiInterface = RetrofitClient.getClient(this).create(ApiInterface.class);
             Call<AbnormalReport> call = apiInterface.getAbnormalReport(jsonObject);
             call.enqueue(new Callback<AbnormalReport>() {
@@ -3984,14 +3966,6 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
                     binding.shimmerView.setVisibility(View.GONE);
                     binding.analysisReport.setVisibility(View.VISIBLE);
                     if (response.code() == 200) {
-                        ErrorPdfLogger.logApiSuccess(Reports.this, "POST", "/report/", response.message()
-                                + "UserName : " + prefManager.getUserName()
-                                + "NetworkId : " + jsonArray
-                                + "ReportName : " + loadFlowArgument
-                                + "Type : " + intent.getStringExtra("Type")
-                                + "ProjectName : " + prefManager.getProjectName()
-                                + "AccessToken : " + prefManager.getAccessToken()
-                        );
                         try {
                             abnormalReport = response.body();
                             assert abnormalReport != null;
@@ -4007,14 +3981,6 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
                             Log.d("Exception", Objects.requireNonNull(e.getLocalizedMessage()));
                         }
                     } else {
-                        ErrorPdfLogger.logApiError(Reports.this, "POST", "/report/", response.message()
-                                + "UserName : " + prefManager.getUserName()
-                                + "NetworkId : " + jsonArray
-                                + "ReportName : " + loadFlowArgument
-                                + "Type : " + intent.getStringExtra("Type")
-                                + "ProjectName : " + prefManager.getProjectName()
-                                + "AccessToken : " + prefManager.getAccessToken()
-                        );
                         Snackbar snack = Snackbar.make(findViewById(android.R.id.content), response.message() + " - " + response.code(), Snackbar.LENGTH_LONG);
                         snack.show();
                     }
@@ -4022,12 +3988,6 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
 
                 @Override
                 public void onFailure(@NonNull Call<AbnormalReport> call, @NonNull Throwable t) {
-                    ErrorPdfLogger.logApiFailure(
-                            Reports.this,
-                            "POST",
-                            "/report/",
-                            t
-                    );
                     Snackbar snack = Snackbar.make(findViewById(android.R.id.content), getString(R.string.error_msg), Snackbar.LENGTH_LONG);
                     snack.show();
                 }
@@ -4046,6 +4006,9 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
             jsonObject.add("NetworkId", jsonArray);
             jsonObject.addProperty("ReportName", selectedReport);
             jsonObject.addProperty("Type", intent.getStringExtra("Type"));
+            if (isSXSTMode) {
+                jsonObject.addProperty("task_id", Config.loadFlowTaskId);
+            }
             downloadManager.downloadExcel(jsonObject, new Callback<ResponseBody>() {
                 @Override
                 public void onResponse(@NonNull Call<ResponseBody> call, @NonNull Response<ResponseBody> response) {
@@ -4053,13 +4016,7 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
                     binding.shimmerView.setVisibility(View.GONE);
                     binding.analysisReport.setVisibility(View.GONE);
                     if (response.isSuccessful()) {
-                        ErrorPdfLogger.logApiSuccess(Reports.this, "POST", "/report/", response.message()
-                                + "UserName : " + prefManager.getUserName()
-                                + "NetworkId : " + jsonArray
-                                + "ReportName : " + selectedReport
-                                + "Type : " + intent.getStringExtra("Type")
-                                + "AccessToken : " + prefManager.getAccessToken()
-                        );
+
                         try {
                             byte[] rawData = response.body().bytes();
                             File documentsDir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOCUMENTS);
@@ -4229,6 +4186,9 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
             jsonObject.add("NetworkId", jsonArray);
             jsonObject.addProperty("ReportName", loadFlowArgument);
             jsonObject.addProperty("Type", intent.getStringExtra("Type"));
+            if (isSXSTMode) {
+                jsonObject.addProperty("task_id", Config.loadFlowTaskId);
+            }
             ApiInterface apiInterface = RetrofitClient.getClient(this).create(ApiInterface.class);
             Call<DetailedReport> call = apiInterface.getDetailedReport(jsonObject);
             call.enqueue(new Callback<DetailedReport>() {
@@ -4238,13 +4198,6 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
                     binding.shimmerView.setVisibility(View.GONE);
                     binding.analysisReport.setVisibility(View.VISIBLE);
                     if (response.code() == 200) {
-                        ErrorPdfLogger.logApiSuccess(Reports.this, "POST", "/report/", response.message()
-                                + "UserName : " + prefManager.getUserName()
-                                + "NetworkId : " + jsonArray
-                                + "ReportName : " + loadFlowArgument
-                                + "Type : " + intent.getStringExtra("Type")
-                                + "AccessToken : " + prefManager.getAccessToken()
-                        );
                         try {
                             detailedReport = response.body();
                             assert detailedReport != null;
@@ -4262,13 +4215,6 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
                             Log.d("Exception", Objects.requireNonNull(e.getLocalizedMessage()));
                         }
                     } else {
-                        ErrorPdfLogger.logApiError(Reports.this, "POST", "/report/", response.message()
-                                + "UserName : " + prefManager.getUserName()
-                                + "NetworkId : " + jsonArray
-                                + "ReportName : " + loadFlowArgument
-                                + "Type : " + intent.getStringExtra("Type")
-                                + "AccessToken : " + prefManager.getAccessToken()
-                        );
                         Snackbar snack = Snackbar.make(findViewById(android.R.id.content), response.message() + " - " + response.code(), Snackbar.LENGTH_LONG);
                         snack.show();
                     }
@@ -4298,6 +4244,9 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
             jsonObject.add("NetworkId", jsonArray);
             jsonObject.addProperty("ReportName", loadFlowArgument);
             jsonObject.addProperty("Type", intent.getStringExtra("Type"));
+            if (isSXSTMode) {
+                jsonObject.addProperty("task_id", Config.loadFlowTaskId);
+            }
             ApiInterface apiInterface = RetrofitClient.getClient(this).create(ApiInterface.class);
             Call<OverLoadConductorReport> call = apiInterface.getOverLoadConductorReport(jsonObject);
             call.enqueue(new Callback<OverLoadConductorReport>() {
@@ -4307,13 +4256,6 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
                     binding.shimmerView.setVisibility(View.GONE);
                     binding.analysisReport.setVisibility(View.VISIBLE);
                     if (response.code() == 200) {
-                        ErrorPdfLogger.logApiSuccess(Reports.this, "POST", "/report/", response.message()
-                                + "UserName : " + prefManager.getUserName()
-                                + "NetworkId : " + jsonArray
-                                + "ReportName : " + loadFlowArgument
-                                + "Type : " + intent.getStringExtra("Type")
-                                + "AccessToken : " + prefManager.getAccessToken()
-                        );
                         try {
                             overLoadConductorReport = response.body();
                             assert overLoadConductorReport != null;
@@ -4325,17 +4267,9 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
                                 }
                             }
                         } catch (Exception e) {
-                            ErrorPdfLogger.logCrash(Reports.this,e);
                             Log.d("Exception", Objects.requireNonNull(e.getLocalizedMessage()));
                         }
                     } else {
-                        ErrorPdfLogger.logApiError(Reports.this, "POST", "/report/", response.message()
-                                + "UserName : " + prefManager.getUserName()
-                                + "NetworkId : " + jsonArray
-                                + "ReportName : " + loadFlowArgument
-                                + "Type : " + intent.getStringExtra("Type")
-                                + "AccessToken : " + prefManager.getAccessToken()
-                        );
                         Snackbar snack = Snackbar.make(findViewById(android.R.id.content), response.message() + " - " + response.code(), Snackbar.LENGTH_LONG);
                         snack.show();
                     }
@@ -4343,7 +4277,6 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
 
                 @Override
                 public void onFailure(@NonNull Call<OverLoadConductorReport> call, @NonNull Throwable t) {
-                    ErrorPdfLogger.logApiFailure(Reports.this, "POST", "/report/", t);
                     Snackbar snack = Snackbar.make(findViewById(android.R.id.content), getString(R.string.error_msg), Snackbar.LENGTH_LONG);
                     snack.show();
                 }
@@ -4360,6 +4293,9 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
             jsonObject.add("NetworkId", jsonArray);
             jsonObject.addProperty("ReportName", loadFlowArgument);
             jsonObject.addProperty("Type", intent.getStringExtra("Type"));
+            if (isSXSTMode) {
+                jsonObject.addProperty("task_id", Config.loadFlowTaskId);
+            }
             ApiInterface apiInterface = RetrofitClient.getClient(this).create(ApiInterface.class);
             Call<OverLoadLineAndCablesReport> call = apiInterface.getOverLoadLineAndCablesReport(jsonObject);
             call.enqueue(new Callback<OverLoadLineAndCablesReport>() {
@@ -4369,13 +4305,6 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
                     binding.shimmerView.setVisibility(View.GONE);
                     binding.analysisReport.setVisibility(View.VISIBLE);
                     if (response.code() == 200) {
-                        ErrorPdfLogger.logApiSuccess(Reports.this, "POST", "/report/", response.message()
-                                + "UserName : " + prefManager.getUserName()
-                                + "NetworkId : " + jsonArray
-                                + "ReportName : " + loadFlowArgument
-                                + "Type : " + intent.getStringExtra("Type")
-                                + "AccessToken : " + prefManager.getAccessToken()
-                        );
                         try {
                             overLoadLineAndCablesReport = response.body();
                             assert overLoadLineAndCablesReport != null;
@@ -4387,18 +4316,10 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
                                 }
                             }
                         } catch (Exception e) {
-                            ErrorPdfLogger.logCrash(Reports.this,e);
                             Log.d("Exception", Objects.requireNonNull(e.getLocalizedMessage()));
                         }
 
                     } else {
-                        ErrorPdfLogger.logApiError(Reports.this, "POST", "/report/", response.message()
-                                + "UserName : " + prefManager.getUserName()
-                                + "NetworkId : " + jsonArray
-                                + "ReportName : " + loadFlowArgument
-                                + "Type : " + intent.getStringExtra("Type")
-                                + "AccessToken : " + prefManager.getAccessToken()
-                        );
                         Snackbar snack = Snackbar.make(findViewById(android.R.id.content), response.message() + " - " + response.code(), Snackbar.LENGTH_LONG);
                         snack.show();
                     }
@@ -4406,7 +4327,6 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
 
                 @Override
                 public void onFailure(@NonNull Call<OverLoadLineAndCablesReport> call, @NonNull Throwable t) {
-                    ErrorPdfLogger.logApiFailure(Reports.this, "POST", "/report/", t);
                     Snackbar snack = Snackbar.make(findViewById(android.R.id.content), getString(R.string.error_msg), Snackbar.LENGTH_LONG);
                     snack.show();
                 }
@@ -4423,6 +4343,9 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
             jsonObject.add("NetworkId", jsonArray);
             jsonObject.addProperty("ReportName", loadFlowArgument);
             jsonObject.addProperty("Type", intent.getStringExtra("Type"));
+            if (isSXSTMode) {
+                jsonObject.addProperty("task_id", Config.loadFlowTaskId);
+            }
             ApiInterface apiInterface = RetrofitClient.getClient(this).create(ApiInterface.class);
             Call<OverLoadTransformerReport> call = apiInterface.getOverLoadTransformerReport(jsonObject);
             call.enqueue(new Callback<OverLoadTransformerReport>() {
@@ -4432,13 +4355,6 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
                     binding.shimmerView.setVisibility(View.GONE);
                     binding.analysisReport.setVisibility(View.VISIBLE);
                     if (response.code() == 200) {
-                        ErrorPdfLogger.logApiSuccess(Reports.this, "POST", "/report/", response.message()
-                                + "UserName : " + prefManager.getUserName()
-                                + "NetworkId : " + jsonArray
-                                + "ReportName : " + loadFlowArgument
-                                + "Type : " + intent.getStringExtra("Type")
-                                + "AccessToken : " + prefManager.getAccessToken()
-                        );
                         try {
                             overLoadTransformerReport = response.body();
                             assert overLoadTransformerReport != null;
@@ -4450,17 +4366,9 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
                                 }
                             }
                         } catch (Exception e) {
-                            ErrorPdfLogger.logCrash(Reports.this,e);
                             Log.d("Exception", e.getLocalizedMessage());
                         }
                     } else {
-                        ErrorPdfLogger.logApiError(Reports.this, "POST", "/report/", response.message()
-                                + "UserName : " + prefManager.getUserName()
-                                + "NetworkId : " + jsonArray
-                                + "ReportName : " + loadFlowArgument
-                                + "Type : " + intent.getStringExtra("Type")
-                                + "AccessToken : " + prefManager.getAccessToken()
-                        );
                         Snackbar snack = Snackbar.make(findViewById(android.R.id.content), response.message() + " - " + response.code(), Snackbar.LENGTH_LONG);
                         snack.show();
                     }
@@ -4468,7 +4376,6 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
 
                 @Override
                 public void onFailure(@NonNull Call<OverLoadTransformerReport> call, @NonNull Throwable t) {
-                    ErrorPdfLogger.logApiFailure(Reports.this, "POST", "/report/", t);
                     Snackbar snack = Snackbar.make(findViewById(android.R.id.content), getString(R.string.error_msg), Snackbar.LENGTH_LONG);
                     snack.show();
                 }
@@ -4485,6 +4392,9 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
             jsonObject.add("NetworkId", jsonArray);
             jsonObject.addProperty("ReportName", loadFlowArgument);
             jsonObject.addProperty("Type", intent.getStringExtra("Type"));
+            if (isSXSTMode) {
+                jsonObject.addProperty("task_id", Config.loadFlowTaskId);
+            }
             ApiInterface apiInterface = RetrofitClient.getClient(this).create(ApiInterface.class);
             Call<TransformerReport> call = apiInterface.getTransformerReport(jsonObject);
             call.enqueue(new Callback<TransformerReport>() {
@@ -4494,13 +4404,6 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
                     binding.shimmerView.setVisibility(View.GONE);
                     binding.analysisReport.setVisibility(View.VISIBLE);
                     if (response.code() == 200) {
-                        ErrorPdfLogger.logApiSuccess(Reports.this, "POST", "/report/", response.message()
-                                + "UserName : " + prefManager.getUserName()
-                                + "NetworkId : " + jsonArray
-                                + "ReportName : " + loadFlowArgument
-                                + "Type : " + intent.getStringExtra("Type")
-                                + "AccessToken : " + prefManager.getAccessToken()
-                        );
                         try {
                             transformerReport = response.body();
                             assert transformerReport != null;
@@ -4514,17 +4417,9 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
                                 }
                             }
                         } catch (Exception e) {
-                            ErrorPdfLogger.logCrash(Reports.this,e);
                             Log.d("Exception", Objects.requireNonNull(e.getLocalizedMessage()));
                         }
                     } else {
-                        ErrorPdfLogger.logApiError(Reports.this, "POST", "/report/", response.message()
-                                + "UserName : " + prefManager.getUserName()
-                                + "NetworkId : " + jsonArray
-                                + "ReportName : " + loadFlowArgument
-                                + "Type : " + intent.getStringExtra("Type")
-                                + "AccessToken : " + prefManager.getAccessToken()
-                        );
                         Snackbar snack = Snackbar.make(findViewById(android.R.id.content), response.message() + " - " + response.code(), Snackbar.LENGTH_LONG);
                         snack.show();
                     }
@@ -4532,7 +4427,6 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
 
                 @Override
                 public void onFailure(@NonNull Call<TransformerReport> call, @NonNull Throwable t) {
-                    ErrorPdfLogger.logApiFailure(Reports.this, "POST", "/report/", t);
                     Snackbar snack = Snackbar.make(findViewById(android.R.id.content), getString(R.string.error_msg), Snackbar.LENGTH_LONG);
                     snack.show();
                 }

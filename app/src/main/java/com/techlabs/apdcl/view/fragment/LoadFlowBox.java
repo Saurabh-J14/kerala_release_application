@@ -27,6 +27,7 @@ import com.google.gson.JsonObject;
 import com.techlabs.apdcl.R;
 import com.techlabs.apdcl.Utils.PrefManager;
 import com.techlabs.apdcl.Utils.ResponseDataUtils;
+import com.techlabs.apdcl.Utils.Config;
 import com.techlabs.apdcl.databinding.FragmentLoadFlowBoxBinding;
 import com.techlabs.apdcl.models.loadflow.LoadFlowBoxData;
 import com.techlabs.apdcl.retrofit.ApiInterface;
@@ -122,6 +123,7 @@ public class LoadFlowBox extends Fragment {
         jsonObject.addProperty("DeviceType", type);
         jsonObject.addProperty("CYMDBNET", prefManager.getDBName());
         jsonObject.addProperty("Type", "loadflow");
+        jsonObject.addProperty("task_id", Config.loadFlowTaskId);
         ApiInterface apiInterface = RetrofitClient.getClient(requireContext()).create(ApiInterface.class);
         Call<LoadFlowBoxData> call = apiInterface.getLoadFlowBoxData(jsonObject);
         call.enqueue(new Callback<LoadFlowBoxData>() {
