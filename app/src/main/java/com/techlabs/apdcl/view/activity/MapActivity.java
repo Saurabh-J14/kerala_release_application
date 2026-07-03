@@ -1464,13 +1464,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                         if (intent.getStringArrayListExtra("NetworkId") != null || isSxstMode) {
                             loadFlow = new LoadFlow(MapActivity.this);
                             Bundle bundle = new Bundle();
-                            ArrayList<String> networkList = intent.getStringArrayListExtra("NetworkId");
-                            if (networkList == null && isSxstMode) {
-                                networkList = new ArrayList<>();
-                                if (networkId != null) {
-                                    networkList.add(networkId);
-                                }
-                            }
+                            ArrayList<String> networkList = ResponseDataUtils.NetworkList;
                             bundle.putStringArrayList("Network", networkList);
                             loadFlow.setArguments(bundle);
                             loadFlow.show(getSupportFragmentManager(), loadFlow.getTag());
@@ -1481,13 +1475,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                         if (intent.getStringArrayListExtra("NetworkId") != null || isSxstMode) {
                             shortCircuit = new ShortCircuit(MapActivity.this);
                             Bundle bundle = new Bundle();
-                            ArrayList<String> networkList = intent.getStringArrayListExtra("NetworkId");
-                            if (networkList == null && isSxstMode) {
-                                networkList = new ArrayList<>();
-                                if (networkId != null) {
-                                    networkList.add(networkId);
-                                }
-                            }
+                            ArrayList<String> networkList = ResponseDataUtils.NetworkList;
                             bundle.putStringArrayList("Network", networkList);
                             bundle.putString("Index", "0");
                             bundle.putString("NodeId", null);
@@ -1520,13 +1508,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
             if (Config.isLoadFlow) {
                 if (intent.getStringArrayListExtra("NetworkId") != null || isSxstMode) {
                     Intent intent1 = new Intent(this, Reports.class);
-                    ArrayList<String> networkList = intent.getStringArrayListExtra("NetworkId");
-                    if (networkList == null && isSxstMode) {
-                        networkList = new ArrayList<>();
-                        if (networkId != null) {
-                            networkList.add(networkId);
-                        }
-                    }
+                    ArrayList<String> networkList = ResponseDataUtils.NetworkList;
                     intent1.putStringArrayListExtra("NetworkId", networkList);
                     intent1.putExtra("Type", "loadflow");
                     intent1.putExtra("isSxstMode", isSxstMode);
@@ -1535,13 +1517,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
             } else if (Config.isShortCircuit) {
                 if (intent.getStringArrayListExtra("NetworkId") != null || isSxstMode) {
                     Intent intent1 = new Intent(this, Reports.class);
-                    ArrayList<String> networkList = intent.getStringArrayListExtra("NetworkId");
-                    if (networkList == null && isSxstMode) {
-                        networkList = new ArrayList<>();
-                        if (networkId != null) {
-                            networkList.add(networkId);
-                        }
-                    }
+                    ArrayList<String> networkList = ResponseDataUtils.NetworkList;
                     intent1.putStringArrayListExtra("NetworkId", networkList);
                     intent1.putExtra("Type", "shortcircuit");
                     intent1.putExtra("isSxstMode", isSxstMode);
@@ -10285,13 +10261,21 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                         org.json.JSONObject sourceObj = object.optJSONObject("Source");
                         if (sourceObj != null) {
                             org.json.JSONArray features = sourceObj.optJSONArray("features");
-                            if (features != null && features.length() > 0) {
-                                org.json.JSONObject feat = features.optJSONObject(0);
-                                if (feat != null) {
-                                    org.json.JSONObject props = feat.optJSONObject("properties");
-                                    if (props != null && props.has("NetworkId")) {
-                                        networkId = props.optString("NetworkId");
+                            if (features != null) {
+                                for (int i = 0; i < features.length(); i++) {
+                                    org.json.JSONObject feat = features.optJSONObject(i);
+                                    if (feat != null) {
+                                        org.json.JSONObject props = feat.optJSONObject("properties");
+                                        if (props != null && props.has("NetworkId")) {
+                                            String netId = props.optString("NetworkId");
+                                            if (netId != null && !netId.isEmpty() && !ResponseDataUtils.NetworkList.contains(netId)) {
+                                                ResponseDataUtils.NetworkList.add(netId);
+                                            }
+                                        }
                                     }
+                                }
+                                if (!ResponseDataUtils.NetworkList.isEmpty()) {
+                                    networkId = ResponseDataUtils.NetworkList.get(0);
                                 }
                             }
                         }
