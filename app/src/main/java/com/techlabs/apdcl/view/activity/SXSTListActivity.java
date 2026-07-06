@@ -61,6 +61,7 @@ public class SXSTListActivity extends AppCompatActivity implements SwipeRefreshL
     private Button btnUpload;
     private ImageView btnCancel;
     private TextView txtFileName;
+    private LinearLayout layoutUploading;
     private final ActivityResultLauncher<String> filePickerLauncher =
             registerForActivityResult(new ActivityResultContracts.GetContent(),
                     uri -> {
@@ -78,16 +79,6 @@ public class SXSTListActivity extends AppCompatActivity implements SwipeRefreshL
                         selectedFileUri = uri;
                         txtFileName.setText(fileName);
                     });
-    /* private final ActivityResultLauncher<String> filePickerLauncher =
-             registerForActivityResult(new ActivityResultContracts.GetContent(),
-                     uri -> {
-                         if (uri != null) {
-                             selectedFileUri = uri;
-                             String name = getFileName(uri);
-                             txtFileName.setText(name);
-                         }
-                     });*/
-    private LinearLayout layoutUploading;
 
     @SuppressLint("UseCompatLoadingForDrawables")
     @Override
