@@ -6,9 +6,12 @@ import android.content.Intent;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.Button;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
+import androidx.appcompat.app.AlertDialog;
+import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.snackbar.Snackbar;
@@ -167,17 +170,25 @@ public class SXSTAdapter extends RecyclerView.Adapter<SXSTAdapter.ViewHolder> {
     }
 
     private void showDeleteDialog(SXSTListModel.Output item, ItemSxstBinding binding) {
-        new com.google.android.material.dialog.MaterialAlertDialogBuilder(context)
-                .setTitle("Delete SXST File")
+        AlertDialog dialog = new com.google.android.material.dialog.MaterialAlertDialogBuilder(context)
+                .setTitle("Delete \"" + item.getFileName() + "\"?")
                 .setIcon(R.drawable.delete)
-                .setMessage("Are you sure you want to delete this SXST file?\n\nThis action cannot be undone.")
-                .setNegativeButton("Cancel", (dialog, which) -> dialog.dismiss())
-                .setPositiveButton("Delete", (dialog, which) -> {
+                .setMessage("You are about to permanently remove \"" + item.getFileName() + "\" from your device list.\n\nThis action is irreversible and the file's contents will be lost.")
+                .setNegativeButton("Cancel", (d, which) -> d.dismiss())
+                .setPositiveButton("Delete", (d, which) -> {
                     binding.deleteBtn.setEnabled(false);
                     binding.deleteBtn.setVisibility(View.INVISIBLE);
                     binding.deleteProgress.setVisibility(View.VISIBLE);
                     DeleteSXST(item.getId(), item.getFileName(), item.getFolderName(), binding);
-                }).show();
+                })
+                .create();
+
+        dialog.show();
+
+        Button positiveButton = dialog.getButton(AlertDialog.BUTTON_POSITIVE);
+        if (positiveButton != null) {
+            positiveButton.setTextColor(ContextCompat.getColor(context, android.R.color.holo_red_dark));
+        }
     }
 
     class ViewHolder extends RecyclerView.ViewHolder {
