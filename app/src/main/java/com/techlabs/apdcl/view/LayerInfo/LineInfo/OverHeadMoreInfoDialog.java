@@ -151,16 +151,22 @@ public class OverHeadMoreInfoDialog extends Dialog {
             binding.headerTitle.setText("Node");
         });
 
-        if (prefManager.getUserType().contains("Edit")) {
+        if (prefManager.getUserType().contains("Edit") || isSxstDevice) {
             binding.editBtnLayout.setVisibility(View.VISIBLE);
             binding.aChkBox.setClickable(true);
             binding.bChkBox.setClickable(true);
             binding.cChkBox.setClickable(true);
+            binding.typeSpinner.setEnabled(true);
+            binding.overheadStatus.setEnabled(true);
+            binding.overHeadLineId.setEnabled(true);
         } else {
             binding.editBtnLayout.setVisibility(View.GONE);
             binding.aChkBox.setClickable(false);
             binding.bChkBox.setClickable(false);
             binding.cChkBox.setClickable(false);
+            binding.typeSpinner.setEnabled(false);
+            binding.overheadStatus.setEnabled(false);
+            binding.overHeadLineId.setEnabled(false);
         }
 
         binding.okbtns.setOnClickListener(view -> checkDetails());

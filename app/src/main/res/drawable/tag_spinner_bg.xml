@@ -11,7 +11,7 @@
                 </shape>
             </item>
             <item>
-                <bitmap android:gravity="right" android:src="@drawable/arrowsppiner" />
+                <bitmap android:gravity="right|center_vertical" android:src="@drawable/arrowsppiner" />
             </item>
         </layer-list>
     </item>

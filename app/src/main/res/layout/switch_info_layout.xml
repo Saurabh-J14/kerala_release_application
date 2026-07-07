@@ -345,6 +345,10 @@
                         android:spinnerMode="dropdown"
                         android:textColor="@color/black"
                         android:textSize="12sp"
+                        android:cursorVisible="false"
+                        android:focusable="false"
+                        android:focusableInTouchMode="false"
+                        android:textIsSelectable="false"
                          />
 
                 </LinearLayout>
@@ -419,6 +423,10 @@
                         android:text=""
                         style="@style/tag_spinner_style"
                         android:inputType="textNoSuggestions"
+                        android:cursorVisible="false"
+                        android:focusable="false"
+                        android:focusableInTouchMode="false"
+                        android:textIsSelectable="false"
                         android:ellipsize="end"
                         android:spinnerMode="dropdown"
                         android:textColor="@color/black"

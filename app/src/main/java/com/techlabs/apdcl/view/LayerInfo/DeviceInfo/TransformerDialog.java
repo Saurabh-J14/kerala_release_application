@@ -248,16 +248,20 @@ public class TransformerDialog extends Dialog {
             }
         });
 
-        if (prefManager.getUserType().contains("Edit") || isSxstDevice) {
+        if ((prefManager.getUserType() != null && prefManager.getUserType().contains("Edit")) || isSxstDevice) {
             binding.editTransformerLayout.setVisibility(View.VISIBLE);
             binding.aChkBox.setClickable(true);
             binding.bChkBox.setClickable(true);
             binding.cChkBox.setClickable(true);
+            binding.statusSpinnersBar.setEnabled(true);
+            binding.dtIDSpinner.setEnabled(true);
         } else {
             binding.editTransformerLayout.setVisibility(View.GONE);
             binding.aChkBox.setClickable(false);
             binding.bChkBox.setClickable(false);
             binding.cChkBox.setClickable(false);
+            binding.statusSpinnersBar.setEnabled(false);
+            binding.dtIDSpinner.setEnabled(false);
         }
 
         binding.nodeBtn.setOnClickListener(view -> {

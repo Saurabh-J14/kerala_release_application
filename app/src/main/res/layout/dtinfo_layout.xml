@@ -341,6 +341,10 @@
                             android:ellipsize="end"
                             android:singleLine="true"
                             android:prompt="@string/defaults"
+                            android:cursorVisible="false"
+                            android:focusable="false"
+                            android:focusableInTouchMode="false"
+                            android:textIsSelectable="false"
                             android:spinnerMode="dropdown" />
 
                     </LinearLayout>
@@ -426,6 +430,11 @@
                             android:padding="2sp"
                             android:textSize="12sp"
                             android:prompt="@string/defaults"
+                            android:cursorVisible="false"
+                            android:focusable="false"
+                            android:focusableInTouchMode="false"
+                            android:inputType="none"
+                            android:textIsSelectable="false"
                             android:spinnerMode="dropdown" />
 
                         <CheckBox
