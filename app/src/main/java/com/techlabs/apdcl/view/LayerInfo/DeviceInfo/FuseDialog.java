@@ -332,6 +332,12 @@ public class FuseDialog extends Dialog {
                                 requestObject.addProperty("DeviceType", fuse.getOutput().getDeviceTypeLine().toString());
                                 requestObject.addProperty("UserType", prefManager.getUserType());
                                 requestObject.addProperty("CYMDBNET", prefManager.getDBName());
+                                if (isSxstDevice) {
+                                    requestObject.addProperty("type", "ssxt");
+                                    if (sxstId != null && !sxstId.isEmpty()) {
+                                        requestObject.addProperty("id", sxstId);
+                                    }
+                                }
                             }
 
                             if (!fuse.getOutput().getSectionId().isEmpty() && !fuse.getOutput().getSectionId().equals("null") && fuse.getOutput().getSectionId() != null) {
