@@ -327,7 +327,12 @@ public class SpotLoadDialog extends Dialog {
                                 requestObject.addProperty("DeviceType", spotLoad.getOutput().get(0).getDeviceTypeLine().toString());
                                 requestObject.addProperty("UserType", prefManager.getUserType());
                                 requestObject.addProperty("CYMDBNET", prefManager.getDBName());
-
+                                if (isSxstDevice) {
+                                    requestObject.addProperty("type", "ssxt");
+                                    if (sxstId != null && !sxstId.isEmpty()) {
+                                        requestObject.addProperty("id", sxstId);
+                                    }
+                                }
                             }
 
                             if (!spotLoad.getOutput().get(0).getSectionId().isEmpty() && !spotLoad.getOutput().get(0).getSectionId().equals("null") && spotLoad.getOutput().get(0).getSectionId() != null) {
@@ -624,7 +629,7 @@ public class SpotLoadDialog extends Dialog {
         binding.shimmerView.setVisibility(View.VISIBLE);
         binding.shimmerView.startShimmer();
         ApiInterface apiInterface = RetrofitClient.getClient(mainContext).create(ApiInterface.class);
-        Call<Cable> call = apiInterface.getCableData(requestObject);
+        Call<Cable> call = isSxstDevice ? apiInterface.getSXSTCableData(requestObject) : apiInterface.getCableData(requestObject);
         call.enqueue(new Callback<Cable>() {
             @SuppressLint("SetTextI18n")
             @Override
@@ -813,7 +818,7 @@ public class SpotLoadDialog extends Dialog {
         binding.shimmerView.setVisibility(View.VISIBLE);
         binding.shimmerView.startShimmer();
         ApiInterface apiInterface = RetrofitClient.getClient(mainContext).create(ApiInterface.class);
-        Call<Overhead> call = apiInterface.getOverheadData(requestObject);
+        Call<Overhead> call = isSxstDevice ? apiInterface.getSXSTOverheadData(requestObject) :apiInterface.getOverheadData(requestObject);
         call.enqueue(new Callback<Overhead>() {
             @SuppressLint("SetTextI18n")
             @Override

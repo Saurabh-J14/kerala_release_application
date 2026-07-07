@@ -349,6 +349,12 @@ public class SwitchDialog extends Dialog {
                                 requestObject.addProperty("DeviceType", sw.getOutput().getDeviceTypeLine().toString());
                                 requestObject.addProperty("UserType", prefManager.getUserType());
                                 requestObject.addProperty("CYMDBNET", dbName);
+                                if (isSxstDevice) {
+                                    requestObject.addProperty("type", "ssxt");
+                                    if (sxstId != null && !sxstId.isEmpty()) {
+                                        requestObject.addProperty("id", sxstId);
+                                    }
+                                }
                             }
 
                             if (!sw.getOutput().getSectionId().isEmpty() && !sw.getOutput().getSectionId().equals("null") && sw.getOutput().getSectionId() != null) {

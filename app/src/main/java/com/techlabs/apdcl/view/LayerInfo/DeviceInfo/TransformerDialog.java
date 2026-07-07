@@ -334,15 +334,21 @@ public class TransformerDialog extends Dialog {
                                     requestObject.addProperty("DeviceType", transformer.getOutput().getDeviceTypeLine().toString());
                                     requestObject.addProperty("UserType", prefManager.getUserType());
                                     requestObject.addProperty("CYMDBNET", prefManager.getDBName());
+                                    if (isSxstDevice) {
+                                        requestObject.addProperty("type", "ssxt");
+                                        if (sxstId != null && !sxstId.isEmpty()) {
+                                            requestObject.addProperty("id", sxstId);
+                                        }
+                                    }
                                 }
 
-                                if (!transformer.getOutput().getSectionId().isEmpty() && !transformer.getOutput().getSectionId().equals("null") && transformer.getOutput().getSectionId() != null) {
+                                if (transformer.getOutput().getSectionId() != null && !transformer.getOutput().getSectionId().isEmpty() && !transformer.getOutput().getSectionId().equals("null")) {
                                     binding.sectionTv.setText(transformer.getOutput().getSectionId());
                                 } else {
                                     binding.sectionTv.setText("UNDEFINED");
                                 }
 
-                                if (!transformer.getOutput().getPhase().toString().isEmpty() && !transformer.getOutput().getPhase().toString().equals("null") && transformer.getOutput().getPhase() != null) {
+                                if (transformer.getOutput().getPhase() != null && !transformer.getOutput().getPhase().toString().isEmpty() && !transformer.getOutput().getPhase().toString().equals("null")) {
                                     if (transformer.getOutput().getPhase() == 7) {
                                         binding.aChkBox.setChecked(true);
                                         binding.bChkBox.setChecked(true);
@@ -381,7 +387,7 @@ public class TransformerDialog extends Dialog {
                                 binding.dtIDSpinner.setText(currentLineId, false);
                                 idAdapter.notifyDataSetChanged();
 
-                                if (!transformer.getOutput().getDeviceNumber().isEmpty() && !transformer.getOutput().getDeviceNumber().equals("null") && transformer.getOutput().getDeviceNumber() != null) {
+                                if (transformer.getOutput().getDeviceNumber() != null && !transformer.getOutput().getDeviceNumber().isEmpty() && !transformer.getOutput().getDeviceNumber().equals("null")) {
                                     binding.spNumberTv.setText(transformer.getOutput().getDeviceNumber());
                                     binding.spNumberTv.setText(transformer.getOutput().getDeviceNumber());
                                 }
@@ -409,7 +415,7 @@ public class TransformerDialog extends Dialog {
                                     binding.reversibleChk.setChecked(false);
                                 }
 
-                                if (!transformer.getOutput().getLocation().toString().isEmpty() && !transformer.getOutput().getLocation().toString().equals("null") && transformer.getOutput().getLocation() != null) {
+                                if (transformer.getOutput().getLocation() != null && !transformer.getOutput().getLocation().toString().isEmpty() && !transformer.getOutput().getLocation().toString().equals("null")) {
                                     if (transformer.getOutput().getLocation() == 1) {
                                         binding.spLengthTv.setText("At From Node");
                                     } else if (transformer.getOutput().getLocation() == 2) {
@@ -441,7 +447,7 @@ public class TransformerDialog extends Dialog {
                                     binding.dtSecondaryTapATv.setText(transformer.getOutput().getSecondaryTapSettingPercent().toString() + " " + "%");
                                 }
 
-                                if (!transformer.getOutput().getSecondaryVoltageKVLL().toString().isEmpty() && !transformer.getOutput().getSecondaryVoltageKVLL().toString().equals("null") && transformer.getOutput().getSecondaryVoltageKVLL() != null) {
+                                if (transformer.getOutput().getSecondaryVoltageKVLL() != null && !transformer.getOutput().getSecondaryVoltageKVLL().toString().isEmpty() && !transformer.getOutput().getSecondaryVoltageKVLL().toString().equals("null")) {
                                     binding.dtSecondaryTapBTv.setText(transformer.getOutput().getSecondaryVoltageKVLL().toString() + " " + "KVLL");
                                 }
 
@@ -483,11 +489,11 @@ public class TransformerDialog extends Dialog {
                                     binding.meterLayout.setVisibility(View.GONE);
                                 }
 
-                                if (!transformer.getOutput().getFromNodeId().isEmpty() && !transformer.getOutput().getFromNodeId().equals("null") && transformer.getOutput().getFromNodeId() != null) {
+                                if (transformer.getOutput().getFromNodeId() != null && !transformer.getOutput().getFromNodeId().isEmpty() && !transformer.getOutput().getFromNodeId().equals("null")) {
                                     binding.idFromNodesTv.setText(transformer.getOutput().getFromNodeId());
                                 }
 
-                                if (!transformer.getOutput().getToNodeId().isEmpty() && !transformer.getOutput().getToNodeId().equals("null") && transformer.getOutput().getToNodeId() != null) {
+                                if (transformer.getOutput().getToNodeId() != null && !transformer.getOutput().getToNodeId().isEmpty() && !transformer.getOutput().getToNodeId().equals("null")) {
                                     binding.idToNodeTv.setText(transformer.getOutput().getToNodeId());
                                 }
 

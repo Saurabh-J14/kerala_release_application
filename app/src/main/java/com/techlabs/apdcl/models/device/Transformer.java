@@ -37,7 +37,7 @@ public class Transformer {
         private String networkId;
         @SerializedName("Location")
         @Expose
-        private Integer location;
+        private Object location;
         @SerializedName("EquipmentId")
         @Expose
         private String equipmentId;
@@ -70,10 +70,10 @@ public class Transformer {
         private Integer voltageUnit;
         @SerializedName("PrimaryVoltageKVLL")
         @Expose
-        private Float primaryVoltageKVLL;
+        private Object primaryVoltageKVLL;
         @SerializedName("SecondaryVoltageKVLL")
         @Expose
-        private Float secondaryVoltageKVLL;
+        private Object secondaryVoltageKVLL;
         @SerializedName("PosSeqImpedancePercent")
         @Expose
         private Float posSeqImpedancePercent;
@@ -112,7 +112,7 @@ public class Transformer {
         private Float noLoadLossesKW;
         @SerializedName("Reversible")
         @Expose
-        private Integer reversible;
+        private Object reversible;
         @SerializedName("XR0Ratio")
         @Expose
         private Float xR0Ratio;
@@ -130,16 +130,16 @@ public class Transformer {
         private Float magnetizingCurrent;
         @SerializedName("PhaseShift")
         @Expose
-        private Integer phaseShift;
+        private Object phaseShift;
         @SerializedName("Favorite")
         @Expose
-        private Integer favorite;
+        private Object favorite;
         @SerializedName("ModifiedByUser")
         @Expose
         private String modifiedByUser;
         @SerializedName("Flags")
         @Expose
-        private Integer flags;
+        private Object flags;
         @SerializedName("LastChange")
         @Expose
         private Integer lastChange;
@@ -184,22 +184,22 @@ public class Transformer {
         private String cableId;
         @SerializedName("Status")
         @Expose
-        private Integer status;
+        private Object status;
         @SerializedName("CableType")
         @Expose
         private Integer cableType;
         @SerializedName("PrimaryTapSettingPercent")
         @Expose
-        private Float primaryTapSettingPercent;
+        private Object primaryTapSettingPercent;
         @SerializedName("SecondaryTapSettingPercent")
         @Expose
-        private Float secondaryTapSettingPercent;
+        private Object secondaryTapSettingPercent;
         @SerializedName("FaultIndicator")
         @Expose
-        private Integer faultIndicator;
+        private Object faultIndicator;
         @SerializedName("dtStatus")
         @Expose
-        private Integer dtStatus;
+        private Object dtStatus;
         @SerializedName("IsTotalDemand")
         @Expose
         private Object isTotalDemand;
@@ -281,10 +281,11 @@ public class Transformer {
         }
 
         public Integer getLocation() {
-            return location;
+            if (location instanceof Number) return ((Number) location).intValue();
+            return location == null ? null : Double.valueOf(location.toString()).intValue();
         }
 
-        public void setLocation(Integer location) {
+        public void setLocation(Object location) {
             this.location = location;
         }
 
@@ -369,18 +370,20 @@ public class Transformer {
         }
 
         public Float getPrimaryVoltageKVLL() {
-            return primaryVoltageKVLL;
+            if (primaryVoltageKVLL instanceof Number) return ((Number) primaryVoltageKVLL).floatValue();
+            return primaryVoltageKVLL == null ? null : Float.valueOf(primaryVoltageKVLL.toString());
         }
 
-        public void setPrimaryVoltageKVLL(Float primaryVoltageKVLL) {
+        public void setPrimaryVoltageKVLL(Object primaryVoltageKVLL) {
             this.primaryVoltageKVLL = primaryVoltageKVLL;
         }
 
         public Float getSecondaryVoltageKVLL() {
-            return secondaryVoltageKVLL;
+            if (secondaryVoltageKVLL instanceof Number) return ((Number) secondaryVoltageKVLL).floatValue();
+            return secondaryVoltageKVLL == null ? null : Float.valueOf(secondaryVoltageKVLL.toString());
         }
 
-        public void setSecondaryVoltageKVLL(Float secondaryVoltageKVLL) {
+        public void setSecondaryVoltageKVLL(Object secondaryVoltageKVLL) {
             this.secondaryVoltageKVLL = secondaryVoltageKVLL;
         }
 
@@ -481,10 +484,11 @@ public class Transformer {
         }
 
         public Integer getReversible() {
-            return reversible;
+            if (reversible instanceof Number) return ((Number) reversible).intValue();
+            return reversible == null ? null : Double.valueOf(reversible.toString()).intValue();
         }
 
-        public void setReversible(Integer reversible) {
+        public void setReversible(Object reversible) {
             this.reversible = reversible;
         }
 
@@ -529,18 +533,20 @@ public class Transformer {
         }
 
         public Integer getPhaseShift() {
-            return phaseShift;
+            if (phaseShift instanceof Number) return ((Number) phaseShift).intValue();
+            return phaseShift == null ? null : Integer.valueOf(phaseShift.toString().replaceAll("\\D+", ""));
         }
 
-        public void setPhaseShift(Integer phaseShift) {
+        public void setPhaseShift(Object phaseShift) {
             this.phaseShift = phaseShift;
         }
 
         public Integer getFavorite() {
-            return favorite;
+            if (favorite instanceof Number) return ((Number) favorite).intValue();
+            return favorite == null ? null : Double.valueOf(favorite.toString()).intValue();
         }
 
-        public void setFavorite(Integer favorite) {
+        public void setFavorite(Object favorite) {
             this.favorite = favorite;
         }
 
@@ -553,10 +559,11 @@ public class Transformer {
         }
 
         public Integer getFlags() {
-            return flags;
+            if (flags instanceof Number) return ((Number) flags).intValue();
+            return flags == null ? null : Double.valueOf(flags.toString()).intValue();
         }
 
-        public void setFlags(Integer flags) {
+        public void setFlags(Object flags) {
             this.flags = flags;
         }
 
@@ -673,10 +680,11 @@ public class Transformer {
         }
 
         public Integer getStatus() {
-            return status;
+            if (status instanceof Number) return ((Number) status).intValue();
+            return status == null ? null : Double.valueOf(status.toString()).intValue();
         }
 
-        public void setStatus(Integer status) {
+        public void setStatus(Object status) {
             this.status = status;
         }
 
@@ -689,34 +697,42 @@ public class Transformer {
         }
 
         public Float getPrimaryTapSettingPercent() {
-            return primaryTapSettingPercent;
+            if (primaryTapSettingPercent instanceof Number) return ((Number) primaryTapSettingPercent).floatValue();
+            return primaryTapSettingPercent == null ? null : Float.valueOf(primaryTapSettingPercent.toString());
         }
 
-        public void setPrimaryTapSettingPercent(Float primaryTapSettingPercent) {
+        public void setPrimaryTapSettingPercent(Object primaryTapSettingPercent) {
             this.primaryTapSettingPercent = primaryTapSettingPercent;
         }
 
         public Float getSecondaryTapSettingPercent() {
-            return secondaryTapSettingPercent;
+            if (secondaryTapSettingPercent instanceof Number) return ((Number) secondaryTapSettingPercent).floatValue();
+            return secondaryTapSettingPercent == null ? null : Float.valueOf(secondaryTapSettingPercent.toString());
         }
 
-        public void setSecondaryTapSettingPercent(Float secondaryTapSettingPercent) {
+        public void setSecondaryTapSettingPercent(Object secondaryTapSettingPercent) {
             this.secondaryTapSettingPercent = secondaryTapSettingPercent;
         }
 
         public Integer getFaultIndicator() {
-            return faultIndicator;
+            if (faultIndicator instanceof Number) return ((Number) faultIndicator).intValue();
+            if (faultIndicator == null) return null;
+            String str = faultIndicator.toString().trim().toLowerCase();
+            if (str.contains("visual") || str.equals("1")) return 1;
+            if (str.contains("remote") || str.equals("2")) return 2;
+            return 0;
         }
 
-        public void setFaultIndicator(Integer faultIndicator) {
+        public void setFaultIndicator(Object faultIndicator) {
             this.faultIndicator = faultIndicator;
         }
 
         public Integer getDtStatus() {
-            return dtStatus;
+            if (dtStatus instanceof Number) return ((Number) dtStatus).intValue();
+            return dtStatus == null ? null : Double.valueOf(dtStatus.toString()).intValue();
         }
 
-        public void setDtStatus(Integer dtStatus) {
+        public void setDtStatus(Object dtStatus) {
             this.dtStatus = dtStatus;
         }
 
@@ -843,6 +859,3 @@ public class Transformer {
     }
 
 }
-
-
-

@@ -1464,7 +1464,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                         if (intent.getStringArrayListExtra("NetworkId") != null || isSxstMode) {
                             loadFlow = new LoadFlow(MapActivity.this);
                             Bundle bundle = new Bundle();
-                            ArrayList<String> networkList = ResponseDataUtils.NetworkList;
+                            ArrayList<String> networkList = isSxstMode ? ResponseDataUtils.NetworkList : intent.getStringArrayListExtra("NetworkId");
                             bundle.putStringArrayList("Network", networkList);
                             loadFlow.setArguments(bundle);
                             loadFlow.show(getSupportFragmentManager(), loadFlow.getTag());
@@ -1475,7 +1475,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                         if (intent.getStringArrayListExtra("NetworkId") != null || isSxstMode) {
                             shortCircuit = new ShortCircuit(MapActivity.this);
                             Bundle bundle = new Bundle();
-                            ArrayList<String> networkList = ResponseDataUtils.NetworkList;
+                            ArrayList<String> networkList = isSxstMode ? ResponseDataUtils.NetworkList : intent.getStringArrayListExtra("NetworkId");
                             bundle.putStringArrayList("Network", networkList);
                             bundle.putString("Index", "0");
                             bundle.putString("NodeId", null);
@@ -1508,7 +1508,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
             if (Config.isLoadFlow) {
                 if (intent.getStringArrayListExtra("NetworkId") != null || isSxstMode) {
                     Intent intent1 = new Intent(this, Reports.class);
-                    ArrayList<String> networkList = ResponseDataUtils.NetworkList;
+                    ArrayList<String> networkList = isSxstMode ? ResponseDataUtils.NetworkList : intent.getStringArrayListExtra("NetworkId");
                     intent1.putStringArrayListExtra("NetworkId", networkList);
                     intent1.putExtra("Type", "loadflow");
                     intent1.putExtra("isSxstMode", isSxstMode);
@@ -1517,7 +1517,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
             } else if (Config.isShortCircuit) {
                 if (intent.getStringArrayListExtra("NetworkId") != null || isSxstMode) {
                     Intent intent1 = new Intent(this, Reports.class);
-                    ArrayList<String> networkList = ResponseDataUtils.NetworkList;
+                    ArrayList<String> networkList = isSxstMode ? ResponseDataUtils.NetworkList : intent.getStringArrayListExtra("NetworkId");
                     intent1.putStringArrayListExtra("NetworkId", networkList);
                     intent1.putExtra("Type", "shortcircuit");
                     intent1.putExtra("isSxstMode", isSxstMode);
@@ -5532,7 +5532,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                             JSONArray coordinates = geometry.optJSONArray("coordinates");
                             geoPoint = new GeoPoint(coordinates.optDouble(1), coordinates.optDouble(0));
                         } else if (properties.has("fromX") && properties.has("fromy")) {
-                            geoPoint = UTMConversion.convert(properties.optDouble("fromX"), properties.optDouble("fromy"));
+                            geoPoint = UTMConversion.convert(properties.optDouble("fromX"), properties.optDouble("fromy"), activeCoordinateZone);
                         }
 
                         if (geoPoint != null) {
@@ -5748,7 +5748,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                                             }
                                         }
                                     }
-                                    GeoPoint geoPoint = UTMConversion.convert(x, y);
+                                    GeoPoint geoPoint = UTMConversion.convert(x, y, activeCoordinateZone);
                                     binding.map.getController().animateTo(geoPoint, 27.0, 0L);
                                     binding.map.getController().setCenter(geoPoint);
                                     binding.map.invalidate();
@@ -10321,19 +10321,19 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                                                     double fromX = props.optDouble("FromNode_X_l", 0.0);
                                                     if (fromX == 0.0) fromX = props.optDouble("FromNode_X", 0.0);
                                                     if (fromX == 0.0) fromX = props.optDouble("FromNodeX", 0.0);
-                                                    
+
                                                     double fromY = props.optDouble("FromNode_Y_l", 0.0);
                                                     if (fromY == 0.0) fromY = props.optDouble("FromNode_Y", 0.0);
                                                     if (fromY == 0.0) fromY = props.optDouble("FromNodeY", 0.0);
-                                                    
+
                                                     double toX = props.optDouble("ToNode_X_l", 0.0);
                                                     if (toX == 0.0) toX = props.optDouble("ToNode_X", 0.0);
                                                     if (toX == 0.0) toX = props.optDouble("ToNodeX", 0.0);
-                                                    
+
                                                     double toY = props.optDouble("ToNode_Y_l", 0.0);
                                                     if (toY == 0.0) toY = props.optDouble("ToNode_Y", 0.0);
                                                     if (toY == 0.0) toY = props.optDouble("ToNodeY", 0.0);
-                                                    
+
                                                     if (fromX != 0.0 && fromY != 0.0 && toX != 0.0 && toY != 0.0) {
                                                         JSONObject newFeat = new JSONObject();
                                                         newFeat.put("type", "Feature");
@@ -10344,7 +10344,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                                                         coords.put(new JSONArray().put(toX).put(toY));
                                                         geom.put("coordinates", coords);
                                                         newFeat.put("geometry", geom);
-                                                        
+
                                                         JSONObject newProps = new JSONObject();
                                                         newProps.put("SectionId", secId);
                                                         newProps.put("NetworkId", props.optString("NetworkId", ""));
@@ -10390,7 +10390,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                             object.optJSONObject("Reactor"),
                             object.optJSONObject("Recloser"),
                             object.optJSONObject("Section"),
-
+                            object.optJSONObject("Unbalance")
                     };
 
                     for (JSONObject layer : layers) {
@@ -10471,6 +10471,30 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                                     newLines.put(newLine);
                                 }
                                 geometry.put("coordinates", newLines);
+                            }
+                            JSONObject properties = feature.optJSONObject("properties");
+                            if (properties != null) {
+                                if (properties.has("fromX") && properties.has("fromy")) {
+                                    double fx = properties.optDouble("fromX");
+                                    double fy = properties.optDouble("fromy");
+                                    GeoPoint p = UTMConversion.convert(fx, fy, coordinateZone);
+                                    properties.put("fromX", p.getLongitude());
+                                    properties.put("fromy", p.getLatitude());
+                                }
+                                if (properties.has("FromNode_X") && properties.has("FromNode_Y")) {
+                                    double fx = properties.optDouble("FromNode_X");
+                                    double fy = properties.optDouble("FromNode_Y");
+                                    GeoPoint p = UTMConversion.convert(fx, fy, coordinateZone);
+                                    properties.put("FromNode_X_l", p.getLongitude());
+                                    properties.put("FromNode_Y_l", p.getLatitude());
+                                }
+                                if (properties.has("ToNode_X") && properties.has("ToNode_Y")) {
+                                    double tx = properties.optDouble("ToNode_X");
+                                    double ty = properties.optDouble("ToNode_Y");
+                                    GeoPoint p = UTMConversion.convert(tx, ty, coordinateZone);
+                                    properties.put("ToNode_X_l", p.getLongitude());
+                                    properties.put("ToNode_Y_l", p.getLatitude());
+                                }
                             }
                         }
                     }
@@ -10605,6 +10629,46 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                                 continentList.add(continent);
                             }
 
+                        }
+
+                        if (object.has("Unbalance") && !object.getJSONObject("Unbalance").getJSONArray("features").toString().equals("[]")) {
+                            if (UnBalancedKml != null) {
+                                UnBalancedKml.parseGeoJSON(object.getJSONObject("Unbalance").toString());
+                                KmlFeature.Styler styler = new UnbalanceKmlStyler(Color.BLACK, binding.map);
+                                FolderOverlay folderOverlay = (FolderOverlay) UnBalancedKml.mKmlRoot.buildOverlay(binding.map, null, styler, UnBalancedKml);
+                                UnBalanceFolderOverLay.add(folderOverlay);
+
+                                for (int i = 0; i < continentList.size(); i++) {
+                                    if (continentList.get(i).getName().contains("Unbalance")) {
+                                        for (int j = 0; j < object.getJSONObject("Unbalance").getJSONArray("features").length(); j++) {
+                                            DType type = new DType(object.getJSONObject("Unbalance").getJSONArray("features").getJSONObject(j).getJSONObject("properties").getString("SectionId"), Integer.parseInt(object.getJSONObject("Unbalance").getJSONArray("features").getJSONObject(j).getJSONObject("properties").getString("DeviceType")));
+                                            continentList.get(i).getDeviceList().add(type);
+                                            continentList.get(i).setName("Unbalance" + " " + "(" + continentList.get(i).getDeviceList().size() + ")");
+                                        }
+                                    }
+                                }
+
+                                for (int j = 0; j < object.getJSONObject("Unbalance").getJSONArray("features").length(); j++) {
+                                    UnBalObject.getJSONArray("features").put(object.getJSONObject("Unbalance").getJSONArray("features").get(j));
+                                }
+                            } else {
+                                UnBalObject = new JSONObject(object.getJSONObject("Unbalance").toString());
+                                UnBalancedKml = new KmlDocument();
+                                UnBalancedKml.parseGeoJSON(object.getJSONObject("Unbalance").toString());
+                                KmlFeature.Styler styler = new UnbalanceKmlStyler(Color.BLACK, binding.map);
+                                UnBalanceFolderOverLay = (FolderOverlay) UnBalancedKml.mKmlRoot.buildOverlay(binding.map, null, styler, UnBalancedKml);
+
+                                ArrayList<DType> list = new ArrayList<>();
+                                DType type;
+                                for (int i = 0; i < object.getJSONObject("Unbalance").getJSONArray("features").length(); i++) {
+                                    type = new DType(object.getJSONObject("Unbalance").getJSONArray("features").getJSONObject(i).getJSONObject("properties").getString("DeviceNumber"), Integer.parseInt(object.getJSONObject("Unbalance").getJSONArray("features").getJSONObject(i).getJSONObject("properties").getString("DeviceType")));
+                                    list.add(type);
+                                    DeviceName deviceName = new DeviceName(object.getJSONObject("Unbalance").getJSONArray("features").getJSONObject(i).getJSONObject("properties").getString("DeviceNumber"), object.getJSONObject("Unbalance").getJSONArray("features").getJSONObject(i).getJSONObject("properties").getString("DeviceType"));
+                                    mList.add(deviceName);
+                                }
+                                Continent continent = new Continent("Unbalance" + " " + "(" + list.size() + ")", list);
+                                continentList.add(continent);
+                            }
                         }
 
                         if (!object.getJSONObject("Section").getJSONArray("features").toString().equals("[]")) {
@@ -16330,7 +16394,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                         } else {
                             double newX = (fromX + toX) / 2.0;
                             double newY = (fromY + toY) / 2.0;
-                            newDevicePos = UTMConversion.convert(newX, newY);
+                            newDevicePos = UTMConversion.convert(newX, newY, activeCoordinateZone);
                         }
                         deviceMarker.setPosition(newDevicePos);
                         Object relatedObject = deviceMarker.getRelatedObject();
