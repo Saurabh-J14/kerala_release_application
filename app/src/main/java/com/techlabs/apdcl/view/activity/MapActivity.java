@@ -2410,8 +2410,8 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                             binding.map.invalidate();
                         }
 
-                        if (responseData1.getJSONObject("output").has("Reclosuredev") && !responseData1.getJSONObject("output").getJSONObject("Reclosuredev").getJSONArray("features").toString().contains("[]")) {
-                            JSONObject rcObject = responseData1.getJSONObject("output").getJSONObject("Reclosuredev");
+                        if (responseData1.getJSONObject("output").has("Reclosure") && !responseData1.getJSONObject("output").getJSONObject("Reclosure").getJSONArray("features").toString().contains("[]")) {
+                            JSONObject rcObject = responseData1.getJSONObject("output").getJSONObject("Reclosure");
                             for (int i = 0; i < rcObject.getJSONArray("features").length(); i++) {
                                 JSONObject geometry = rcObject.getJSONArray("features").getJSONObject(i).getJSONObject("geometry");
                                 if ("Point".equalsIgnoreCase(geometry.getString("type"))) {
@@ -3149,8 +3149,8 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                             binding.map.invalidate();
                         }
 
-                        if (responseData1.getJSONObject("output").has("Reclosuredev") && !responseData1.getJSONObject("output").getJSONObject("Reclosuredev").getJSONArray("features").toString().contains("[]")) {
-                            JSONObject rcObject = responseData1.getJSONObject("output").getJSONObject("Reclosuredev");
+                        if (responseData1.getJSONObject("output").has("Reclosure") && !responseData1.getJSONObject("output").getJSONObject("Reclosure").getJSONArray("features").toString().contains("[]")) {
+                            JSONObject rcObject = responseData1.getJSONObject("output").getJSONObject("Reclosure");
                             for (int i = 0; i < rcObject.getJSONArray("features").length(); i++) {
                                 JSONObject geometry = rcObject.getJSONArray("features").getJSONObject(i).getJSONObject("geometry");
                                 if ("Point".equalsIgnoreCase(geometry.getString("type"))) {
@@ -8899,7 +8899,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                 movedPolyline.getOutlinePaint().setPathEffect(null);
                 movedPolyline.setColor(Color.BLACK);
                 movedPolyline.setWidth(3.5f);
-                UnbalanceMoreInfoDialog dialog = new UnbalanceMoreInfoDialog(MapActivity.this, networkId, voltage, newDeviceNumber, "23");
+                UnbalanceMoreInfoDialog dialog = new UnbalanceMoreInfoDialog(MapActivity.this, networkId, voltage, newDeviceNumber, "23", isSxstMode, currentSxstId);
                 dialog.show();
             }
 
@@ -9295,7 +9295,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                             object.optJSONObject("Cable"),
                             object.optJSONObject("Overhead"),
                             object.optJSONObject("Unbalance"),
-                            object.optJSONObject("Sectionnodev"),
+                            object.optJSONObject("Section"),
                             object.optJSONObject("Breaker"),
                             object.optJSONObject("Transformer"),
                             object.optJSONObject("Fuse"),
@@ -9303,7 +9303,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                             object.optJSONObject("Shuntcapacitor"),
                             object.optJSONObject("Spotload"),
                             object.optJSONObject("Node"),
-                            object.optJSONObject("Reclosuredev"),
+                            object.optJSONObject("Reclosure"),
                             object.optJSONObject("Photovoltaic"),
                             object.optJSONObject("Battery"),
                             object.optJSONObject("Reactor"),
@@ -9588,22 +9588,22 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                             }
                         }
 
-                        if (object.has("Sectionnodev") && !object.getJSONObject("Sectionnodev").getJSONArray("features").toString().equals("[]")) {
+                        if (object.has("Section") && !object.getJSONObject("Section").getJSONArray("features").toString().equals("[]")) {
                             if (sectionNodeKml != null) {
-                                sectionNodeKml.parseGeoJSON(String.valueOf(object.getJSONObject("Sectionnodev")));
+                                sectionNodeKml.parseGeoJSON(String.valueOf(object.getJSONObject("Section")));
                                 KmlFeature.Styler styler = new SectionNodeKmlStyler(Color.BLACK, binding.map);
 
                                 FolderOverlay folderOverlay = (FolderOverlay) sectionNodeKml.mKmlRoot.buildOverlay(binding.map, null, styler, sectionNodeKml);
                                 sectionFolderOverLay.add(folderOverlay);
-                                for (int j = 0; j < object.getJSONObject("Sectionnodev").getJSONArray("features").length(); j++) {
-                                    SecNodeObject.getJSONArray("features").put(object.getJSONObject("Sectionnodev").getJSONArray("features").get(j));
+                                for (int j = 0; j < object.getJSONObject("Section").getJSONArray("features").length(); j++) {
+                                    SecNodeObject.getJSONArray("features").put(object.getJSONObject("Section").getJSONArray("features").get(j));
                                 }
 
                                 for (int i = 0; i < SecNodeObject.getJSONArray("features").length(); i++) {
                                     spLineSectionList.add(SecNodeObject.getJSONArray("features").getJSONObject(i).getJSONObject("properties").getString("DeviceNumber"));
                                 }
                             } else {
-                                SecNodeObject = new JSONObject(object.getJSONObject("Sectionnodev").toString());
+                                SecNodeObject = new JSONObject(object.getJSONObject("Section").toString());
                                 sectionNodeKml = new KmlDocument();
                                 sectionNodeKml.parseGeoJSON(String.valueOf(SecNodeObject));
                                 KmlFeature.Styler styler = new SectionNodeKmlStyler(Color.BLACK, binding.map);
@@ -9664,37 +9664,37 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                             }
                         }
 
-                        if (object.has("Reclosuredev") && !object.getJSONObject("Reclosuredev").getJSONArray("features").toString().equals("[]")) {
+                        if (object.has("Reclosure") && !object.getJSONObject("Reclosure").getJSONArray("features").toString().equals("[]")) {
                             if (RecloserKml != null) {
-                                RecloserKml.parseGeoJSON(object.getJSONObject("Reclosuredev").toString());
+                                RecloserKml.parseGeoJSON(object.getJSONObject("Reclosure").toString());
                                 KmlFeature.Styler styler = new ReclouserKmlStyler(Color.BLACK, binding.map);
                                 FolderOverlay folderOverlay = (FolderOverlay) RecloserKml.mKmlRoot.buildOverlay(binding.map, null, styler, RecloserKml);
                                 ReclosureOverLay.add(folderOverlay);
 
                                 for (int i = 0; i < continentList.size(); i++) {
-                                    if (continentList.get(i).getName().contains("Reclosuredev")) {
-                                        for (int j = 0; j < object.getJSONObject("Reclosuredev").getJSONArray("features").length(); j++) {
-                                            DType type = new DType(object.getJSONObject("Reclosuredev").getJSONArray("features").getJSONObject(j).getJSONObject("properties").getString("DeviceNumber"), Integer.parseInt(object.getJSONObject("Reclosuredev").getJSONArray("features").getJSONObject(j).getJSONObject("properties").getString("DeviceType")));
+                                    if (continentList.get(i).getName().contains("Reclosure")) {
+                                        for (int j = 0; j < object.getJSONObject("Reclosure").getJSONArray("features").length(); j++) {
+                                            DType type = new DType(object.getJSONObject("Reclosure").getJSONArray("features").getJSONObject(j).getJSONObject("properties").getString("DeviceNumber"), Integer.parseInt(object.getJSONObject("Reclosure").getJSONArray("features").getJSONObject(j).getJSONObject("properties").getString("DeviceType")));
                                             continentList.get(i).getDeviceList().add(type);
-                                            continentList.get(i).setName("Recloser" + " " + "(" + continentList.get(i).getDeviceList().size() + ")");
+                                            continentList.get(i).setName("Reclosure" + " " + "(" + continentList.get(i).getDeviceList().size() + ")");
                                         }
                                     }
                                 }
                             } else {
                                 RecloserKml = new KmlDocument();
-                                RecloserKml.parseGeoJSON(object.getJSONObject("Reclosuredev").toString());
+                                RecloserKml.parseGeoJSON(object.getJSONObject("Reclosure").toString());
                                 KmlFeature.Styler styler = new ReclouserKmlStyler(Color.BLACK, binding.map);
                                 ReclosureOverLay = (FolderOverlay) RecloserKml.mKmlRoot.buildOverlay(binding.map, null, styler, RecloserKml);
 
                                 ArrayList<DType> list = new ArrayList<>();
                                 DType type;
-                                for (int i = 0; i < object.getJSONObject("Reclosuredev").getJSONArray("features").length(); i++) {
-                                    type = new DType(object.getJSONObject("Reclosuredev").getJSONArray("features").getJSONObject(i).getJSONObject("properties").getString("DeviceNumber"), Integer.parseInt(object.getJSONObject("Reclosuredev").getJSONArray("features").getJSONObject(i).getJSONObject("properties").getString("DeviceType")));
+                                for (int i = 0; i < object.getJSONObject("Reclosure").getJSONArray("features").length(); i++) {
+                                    type = new DType(object.getJSONObject("Reclosure").getJSONArray("features").getJSONObject(i).getJSONObject("properties").getString("DeviceNumber"), Integer.parseInt(object.getJSONObject("Reclosure").getJSONArray("features").getJSONObject(i).getJSONObject("properties").getString("DeviceType")));
                                     list.add(type);
-                                    DeviceName deviceName = new DeviceName(object.getJSONObject("Reclosuredev").getJSONArray("features").getJSONObject(i).getJSONObject("properties").getString("DeviceNumber"), object.getJSONObject("Reclosuredev").getJSONArray("features").getJSONObject(i).getJSONObject("properties").getString("DeviceType"));
+                                    DeviceName deviceName = new DeviceName(object.getJSONObject("Reclosure").getJSONArray("features").getJSONObject(i).getJSONObject("properties").getString("DeviceNumber"), object.getJSONObject("Reclosure").getJSONArray("features").getJSONObject(i).getJSONObject("properties").getString("DeviceType"));
                                     mList.add(deviceName);
                                 }
-                                Continent continent = new Continent("Recloser" + " " + "(" + list.size() + ")", list);
+                                Continent continent = new Continent("Reclosure" + " " + "(" + list.size() + ")", list);
                                 continentList.add(continent);
                             }
                         }
@@ -10388,7 +10388,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                             object.optJSONObject("Battery"),
                             object.optJSONObject("Wind"),
                             object.optJSONObject("Reactor"),
-                            object.optJSONObject("Recloser"),
+                            object.optJSONObject("Reclosure"),
                             object.optJSONObject("Section"),
                             object.optJSONObject("Unbalance")
                     };
@@ -10697,37 +10697,37 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                             }
                         }
 
-                        if (!object.getJSONObject("Recloser").getJSONArray("features").toString().equals("[]")) {
+                        if (!object.getJSONObject("Reclosure").getJSONArray("features").toString().equals("[]")) {
                             if (RecloserKml != null) {
-                                RecloserKml.parseGeoJSON(object.getJSONObject("Recloser").toString());
+                                RecloserKml.parseGeoJSON(object.getJSONObject("Reclosure").toString());
                                 KmlFeature.Styler styler = new ReclouserKmlStyler(Color.BLACK, binding.map);
                                 FolderOverlay folderOverlay = (FolderOverlay) RecloserKml.mKmlRoot.buildOverlay(binding.map, null, styler, RecloserKml);
                                 ReclosureOverLay.add(folderOverlay);
 
                                 for (int i = 0; i < continentList.size(); i++) {
-                                    if (continentList.get(i).getName().contains("Recloser")) {
-                                        for (int j = 0; j < object.getJSONObject("Recloser").getJSONArray("features").length(); j++) {
-                                            DType type = new DType(object.getJSONObject("Recloser").getJSONArray("features").getJSONObject(j).getJSONObject("properties").getString("DeviceNumber"), Integer.parseInt(object.getJSONObject("Recloser").getJSONArray("features").getJSONObject(j).getJSONObject("properties").getString("DeviceType")));
+                                    if (continentList.get(i).getName().contains("Reclosure")) {
+                                        for (int j = 0; j < object.getJSONObject("Reclosure").getJSONArray("features").length(); j++) {
+                                            DType type = new DType(object.getJSONObject("Reclosure").getJSONArray("features").getJSONObject(j).getJSONObject("properties").getString("DeviceNumber"), Integer.parseInt(object.getJSONObject("Reclosure").getJSONArray("features").getJSONObject(j).getJSONObject("properties").getString("DeviceType")));
                                             continentList.get(i).getDeviceList().add(type);
-                                            continentList.get(i).setName("Recloser" + " " + "(" + continentList.get(i).getDeviceList().size() + ")");
+                                            continentList.get(i).setName("Reclosure" + " " + "(" + continentList.get(i).getDeviceList().size() + ")");
                                         }
                                     }
                                 }
                             } else {
                                 RecloserKml = new KmlDocument();
-                                RecloserKml.parseGeoJSON(object.getJSONObject("Recloser").toString());
+                                RecloserKml.parseGeoJSON(object.getJSONObject("Reclosure").toString());
                                 KmlFeature.Styler styler = new ReclouserKmlStyler(Color.BLACK, binding.map);
                                 ReclosureOverLay = (FolderOverlay) RecloserKml.mKmlRoot.buildOverlay(binding.map, null, styler, RecloserKml);
 
                                 ArrayList<DType> list = new ArrayList<>();
                                 DType type;
-                                for (int i = 0; i < object.getJSONObject("Recloser").getJSONArray("features").length(); i++) {
-                                    type = new DType(object.getJSONObject("Recloser").getJSONArray("features").getJSONObject(i).getJSONObject("properties").getString("DeviceNumber"), Integer.parseInt(object.getJSONObject("Recloser").getJSONArray("features").getJSONObject(i).getJSONObject("properties").getString("DeviceType")));
+                                for (int i = 0; i < object.getJSONObject("Reclosure").getJSONArray("features").length(); i++) {
+                                    type = new DType(object.getJSONObject("Reclosure").getJSONArray("features").getJSONObject(i).getJSONObject("properties").getString("DeviceNumber"), Integer.parseInt(object.getJSONObject("Reclosure").getJSONArray("features").getJSONObject(i).getJSONObject("properties").getString("DeviceType")));
                                     list.add(type);
-                                    DeviceName deviceName = new DeviceName(object.getJSONObject("Recloser").getJSONArray("features").getJSONObject(i).getJSONObject("properties").getString("DeviceNumber"), object.getJSONObject("Recloser").getJSONArray("features").getJSONObject(i).getJSONObject("properties").getString("DeviceType"));
+                                    DeviceName deviceName = new DeviceName(object.getJSONObject("Reclosure").getJSONArray("features").getJSONObject(i).getJSONObject("properties").getString("DeviceNumber"), object.getJSONObject("Reclosure").getJSONArray("features").getJSONObject(i).getJSONObject("properties").getString("DeviceType"));
                                     mList.add(deviceName);
                                 }
-                                Continent continent = new Continent("Recloser" + " " + "(" + list.size() + ")", list);
+                                Continent continent = new Continent("Reclosure" + " " + "(" + list.size() + ")", list);
                                 continentList.add(continent);
                             }
                         }
@@ -13857,14 +13857,14 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                             }
                         } else if (Config.isLoadAllocation) {
                             highlightSection(polyline, "24");
-                            UnbalanceMoreInfoDialog unbalanceMoreInfoDialog = new UnbalanceMoreInfoDialog(MapActivity.this, kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("Voltage"), kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("DeviceType"));
+                            UnbalanceMoreInfoDialog unbalanceMoreInfoDialog = new UnbalanceMoreInfoDialog(MapActivity.this, kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("Voltage"), kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("DeviceType"), isSxstMode, currentSxstId);
                             unbalanceMoreInfoDialog.show();
                             if (isTracing) {
                                 ReSetColor();
                             }
                         } else {
                             highlightSection(polyline, "24");
-                            UnbalanceMoreInfoDialog unbalanceMoreInfoDialog = new UnbalanceMoreInfoDialog(MapActivity.this, kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("Voltage"), kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("DeviceType"));
+                            UnbalanceMoreInfoDialog unbalanceMoreInfoDialog = new UnbalanceMoreInfoDialog(MapActivity.this, kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("Voltage"), kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("DeviceType"), isSxstMode, currentSxstId);
                             unbalanceMoreInfoDialog.show();
                             if (isTracing) {
                                 ReSetColor();
@@ -13984,12 +13984,12 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
         }
     }
 
-    public class SubstationKmlStyler implements KmlFeature.Styler {
+    public class SubStationKmlStyler implements KmlFeature.Styler {
 
         private int mColor;
         private MapView mapView;
 
-        public SubstationKmlStyler(int mColor, MapView mapView) {
+        public SubStationKmlStyler(int mColor, MapView mapView) {
             this.mColor = mColor;
             this.mapView = mapView;
         }

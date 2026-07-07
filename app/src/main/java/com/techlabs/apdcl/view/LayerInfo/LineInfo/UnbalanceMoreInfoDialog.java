@@ -55,8 +55,10 @@ public class UnbalanceMoreInfoDialog extends Dialog {
     private String voltage;
     private String currentDeviceType;
     private String[] typeList = {"Cable", "Overhead", "UnbalanceOverhead"};
+    private boolean isSxstDevice;
+    private String sxstId;
 
-    public UnbalanceMoreInfoDialog(@NonNull Context context, String networkId, String voltage, String deviceNumber, String deviceType) {
+    public UnbalanceMoreInfoDialog(@NonNull Context context, String networkId, String voltage, String deviceNumber, String deviceType, boolean isSxstDevice, String sxstId) {
         super(context);
         this.mainContext = context;
         this.networkId = networkId;
@@ -64,6 +66,8 @@ public class UnbalanceMoreInfoDialog extends Dialog {
         this.deviceNumber = deviceNumber;
         this.deviceType = deviceType;
         this.currentDeviceType = deviceType;
+        this.isSxstDevice = isSxstDevice;
+        this.sxstId = sxstId;
     }
 
     @SuppressLint({"UseCompatLoadingForDrawables", "SetTextI18n"})
@@ -82,7 +86,25 @@ public class UnbalanceMoreInfoDialog extends Dialog {
         binding.nodesTvBtn.setTextColor(getContext().getColor(R.color.white));
 
         binding.unbalanceInfoLayout.setVisibility(View.VISIBLE);
-        binding.editUnbalnceLayout.setVisibility(View.VISIBLE);
+
+        if ((prefManager.getUserType() != null && prefManager.getUserType().contains("Edit")) || isSxstDevice) {
+            binding.editUnbalnceLayout.setVisibility(View.VISIBLE);
+            binding.aPhase.setClickable(true);
+            binding.bPhase.setClickable(true);
+            binding.cPhase.setClickable(true);
+            binding.typeSpinnertv.setEnabled(true);
+            binding.statusTv.setEnabled(true);
+            binding.unbalanceLineIdTv.setEnabled(true);
+        } else {
+            binding.editUnbalnceLayout.setVisibility(View.GONE);
+            binding.aPhase.setClickable(false);
+            binding.bPhase.setClickable(false);
+            binding.cPhase.setClickable(false);
+            binding.typeSpinnertv.setEnabled(false);
+            binding.statusTv.setEnabled(false);
+            binding.unbalanceLineIdTv.setEnabled(false);
+        }
+
         binding.headerTitle.setText("Overhead Line UnBalance");
 
         binding.imgClose.setOnClickListener(new View.OnClickListener() {

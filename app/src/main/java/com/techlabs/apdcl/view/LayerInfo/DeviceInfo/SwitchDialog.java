@@ -93,16 +93,20 @@ public class SwitchDialog extends Dialog {
         binding.headerTitle.setText("Switch");
         binding.infoTitleTv.setText("Switch");
 
-        if (prefManager.getUserType().contains("Edit") || isSxstDevice) {
+        if ((prefManager.getUserType() != null && prefManager.getUserType().contains("Edit")) || isSxstDevice) {
             binding.editSwitchLayout.setVisibility(View.VISIBLE);
             binding.aChkBox.setClickable(true);
             binding.bChkBox.setClickable(true);
             binding.cChkBox.setClickable(true);
+            binding.statusTv.setEnabled(true);
+            binding.tyeTv.setEnabled(true);
         } else {
             binding.editSwitchLayout.setVisibility(View.GONE);
             binding.aChkBox.setClickable(false);
             binding.bChkBox.setClickable(false);
             binding.cChkBox.setClickable(false);
+            binding.statusTv.setEnabled(false);
+            binding.tyeTv.setEnabled(false);
         }
 
         binding.imgClose.setOnClickListener(new View.OnClickListener() {

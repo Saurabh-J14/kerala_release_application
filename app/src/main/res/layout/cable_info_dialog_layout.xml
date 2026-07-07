@@ -390,6 +390,11 @@
                             android:padding="2sp"
                             android:prompt="@string/defaults"
                             android:textSize="12sp"
+                            android:cursorVisible="false"
+                            android:focusable="false"
+                            android:focusableInTouchMode="false"
+                            android:inputType="none"
+                            android:textIsSelectable="false"
                             android:spinnerMode="dropdown" />
 
                     </LinearLayout>
@@ -519,6 +524,11 @@
                             android:ellipsize="end"
                             android:singleLine="true"
                             app:errorEnabled="false"
+                            android:cursorVisible="false"
+                            android:focusable="false"
+                            android:focusableInTouchMode="false"
+                            android:inputType="none"
+                            android:textIsSelectable="false"
                             android:scrollHorizontally="false"
                             android:prompt="@string/defaults"
                             android:spinnerMode="dropdown" />
@@ -1218,6 +1228,11 @@
                             android:layout_weight=".90"
                             android:gravity="center_vertical"
                             android:padding="4sp"
+                            android:cursorVisible="false"
+                            android:focusable="false"
+                            android:focusableInTouchMode="false"
+                            android:inputType="none"
+                            android:textIsSelectable="false"
                             android:textSize="12sp"
                             android:prompt="@string/defaults"
                             android:spinnerMode="dropdown" />

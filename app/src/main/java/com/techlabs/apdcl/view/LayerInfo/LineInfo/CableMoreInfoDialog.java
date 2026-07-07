@@ -143,11 +143,17 @@ public class CableMoreInfoDialog extends Dialog {
             binding.aChkBox.setClickable(true);
             binding.bChkBox.setClickable(true);
             binding.cChkBox.setClickable(true);
+            binding.SpinnerTvType.setEnabled(true);
+            binding.statusSpinnersBar.setEnabled(true);
+            binding.cableIdSpinnerBar.setEnabled(true);
         } else {
             binding.editBtnLayout.setVisibility(View.GONE);
             binding.aChkBox.setClickable(false);
             binding.bChkBox.setClickable(false);
             binding.cChkBox.setClickable(false);
+            binding.SpinnerTvType.setEnabled(false);
+            binding.statusSpinnersBar.setEnabled(false);
+            binding.cableIdSpinnerBar.setEnabled(false);
         }
 
         binding.okbtns.setOnClickListener(v -> {
