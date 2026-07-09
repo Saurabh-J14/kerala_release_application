@@ -146,7 +146,7 @@ public interface ApiInterface {
     @POST("EquipmentInfo/")
     Call<PhaseStatus> getPhaseStatus(@Body JsonObject jsonObject);
 
-    @POST("trace/")
+    @POST("tracenew/")
     Call<Tracing> getTracingData(@Body JsonObject jsonObject);
 
     @POST("topology/")
