@@ -260,6 +260,9 @@ public interface ApiInterface {
     @POST("SXST/SSXT_LayermodelInfo/")
     Call<Overhead> getSXSTOverheadData(@Body JsonObject jsonObject);
 
+    @POST("SXST/SSXT_LayermodelInfo/")
+    Call<Unbalanced> getSXSTUnbalancedData(@Body JsonObject jsonObject);
+
     @POST("SXST/EquipmentInfo/")
     Call<EquipmentModel> getSXSTEquipment(@Body JsonObject jsonObject);
 
@@ -287,5 +290,8 @@ public interface ApiInterface {
 
     @GET("status/{taskId}")
     Call<JsonObject> getLoadFlowStatus(@Path("taskId") String taskId);
+
+    @POST("SXST/SXSTDeleteFeature/")
+    Call<DeleteSectionModel> deleteSXSTSectionDevice(@Body JsonObject jsonObject);
 
 }

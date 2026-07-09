@@ -4,59 +4,80 @@ import android.annotation.SuppressLint;
 import android.app.Dialog;
 import android.content.Context;
 import android.os.Bundle;
+import android.text.TextUtils;
 import android.util.Log;
-import android.view.Gravity;
-import android.view.LayoutInflater;
+import android.view.MenuItem;
 import android.view.View;
-import android.view.MotionEvent;
-import android.view.Window;
-import android.widget.ArrayAdapter;
-import android.widget.Button;
-import android.widget.TextView;
-import android.widget.Toast;
+import android.view.WindowManager;
 
 import androidx.annotation.NonNull;
+import androidx.appcompat.widget.PopupMenu;
+import androidx.fragment.app.Fragment;
+import androidx.fragment.app.FragmentActivity;
+import androidx.lifecycle.LifecycleOwner;
+import androidx.viewpager2.widget.ViewPager2;
 
-import com.airbnb.lottie.LottieAnimationView;
 import com.google.android.material.snackbar.Snackbar;
+import com.google.android.material.tabs.TabLayout;
+import com.google.android.material.tabs.TabLayoutMediator;
 import com.google.gson.JsonArray;
-import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import com.techlabs.apdcl.DataBase.Room.AppDatabase;
 import com.techlabs.apdcl.R;
+import com.techlabs.apdcl.Utils.Args;
+import com.techlabs.apdcl.Utils.DefaultCustomer;
+import com.techlabs.apdcl.Utils.ListDataManager;
 import com.techlabs.apdcl.Utils.PrefManager;
-import com.techlabs.apdcl.Utils.ResponseDataUtils;
-import com.techlabs.apdcl.databinding.UnbalanceinfoLayoutBinding;
-import com.techlabs.apdcl.models.EquipmentModel;
-import com.techlabs.apdcl.models.Line.Unbalanced;
-import com.techlabs.apdcl.models.del.UpdateDeviceModel;
-import com.techlabs.apdcl.retrofit.ApiInterface;
-import com.techlabs.apdcl.retrofit.RetrofitClient;
-import com.techlabs.apdcl.view.activity.MapActivity;
+import com.techlabs.apdcl.Utils.SectionCallBack;
+import com.techlabs.apdcl.Utils.callback.AddDevice;
+import com.techlabs.apdcl.adapters.DynamicFragmentAdapter;
+import com.techlabs.apdcl.databinding.EditDeviceLayoutBinding;
+import com.techlabs.apdcl.view.sxst.device.BreakerDialogFragment;
+import com.techlabs.apdcl.view.sxst.device.CapacitorDialogFragment;
+import com.techlabs.apdcl.view.sxst.device.FuseDialogFragment;
+import com.techlabs.apdcl.view.sxst.device.SpotLoadDialogFragment;
+import com.techlabs.apdcl.view.sxst.device.SwitchDialogFragment;
+import com.techlabs.apdcl.view.sxst.device.TransformerDialogFragment;
 
-import java.util.Arrays;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Objects;
 
-import retrofit2.Call;
-import retrofit2.Callback;
-import retrofit2.Response;
-import retrofit2.Retrofit;
+public class UnbalanceMoreInfoDialog extends Dialog implements SectionCallBack {
 
-public class UnbalanceMoreInfoDialog extends Dialog {
+    private final Context mainContext;
+    private EditDeviceLayoutBinding binding;
+    private final String networkId;
+    private final String voltage;
+    private final String deviceNumber;
+    private final String deviceType;
+    private final String currentDeviceType;
+    private final boolean isSxstDevice;
+    private final String sxstId;
 
-    private UnbalanceinfoLayoutBinding binding;
-    private Context mainContext;
     private PrefManager prefManager;
-    private String[] unBalanceIdList;
-    private String currentLineId;
-    private String networkId;
-    private String deviceNumber;
-    private String deviceType;
-    private String[] statusList = {"Connected", "Disconnected"};
-    private String voltage;
-    private String currentDeviceType;
-    private String[] typeList = {"Cable", "Overhead", "UnbalanceOverhead"};
-    private boolean isSxstDevice;
-    private String sxstId;
+    private int tabPosition;
+    private String phase;
+    private DynamicFragmentAdapter adapter;
+    private ViewPager2 viewPager;
+    private AddDevice addDevice;
+
+    private final LinkedHashMap<String, Integer> insertedDevices = new LinkedHashMap<>();
+    private final LinkedHashMap<String, Integer> insertDevices = new LinkedHashMap<>();
+    private final JsonArray deviceArray = new JsonArray();
+    private final JsonObject sectionData = new JsonObject();
+
+    private final JsonObject breakerObject = new JsonObject();
+    private final JsonObject switchObject = new JsonObject();
+    private final JsonObject fuseObject = new JsonObject();
+    private final JsonObject transformerObject = new JsonObject();
+    private final JsonObject capacitorObject = new JsonObject();
+    private final JsonObject spotLoadObject = new JsonObject();
+
+    private String location;
+    private String length;
+    private String fromNodeId = "";
 
     public UnbalanceMoreInfoDialog(@NonNull Context context, String networkId, String voltage, String deviceNumber, String deviceType, boolean isSxstDevice, String sxstId) {
         super(context);
@@ -68,680 +89,625 @@ public class UnbalanceMoreInfoDialog extends Dialog {
         this.currentDeviceType = deviceType;
         this.isSxstDevice = isSxstDevice;
         this.sxstId = sxstId;
+
+        Args.transformerParameter.setValue(null);
+        Args.breakerParameter.setValue(null);
+        Args.switchParameter.setValue(null);
+        Args.capacitorParameter.setValue(null);
+        Args.fuseParameter.setValue(null);
+        Args.spotloadParameter.setValue(null);
     }
 
-    @SuppressLint({"UseCompatLoadingForDrawables", "SetTextI18n"})
+    @SuppressLint({"UseCompatLoadingForDrawables", "NotifyDataSetChanged"})
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        binding = UnbalanceinfoLayoutBinding.inflate(getLayoutInflater());
-        setContentView(binding.getRoot());
-        View MainLayoutBackGround = Objects.requireNonNull(getWindow()).getDecorView().getRootView();
-        MainLayoutBackGround.setBackground(getContext().getDrawable(R.drawable.pop_layout_background));
-
+        addDevice = (AddDevice) mainContext;
         prefManager = new PrefManager(mainContext);
 
-        binding.btnLayout.setBackground(getContext().getDrawable(R.drawable.background_layout));
-        binding.nodesTvBtn.setBackground(getContext().getDrawable(R.drawable.background_layout));
-        binding.nodesTvBtn.setTextColor(getContext().getColor(R.color.white));
+        if (isSxstDevice) {
+            binding = EditDeviceLayoutBinding.inflate(getLayoutInflater());
+            setContentView(binding.getRoot());
+            Objects.requireNonNull(getWindow()).setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
+            View MainLayoutBackGround = getWindow().getDecorView().getRootView();
+            MainLayoutBackGround.setBackground(getContext().getDrawable(R.drawable.pop_background));
 
-        binding.unbalanceInfoLayout.setVisibility(View.VISIBLE);
+            viewPager = binding.viewPager;
+            TabLayout tabLayout = binding.tablayout;
+            adapter = new DynamicFragmentAdapter((FragmentActivity) mainContext);
 
-        if ((prefManager.getUserType() != null && prefManager.getUserType().contains("Edit")) || isSxstDevice) {
-            binding.editUnbalnceLayout.setVisibility(View.VISIBLE);
-            binding.aPhase.setClickable(true);
-            binding.bPhase.setClickable(true);
-            binding.cPhase.setClickable(true);
-            binding.typeSpinnertv.setEnabled(true);
-            binding.statusTv.setEnabled(true);
-            binding.unbalanceLineIdTv.setEnabled(true);
+            binding.headerTitle.setText("Unbalance Properties");
+
+            binding.sectionIdEdt.setText(deviceNumber);
+            binding.sectionIdEdt.setEnabled(false);
+
+            UnbalanceFragment unbalanceFragment = new UnbalanceFragment(mainContext, this, networkId, voltage, deviceNumber, deviceType, isSxstDevice, sxstId);
+            adapter.addFragment(unbalanceFragment, "Unbalance");
+            insertedDevices.put("Unbalance", 23);
+            viewPager.setAdapter(adapter);
+
+            binding.addDevice.setVisibility(View.VISIBLE);
+            binding.removeDevice.setVisibility(View.INVISIBLE);
+            binding.editBreakerLayout.setVisibility(View.VISIBLE);
+            binding.imgClose.setVisibility(View.INVISIBLE);
+
+            binding.imgClose.setOnClickListener(v -> {
+                dismiss();
+                adapter.clearFragments();
+            });
+
+            new TabLayoutMediator(tabLayout, viewPager, (tab, position) -> {
+                tab.setText(adapter.getPageTitle(position));
+            }).attach();
+
+            tabLayout.addOnTabSelectedListener(new TabLayout.OnTabSelectedListener() {
+                @Override
+                public void onTabSelected(TabLayout.Tab tab) {
+                    tabPosition = tab.getPosition();
+                }
+
+                @Override
+                public void onTabUnselected(TabLayout.Tab tab) {}
+
+                @Override
+                public void onTabReselected(TabLayout.Tab tab) {}
+            });
+
+            binding.addDevice.setOnClickListener(v -> {
+                try {
+                    phase = getPhaseString();
+                    PopupMenu popupMenu = new PopupMenu(mainContext, v);
+                    popupMenu.getMenuInflater().inflate(R.menu.add_device_menu, popupMenu.getMenu());
+                    popupMenu.setForceShowIcon(true);
+                    popupMenu.setOnMenuItemClickListener(menuItem -> {
+                        int itemId = menuItem.getItemId();
+                        if (itemId == R.id.transformer_menu) {
+                            if (adapter.getItemCount() < 5 && !adapter.hasFragmentWithTitle("Transformer")) {
+                                TransformerDialogFragment transformerDialogFragment = new TransformerDialogFragment(networkId, 0, voltage, sxstId);
+                                adapter.addFragment(transformerDialogFragment, "Transformer");
+                                insertDevices.put("Transformer", 5);
+                                insertedDevices.put("Transformer", 5);
+                                viewPager.setAdapter(adapter);
+                                viewPager.requestLayout();
+                                adapter.notifyDataSetChanged();
+                                Args.setIsTransformerValidate(true);
+                            }
+                            return true;
+                        } else if (itemId == R.id.fuse_menu) {
+                            if (adapter.getItemCount() < 5 && !adapter.hasFragmentWithTitle("Fuse")) {
+                                adapter.addFragment(new FuseDialogFragment(networkId, 0, voltage, sxstId), "Fuse");
+                                insertDevices.put("Fuse", 14);
+                                insertedDevices.put("Fuse", 14);
+                                viewPager.setAdapter(adapter);
+                                viewPager.requestLayout();
+                                adapter.notifyDataSetChanged();
+                                Args.setIsFuseValidate(true);
+                            }
+                            return true;
+                        } else if (itemId == R.id.breaker_menu) {
+                            if (adapter.getItemCount() < 5 && !adapter.hasFragmentWithTitle("Breaker")) {
+                                adapter.addFragment(new BreakerDialogFragment(networkId, 0, voltage, sxstId), "Breaker");
+                                insertDevices.put("Breaker", 8);
+                                insertedDevices.put("Breaker", 8);
+                                viewPager.setAdapter(adapter);
+                                viewPager.requestLayout();
+                                adapter.notifyDataSetChanged();
+                                Args.setISBreakerValidate(true);
+                            }
+                            return true;
+                        } else if (itemId == R.id.switched_menu) {
+                            if (adapter.getItemCount() < 5 && !adapter.hasFragmentWithTitle("Switch")) {
+                                adapter.addFragment(new SwitchDialogFragment(networkId, 0, voltage, sxstId), "Switch");
+                                insertDevices.put("Switch", 13);
+                                insertedDevices.put("Switch", 13);
+                                viewPager.setAdapter(adapter);
+                                viewPager.requestLayout();
+                                adapter.notifyDataSetChanged();
+                                Args.setIsSwitchValidate(true);
+                            }
+                            return true;
+                        } else if (itemId == R.id.byPhase) {
+                            if (adapter.getItemCount() < 5 && !adapter.hasFragmentWithTitle("SpotLoad By Phase")) {
+                                if (adapter.hasFragmentWithTitle("SpotLoad Three Phase")) {
+                                    Snackbar.make(binding.getRoot(), "SpotLoad Three Phase is already selected.", Snackbar.LENGTH_LONG).show();
+                                    return true;
+                                }
+                                adapter.addFragment(new SpotLoadDialogFragment("byPhase", phase, 0), "SpotLoad By Phase");
+                                insertDevices.put("SpotLoad By Phase", 20);
+                                insertDevices.put("SpotLoad By Phase", 20);
+                                viewPager.setAdapter(adapter);
+                                viewPager.requestLayout();
+                                adapter.notifyDataSetChanged();
+                                Args.setIsSpotloadValidate(true);
+                            }
+                            return true;
+                        } else if (itemId == R.id.threePhase) {
+                            if (adapter.getItemCount() < 5 && !adapter.hasFragmentWithTitle("SpotLoad Three Phase")) {
+                                if (adapter.hasFragmentWithTitle("SpotLoad By Phase")) {
+                                    Snackbar.make(binding.getRoot(), "SpotLoad By Phase is already selected.", Snackbar.LENGTH_LONG).show();
+                                    return true;
+                                }
+                                adapter.addFragment(new SpotLoadDialogFragment("ThreePhase", phase, 0), "SpotLoad Three Phase");
+                                insertDevices.put("SpotLoad", 20);
+                                insertedDevices.put("SpotLoad", 20);
+                                viewPager.setAdapter(adapter);
+                                viewPager.requestLayout();
+                                adapter.notifyDataSetChanged();
+                                Args.setIsSpotloadValidate(true);
+                            }
+                            return true;
+                        } else if (itemId == R.id.shunt_capacitor_menu) {
+                            if (adapter.getItemCount() < 5 && !adapter.hasFragmentWithTitle("Capacitor")) {
+                                adapter.addFragment(new CapacitorDialogFragment(networkId, 0, voltage), "Capacitor");
+                                insertDevices.put("Capacitor", 17);
+                                insertedDevices.put("Capacitor", 17);
+                                viewPager.setAdapter(adapter);
+                                viewPager.requestLayout();
+                                adapter.notifyDataSetChanged();
+                                Args.setIsCapacitorValidate(true);
+                            }
+                            return true;
+                        }
+                        return false;
+                    });
+                    popupMenu.show();
+                } catch (Exception e) {
+                    Log.d("Exception", Objects.requireNonNull(e.getLocalizedMessage()));
+                }
+            });
+
+            binding.removeDevice.setOnClickListener(v -> {
+                if (adapter.getItemCount() <= 1) {
+                    Snackbar.make(binding.getRoot(), "No added devices to remove!", Snackbar.LENGTH_SHORT).show();
+                    return;
+                }
+                int position = tabPosition;
+                if (position == 0) {
+                    Snackbar.make(binding.getRoot(), "Cannot remove base Unbalance tab!", Snackbar.LENGTH_SHORT).show();
+                    return;
+                }
+                CharSequence csTitle = adapter.getPageTitle(position);
+                String title = csTitle != null ? csTitle.toString() : "";
+                adapter.removeFragment(position);
+                insertedDevices.remove(title);
+                insertDevices.remove(title);
+                viewPager.setCurrentItem(0, false);
+                resetValidationFlagsForTitle(title);
+            });
+
+            binding.canclebtn.setOnClickListener(v -> {
+                adapter.clearFragments();
+                dismiss();
+            });
+
+            binding.okbtn.setOnClickListener(v -> {
+                if (!insertDevices.isEmpty()) {
+                    for (int i = 0; i < adapter.getItemCount(); i++) {
+                        String title = (String) adapter.getPageTitle(i);
+                        if (title == null) continue;
+                        if (title.equals("Transformer")) Args.setIsTransformerValidate(true);
+                        else if (title.equals("Fuse")) Args.setIsFuseValidate(true);
+                        else if (title.equals("Breaker")) Args.setISBreakerValidate(true);
+                        else if (title.equals("Switch")) Args.setIsSwitchValidate(true);
+                        else if (title.equals("SpotLoad By Phase") || title.equals("SpotLoad Three Phase")) Args.setIsSpotloadValidate(true);
+                        else if (title.equals("Capacitor")) Args.setIsCapacitorValidate(true);
+                    }
+                    CheckDetails();
+                } else {
+                    Fragment currentFragment = adapter.getFragmentAt(tabPosition);
+                    if (currentFragment instanceof UnbalanceFragment) {
+                        ((UnbalanceFragment) currentFragment).checkDetails();
+                    }
+                }
+            });
         } else {
-            binding.editUnbalnceLayout.setVisibility(View.GONE);
-            binding.aPhase.setClickable(false);
-            binding.bPhase.setClickable(false);
-            binding.cPhase.setClickable(false);
-            binding.typeSpinnertv.setEnabled(false);
-            binding.statusTv.setEnabled(false);
-            binding.unbalanceLineIdTv.setEnabled(false);
+            Objects.requireNonNull(getWindow()).setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
+            View MainLayoutBackGround = getWindow().getDecorView().getRootView();
+            MainLayoutBackGround.setBackground(getContext().getDrawable(R.drawable.pop_background));
+
+            UnbalanceFragment unbalanceFragment = new UnbalanceFragment(mainContext, this, networkId, voltage, deviceNumber, deviceType, isSxstDevice, sxstId);
+            View fragmentView = unbalanceFragment.onCreateView(getLayoutInflater(), null, null);
+            setContentView(fragmentView);
+            unbalanceFragment.onViewCreated(fragmentView, null);
         }
+    }
 
-        binding.headerTitle.setText("Overhead Line UnBalance");
+    public String getPhaseString() {
+        if (binding == null) {
+            return "";
+        }
+        if (binding.phaseA.isChecked() && binding.phaseB.isChecked() && binding.phaseC.isChecked()) {
+            return "7";
+        } else if (binding.phaseB.isChecked() && binding.phaseC.isChecked()) {
+            return "6";
+        } else if (binding.phaseA.isChecked() && binding.phaseC.isChecked()) {
+            return "5";
+        } else if (binding.phaseA.isChecked() && binding.phaseB.isChecked()) {
+            return "4";
+        } else if (binding.phaseC.isChecked()) {
+            return "3";
+        } else if (binding.phaseB.isChecked()) {
+            return "2";
+        } else if (binding.phaseA.isChecked()) {
+            return "1";
+        }
+        return "7";
+    }
 
-        binding.imgClose.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View view) {
+    private void CheckDetails() {
+        try {
+            if (!insertDevices.isEmpty()) {
+                List<String> data = new ArrayList<>(insertDevices.keySet());
+                for (int i = 0; i < data.size(); i++) {
+                    int index = 0;
+                    for (String key : insertedDevices.keySet()) {
+                        if (key.equals(data.get(i))) {
+                            if (adapter.getPageTitle(index).equals("Breaker")) {
+                                Args.setISBreakerValidate(true);
+                                getBreakerData();
+                            } else if (adapter.getPageTitle(index).equals("Capacitor")) {
+                                Args.setIsCapacitorValidate(true);
+                                getCapacitorData();
+                            } else if (adapter.getPageTitle(index).equals("Fuse")) {
+                                Args.setIsFuseValidate(true);
+                                getFuseData();
+                            } else if (adapter.getPageTitle(index).equals("SpotLoad Three Phase") || adapter.getPageTitle(index).equals("SpotLoad By Phase")) {
+                                Args.setIsSpotloadValidate(true);
+                                getSpotLoadData();
+                            } else if (adapter.getPageTitle(index).equals("Switch")) {
+                                Args.setIsSwitchValidate(true);
+                                getSwitchData();
+                            } else if (adapter.getPageTitle(index).equals("Transformer")) {
+                                Args.setIsTransformerValidate(true);
+                                getTransformerData();
+                            }
+                            break;
+                        }
+                        index++;
+                    }
+                }
+            }
+        } catch (Exception e) {
+            Log.d("Exception", Objects.requireNonNull(e.getLocalizedMessage()));
+        }
+    }
+
+    private void getBreakerData() {
+        Args.getBreakerParameter().observe((LifecycleOwner) mainContext, bundle -> {
+            if (bundle != null && bundle.getString("DeviceNumber") != null && bundle.getString("DeviceType") != null && bundle.getString("Location") != null && bundle.getString("ConnectionStatus") != null && bundle.getString("EquipmentId") != null && breakerObject.isEmpty()) {
+                try {
+                    if (!sectionData.isEmpty()) {
+                        breakerObject.addProperty("DeviceNumber", bundle.getString("DeviceNumber"));
+                        breakerObject.addProperty("DeviceType", bundle.getString("DeviceType"));
+                        try {
+                            breakerObject.addProperty("Length", Integer.parseInt(bundle.getString("Length", "0")));
+                        } catch (Exception e) {
+                            breakerObject.addProperty("Length", 0);
+                        }
+                        breakerObject.addProperty("Location", bundle.getString("Location"));
+                        breakerObject.addProperty("ConnectionStatus", bundle.getString("ConnectionStatus"));
+                        breakerObject.addProperty("EquipmentId", bundle.getString("EquipmentId"));
+                        breakerObject.addProperty("Phase", !TextUtils.isEmpty(phase) ? phase : "7");
+                        try {
+                            breakerObject.addProperty("Status", Integer.parseInt(bundle.getString("Status", "0")));
+                        } catch (Exception e) {
+                            breakerObject.addProperty("Status", 0);
+                        }
+                        try {
+                            breakerObject.addProperty("NormalStatus", Integer.parseInt(bundle.getString("NormalStatus", "1")));
+                        } catch (Exception e) {
+                            breakerObject.addProperty("NormalStatus", 1);
+                        }
+                        try {
+                            breakerObject.addProperty("ClosedPhase", Integer.parseInt(bundle.getString("ClosedPhase", "7")));
+                        } catch (Exception e) {
+                            breakerObject.addProperty("ClosedPhase", 7);
+                        }
+                        breakerObject.addProperty("NumberOfCableInParallel", 1);
+                        deviceArray.add(breakerObject);
+                        sendData();
+                    } else {
+                        getSectionDeviceData();
+                    }
+                } catch (Exception e) {
+                    Log.d("Exception", Objects.requireNonNull(e.getLocalizedMessage()));
+                }
+            }
+        });
+    }
+
+    private void getSwitchData() {
+        Args.getSwitchParameter().observe((LifecycleOwner) mainContext, bundle -> {
+            if (bundle != null && bundle.getString("DeviceNumber") != null && bundle.getString("DeviceType") != null && bundle.getString("Location") != null && bundle.getString("ConnectionStatus") != null && bundle.getString("EquipmentId") != null && switchObject.isEmpty()) {
+                try {
+                    if (!sectionData.isEmpty()) {
+                        switchObject.addProperty("DeviceNumber", bundle.getString("DeviceNumber"));
+                        switchObject.addProperty("DeviceType", bundle.getString("DeviceType"));
+                        switchObject.addProperty("Location", bundle.getString("Location"));
+                        switchObject.addProperty("ConnectionStatus", bundle.getString("ConnectionStatus"));
+                        switchObject.addProperty("EquipmentId", bundle.getString("EquipmentId"));
+                        deviceArray.add(switchObject);
+                        sendData();
+                    } else {
+                        getSectionDeviceData();
+                    }
+                } catch (Exception e) {
+                    Log.d("Exception", Objects.requireNonNull(e.getLocalizedMessage()));
+                }
+            }
+        });
+    }
+
+    private void getFuseData() {
+        Args.getFuseParameter().observe((LifecycleOwner) mainContext, bundle -> {
+            if (bundle != null && bundle.getString("DeviceNumber") != null && bundle.getString("DeviceType") != null && bundle.getString("Location") != null && bundle.getString("Status") != null && bundle.getString("EquipmentID") != null && fuseObject.isEmpty()) {
+                try {
+                    if (!sectionData.isEmpty()) {
+                        fuseObject.addProperty("DeviceNumber", bundle.getString("DeviceNumber"));
+                        fuseObject.addProperty("DeviceType", bundle.getString("DeviceType"));
+                        fuseObject.addProperty("Location", bundle.getString("Location"));
+                        fuseObject.addProperty("Status", bundle.getString("Status"));
+                        fuseObject.addProperty("EquipmentID", bundle.getString("EquipmentID"));
+                        deviceArray.add(fuseObject);
+                        sendData();
+                    } else {
+                        getSectionDeviceData();
+                    }
+                } catch (Exception e) {
+                    Log.d("Exception", Objects.requireNonNull(e.getLocalizedMessage()));
+                }
+            }
+        });
+    }
+
+    private void getTransformerData() {
+        Args.getTransformerParameter().observe((LifecycleOwner) mainContext, bundle -> {
+            if (bundle != null && bundle.getString("DeviceNumber") != null && bundle.getString("DeviceType") != null && bundle.getString("Location") != null && bundle.getString("Status") != null && bundle.getString("EquipmentID") != null && transformerObject.isEmpty()) {
+                try {
+                    if (!sectionData.isEmpty()) {
+                        transformerObject.addProperty("DeviceNumber", bundle.getString("DeviceNumber"));
+                        transformerObject.addProperty("DeviceType", bundle.getString("DeviceType"));
+                        transformerObject.addProperty("Location", bundle.getString("Location"));
+                        transformerObject.addProperty("Status", bundle.getString("Status"));
+                        transformerObject.addProperty("EquipmentID", bundle.getString("EquipmentID"));
+                        transformerObject.addProperty("DTCName", bundle.getString("dtName"));
+                        deviceArray.add(transformerObject);
+                        sendData();
+                    } else {
+                        getSectionDeviceData();
+                    }
+                } catch (Exception e) {
+                    Log.d("Exception", Objects.requireNonNull(e.getLocalizedMessage()));
+                }
+            }
+        });
+    }
+
+    private void getCapacitorData() {
+        Args.getCapacitorParameter().observe((LifecycleOwner) mainContext, bundle -> {
+            if (bundle != null && bundle.getString("DeviceNumber") != null && bundle.getString("DeviceType") != null && bundle.getString("Location") != null && bundle.getString("Status") != null && bundle.getString("EquipmentID") != null && capacitorObject.isEmpty()) {
+                try {
+                    if (!sectionData.isEmpty()) {
+                        capacitorObject.addProperty("DeviceNumber", bundle.getString("DeviceNumber"));
+                        capacitorObject.addProperty("DeviceType", bundle.getString("DeviceType"));
+                        capacitorObject.addProperty("Location", bundle.getString("Location"));
+                        capacitorObject.addProperty("Status", bundle.getString("Status"));
+                        capacitorObject.addProperty("EquipmentID", bundle.getString("EquipmentID"));
+                        deviceArray.add(capacitorObject);
+                        sendData();
+                    } else {
+                        getSectionDeviceData();
+                    }
+                } catch (Exception e) {
+                    Log.d("Exception", Objects.requireNonNull(e.getLocalizedMessage()));
+                }
+            }
+        });
+    }
+
+    private void getSpotLoadData() {
+        Args.getSpotloadParameter().observe((LifecycleOwner) mainContext, bundle -> {
+            if (bundle != null && bundle.getString("DeviceNumber") != null && bundle.getString("DeviceType") != null && bundle.getString("Location") != null && bundle.getString("PhaseType") != null && spotLoadObject.isEmpty()) {
+                try {
+                    if (!sectionData.isEmpty()) {
+                        spotLoadObject.addProperty("DeviceNumber", bundle.getString("DeviceNumber"));
+                        spotLoadObject.addProperty("DeviceType", bundle.getString("DeviceType"));
+                        spotLoadObject.addProperty("Location", bundle.getString("Location"));
+                        spotLoadObject.addProperty("PhaseType", bundle.getString("PhaseType"));
+                        if (bundle.getString("LoadValue") != null) {
+                            spotLoadObject.addProperty("LoadValueType", bundle.getString("LoadValue"));
+                        }
+                        JsonArray jsonArray1 = new JsonArray();
+                        if (!ListDataManager.getData().isEmpty()) {
+                            for (int i = 0; i < ListDataManager.getData().size(); i++) {
+                                jsonArray1.add(ListDataManager.getData().get(i));
+                            }
+                        } else {
+                            DefaultCustomer defaultCustomer = new DefaultCustomer(phase, bundle.getString("PhaseType"));
+                            defaultCustomer.OneCustomer();
+                            jsonArray1.add(ListDataManager.getDefaultData().get(0));
+                        }
+                        spotLoadObject.add("CustomerData", jsonArray1);
+                        deviceArray.add(spotLoadObject);
+                        sendData();
+                        ListDataManager.clearData();
+                        ListDataManager.clearDefaultData();
+                    } else {
+                        getSectionDeviceData();
+                    }
+                } catch (Exception e) {
+                    Log.d("Exception", Objects.requireNonNull(e.getLocalizedMessage()));
+                }
+            }
+        });
+    }
+
+    private void getSectionDeviceData() {
+        if (binding == null) {
+            return;
+        }
+        if (phase != null && networkId != null && deviceNumber != null) {
+            try {
+                sectionData.addProperty("Username", prefManager.getUserName());
+                sectionData.addProperty("SectionId", binding.sectionIdEdt.getText().toString().trim());
+                sectionData.addProperty("Phase", phase);
+                sectionData.addProperty("NetworkId", networkId);
+                sectionData.addProperty("FromNodeID", fromNodeId != null ? fromNodeId : "");
+                sectionData.addProperty("Mode", "Mobile");
+                sectionData.addProperty("CYMDBNET", prefManager.getDBName());
+                JsonArray latArray = new JsonArray();
+                JsonArray lonArray = new JsonArray();
+                latArray.add(0);
+                lonArray.add(0);
+                sectionData.add("X", latArray);
+                sectionData.add("Y", lonArray);
+
+                for (int i = 0; i < adapter.getItemCount(); i++) {
+                    String title = (String) adapter.getPageTitle(i);
+                    if (title == null) continue;
+                    switch (title) {
+                        case "Transformer":
+                            getTransformerData();
+                            break;
+                        case "Fuse":
+                            getFuseData();
+                            break;
+                        case "Breaker":
+                            getBreakerData();
+                            break;
+                        case "Switch":
+                            getSwitchData();
+                            break;
+                        case "SpotLoad By Phase":
+                        case "SpotLoad Three Phase":
+                        case "SpotLoad":
+                            getSpotLoadData();
+                            break;
+                        case "Capacitor":
+                            getCapacitorData();
+                            break;
+                        default:
+                            Log.w("TabHandler", "Unhandled tab: " + title);
+                            break;
+                    }
+                }
+            } catch (Exception e) {
+                Log.d("Exception", Objects.requireNonNull(e.getLocalizedMessage()));
+            }
+        }
+    }
+
+    private void sendData() {
+        if (insertDevices.size() == deviceArray.size()) {
+            if (addDevice != null) {
+                JsonObject jsonObject = new JsonObject();
+                JsonObject jsonObject1 = new JsonObject();
+                jsonObject1.add("Section", sectionData);
+                jsonObject1.add("Device", deviceArray);
+                JsonArray jsonArray = new JsonArray();
+                jsonArray.add(jsonObject1);
+                jsonObject.addProperty("id", sxstId);
+                jsonObject.add("Data", jsonArray);
+
+                addDevice.addDevice("98", jsonObject);
                 dismiss();
             }
-        });
-
-        if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(getContext())) {
-            getUnbalancedInfo();
-            if (prefManager.getUserType() != null && prefManager.getUserType().contains("Edit")) {
-                getEquipment("UnbalanceOverhead", voltage);
-            }
-        } else {
-            final Dialog dialog = new Dialog(getContext());
-            dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
-            dialog.setContentView(R.layout.no_internet_dialog);
-            Objects.requireNonNull(dialog.getWindow()).setBackgroundDrawable(getContext().getDrawable(R.drawable.pop_background));
-            LottieAnimationView lottieAnimationView = dialog.findViewById(R.id.animation_view);
-            Button RetryBtn = dialog.findViewById(R.id.btnDialog);
-            lottieAnimationView.playAnimation();
-            RetryBtn.setOnClickListener(new View.OnClickListener() {
-                @Override
-                public void onClick(View view) {
-                    getUnbalancedInfo();
-                }
-            });
-            dialog.setCanceledOnTouchOutside(false);
-            dialog.setCancelable(false);
-            dialog.show();
-        }
-
-        binding.unbalanceTvBtn.setOnClickListener(view -> {
-            binding.nodeInfoLayout.setVisibility(View.GONE);
-            binding.unbalanceInfoLayout.setVisibility(View.VISIBLE);
-            binding.unbalanceTvBtn.setBackground(getContext().getDrawable(R.drawable.pop_btn_background));
-            binding.unbalanceTvBtn.setTextColor(getContext().getColor(R.color.black));
-            binding.nodesTvBtn.setBackground(getContext().getDrawable(R.drawable.background_layout));
-            binding.nodesTvBtn.setTextColor(getContext().getColor(R.color.white));
-            binding.headerTitle.setText("unbalance");
-        });
-
-        binding.nodesTvBtn.setOnClickListener(view -> {
-            binding.unbalanceInfoLayout.setVisibility(View.GONE);
-            binding.nodeInfoLayout.setVisibility(View.VISIBLE);
-            binding.unbalanceTvBtn.setBackground(getContext().getDrawable(R.drawable.background_layout));
-            binding.unbalanceTvBtn.setTextColor(getContext().getColor(R.color.white));
-            binding.nodesTvBtn.setBackground(getContext().getDrawable(R.drawable.pop_btn_background));
-            binding.nodesTvBtn.setTextColor(getContext().getColor(R.color.black));
-            binding.headerTitle.setText("Node");
-        });
-
-        binding.statusTv.setThreshold(0);
-        binding.statusTv.setOnClickListener(v -> binding.statusTv.showDropDown());
-        binding.unbalanceLineIdTv.setOnClickListener(v -> binding.unbalanceLineIdTv.showDropDown());
-
-        ArrayAdapter<String> typeAdapter = new ArrayAdapter<>(mainContext, R.layout.custom_spinner, typeList);
-        typeAdapter.setDropDownViewResource(R.layout.custom_spinner);
-        binding.typeSpinnertv.setAdapter(typeAdapter);
-        binding.typeSpinnertv.setOnClickListener(v -> binding.typeSpinnertv.showDropDown());
-
-        binding.typeSpinnertv.setOnItemClickListener((parent, view, position, id) -> {
-            String selectedType = parent.getItemAtPosition(position).toString();
-
-            if (selectedType.equals("Cable")) {
-                deviceType = "1";
-                binding.unbalanceIdTv.setText("Cable ID");
-            } else {
-                binding.unbalanceIdTv.setText("Line ID");
-                deviceType = selectedType.equals("Overhead") ? "2" : "23";
-            }
-            binding.headerTitle.setText(selectedType);
-            binding.unbalanceTvBtn.setText(selectedType);
-            if (prefManager.getUserType() != null && prefManager.getUserType().contains("Edit")) {
-                getEquipment(selectedType,voltage);
-            }
-        });
-
-        binding.okbtns.setOnClickListener(view -> checkDetails());
-
-        binding.canclebtns.setOnClickListener(v -> dismiss());
-    }
-
-    private void getUnbalancedInfo() {
-        binding.unbalanceInfoLayout.setVisibility(View.GONE);
-        binding.shimmerView.startShimmer();
-        binding.shimmerView.setVisibility(View.VISIBLE);
-            JsonObject jsonObject = new JsonObject();
-            jsonObject.addProperty("DeviceNumber", deviceNumber);
-            jsonObject.addProperty("DeviceType", deviceType);
-            jsonObject.addProperty("UserType", prefManager.getUserType());
-            jsonObject.addProperty("CYMDBNET", prefManager.getDBName());
-            ApiInterface apiInterface = RetrofitClient.getClient(mainContext).create(ApiInterface.class);
-            Call<Unbalanced> call = apiInterface.getUnbalancedData(jsonObject);
-            call.enqueue(new Callback<Unbalanced>() {
-                @SuppressLint("SetTextI18n")
-                @Override
-                public void onResponse(@NonNull Call<Unbalanced> call, @NonNull Response<Unbalanced> response) {
-                    binding.unbalanceInfoLayout.setVisibility(View.VISIBLE);
-                    binding.shimmerView.stopShimmer();
-                    binding.shimmerView.setVisibility(View.GONE);
-                    if (response.code() == 200) {
-                        try {
-                            Unbalanced unbalanced = response.body();
-                            assert unbalanced != null;
-                            if (unbalanced.getOutput() != null) {
-                                if (!unbalanced.getOutput().getSectionId().isEmpty() && unbalanced.getOutput().getSectionId() != null) {
-                                    binding.sectionTv.setText(unbalanced.getOutput().getSectionId());
-                                }
-
-                                if (!unbalanced.getOutput().getPhase().toString().isEmpty() && !unbalanced.getOutput().getPhase().toString().equals("null") && unbalanced.getOutput().getPhase() != null) {
-                                    if (unbalanced.getOutput().getPhase() == 1) {
-                                        binding.aPhase.setChecked(true);
-                                        binding.bPhase.setChecked(false);
-                                        binding.cPhase.setChecked(false);
-                                    } else if (unbalanced.getOutput().getPhase() == 2) {
-                                        binding.aPhase.setChecked(false);
-                                        binding.bPhase.setChecked(true);
-                                        binding.cPhase.setChecked(false);
-                                    } else if (unbalanced.getOutput().getPhase() == 3) {
-                                        binding.aPhase.setChecked(false);
-                                        binding.bPhase.setChecked(false);
-                                        binding.cPhase.setChecked(true);
-                                    } else if (unbalanced.getOutput().getPhase() == 4) {
-                                        binding.aPhase.setChecked(true);
-                                        binding.bPhase.setChecked(true);
-                                        binding.cPhase.setChecked(false);
-                                    } else if (unbalanced.getOutput().getPhase() == 5) {
-                                        binding.aPhase.setChecked(true);
-                                        binding.bPhase.setChecked(false);
-                                        binding.cPhase.setChecked(true);
-                                    } else if (unbalanced.getOutput().getPhase() == 6) {
-                                        binding.aPhase.setChecked(false);
-                                        binding.bPhase.setChecked(true);
-                                        binding.cPhase.setChecked(true);
-                                    } else {
-                                        binding.aPhase.setChecked(true);
-                                        binding.bPhase.setChecked(true);
-                                        binding.cPhase.setChecked(true);
-                                    }
-                                }
-
-                                if (unbalanced.getOutput().getZoneId() != null && !unbalanced.getOutput().getZoneId().toString().isEmpty()) {
-                                    binding.zoneTv.setText(unbalanced.getOutput().getZoneId().toString());
-                                }
-
-                                if (!unbalanced.getOutput().getDeviceType().toString().isEmpty() && !unbalanced.getOutput().getDeviceType().toString().equals("null") && unbalanced.getOutput().getDeviceType() != null) {
-                                    if (unbalanced.getOutput().getDeviceType().toString().equals("1")) {
-                                        binding.deviceTypeTv.setText("Cable");
-                                    } else if (unbalanced.getOutput().getDeviceType().toString().equals("2")) {
-                                        binding.deviceTypeTv.setText("Overhead");
-                                    } else if (unbalanced.getOutput().getDeviceType().toString().equals("23")) {
-                                        binding.deviceTypeTv.setText("UnbalanceOverhead");
-                                    }
-                                }
-
-                                if (!unbalanced.getOutput().getDeviceNumber().isEmpty() && !unbalanced.getOutput().getDeviceNumber().equals("null") && unbalanced.getOutput().getDeviceNumber() != null) {
-                                    binding.deviceNumberTv.setText(unbalanced.getOutput().getDeviceNumber());
-                                }
-
-                                if (unbalanced.getOutput().getDeviceType() != null) {
-                                    if (unbalanced.getOutput().getDeviceType() == 1) {
-                                        binding.typeSpinnertv.setText("Cable",false);
-                                    } else if (unbalanced.getOutput().getDeviceType() == 2) {
-                                        binding.typeSpinnertv.setText("Overhead",false);
-                                    } else if (unbalanced.getOutput().getDeviceType() == 23) {
-                                        binding.typeSpinnertv.setText("UnbalanceOverhead",false);
-                                    }
-                                } else {
-                                    binding.typeSpinnertv.setText("UNDEFINED");
-                                }
-
-                                ArrayAdapter<String> statusAdapter = new ArrayAdapter<>(mainContext, R.layout.custom_spinner, statusList);
-                                statusAdapter.setDropDownViewResource(R.layout.custom_spinner);
-                                binding.statusTv.setAdapter(statusAdapter);
-                                if (unbalanced.getOutput().getStatus() != null) {
-                                    String status = unbalanced.getOutput().getStatus() == 0 ? "Connected" : "Disconnected";
-                                    binding.statusTv.setText(status, false);
-                                } else {
-                                    binding.statusTv.setText("Connected", false);
-                                }
-
-                                if (!unbalanced.getOutput().getLength().toString().isEmpty() && !unbalanced.getOutput().getLength().toString().equals("null") && unbalanced.getOutput().getLength() != null) {
-                                    binding.lengthTv.setText(unbalanced.getOutput().getLength().toString() + " " + "m");
-                                }
-
-                                if (!unbalanced.getOutput().getLineId().isEmpty() && !unbalanced.getOutput().getLineId().equals("null") && unbalanced.getOutput().getLineId() != null) {
-                                    currentLineId = unbalanced.getOutput().getLineId();
-                                    binding.unbalanceLineIdTv.setText(unbalanced.getOutput().getLineId(),false);
-                                } else {
-                                    currentLineId = "Undefined";
-                                }
-
-                                if (!unbalanced.getOutput().getFromNodeId().isEmpty() && !unbalanced.getOutput().getFromNodeId().equals("null") && unbalanced.getOutput().getFromNodeId() != null) {
-                                    binding.idFromNodesTv.setText(unbalanced.getOutput().getFromNodeId());
-                                }
-
-                                if (!unbalanced.getOutput().getFromNodeX().toString().isEmpty() && !unbalanced.getOutput().getFromNodeX().toString().equals("null") && unbalanced.getOutput().getFromNodeX() != null) {
-                                    binding.xFromNodesTv.setText(unbalanced.getOutput().getFromNodeX().toString());
-                                }
-
-                                if (!unbalanced.getOutput().getFromNodeY().toString().isEmpty() && !unbalanced.getOutput().getFromNodeY().toString().equals("null") && unbalanced.getOutput().getFromNodeY() != null) {
-                                    binding.yFromNodesTv.setText(unbalanced.getOutput().getFromNodeY().toString());
-                                }
-
-                                if (!unbalanced.getOutput().getToNodeId().isEmpty() && !unbalanced.getOutput().getToNodeId().equals("null") && unbalanced.getOutput().getToNodeId() != null) {
-                                    binding.idToNodeTv.setText(unbalanced.getOutput().getToNodeId());
-                                }
-
-                                if (!unbalanced.getOutput().getToNodeX().toString().isEmpty() && !unbalanced.getOutput().getToNodeX().toString().equals("null") && unbalanced.getOutput().getToNodeX() != null) {
-                                    binding.xToNodeTv.setText(unbalanced.getOutput().getToNodeX().toString());
-                                }
-
-                                if (!unbalanced.getOutput().getToNodeY().toString().isEmpty() && !unbalanced.getOutput().getToNodeY().toString().equals("null") && unbalanced.getOutput().getToNodeY() != null) {
-                                    binding.yToNodesTv.setText(unbalanced.getOutput().getToNodeY().toString());
-                                }
-
-                                if (!unbalanced.getOutput().getToNodeId().equals("null") || !unbalanced.getOutput().getFromNodeId().equals("null")) {
-                                    binding.corTypeChk.setChecked(true);
-                                } else {
-                                    binding.corTypeChk.setChecked(false);
-                                }
-
-                            }
-                        } catch (Exception e) {
-                            e.printStackTrace();
-                        }
-                    } else {
-                        View layout = LayoutInflater.from(mainContext).inflate(R.layout.toast_layout, null);
-                        TextView Ok = layout.findViewById(R.id.okBtn);
-                        @SuppressLint({"MissingInflatedId", "LocalSuppress"}) TextView header = layout.findViewById(R.id.headerTv);
-                        @SuppressLint({"MissingInflatedId", "LocalSuppress"}) TextView description = layout.findViewById(R.id.descripTv);
-                        header.setText(response.message() + " - " + response.code());
-                        description.setText(mainContext.getString(R.string.error_msg));
-                        Toast toast = new Toast(mainContext);
-                        toast.setGravity(Gravity.FILL_HORIZONTAL | Gravity.BOTTOM, 0, 0);
-                        toast.setDuration(Toast.LENGTH_LONG);
-                        toast.setView(layout);
-                        toast.show();
-                    }
-                }
-
-                @Override
-                public void onFailure(@NonNull Call<Unbalanced> call, @NonNull Throwable t) {
-                    binding.unbalanceInfoLayout.setVisibility(View.VISIBLE);
-                    binding.shimmerView.stopShimmer();
-                    binding.shimmerView.setVisibility(View.GONE);
-                    View layout = LayoutInflater.from(mainContext).inflate(R.layout.toast_layout, null);
-                    TextView Ok = layout.findViewById(R.id.okBtn);
-                    @SuppressLint({"MissingInflatedId", "LocalSuppress"}) TextView header = layout.findViewById(R.id.headerTv);
-                    @SuppressLint({"MissingInflatedId", "LocalSuppress"}) TextView description = layout.findViewById(R.id.descripTv);
-                    header.setText(mainContext.getString(R.string.error));
-                    description.setText(mainContext.getString(R.string.error_msg));
-                    Toast toast = new Toast(mainContext);
-                    toast.setGravity(Gravity.FILL_HORIZONTAL | Gravity.BOTTOM, 0, 0);
-                    toast.setDuration(Toast.LENGTH_LONG);
-                    toast.setView(layout);
-                    toast.show();
-                }
-            });
-    }
-
-    private void getEquipment(String eqType ,String voltage) {
-        String subtype = (eqType == null || eqType.trim().isEmpty()) ? "UnbalanceOverhead" : eqType.trim();
-        binding.unbalanceIdTv.setText("Cable".equals(subtype) ? "Cable Id" : "Line Id");
-        JsonObject jsonObject = new JsonObject();
-        jsonObject.addProperty("NetworkId", networkId);
-        jsonObject.addProperty("Type", "Voltage");
-        jsonObject.addProperty("Voltage", voltage);
-        jsonObject.addProperty("Subtype", subtype);
-        jsonObject.addProperty("UserType", prefManager.getUserType());
-        jsonObject.addProperty("CYMDBNET", prefManager.getDBName());
-        ApiInterface apiInterface = RetrofitClient.getClient(mainContext).create(ApiInterface.class);
-        Call<EquipmentModel> call = apiInterface.getEquipmentData(jsonObject);
-        call.enqueue(new Callback<EquipmentModel>() {
-            @SuppressLint("SetTextI18n")
-            @Override
-            public void onResponse(@NonNull Call<EquipmentModel> call, @NonNull Response<EquipmentModel> response) {
-                if (response.code() == 200) {
-                    try {
-                        EquipmentModel equipmentModel = response.body();
-                        assert equipmentModel != null;
-                        if (!equipmentModel.getEquipmentId().isEmpty()) {
-                            binding.unbalanceLineIdTv.setText("", false);
-                        }
-                        ArrayAdapter<String> idAdapter = new ArrayAdapter<>(mainContext, R.layout.custom_spinner, equipmentModel.getEquipmentId());
-                        idAdapter.setDropDownViewResource(R.layout.custom_spinner);
-                        binding.unbalanceLineIdTv.setAdapter(idAdapter);
-                        binding.unbalanceLineIdTv.setThreshold(0);
-                        if (!currentLineId.isEmpty() && idAdapter.getPosition(currentLineId) != -1) {
-                            binding.unbalanceLineIdTv.setText(currentLineId, false);
-                        } else {
-                            binding.unbalanceLineIdTv.setText(equipmentModel.getEquipmentId().get(0), false);
-                        }
-                        idAdapter.notifyDataSetChanged();
-
-                    } catch (Exception e) {
-                        e.printStackTrace();
-                    }
-                } else {
-                    if (currentLineId != null) {
-                        unBalanceIdList = new String[]{currentLineId};
-                        ArrayAdapter<String> adapters = new ArrayAdapter<>(mainContext, R.layout.custom_spinner, unBalanceIdList);
-                        adapters.setDropDownViewResource(R.layout.custom_spinner);
-                        binding.unbalanceLineIdTv.setAdapter(adapters);
-                        binding.unbalanceLineIdTv.setSelection(0);
-                        adapters.notifyDataSetChanged();
-                    }
-//                    @SuppressLint("InflateParams")
-//                    View layout = LayoutInflater.from(mainContext).inflate(R.layout.toast_layout, null);
-//                    TextView Ok = layout.findViewById(R.id.okBtn);
-//                    @SuppressLint({"MissingInflatedId", "LocalSuppress"})
-//                    TextView header = layout.findViewById(R.id.headerTv);
-//                    @SuppressLint({"MissingInflatedId", "LocalSuppress"})
-//                    TextView description = layout.findViewById(R.id.descripTv);
-//                    header.setText(response.message() + " - " + response.code());
-//                    description.setText(mainContext.getString(R.string.error_msg));
-//                    Ok.setOnClickListener(v -> getEquipment());
-//                    Toast toast = new Toast(mainContext);
-//                    toast.setGravity(Gravity.FILL_HORIZONTAL | Gravity.BOTTOM, 0, 0);
-//                    toast.setDuration(Toast.LENGTH_LONG);
-//                    toast.setView(layout);
-//                    toast.show();
-                }
-            }
-
-            @Override
-            public void onFailure(@NonNull Call<EquipmentModel> call, @NonNull Throwable t) {
-                if (currentLineId != null) {
-                    unBalanceIdList = new String[]{currentLineId};
-                    ArrayAdapter<String> adapters = new ArrayAdapter<>(mainContext, R.layout.custom_spinner, unBalanceIdList);
-                    adapters.setDropDownViewResource(R.layout.custom_spinner);
-                    binding.unbalanceLineIdTv.setAdapter(adapters);
-                    binding.unbalanceLineIdTv.setSelection(0);
-                    adapters.notifyDataSetChanged();
-                }
-                @SuppressLint("InflateParams")
-                View layout = LayoutInflater.from(mainContext).inflate(R.layout.toast_layout, null);
-                TextView Ok = layout.findViewById(R.id.okBtn);
-                @SuppressLint({"MissingInflatedId", "LocalSuppress"})
-                TextView header = layout.findViewById(R.id.headerTv);
-                @SuppressLint({"MissingInflatedId", "LocalSuppress"})
-                TextView description = layout.findViewById(R.id.descripTv);
-                header.setText(mainContext.getString(R.string.error));
-                description.setText(mainContext.getString(R.string.error_msg));
-                Ok.setOnClickListener(v -> getEquipment(subtype,voltage));
-                Toast toast = new Toast(mainContext);
-                toast.setGravity(Gravity.FILL_HORIZONTAL | Gravity.BOTTOM, 0, 0);
-                toast.setDuration(Toast.LENGTH_LONG);
-                toast.setView(layout);
-                toast.show();
-            }
-        });
-    }
-
-    @SuppressLint("SetTextI18n")
-    private void checkDetails() {
-        binding.deviceNumberTv.setError(null);
-        binding.sectionTv.setError(null);
-        binding.statusTv.setError(null);
-        binding.unbalanceLineIdTv.setError(null);
-        boolean isCancel = false;
-        View focusView = null;
-
-        if (binding.deviceNumberTv.getText().toString().trim().isEmpty()) {
-            binding.deviceNumberTv.setError("Device Number cannot be empty!");
-            focusView = binding.deviceNumberTv;
-            isCancel = true;
-        }
-
-        if (binding.sectionTv.getText().toString().trim().isEmpty()) {
-            binding.sectionTv.setError("Section ID cannot be empty!");
-            focusView = binding.sectionTv;
-            isCancel = true;
-        }
-
-        String status = "";
-        if (binding.statusTv.getText().toString().trim().isEmpty()) {
-            binding.statusTv.setError("Please select a status!");
-            focusView = binding.statusTv;
-            isCancel = true;
-        } else {
-            status = binding.statusTv.getText().toString().trim();
-            ArrayAdapter<?> statusAdapter = (ArrayAdapter<?>) binding.statusTv.getAdapter();
-            boolean isValidStatus = false;
-            if (statusAdapter != null) {
-                for (int i = 0; i < statusAdapter.getCount(); i++) {
-                    Object item = statusAdapter.getItem(i);
-                    if (item != null && status.equals(item.toString())) {
-                        isValidStatus = true;
-                        break;
-                    }
-                }
-            }
-            if (!isValidStatus) {
-                binding.statusTv.setError("Invalid status selected!");
-                focusView = binding.statusTv;
-                isCancel = true;
-            }
-        }
-
-        String id;
-        if (binding.unbalanceLineIdTv.getText().toString().trim().isEmpty()) {
-            id = "";
-            binding.unbalanceLineIdTv.setError("Please select an ID!");
-            focusView = binding.unbalanceLineIdTv;
-            isCancel = true;
-        } else {
-            id = binding.unbalanceLineIdTv.getText().toString().trim();
-            ArrayAdapter<?> idAdapter = (ArrayAdapter<?>) binding.unbalanceLineIdTv.getAdapter();
-            boolean isValidId = false;
-            if (idAdapter != null) {
-                for (int i = 0; i < idAdapter.getCount(); i++) {
-                    Object item = idAdapter.getItem(i);
-                    if (item != null && id.equals(item.toString())) {
-                        isValidId = true;
-                        break;
-                    }
-                }
-            }
-            if (!isValidId) {
-                binding.unbalanceLineIdTv.setError("Invalid ID selected!");
-                focusView = binding.unbalanceLineIdTv;
-                isCancel = true;
-            }
-        }
-
-        if (isCancel) {
-            focusView.requestFocus();
-        } else {
-            String deviceNumber = binding.deviceNumberTv.getText().toString().trim();
-            String statusCode = status.equals("Connected") ? "0" : "1";
-            String selectedType = binding.typeSpinnertv.getText().toString().trim();
-
-            final String newDeviceType;
-
-            if (selectedType.equals("Cable")) {
-                newDeviceType = "1";
-            } else if (selectedType.equals("Overhead")) {
-                newDeviceType = "2";
-            } else if (selectedType.equals("UnbalanceOverhead")) {
-                newDeviceType = "23";
-            } else {
-                newDeviceType = currentDeviceType;
-            }
-
-            boolean isTypeChanged = !newDeviceType.equals(currentDeviceType);
-
-            String lengthValue;
-            if (binding.lengthTv.getText() != null) {
-                lengthValue = binding.lengthTv.getText().toString().replace(" m", "").trim();
-            } else {
-                lengthValue = "0";
-            }
-            String cymdbnet = prefManager.getDBName() != null ? prefManager.getDBName() : "";
-
-            if (networkId == null) {
-                showErrorToast("Error", "Network ID is missing.");
-                return;
-            }
-
-            if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(mainContext)) {
-                if (isTypeChanged) {
-                    updateLineType(id, newDeviceType, deviceNumber, cymdbnet, statusCode, binding.sectionTv.getText().toString(), "1", "1", lengthValue);
-                } else {
-                    updateDevice(networkId, currentDeviceType, deviceNumber, id, statusCode, cymdbnet);
-                }
-            } else {
-                final Dialog dialog = new Dialog(mainContext);
-                dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
-                dialog.setContentView(R.layout.no_internet_dialog);
-                Objects.requireNonNull(dialog.getWindow()).setBackgroundDrawable(mainContext.getDrawable(R.drawable.pop_background));
-                LottieAnimationView lottieAnimationView = dialog.findViewById(R.id.animation_view);
-                Button retryBtn = dialog.findViewById(R.id.btnDialog);
-                lottieAnimationView.playAnimation();
-                retryBtn.setOnClickListener(view -> {
-                    if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(mainContext)) {
-                        if (prefManager.getUserType() != null && prefManager.getUserType().contains("Edit")) {
-                            if (isTypeChanged) {
-                                updateLineType(id, newDeviceType, deviceNumber, cymdbnet, statusCode, binding.sectionTv.getText().toString(), "1", "1", lengthValue);
-
-                            } else {
-                                updateDevice(networkId, currentDeviceType, deviceNumber, id, statusCode, cymdbnet);
-                            }
-                        }
-                        dialog.dismiss();
-                    }
-                });
-                dialog.setCanceledOnTouchOutside(false);
-                dialog.setCancelable(false);
-                dialog.show();
-            }
         }
     }
 
-    private void updateDevice(String networkId, String deviceType, String deviceNumber, String id, String status, String cymdbnet) {
-        JsonObject deviceObject = new JsonObject();
-        deviceObject.addProperty("NetworkId", networkId);
-        deviceObject.addProperty("DeviceType", deviceType);
-        deviceObject.addProperty("DeviceNumber", deviceNumber);
-        deviceObject.addProperty("ID", id);
-        deviceObject.addProperty("Status", status);
-        deviceObject.addProperty("CYMDBNET", cymdbnet);
-        JsonArray dataArray = new JsonArray();
-        dataArray.add(deviceObject);
-        JsonObject obj = new JsonObject();
-        obj.add("Data", dataArray);
-
-        ApiInterface apiInterface = RetrofitClient.getClient(mainContext).create(ApiInterface.class);
-        Call<UpdateDeviceModel> call = apiInterface.deviceUpdate(obj);
-        call.enqueue(new Callback<UpdateDeviceModel>() {
-            @SuppressLint("SetTextI18n")
-            @Override
-            public void onResponse(@NonNull Call<UpdateDeviceModel> call, @NonNull Response<UpdateDeviceModel> response) {
-                if (response.code() == 200) {
-                    try {
-                        UpdateDeviceModel updateDeviceModel = response.body();
-                        assert updateDeviceModel != null;
-                        String message = updateDeviceModel.getResults() != null && !updateDeviceModel.getResults().isEmpty()
-                                ? updateDeviceModel.getResults().get(0).getMessage()
-                                : "Device updated successfully";
-                        Snackbar snack = Snackbar.make(findViewById(android.R.id.content), message, Snackbar.LENGTH_LONG);
-                        snack.show();
-                    } catch (Exception e) {
-                        e.printStackTrace();
-                        showErrorToast(response.message(), mainContext.getString(R.string.error_msg));
-                    }
-                } else {
-                    showErrorToast(response.message() + " - " + response.code(), mainContext.getString(R.string.error_msg));
-                }
-            }
-
-            @Override
-            public void onFailure(@NonNull Call<UpdateDeviceModel> call, @NonNull Throwable t) {
-                showErrorToast(mainContext.getString(R.string.error), mainContext.getString(R.string.error_msg));
-            }
-        });
-    }
-    private void updateLineType(String eqp, String deviceType, String deviceNumber, String dbName, String status, String sectionId, String phase, String location, String length) {
-        JsonObject jsonObject1 = new JsonObject();
-        jsonObject1.addProperty("NetworkId", networkId);
-        jsonObject1.addProperty("Username", prefManager.getUserName());
-        jsonObject1.addProperty("DeviceNumber", deviceNumber);
-        jsonObject1.addProperty("SectionID", sectionId);
-        jsonObject1.addProperty("DeviceType", deviceType);
-        jsonObject1.addProperty("Phase", phase);
-        jsonObject1.addProperty("Location", location);
-        jsonObject1.addProperty("Status", Integer.parseInt(status));
-        try {
-            jsonObject1.addProperty("Length", Double.parseDouble(length));
-        } catch (Exception e) {
-            jsonObject1.addProperty("Length", length);
+    @Override
+    public void OnCableDataReceived(String sectionID, String phase, String fromNodeId, String fromX, String fromY, String toNodeID, String toNodeX, String toNodeY, String location, String length, String DeviceTypeLine, String DeviceLineNumber) {
+        this.location = location;
+        this.length = length;
+        this.fromNodeId = fromNodeId;
+        if (binding == null) {
+            return;
         }
-        jsonObject1.addProperty("CYMDBNET", dbName);
-        jsonObject1.addProperty("ID", eqp);
-        jsonObject1.addProperty("is_switch", true);
-        JsonArray jsonArray1 = new JsonArray();
-        jsonArray1.add(jsonObject1);
-        JsonObject jsonObject2 = new JsonObject();
-        jsonObject2.add("Data", jsonArray1);
-        Retrofit retrofit = RetrofitClient.getClient(mainContext);
-        ApiInterface apiInterface = retrofit.create(ApiInterface.class);
-        Call<UpdateDeviceModel> call = apiInterface.deviceUpdate(jsonObject2);
-        call.enqueue(new Callback<UpdateDeviceModel>() {
-            @Override
-            public void onResponse(@NonNull Call<UpdateDeviceModel> call, @NonNull Response<UpdateDeviceModel> response) {
-                if (response.code() == 200) {
-
-                    try {
-                        UpdateDeviceModel updateModel = response.body();
-                        String message = "Device switched successfully";
-
-                        if (updateModel != null && updateModel.getResults() != null && !updateModel.getResults().isEmpty()) {
-                            message = updateModel.getResults().get(0).getMessage();
-                        }
-
-                        if (response.code() == 200) {
-                            String newDeviceNumberValue = deviceNumber;
-                            if (updateModel != null && updateModel.getOutput() != null) {
-                                for (java.util.Map.Entry<String, JsonElement> entry : updateModel.getOutput().entrySet()) {
-                                    JsonObject featureCollection = entry.getValue().getAsJsonObject();
-                                    if (featureCollection.has("features") && featureCollection.getAsJsonArray("features").size() > 0) {
-                                        JsonObject properties = featureCollection.getAsJsonArray("features").get(0).getAsJsonObject().getAsJsonObject("properties");
-                                        if (properties != null && properties.has("DeviceNumber")) {
-                                            newDeviceNumberValue = properties.get("DeviceNumber").getAsString();
-                                        }
-                                        break;
-                                    }
-                                }
-                            }
-
-                            final String newDeviceNumber = newDeviceNumberValue;
-
-                            if (mainContext instanceof MapActivity) {
-                                ((MapActivity) mainContext).getUpdateLineType(currentDeviceType, deviceType, deviceNumber, newDeviceNumber, networkId, sectionId, eqp, length, voltage);
-                            }
-
-                            Snackbar.make(binding.getRoot(), message, Snackbar.LENGTH_LONG).show();
-                            dismiss();
-
-                        } else {
-                            Snackbar.make(binding.getRoot(), message, Snackbar.LENGTH_LONG).show();
-                        }
-
-                    } catch (Exception e) {
-                        Log.d("Exception", e.getMessage());
-                    }
-
-                } else {
-                    Snackbar.make(binding.getRoot(), response.message() + " - " + response.code(), Snackbar.LENGTH_LONG).setAction("Retry", v -> updateLineType(eqp, deviceType, deviceNumber, dbName, status, sectionId, phase, location, length)).show();
-                }
+        if (!phase.equals("None")) {
+            this.phase = phase;
+            switch (phase) {
+                case "1":
+                    binding.phaseA.setChecked(true);
+                    binding.phaseB.setChecked(false);
+                    binding.phaseC.setChecked(false);
+                    break;
+                case "2":
+                    binding.phaseA.setChecked(false);
+                    binding.phaseB.setChecked(true);
+                    binding.phaseC.setChecked(false);
+                    break;
+                case "3":
+                    binding.phaseA.setChecked(false);
+                    binding.phaseB.setChecked(false);
+                    binding.phaseC.setChecked(true);
+                    break;
+                case "4":
+                    binding.phaseA.setChecked(true);
+                    binding.phaseB.setChecked(true);
+                    binding.phaseC.setChecked(false);
+                    break;
+                case "5":
+                    binding.phaseA.setChecked(true);
+                    binding.phaseB.setChecked(false);
+                    binding.phaseC.setChecked(true);
+                    break;
+                case "6":
+                    binding.phaseA.setChecked(false);
+                    binding.phaseB.setChecked(true);
+                    binding.phaseC.setChecked(true);
+                    break;
+                case "7":
+                    binding.phaseA.setChecked(true);
+                    binding.phaseB.setChecked(true);
+                    binding.phaseC.setChecked(true);
+                    break;
             }
-
-            @Override
-            public void onFailure(@NonNull Call<UpdateDeviceModel> call, @NonNull Throwable t) {
-                Snackbar.make(binding.getRoot(), mainContext.getString(R.string.error_msg), Snackbar.LENGTH_LONG).setAction("Retry", v -> updateLineType(eqp, deviceType, deviceNumber, dbName, status, sectionId, phase, location, length)).show();
-            }
-        });
+        }
+        if (!sectionID.equals("None")) {
+            binding.sectionIdEdt.setText(sectionID);
+        }
     }
 
-    @SuppressLint("SetTextI18n")
-    private void showErrorToast(String headerText, String descriptionText) {
-        View layout = LayoutInflater.from(mainContext).inflate(R.layout.toast_layout, null);
-        TextView okBtn = layout.findViewById(R.id.okBtn);
-        TextView header = layout.findViewById(R.id.headerTv);
-        TextView description = layout.findViewById(R.id.descripTv);
-        header.setText(headerText);
-        description.setText(descriptionText);
-        okBtn.setOnClickListener(v -> {
-        });
-        Toast toast = new Toast(mainContext);
-        toast.setGravity(Gravity.FILL_HORIZONTAL | Gravity.BOTTOM, 0, 0);
-        toast.setDuration(Toast.LENGTH_LONG);
-        toast.setView(layout);
-        toast.show();
+    @Override
+    public void onSectionData(String deviceType, String deviceNumber, String cableID) {
+    }
+
+    private void resetValidationFlagsForTitle(String title) {
+        switch (title) {
+            case "Transformer":
+                Args.setIsTransformerValidate(false);
+                break;
+            case "Fuse":
+                Args.setIsFuseValidate(false);
+                break;
+            case "Breaker":
+                Args.setISBreakerValidate(false);
+                break;
+            case "Switch":
+                Args.setIsSwitchValidate(false);
+                break;
+            case "Capacitor":
+                Args.setIsCapacitorValidate(false);
+                break;
+            case "SpotLoad By Phase":
+            case "SpotLoad Three Phase":
+                Args.setIsSpotloadValidate(false);
+                break;
+        }
+    }
+
+    @Override
+    public void dismiss() {
+        new Thread(() -> {
+            try {
+                AppDatabase database = AppDatabase.getInstance(mainContext);
+                database.customerDataDao().deleteAll();
+                ListDataManager.clearData();
+                ListDataManager.clearDefaultData();
+            } catch (Exception e) {
+                Log.e("SpotLoadDatabase", "Error deleting CustomerData: " + e.getMessage(), e);
+            }
+        }).start();
+        super.dismiss();
     }
 }
-
-

@@ -119,7 +119,7 @@ public class SectionDeviceSXSTDialog extends Dialog {
         Args.deviceNumberChanged.observe((LifecycleOwner) mainContext1, deviceNumber -> {
             if (deviceNumber != null && binding != null && adapter != null) {
                 boolean hasLineTab = adapter.getTitleList().contains("Cable")
-                        || adapter.getTitleList().contains("Overhead")
+                        || adapter.getTitleList().contains("OverheadLine")
                         || adapter.getTitleList().contains("UnbalanceOverhead")
                         || adapter.getTitleList().contains("Section");
                 if (!hasLineTab) {
@@ -141,7 +141,7 @@ public class SectionDeviceSXSTDialog extends Dialog {
                         String titleStr = activeTitle.toString();
                         if (titleStr.equalsIgnoreCase("Section")
                                 || titleStr.equalsIgnoreCase("Cable")
-                                || titleStr.equalsIgnoreCase("Overhead")
+                                || titleStr.equalsIgnoreCase("OverheadLine")
                                 || titleStr.equalsIgnoreCase("UnbalanceOverhead")) {
                             binding.sectionIdEdt.setText(deviceNumber);
                         }
@@ -153,7 +153,7 @@ public class SectionDeviceSXSTDialog extends Dialog {
         Args.getSectionTypeSelection().observe((LifecycleOwner) mainContext1, selectedType -> {
             if (binding != null && adapter != null) {
                 boolean hasLineTab = adapter.getTitleList().contains("Cable")
-                        || adapter.getTitleList().contains("Overhead")
+                        || adapter.getTitleList().contains("OverheadLine")
                         || adapter.getTitleList().contains("UnbalanceOverhead")
                         || adapter.getTitleList().contains("Section");
                 if (hasLineTab) {
@@ -161,7 +161,7 @@ public class SectionDeviceSXSTDialog extends Dialog {
                     if (selectedType != null) {
                         if (selectedType.equalsIgnoreCase("Cable")) {
                             prefix = "CA_";
-                        } else if (selectedType.equalsIgnoreCase("Overhead")) {
+                        } else if (selectedType.equalsIgnoreCase("OverheadLine")) {
                             prefix = "OH_";
                         } else if (selectedType.equalsIgnoreCase("UnbalanceOverhead")) {
                             prefix = "UO_";
@@ -301,7 +301,7 @@ public class SectionDeviceSXSTDialog extends Dialog {
                 public void onTabSelected(TabLayout.Tab tab) {
                     tabPosition = tab.getPosition();
                     boolean hasLineTab = adapter.getTitleList().contains("Cable")
-                            || adapter.getTitleList().contains("Overhead")
+                            || adapter.getTitleList().contains("OverheadLine")
                             || adapter.getTitleList().contains("UnbalanceOverhead")
                             || adapter.getTitleList().contains("Section");
                     if (!hasLineTab) {
@@ -635,7 +635,7 @@ public class SectionDeviceSXSTDialog extends Dialog {
                 binding.viewPager.setCurrentItem(0, false);
             }
             boolean hasLineTab = adapter.getTitleList().contains("Cable")
-                    || adapter.getTitleList().contains("Overhead")
+                    || adapter.getTitleList().contains("OverheadLine")
                     || adapter.getTitleList().contains("UnbalanceOverhead")
                     || adapter.getTitleList().contains("Section");
             if (!hasLineTab) {
@@ -1092,7 +1092,7 @@ public class SectionDeviceSXSTDialog extends Dialog {
             try {
                 Bundle bundle = Args.getSectionParameter().getValue();
                 boolean hasLineTab = adapter.getTitleList().contains("Cable")
-                        || adapter.getTitleList().contains("Overhead")
+                        || adapter.getTitleList().contains("OverheadLine")
                         || adapter.getTitleList().contains("UnbalanceOverhead")
                         || adapter.getTitleList().contains("Section");
                 String currentSectionId = binding != null ? binding.sectionIdEdt.getText().toString().trim() : "";
@@ -1126,7 +1126,18 @@ public class SectionDeviceSXSTDialog extends Dialog {
                         UTMConverter.Result utm = UTMConverter.fromLatLon(firstPoint.getLatitude(), firstPoint.getLongitude());
                         fromNodeId = String.format(java.util.Locale.US, "%.3f_%.3f", utm.easting, utm.northing);
                     } else if (!TextUtils.isEmpty(nodeIdX) && !TextUtils.isEmpty(nodeIdY)) {
-                        fromNodeId = nodeIdX + "_" + nodeIdY;
+                        try {
+                            double xVal = Double.parseDouble(nodeIdX);
+                            double yVal = Double.parseDouble(nodeIdY);
+                            if (Math.abs(xVal) <= 180.0 && Math.abs(yVal) <= 90.0) {
+                                UTMConverter.Result utm = UTMConverter.fromLatLon(yVal, xVal);
+                                fromNodeId = String.format(java.util.Locale.US, "%.3f_%.3f", utm.easting, utm.northing);
+                            } else {
+                                fromNodeId = nodeIdX + "_" + nodeIdY;
+                            }
+                        } catch (Exception e) {
+                            fromNodeId = nodeIdX + "_" + nodeIdY;
+                        }
                     }
                 }
                 sectionData.addProperty("Username", prefManager.getUserName());
@@ -1178,8 +1189,16 @@ public class SectionDeviceSXSTDialog extends Dialog {
                         GeoPoint point = newSectionGeoPointList.get(j);
                         if (j == 0 && !TextUtils.isEmpty(nodeIdX) && !TextUtils.isEmpty(nodeIdY)) {
                             try {
-                                latArray.add(Double.parseDouble(nodeIdX));
-                                lonArray.add(Double.parseDouble(nodeIdY));
+                                double xVal = Double.parseDouble(nodeIdX);
+                                double yVal = Double.parseDouble(nodeIdY);
+                                if (Math.abs(xVal) <= 180.0 && Math.abs(yVal) <= 90.0) {
+                                    UTMConverter.Result utm = UTMConverter.fromLatLon(yVal, xVal);
+                                    latArray.add(utm.easting);
+                                    lonArray.add(utm.northing);
+                                } else {
+                                    latArray.add(xVal);
+                                    lonArray.add(yVal);
+                                }
                             } catch (Exception e) {
                                 double lat = point.getLatitude();
                                 double lon = point.getLongitude();
@@ -1255,7 +1274,7 @@ public class SectionDeviceSXSTDialog extends Dialog {
             try {
                 String sectionId = sectionData.has("SectionId") ? sectionData.get("SectionId").getAsString() : "";
                 boolean hasLineTab = adapter.getTitleList().contains("Cable")
-                        || adapter.getTitleList().contains("Overhead")
+                        || adapter.getTitleList().contains("OverheadLine")
                         || adapter.getTitleList().contains("UnbalanceOverhead")
                         || adapter.getTitleList().contains("Section");
                 if (!hasLineTab && !TextUtils.isEmpty(sectionId)) {

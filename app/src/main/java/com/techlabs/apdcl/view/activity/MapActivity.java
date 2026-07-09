@@ -3246,18 +3246,31 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
         progressBarLayout.setProcessText("Delete Section...");
         progressBarLayout.setVisibility(View.VISIBLE);
         JsonObject jsonObject = new JsonObject();
+        if (isSxstMode) {
+            try {
+                if (currentSxstId != null) {
+                    jsonObject.addProperty("id", Integer.parseInt(currentSxstId));
+                } else {
+                    jsonObject.addProperty("id", 0);
+                }
+            } catch (NumberFormatException e) {
+                jsonObject.addProperty("id", currentSxstId);
+            }
+        }
         JsonArray devicesArray = new JsonArray();
         JsonObject deviceObject = new JsonObject();
         deviceObject.addProperty("DeviceNumber", delDeviceNumber);
         deviceObject.addProperty("DeviceType", deviceType);
         deviceObject.addProperty("SectionId", delDeviceNumber);
-        deviceObject.addProperty("NodeId", nodeID);
-        deviceObject.addProperty("NetworkId", networkID);
-        deviceObject.addProperty("CYMDBNET", prefManager.getDBName());
+        if (!isSxstMode) {
+            deviceObject.addProperty("NodeId", nodeID);
+            deviceObject.addProperty("NetworkId", networkID);
+            deviceObject.addProperty("CYMDBNET", prefManager.getDBName());
+        }
         devicesArray.add(deviceObject);
         jsonObject.add("devices", devicesArray);
         ApiInterface apiInterface = RetrofitClient.getClient(MapActivity.this).create(ApiInterface.class);
-        Call<DeleteSectionModel> call = apiInterface.deleteSection(jsonObject);
+        Call<DeleteSectionModel> call = isSxstMode ? apiInterface.deleteSXSTSectionDevice(jsonObject) : apiInterface.deleteSection(jsonObject);
         call.enqueue(new Callback<DeleteSectionModel>() {
             @Override
             public void onResponse(@NonNull Call<DeleteSectionModel> call, @NonNull Response<DeleteSectionModel> response) {
@@ -3267,13 +3280,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                         DeleteSectionModel deleteSectionModel = response.body();
                         assert deleteSectionModel != null;
                         if (deleteSectionModel.getMessage() != null && deleteSectionModel.getMessage().contains("Feature Deleted Successfully")) {
-                            ErrorPdfLogger.logNewConnection(MapActivity.this, "POST", "/deletefeature/", "Feature Deleted Successfully"
-                                    + "DeviceNumber : " + delDeviceNumber
-                                    + "DeviceType : " + deviceType
-                                    + "NetworkId : " + networkID
-                                    + "NodeId : " + nodeID
-                            );
-                            if (intent.getStringArrayListExtra("NetworkId") != null) {
+                            if (intent.getStringArrayListExtra("NetworkId") != null || isSxstMode) {
                                 if (DelSection.get(delDeviceNumber) != null) {
                                     Overlay overlayToRemove = DelSection.get(delDeviceNumber);
                                     binding.map.getOverlays().remove(overlayToRemove);
@@ -3390,15 +3397,6 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                     progressBarLayout.setVisibility(View.GONE);
                     Snackbar snack = Snackbar.make(findViewById(android.R.id.content), response.message() + " - " + response.code(), Snackbar.LENGTH_SHORT);
                     snack.show();
-                    ErrorPdfLogger.logNewConnection(
-                            MapActivity.this,
-                            "POST",
-                            "/deletefeature/",
-                            "HTTP " + response.code() + " : " + response.message()
-                                    + "SectionId : " + delDeviceNumber
-                                    + "NetworkId : " + networkID
-                                    + "NodeId : " + nodeID
-                    );
                 }
             }
 
@@ -3407,12 +3405,6 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                 progressBarLayout.setVisibility(View.GONE);
                 Snackbar snack = Snackbar.make(findViewById(android.R.id.content), getString(R.string.error_msg), Snackbar.LENGTH_SHORT);
                 snack.show();
-                ErrorPdfLogger.logNewConnection(
-                        MapActivity.this,
-                        "POST",
-                        "/deletefeature/",
-                        Log.getStackTraceString(t)
-                );
                 Log.e("MapActivity", "Failed to delete section: " + t.getLocalizedMessage());
             }
         });
@@ -3436,18 +3428,31 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
         progressBarLayout.setProcessText("Delete Device...");
         progressBarLayout.setVisibility(View.VISIBLE);
         JsonObject jsonObject = new JsonObject();
+        if (isSxstMode) {
+            try {
+                if (currentSxstId != null) {
+                    jsonObject.addProperty("id", Integer.parseInt(currentSxstId));
+                } else {
+                    jsonObject.addProperty("id", 0);
+                }
+            } catch (NumberFormatException e) {
+                jsonObject.addProperty("id", currentSxstId);
+            }
+        }
         JsonArray devicesArray = new JsonArray();
         JsonObject deviceObject = new JsonObject();
         deviceObject.addProperty("DeviceNumber", delDeviceNumber);
         deviceObject.addProperty("DeviceType", deviceType);
         deviceObject.addProperty("SectionId", delDeviceNumber);
-        deviceObject.addProperty("NodeId", nodeID);
-        deviceObject.addProperty("NetworkId", networkID);
-        deviceObject.addProperty("CYMDBNET", prefManager.getDBName());
+        if (!isSxstMode) {
+            deviceObject.addProperty("NodeId", nodeID);
+            deviceObject.addProperty("NetworkId", networkID);
+            deviceObject.addProperty("CYMDBNET", prefManager.getDBName());
+        }
         devicesArray.add(deviceObject);
         jsonObject.add("devices", devicesArray);
         ApiInterface apiInterface = RetrofitClient.getClient(MapActivity.this).create(ApiInterface.class);
-        Call<DeleteSectionModel> call = apiInterface.deleteSection(jsonObject);
+        Call<DeleteSectionModel> call = isSxstMode ? apiInterface.deleteSXSTSectionDevice(jsonObject) : apiInterface.deleteSection(jsonObject);
         call.enqueue(new Callback<DeleteSectionModel>() {
             @Override
             public void onResponse(@NonNull Call<DeleteSectionModel> call, @NonNull Response<DeleteSectionModel> response) {
@@ -3457,14 +3462,8 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                         DeleteSectionModel deleteDeviceModel = response.body();
                         assert deleteDeviceModel != null;
                         if (deleteDeviceModel.getMessage() != null && deleteDeviceModel.getMessage().contains("Feature Deleted Successfully")) {
-                            ErrorPdfLogger.logNewConnection(MapActivity.this, "POST", "/deletefeature/", "Feature Deleted Successfully"
-                                    + "\nDeviceNumber : " + delDeviceNumber
-                                    + "\nDeviceType : " + deviceType
-                                    + "\nNetworkId : " + networkID
-                                    + "\nNodeId : " + nodeID
-                            );
 
-                            if (intent.getStringArrayListExtra("NetworkId") != null) {
+                            if (intent.getStringArrayListExtra("NetworkId") != null || isSxstMode) {
                                 if (DelDevice.get(delDeviceNumber) != null) {
                                     binding.map.getOverlays().remove(DelDevice.get(delDeviceNumber));
 
@@ -3539,15 +3538,6 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                     progressBarLayout.setVisibility(View.GONE);
                     Snackbar snack = Snackbar.make(findViewById(android.R.id.content), response.message() + " - " + response.code(), Snackbar.LENGTH_SHORT);
                     snack.show();
-                    ErrorPdfLogger.logNewConnection(
-                            MapActivity.this,
-                            "POST",
-                            "/deletefeature/",
-                            "HTTP " + response.code() + " : " + response.message()
-                                    + "\nSectionId : " + delDeviceNumber
-                                    + "\nNetworkId : " + networkID
-                                    + "\nNodeId : " + nodeID
-                    );
                 }
             }
 
@@ -4264,7 +4254,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                                 String initialMsg = body.get("message").getAsString();
                                 runOnUiThread(() -> progressBarLayout.setProcessText(initialMsg));
                             }
-                            
+
                         JsonObject data = body.getAsJsonObject("data");
                         if (data != null && data.has("task_id")) {
                              String taskId = data.get("task_id").getAsString();
@@ -4272,19 +4262,19 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                              boolean taskFinished = false;
                              int attempts = 0;
                              int maxAttempts = 120; // 4 minutes
-                                
+
                          while (attempts < maxAttempts && !taskFinished) {
                             try {
                                   Thread.sleep(2000);
                                   attempts++;
                                   final int currentAttempt = attempts;
-                                        
+
                                   Call<JsonObject> statusCall = apiInterface.getLoadFlowStatus(taskId);
                                   Response<JsonObject> statusResponse = statusCall.execute();
 
                             if (statusResponse.code() == 200 && statusResponse.body() != null) {
                                  JsonObject statusJson = statusResponse.body();
-                                            
+
                                  if (statusJson.has("message") && !statusJson.get("message").isJsonNull()) {
                                       String msg = statusJson.get("message").getAsString();
                                       if (msg.contains("All CYME reports saved to")) {
@@ -4295,7 +4285,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                                       } else {
                                           runOnUiThread(() -> progressBarLayout.setProcessText("Calculating (" + (currentAttempt * 2) + "s)..."));
                                      }
-                                            
+
                                      if (statusJson.has("state")) {
                                           String state = statusJson.get("state").getAsString();
                                            if (state.equalsIgnoreCase("SUCCESS")) {
@@ -4303,8 +4293,8 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                                                 if (statusJson.has("result") && !statusJson.get("result").isJsonNull()) {
                                                      JsonObject resultObj = statusJson.getAsJsonObject("result");
                                                      if (resultObj != null && resultObj.has("success") && !resultObj.get("success").getAsBoolean()) {
-                                                         final String errorMsg = (resultObj.has("message") && !resultObj.get("message").isJsonNull()) 
-                                                             ? resultObj.get("message").getAsString() 
+                                                         final String errorMsg = (resultObj.has("message") && !resultObj.get("message").isJsonNull())
+                                                             ? resultObj.get("message").getAsString()
                                                              : "Load flow analysis reported errors.";
                                                          runOnUiThread(() -> {
                                                              Config.isLoadFlow = false;
@@ -4314,10 +4304,10 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                                                          });
                                                      } else if (resultObj != null && resultObj.has("data") && !resultObj.get("data").isJsonNull()) {
                                                           JsonObject dataObj = resultObj.getAsJsonObject("data");
-                                                            
+
                                                           JsonObject loadFlowModelJson = new JsonObject();
                                                           loadFlowModelJson.add("output", dataObj);
-                                                            
+
                                                           LoadFlowModel loadFlowModel = new Gson().fromJson(loadFlowModelJson, LoadFlowModel.class);
                                                       if (loadFlowModel != null && loadFlowModel.getOutput() != null) {
                                                            runOnUiThread(() -> {
@@ -5326,7 +5316,17 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                                         && item.getGroup1().trim().equalsIgnoreCase(feederTreeNode.getGroup1Value())
                                         && item.getGroup2() != null
                                         && item.getGroup2().trim().equalsIgnoreCase(feederTreeNode.getGroupValue())) {
-                                    feederTreeNode.getChildren().add(new FeederTreeNode(item.getNetworkId().trim()));
+                                    String networkIdTrimmed = item.getNetworkId().trim();
+                                    boolean exists = false;
+                                    for (Object child : feederTreeNode.getChildren()) {
+                                        if (child instanceof FeederTreeNode && networkIdTrimmed.equalsIgnoreCase(((FeederTreeNode) child).getNetworkId())) {
+                                            exists = true;
+                                            break;
+                                        }
+                                    }
+                                    if (!exists) {
+                                        feederTreeNode.getChildren().add(new FeederTreeNode(networkIdTrimmed));
+                                    }
                                 }
                             }
                         }
@@ -10509,8 +10509,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                                 SourceOverLay.add(folderOverlay);
                                 double fromY = Double.parseDouble(object.optJSONObject("Source").getJSONArray("features").getJSONObject(0).getJSONObject("properties").getString("fromy"));
                                 double fromX = Double.parseDouble(object.optJSONObject("Source").getJSONArray("features").getJSONObject(0).getJSONObject("properties").getString("fromX"));
-                                GeoPoint latLon = UTMConversion.convert(fromX, fromY, coordinateZone);
-                                sourcePoint = new GeoPoint(latLon.getLatitude(), latLon.getLongitude());
+                                sourcePoint = new GeoPoint(fromY, fromX);
 
                                 for (int i = 0; i < continentList.size(); i++) {
                                     if (continentList.get(i).getName().contains("Feeder ID")) {
@@ -10529,8 +10528,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
 
                                 double fromY = Double.parseDouble(object.optJSONObject("Source").getJSONArray("features").getJSONObject(0).getJSONObject("properties").getString("fromy"));
                                 double fromX = Double.parseDouble(object.optJSONObject("Source").getJSONArray("features").getJSONObject(0).getJSONObject("properties").getString("fromX"));
-                                GeoPoint latLon = UTMConversion.convert(fromX, fromY, coordinateZone);
-                                sourcePoint = new GeoPoint(latLon.getLatitude(), latLon.getLongitude());
+                                sourcePoint = new GeoPoint(fromY, fromX);
 
                                 ArrayList<DType> list = new ArrayList<>();
                                 DType type;
@@ -13255,8 +13253,8 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
             }
 
             ArrayList<Object> networkChildren = new ArrayList<>();
-            networkChildren.addAll(networkItems);
             if (!feederNavigationItems.isEmpty() || !feederSearchItems.isEmpty()) {
+                networkChildren.addAll(networkItems);
                 if (currentSearchQuery.isEmpty()) {
                     networkChildren.addAll(feederNavigationItems);
                 } else {

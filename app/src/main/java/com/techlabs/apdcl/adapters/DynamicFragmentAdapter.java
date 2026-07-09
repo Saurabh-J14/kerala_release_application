@@ -53,8 +53,8 @@ public class DynamicFragmentAdapter extends FragmentStateAdapter {
     @SuppressLint("NotifyDataSetChanged")
     public boolean addFragment(@NonNull Fragment fragment, @NonNull String title) {
 
-        boolean hasSection = hasFragmentWithTitle("Section");
-        boolean addingSection = "Section".equals(title);
+        boolean hasSection = hasFragmentWithTitle("Section") || hasFragmentWithTitle("Cable") || hasFragmentWithTitle("Overhead") || hasFragmentWithTitle("UnbalanceOverhead");
+        boolean addingSection = "Section".equals(title) || "Cable".equals(title) || "Overhead".equals(title) || "UnbalanceOverhead".equals(title);
 
         if (!addingSection && !hasSection && getItemCount() > 0) {
             return false;
