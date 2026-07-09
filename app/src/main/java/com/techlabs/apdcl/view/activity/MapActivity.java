@@ -13664,6 +13664,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
         public void onLineString(Polyline polyline, KmlPlacemark kmlPlacemark, KmlLineString kmlLineString) {
             try {
                 CaSectionId.put(kmlPlacemark.getExtendedData("DeviceNumber"), polyline);
+                CaSectionId.put(kmlPlacemark.getExtendedData("SectionId"), polyline);
                 if (kmlPlacemark.getExtendedData("SectionId") != null && !kmlPlacemark.getExtendedData("SectionId").isEmpty()) {
                     CaSectionId.put(kmlPlacemark.getExtendedData("SectionId"), polyline);
                 }
@@ -13766,6 +13767,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
         public void onLineString(Polyline polyline, KmlPlacemark kmlPlacemark, KmlLineString kmlLineString) {
             try {
                 OhSectionId.put(kmlPlacemark.getExtendedData("DeviceNumber"), polyline);
+                OhSectionId.put(kmlPlacemark.getExtendedData("SectionId"), polyline);
                 if (kmlPlacemark.getExtendedData("SectionId") != null && !kmlPlacemark.getExtendedData("SectionId").isEmpty()) {
                     OhSectionId.put(kmlPlacemark.getExtendedData("SectionId"), polyline);
                 }
@@ -13864,6 +13866,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
         public void onLineString(Polyline polyline, KmlPlacemark kmlPlacemark, KmlLineString kmlLineString) {
             try {
                 UnBalSectionId.put(kmlPlacemark.getExtendedData("SectionId"), polyline);
+                UnBalSectionId.put(kmlPlacemark.getExtendedData("DeviceNumber"), polyline);
                 if (kmlPlacemark.getExtendedData("DeviceNumber") != null && !kmlPlacemark.getExtendedData("DeviceNumber").isEmpty()) {
                     UnBalSectionId.put(kmlPlacemark.getExtendedData("DeviceNumber"), polyline);
                 }
@@ -13963,6 +13966,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
             secNodeList.add(polyline);
             polyline.setRelatedObject(kmlPlacemark);
             secNodeSectionId.put(kmlPlacemark.getExtendedData("DeviceNumber"), polyline);
+            secNodeSectionId.put(kmlPlacemark.getExtendedData("SectionId"), polyline);
 
             polyline.setOnClickListener((polyline1, mapView1, eventPos) -> {
                 try {
@@ -13976,7 +13980,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                     DelDeviceNumber = kmlPlacemark.getExtendedData("DeviceNumber");
                     DelNetworkId = kmlPlacemark.getExtendedData("NetworkId");
 
-                    if (devType.equals("8")) {
+                    if (devType.equals("8") || devType.equalsIgnoreCase("Breaker")) {
                         // Breaker
                         Marker marker = breakerSectionId.get(kmlPlacemark.getExtendedData("DeviceNumber"));
                         if (marker == null) {
@@ -13998,13 +14002,21 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                             ShortCircuitBox shortCircuitBox = new ShortCircuitBox(mapView1.getContext(), (ArrayList<String>) shortCircuitList, kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("DeviceType"));
                             loadFragment(shortCircuitBox, "shortCircuitBoxTag");
                         } else {
-                            if (!isTracing && marker != null) {
-                                highlightDevice(marker, "8", kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("Location"));
+                            if (!isTracing) {
+                                highlightSection(polyline1, "23");
+                                if (marker != null) {
+                                    highlightDevice(marker, "8", kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("Location"));
+                                }
                             }
-                            BreakerDialog breakerDialog = new BreakerDialog(MapActivity.this, kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("Voltage"), kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("DeviceType"), isSxstMode, currentSxstId);
+                            BreakerDialog breakerDialog = new BreakerDialog(MapActivity.this, kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("Voltage"), kmlPlacemark.getExtendedData("DeviceNumber"), "8", isSxstMode, currentSxstId);
+                            breakerDialog.setOnDismissListener(dialogInterface -> {
+                                if (!isTracing) {
+                                    ReSetColor();
+                                }
+                            });
                             breakerDialog.show();
                         }
-                    } else if (devType.equals("5")) {
+                    } else if (devType.equals("5") || devType.equalsIgnoreCase("Transformer")) {
                         // Transformer
                         Marker marker = twoWindingTransformerSectionId.get(kmlPlacemark.getExtendedData("DeviceNumber"));
                         if (marker == null) {
@@ -14026,13 +14038,21 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                             ShortCircuitBox shortCircuitBox = new ShortCircuitBox(mapView1.getContext(), (ArrayList<String>) shortCircuitList, kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("DeviceType"));
                             loadFragment(shortCircuitBox, "shortCircuitBoxTag");
                         } else {
-                            if (!isTracing && marker != null) {
-                                highlightDevice(marker, "5", kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("Location"));
+                            if (!isTracing) {
+                                highlightSection(polyline1, "23");
+                                if (marker != null) {
+                                    highlightDevice(marker, "5", kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("Location"));
+                                }
                             }
-                            TransformerDialog transformerDialog = new TransformerDialog(MapActivity.this, kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("Voltage"), kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("DeviceType"), isSxstMode, currentSxstId);
+                            TransformerDialog transformerDialog = new TransformerDialog(MapActivity.this, kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("Voltage"), kmlPlacemark.getExtendedData("DeviceNumber"), "5", isSxstMode, currentSxstId);
+                            transformerDialog.setOnDismissListener(dialogInterface -> {
+                                if (!isTracing) {
+                                    ReSetColor();
+                                }
+                            });
                             transformerDialog.show();
                         }
-                    } else if (devType.equals("13")) {
+                    } else if (devType.equals("13") || devType.equalsIgnoreCase("Switch")) {
                         // Switch
                         Marker marker = switchSectionId.get(kmlPlacemark.getExtendedData("DeviceNumber"));
                         if (marker == null) {
@@ -14054,13 +14074,21 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                             ShortCircuitBox shortCircuitBox = new ShortCircuitBox(mapView1.getContext(), (ArrayList<String>) shortCircuitList, kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("DeviceType"));
                             loadFragment(shortCircuitBox, "shortCircuitBoxTag");
                         } else {
-                            if (!isTracing && marker != null) {
-                                highlightDevice(marker, "13", kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("Location"));
+                            if (!isTracing) {
+                                highlightSection(polyline1, "23");
+                                if (marker != null) {
+                                    highlightDevice(marker, "13", kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("Location"));
+                                }
                             }
-                            SwitchDialog switchDialog = new SwitchDialog(MapActivity.this, kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("Voltage"), kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("DeviceType"), isSxstMode, currentSxstId);
+                            SwitchDialog switchDialog = new SwitchDialog(MapActivity.this, kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("Voltage"), kmlPlacemark.getExtendedData("DeviceNumber"), "13", isSxstMode, currentSxstId);
+                            switchDialog.setOnDismissListener(dialogInterface -> {
+                                if (!isTracing) {
+                                    ReSetColor();
+                                }
+                            });
                             switchDialog.show();
                         }
-                    } else if (devType.equals("14")) {
+                    } else if (devType.equals("14") || devType.equalsIgnoreCase("Fuse")) {
                         // Fuse
                         Marker marker = fuseSectionId.get(kmlPlacemark.getExtendedData("DeviceNumber"));
                         if (marker == null) {
@@ -14082,13 +14110,21 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                             ShortCircuitBox shortCircuitBox = new ShortCircuitBox(mapView1.getContext(), (ArrayList<String>) shortCircuitList, kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("DeviceType"));
                             loadFragment(shortCircuitBox, "shortCircuitBoxTag");
                         } else {
-                            if (!isTracing && marker != null) {
-                                highlightDevice(marker, "14", kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("Location"));
+                            if (!isTracing) {
+                                highlightSection(polyline1, "23");
+                                if (marker != null) {
+                                    highlightDevice(marker, "14", kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("Location"));
+                                }
                             }
-                            FuseDialog fuseDialog = new FuseDialog(MapActivity.this, kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("Voltage"), kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("DeviceType"), isSxstMode, currentSxstId);
+                            FuseDialog fuseDialog = new FuseDialog(MapActivity.this, kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("Voltage"), kmlPlacemark.getExtendedData("DeviceNumber"), "14", isSxstMode, currentSxstId);
+                            fuseDialog.setOnDismissListener(dialogInterface -> {
+                                if (!isTracing) {
+                                    ReSetColor();
+                                }
+                            });
                             fuseDialog.show();
                         }
-                    } else if (devType.equals("17") || devType.equals("61")) {
+                    } else if (devType.equals("17") || devType.equals("61") || devType.equalsIgnoreCase("ShuntCapacitor") || devType.equalsIgnoreCase("Shunt Capacitor") || devType.toLowerCase().contains("shunt")) {
                         // Shunt Capacitor
                         Marker marker = shuntCapacitorSectionId.get(kmlPlacemark.getExtendedData("DeviceNumber"));
                         if (marker == null) {
@@ -14110,13 +14146,21 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                             ShortCircuitBox shortCircuitBox = new ShortCircuitBox(mapView1.getContext(), (ArrayList<String>) shortCircuitList, kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("DeviceType"));
                             loadFragment(shortCircuitBox, "shortCircuitBoxTag");
                         } else {
-                            if (!isTracing && marker != null) {
-                                highlightDevice(marker, "61", kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("Location"));
+                            if (!isTracing) {
+                                highlightSection(polyline1, "23");
+                                if (marker != null) {
+                                    highlightDevice(marker, "61", kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("Location"));
+                                }
                             }
-                            ShuntCapacitorDialog shuntCapacitorDialog = new ShuntCapacitorDialog(MapActivity.this, kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("Voltage"), kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("DeviceType"));
+                            ShuntCapacitorDialog shuntCapacitorDialog = new ShuntCapacitorDialog(MapActivity.this, kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("Voltage"), kmlPlacemark.getExtendedData("DeviceNumber"), "61");
+                            shuntCapacitorDialog.setOnDismissListener(dialogInterface -> {
+                                if (!isTracing) {
+                                    ReSetColor();
+                                }
+                            });
                             shuntCapacitorDialog.show();
                         }
-                    } else if (devType.equals("20")) {
+                    } else if (devType.equals("20") || devType.equalsIgnoreCase("SpotLoad") || devType.equalsIgnoreCase("Spotload")) {
                         // Spotload
                         Marker marker = spotloadSectionId.get(kmlPlacemark.getExtendedData("DeviceNumber"));
                         if (marker == null) {
@@ -14138,13 +14182,21 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                             ShortCircuitBox shortCircuitBox = new ShortCircuitBox(mapView1.getContext(), (ArrayList<String>) shortCircuitList, kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("DeviceType"));
                             loadFragment(shortCircuitBox, "shortCircuitBoxTag");
                         } else {
-                            if (!isTracing && marker != null) {
-                                highlightDevice(marker, "20", kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("Location"));
+                            if (!isTracing) {
+                                highlightSection(polyline1, "23");
+                                if (marker != null) {
+                                    highlightDevice(marker, "20", kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("Location"));
+                                }
                             }
-                            SpotLoadDialog spotLoadDialog = new SpotLoadDialog(MapActivity.this, kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("DeviceType"), isSxstMode, currentSxstId);
+                            SpotLoadDialog spotLoadDialog = new SpotLoadDialog(MapActivity.this, kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("DeviceNumber"), "20", isSxstMode, currentSxstId);
+                            spotLoadDialog.setOnDismissListener(dialogInterface -> {
+                                if (!isTracing) {
+                                    ReSetColor();
+                                }
+                            });
                             spotLoadDialog.show();
                         }
-                    } else if (devType.equals("10")) {
+                    } else if (devType.equals("10") || devType.equalsIgnoreCase("Reclosure") || devType.equalsIgnoreCase("Recloser")) {
                         // Reclosure
                         Marker marker = reclosureSectionId.get(kmlPlacemark.getExtendedData("DeviceNumber"));
                         if (marker == null) {
@@ -14166,13 +14218,21 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                             ShortCircuitBox shortCircuitBox = new ShortCircuitBox(mapView1.getContext(), (ArrayList<String>) shortCircuitList, kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("DeviceType"));
                             loadFragment(shortCircuitBox, "shortCircuitBoxTag");
                         } else {
-                            if (!isTracing && marker != null) {
-                                highlightDevice(marker, "10", kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("Location"));
+                            if (!isTracing) {
+                                highlightSection(polyline1, "23");
+                                if (marker != null) {
+                                    highlightDevice(marker, "10", kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("Location"));
+                                }
                             }
-                            RecloserDialog recloserDialog = new RecloserDialog(MapActivity.this, kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("DeviceType"), isSxstMode, currentSxstId);
+                            RecloserDialog recloserDialog = new RecloserDialog(MapActivity.this, kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("DeviceNumber"), "10", isSxstMode, currentSxstId);
+                            recloserDialog.setOnDismissListener(dialogInterface -> {
+                                if (!isTracing) {
+                                    ReSetColor();
+                                }
+                            });
                             recloserDialog.show();
                         }
-                    } else if (devType.equals("18")) {
+                    } else if (devType.equals("18") || devType.equalsIgnoreCase("Reactor")) {
                         // Reactor
                         Marker marker = reactorSectionId.get(kmlPlacemark.getExtendedData("DeviceNumber"));
                         if (marker == null) {
@@ -14194,13 +14254,21 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                             ShortCircuitBox shortCircuitBox = new ShortCircuitBox(mapView1.getContext(), (ArrayList<String>) shortCircuitList, kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("DeviceType"));
                             loadFragment(shortCircuitBox, "shortCircuitBoxTag");
                         } else {
-                            if (!isTracing && marker != null) {
-                                highlightDevice(marker, "18", kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("Location"));
+                            if (!isTracing) {
+                                highlightSection(polyline1, "23");
+                                if (marker != null) {
+                                    highlightDevice(marker, "18", kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("Location"));
+                                }
                             }
-                            ReactorDialog reactorDialog = new ReactorDialog(MapActivity.this, kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("Voltage"), kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("DeviceType"), isSxstMode, currentSxstId);
+                            ReactorDialog reactorDialog = new ReactorDialog(MapActivity.this, kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("Voltage"), kmlPlacemark.getExtendedData("DeviceNumber"), "18", isSxstMode, currentSxstId);
+                            reactorDialog.setOnDismissListener(dialogInterface -> {
+                                if (!isTracing) {
+                                    ReSetColor();
+                                }
+                            });
                             reactorDialog.show();
                         }
-                    } else if (devType.equals("41")) {
+                    } else if (devType.equals("41") || devType.equalsIgnoreCase("Wind")) {
                         // Wind
                         Marker marker = WindSectionId.get(kmlPlacemark.getExtendedData("DeviceNumber"));
                         if (marker == null) {
@@ -14222,13 +14290,21 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                             ShortCircuitBox shortCircuitBox = new ShortCircuitBox(mapView1.getContext(), (ArrayList<String>) shortCircuitList, kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("DeviceType"));
                             loadFragment(shortCircuitBox, "shortCircuitBoxTag");
                         } else {
-                            if (!isTracing && marker != null) {
-                                highlightDevice(marker, "41", kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("Location"));
+                            if (!isTracing) {
+                                highlightSection(polyline1, "23");
+                                if (marker != null) {
+                                    highlightDevice(marker, "41", kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("Location"));
+                                }
                             }
-                            WindDeviceInfoDialog windDeviceInfoDialog = new WindDeviceInfoDialog(MapActivity.this, kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("Voltage"), kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("DeviceType"), isSxstMode, currentSxstId);
+                            WindDeviceInfoDialog windDeviceInfoDialog = new WindDeviceInfoDialog(MapActivity.this, kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("Voltage"), kmlPlacemark.getExtendedData("DeviceNumber"), "41", isSxstMode, currentSxstId);
+                            windDeviceInfoDialog.setOnDismissListener(dialogInterface -> {
+                                if (!isTracing) {
+                                    ReSetColor();
+                                }
+                            });
                             windDeviceInfoDialog.show();
                         }
-                    } else if (devType.equals("80")) {
+                    } else if (devType.equals("80") || devType.equalsIgnoreCase("Battery")) {
                         // Battery
                         Marker marker = batterySectionId.get(kmlPlacemark.getExtendedData("DeviceNumber"));
                         if (marker == null) {
@@ -14250,13 +14326,21 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                             ShortCircuitBox shortCircuitBox = new ShortCircuitBox(mapView1.getContext(), (ArrayList<String>) shortCircuitList, kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("DeviceType"));
                             loadFragment(shortCircuitBox, "shortCircuitBoxTag");
                         } else {
-                            if (!isTracing && marker != null) {
-                                highlightDevice(marker, "80", kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("Location"));
+                            if (!isTracing) {
+                                highlightSection(polyline1, "23");
+                                if (marker != null) {
+                                    highlightDevice(marker, "80", kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("Location"));
+                                }
                             }
-                            BatteryDeviceInfoDialog batteryDeviceInfoDialog = new BatteryDeviceInfoDialog(MapActivity.this, kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("DeviceType"), isSxstMode, currentSxstId);
+                            BatteryDeviceInfoDialog batteryDeviceInfoDialog = new BatteryDeviceInfoDialog(MapActivity.this, kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("DeviceNumber"), "80", isSxstMode, currentSxstId);
+                            batteryDeviceInfoDialog.setOnDismissListener(dialogInterface -> {
+                                if (!isTracing) {
+                                    ReSetColor();
+                                }
+                            });
                             batteryDeviceInfoDialog.show();
                         }
-                    } else if (devType.equals("45")) {
+                    } else if (devType.equals("45") || devType.equalsIgnoreCase("Photovoltaic")) {
                         // Photovoltaic
                         Marker marker = photoVolticSystemSectionId.get(kmlPlacemark.getExtendedData("DeviceNumber"));
                         if (marker == null) {
@@ -14278,13 +14362,21 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                             ShortCircuitBox shortCircuitBox = new ShortCircuitBox(mapView1.getContext(), (ArrayList<String>) shortCircuitList, kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("DeviceType"));
                             loadFragment(shortCircuitBox, "shortCircuitBoxTag");
                         } else {
-                            if (!isTracing && marker != null) {
-                                highlightDevice(marker, "45", kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("Location"));
+                            if (!isTracing) {
+                                highlightSection(polyline1, "23");
+                                if (marker != null) {
+                                    highlightDevice(marker, "45", kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("Location"));
+                                }
                             }
-                            PhotoVoltaicSystemDialog photoVoltaicSystemDialog = new PhotoVoltaicSystemDialog(MapActivity.this, kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("DeviceType"), isSxstMode, currentSxstId);
+                            PhotoVoltaicSystemDialog photoVoltaicSystemDialog = new PhotoVoltaicSystemDialog(MapActivity.this, kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("DeviceNumber"), "45", isSxstMode, currentSxstId);
+                            photoVoltaicSystemDialog.setOnDismissListener(dialogInterface -> {
+                                if (!isTracing) {
+                                    ReSetColor();
+                                }
+                            });
                             photoVoltaicSystemDialog.show();
                         }
-                    } else if (devType.equals("1")) {
+                    } else if (devType.equals("1") || devType.equalsIgnoreCase("Overhead") || devType.equalsIgnoreCase("Overhead Line") || devType.equalsIgnoreCase("OverheadLine")) {
                         // Overhead Line
                         if (prefManager.getUserType().contains("Edit") || isSxstMode) {
                             DelSectionId = kmlPlacemark.getExtendedData("SectionId");
@@ -14306,10 +14398,15 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                             if (!isTracing) {
                                 highlightSection(polyline1, "2");
                             }
-                            OverHeadMoreInfoDialog overHeadMoreInfoDialog = new OverHeadMoreInfoDialog(MapActivity.this, kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("Voltage"), kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("DeviceType"), isSxstMode, currentSxstId);
+                            OverHeadMoreInfoDialog overHeadMoreInfoDialog = new OverHeadMoreInfoDialog(MapActivity.this, kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("Voltage"), kmlPlacemark.getExtendedData("DeviceNumber"), "2", isSxstMode, currentSxstId);
+                            overHeadMoreInfoDialog.setOnDismissListener(dialogInterface -> {
+                                if (!isTracing) {
+                                    ReSetColor();
+                                }
+                            });
                             overHeadMoreInfoDialog.show();
                         }
-                    } else if (devType.equals("2")) {
+                    } else if (devType.equals("2") || devType.equalsIgnoreCase("Cable")) {
                         // Cable
                         if (prefManager.getUserType().contains("Edit") || isSxstMode) {
                             DelSectionId = kmlPlacemark.getExtendedData("SectionId");
@@ -14331,10 +14428,15 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                             if (!isTracing) {
                                 highlightSection(polyline1, "1");
                             }
-                            CableMoreInfoDialog cableMoreInfoDialog = new CableMoreInfoDialog(MapActivity.this, kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("Voltage"), kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("DeviceType"), isSxstMode, currentSxstId);
+                            CableMoreInfoDialog cableMoreInfoDialog = new CableMoreInfoDialog(MapActivity.this, kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("Voltage"), kmlPlacemark.getExtendedData("DeviceNumber"), "1", isSxstMode, currentSxstId);
+                            cableMoreInfoDialog.setOnDismissListener(dialogInterface -> {
+                                if (!isTracing) {
+                                    ReSetColor();
+                                }
+                            });
                             cableMoreInfoDialog.show();
                         }
-                    } else if (devType.equals("24")) {
+                    } else if (devType.equals("24") || devType.equalsIgnoreCase("Unbalanced Line") || devType.equalsIgnoreCase("UnbalancedLine") || devType.equalsIgnoreCase("Unbalanced")) {
                         // Unbalanced Line
                         if (prefManager.getUserType().contains("Edit") || isSxstMode) {
                             DelSectionId = kmlPlacemark.getExtendedData("SectionId");
@@ -14354,9 +14456,14 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                             loadFragment(shortCircuitBox, "shortCircuitBoxTag");
                         } else {
                             if (!isTracing) {
-                                highlightSection(polyline1, "24");
+                                highlightSection(polyline1, "23");
                             }
-                            UnbalanceMoreInfoDialog unbalanceMoreInfoDialog = new UnbalanceMoreInfoDialog(MapActivity.this, kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("Voltage"), kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("DeviceType"), isSxstMode, currentSxstId);
+                            UnbalanceMoreInfoDialog unbalanceMoreInfoDialog = new UnbalanceMoreInfoDialog(MapActivity.this, kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("Voltage"), kmlPlacemark.getExtendedData("DeviceNumber"), "24", isSxstMode, currentSxstId);
+                            unbalanceMoreInfoDialog.setOnDismissListener(dialogInterface -> {
+                                if (!isTracing) {
+                                    ReSetColor();
+                                }
+                            });
                             unbalanceMoreInfoDialog.show();
                         }
                     }
