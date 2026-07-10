@@ -1545,18 +1545,65 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                         String deviceType = sectionType != null ? sectionType : "1";
                         String deviceDeviceType = "5";
                         Log.d("DeleteDebug", "Selected Device Number: " + DelDeviceNumber);
-                        if (breakerSectionId.containsKey(DelDeviceNumber)) {
-                            deviceDeviceType = "8"; // Circuit Breaker
-                        } else if (twoWindingTransformerSectionId.containsKey(DelDeviceNumber)) {
-                            deviceDeviceType = "5"; // Transformer
-                        } else if (fuseSectionId.containsKey(DelDeviceNumber)) {
-                            deviceDeviceType = "14"; // Fuse
-                        } else if (switchSectionId.containsKey(DelDeviceNumber)) {
-                            deviceDeviceType = "13"; // Switch
-                        } else if (shuntCapacitorSectionId.containsKey(DelDeviceNumber)) {
-                            deviceDeviceType = "17"; // Shunt Capacitor
-                        } else if (spotloadSectionId.containsKey(DelDeviceNumber)) {
-                            deviceDeviceType = "20"; // SpotLoad
+                        boolean typeFound = false;
+                        if (DelDeviceNumber != null) {
+                            Marker clickedMarker = DelDevice.get(DelDeviceNumber);
+                            if (clickedMarker != null && clickedMarker.getRelatedObject() instanceof KmlPlacemark) {
+                                KmlPlacemark placemark = (KmlPlacemark) clickedMarker.getRelatedObject();
+                                String clickedDeviceType = placemark.getExtendedData("DeviceType");
+                                if (clickedDeviceType != null && !clickedDeviceType.isEmpty()) {
+                                    clickedDeviceType = clickedDeviceType.trim().toLowerCase();
+                                    if (clickedDeviceType.equals("8") || clickedDeviceType.contains("breaker")) {
+                                        deviceDeviceType = "8";
+                                        typeFound = true;
+                                    } else if (clickedDeviceType.equals("5") || clickedDeviceType.contains("transformer")) {
+                                        deviceDeviceType = "5";
+                                        typeFound = true;
+                                    } else if (clickedDeviceType.equals("14") || clickedDeviceType.contains("fuse")) {
+                                        deviceDeviceType = "14";
+                                        typeFound = true;
+                                    } else if (clickedDeviceType.equals("13") || clickedDeviceType.contains("switch")) {
+                                        deviceDeviceType = "13";
+                                        typeFound = true;
+                                    } else if (clickedDeviceType.equals("17") || clickedDeviceType.equals("61") || clickedDeviceType.contains("capacitor")) {
+                                        deviceDeviceType = "17";
+                                        typeFound = true;
+                                    } else if (clickedDeviceType.equals("20") || clickedDeviceType.contains("spotload") || clickedDeviceType.contains("spot load")) {
+                                        deviceDeviceType = "20";
+                                        typeFound = true;
+                                    } else if (clickedDeviceType.equals("10") || clickedDeviceType.contains("reclosure") || clickedDeviceType.contains("recloser")) {
+                                        deviceDeviceType = "10";
+                                        typeFound = true;
+                                    } else if (clickedDeviceType.equals("18") || clickedDeviceType.contains("reactor")) {
+                                        deviceDeviceType = "18";
+                                        typeFound = true;
+                                    } else if (clickedDeviceType.equals("41") || clickedDeviceType.contains("wind")) {
+                                        deviceDeviceType = "41";
+                                        typeFound = true;
+                                    } else if (clickedDeviceType.equals("80") || clickedDeviceType.contains("battery")) {
+                                        deviceDeviceType = "80";
+                                        typeFound = true;
+                                    } else if (clickedDeviceType.equals("45") || clickedDeviceType.contains("photovoltaic") || clickedDeviceType.contains("photo voltic")) {
+                                        deviceDeviceType = "45";
+                                        typeFound = true;
+                                    }
+                                }
+                            }
+                        }
+                        if (!typeFound) {
+                            if (breakerSectionId.containsKey(DelDeviceNumber)) {
+                                deviceDeviceType = "8"; // Circuit Breaker
+                            } else if (twoWindingTransformerSectionId.containsKey(DelDeviceNumber)) {
+                                deviceDeviceType = "5"; // Transformer
+                            } else if (fuseSectionId.containsKey(DelDeviceNumber)) {
+                                deviceDeviceType = "14"; // Fuse
+                            } else if (switchSectionId.containsKey(DelDeviceNumber)) {
+                                deviceDeviceType = "13"; // Switch
+                            } else if (shuntCapacitorSectionId.containsKey(DelDeviceNumber)) {
+                                deviceDeviceType = "17"; // Shunt Capacitor
+                            } else if (spotloadSectionId.containsKey(DelDeviceNumber)) {
+                                deviceDeviceType = "20"; // SpotLoad
+                            }
                         }
 
                         String nodeID = nodeId != null ? nodeId : selectedNodeID != null ? selectedNodeID : "";
@@ -3280,8 +3327,16 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                         progressBarLayout.setVisibility(View.GONE);
                         DeleteSectionModel deleteSectionModel = response.body();
                         assert deleteSectionModel != null;
-                        if (deleteSectionModel.getMessage() != null && deleteSectionModel.getMessage().contains("Feature Deleted Successfully")) {
+                        if (deleteSectionModel.getMessage() != null && (deleteSectionModel.getMessage().contains("Feature Deleted Successfully") || deleteSectionModel.getMessage().toLowerCase().contains("deleted successfully"))) {
                             if (true) {
+                                if (secNodeSectionId.get(delDeviceNumber) != null) {
+                                    binding.map.getOverlays().remove(secNodeSectionId.get(delDeviceNumber));
+                                    if (sectionFolderOverLay != null) {
+                                        removeOverlay(sectionFolderOverLay, secNodeSectionId.get(delDeviceNumber));
+                                    }
+                                    secNodeList.remove(secNodeSectionId.get(delDeviceNumber));
+                                    secNodeSectionId.remove(delDeviceNumber);
+                                }
                                 if (DelSection.get(delDeviceNumber) != null) {
                                     Overlay overlayToRemove = DelSection.get(delDeviceNumber);
                                     binding.map.getOverlays().remove(overlayToRemove);
@@ -3462,11 +3517,20 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                         progressBarLayout.setVisibility(View.GONE);
                         DeleteSectionModel deleteDeviceModel = response.body();
                         assert deleteDeviceModel != null;
-                        if (deleteDeviceModel.getMessage() != null && deleteDeviceModel.getMessage().contains("Feature Deleted Successfully")) {
+                        if (deleteDeviceModel.getMessage() != null && (deleteDeviceModel.getMessage().contains("Feature Deleted Successfully") || deleteDeviceModel.getMessage().toLowerCase().contains("deleted successfully"))) {
 
                             if (intent.getStringArrayListExtra("NetworkId") != null || isSxstMode) {
                                 if (DelDevice.get(delDeviceNumber) != null) {
                                     binding.map.getOverlays().remove(DelDevice.get(delDeviceNumber));
+
+                                    if (secNodeSectionId.get(delDeviceNumber) != null) {
+                                        binding.map.getOverlays().remove(secNodeSectionId.get(delDeviceNumber));
+                                        if (sectionFolderOverLay != null) {
+                                            removeOverlay(sectionFolderOverLay, secNodeSectionId.get(delDeviceNumber));
+                                        }
+                                        secNodeList.remove(secNodeSectionId.get(delDeviceNumber));
+                                        secNodeSectionId.remove(delDeviceNumber);
+                                    }
 
                                     switch (deviceType) {
                                         case "8":
@@ -13980,6 +14044,10 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                     networkId = kmlPlacemark.getExtendedData("NetworkId");
                     nodeId = kmlPlacemark.getExtendedData("ToNodeId");
 
+                    String voltageVal = kmlPlacemark.getExtendedData("Voltage");
+                    if (voltageVal == null || voltageVal.isEmpty()) {
+                        voltageVal = defaultVoltage;
+                    }
                     if (!(devType.equals("1") || devType.equalsIgnoreCase("Overhead") || devType.equalsIgnoreCase("Overhead Line") || devType.equalsIgnoreCase("OverheadLine") ||
                           devType.equalsIgnoreCase("Overhead_Line") || devType.equals("2") || devType.equalsIgnoreCase("Cable") ||
                           devType.equals("24") || devType.equalsIgnoreCase("Unbalanced Line") || devType.equalsIgnoreCase("UnbalancedLine") || devType.equalsIgnoreCase("Unbalanced"))) {
@@ -14007,6 +14075,11 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                         if (marker != null && (prefManager.getUserType().contains("Edit") || isSxstMode)) {
                             DelDevice.put(kmlPlacemark.getExtendedData("DeviceNumber"), marker);
                         }
+                        String localVoltage = voltageVal;
+                        if (marker != null && marker.getRelatedObject() instanceof KmlPlacemark) {
+                            String mv = ((KmlPlacemark) marker.getRelatedObject()).getExtendedData("Voltage");
+                            if (mv != null && !mv.isEmpty()) localVoltage = mv;
+                        }
                         if (Config.isLoadFlow) {
                             if (!isTracing && marker != null) {
                                 highlightLoadFlowDevice(marker, "8", kmlPlacemark.getExtendedData("DeviceNumber"));
@@ -14026,7 +14099,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                                     highlightDevice(marker, "8", kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("Location"));
                                 }
                             }
-                            BreakerDialog breakerDialog = new BreakerDialog(MapActivity.this, kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("Voltage"), kmlPlacemark.getExtendedData("DeviceNumber"), "8", isSxstMode, currentSxstId);
+                            BreakerDialog breakerDialog = new BreakerDialog(MapActivity.this, kmlPlacemark.getExtendedData("NetworkId"), localVoltage, kmlPlacemark.getExtendedData("DeviceNumber"), "8", isSxstMode, currentSxstId);
                             breakerDialog.setOnDismissListener(dialogInterface -> {
                                 if (!isTracing) {
                                     ReSetColor();
@@ -14042,6 +14115,11 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                         }
                         if (marker != null && (prefManager.getUserType().contains("Edit") || isSxstMode)) {
                             DelDevice.put(kmlPlacemark.getExtendedData("DeviceNumber"), marker);
+                        }
+                        String localVoltage = voltageVal;
+                        if (marker != null && marker.getRelatedObject() instanceof KmlPlacemark) {
+                            String mv = ((KmlPlacemark) marker.getRelatedObject()).getExtendedData("Voltage");
+                            if (mv != null && !mv.isEmpty()) localVoltage = mv;
                         }
                         if (Config.isLoadFlow) {
                             if (!isTracing && marker != null) {
@@ -14062,7 +14140,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                                     highlightDevice(marker, "5", kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("Location"));
                                 }
                             }
-                            TransformerDialog transformerDialog = new TransformerDialog(MapActivity.this, kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("Voltage"), kmlPlacemark.getExtendedData("DeviceNumber"), "5", isSxstMode, currentSxstId);
+                            TransformerDialog transformerDialog = new TransformerDialog(MapActivity.this, kmlPlacemark.getExtendedData("NetworkId"), localVoltage, kmlPlacemark.getExtendedData("DeviceNumber"), "5", isSxstMode, currentSxstId);
                             transformerDialog.setOnDismissListener(dialogInterface -> {
                                 if (!isTracing) {
                                     ReSetColor();
@@ -14078,6 +14156,11 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                         }
                         if (marker != null && (prefManager.getUserType().contains("Edit") || isSxstMode)) {
                             DelDevice.put(kmlPlacemark.getExtendedData("DeviceNumber"), marker);
+                        }
+                        String localVoltage = voltageVal;
+                        if (marker != null && marker.getRelatedObject() instanceof KmlPlacemark) {
+                            String mv = ((KmlPlacemark) marker.getRelatedObject()).getExtendedData("Voltage");
+                            if (mv != null && !mv.isEmpty()) localVoltage = mv;
                         }
                         if (Config.isLoadFlow) {
                             if (!isTracing && marker != null) {
@@ -14098,7 +14181,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                                     highlightDevice(marker, "13", kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("Location"));
                                 }
                             }
-                            SwitchDialog switchDialog = new SwitchDialog(MapActivity.this, kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("Voltage"), kmlPlacemark.getExtendedData("DeviceNumber"), "13", isSxstMode, currentSxstId);
+                            SwitchDialog switchDialog = new SwitchDialog(MapActivity.this, kmlPlacemark.getExtendedData("NetworkId"), localVoltage, kmlPlacemark.getExtendedData("DeviceNumber"), "13", isSxstMode, currentSxstId);
                             switchDialog.setOnDismissListener(dialogInterface -> {
                                 if (!isTracing) {
                                     ReSetColor();
@@ -14114,6 +14197,11 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                         }
                         if (marker != null && (prefManager.getUserType().contains("Edit") || isSxstMode)) {
                             DelDevice.put(kmlPlacemark.getExtendedData("DeviceNumber"), marker);
+                        }
+                        String localVoltage = voltageVal;
+                        if (marker != null && marker.getRelatedObject() instanceof KmlPlacemark) {
+                            String mv = ((KmlPlacemark) marker.getRelatedObject()).getExtendedData("Voltage");
+                            if (mv != null && !mv.isEmpty()) localVoltage = mv;
                         }
                         if (Config.isLoadFlow) {
                             if (!isTracing && marker != null) {
@@ -14134,7 +14222,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                                     highlightDevice(marker, "14", kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("Location"));
                                 }
                             }
-                            FuseDialog fuseDialog = new FuseDialog(MapActivity.this, kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("Voltage"), kmlPlacemark.getExtendedData("DeviceNumber"), "14", isSxstMode, currentSxstId);
+                            FuseDialog fuseDialog = new FuseDialog(MapActivity.this, kmlPlacemark.getExtendedData("NetworkId"), localVoltage, kmlPlacemark.getExtendedData("DeviceNumber"), "14", isSxstMode, currentSxstId);
                             fuseDialog.setOnDismissListener(dialogInterface -> {
                                 if (!isTracing) {
                                     ReSetColor();
@@ -14150,6 +14238,11 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                         }
                         if (marker != null && (prefManager.getUserType().contains("Edit") || isSxstMode)) {
                             DelDevice.put(kmlPlacemark.getExtendedData("DeviceNumber"), marker);
+                        }
+                        String localVoltage = voltageVal;
+                        if (marker != null && marker.getRelatedObject() instanceof KmlPlacemark) {
+                            String mv = ((KmlPlacemark) marker.getRelatedObject()).getExtendedData("Voltage");
+                            if (mv != null && !mv.isEmpty()) localVoltage = mv;
                         }
                         if (Config.isLoadFlow) {
                             if (!isTracing && marker != null) {
@@ -14170,7 +14263,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                                     highlightDevice(marker, "61", kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("Location"));
                                 }
                             }
-                            ShuntCapacitorDialog shuntCapacitorDialog = new ShuntCapacitorDialog(MapActivity.this, kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("Voltage"), kmlPlacemark.getExtendedData("DeviceNumber"), "61");
+                            ShuntCapacitorDialog shuntCapacitorDialog = new ShuntCapacitorDialog(MapActivity.this, kmlPlacemark.getExtendedData("NetworkId"), localVoltage, kmlPlacemark.getExtendedData("DeviceNumber"), "61");
                             shuntCapacitorDialog.setOnDismissListener(dialogInterface -> {
                                 if (!isTracing) {
                                     ReSetColor();
@@ -14259,6 +14352,11 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                         if (marker != null && (prefManager.getUserType().contains("Edit") || isSxstMode)) {
                             DelDevice.put(kmlPlacemark.getExtendedData("DeviceNumber"), marker);
                         }
+                        String localVoltage = voltageVal;
+                        if (marker != null && marker.getRelatedObject() instanceof KmlPlacemark) {
+                            String mv = ((KmlPlacemark) marker.getRelatedObject()).getExtendedData("Voltage");
+                            if (mv != null && !mv.isEmpty()) localVoltage = mv;
+                        }
                         if (Config.isLoadFlow) {
                             if (!isTracing && marker != null) {
                                 highlightLoadFlowDevice(marker, "18", kmlPlacemark.getExtendedData("DeviceNumber"));
@@ -14278,7 +14376,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                                     highlightDevice(marker, "18", kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("Location"));
                                 }
                             }
-                            ReactorDialog reactorDialog = new ReactorDialog(MapActivity.this, kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("Voltage"), kmlPlacemark.getExtendedData("DeviceNumber"), "18", isSxstMode, currentSxstId);
+                            ReactorDialog reactorDialog = new ReactorDialog(MapActivity.this, kmlPlacemark.getExtendedData("NetworkId"), localVoltage, kmlPlacemark.getExtendedData("DeviceNumber"), "18", isSxstMode, currentSxstId);
                             reactorDialog.setOnDismissListener(dialogInterface -> {
                                 if (!isTracing) {
                                     ReSetColor();
@@ -14294,6 +14392,11 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                         }
                         if (marker != null && (prefManager.getUserType().contains("Edit") || isSxstMode)) {
                             DelDevice.put(kmlPlacemark.getExtendedData("DeviceNumber"), marker);
+                        }
+                        String localVoltage = voltageVal;
+                        if (marker != null && marker.getRelatedObject() instanceof KmlPlacemark) {
+                            String mv = ((KmlPlacemark) marker.getRelatedObject()).getExtendedData("Voltage");
+                            if (mv != null && !mv.isEmpty()) localVoltage = mv;
                         }
                         if (Config.isLoadFlow) {
                             if (!isTracing && marker != null) {
@@ -14314,7 +14417,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                                     highlightDevice(marker, "41", kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("Location"));
                                 }
                             }
-                            WindDeviceInfoDialog windDeviceInfoDialog = new WindDeviceInfoDialog(MapActivity.this, kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("Voltage"), kmlPlacemark.getExtendedData("DeviceNumber"), "41", isSxstMode, currentSxstId);
+                            WindDeviceInfoDialog windDeviceInfoDialog = new WindDeviceInfoDialog(MapActivity.this, kmlPlacemark.getExtendedData("NetworkId"), localVoltage, kmlPlacemark.getExtendedData("DeviceNumber"), "41", isSxstMode, currentSxstId);
                             windDeviceInfoDialog.setOnDismissListener(dialogInterface -> {
                                 if (!isTracing) {
                                     ReSetColor();
