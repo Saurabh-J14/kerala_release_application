@@ -13687,6 +13687,8 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
 
                     if (prefManager.getUserType().contains("Edit") || isSxstMode) {
                         DelSectionId = kmlPlacemark.getExtendedData("SectionId");
+                        DelDeviceNumber = null;
+                        if (DelDevice != null) DelDevice.clear();
                         DelSection.put(kmlPlacemark.getExtendedData("SectionId"), polyline);
                     }
 
@@ -13788,6 +13790,8 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
 
                         if (prefManager.getUserType().contains("Edit") || isSxstMode) {
                             DelSectionId = kmlPlacemark.getExtendedData("SectionId");
+                            DelDeviceNumber = null;
+                            if (DelDevice != null) DelDevice.clear();
                             DelSection.put(kmlPlacemark.getExtendedData("SectionId"), polyline);
                         }
 
@@ -13976,8 +13980,22 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                     networkId = kmlPlacemark.getExtendedData("NetworkId");
                     nodeId = kmlPlacemark.getExtendedData("ToNodeId");
 
-                    DelSectionId = kmlPlacemark.getExtendedData("SectionId");
-                    DelDeviceNumber = kmlPlacemark.getExtendedData("DeviceNumber");
+                    if (!(devType.equals("1") || devType.equalsIgnoreCase("Overhead") || devType.equalsIgnoreCase("Overhead Line") || devType.equalsIgnoreCase("OverheadLine") ||
+                          devType.equalsIgnoreCase("Overhead_Line") || devType.equals("2") || devType.equalsIgnoreCase("Cable") ||
+                          devType.equals("24") || devType.equalsIgnoreCase("Unbalanced Line") || devType.equalsIgnoreCase("UnbalancedLine") || devType.equalsIgnoreCase("Unbalanced"))) {
+                        // Point device connection line: Clear section ID so that deleteDevice runs instead of deleteSection
+                        DelSectionId = null;
+                        if (DelSection != null) DelSection.clear();
+                        DelDeviceNumber = kmlPlacemark.getExtendedData("DeviceNumber");
+                        DelSectionId = null;
+                        sectionType = null;
+                        if (DelSection != null) DelSection.clear();
+                    } else {
+                        // Line section: Set SectionId to delete the line
+                        DelSectionId = kmlPlacemark.getExtendedData("SectionId");
+                        DelDeviceNumber = null;
+                        if (DelDevice != null) DelDevice.clear();
+                    }
                     DelNetworkId = kmlPlacemark.getExtendedData("NetworkId");
 
                     if (devType.equals("8") || devType.equalsIgnoreCase("Breaker")) {
@@ -14380,6 +14398,8 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                         // Overhead Line
                         if (prefManager.getUserType().contains("Edit") || isSxstMode) {
                             DelSectionId = kmlPlacemark.getExtendedData("SectionId");
+                            DelDeviceNumber = null;
+                            if (DelDevice != null) DelDevice.clear();
                             DelSection.put(kmlPlacemark.getExtendedData("SectionId"), polyline1);
                         }
                         if (Config.isLoadFlow) {
@@ -14410,6 +14430,8 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                         // Cable
                         if (prefManager.getUserType().contains("Edit") || isSxstMode) {
                             DelSectionId = kmlPlacemark.getExtendedData("SectionId");
+                            DelDeviceNumber = null;
+                            if (DelDevice != null) DelDevice.clear();
                             DelSection.put(kmlPlacemark.getExtendedData("SectionId"), polyline1);
                         }
                         if (Config.isLoadFlow) {
@@ -14440,6 +14462,8 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                         // Unbalanced Line
                         if (prefManager.getUserType().contains("Edit") || isSxstMode) {
                             DelSectionId = kmlPlacemark.getExtendedData("SectionId");
+                            DelDeviceNumber = null;
+                            if (DelDevice != null) DelDevice.clear();
                             DelSection.put(kmlPlacemark.getExtendedData("SectionId"), polyline1);
                         }
                         if (Config.isLoadFlow) {
@@ -14741,6 +14765,9 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
 
                         if (prefManager.getUserType().contains("Edit") || isSxstMode) {
                             DelDeviceNumber = kmlPlacemark.getExtendedData("DeviceNumber");
+                            DelSectionId = null;
+                            sectionType = null;
+                            if (DelSection != null) DelSection.clear();
                             DelDevice.put(kmlPlacemark.getExtendedData("DeviceNumber"), marker);
                         }
                         networkId = kmlPlacemark.getExtendedData("NetworkId");
@@ -14934,6 +14961,9 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
 
                     if (prefManager.getUserType().contains("Edit") || isSxstMode) {
                         DelDeviceNumber = kmlPlacemark.getExtendedData("DeviceNumber");
+                        DelSectionId = null;
+                        sectionType = null;
+                        if (DelSection != null) DelSection.clear();
                         DelDevice.put(kmlPlacemark.getExtendedData("DeviceNumber"), marker);
                     }
 
@@ -15106,6 +15136,9 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
 
                     if (prefManager.getUserType().contains("Edit") || isSxstMode) {
                         DelDeviceNumber = kmlPlacemark.getExtendedData("DeviceNumber");
+                        DelSectionId = null;
+                        sectionType = null;
+                        if (DelSection != null) DelSection.clear();
                         DelDevice.put(kmlPlacemark.getExtendedData("DeviceNumber"), marker1);
                     }
                     if (Config.isLoadFlow) {
@@ -15288,6 +15321,9 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
 
                         if (prefManager.getUserType().contains("Edit") || isSxstMode) {
                             DelDeviceNumber = kmlPlacemark.getExtendedData("DeviceNumber");
+                            DelSectionId = null;
+                            sectionType = null;
+                            if (DelSection != null) DelSection.clear();
                             DelDevice.put(kmlPlacemark.getExtendedData("DeviceNumber"), marker);
                         }
 
@@ -15483,6 +15519,9 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
 
                         if (prefManager.getUserType().contains("Edit") || isSxstMode) {
                             DelDeviceNumber = kmlPlacemark.getExtendedData("DeviceNumber");
+                            DelSectionId = null;
+                            sectionType = null;
+                            if (DelSection != null) DelSection.clear();
                             DelDevice.put(kmlPlacemark.getExtendedData("DeviceNumber"), marker);
                         }
 
@@ -15839,10 +15878,10 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                 String loc = Objects.toString(kmlPlacemark.getExtendedData("Location"), "");
                 if ("1".equals(loc) || "2".equals(loc) || spLineSectionList.contains(kmlPlacemark.getExtendedData("DeviceNumber"))) {
                     marker.setIcon(new BitmapDrawable(mapView.getContext().getResources(), addPaddingToBitmap(changeBgTransparentBitmapColor(paddedBitmap, Color.BLACK), 0, 0)));
-                    marker.setRotation((float) ResponseDataUtils.calculateAngles(startY, startX, endY, endX));
+                    marker.setRotation((float) ResponseDataUtils.calculateAngles(startY, startX, endY, endX)+180);
                 } else {
                     marker.setIcon(new BitmapDrawable(mapView.getContext().getResources(), addPaddingToBitmap(changeBgTransparentBitmapColor(BitmapImg.Spotload(), Color.BLACK), 0, 70)));
-                    marker.setRotation((float) ResponseDataUtils.calculateAngles(startX, startY, endX, endY));
+                    marker.setRotation((float) ResponseDataUtils.calculateAngles(startX, startY, endX, endY)+180);
                 }
                 marker.setTitle(
                         fromNodeId + "|" + toNodeId + "|" + Objects.toString(kmlPlacemark.getExtendedData("SectionId"), "") + "|" + Objects.toString(kmlPlacemark.getExtendedData("DeviceNumber"), "") + "|" +
@@ -15858,6 +15897,9 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
 
                         if (prefManager.getUserType().contains("Edit") || isSxstMode) {
                             DelDeviceNumber = kmlPlacemark.getExtendedData("DeviceNumber");
+                            DelSectionId = null;
+                            sectionType = null;
+                            if (DelSection != null) DelSection.clear();
                             DelDevice.put(kmlPlacemark.getExtendedData("DeviceNumber"), marker);
                         }
                         if (Config.isLoadFlow) {
@@ -15876,21 +15918,6 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                             }
                         } else if (Config.isLoadAllocation) {
                             highlightDevice(marker, "20", kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("Location"));
-                           /* if (spLineSectionList.contains(kmlPlacemark.getExtendedData("DeviceNumber"))) {
-                                marker.setIcon(new BitmapDrawable(mapView.getContext().getResources(), ResponseDataUtils.addPaddingToBitmap(changeBgTransparentBitmapColor(paddedBitmap, Color.GREEN), 0, 0)));
-                                if (!secNodeSectionId.isEmpty()) {
-                                    if (secNodeSectionId.get(kmlPlacemark.getExtendedData("DeviceNumber")) != null) {
-                                        secNodeSectionId.get(kmlPlacemark.getExtendedData("DeviceNumber")).getPaint().setColor(Color.GREEN);
-                                    }
-                                }
-                            } else {
-                                marker.setIcon(new BitmapDrawable(mapView.getContext().getResources(), ResponseDataUtils.addPaddingToBitmap(changeBgTransparentBitmapColor(BitmapImg.Spotload(), Color.GREEN), 0, 35)));
-                                if (!secNodeSectionId.isEmpty()) {
-                                    if (secNodeSectionId.get(kmlPlacemark.getExtendedData("DeviceNumber")) != null) {
-                                        secNodeSectionId.get(kmlPlacemark.getExtendedData("DeviceNumber")).getPaint().setColor(Color.GREEN);
-                                    }
-                                }
-                            }*/
                             SpotLoadDialog spotLoadDialog = new SpotLoadDialog(MapActivity.this, kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("DeviceType"), isSxstMode, currentSxstId);
                             spotLoadDialog.show();
                             if (isTracing) {
@@ -15915,18 +15942,13 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                         if (CaObject.getJSONArray("features").getJSONObject(j).getJSONObject("properties").getString("SectionId").equals(kmlPlacemark.getExtendedData("SectionId")) && CaObject.getJSONArray("features").getJSONObject(j).getJSONObject("geometry").getJSONArray("coordinates").length() > 2 && kmlPlacemark.getExtendedData("Location").equals("2")) {
                             String fromY = String.valueOf(CaObject.getJSONArray("features").getJSONObject(j).getJSONObject("geometry").getJSONArray("coordinates").getJSONArray(CaObject.getJSONArray("features").getJSONObject(j).getJSONObject("geometry").getJSONArray("coordinates").length() - 2).get(0));
                             String fromX = String.valueOf(CaObject.getJSONArray("features").getJSONObject(j).getJSONObject("geometry").getJSONArray("coordinates").getJSONArray(CaObject.getJSONArray("features").getJSONObject(j).getJSONObject("geometry").getJSONArray("coordinates").length() - 2).get(1));
-//                            marker.setIcon(new BitmapDrawable(mapView.getContext().getResources(), paddedBitmap));
 
                             marker.setIcon(new BitmapDrawable(mapView.getContext().getResources(), addPaddingToBitmap(changeBgTransparentBitmapColor(BitmapImg.Spotload(), Color.BLACK), 0, 70)));
                             marker.setRotation((float) ResponseDataUtils.CalculateAng(Double.valueOf(fromY), Double.valueOf(fromX), toY_d, toX_d));
-//                            marker.setRotation((float) ResponseDataUtils.calculateAngles(Double.parseDouble(fromX), Double.parseDouble(fromY), Double.parseDouble(kmlPlacemark.getExtendedData("ToNode_X_l")), Double.parseDouble(kmlPlacemark.getExtendedData("ToNode_Y_l")))); // -90
                         } else if (CaObject.getJSONArray("features").getJSONObject(j).getJSONObject("properties").getString("SectionId").equals(kmlPlacemark.getExtendedData("SectionId")) && CaObject.getJSONArray("features").getJSONObject(j).getJSONObject("geometry").getJSONArray("coordinates").length() > 2 && !kmlPlacemark.getExtendedData("Location").equals("2")) {
                             String toY = String.valueOf(CaObject.getJSONArray("features").getJSONObject(j).getJSONObject("geometry").getJSONArray("coordinates").getJSONArray(1).get(0));
                             String toX = String.valueOf(CaObject.getJSONArray("features").getJSONObject(j).getJSONObject("geometry").getJSONArray("coordinates").getJSONArray(1).get(1));
-//                            marker.setIcon(new BitmapDrawable(mapView.getContext().getResources(), paddedBitmap));
                             marker.setIcon(new BitmapDrawable(mapView.getContext().getResources(), addPaddingToBitmap(changeBgTransparentBitmapColor(BitmapImg.Spotload(), Color.BLACK), 0, 70)));
-//                            marker.setRotation((float) ResponseDataUtils.CalculateAng(Double.valueOf(kmlPlacemark.getExtendedData("FromNode_X_l")), Double.valueOf(toX), Double.valueOf(kmlPlacemark.getExtendedData("FromNode_Y_l")), Double.valueOf(toY)) - 90);
-//                            marker.setRotation((float) ResponseDataUtils.calculateAngles(Double.parseDouble(kmlPlacemark.getExtendedData("FromNode_X_l")), Double.parseDouble(kmlPlacemark.getExtendedData("FromNode_Y_l")), Double.parseDouble(toX), Double.parseDouble(toY)));
                             marker.setRotation((float) ResponseDataUtils.CalculateAng(fromY_d, fromX_d, Double.valueOf(toY), Double.valueOf(toX)));
                         }
                     }
@@ -15936,17 +15958,13 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                         if (OhObject.getJSONArray("features").getJSONObject(k).getJSONObject("properties").getString("SectionId").equals(kmlPlacemark.getExtendedData("SectionId")) && OhObject.getJSONArray("features").getJSONObject(k).getJSONObject("geometry").getJSONArray("coordinates").length() > 2 && kmlPlacemark.getExtendedData("Location").equals("2")) {
                             String fromY = String.valueOf(OhObject.getJSONArray("features").getJSONObject(k).getJSONObject("geometry").getJSONArray("coordinates").getJSONArray(OhObject.getJSONArray("features").getJSONObject(k).getJSONObject("geometry").getJSONArray("coordinates").length() - 2).get(0));
                             String fromX = String.valueOf(OhObject.getJSONArray("features").getJSONObject(k).getJSONObject("geometry").getJSONArray("coordinates").getJSONArray(OhObject.getJSONArray("features").getJSONObject(k).getJSONObject("geometry").getJSONArray("coordinates").length() - 2).get(1));
-//                            marker.setIcon(new BitmapDrawable(mapView.getContext().getResources(), paddedBitmap));
                             marker.setIcon(new BitmapDrawable(mapView.getContext().getResources(), addPaddingToBitmap(changeBgTransparentBitmapColor(BitmapImg.Spotload(), Color.BLACK), 0, 70)));
-//                            marker.setRotation((float) ResponseDataUtils.calculateAngles(Double.valueOf(fromX), Double.valueOf(fromY), Double.valueOf(kmlPlacemark.getExtendedData("ToNode_X_l")), Double.parseDouble(kmlPlacemark.getExtendedData("ToNode_Y_l"))));
                             marker.setRotation((float) ResponseDataUtils.CalculateAng(Double.parseDouble(fromY), Double.parseDouble(fromX), toY_d, toX_d));
 
                         } else if (OhObject.getJSONArray("features").getJSONObject(k).getJSONObject("properties").getString("SectionId").equals(kmlPlacemark.getExtendedData("SectionId")) && OhObject.getJSONArray("features").getJSONObject(k).getJSONObject("geometry").getJSONArray("coordinates").length() > 2 && !kmlPlacemark.getExtendedData("Location").equals("2")) {
                             String toX = String.valueOf(OhObject.getJSONArray("features").getJSONObject(k).getJSONObject("geometry").getJSONArray("coordinates").getJSONArray(1).get(1));
                             String toY = String.valueOf(OhObject.getJSONArray("features").getJSONObject(k).getJSONObject("geometry").getJSONArray("coordinates").getJSONArray(1).get(0));
-//                            marker.setIcon(new BitmapDrawable(mapView.getContext().getResources(), paddedBitmap));
                             marker.setIcon(new BitmapDrawable(mapView.getContext().getResources(), addPaddingToBitmap(changeBgTransparentBitmapColor(BitmapImg.Spotload(), Color.BLACK), 0, 70)));
-//                            marker.setRotation((float) ResponseDataUtils.calculateAngles(Double.parseDouble(kmlPlacemark.getExtendedData("FromNode_X_l")), Double.parseDouble(kmlPlacemark.getExtendedData("FromNode_Y_l")), Double.parseDouble(toX), Double.parseDouble(toY)));
                             marker.setRotation((float) ResponseDataUtils.CalculateAng(fromY_d, fromX_d, Double.valueOf(toY), Double.valueOf(toX)));
 
                         }
@@ -16132,6 +16150,9 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
 
                     if (prefManager.getUserType().contains("Edit") || isSxstMode) {
                         DelDeviceNumber = kmlPlacemark.getExtendedData("DeviceNumber");
+                        DelSectionId = null;
+                        sectionType = null;
+                        if (DelSection != null) DelSection.clear();
                         DelDevice.put(kmlPlacemark.getExtendedData("DeviceNumber"), marker);
                     }
 
@@ -16281,6 +16302,9 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
 
                     if (prefManager.getUserType().contains("Edit") || isSxstMode) {
                         DelDeviceNumber = kmlPlacemark.getExtendedData("DeviceNumber");
+                        DelSectionId = null;
+                        sectionType = null;
+                        if (DelSection != null) DelSection.clear();
                         DelDevice.put(kmlPlacemark.getExtendedData("DeviceNumber"), marker);
                     }
 
@@ -16430,6 +16454,9 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
 
                     if (prefManager.getUserType().contains("Edit") || isSxstMode) {
                         DelDeviceNumber = kmlPlacemark.getExtendedData("DeviceNumber");
+                        DelSectionId = null;
+                        sectionType = null;
+                        if (DelSection != null) DelSection.clear();
                         DelDevice.put(kmlPlacemark.getExtendedData("DeviceNumber"), marker);
                     }
 
@@ -16582,6 +16609,9 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
 
                         if (prefManager.getUserType().contains("Edit") || isSxstMode) {
                             DelDeviceNumber = kmlPlacemark.getExtendedData("DeviceNumber");
+                            DelSectionId = null;
+                            sectionType = null;
+                            if (DelSection != null) DelSection.clear();
                             DelDevice.put(kmlPlacemark.getExtendedData("DeviceNumber"), marker);
                         }
 
