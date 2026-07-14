@@ -205,34 +205,45 @@ public class SectionDeviceSXSTDialog extends Dialog {
         }
 
         binding.phaseA.setOnCheckedChangeListener((buttonView, chk) -> {
-            if (binding.phaseB.isChecked() || binding.phaseC.isChecked() && !chk) {
-                binding.phaseA.setChecked(chk);
+            if (chk) {
                 CheckPhase();
-            } else if (!binding.phaseB.isChecked() && !binding.phaseC.isChecked() && !chk) {
-                binding.phaseA.setChecked(true);
-                CheckPhase();
+            } else {
+                if (binding.phaseB.isChecked() || binding.phaseC.isChecked()) {
+                    CheckPhase();
+                } else {
+                    binding.phaseA.setChecked(true);
+                    CheckPhase();
+                }
             }
         });
 
         binding.phaseB.setOnCheckedChangeListener((buttonView, chk) -> {
-            if (binding.phaseA.isChecked() || binding.phaseC.isChecked() && !chk) {
-                binding.phaseB.setChecked(chk);
+            if (chk) {
                 CheckPhase();
-            } else if (!binding.phaseA.isChecked() && !binding.phaseC.isChecked() && !chk) {
-                binding.phaseB.setChecked(true);
-                CheckPhase();
+            } else {
+                if (binding.phaseA.isChecked() || binding.phaseC.isChecked()) {
+                    CheckPhase();
+                } else {
+                    binding.phaseB.setChecked(true);
+                    CheckPhase();
+                }
             }
         });
 
         binding.phaseC.setOnCheckedChangeListener((buttonView, chk) -> {
-            if (binding.phaseA.isChecked() || binding.phaseB.isChecked() && !chk) {
-                binding.phaseC.setChecked(chk);
+            if (chk) {
                 CheckPhase();
-            } else if (!binding.phaseA.isChecked() && !binding.phaseB.isChecked() && !chk) {
-                binding.phaseC.setChecked(true);
-                CheckPhase();
+            } else {
+                if (binding.phaseA.isChecked() || binding.phaseB.isChecked()) {
+                    CheckPhase();
+                } else {
+                    binding.phaseC.setChecked(true);
+                    CheckPhase();
+                }
             }
         });
+
+        CheckPhase();
 
         binding.okbtn.setOnClickListener(v -> {
             for (int i = 0; i < adapter.getItemCount(); i++) {

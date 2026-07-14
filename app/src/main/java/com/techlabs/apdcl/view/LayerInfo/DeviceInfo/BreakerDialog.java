@@ -400,7 +400,7 @@ public class BreakerDialog extends Dialog {
                                 if (breaker.getOutput().getStatus().equals("0")) {
                                     binding.statusTv.setText("Connected", false);
                                 } else if (breaker.getOutput().getStatus().equals("1")) {
-                                    binding.statusTv.setText("DisConnected", false);
+                                    binding.statusTv.setText("Disconnected", false);
                                 } else {
                                     binding.statusTv.setText("By Passed", false);
                                 }

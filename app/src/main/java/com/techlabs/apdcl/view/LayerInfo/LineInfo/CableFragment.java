@@ -491,28 +491,35 @@ public class CableFragment extends Fragment {
                         }
                         idAdapter.notifyDataSetChanged();
                     } catch (Exception e) {
-                        fallbackEquipmentSpinner();
+                        cableIdList = currentLineId != null ? new String[]{currentLineId} : new String[]{"Undefined"};
+                        ArrayAdapter<String> idAdapter = new ArrayAdapter<>(mainContext, R.layout.custom_spinner, cableIdList);
+                        idAdapter.setDropDownViewResource(R.layout.custom_spinner);
+                        binding.cableIdSpinnerBar.setAdapter(idAdapter);
+                        binding.cableIdSpinnerBar.setText(currentLineId != null ? currentLineId : "Undefined", false);
+                        idAdapter.notifyDataSetChanged();
                     }
                 } else {
-                    fallbackEquipmentSpinner();
+                    cableIdList = currentLineId != null ? new String[]{currentLineId} : new String[]{"Undefined"};
+                    ArrayAdapter<String> idAdapter = new ArrayAdapter<>(mainContext, R.layout.custom_spinner, cableIdList);
+                    idAdapter.setDropDownViewResource(R.layout.custom_spinner);
+                    binding.cableIdSpinnerBar.setAdapter(idAdapter);
+                    binding.cableIdSpinnerBar.setText(currentLineId != null ? currentLineId : "Undefined", false);
+                    idAdapter.notifyDataSetChanged();
                 }
             }
 
             @Override
             public void onFailure(@NonNull Call<EquipmentModel> call, @NonNull Throwable t) {
-                fallbackEquipmentSpinner();
+                cableIdList = currentLineId != null ? new String[]{currentLineId} : new String[]{"Undefined"};
+                ArrayAdapter<String> idAdapter = new ArrayAdapter<>(mainContext, R.layout.custom_spinner, cableIdList);
+                idAdapter.setDropDownViewResource(R.layout.custom_spinner);
+                binding.cableIdSpinnerBar.setAdapter(idAdapter);
+                binding.cableIdSpinnerBar.setText(currentLineId != null ? currentLineId : "Undefined", false);
+                idAdapter.notifyDataSetChanged();
             }
         });
     }
 
-    private void fallbackEquipmentSpinner() {
-        cableIdList = currentLineId != null ? new String[]{currentLineId} : new String[]{"Undefined"};
-        ArrayAdapter<String> idAdapter = new ArrayAdapter<>(mainContext, R.layout.custom_spinner, cableIdList);
-        idAdapter.setDropDownViewResource(R.layout.custom_spinner);
-        binding.cableIdSpinnerBar.setAdapter(idAdapter);
-        binding.cableIdSpinnerBar.setText(currentLineId != null ? currentLineId : "Undefined", false);
-        idAdapter.notifyDataSetChanged();
-    }
 
     public void checkDetails() {
         binding.deviceNumbersEdt.setError(null);

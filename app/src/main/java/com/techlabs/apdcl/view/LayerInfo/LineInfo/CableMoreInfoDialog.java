@@ -78,6 +78,9 @@ public class CableMoreInfoDialog extends Dialog implements SectionCallBack {
     private String location;
     private String length;
     private String fromNodeId = "";
+    private String fromX = "0";
+    private String fromY = "0";
+
 
     public CableMoreInfoDialog(@NonNull Context context, String networkId, String voltage, String deviceNumber, String deviceType, boolean isSxstDevice, String sxstId) {
         super(context);
@@ -548,19 +551,30 @@ public class CableMoreInfoDialog extends Dialog implements SectionCallBack {
         }
         if (phase != null && networkId != null && deviceNumber != null) {
             try {
-                sectionData.addProperty("Username", prefManager.getUserName());
-                sectionData.addProperty("SectionId", binding.sectionIdEdt.getText().toString().trim());
-                sectionData.addProperty("Phase", phase);
-                sectionData.addProperty("NetworkId", networkId);
-                sectionData.addProperty("FromNodeID", fromNodeId != null ? fromNodeId : "");
-                sectionData.addProperty("Mode", "Mobile");
-                sectionData.addProperty("CYMDBNET", prefManager.getDBName());
-                JsonArray latArray = new JsonArray();
-                JsonArray lonArray = new JsonArray();
-                latArray.add(0);
-                lonArray.add(0);
-                sectionData.add("X", latArray);
-                sectionData.add("Y", lonArray);
+                if (isSxstDevice) {
+                    sectionData.addProperty("Username", prefManager.getUserName());
+                    sectionData.addProperty("NetworkId", networkId);
+                    sectionData.addProperty("SectionId", binding.sectionIdEdt.getText().toString().trim());
+                } else {
+                    sectionData.addProperty("Username", prefManager.getUserName());
+                    sectionData.addProperty("SectionId", binding.sectionIdEdt.getText().toString().trim());
+                    sectionData.addProperty("Phase", phase);
+                    sectionData.addProperty("NetworkId", networkId);
+                    sectionData.addProperty("FromNodeID", fromNodeId != null ? fromNodeId : "");
+                    sectionData.addProperty("Mode", "Mobile");
+                    sectionData.addProperty("CYMDBNET", prefManager.getDBName());
+                    JsonArray latArray = new JsonArray();
+                    JsonArray lonArray = new JsonArray();
+                    try {
+                        latArray.add(Double.parseDouble(fromX));
+                        lonArray.add(Double.parseDouble(fromY));
+                    } catch (Exception e) {
+                        latArray.add(0);
+                        latArray.add(0);
+                    }
+                    sectionData.add("X", latArray);
+                    sectionData.add("Y", lonArray);
+                }
 
                 for (int i = 0; i < adapter.getItemCount(); i++) {
                     String title = (String) adapter.getPageTitle(i);
@@ -620,6 +634,8 @@ public class CableMoreInfoDialog extends Dialog implements SectionCallBack {
         this.location = location;
         this.length = length;
         this.fromNodeId = fromNodeId;
+        this.fromX = fromX;
+        this.fromY = fromY;
         if (binding == null) {
             return;
         }

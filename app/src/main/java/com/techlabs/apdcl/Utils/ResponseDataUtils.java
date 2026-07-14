@@ -290,6 +290,18 @@ public class ResponseDataUtils {
         return 0.0;
     }
 
+    public static String getSafeDoubleString(JsonObject obj, String key) {
+        double val = getSafeDouble(obj, key);
+        if (val == 0.0) {
+            return "00";
+        }
+        if (val == (long) val) {
+            return String.valueOf((long) val);
+        }
+        return String.valueOf(val);
+    }
+
+
     public static Bitmap addPaddingFeaturesToBitmap(Bitmap originalBitmap, int leftPadding, int topPadding, int rightPadding, int bottomPadding) {
         // 1. Calculate the new dimensions including all four sides of padding
         int newWidth = originalBitmap.getWidth() + leftPadding + rightPadding;

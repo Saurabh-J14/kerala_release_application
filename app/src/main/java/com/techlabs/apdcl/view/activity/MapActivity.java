@@ -3434,6 +3434,100 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                                         shortCircuitSectionId = null;
                                     }
 
+                                     // Remove connected devices from the map and list views
+                                     String[] deviceTypes = {"8", "5", "14", "13", "17", "20", "10", "18", "41", "80", "45"};
+                                     for (String devType : deviceTypes) {
+                                         Map<String, Marker> sectionIdMap = null;
+                                         List<Marker> deviceList = null;
+                                         FolderOverlay folderOverlay = null;
+
+                                         switch (devType) {
+                                             case "8":
+                                                 sectionIdMap = breakerSectionId;
+                                                 deviceList = breakerList;
+                                                 folderOverlay = CircuitBreakerOverLay;
+                                                 break;
+                                             case "5":
+                                                 sectionIdMap = twoWindingTransformerSectionId;
+                                                 deviceList = twoWindingTransformerList;
+                                                 folderOverlay = TwoWindingTransferOverLay;
+                                                 break;
+                                             case "14":
+                                                 sectionIdMap = fuseSectionId;
+                                                 deviceList = fuseList;
+                                                 folderOverlay = FuseOverLay;
+                                                 break;
+                                             case "13":
+                                                 sectionIdMap = switchSectionId;
+                                                 deviceList = switchedList;
+                                                 folderOverlay = SwitchOverLay;
+                                                 break;
+                                             case "17":
+                                                 sectionIdMap = shuntCapacitorSectionId;
+                                                 deviceList = capacitorList;
+                                                 folderOverlay = ShuntCapacitorOverLay;
+                                                 break;
+                                             case "20":
+                                                 sectionIdMap = spotloadSectionId;
+                                                 deviceList = spotLoadList;
+                                                 folderOverlay = SpotLoadOverLay;
+                                                 break;
+                                             case "10":
+                                                 sectionIdMap = reclosureSectionId;
+                                                 deviceList = reclosureList;
+                                                 folderOverlay = ReclosureOverLay;
+                                                 break;
+                                             case "18":
+                                                 sectionIdMap = reactorSectionId;
+                                                 deviceList = reactorList;
+                                                 folderOverlay = ReactorOverLay;
+                                                 break;
+                                             case "41":
+                                                 sectionIdMap = WindSectionId;
+                                                 deviceList = WindList;
+                                                 folderOverlay = WindOverLay;
+                                                 break;
+                                             case "80":
+                                                 sectionIdMap = batterySectionId;
+                                                 deviceList = batteryList;
+                                                 folderOverlay = BatteryOverLay;
+                                                 break;
+                                             case "45":
+                                                 sectionIdMap = photoVolticSystemSectionId;
+                                                 deviceList = photoVolticSystemList;
+                                                 folderOverlay = PhotoVoltaicOverLay;
+                                                 break;
+                                         }
+
+                                         if (sectionIdMap != null && sectionIdMap.containsKey(delDeviceNumber)) {
+                                             Marker devMarker = sectionIdMap.get(delDeviceNumber);
+                                             if (devMarker != null) {
+                                                 binding.map.getOverlays().remove(devMarker);
+                                                 if (folderOverlay != null) {
+                                                     removeOverlay(folderOverlay, devMarker);
+                                                 }
+                                                 if (deviceList != null) {
+                                                     deviceList.remove(devMarker);
+                                                 }
+                                                 sectionIdMap.remove(delDeviceNumber);
+
+                                                 if (devMarker.getRelatedObject() instanceof KmlPlacemark) {
+                                                     KmlPlacemark placemark = (KmlPlacemark) devMarker.getRelatedObject();
+                                                     String devNo = placemark.getExtendedData("DeviceNumber");
+                                                     if (devNo != null) {
+                                                         DelDevice.remove(devNo);
+                                                         sectionIdMap.remove(devNo);
+                                                         updateContinentList(devNo, devType);
+                                                     }
+                                                 }
+
+                                                 if (previousSelectedDevice != null && previousSelectedDevice.equals(devMarker)) {
+                                                     previousSelectedDevice = null;
+                                                     sectionType = null;
+                                                 }
+                                             }
+                                         }
+                                     }
                                     updateContinentList(delDeviceNumber, deviceType);
                                     DelSection.remove(delDeviceNumber);
                                     DelSectionId = null;
@@ -13213,12 +13307,32 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                 dTypeTv.setText("");
                 img.setVisibility(View.VISIBLE);
                 img.setRotation(expandedKeys.contains(key) ? 90f : 0f);
-                recyclerView.setAdapter(new NestedDeviceAdapter(new ArrayList<>(feederTreeNode.getChildren()), key, false));
+
+                NestedDeviceAdapter nestedAdapter = null;
+                if (recyclerView.getAdapter() instanceof NestedDeviceAdapter) {
+                    nestedAdapter = (NestedDeviceAdapter) recyclerView.getAdapter();
+                }
+                if (nestedAdapter == null) {
+                    nestedAdapter = new NestedDeviceAdapter(new ArrayList<>(feederTreeNode.getChildren()), key, false);
+                    recyclerView.setAdapter(nestedAdapter);
+                } else {
+                    nestedAdapter.updateItems(new ArrayList<>(feederTreeNode.getChildren()));
+                }
+
                 recyclerView.setVisibility(expandedKeys.contains(key) ? View.VISIBLE : View.GONE);
                 childContainer.setOnClickListener(view -> {
                     if (!feederTreeNode.isChildrenLoaded()) {
                         getFeederGroupData(feederTreeNode, () -> {
-                            recyclerView.setAdapter(new NestedDeviceAdapter(new ArrayList<>(feederTreeNode.getChildren()), key, false));
+                            NestedDeviceAdapter nestedAdapterLambda = null;
+                            if (recyclerView.getAdapter() instanceof NestedDeviceAdapter) {
+                                nestedAdapterLambda = (NestedDeviceAdapter) recyclerView.getAdapter();
+                            }
+                            if (nestedAdapterLambda == null) {
+                                nestedAdapterLambda = new NestedDeviceAdapter(new ArrayList<>(feederTreeNode.getChildren()), key, false);
+                                recyclerView.setAdapter(nestedAdapterLambda);
+                            } else {
+                                nestedAdapterLambda.updateItems(new ArrayList<>(feederTreeNode.getChildren()));
+                            }
                             expandedKeys.add(key);
                             recyclerView.setVisibility(View.VISIBLE);
                             img.animate().rotation(90f).setDuration(180).start();
@@ -13242,7 +13356,18 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                 img.setVisibility(View.VISIBLE);
                 img.setRotation(expanded ? 90f : 0f);
                 boolean isSourceNodeGroup = continent.getName() != null && continent.getName().toLowerCase().contains("source");
-                recyclerView.setAdapter(new NestedDeviceAdapter(new ArrayList<>(continent.getDeviceList()), key, isSourceNodeGroup));
+
+                NestedDeviceAdapter nestedAdapter = null;
+                if (recyclerView.getAdapter() instanceof NestedDeviceAdapter) {
+                    nestedAdapter = (NestedDeviceAdapter) recyclerView.getAdapter();
+                }
+                if (nestedAdapter == null) {
+                    nestedAdapter = new NestedDeviceAdapter(new ArrayList<>(continent.getDeviceList()), key, isSourceNodeGroup);
+                    recyclerView.setAdapter(nestedAdapter);
+                } else {
+                    nestedAdapter.updateItems(new ArrayList<>(continent.getDeviceList()));
+                }
+
                 recyclerView.setVisibility(expanded ? View.VISIBLE : View.GONE);
                 childContainer.setOnClickListener(view -> {
                     if (expandedKeys.contains(key)) {
@@ -13263,6 +13388,14 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
         @Override
         public boolean isChildSelectable(int groupPosition, int childPosition) {
             return false;
+        }
+
+        @Override
+        public void notifyDataSetChanged() {
+            this.originalList.clear();
+            this.originalList.addAll(continentList);
+            buildSections(getFilteredContinents(currentSearchQuery));
+            super.notifyDataSetChanged();
         }
 
         public void filterData(String query) {
