@@ -257,8 +257,8 @@ public class SpotLoadDialog extends Dialog {
         binding.customDetails.setOnClickListener(v -> {
             if (!binding.spNumberTv.getText().toString().trim().isEmpty()) {
                 if (customerData != null && !customerData.isEmpty()) {
-                    CustomerDetailsDialog custombtnDialog = new CustomerDetailsDialog(mainContext,  customerData, deviceNumber, location, loadType, sectionId, fromNodeId, networkId, phase, isSxstDevice, sxstId);
-                    custombtnDialog.setOnDismissListener(new DialogInterface.OnDismissListener() {
+                    CustomerDetailsDialog customerDetailsDialog = new CustomerDetailsDialog(mainContext,  customerData, deviceNumber, location, loadType, sectionId, fromNodeId, networkId, phase, isSxstDevice, sxstId);
+                    customerDetailsDialog.setOnDismissListener(new DialogInterface.OnDismissListener() {
                         @Override
                         public void onDismiss(DialogInterface dialog) {
                             if (binding != null && ResponseDataUtils.checkInternetConnectionAndInternetAccess(getContext())) {
@@ -266,7 +266,7 @@ public class SpotLoadDialog extends Dialog {
                             }
                         }
                     });
-                    custombtnDialog.show();
+                    customerDetailsDialog.show();
                 }
             }
         });
@@ -508,32 +508,6 @@ public class SpotLoadDialog extends Dialog {
                             if (spotLoad.getOutput().get(0).getCustomerData() != null) {
                                 binding.customerNum.setText(spotLoad.getOutput().get(0).getNumberOfCustomer().toString());
                             }
-/*
-                            if (spotLoad.getOutput().get(0).getCustomerData() != null) {
-                                String numberOfCustomer = spotLoad.getOutput().get(0).getNumberOfCustomer();
-                                double totalCount = 0.0d;
-                                for (SpotLoad.Output.CustomerData customerData : spotLoad.getOutput().get(0).getCustomerData()) {
-                                    if (customerData == null || customerData.getCustomerCount() == null) {
-                                        continue;
-                                    }
-                                    try {
-                                        totalCount += customerData.getCustomerCount().get1() != null ? Double.parseDouble(customerData.getCustomerCount().get1().trim()) : 0.0d;
-                                        totalCount += customerData.getCustomerCount().get2() != null ? Double.parseDouble(customerData.getCustomerCount().get2().trim()) : 0.0d;
-                                        totalCount += customerData.getCustomerCount().get3() != null ? Double.parseDouble(customerData.getCustomerCount().get3().trim()) : 0.0d;
-                                        totalCount += customerData.getCustomerCount().get7() != null ? Double.parseDouble(customerData.getCustomerCount().get7().trim()) : 0.0d;
-                                    } catch (NumberFormatException ignored) {
-                                    }
-                                }
-                                long roundedTotal = Math.round(totalCount);
-                                if (Math.abs(totalCount - roundedTotal) < 0.0001d) {
-                                    binding.customerNum.setText(String.valueOf(roundedTotal));
-                                } else if (numberOfCustomer != null && !numberOfCustomer.trim().isEmpty()) {
-                                    binding.customerNum.setText(numberOfCustomer.trim());
-                                } else {
-                                    binding.customerNum.setText(String.valueOf(totalCount));
-                                }
-                            }
-*/
 
                             if (spotLoad.getOutput().get(0).getLocation() != null) {
                                 if (spotLoad.getOutput().get(0).getLocation() == 1) {

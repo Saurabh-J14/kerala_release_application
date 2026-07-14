@@ -37,11 +37,13 @@ import retrofit2.Retrofit;
 
 public class FuseDialogFragment extends Fragment {
 
-    private final String[] locations = {"At FromNode", "At ToNode"};
+    private final String[] locations = {"At FromNode", "At ToNode", "At Middle"};
     private final String[] status = {"Connected", "DisConnected"};
+    private final String[] states = {"Closed", "Open"};
     private final String networkId;
     private final int location;
     private final String uploadId;
+
     private FragmentFuseDialogBinding binding;
     private PrefManager prefManager;
     private String voltage;
@@ -84,17 +86,49 @@ public class FuseDialogFragment extends Fragment {
 
         ArrayAdapter<String> statusAdapters = new ArrayAdapter<>(requireActivity(), R.layout.custom_spinner, status);
         binding.statusSpinnersBar.setAdapter(statusAdapters);
+        binding.statusSpinnersBar.setText("Connected", false);
+        binding.statusSpinnersBar.setThreshold(0);
+        binding.statusSpinnersBar.setOnTouchListener((v, event) -> {
+            if (binding.statusSpinnersBar.getAdapter() != null) {
+                binding.statusSpinnersBar.showDropDown();
+            }
+            return false;
+        });
+
+        ArrayAdapter<String> stateAdapter = new ArrayAdapter<>(requireActivity(), R.layout.custom_spinner, states);
+        binding.stateSpinnerBar.setAdapter(stateAdapter);
+        binding.stateSpinnerBar.setText("Closed", false);
+        binding.stateSpinnerBar.setThreshold(0);
+        binding.stateSpinnerBar.setOnTouchListener((v, event) -> {
+            if (binding.stateSpinnerBar.getAdapter() != null) {
+                binding.stateSpinnerBar.showDropDown();
+            }
+            return false;
+        });
 
         ArrayAdapter<String> locationAdapters = new ArrayAdapter<>(requireActivity(), R.layout.custom_spinner, locations);
         binding.locationSpinnersBar.setAdapter(locationAdapters);
-
-        if (location != 0) {
-            if (location == 1) {
-                binding.locationSpinnersBar.setSelection(0);
-            } else {
-                binding.locationSpinnersBar.setSelection(1);
+        binding.locationSpinnersBar.setThreshold(0);
+        binding.locationSpinnersBar.setOnTouchListener((v, event) -> {
+            if (binding.locationSpinnersBar.getAdapter() != null) {
+                binding.locationSpinnersBar.showDropDown();
             }
+            return false;
+        });
+
+        if (location == -1) {
+            binding.locationSpinnersBar.setText("At Middle", false);
+            binding.locationSpinnersBar.setEnabled(false);
+        } else if (location != 0) {
+            if (location == 1) {
+                binding.locationSpinnersBar.setText("At FromNode", false);
+            } else {
+                binding.locationSpinnersBar.setText("At ToNode", false);
+            }
+        } else {
+            binding.locationSpinnersBar.setText("At FromNode", false);
         }
+
 
         if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(requireContext())) {
             getFuseEquipment("Fuse", voltage);
@@ -224,22 +258,33 @@ public class FuseDialogFragment extends Fragment {
         if (isCancel) {
             focusView.requestFocus();
         } else {
-            if (binding != null && binding.deviceNumbersEdt.getText() != null && binding.locationSpinnersBar.getSelectedItem() != null && binding.statusSpinnersBar.getSelectedItem() != null && binding.equipIdSpinnerBar.getText() != null && !TextUtils.isEmpty(binding.equipIdSpinnerBar.getText())) {
+            if (binding != null && binding.deviceNumbersEdt.getText() != null && binding.locationSpinnersBar.getText() != null && !TextUtils.isEmpty(binding.locationSpinnersBar.getText()) && binding.statusSpinnersBar.getText() != null && !TextUtils.isEmpty(binding.statusSpinnersBar.getText()) && binding.stateSpinnerBar.getText() != null && !TextUtils.isEmpty(binding.stateSpinnerBar.getText()) && binding.equipIdSpinnerBar.getText() != null && !TextUtils.isEmpty(binding.equipIdSpinnerBar.getText())) {
                 Bundle bundle = new Bundle();
                 bundle.putString("DeviceNumber", binding.deviceNumbersEdt.getText().toString().trim());
                 bundle.putString("DeviceType", "Fuse");
-                if (binding.locationSpinnersBar.getSelectedItem().toString().equals("At ToNode")) {
+                String selectedLoc = binding.locationSpinnersBar.getText().toString().trim();
+                if (selectedLoc.equals("At ToNode")) {
                     bundle.putString("Location", "2");
+                } else if (selectedLoc.equals("At Middle")) {
+                    bundle.putString("Location", "0");
                 } else {
                     bundle.putString("Location", "1");
                 }
 
-                String selectedStatus = String.valueOf(binding.statusSpinnersBar.getSelectedItem()).trim();
+                String selectedStatus = binding.statusSpinnersBar.getText().toString().trim();
                 bundle.putString("Status", selectedStatus.equalsIgnoreCase("Connected") ? "0" : "1");
+
+                String selectedState = binding.stateSpinnerBar.getText().toString().trim();
+                if (selectedState.equalsIgnoreCase("Open")) {
+                    bundle.putString("ClosedPhase", "0");
+                } else {
+                    bundle.putString("ClosedPhase", "7");
+                }
 
                 bundle.putString("EquipmentID", binding.equipIdSpinnerBar.getText().toString());
                 Args.setFuseParameter(bundle);
             }
+
         }
     }
 

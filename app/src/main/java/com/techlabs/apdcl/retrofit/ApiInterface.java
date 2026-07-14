@@ -294,4 +294,9 @@ public interface ApiInterface {
     @POST("SXST/SXSTDeleteFeature/")
     Call<DeleteSectionModel> deleteSXSTSectionDevice(@Body JsonObject jsonObject);
 
+    @POST("SXST/SXSTDeleteFeature/")
+    Call<DeleteSectionModel> deleteSXSTCustomer(@Body JsonObject jsonObject);
+
+    Call<ConnectedDevicesModel> getConnectedDevices(@Url String url, @Body JsonObject requestData);
+
 }

@@ -405,7 +405,7 @@ public class SectionDeviceSXSTDialog extends Dialog {
                                 if (adapter.getItemCount() < 1) {
                                     menuItem.setChecked(!menuItem.isChecked());
 
-                                    TransformerDialogFragment transformerDialogFragment = new TransformerDialogFragment(networkId, 0, voltage, uploadId);
+                                    TransformerDialogFragment transformerDialogFragment = new TransformerDialogFragment(networkId, -1, voltage, uploadId);
                                     adapter.addFragment(transformerDialogFragment, "Transformer");
                                     binding.viewPager.setAdapter(adapter);
                                     viewPager.requestLayout();
@@ -428,7 +428,7 @@ public class SectionDeviceSXSTDialog extends Dialog {
                             } else {
                                 if (adapter.getItemCount() < 1) {
                                     menuItem.setChecked(!menuItem.isChecked());
-                                    adapter.addFragment(new FuseDialogFragment(networkId, 0, voltage, uploadId), "Fuse");
+                                    adapter.addFragment(new FuseDialogFragment(networkId, -1, voltage, uploadId), "Fuse");
                                     binding.viewPager.setAdapter(adapter);
                                     viewPager.requestLayout();
                                     adapter.notifyDataSetChanged();
@@ -451,7 +451,7 @@ public class SectionDeviceSXSTDialog extends Dialog {
                             } else {
                                 if (adapter.getItemCount() < 1) {
                                     menuItem.setChecked(!menuItem.isChecked());
-                                    adapter.addFragment(new BreakerDialogFragment(networkId, 0, voltage, uploadId), "Breaker");
+                                    adapter.addFragment(new BreakerDialogFragment(networkId, -1, voltage, uploadId), "Breaker");
                                     binding.viewPager.setAdapter(adapter);
                                     viewPager.requestLayout();
                                     adapter.notifyDataSetChanged();
@@ -476,7 +476,7 @@ public class SectionDeviceSXSTDialog extends Dialog {
                             } else {
                                 if (adapter.getItemCount() < 1) {
                                     menuItem.setChecked(!menuItem.isChecked());
-                                    adapter.addFragment(new SwitchDialogFragment(networkId, 0, voltage, uploadId), "Switch");
+                                    adapter.addFragment(new SwitchDialogFragment(networkId, -1, voltage, uploadId), "Switch");
                                     binding.viewPager.setAdapter(adapter);
                                     viewPager.requestLayout();
                                     adapter.notifyDataSetChanged();
@@ -592,7 +592,7 @@ public class SectionDeviceSXSTDialog extends Dialog {
                             } else {
                                 if (adapter.getItemCount() < 1) {
                                     menuItem.setChecked(!menuItem.isChecked());
-                                    adapter.addFragment(new CapacitorDialogFragment(networkId, 0, voltage), "Capacitor");
+                                    adapter.addFragment(new CapacitorDialogFragment(networkId, -1, voltage), "Capacitor");
                                     binding.viewPager.setAdapter(adapter);
                                     viewPager.requestLayout();
                                     adapter.notifyDataSetChanged();

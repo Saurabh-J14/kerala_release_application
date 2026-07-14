@@ -427,8 +427,18 @@ public class CableMoreInfoDialog extends Dialog implements SectionCallBack {
                         switchObject.addProperty("DeviceNumber", bundle.getString("DeviceNumber"));
                         switchObject.addProperty("DeviceType", bundle.getString("DeviceType"));
                         switchObject.addProperty("Location", bundle.getString("Location"));
+                        try {
+                            switchObject.addProperty("Length", Integer.parseInt(bundle.getString("Length", "0")));
+                        } catch (Exception e) {
+                            switchObject.addProperty("Length", 0);
+                        }
                         switchObject.addProperty("ConnectionStatus", bundle.getString("ConnectionStatus"));
                         switchObject.addProperty("EquipmentId", bundle.getString("EquipmentId"));
+                        try {
+                            switchObject.addProperty("ClosedPhase", Integer.parseInt(bundle.getString("ClosedPhase", "7")));
+                        } catch (Exception e) {
+                            switchObject.addProperty("ClosedPhase", 7);
+                        }
                         deviceArray.add(switchObject);
                         sendData();
                     } else {
@@ -449,8 +459,18 @@ public class CableMoreInfoDialog extends Dialog implements SectionCallBack {
                         fuseObject.addProperty("DeviceNumber", bundle.getString("DeviceNumber"));
                         fuseObject.addProperty("DeviceType", bundle.getString("DeviceType"));
                         fuseObject.addProperty("Location", bundle.getString("Location"));
+                        try {
+                            fuseObject.addProperty("Length", Integer.parseInt(bundle.getString("Length", "0")));
+                        } catch (Exception e) {
+                            fuseObject.addProperty("Length", 0);
+                        }
                         fuseObject.addProperty("Status", bundle.getString("Status"));
                         fuseObject.addProperty("EquipmentID", bundle.getString("EquipmentID"));
+                        try {
+                            fuseObject.addProperty("ClosedPhase", Integer.parseInt(bundle.getString("ClosedPhase", "7")));
+                        } catch (Exception e) {
+                            fuseObject.addProperty("ClosedPhase", 7);
+                        }
                         deviceArray.add(fuseObject);
                         sendData();
                     } else {
@@ -471,6 +491,11 @@ public class CableMoreInfoDialog extends Dialog implements SectionCallBack {
                         transformerObject.addProperty("DeviceNumber", bundle.getString("DeviceNumber"));
                         transformerObject.addProperty("DeviceType", bundle.getString("DeviceType"));
                         transformerObject.addProperty("Location", bundle.getString("Location"));
+                        try {
+                            transformerObject.addProperty("Length", Integer.parseInt(bundle.getString("Length", "0")));
+                        } catch (Exception e) {
+                            transformerObject.addProperty("Length", 0);
+                        }
                         transformerObject.addProperty("Status", bundle.getString("Status"));
                         transformerObject.addProperty("EquipmentID", bundle.getString("EquipmentID"));
                         transformerObject.addProperty("DTCName", bundle.getString("dtName"));
@@ -494,6 +519,11 @@ public class CableMoreInfoDialog extends Dialog implements SectionCallBack {
                         capacitorObject.addProperty("DeviceNumber", bundle.getString("DeviceNumber"));
                         capacitorObject.addProperty("DeviceType", bundle.getString("DeviceType"));
                         capacitorObject.addProperty("Location", bundle.getString("Location"));
+                        try {
+                            capacitorObject.addProperty("Length", Integer.parseInt(bundle.getString("Length", "0")));
+                        } catch (Exception e) {
+                            capacitorObject.addProperty("Length", 0);
+                        }
                         capacitorObject.addProperty("Status", bundle.getString("Status"));
                         capacitorObject.addProperty("EquipmentID", bundle.getString("EquipmentID"));
                         deviceArray.add(capacitorObject);
@@ -519,6 +549,11 @@ public class CableMoreInfoDialog extends Dialog implements SectionCallBack {
                         spotLoadObject.addProperty("PhaseType", bundle.getString("PhaseType"));
                         if (bundle.getString("LoadValue") != null) {
                             spotLoadObject.addProperty("LoadValueType", bundle.getString("LoadValue"));
+                        }
+                        try {
+                            spotLoadObject.addProperty("Length", Integer.parseInt(bundle.getString("Length", "0")));
+                        } catch (Exception e) {
+                            spotLoadObject.addProperty("Length", 0);
                         }
                         JsonArray jsonArray1 = new JsonArray();
                         if (!ListDataManager.getData().isEmpty()) {
