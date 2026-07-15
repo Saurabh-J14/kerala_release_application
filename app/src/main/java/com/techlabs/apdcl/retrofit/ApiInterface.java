@@ -1,6 +1,7 @@
 package com.techlabs.apdcl.retrofit;
 
 import com.google.gson.JsonObject;
+import com.techlabs.apdcl.models.ConnectedDevicesModel;
 import com.techlabs.apdcl.models.ConsumerModel;
 import com.techlabs.apdcl.models.DashBoardModel;
 import com.techlabs.apdcl.models.DeleteFeature;
@@ -130,6 +131,9 @@ public interface ApiInterface {
 
     @POST("LayermodelInfo/")
     Call<PhotoVoltaic> getPhotoVoltaicData(@Body JsonObject jsonObject);
+
+    @POST("LayermodelInfo/")
+    Call<ConnectedDevicesModel> getConnectedDevices(@Body JsonObject jsonObject);
 
     @POST("networkzoomtolayer/")
     Call<ZoomToLayer> getNetworkZoomToLayer(@Body JsonObject jsonObject);
@@ -297,6 +301,6 @@ public interface ApiInterface {
     @POST("SXST/SXSTDeleteFeature/")
     Call<DeleteSectionModel> deleteSXSTCustomer(@Body JsonObject jsonObject);
 
-    Call<ConnectedDevicesModel> getConnectedDevices(@Url String url, @Body JsonObject requestData);
-
+    @POST("SXST/SSXT_LayermodelInfo/")
+    Call<ConnectedDevicesModel> getSXSTConnectedDevices(@Body JsonObject jsonObject);
 }

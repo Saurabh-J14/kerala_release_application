@@ -9,6 +9,17 @@ import android.util.Log;
 import android.view.MenuItem;
 import android.view.View;
 import android.view.WindowManager;
+import com.techlabs.apdcl.models.ConnectedDevicesModel;
+import com.techlabs.apdcl.retrofit.ApiInterface;
+import com.techlabs.apdcl.retrofit.RetrofitClient;
+import com.airbnb.lottie.LottieAnimationView;
+import android.view.Window;
+import android.widget.Button;
+import com.techlabs.apdcl.Utils.ResponseDataUtils;
+import retrofit2.Call;
+import retrofit2.Callback;
+import retrofit2.Response;
+import retrofit2.Retrofit;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.widget.PopupMenu;
@@ -32,6 +43,7 @@ import com.techlabs.apdcl.Utils.SectionCallBack;
 import com.techlabs.apdcl.Utils.callback.AddDevice;
 import com.techlabs.apdcl.adapters.DynamicFragmentAdapter;
 import com.techlabs.apdcl.databinding.EditDeviceLayoutBinding;
+import com.techlabs.apdcl.models.ConnectedDevicesModel;
 import com.techlabs.apdcl.view.sxst.device.BreakerDialogFragment;
 import com.techlabs.apdcl.view.sxst.device.CapacitorDialogFragment;
 import com.techlabs.apdcl.view.sxst.device.FuseDialogFragment;
@@ -128,6 +140,28 @@ public class UnbalanceMoreInfoDialog extends Dialog implements SectionCallBack {
             adapter.addFragment(unbalanceFragment, "Unbalance");
             insertedDevices.put("Unbalance", 23);
             viewPager.setAdapter(adapter);
+            if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(mainContext)) {
+                getConnectedDevices();
+            } else {
+                final Dialog dialog = new Dialog(mainContext);
+                dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
+                dialog.setContentView(R.layout.no_internet_dialog);
+                Objects.requireNonNull(dialog.getWindow()).setBackgroundDrawable(mainContext.getDrawable(R.drawable.pop_background));
+                LottieAnimationView lottieAnimationView = dialog.findViewById(R.id.animation_view);
+                Button RetryBtn = dialog.findViewById(R.id.btnDialog);
+                lottieAnimationView.playAnimation();
+                RetryBtn.setOnClickListener(view -> {
+                    if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(mainContext)) {
+                        getConnectedDevices();
+                        dialog.dismiss();
+                    }
+                });
+                dialog.setCanceledOnTouchOutside(false);
+                dialog.setCancelable(false);
+                dialog.show();
+            }
+
+
 
             binding.addDevice.setVisibility(View.VISIBLE);
             binding.removeDevice.setVisibility(View.INVISIBLE);
@@ -763,5 +797,117 @@ public class UnbalanceMoreInfoDialog extends Dialog implements SectionCallBack {
         }).start();
         super.dismiss();
     }
+
+    private void getConnectedDevices() {
+
+        JsonObject jsonObject1 = new JsonObject();
+        jsonObject1.addProperty("DeviceNumber", deviceNumber);
+        jsonObject1.addProperty("DeviceType", "40");
+        jsonObject1.addProperty("SectionId", deviceNumber);
+        jsonObject1.addProperty("UserType", "View");
+        if (isSxstDevice) {
+            jsonObject1.addProperty("type", "ssxt");
+            if (sxstId != null && !sxstId.isEmpty()) {
+                jsonObject1.addProperty("id", sxstId);
+            }
+        } else {
+            jsonObject1.addProperty("CYMDBNET", prefManager.getDBName());
+        }
+
+        Retrofit retrofit = RetrofitClient.getClient(mainContext);
+        ApiInterface apiInterface = retrofit.create(ApiInterface.class);
+        Call<ConnectedDevicesModel> call = isSxstDevice ? apiInterface.getSXSTConnectedDevices(jsonObject1) : apiInterface.getConnectedDevices(jsonObject1);
+        call.enqueue(new Callback<ConnectedDevicesModel>() {
+            @Override
+            public void onResponse(@NonNull Call<ConnectedDevicesModel> call, @NonNull Response<ConnectedDevicesModel> response) {
+                if (response.code() == 200 && response.body() != null) {
+                    ConnectedDevicesModel model = response.body();
+                    if (model.getOutput() != null) {
+                        boolean hasChanges = false;
+                        for (ConnectedDevicesModel.Output dev : model.getOutput()) {
+                            String type = dev.getDeviceType();
+                            if (type == null || "Cable".equalsIgnoreCase(type) || "Overhead".equalsIgnoreCase(type) || "UnbalanceOverhead".equalsIgnoreCase(type)) {
+                                continue;
+                            }
+                            int locVal = 0;
+                            try {
+                                if (dev.getLocation() != null) {
+                                    locVal = Integer.parseInt(dev.getLocation());
+                                }
+                            } catch (NumberFormatException ignored) {}
+
+                            if ("Breaker".equalsIgnoreCase(type)) {
+                                if (!adapter.hasFragmentWithTitle("Breaker")) {
+                                    BreakerDialogFragment breakerDialogFragment = new BreakerDialogFragment(networkId, locVal, voltage, sxstId);
+                                    adapter.addFragment(breakerDialogFragment, "Breaker");
+                                    insertedDevices.put("Breaker", 8);
+                                    hasChanges = true;
+                                }
+                            } else if ("ShuntCapacitor".equalsIgnoreCase(type) || "Capacitor".equalsIgnoreCase(type)) {
+                                if (!adapter.hasFragmentWithTitle("Capacitor")) {
+                                    CapacitorDialogFragment capacitorDialogFragment = new CapacitorDialogFragment(networkId, locVal, voltage);
+                                    adapter.addFragment(capacitorDialogFragment, "Capacitor");
+                                    insertedDevices.put("Capacitor", 17);
+                                    hasChanges = true;
+                                }
+                            } else if ("Fuse".equalsIgnoreCase(type)) {
+                                if (!adapter.hasFragmentWithTitle("Fuse")) {
+                                    FuseDialogFragment fuseDialogFragment = new FuseDialogFragment(networkId, locVal, voltage, sxstId);
+                                    adapter.addFragment(fuseDialogFragment, "Fuse");
+                                    insertedDevices.put("Fuse", 14);
+                                    hasChanges = true;
+                                }
+                            } else if ("SpotLoad".equalsIgnoreCase(type)) {
+                                if (!adapter.hasFragmentWithTitle("SpotLoad Three Phase") && !adapter.hasFragmentWithTitle("SpotLoad By Phase")) {
+                                    String ph = !TextUtils.isEmpty(phase) ? phase : "7";
+                                    if ("7".equals(ph)) {
+                                        adapter.addFragment(new SpotLoadDialogFragment("ThreePhase", ph, locVal), "SpotLoad Three Phase");
+                                        insertedDevices.put("SpotLoad", 20);
+                                    } else {
+                                        adapter.addFragment(new SpotLoadDialogFragment("ByPhase", ph, locVal), "SpotLoad By Phase");
+                                        insertedDevices.put("SpotLoad By Phase", 20);
+                                    }
+                                    hasChanges = true;
+                                }
+                            } else if ("Switch".equalsIgnoreCase(type)) {
+                                if (!adapter.hasFragmentWithTitle("Switch")) {
+                                    SwitchDialogFragment switchDialogFragment = new SwitchDialogFragment(networkId, locVal, voltage, sxstId);
+                                    adapter.addFragment(switchDialogFragment, "Switch");
+                                    insertedDevices.put("Switch", 13);
+                                    hasChanges = true;
+                                }
+                            } else if ("Transformer".equalsIgnoreCase(type)) {
+                                if (!adapter.hasFragmentWithTitle("Transformer")) {
+                                    TransformerDialogFragment transformerDialogFragment = new TransformerDialogFragment(networkId, locVal, voltage, sxstId);
+                                    adapter.addFragment(transformerDialogFragment, "Transformer");
+                                    insertedDevices.put("Transformer", 5);
+                                    hasChanges = true;
+                                }
+                            }
+                        }
+                        if (hasChanges) {
+                            viewPager.setAdapter(adapter);
+                            adapter.notifyDataSetChanged();
+                        }
+                    }
+                } else {
+                    try {
+                        if (response.errorBody() != null) {
+                            Log.e("ConnectedDevices", "Server Error Response: " + response.errorBody().string());
+                        }
+                    } catch (Exception e) {
+                        e.printStackTrace();
+                    }
+                }
+            }
+
+
+            @Override
+            public void onFailure(@NonNull Call<ConnectedDevicesModel> call, @NonNull Throwable t) {
+                Log.d("ConnectedDevices", "failure: " + t.getLocalizedMessage());
+            }
+        });
+    }
 }
+
 
