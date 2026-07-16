@@ -418,7 +418,11 @@ public class CableMoreInfoDialog extends Dialog implements SectionCallBack {
                         } catch (Exception e) {
                             breakerObject.addProperty("Length", 0);
                         }
-                        breakerObject.addProperty("Location", bundle.getString("Location"));
+                        try {
+                            breakerObject.addProperty("Location", Integer.parseInt(bundle.getString("Location", "1")));
+                        } catch (Exception e) {
+                            breakerObject.addProperty("Location", 1);
+                        }
                         breakerObject.addProperty("ConnectionStatus", bundle.getString("ConnectionStatus"));
                         breakerObject.addProperty("EquipmentId", bundle.getString("EquipmentId"));
                         breakerObject.addProperty("Phase", !TextUtils.isEmpty(phase) ? phase : "7");
@@ -457,7 +461,11 @@ public class CableMoreInfoDialog extends Dialog implements SectionCallBack {
                     if (!sectionData.isEmpty()) {
                         switchObject.addProperty("DeviceNumber", bundle.getString("DeviceNumber"));
                         switchObject.addProperty("DeviceType", bundle.getString("DeviceType"));
-                        switchObject.addProperty("Location", bundle.getString("Location"));
+                        try {
+                            switchObject.addProperty("Location", Integer.parseInt(bundle.getString("Location", "1")));
+                        } catch (Exception e) {
+                            switchObject.addProperty("Location", 1);
+                        }
                         try {
                             switchObject.addProperty("Length", Integer.parseInt(bundle.getString("Length", "0")));
                         } catch (Exception e) {
@@ -489,7 +497,11 @@ public class CableMoreInfoDialog extends Dialog implements SectionCallBack {
                     if (!sectionData.isEmpty()) {
                         fuseObject.addProperty("DeviceNumber", bundle.getString("DeviceNumber"));
                         fuseObject.addProperty("DeviceType", bundle.getString("DeviceType"));
-                        fuseObject.addProperty("Location", bundle.getString("Location"));
+                        try {
+                            fuseObject.addProperty("Location", Integer.parseInt(bundle.getString("Location", "1")));
+                        } catch (Exception e) {
+                            fuseObject.addProperty("Location", 1);
+                        }
                         try {
                             fuseObject.addProperty("Length", Integer.parseInt(bundle.getString("Length", "0")));
                         } catch (Exception e) {
@@ -521,7 +533,11 @@ public class CableMoreInfoDialog extends Dialog implements SectionCallBack {
                     if (!sectionData.isEmpty()) {
                         transformerObject.addProperty("DeviceNumber", bundle.getString("DeviceNumber"));
                         transformerObject.addProperty("DeviceType", bundle.getString("DeviceType"));
-                        transformerObject.addProperty("Location", bundle.getString("Location"));
+                        try {
+                            transformerObject.addProperty("Location", Integer.parseInt(bundle.getString("Location", "1")));
+                        } catch (Exception e) {
+                            transformerObject.addProperty("Location", 1);
+                        }
                         try {
                             transformerObject.addProperty("Length", Integer.parseInt(bundle.getString("Length", "0")));
                         } catch (Exception e) {
@@ -549,7 +565,11 @@ public class CableMoreInfoDialog extends Dialog implements SectionCallBack {
                     if (!sectionData.isEmpty()) {
                         capacitorObject.addProperty("DeviceNumber", bundle.getString("DeviceNumber"));
                         capacitorObject.addProperty("DeviceType", bundle.getString("DeviceType"));
-                        capacitorObject.addProperty("Location", bundle.getString("Location"));
+                        try {
+                            capacitorObject.addProperty("Location", Integer.parseInt(bundle.getString("Location", "1")));
+                        } catch (Exception e) {
+                            capacitorObject.addProperty("Location", 1);
+                        }
                         try {
                             capacitorObject.addProperty("Length", Integer.parseInt(bundle.getString("Length", "0")));
                         } catch (Exception e) {
@@ -576,7 +596,11 @@ public class CableMoreInfoDialog extends Dialog implements SectionCallBack {
                     if (!sectionData.isEmpty()) {
                         spotLoadObject.addProperty("DeviceNumber", bundle.getString("DeviceNumber"));
                         spotLoadObject.addProperty("DeviceType", bundle.getString("DeviceType"));
-                        spotLoadObject.addProperty("Location", bundle.getString("Location"));
+                        try {
+                            spotLoadObject.addProperty("Location", Integer.parseInt(bundle.getString("Location", "1")));
+                        } catch (Exception e) {
+                            spotLoadObject.addProperty("Location", 1);
+                        }
                         spotLoadObject.addProperty("PhaseType", bundle.getString("PhaseType"));
                         if (bundle.getString("LoadValue") != null) {
                             spotLoadObject.addProperty("LoadValueType", bundle.getString("LoadValue"));

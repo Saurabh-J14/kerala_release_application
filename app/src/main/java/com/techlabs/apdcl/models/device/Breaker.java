@@ -34,7 +34,7 @@ public class Breaker {
         @SerializedName("Location")
         @Expose
         private String location;
-        @SerializedName("EquipmentId")
+        @SerializedName(value = "EquipmentId", alternate = {"EquipmentID"})
         @Expose
         private String equipmentId;
         @SerializedName("ClosedPhase")

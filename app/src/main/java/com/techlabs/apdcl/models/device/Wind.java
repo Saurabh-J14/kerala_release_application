@@ -22,7 +22,7 @@ public class Wind {
         @SerializedName("NetworkId")
         private String networkId;
 
-        @SerializedName("EquipmentId")
+        @SerializedName(value = "EquipmentId", alternate = {"EquipmentID"})
         private String equipmentId;
 
         @SerializedName("SymbolSize")
