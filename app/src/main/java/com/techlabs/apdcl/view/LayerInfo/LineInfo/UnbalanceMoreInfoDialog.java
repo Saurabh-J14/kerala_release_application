@@ -44,6 +44,13 @@ import com.techlabs.apdcl.Utils.callback.AddDevice;
 import com.techlabs.apdcl.adapters.DynamicFragmentAdapter;
 import com.techlabs.apdcl.databinding.EditDeviceLayoutBinding;
 import com.techlabs.apdcl.models.ConnectedDevicesModel;
+import com.techlabs.apdcl.view.LayerInfo.fragments.BreakerFragment;
+import com.techlabs.apdcl.view.LayerInfo.fragments.CapacitorFragment;
+import com.techlabs.apdcl.view.LayerInfo.fragments.FuseFragment;
+import com.techlabs.apdcl.view.LayerInfo.fragments.SpotLoadFragment;
+import com.techlabs.apdcl.view.LayerInfo.fragments.SwitchFragment;
+import com.techlabs.apdcl.view.LayerInfo.fragments.TransformerFragment;
+import com.techlabs.apdcl.view.LayerInfo.fragments.UnbalanceFragment;
 import com.techlabs.apdcl.view.sxst.device.BreakerDialogFragment;
 import com.techlabs.apdcl.view.sxst.device.CapacitorDialogFragment;
 import com.techlabs.apdcl.view.sxst.device.FuseDialogFragment;
@@ -862,48 +869,49 @@ public class UnbalanceMoreInfoDialog extends Dialog implements SectionCallBack {
 
                             if ("Breaker".equalsIgnoreCase(type)) {
                                 if (!adapter.hasFragmentWithTitle("Breaker")) {
-                                    BreakerDialogFragment breakerDialogFragment = new BreakerDialogFragment(networkId, locVal, voltage, sxstId);
-                                    adapter.addFragment(breakerDialogFragment, "Breaker");
+                                    BreakerFragment breakerFragment = new BreakerFragment(mainContext, UnbalanceMoreInfoDialog.this, networkId, voltage, dev.getDeviceNumber(), dev.getDeviceType(), isSxstDevice, sxstId);
+                                    adapter.addFragment(breakerFragment, "Breaker");
                                     insertedDevices.put("Breaker", 8);
                                     hasChanges = true;
                                 }
                             } else if ("ShuntCapacitor".equalsIgnoreCase(type) || "Capacitor".equalsIgnoreCase(type)) {
                                 if (!adapter.hasFragmentWithTitle("Capacitor")) {
-                                    CapacitorDialogFragment capacitorDialogFragment = new CapacitorDialogFragment(networkId, locVal, voltage);
-                                    adapter.addFragment(capacitorDialogFragment, "Capacitor");
+                                    CapacitorFragment capacitorFragment = new CapacitorFragment(mainContext, UnbalanceMoreInfoDialog.this, networkId, voltage, dev.getDeviceNumber(), dev.getDeviceType());
+                                    adapter.addFragment(capacitorFragment, "Capacitor");
                                     insertedDevices.put("Capacitor", 17);
                                     hasChanges = true;
                                 }
                             } else if ("Fuse".equalsIgnoreCase(type)) {
                                 if (!adapter.hasFragmentWithTitle("Fuse")) {
-                                    FuseDialogFragment fuseDialogFragment = new FuseDialogFragment(networkId, locVal, voltage, sxstId);
-                                    adapter.addFragment(fuseDialogFragment, "Fuse");
+                                    FuseFragment fuseFragment = new FuseFragment(mainContext, UnbalanceMoreInfoDialog.this, networkId, voltage, dev.getDeviceNumber(), dev.getDeviceType(), isSxstDevice, sxstId);
+                                    adapter.addFragment(fuseFragment, "Fuse");
                                     insertedDevices.put("Fuse", 14);
                                     hasChanges = true;
                                 }
                             } else if ("SpotLoad".equalsIgnoreCase(type)) {
                                 if (!adapter.hasFragmentWithTitle("SpotLoad Three Phase") && !adapter.hasFragmentWithTitle("SpotLoad By Phase")) {
                                     String ph = !TextUtils.isEmpty(phase) ? phase : "7";
+                                    SpotLoadFragment spotLoadFragment = new SpotLoadFragment(mainContext, UnbalanceMoreInfoDialog.this, networkId, voltage, dev.getDeviceNumber(), dev.getDeviceType(), isSxstDevice, sxstId);
                                     if ("7".equals(ph)) {
-                                        adapter.addFragment(new SpotLoadDialogFragment("ThreePhase", ph, locVal), "SpotLoad Three Phase");
+                                        adapter.addFragment(spotLoadFragment, "SpotLoad Three Phase");
                                         insertedDevices.put("SpotLoad", 20);
                                     } else {
-                                        adapter.addFragment(new SpotLoadDialogFragment("ByPhase", ph, locVal), "SpotLoad By Phase");
+                                        adapter.addFragment(spotLoadFragment, "SpotLoad By Phase");
                                         insertedDevices.put("SpotLoad By Phase", 20);
                                     }
                                     hasChanges = true;
                                 }
                             } else if ("Switch".equalsIgnoreCase(type)) {
                                 if (!adapter.hasFragmentWithTitle("Switch")) {
-                                    SwitchDialogFragment switchDialogFragment = new SwitchDialogFragment(networkId, locVal, voltage, sxstId);
-                                    adapter.addFragment(switchDialogFragment, "Switch");
+                                    SwitchFragment switchFragment = new SwitchFragment(mainContext, UnbalanceMoreInfoDialog.this, networkId, voltage, dev.getDeviceNumber(), dev.getDeviceType(), isSxstDevice, sxstId);
+                                    adapter.addFragment(switchFragment, "Switch");
                                     insertedDevices.put("Switch", 13);
                                     hasChanges = true;
                                 }
                             } else if ("Transformer".equalsIgnoreCase(type)) {
                                 if (!adapter.hasFragmentWithTitle("Transformer")) {
-                                    TransformerDialogFragment transformerDialogFragment = new TransformerDialogFragment(networkId, locVal, voltage, sxstId);
-                                    adapter.addFragment(transformerDialogFragment, "Transformer");
+                                    TransformerFragment transformerFragment = new TransformerFragment(mainContext, UnbalanceMoreInfoDialog.this, networkId, voltage, dev.getDeviceNumber(), dev.getDeviceType(), isSxstDevice, sxstId);
+                                    adapter.addFragment(transformerFragment, "Transformer");
                                     insertedDevices.put("Transformer", 5);
                                     hasChanges = true;
                                 }
