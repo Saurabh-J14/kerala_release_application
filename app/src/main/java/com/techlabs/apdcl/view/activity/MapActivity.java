@@ -2147,7 +2147,10 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                                 if (coordinateSystem != null && coordinateSystem.matches(".*\\d+.*")) {
                                     String digits = coordinateSystem.replaceAll("\\D+", "");
                                     if (digits.length() >= 2) {
-                                        coordinateZone = Integer.parseInt(digits.substring(digits.length() - 2));
+                                        int parsedZone = Integer.parseInt(digits.substring(digits.length() - 2));
+                                        if (parsedZone >= 1 && parsedZone <= 60) {
+                                            coordinateZone = parsedZone;
+                                        }
                                     }
                                 }
                             }
@@ -2592,7 +2595,10 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                                 if (coordinateSystem != null && coordinateSystem.matches(".*\\d+.*")) {
                                     String digits = coordinateSystem.replaceAll("\\D+", "");
                                     if (digits.length() >= 2) {
-                                        coordinateZone = Integer.parseInt(digits.substring(digits.length() - 2));
+                                        int parsedZone = Integer.parseInt(digits.substring(digits.length() - 2));
+                                        if (parsedZone >= 1 && parsedZone <= 60) {
+                                            coordinateZone = parsedZone;
+                                        }
                                     }
                                 }
                             }
@@ -10449,7 +10455,10 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                 if (coordinateSystem != null && coordinateSystem.matches(".*\\d+.*")) {
                     String digits = coordinateSystem.replaceAll("\\D+", "");
                     if (digits.length() >= 2) {
-                        return Integer.parseInt(digits.substring(digits.length() - 2));
+                        int parsedZone = Integer.parseInt(digits.substring(digits.length() - 2));
+                        if (parsedZone >= 1 && parsedZone <= 60) {
+                            return parsedZone;
+                        }
                     }
                 }
             } catch (Exception e) {

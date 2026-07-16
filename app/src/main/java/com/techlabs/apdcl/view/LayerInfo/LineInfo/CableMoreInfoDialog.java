@@ -338,6 +338,14 @@ public class CableMoreInfoDialog extends Dialog implements SectionCallBack {
                     Fragment currentFragment = adapter.getFragmentAt(tabPosition);
                     if (currentFragment instanceof CableFragment) {
                         ((CableFragment) currentFragment).checkDetails();
+                    } else if (currentFragment instanceof BreakerFragment) {
+                        ((BreakerFragment) currentFragment).checkDetails();
+                    } else if (currentFragment instanceof SwitchFragment) {
+                        ((SwitchFragment) currentFragment).checkDetails();
+                    } else if (currentFragment instanceof FuseFragment) {
+                        ((FuseFragment) currentFragment).checkDetails();
+                    } else if (currentFragment instanceof TransformerFragment) {
+                        ((TransformerFragment) currentFragment).checkDetails();
                     }
                 }
             });

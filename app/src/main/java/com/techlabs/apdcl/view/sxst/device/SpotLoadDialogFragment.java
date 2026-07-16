@@ -167,10 +167,10 @@ public class SpotLoadDialogFragment extends Fragment {
     @SuppressLint("DefaultLocale")
     private void updateUi(List<CustomerData> dataList) {
         if (dataList == null || dataList.isEmpty()) return;
-        double threePhaseRealPower = 00;
-        double threePhaseTotalPowerFactor = 00;
-        double threePhaseConsumption = 00;
-        double threePhaseConnectedCapacity = 00;
+        double threePhaseRealPower = 0.0;
+        double threePhaseTotalPowerFactor = 0.0;
+        double threePhaseConsumption = 0.0;
+        double threePhaseConnectedCapacity = 0.0;
         double threePhaseCustomer = 00;
         double powerFactorCount = 0;
 
@@ -193,7 +193,7 @@ public class SpotLoadDialogFragment extends Fragment {
             }
 
             double averagePowerFactor =
-                    powerFactorCount > 0 ? threePhaseTotalPowerFactor / powerFactorCount : 00;
+                    powerFactorCount > 0 ? threePhaseTotalPowerFactor / powerFactorCount : 0.0;
 
             binding.threePhaseRealPowerTvEdt.setText(String.format("%.3f", threePhaseRealPower));
             binding.threePhasePowerFactorEdt.setText(String.format("%.3f", averagePowerFactor));
@@ -204,9 +204,9 @@ public class SpotLoadDialogFragment extends Fragment {
             binding.singlePhaseCheckedLayout.setVisibility(View.VISIBLE);
             binding.threePhaseCheckedLayout.setVisibility(View.GONE);
             if (phase.equalsIgnoreCase("1")) {
-                double aKw = 00;
-                double aPF = 00;
-                double aConnKva = 00;
+                double aKw = 0.0;
+                double aPF = 0.0;
+                double aConnKva = 0.0;
                 double aCust = 00;
                 for (int i = 0; i < dataList.size(); i++) {
                     JsonObject kwObject = dataList.get(i).getActualKWObject();
@@ -231,9 +231,9 @@ public class SpotLoadDialogFragment extends Fragment {
                 binding.customerTotalTv.setText(String.valueOf(aCust));
 
             } else if (phase.equalsIgnoreCase("2")) {
-                double bKw = 00;
-                double bPF = 00;
-                double bConnKva = 00;
+                double bKw = 0.0;
+                double bPF = 0.0;
+                double bConnKva = 0.0;
                 double bCust = 00;
                 for (int i = 0; i < dataList.size(); i++) {
                     JsonObject kwObject = dataList.get(i).getActualKWObject();
@@ -254,9 +254,9 @@ public class SpotLoadDialogFragment extends Fragment {
                 binding.customerTotalTv.setText(String.valueOf(bCust));
 
             } else if (phase.equalsIgnoreCase("3")) {
-                double cKw = 00;
-                double cPF = 00;
-                double cConnKva = 00;
+                double cKw = 0.0;
+                double cPF = 0.0;
+                double cConnKva = 0.0;
                 double cCust = 00;
                 for (int i = 0; i < dataList.size(); i++) {
                     JsonObject kwObject = dataList.get(i).getActualKWObject();
@@ -277,12 +277,12 @@ public class SpotLoadDialogFragment extends Fragment {
                 binding.customerTotalTv.setText(String.valueOf(cCust));
 
             } else if (phase.equalsIgnoreCase("4")) {
-                double aKw = 00;
-                double bKw = 00;
-                double aPF = 00;
-                double bPF = 00;
-                double aConnKva = 00;
-                double bConnKva = 00;
+                double aKw = 0.0;
+                double bKw = 0.0;
+                double aPF = 0.0;
+                double bPF = 0.0;
+                double aConnKva = 0.0;
+                double bConnKva = 0.0;
                 double aCust = 00;
                 double bCust = 00;
                 for (int i = 0; i < dataList.size(); i++) {
@@ -309,12 +309,12 @@ public class SpotLoadDialogFragment extends Fragment {
                 binding.customerBEdt.setText(String.valueOf(bCust));
                 binding.customerTotalTv.setText(String.valueOf(aCust + bCust));
             } else if (phase.equalsIgnoreCase("5")) {
-                double aKw = 00;
-                double cKw = 00;
-                double aPF = 00;
-                double cPF = 00;
-                double aConnKva = 00;
-                double cConnKva = 00;
+                double aKw = 0.0;
+                double cKw = 0.0;
+                double aPF = 0.0;
+                double cPF = 0.0;
+                double aConnKva = 0.0;
+                double cConnKva = 0.0;
                 double aCust = 00;
                 double cCust = 00;
                 for (int i = 0; i < dataList.size(); i++) {
@@ -341,12 +341,12 @@ public class SpotLoadDialogFragment extends Fragment {
                 binding.customerCEdt.setText(String.valueOf(cCust));
                 binding.customerTotalTv.setText(String.valueOf(aCust + cCust));
             } else if (phase.equalsIgnoreCase("6")) {
-                double bKw = 00;
-                double cKw = 00;
-                double bPF = 00;
-                double cPF = 00;
-                double bConnKva = 00;
-                double cConnKva = 00;
+                double bKw = 0.0;
+                double cKw = 0.0;
+                double bPF = 0.0;
+                double cPF = 0.0;
+                double bConnKva = 0.0;
+                double cConnKva = 0.0;
                 double bCust = 00;
                 double cCust = 00;
                 for (int i = 0; i < dataList.size(); i++) {
@@ -373,15 +373,15 @@ public class SpotLoadDialogFragment extends Fragment {
                 binding.customerCEdt.setText(String.valueOf(cCust));
                 binding.customerTotalTv.setText(String.valueOf(bCust + cCust));
             } else {
-                double aKw = 00;
-                double bKw = 00;
-                double cKw = 00;
-                double aPF = 00;
-                double bPF = 00;
-                double cPF = 00;
-                double aConnKva = 00;
-                double bConnKva = 00;
-                double cConnKva = 00;
+                double aKw = 0.0;
+                double bKw = 0.0;
+                double cKw = 0.0;
+                double aPF = 0.0;
+                double bPF = 0.0;
+                double cPF = 0.0;
+                double aConnKva = 0.0;
+                double bConnKva = 0.0;
+                double cConnKva = 0.0;
                 double aCust = 00;
                 double bCust = 00;
                 double cCust = 00;

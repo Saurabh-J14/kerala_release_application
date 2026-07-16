@@ -102,17 +102,17 @@ public class SpotloadFragment extends Fragment {
 
                         if (customerList == null || customerList.isEmpty()) {
                             if (phaseType.equals("byPhase")) {
-                                binding.ccAEdt.setText("00");
-                                binding.ccBEdt.setText("00");
-                                binding.ccCEdt.setText("00");
+                                binding.ccAEdt.setText("0.0");
+                                binding.ccBEdt.setText("0.0");
+                                binding.ccCEdt.setText("0.0");
                                 binding.connectedCapacityTotalEdt.setText(String.format(Locale.US, "%.3f", 0.0d));
-                                binding.customerAEdt.setText("00");
-                                binding.customerBEdt.setText("00");
-                                binding.customerCEdt.setText("00");
-                                binding.customerTotalTv.setText("00");
+                                binding.customerAEdt.setText("0.0");
+                                binding.customerBEdt.setText("0.0");
+                                binding.customerCEdt.setText("0.0");
+                                binding.customerTotalTv.setText("0.0");
                             } else {
-                                binding.spConnectedCapacityEdt.setText("00");
-                                binding.spCustomersEdt.setText("00");
+                                binding.spConnectedCapacityEdt.setText("0.0");
+                                binding.spCustomersEdt.setText("0.0");
                             }
                             return;
                         }
@@ -268,16 +268,16 @@ public class SpotloadFragment extends Fragment {
 
                 if (customerList == null || customerList.isEmpty()) {
                     if (phaseType.equals("byPhase")) {
-                        binding.ccAEdt.setText("00");
-                        binding.ccBEdt.setText("00");
-                        binding.ccCEdt.setText("00");
+                        binding.ccAEdt.setText("0.0");
+                        binding.ccBEdt.setText("0.0");
+                        binding.ccCEdt.setText("0.0");
                         binding.connectedCapacityTotalEdt.setText(String.format(Locale.US, "%.3f", 0.0d));
                         binding.customerAEdt.setText("00");
                         binding.customerBEdt.setText("00");
                         binding.customerCEdt.setText("00");
                         binding.customerTotalTv.setText("00");
                     } else {
-                        binding.spConnectedCapacityEdt.setText("00");
+                        binding.spConnectedCapacityEdt.setText("0.0");
                         binding.spCustomersEdt.setText("00");
                     }
                     return;
