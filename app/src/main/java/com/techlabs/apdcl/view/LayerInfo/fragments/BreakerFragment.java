@@ -68,7 +68,7 @@ public class BreakerFragment extends Fragment {
         this.networkId = networkId;
         this.voltage = voltage;
         this.deviceNumber = deviceNumber;
-        this.deviceType = deviceType;
+        this.deviceType = "Breaker".equalsIgnoreCase(deviceType) ? "8" : deviceType;
         this.isSxstDevice = isSxstDevice;
         this.sxstId = sxstId;
     }
@@ -319,10 +319,8 @@ public class BreakerFragment extends Fragment {
     private void getEquipment(String voltage) {
         JsonObject jsonObject = new JsonObject();
         if (isSxstDevice) {
-            jsonObject.addProperty("NetworkId", networkId);
-            jsonObject.addProperty("Type", "Voltage");
+            jsonObject.addProperty("Type", "Equipment");
             jsonObject.addProperty("Subtype", "Breaker");
-            jsonObject.addProperty("Voltage", voltage);
             jsonObject.addProperty("UserType", prefManager.getUserType());
             jsonObject.addProperty("UploadId", sxstId);
         } else {
@@ -345,14 +343,23 @@ public class BreakerFragment extends Fragment {
                         if (equipmentModel == null) {
                             return;
                         }
+                        java.util.List<String> equipmentId = null;
                         if (equipmentModel.getEquipmentId() != null && !equipmentModel.getEquipmentId().isEmpty()) {
-                            breakerIdList = equipmentModel.getEquipmentId().toArray(new String[0]);
+                            equipmentId = equipmentModel.getEquipmentId();
+                        } else if (equipmentModel.getAllEquipmentId() != null && equipmentModel.getAllEquipmentId().getEquipmentId() != null && !equipmentModel.getAllEquipmentId().getEquipmentId().isEmpty()) {
+                            equipmentId = equipmentModel.getAllEquipmentId().getEquipmentId();
+                        }
+
+                        if (equipmentId != null && !equipmentId.isEmpty()) {
+                            breakerIdList = equipmentId.toArray(new String[0]);
                             if (currentLineId != null && !currentLineId.equals("Undefined") && !java.util.Arrays.asList(breakerIdList).contains(currentLineId)) {
                                 String[] tempList = new String[breakerIdList.length + 1];
                                 System.arraycopy(breakerIdList, 0, tempList, 0, breakerIdList.length);
                                 tempList[breakerIdList.length] = currentLineId;
                                 breakerIdList = tempList;
                             }
+                        } else {
+                            breakerIdList = new String[0];
                         }
                         ArrayAdapter<String> idAdapter = new ArrayAdapter<>(mainContext, R.layout.custom_spinner, breakerIdList);
                         idAdapter.setDropDownViewResource(R.layout.custom_spinner);
@@ -388,24 +395,24 @@ public class BreakerFragment extends Fragment {
 
     public void checkDetails() {
         boolean isCancel = false;
-        View focusView = null;
+//        View focusView = null;
 
         if (binding.numberTv.getText().toString().trim().isEmpty()) {
             binding.numberTv.setError("Device Number cannot be empty!");
-            focusView = binding.numberTv;
+//            focusView = binding.numberTv;
             isCancel = true;
         }
 
         if (binding.sectionTv.getText().toString().trim().isEmpty()) {
             binding.sectionTv.setError("Section ID cannot be empty!");
-            focusView = binding.sectionTv;
+//            focusView = binding.sectionTv;
             isCancel = true;
         }
 
         String status = "";
         if (binding.statusTv.getText().toString().trim().isEmpty()) {
             binding.statusTv.setError("Please select a status!");
-            focusView = binding.statusTv;
+//            focusView = binding.statusTv;
             isCancel = true;
         } else {
             status = binding.statusTv.getText().toString().trim();
@@ -419,7 +426,7 @@ public class BreakerFragment extends Fragment {
             }
             if (!isValidStatus) {
                 binding.statusTv.setError("Invalid status selected!");
-                focusView = binding.statusTv;
+//                focusView = binding.statusTv;
                 isCancel = true;
             }
         }
@@ -427,7 +434,7 @@ public class BreakerFragment extends Fragment {
         String id = "";
         if (binding.tyeTv.getText().toString().trim().isEmpty()) {
             binding.tyeTv.setError("Please select an ID!");
-            focusView = binding.tyeTv;
+//            focusView = binding.tyeTv;
             isCancel = true;
         } else {
             id = binding.tyeTv.getText().toString().trim();
@@ -441,13 +448,13 @@ public class BreakerFragment extends Fragment {
             }
             if (!isValidId) {
                 binding.tyeTv.setError("Invalid ID selected!");
-                focusView = binding.tyeTv;
+//                focusView = binding.tyeTv;
                 isCancel = true;
             }
         }
 
         if (isCancel) {
-            focusView.requestFocus();
+//            focusView.requestFocus();
         } else {
             String deviceNumber = binding.numberTv.getText().toString().trim();
             String statusCode = status.equals("Connected") ? "0" : "1";
@@ -532,6 +539,7 @@ public class BreakerFragment extends Fragment {
         JsonObject devObj = new JsonObject();
         devObj.addProperty("DeviceNumber", deviceNumber);
         devObj.addProperty("DeviceType", deviceType);
+        devObj.addProperty("NetworkId", networkId);
 
         String selectedLocation = binding.locationBrTv.getText().toString().trim();
         String locationVal = "0";

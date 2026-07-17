@@ -681,12 +681,6 @@ public class AddCustomerInfoDialog extends Dialog {
                     EditText editText = byPhaseABCLayout.findViewById(R.id.customerNumber);
                     editText.setText(list.get(i).getCustomerNumber());
 
-                   /* Spinner spinner = byPhaseABCLayout.findViewById(R.id.cust_type_spinnerBar);
-                    if (prefManager.getConsumerClasses() != null) {
-                        ArrayAdapter<String> locationAdapters = new ArrayAdapter<>(mainContext, R.layout.custom_spinner, prefManager.getConsumerClasses());
-                        spinner.setAdapter(locationAdapters);
-                    }*/
-
                     Spinner spinner = byPhaseABCLayout.findViewById(R.id.cust_type_spinnerBar);
                     if (prefManager.getConsumerClasses() != null) {
                         ArrayAdapter<String> locationAdapters = new ArrayAdapter<>(mainContext, R.layout.custom_spinner, prefManager.getConsumerClasses());
@@ -858,16 +852,16 @@ public class AddCustomerInfoDialog extends Dialog {
                     EditText custCount = viewList.get(i).findViewById(R.id.custCount);
                     JsonObject customerCountObject = new JsonObject();
                     if (!custCount.getText().toString().isEmpty()) {
-                        customerCountObject.addProperty("1", "01");
-                        customerCountObject.addProperty("2", "01");
-                        customerCountObject.addProperty("3", "01");
+                        customerCountObject.addProperty("1", "00");
+                        customerCountObject.addProperty("2", "00");
+                        customerCountObject.addProperty("3", "00");
                         customerCountObject.addProperty("7", custCount.getText().toString().trim());
                         jsonObject.add("CustomerCount", customerCountObject);
                     } else {
-                        customerCountObject.addProperty("1", "01");
-                        customerCountObject.addProperty("2", "01");
-                        customerCountObject.addProperty("3", "01"); // Fixed typo "13"
-                        customerCountObject.addProperty("7", "01");
+                        customerCountObject.addProperty("1", "00");
+                        customerCountObject.addProperty("2", "00");
+                        customerCountObject.addProperty("3", "00"); // Fixed typo "13"
+                        customerCountObject.addProperty("7", "00");
                         jsonObject.add("CustomerCount", customerCountObject);
                     }
 
@@ -1248,16 +1242,16 @@ public class AddCustomerInfoDialog extends Dialog {
                         EditText custCount = viewList.get(i).findViewById(R.id.customerCCount);
                         JsonObject customerCountObject = new JsonObject();
                         if (!custCount.getText().toString().isEmpty()) {
-                            customerCountObject.addProperty("1", "01");
-                            customerCountObject.addProperty("2", "01");
+                            customerCountObject.addProperty("1", "00");
+                            customerCountObject.addProperty("2", "00");
                             customerCountObject.addProperty("3", custCount.getText().toString().trim());
-                            customerCountObject.addProperty("7", "01");
+                            customerCountObject.addProperty("7", "00");
                             jsonObject.add("CustomerCount", customerCountObject);
                         } else {
-                            customerCountObject.addProperty("1", "01");
-                            customerCountObject.addProperty("2", "01");
-                            customerCountObject.addProperty("3", "01"); // Fixed typo "13"
-                            customerCountObject.addProperty("7", "01");
+                            customerCountObject.addProperty("1", "00");
+                            customerCountObject.addProperty("2", "00");
+                            customerCountObject.addProperty("3", "00"); // Fixed typo "13"
+                            customerCountObject.addProperty("7", "00");
                             jsonObject.add("CustomerCount", customerCountObject);
                         }
                         ListDataManager.sendData(jsonObject);

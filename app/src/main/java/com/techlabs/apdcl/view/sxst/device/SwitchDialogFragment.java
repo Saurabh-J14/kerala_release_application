@@ -49,6 +49,11 @@ public class SwitchDialogFragment extends Fragment {
     private FragmentSwitchDialogBinding binding;
     private PrefManager prefManager;
     private String voltage;
+    private boolean isExistingLine = false;
+
+    public void setExistingLine(boolean existingLine) {
+        this.isExistingLine = existingLine;
+    }
 
     public SwitchDialogFragment(String networkId, int location, String voltage, String uploadId) {
         this.networkId = networkId;
@@ -64,7 +69,7 @@ public class SwitchDialogFragment extends Fragment {
     public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
         binding = FragmentSwitchDialogBinding.inflate(inflater, container, false);
-        prefManager = new PrefManager(getContext());
+        prefManager = new PrefManager(getActivity());
         return binding.getRoot();
     }
 
@@ -75,8 +80,6 @@ public class SwitchDialogFragment extends Fragment {
         binding.shimmerLayout.startShimmer();
         binding.shimmerLayout.setVisibility(View.VISIBLE);
         binding.cableInfoLayout.setVisibility(View.GONE);
-        binding.deviceNumbersEdt.setText("SW_");
-        Args.deviceNumberChanged.setValue("SW_");
         binding.deviceNumbersEdt.addTextChangedListener(new android.text.TextWatcher() {
             @Override
             public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
@@ -88,9 +91,8 @@ public class SwitchDialogFragment extends Fragment {
             }
         });
 
-        ArrayAdapter<String> statusAdapters = new ArrayAdapter<>(requireActivity(), R.layout.custom_spinner, status);
-        binding.statusSpinnersBar.setAdapter(statusAdapters);
-        binding.statusSpinnersBar.setText("Connected", false);
+        ArrayAdapter<String> statusAdapter = new ArrayAdapter<>(requireActivity(), R.layout.custom_spinner, status);
+        binding.statusSpinnersBar.setAdapter(statusAdapter);
         binding.statusSpinnersBar.setThreshold(0);
         binding.statusSpinnersBar.setOnTouchListener((v, event) -> {
             if (binding.statusSpinnersBar.getAdapter() != null) {
@@ -169,12 +171,19 @@ public class SwitchDialogFragment extends Fragment {
         Bundle bundle = this.getArguments();
         if (bundle == null) bundle = new Bundle();
         JsonObject jsonObject = new JsonObject();
-        jsonObject.addProperty("Type", "Voltage");
-        String getVoltage = voltage != null ? voltage.replaceAll("[^0-9.]", "") : "";
-        jsonObject.addProperty("Voltage", getVoltage);
-        jsonObject.addProperty("Subtype", aSwitch);
-        jsonObject.addProperty("UserType", prefManager.getUserType());
-        jsonObject.addProperty("UploadId", bundle.getString("UploadId", uploadId));
+        if (isExistingLine) {
+            jsonObject.addProperty("Type", "Equipment");
+            jsonObject.addProperty("Subtype", aSwitch);
+            jsonObject.addProperty("UserType", prefManager.getUserType());
+            jsonObject.addProperty("UploadId", bundle.getString("UploadId", uploadId));
+        } else {
+            jsonObject.addProperty("Type", "Voltage");
+            String getVoltage = voltage != null ? voltage.replaceAll("[^0-9.]", "") : "";
+            jsonObject.addProperty("Voltage", getVoltage);
+            jsonObject.addProperty("Subtype", aSwitch);
+            jsonObject.addProperty("UserType", prefManager.getUserType());
+            jsonObject.addProperty("UploadId", bundle.getString("UploadId", uploadId));
+        }
         Retrofit retrofit = RetrofitClient.getClient(requireContext());
         ApiInterface apiInterface = retrofit.create(ApiInterface.class);
         Call<EquipmentModel> call = apiInterface.getSXSTEquipment(jsonObject);
@@ -187,10 +196,19 @@ public class SwitchDialogFragment extends Fragment {
                     binding.shimmerLayout.setVisibility(View.GONE);
                     binding.cableInfoLayout.setVisibility(View.VISIBLE);
                     EquipmentModel equipmentModel = response.body();
-                    if (equipmentModel != null && equipmentModel.getEquipmentId() != null && !equipmentModel.getEquipmentId().isEmpty()) {
-                        ArrayAdapter<String> adapters = new ArrayAdapter<>(requireContext(), R.layout.custom_spinner, equipmentModel.getEquipmentId());
+                    java.util.List<String> equipmentId = null;
+                    if (equipmentModel != null) {
+                        if (equipmentModel.getEquipmentId() != null && !equipmentModel.getEquipmentId().isEmpty()) {
+                            equipmentId = equipmentModel.getEquipmentId();
+                        } else if (equipmentModel.getAllEquipmentId() != null && equipmentModel.getAllEquipmentId().getEquipmentId() != null && !equipmentModel.getAllEquipmentId().getEquipmentId().isEmpty()) {
+                            equipmentId = equipmentModel.getAllEquipmentId().getEquipmentId();
+                        }
+                    }
+
+                    if (equipmentId != null && !equipmentId.isEmpty()) {
+                        ArrayAdapter<String> adapters = new ArrayAdapter<>(requireContext(), R.layout.custom_spinner, equipmentId);
                         binding.equipIdSpinnerBar.setAdapter(adapters);
-                        binding.equipIdSpinnerBar.setText(equipmentModel.getEquipmentId().get(0), false);
+                        binding.equipIdSpinnerBar.setText(equipmentId.get(0), false);
                     }
                 } else {
                     binding.shimmerLayout.stopShimmer();

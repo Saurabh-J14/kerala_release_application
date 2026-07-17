@@ -148,10 +148,19 @@ public class CapacitorDialogFragment extends Fragment {
                     binding.cableInfoLayout.setVisibility(View.VISIBLE);
                     EquipmentModel equipmentModel = response.body();
                     assert equipmentModel != null;
-                    if (!equipmentModel.getEquipmentId().isEmpty()) {
-                        ArrayAdapter<String> adapters = new ArrayAdapter<>(requireContext(), R.layout.custom_spinner, equipmentModel.getEquipmentId());
+                    java.util.List<String> equipmentId = null;
+                    if (equipmentModel != null) {
+                        if (equipmentModel.getEquipmentId() != null && !equipmentModel.getEquipmentId().isEmpty()) {
+                            equipmentId = equipmentModel.getEquipmentId();
+                        } else if (equipmentModel.getAllEquipmentId() != null && equipmentModel.getAllEquipmentId().getEquipmentId() != null && !equipmentModel.getAllEquipmentId().getEquipmentId().isEmpty()) {
+                            equipmentId = equipmentModel.getAllEquipmentId().getEquipmentId();
+                        }
+                    }
+
+                    if (equipmentId != null && !equipmentId.isEmpty()) {
+                        ArrayAdapter<String> adapters = new ArrayAdapter<>(requireContext(), R.layout.custom_spinner, equipmentId);
                         binding.equipIdSpinnerBar.setAdapter(adapters);
-                        binding.equipIdSpinnerBar.setText(equipmentModel.getEquipmentId().get(0), false);
+                        binding.equipIdSpinnerBar.setText(equipmentId.get(0), false);
                     }
                 } else {
                     binding.shimmerLayout.stopShimmer();

@@ -44,6 +44,11 @@ public class TransformerDialogFragment extends Fragment {
     private PrefManager prefManager;
     private int location;
     private String voltage;
+    private boolean isExistingLine = false;
+
+    public void setExistingLine(boolean existingLine) {
+        this.isExistingLine = existingLine;
+    }
 
     public TransformerDialogFragment(String networkId, int location, String voltage, String uploadId) {
         this.networkId = networkId;
@@ -146,12 +151,19 @@ public class TransformerDialogFragment extends Fragment {
         Bundle bundle = this.getArguments();
         if (bundle == null) bundle = new Bundle();
         JsonObject jsonObject = new JsonObject();
-        jsonObject.addProperty("Type", "Voltage");
-        String getVoltage = voltage != null ? voltage.replaceAll("[^0-9.]", "") : "";
-        jsonObject.addProperty("Voltage", getVoltage);
-        jsonObject.addProperty("Subtype", transformer);
-        jsonObject.addProperty("UserType", prefManager.getUserType());
-        jsonObject.addProperty("UploadId", bundle.getString("UploadId", uploadId));
+        if (isExistingLine) {
+            jsonObject.addProperty("Type", "Equipment");
+            jsonObject.addProperty("Subtype", transformer);
+            jsonObject.addProperty("UserType", prefManager.getUserType());
+            jsonObject.addProperty("UploadId", bundle.getString("UploadId", uploadId));
+        } else {
+            jsonObject.addProperty("Type", "Voltage");
+            String getVoltage = voltage != null ? voltage.replaceAll("[^0-9.]", "") : "";
+            jsonObject.addProperty("Voltage", getVoltage);
+            jsonObject.addProperty("Subtype", transformer);
+            jsonObject.addProperty("UserType", prefManager.getUserType());
+            jsonObject.addProperty("UploadId", bundle.getString("UploadId", uploadId));
+        }
         Retrofit retrofit = RetrofitClient.getClient(requireContext());
         ApiInterface apiInterface = retrofit.create(ApiInterface.class);
         Call<EquipmentModel> call = apiInterface.getSXSTEquipment(jsonObject);
@@ -165,10 +177,17 @@ public class TransformerDialogFragment extends Fragment {
                     binding.dtInfoLayout.setVisibility(View.VISIBLE);
                     EquipmentModel equipmentModel = response.body();
                     assert equipmentModel != null;
-                    if (!equipmentModel.getEquipmentId().isEmpty()) {
-                        ArrayAdapter<String> adapters = new ArrayAdapter<>(requireContext(), R.layout.custom_spinner, equipmentModel.getEquipmentId());
+                    java.util.List<String> equipmentId = null;
+                    if (equipmentModel.getEquipmentId() != null && !equipmentModel.getEquipmentId().isEmpty()) {
+                        equipmentId = equipmentModel.getEquipmentId();
+                    } else if (equipmentModel.getAllEquipmentId() != null && equipmentModel.getAllEquipmentId().getEquipmentId() != null && !equipmentModel.getAllEquipmentId().getEquipmentId().isEmpty()) {
+                        equipmentId = equipmentModel.getAllEquipmentId().getEquipmentId();
+                    }
+
+                    if (equipmentId != null && !equipmentId.isEmpty()) {
+                        ArrayAdapter<String> adapters = new ArrayAdapter<>(requireContext(), R.layout.custom_spinner, equipmentId);
                         binding.equipIdSpinnerBar.setAdapter(adapters);
-                        binding.equipIdSpinnerBar.setText(equipmentModel.getEquipmentId().get(0), false);
+                        binding.equipIdSpinnerBar.setText(equipmentId.get(0), false);
                     }
 
                 } else {

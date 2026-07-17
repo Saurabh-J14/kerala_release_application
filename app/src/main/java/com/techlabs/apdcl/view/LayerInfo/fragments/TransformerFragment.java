@@ -68,7 +68,7 @@ public class TransformerFragment extends Fragment {
         this.networkId = networkId;
         this.voltage = voltage;
         this.deviceNumber = deviceNumber;
-        this.deviceType = deviceType;
+        this.deviceType = "Transformer".equalsIgnoreCase(deviceType) ? "5" : deviceType;
         this.isSxstDevice = isSxstDevice;
         this.sxstId = sxstId;
     }
@@ -207,16 +207,28 @@ public class TransformerFragment extends Fragment {
 
                             if (transformer.getOutput().getEquipmentId() != null && !transformer.getOutput().getEquipmentId().toString().isEmpty() && !transformer.getOutput().getEquipmentId().equals("null")) {
                                 currentLineId = transformer.getOutput().getEquipmentId().toString();
-                                dtIdList = new String[]{currentLineId};
                             } else {
                                 currentLineId = "Undefined";
-                                dtIdList = new String[]{"Undefined"};
                             }
-                            ArrayAdapter<String> idAdapter = new ArrayAdapter<>(mainContext, R.layout.custom_spinner, dtIdList);
-                            idAdapter.setDropDownViewResource(R.layout.custom_spinner);
-                            binding.dtIDSpinner.setAdapter(idAdapter);
+                            ArrayAdapter<String> idAdapter = null;
+                            if (dtIdList == null || dtIdList.length == 0) {
+                                dtIdList = new String[]{currentLineId};
+                                idAdapter = new ArrayAdapter<>(mainContext, R.layout.custom_spinner, dtIdList);
+                                idAdapter.setDropDownViewResource(R.layout.custom_spinner);
+                                binding.dtIDSpinner.setAdapter(idAdapter);
+                            } else {
+                                if (currentLineId != null && !currentLineId.equals("Undefined") && !java.util.Arrays.asList(dtIdList).contains(currentLineId)) {
+                                    String[] tempList = new String[dtIdList.length + 1];
+                                    System.arraycopy(dtIdList, 0, tempList, 0, dtIdList.length);
+                                    tempList[dtIdList.length] = currentLineId;
+                                    dtIdList = tempList;
+                                    idAdapter = new ArrayAdapter<>(mainContext, R.layout.custom_spinner, dtIdList);
+                                    idAdapter.setDropDownViewResource(R.layout.custom_spinner);
+                                    binding.dtIDSpinner.setAdapter(idAdapter);
+                                }
+                            }
                             binding.dtIDSpinner.setText(currentLineId, false);
-                            idAdapter.notifyDataSetChanged();
+                            if (idAdapter != null) idAdapter.notifyDataSetChanged();
 
                             if (transformer.getOutput().getDeviceNumber() != null && !transformer.getOutput().getDeviceNumber().toString().isEmpty() && !transformer.getOutput().getDeviceNumber().equals("null")) {
                                 binding.spNumberTv.setText(transformer.getOutput().getDeviceNumber().toString());
@@ -356,10 +368,8 @@ public class TransformerFragment extends Fragment {
     private void getEquipment(String voltage) {
         JsonObject jsonObject = new JsonObject();
         if (isSxstDevice) {
-            jsonObject.addProperty("NetworkId", networkId);
-            jsonObject.addProperty("Type", "Voltage");
+            jsonObject.addProperty("Type", "Equipment");
             jsonObject.addProperty("Subtype", "Transformer");
-            jsonObject.addProperty("Voltage", voltage);
             jsonObject.addProperty("UserType", prefManager.getUserType());
             jsonObject.addProperty("UploadId", sxstId);
         } else {
@@ -382,14 +392,23 @@ public class TransformerFragment extends Fragment {
                         if (equipmentModel == null) {
                             return;
                         }
+                        java.util.List<String> equipmentId = null;
                         if (equipmentModel.getEquipmentId() != null && !equipmentModel.getEquipmentId().isEmpty()) {
-                            dtIdList = equipmentModel.getEquipmentId().toArray(new String[0]);
+                            equipmentId = equipmentModel.getEquipmentId();
+                        } else if (equipmentModel.getAllEquipmentId() != null && equipmentModel.getAllEquipmentId().getEquipmentId() != null && !equipmentModel.getAllEquipmentId().getEquipmentId().isEmpty()) {
+                            equipmentId = equipmentModel.getAllEquipmentId().getEquipmentId();
+                        }
+
+                        if (equipmentId != null && !equipmentId.isEmpty()) {
+                            dtIdList = equipmentId.toArray(new String[0]);
                             if (currentLineId != null && !currentLineId.equals("Undefined") && !java.util.Arrays.asList(dtIdList).contains(currentLineId)) {
                                 String[] tempList = new String[dtIdList.length + 1];
                                 System.arraycopy(dtIdList, 0, tempList, 0, dtIdList.length);
                                 tempList[dtIdList.length] = currentLineId;
                                 dtIdList = tempList;
                             }
+                        } else {
+                            dtIdList = new String[0];
                         }
                         ArrayAdapter<String> idAdapter = new ArrayAdapter<>(mainContext, R.layout.custom_spinner, dtIdList);
                         idAdapter.setDropDownViewResource(R.layout.custom_spinner);
@@ -573,6 +592,7 @@ public class TransformerFragment extends Fragment {
         JsonObject devObj = new JsonObject();
         devObj.addProperty("DeviceNumber", deviceNumber);
         devObj.addProperty("DeviceType", deviceType);
+        devObj.addProperty("NetworkId", networkId);
 
         String selectedLocation = binding.spLengthTv.getText().toString().trim();
         String locationVal = "0";

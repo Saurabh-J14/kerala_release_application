@@ -206,6 +206,7 @@ public class OverHeadMoreInfoDialog extends Dialog implements SectionCallBack {
                         if (itemId == R.id.transformer_menu) {
                             if (adapter.getItemCount() < 5 && !adapter.hasFragmentWithTitle("Transformer")) {
                                 TransformerDialogFragment transformerDialogFragment = new TransformerDialogFragment(networkId, 0, voltage, sxstId);
+                                transformerDialogFragment.setExistingLine(true);
                                 adapter.addFragment(transformerDialogFragment, "Transformer");
                                 insertDevices.put("Transformer", 5);
                                 insertedDevices.put("Transformer", 5);
@@ -217,7 +218,9 @@ public class OverHeadMoreInfoDialog extends Dialog implements SectionCallBack {
                             return true;
                         } else if (itemId == R.id.fuse_menu) {
                             if (adapter.getItemCount() < 5 && !adapter.hasFragmentWithTitle("Fuse")) {
-                                adapter.addFragment(new FuseDialogFragment(networkId, 0, voltage, sxstId), "Fuse");
+                                FuseDialogFragment fuseDialogFragment = new FuseDialogFragment(networkId, 0, voltage, sxstId);
+                                fuseDialogFragment.setExistingLine(true);
+                                adapter.addFragment(fuseDialogFragment, "Fuse");
                                 insertDevices.put("Fuse", 14);
                                 insertedDevices.put("Fuse", 14);
                                 viewPager.setAdapter(adapter);
@@ -228,7 +231,9 @@ public class OverHeadMoreInfoDialog extends Dialog implements SectionCallBack {
                             return true;
                         } else if (itemId == R.id.breaker_menu) {
                             if (adapter.getItemCount() < 5 && !adapter.hasFragmentWithTitle("Breaker")) {
-                                adapter.addFragment(new BreakerDialogFragment(networkId, 0, voltage, sxstId), "Breaker");
+                                BreakerDialogFragment breakerDialogFragment = new BreakerDialogFragment(networkId, 0, voltage, sxstId);
+                                breakerDialogFragment.setExistingLine(true);
+                                adapter.addFragment(breakerDialogFragment, "Breaker");
                                 insertDevices.put("Breaker", 8);
                                 insertedDevices.put("Breaker", 8);
                                 viewPager.setAdapter(adapter);
@@ -239,7 +244,9 @@ public class OverHeadMoreInfoDialog extends Dialog implements SectionCallBack {
                             return true;
                         } else if (itemId == R.id.switched_menu) {
                             if (adapter.getItemCount() < 5 && !adapter.hasFragmentWithTitle("Switch")) {
-                                adapter.addFragment(new SwitchDialogFragment(networkId, 0, voltage, sxstId), "Switch");
+                                SwitchDialogFragment switchDialogFragment = new SwitchDialogFragment(networkId, 0, voltage, sxstId);
+                                switchDialogFragment.setExistingLine(true);
+                                adapter.addFragment(switchDialogFragment, "Switch");
                                 insertDevices.put("Switch", 13);
                                 insertedDevices.put("Switch", 13);
                                 viewPager.setAdapter(adapter);

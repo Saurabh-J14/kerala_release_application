@@ -56,7 +56,7 @@ public class SpotLoadFragment extends Fragment {
         this.networkId = networkId;
         this.voltage = voltage;
         this.deviceNumber = deviceNumber;
-        this.deviceType = deviceType;
+        this.deviceType = "SpotLoad".equalsIgnoreCase(deviceType) ? "20" :deviceType;
         this.isSxstDevice = isSxstDevice;
         this.sxstId = sxstId;
     }
@@ -148,11 +148,61 @@ public class SpotLoadFragment extends Fragment {
                             location = spotLoad.getOutput().get(0).getLocation() != null ? spotLoad.getOutput().get(0).getLocation().toString() : "0";
                             loadType = spotLoad.getOutput().get(0).getLoadValueType();
                             sectionId = spotLoad.getOutput().get(0).getSectionId();
-                            fromNodeId = spotLoad.getOutput().get(0).getFromNodeId();
+                             fromNodeId = spotLoad.getOutput().get(0).getFromNodeId();
 
-                            if (!spotLoad.getOutput().get(0).getSectionId().isEmpty() && !spotLoad.getOutput().get(0).getSectionId().equals("null") && spotLoad.getOutput().get(0).getSectionId() != null) {
-                                binding.sectionIdTv.setText(spotLoad.getOutput().get(0).getSectionId());
-                            }
+                             if (spotLoad.getOutput().get(0).getDeviceNumber() != null) {
+                                 binding.spNumberTv.setText(spotLoad.getOutput().get(0).getDeviceNumber());
+                             }
+
+                             if (spotLoad.getOutput().get(0).getCustomerData() != null) {
+                                 binding.customerNum.setText(spotLoad.getOutput().get(0).getNumberOfCustomer().toString());
+                             }
+
+                             if (spotLoad.getOutput().get(0).getLocation() != null) {
+                                 if (spotLoad.getOutput().get(0).getLocation() == 1) {
+                                     binding.locationTv.setText("At From Node");
+                                 } else if (spotLoad.getOutput().get(0).getLocation() == 2) {
+                                     binding.locationTv.setText("At To Node");
+                                 } else {
+                                     binding.locationTv.setText("At Middle Node");
+                                 }
+                             }
+
+                             if (spotLoad.getOutput().get(0).getCustomerData().get(0).getConsumerClassId() != null) {
+                                 binding.spCustomerTypeTv.setText(spotLoad.getOutput().get(0).getCustomerData().get(0).getConsumerClassId());
+                             }
+                             if (spotLoad.getOutput().get(0).getCustomerData().get(0).getLoadYear() != null) {
+                                 binding.spYearTv.setText(spotLoad.getOutput().get(0).getCustomerData().get(0).getLoadYear());
+                             }
+                             //Node Data
+                             if (spotLoad.getOutput().get(0).getFromNodeId() != null && !spotLoad.getOutput().get(0).getFromNodeId().isEmpty() && !spotLoad.getOutput().get(0).getFromNodeId().equals("null")) {
+                                 binding.idFromNodesTv.setText(spotLoad.getOutput().get(0).getFromNodeId());
+                                 fromNodeId = spotLoad.getOutput().get(0).getFromNodeId();
+                             }
+
+                             if (spotLoad.getOutput().get(0).getFromNodeX() != null) {
+                                 binding.xFromNodesTv.setText(spotLoad.getOutput().get(0).getFromNodeX().toString());
+                             }
+
+                             if (spotLoad.getOutput().get(0).getFromNodeY() != null) {
+                                 binding.yFromNodesTv.setText(spotLoad.getOutput().get(0).getFromNodeY().toString());
+                             }
+
+                             if (spotLoad.getOutput().get(0).getToNodeId() != null && !spotLoad.getOutput().get(0).getToNodeId().isEmpty() && !spotLoad.getOutput().get(0).getToNodeId().equals("null")) {
+                                 binding.idToNodeTv.setText(spotLoad.getOutput().get(0).getToNodeId());
+                             }
+
+                             if (spotLoad.getOutput().get(0).getToNodeX() != null) {
+                                 binding.xToNodeTv.setText(spotLoad.getOutput().get(0).getToNodeX().toString());
+                             }
+
+                             if (spotLoad.getOutput().get(0).getToNodeY() != null) {
+                                 binding.yToNodesTv.setText(spotLoad.getOutput().get(0).getToNodeY().toString());
+                             }
+
+                             if (!spotLoad.getOutput().get(0).getSectionId().isEmpty() && !spotLoad.getOutput().get(0).getSectionId().equals("null") && spotLoad.getOutput().get(0).getSectionId() != null) {
+                                 binding.sectionIdTv.setText(spotLoad.getOutput().get(0).getSectionId());
+                             }
 
                             if (spotLoad.getOutput().get(0).getCustomerData().get(0).getPhase().get7() != null) {
                                 if (spotLoad.getOutput().get(0).getCustomerData().get(0).getPhase().get7() == 0) {

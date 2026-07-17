@@ -1154,10 +1154,8 @@ public class FuseDialog extends Dialog {
     private void getEquipment(String voltage) {
         JsonObject jsonObject = new JsonObject();
         if (isSxstDevice) {
-            jsonObject.addProperty("NetworkId", networkId);
-            jsonObject.addProperty("Type", "Voltage");
+            jsonObject.addProperty("Type", "Equipment");
             jsonObject.addProperty("Subtype", "Fuse");
-            jsonObject.addProperty("Voltage", voltage);
             jsonObject.addProperty("UserType", prefManager.getUserType());
             jsonObject.addProperty("UploadId", sxstId);
         } else {
@@ -1180,14 +1178,23 @@ public class FuseDialog extends Dialog {
                         if (equipmentModel == null) {
                             return;
                         }
+                        java.util.List<String> equipmentId = null;
                         if (equipmentModel.getEquipmentId() != null && !equipmentModel.getEquipmentId().isEmpty()) {
-                            fuseIdList = equipmentModel.getEquipmentId().toArray(new String[0]);
+                            equipmentId = equipmentModel.getEquipmentId();
+                        } else if (equipmentModel.getAllEquipmentId() != null && equipmentModel.getAllEquipmentId().getEquipmentId() != null && !equipmentModel.getAllEquipmentId().getEquipmentId().isEmpty()) {
+                            equipmentId = equipmentModel.getAllEquipmentId().getEquipmentId();
+                        }
+
+                        if (equipmentId != null && !equipmentId.isEmpty()) {
+                            fuseIdList = equipmentId.toArray(new String[0]);
                             if (currentLineId != null && !currentLineId.equals("Undefined") && !java.util.Arrays.asList(fuseIdList).contains(currentLineId)) {
                                 String[] tempList = new String[fuseIdList.length + 1];
                                 System.arraycopy(fuseIdList, 0, tempList, 0, fuseIdList.length);
                                 tempList[fuseIdList.length] = currentLineId;
                                 fuseIdList = tempList;
                             }
+                        } else {
+                            fuseIdList = new String[0];
                         }
                         ArrayAdapter<String> idAdapter = new ArrayAdapter<>(mainContext, R.layout.custom_spinner, fuseIdList);
                         idAdapter.setDropDownViewResource(R.layout.custom_spinner);
@@ -1363,18 +1370,22 @@ public class FuseDialog extends Dialog {
             @Override
             public void onResponse(@NonNull Call<UpdateDeviceModel> call, @NonNull Response<UpdateDeviceModel> response) {
                 if (response.code() == 200) {
-                    try {
-                        UpdateDeviceModel updateDeviceModel = response.body();
-                        assert updateDeviceModel != null;
-                        String message = updateDeviceModel.getResults() != null && !updateDeviceModel.getResults().isEmpty()
-                                ? updateDeviceModel.getResults().get(0).getMessage()
-                                : "Device updated successfully";
-                        Snackbar snack = Snackbar.make(findViewById(android.R.id.content), message, Snackbar.LENGTH_LONG);
-                        snack.show();
-                        dismiss();
-                    } catch (Exception e) {
-                        e.printStackTrace();
-                        Toast.makeText(mainContext, response.message(), Toast.LENGTH_SHORT).show();
+                    if (isSxstDevice) {
+                        sendLocationUpdate(apiInterface);
+                    } else {
+                        try {
+                            UpdateDeviceModel updateDeviceModel = response.body();
+                            assert updateDeviceModel != null;
+                            String message = updateDeviceModel.getResults() != null && !updateDeviceModel.getResults().isEmpty()
+                                    ? updateDeviceModel.getResults().get(0).getMessage()
+                                    : "Device updated successfully";
+                            Snackbar snack = Snackbar.make(findViewById(android.R.id.content), message, Snackbar.LENGTH_LONG);
+                            snack.show();
+                            dismiss();
+                        } catch (Exception e) {
+                            e.printStackTrace();
+                            Toast.makeText(mainContext, response.message(), Toast.LENGTH_SHORT).show();
+                        }
                     }
                 } else {
                     Toast.makeText(mainContext, response.message() + " - " + response.code(), Toast.LENGTH_SHORT).show();
@@ -1384,6 +1395,57 @@ public class FuseDialog extends Dialog {
             @Override
             public void onFailure(@NonNull Call<UpdateDeviceModel> call, @NonNull Throwable t) {
                 Toast.makeText(mainContext, t.getMessage(), Toast.LENGTH_SHORT).show();
+            }
+        });
+    }
+
+    private void sendLocationUpdate(ApiInterface apiInterface) {
+        JsonObject locationObj = new JsonObject();
+        locationObj.addProperty("id", sxstId);
+
+        JsonObject sectionObj = new JsonObject();
+        sectionObj.addProperty("SectionId", binding.sectionTv.getText().toString().trim());
+        sectionObj.addProperty("NetworkId", networkId);
+
+        JsonObject devObj = new JsonObject();
+        devObj.addProperty("DeviceNumber", deviceNumber);
+        devObj.addProperty("DeviceType", deviceType);
+
+        String selectedLocation = binding.location.getText().toString().trim();
+        String locationVal = "0";
+        if (selectedLocation.contains("From")) {
+            locationVal = "1";
+        } else if (selectedLocation.contains("To")) {
+            locationVal = "2";
+        } else {
+            locationVal = "0";
+        }
+        devObj.addProperty("Location", locationVal);
+
+        JsonArray deviceArray = new JsonArray();
+        deviceArray.add(devObj);
+
+        JsonObject dataItem = new JsonObject();
+        dataItem.add("Section", sectionObj);
+        dataItem.add("Device", deviceArray);
+
+        JsonArray dataArray = new JsonArray();
+        dataArray.add(dataItem);
+
+        locationObj.add("Data", dataArray);
+
+        Call<UpdateDeviceModel> locCall = apiInterface.getSXSTDeviceUpdate(locationObj);
+        locCall.enqueue(new Callback<UpdateDeviceModel>() {
+            @Override
+            public void onResponse(@NonNull Call<UpdateDeviceModel> call, @NonNull Response<UpdateDeviceModel> response) {
+                Snackbar snack = Snackbar.make(findViewById(android.R.id.content), "Device and location updated successfully", Snackbar.LENGTH_LONG);
+                snack.show();
+                dismiss();
+            }
+            @Override
+            public void onFailure(@NonNull Call<UpdateDeviceModel> call, @NonNull Throwable t) {
+                Toast.makeText(mainContext, "Location update failed: " + t.getMessage(), Toast.LENGTH_SHORT).show();
+                dismiss();
             }
         });
     }
