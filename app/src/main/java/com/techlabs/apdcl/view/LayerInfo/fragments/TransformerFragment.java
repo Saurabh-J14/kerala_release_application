@@ -86,6 +86,8 @@ public class TransformerFragment extends Fragment {
         prefManager = new PrefManager(mainContext);
 
         binding.btnLayout.setVisibility(View.GONE);
+        binding.sectionLayout.setVisibility(View.GONE);
+        binding.phaseLayout.setVisibility(View.GONE);
         binding.imgClose.setVisibility(View.GONE);
         binding.headerLayout.setVisibility(View.GONE);
         binding.dtInfoLayout.setVisibility(View.VISIBLE);
@@ -130,11 +132,12 @@ public class TransformerFragment extends Fragment {
         binding.okbtns.setOnClickListener(v -> checkDetails());
         binding.canclebtns.setOnClickListener(v -> dismiss());
 
-        Args.getIsTransformerValidate().observe(getViewLifecycleOwner(), aBoolean -> {
-            if (aBoolean) {
-                checkDetails();
-            }
-        });
+         Args.setIsTransformerValidate(false);
+         Args.getIsTransformerValidate().observe(getViewLifecycleOwner(), aBoolean -> {
+             if (aBoolean) {
+                 checkDetails();
+             }
+         });
 
         if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(mainContext)) {
             getTransformerDetails();
@@ -474,55 +477,68 @@ public class TransformerFragment extends Fragment {
             isCancel = true;
         }
 
-        if (binding.sectionTv.getText().toString().trim().isEmpty()) {
-            binding.sectionTv.setError("Section ID cannot be empty!");
-            focusView = binding.sectionTv;
-            isCancel = true;
-        }
+         if (binding.sectionLayout.getVisibility() != View.GONE && binding.sectionTv.getText().toString().trim().isEmpty()) {
+             binding.sectionTv.setError("Section ID cannot be empty!");
+             focusView = binding.sectionTv;
+             isCancel = true;
+         }
 
-        String status = "";
-        if (binding.statusSpinnersBar.getText().toString().trim().isEmpty()) {
-            binding.statusSpinnersBar.setError("Please select a status!");
-            focusView = binding.statusSpinnersBar;
-            isCancel = true;
-        } else {
-            status = binding.statusSpinnersBar.getText().toString().trim();
-            ArrayAdapter<?> statusAdapter = (ArrayAdapter<?>) binding.statusSpinnersBar.getAdapter();
-            boolean isValidStatus = false;
-            for (int i = 0; i < statusAdapter.getCount(); i++) {
-                if (status.equals(statusAdapter.getItem(i).toString())) {
-                    isValidStatus = true;
-                    break;
-                }
-            }
-            if (!isValidStatus) {
-                binding.statusSpinnersBar.setError("Invalid status selected!");
-                focusView = binding.statusSpinnersBar;
-                isCancel = true;
-            }
-        }
+         String status = "";
+         if (binding.statusSpinnersBar.getText().toString().trim().isEmpty()) {
+             binding.statusSpinnersBar.setError("Please select a status!");
+             focusView = binding.statusSpinnersBar;
+             isCancel = true;
+         } else {
+             status = binding.statusSpinnersBar.getText().toString().trim();
+             ArrayAdapter<?> statusAdapter = (ArrayAdapter<?>) binding.statusSpinnersBar.getAdapter();
+             boolean isValidStatus = false;
+             if (statusAdapter != null) {
+                 for (int i = 0; i < statusAdapter.getCount(); i++) {
+                     if (status.equals(statusAdapter.getItem(i).toString())) {
+                         isValidStatus = true;
+                         break;
+                     }
+                 }
+             }
+             if (status.equalsIgnoreCase("Connected") || status.equalsIgnoreCase("Disconnected") || status.equalsIgnoreCase("By Passed")) {
+                 isValidStatus = true;
+             }
+             if (!isValidStatus) {
+                 binding.statusSpinnersBar.setError("Invalid status selected!");
+                 focusView = binding.statusSpinnersBar;
+                 isCancel = true;
+             }
+         }
 
-        String id = "";
-        if (binding.dtIDSpinner.getText().toString().trim().isEmpty()) {
-            binding.dtIDSpinner.setError("Please select an ID!");
-            focusView = binding.dtIDSpinner;
-            isCancel = true;
-        } else {
-            id = binding.dtIDSpinner.getText().toString().trim();
-            ArrayAdapter<?> idAdapter = (ArrayAdapter<?>) binding.dtIDSpinner.getAdapter();
-            boolean isValidId = false;
-            for (int i = 0; i < idAdapter.getCount(); i++) {
-                if (id.equals(idAdapter.getItem(i).toString())) {
-                    isValidId = true;
-                    break;
-                }
-            }
-            if (!isValidId) {
-                binding.dtIDSpinner.setError("Invalid ID selected!");
-                focusView = binding.dtIDSpinner;
-                isCancel = true;
-            }
-        }
+         String id = "";
+         if (binding.dtIDSpinner.getText().toString().trim().isEmpty()) {
+             binding.dtIDSpinner.setError("Please select an ID!");
+             focusView = binding.dtIDSpinner;
+             isCancel = true;
+         } else {
+             id = binding.dtIDSpinner.getText().toString().trim();
+             ArrayAdapter<?> idAdapter = (ArrayAdapter<?>) binding.dtIDSpinner.getAdapter();
+             boolean isValidId = false;
+             if (idAdapter != null) {
+                 for (int i = 0; i < idAdapter.getCount(); i++) {
+                     if (id.equals(idAdapter.getItem(i).toString())) {
+                         isValidId = true;
+                         break;
+                     }
+                 }
+             }
+             if (id.equals(currentLineId)) {
+                 isValidId = true;
+             }
+             if (!isValidId && idAdapter == null) {
+                 isValidId = !id.isEmpty();
+             }
+             if (!isValidId) {
+                 binding.dtIDSpinner.setError("Invalid ID selected!");
+                 focusView = binding.dtIDSpinner;
+                 isCancel = true;
+             }
+         }
 
         if (isCancel) {
             focusView.requestFocus();

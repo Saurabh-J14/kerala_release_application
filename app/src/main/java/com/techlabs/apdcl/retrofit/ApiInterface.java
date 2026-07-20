@@ -303,4 +303,7 @@ public interface ApiInterface {
 
     @POST("SXST/SSXT_LayermodelInfo/")
     Call<ConnectedDevicesModel> getSXSTConnectedDevices(@Body JsonObject jsonObject);
+
+    @POST("SXST/ssxt_networkzoomtolayer/")
+    Call<ZoomToLayer> getSXSTNetworkZoomToLayer(@Body JsonObject jsonObject);
 }

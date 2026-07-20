@@ -85,6 +85,8 @@ public class SwitchFragment extends Fragment {
         prefManager = new PrefManager(mainContext);
 
         binding.btnLayout.setVisibility(View.GONE);
+        binding.sectionLayout.setVisibility(View.GONE);
+        binding.phaseLayout.setVisibility(View.GONE);
         binding.imgClose.setVisibility(View.GONE);
         binding.headerLayout.setVisibility(View.GONE);
         binding.switchInfoLayout.setVisibility(View.VISIBLE);
@@ -128,11 +130,12 @@ public class SwitchFragment extends Fragment {
         binding.okbtns.setOnClickListener(v -> checkDetails());
         binding.canclebtns.setOnClickListener(v -> dismiss());
 
-        Args.getIsSwitchValidate().observe(getViewLifecycleOwner(), aBoolean -> {
-            if (aBoolean) {
-                checkDetails();
-            }
-        });
+         Args.setIsSwitchValidate(false);
+         Args.getIsSwitchValidate().observe(getViewLifecycleOwner(), aBoolean -> {
+             if (aBoolean) {
+                 checkDetails();
+             }
+         });
 
         if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(mainContext)) {
             getSwitchInfo();
@@ -385,55 +388,63 @@ public class SwitchFragment extends Fragment {
             isCancel = true;
         }
 
-        if (binding.sectionTv.getText().toString().trim().isEmpty()) {
-            binding.sectionTv.setError("Section ID cannot be empty!");
-//            focusView = binding.sectionTv;
-            isCancel = true;
-        }
+         if (binding.sectionLayout.getVisibility() != View.GONE && binding.sectionTv.getText().toString().trim().isEmpty()) {
+             binding.sectionTv.setError("Section ID cannot be empty!");
+             isCancel = true;
+         }
 
-        String status = "";
-        if (binding.statusTv.getText().toString().trim().isEmpty()) {
-            binding.statusTv.setError("Please select a status!");
-//            focusView = binding.statusTv;
-            isCancel = true;
-        } else {
-            status = binding.statusTv.getText().toString().trim();
-            ArrayAdapter<?> statusAdapter = (ArrayAdapter<?>) binding.statusTv.getAdapter();
-            boolean isValidStatus = false;
-            for (int i = 0; i < statusAdapter.getCount(); i++) {
-                if (status.equals(statusAdapter.getItem(i).toString())) {
-                    isValidStatus = true;
-                    break;
-                }
-            }
-            if (!isValidStatus) {
-                binding.statusTv.setError("Invalid status selected!");
-//                focusView = binding.statusTv;
-                isCancel = true;
-            }
-        }
+         String status = "";
+         if (binding.statusTv.getText().toString().trim().isEmpty()) {
+             binding.statusTv.setError("Please select a status!");
+             isCancel = true;
+         } else {
+             status = binding.statusTv.getText().toString().trim();
+             ArrayAdapter<?> statusAdapter = (ArrayAdapter<?>) binding.statusTv.getAdapter();
+             boolean isValidStatus = false;
+             if (statusAdapter != null) {
+                 for (int i = 0; i < statusAdapter.getCount(); i++) {
+                     if (status.equals(statusAdapter.getItem(i).toString())) {
+                         isValidStatus = true;
+                         break;
+                     }
+                 }
+             }
+             if (status.equalsIgnoreCase("Connected") || status.equalsIgnoreCase("Disconnected") || status.equalsIgnoreCase("By Passed")) {
+                 isValidStatus = true;
+             }
+             if (!isValidStatus) {
+                 binding.statusTv.setError("Invalid status selected!");
+                 isCancel = true;
+             }
+         }
 
-        String id = "";
-        if (binding.tyeTv.getText().toString().trim().isEmpty()) {
-            binding.tyeTv.setError("Please select an ID!");
-//            focusView = binding.tyeTv;
-            isCancel = true;
-        } else {
-            id = binding.tyeTv.getText().toString().trim();
-            ArrayAdapter<?> idAdapter = (ArrayAdapter<?>) binding.tyeTv.getAdapter();
-            boolean isValidId = false;
-            for (int i = 0; i < idAdapter.getCount(); i++) {
-                if (id.equals(idAdapter.getItem(i).toString())) {
-                    isValidId = true;
-                    break;
-                }
-            }
-            if (!isValidId) {
-                binding.tyeTv.setError("Invalid ID selected!");
-//                focusView = binding.tyeTv;
-                isCancel = true;
-            }
-        }
+         String id = "";
+         if (binding.tyeTv.getText().toString().trim().isEmpty()) {
+             binding.tyeTv.setError("Please select an ID!");
+             isCancel = true;
+         } else {
+             id = binding.tyeTv.getText().toString().trim();
+             ArrayAdapter<?> idAdapter = (ArrayAdapter<?>) binding.tyeTv.getAdapter();
+             boolean isValidId = false;
+             if (idAdapter != null) {
+                 for (int i = 0; i < idAdapter.getCount(); i++) {
+                     if (id.equals(idAdapter.getItem(i).toString())) {
+                         isValidId = true;
+                         break;
+                     }
+                 }
+             }
+             if (id.equals(currentLineId)) {
+                 isValidId = true;
+             }
+             if (!isValidId && idAdapter == null) {
+                 isValidId = !id.isEmpty();
+             }
+             if (!isValidId) {
+                 binding.tyeTv.setError("Invalid ID selected!");
+                 isCancel = true;
+             }
+         }
 
         if (isCancel) {
 //            focusView.requestFocus();

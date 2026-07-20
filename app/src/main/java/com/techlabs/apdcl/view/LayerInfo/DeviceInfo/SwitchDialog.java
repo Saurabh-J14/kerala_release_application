@@ -56,6 +56,7 @@ public class SwitchDialog extends Dialog {
     private String currentLineId;
     private String[] switchIdList = new String[0];
     private String[] statusList = {"Connected", "Disconnected"};
+    private String[] locationList = {"At From Node", "At To Node", "At Middle Node"};
 
     public SwitchDialog(@NonNull Context context, String networkId, String voltage, String deviceNumber, String deviceType) {
         this(context, networkId, voltage, deviceNumber, deviceType, false, null);
@@ -122,9 +123,16 @@ public class SwitchDialog extends Dialog {
         binding.statusTv.setThreshold(0);
         binding.statusTv.setOnClickListener(v -> binding.statusTv.showDropDown());
 
+        binding.location.setThreshold(0);
+        binding.location.setOnClickListener(v -> binding.location.showDropDown());
+
         ArrayAdapter<String> statusAdapter = new ArrayAdapter<>(mainContext, R.layout.custom_spinner, statusList);
         statusAdapter.setDropDownViewResource(R.layout.custom_spinner);
         binding.statusTv.setAdapter(statusAdapter);
+
+        ArrayAdapter<String> locationAdapter = new ArrayAdapter<>(mainContext, R.layout.custom_spinner, locationList);
+        locationAdapter.setDropDownViewResource(R.layout.custom_spinner);
+        binding.location.setAdapter(locationAdapter);
 
         binding.okbtns.setOnClickListener(v -> checkDetails());
         binding.canclebtns.setOnClickListener(v -> dismiss());
@@ -423,10 +431,14 @@ public class SwitchDialog extends Dialog {
 
                             if (sw.getOutput().getLocation() != null) {
                                 if (sw.getOutput().getLocation() == 1) {
-                                    binding.location.setText("At From Node");
+                                    binding.location.setText("At From Node", false);
                                 } else if (sw.getOutput().getLocation() == 2) {
-                                    binding.location.setText("At To Node");
+                                    binding.location.setText("At To Node", false);
+                                } else {
+                                    binding.location.setText("At Middle Node", false);
                                 }
+                            } else {
+                                binding.location.setText("At Middle Node", false);
                             }
 
                             if (sw.getOutput().getClosedPhase() != null) {

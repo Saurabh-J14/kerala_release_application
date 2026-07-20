@@ -74,6 +74,8 @@ public class SpotLoadFragment extends Fragment {
         prefManager = new PrefManager(mainContext);
 
         binding.btnLayout.setVisibility(View.GONE);
+        binding.sectionLayout.setVisibility(View.GONE);
+        binding.phaseLayout.setVisibility(View.GONE);
         binding.imgClose.setVisibility(View.GONE);
         binding.headerLayout.setVisibility(View.GONE);
         binding.spotLoadInfoLayout.setVisibility(View.VISIBLE);

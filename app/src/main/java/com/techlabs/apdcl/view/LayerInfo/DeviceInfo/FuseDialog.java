@@ -422,13 +422,14 @@ public class FuseDialog extends Dialog {
                                 }
                             }
 
-                            if (fuse.getOutput().getClosedPhase() != null) {
-                                if (fuse.getOutput().getClosedPhase() == 7) {
-                                    binding.stateTv.setText("Close");
-                                } else if (fuse.getOutput().getClosedPhase() == 0) {
-                                    binding.stateTv.setText("Open");
-                                }
-                            }
+                             if (fuse.getOutput().getClosedPhase() != null) {
+                                 String cp = String.valueOf(fuse.getOutput().getClosedPhase());
+                                 if (cp.equals("7") || cp.equals("7.0")) {
+                                     binding.stateTv.setText("Close");
+                                 } else if (cp.equals("0") || cp.equals("0.0")) {
+                                     binding.stateTv.setText("Open");
+                                 }
+                             }
 
                             if (fuse.getOutput().getDisconnectedPhase() != null) {
                                 if (fuse.getOutput().getDisconnectedPhase().equals("0") || fuse.getOutput().getDisconnectedPhase().equals("1")) {

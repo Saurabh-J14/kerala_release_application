@@ -843,7 +843,6 @@ public class CableMoreInfoDialog extends Dialog implements SectionCallBack {
         JsonObject jsonObject1 = new JsonObject();
         jsonObject1.addProperty("DeviceNumber", deviceNumber);
         jsonObject1.addProperty("DeviceType", "40");
-        jsonObject1.addProperty("SectionId", deviceNumber);
         jsonObject1.addProperty("UserType", "View");
         if (isSxstDevice) {
             jsonObject1.addProperty("type", "ssxt");
@@ -866,38 +865,38 @@ public class CableMoreInfoDialog extends Dialog implements SectionCallBack {
                         boolean hasChanges = false;
                         for (ConnectedDevicesModel.Output dev : model.getOutput()) {
                             String type = dev.getDeviceType();
-                            if (type == null || "Cable".equalsIgnoreCase(type) || "Overhead".equalsIgnoreCase(type)) {
+                            if (type == null || "Cable".equalsIgnoreCase(type) || "1".equals(type) || "Overhead".equalsIgnoreCase(type) || "2".equals(type)) {
                                 continue;
                             }
-                            int locVal = 0;
+/*                            int locVal = 0;
                             try {
                                 if (dev.getLocation() != null) {
                                     locVal = Integer.parseInt(dev.getLocation());
                                 }
-                            } catch (NumberFormatException ignored) {}
+                            } catch (NumberFormatException ignored) {}*/
 
-                            if ("Breaker".equalsIgnoreCase(type)) {
+                            if ("Breaker".equalsIgnoreCase(type) || "8".equals(type)) {
                                 if (!adapter.hasFragmentWithTitle("Breaker")) {
                                     BreakerFragment breakerFragment = new BreakerFragment(mainContext, CableMoreInfoDialog.this, networkId, voltage, dev.getDeviceNumber(), dev.getDeviceType(), isSxstDevice, sxstId);
                                     adapter.addFragment(breakerFragment, "Breaker");
                                     insertedDevices.put("Breaker", 8);
                                     hasChanges = true;
                                 }
-                            } else if ("ShuntCapacitor".equalsIgnoreCase(type) || "Capacitor".equalsIgnoreCase(type)) {
+                            } else if ("ShuntCapacitor".equalsIgnoreCase(type) || "Capacitor".equalsIgnoreCase(type) || "17".equals(type)) {
                                 if (!adapter.hasFragmentWithTitle("Capacitor")) {
                                     CapacitorFragment capacitorFragment = new CapacitorFragment(mainContext, CableMoreInfoDialog.this, networkId, voltage, dev.getDeviceNumber(), dev.getDeviceType());
                                     adapter.addFragment(capacitorFragment, "Capacitor");
                                     insertedDevices.put("Capacitor", 17);
                                     hasChanges = true;
                                 }
-                            } else if ("Fuse".equalsIgnoreCase(type)) {
+                            } else if ("Fuse".equalsIgnoreCase(type) || "14".equals(type)) {
                                 if (!adapter.hasFragmentWithTitle("Fuse")) {
                                     FuseFragment fuseFragment = new FuseFragment(mainContext, CableMoreInfoDialog.this, networkId, voltage, dev.getDeviceNumber(), dev.getDeviceType(), isSxstDevice, sxstId);
                                     adapter.addFragment(fuseFragment, "Fuse");
                                     insertedDevices.put("Fuse", 14);
                                     hasChanges = true;
                                 }
-                            } else if ("SpotLoad".equalsIgnoreCase(type)) {
+                            } else if ("SpotLoad".equalsIgnoreCase(type) || "20".equals(type)) {
                                 if (!adapter.hasFragmentWithTitle("SpotLoad Three Phase") && !adapter.hasFragmentWithTitle("SpotLoad By Phase")) {
                                     String ph = !TextUtils.isEmpty(phase) ? phase : "7";
                                     SpotLoadFragment spotLoadFragment = new SpotLoadFragment(mainContext, CableMoreInfoDialog.this, networkId, voltage, dev.getDeviceNumber(), dev.getDeviceType(), isSxstDevice, sxstId);
@@ -910,14 +909,14 @@ public class CableMoreInfoDialog extends Dialog implements SectionCallBack {
                                     }
                                     hasChanges = true;
                                 }
-                            } else if ("Switch".equalsIgnoreCase(type)) {
+                            } else if ("Switch".equalsIgnoreCase(type) || "13".equals(type)) {
                                 if (!adapter.hasFragmentWithTitle("Switch")) {
                                     SwitchFragment switchFragment = new SwitchFragment(mainContext, CableMoreInfoDialog.this, networkId, voltage, dev.getDeviceNumber(), dev.getDeviceType(), isSxstDevice, sxstId);
                                     adapter.addFragment(switchFragment, "Switch");
                                     insertedDevices.put("Switch", 13);
                                     hasChanges = true;
                                 }
-                            } else if ("Transformer".equalsIgnoreCase(type)) {
+                            } else if ("Transformer".equalsIgnoreCase(type) || "5".equals(type)) {
                                 if (!adapter.hasFragmentWithTitle("Transformer")) {
                                     TransformerFragment transformerFragment = new TransformerFragment(mainContext, CableMoreInfoDialog.this, networkId, voltage, dev.getDeviceNumber(), dev.getDeviceType(), isSxstDevice, sxstId);
                                     adapter.addFragment(transformerFragment, "Transformer");

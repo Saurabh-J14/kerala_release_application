@@ -42,7 +42,7 @@ public class Fuse {
         private String equipmentId;
         @SerializedName("ClosedPhase")
         @Expose
-        private Integer closedPhase;
+        private Object closedPhase;
         @SerializedName("ComponentMask")
         @Expose
         private Integer componentMask;
@@ -78,10 +78,10 @@ public class Fuse {
         private Float testCircuitPF;
         @SerializedName("VoltageClassification")
         @Expose
-        private Integer voltageClassification;
+        private String voltageClassification;
         @SerializedName("Standard")
         @Expose
-        private Integer standard;
+        private String standard;
         @SerializedName("Favorite")
         @Expose
         private Integer favorite;
@@ -229,11 +229,11 @@ public class Fuse {
             this.equipmentId = equipmentId;
         }
 
-        public Integer getClosedPhase() {
+        public Object getClosedPhase() {
             return closedPhase;
         }
 
-        public void setClosedPhase(Integer closedPhase) {
+        public void setClosedPhase(Object closedPhase) {
             this.closedPhase = closedPhase;
         }
 
@@ -325,19 +325,19 @@ public class Fuse {
             this.testCircuitPF = testCircuitPF;
         }
 
-        public Integer getVoltageClassification() {
+        public String getVoltageClassification() {
             return voltageClassification;
         }
 
-        public void setVoltageClassification(Integer voltageClassification) {
+        public void setVoltageClassification(String voltageClassification) {
             this.voltageClassification = voltageClassification;
         }
 
-        public Integer getStandard() {
+        public String getStandard() {
             return standard;
         }
 
-        public void setStandard(Integer standard) {
+        public void setStandard(String standard) {
             this.standard = standard;
         }
 

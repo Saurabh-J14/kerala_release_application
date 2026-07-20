@@ -123,6 +123,7 @@ import com.techlabs.apdcl.models.analysis.LoadFlowModel;
 import com.techlabs.apdcl.models.analysis.ShortCircuitModel;
 import com.techlabs.apdcl.models.dashboard.DatabaseModel;
 import com.techlabs.apdcl.models.del.DeleteSectionModel;
+import com.techlabs.apdcl.models.device.Breaker;
 import com.techlabs.apdcl.models.nsc.NewConnectionModel;
 import com.techlabs.apdcl.models.trace.Tracing;
 import com.techlabs.apdcl.models.zoom.ZoomToLayer;
@@ -5832,9 +5833,15 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
             jsonObject.addProperty("DeviceType", deviceType);
             jsonObject.addProperty("UserType", userType);
             jsonObject.addProperty("CYMDBNET", prefManager.getDBName());
-            String AccessToken = prefManager.getAccessToken();
+            if (isSxstMode) {
+                jsonObject.addProperty("type", "ssxt");
+                if (currentSxstId != null && !currentSxstId.isEmpty()) {
+                    jsonObject.addProperty("id", currentSxstId);
+                }
+            }
             ApiInterface apiInterface = RetrofitClient.getClient(MapActivity.this).create(ApiInterface.class);
-            Call<ZoomToLayer> call = apiInterface.getNetworkZoomToLayer(jsonObject);
+//            Call<ZoomToLayer> call = apiInterface.getNetworkZoomToLayer(jsonObject);
+            Call<ZoomToLayer> call = isSxstMode ? apiInterface.getSXSTNetworkZoomToLayer(jsonObject) : apiInterface.getNetworkZoomToLayer(jsonObject);
             call.enqueue(new Callback<ZoomToLayer>() {
                 @Override
                 public void onResponse(@NonNull Call<ZoomToLayer> call, @NonNull Response<ZoomToLayer> response) {
