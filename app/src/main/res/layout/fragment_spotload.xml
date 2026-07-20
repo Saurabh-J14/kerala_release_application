@@ -249,7 +249,7 @@
                         android:background="@drawable/edt_txt_background"
                         android:gravity="center"
                         android:padding="5dp"
-                        android:text="0.0"
+                        android:text="00"
                         android:textColor="@color/black"
                         android:textSize="8sp"
                         android:textStyle="bold" />
@@ -262,7 +262,7 @@
                         android:background="@drawable/edt_txt_background"
                         android:gravity="center"
                         android:padding="5dp"
-                        android:text="0.0"
+                        android:text="00"
                         android:textColor="@color/black"
                         android:textSize="8sp"
                         android:textStyle="bold" />
@@ -275,7 +275,7 @@
                         android:background="@drawable/edt_txt_background"
                         android:gravity="center"
                         android:padding="5dp"
-                        android:text="0.0"
+                        android:text="00"
                         android:textColor="@color/black"
                         android:textSize="8sp"
                         android:textStyle="bold" />
@@ -288,7 +288,7 @@
                         android:background="@drawable/edt_txt_background"
                         android:gravity="center"
                         android:padding="5dp"
-                        android:text="0.0"
+                        android:text="00"
                         android:textSize="8sp"
                         android:textStyle="bold" />
 
@@ -334,7 +334,7 @@
                         android:background="@drawable/edt_txt_background"
                         android:gravity="center"
                         android:padding="5dp"
-                        android:text="0.0"
+                        android:text="00"
                         android:textColor="@color/black"
                         android:textSize="8sp"
                         android:textStyle="bold" />
@@ -347,7 +347,7 @@
                         android:background="@drawable/edt_txt_background"
                         android:gravity="center"
                         android:padding="5dp"
-                        android:text="0.0"
+                        android:text="00"
                         android:textColor="@color/black"
                         android:textSize="8sp"
                         android:textStyle="bold" />
@@ -360,7 +360,7 @@
                         android:background="@drawable/edt_txt_background"
                         android:gravity="center"
                         android:padding="5dp"
-                        android:text="0.0"
+                        android:text="00"
                         android:textColor="@color/black"
                         android:textSize="8sp"
                         android:textStyle="bold" />
@@ -373,7 +373,7 @@
                         android:background="@drawable/edt_txt_background"
                         android:gravity="center"
                         android:padding="5dp"
-                        android:text="0.0"
+                        android:text="00"
                         android:textSize="8sp"
                         android:textStyle="bold" />
 
@@ -464,7 +464,7 @@
                         android:background="@drawable/edt_txt_background"
                         android:inputType="numberDecimal"
                         android:padding="5sp"
-                        android:text="0.0"
+                        android:text="00"
                         android:textColor="@color/black"
                         android:textSize="12sp"
                         android:textStyle="bold" />
@@ -512,7 +512,7 @@
                         android:background="@drawable/edt_txt_background"
                         android:inputType="numberDecimal"
                         android:padding="5sp"
-                        android:text="0.0"
+                        android:text="00"
                         android:textColor="@color/black"
                         android:textSize="12sp"
                         android:textStyle="bold" />

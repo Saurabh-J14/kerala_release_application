@@ -57,7 +57,7 @@
                         android:layout_weight="0.8"
                         android:entries="@array/defaults"
                         android:gravity="center_vertical"
-                        android:padding="10dp"
+                        android:padding="8dp"
                         android:prompt="@string/defaults"
                         android:spinnerMode="dropdown"
                         tools:ignore="ObsoleteLayoutParam" />

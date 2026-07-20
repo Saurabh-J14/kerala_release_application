@@ -133,7 +133,7 @@ public class AddCustomerInfoDialog extends Dialog {
     private void AddDefaultCustomer(int random) {
         if (phaseType.equals("ThreePhase")) {
             @SuppressLint("InflateParams")
-            View child1 = layoutInflater.inflate(R.layout.three_phase_layout, null);
+            View child1 = layoutInflater.inflate(R.layout.three_phase_sxst_layout, null);
             binding.dynamicLayout.addView(child1);
             viewList.add(child1);
             EditText custNo = child1.findViewById(R.id.customerNumber);
@@ -147,7 +147,7 @@ public class AddCustomerInfoDialog extends Dialog {
         } else {
             if (phaseValue.equals("1")) {
                 @SuppressLint("InflateParams")
-                View byPhaseALayout = layoutInflater.inflate(R.layout.by_phase_a_layout, null);
+                View byPhaseALayout = layoutInflater.inflate(R.layout.by_phase_a_sxst_layout, null);
                 binding.dynamicLayout.addView(byPhaseALayout);
                 viewList.add(byPhaseALayout);
 
@@ -161,7 +161,7 @@ public class AddCustomerInfoDialog extends Dialog {
                 }
             } else if (phaseValue.equals("2")) {
                 @SuppressLint("InflateParams")
-                View byPhaseBLayout = layoutInflater.inflate(R.layout.by_phase_b_layout, null);
+                View byPhaseBLayout = layoutInflater.inflate(R.layout.by_phase_b_sxstlayout, null);
                 binding.dynamicLayout.addView(byPhaseBLayout);
                 viewList.add(byPhaseBLayout);
 
@@ -681,12 +681,6 @@ public class AddCustomerInfoDialog extends Dialog {
                     EditText editText = byPhaseABCLayout.findViewById(R.id.customerNumber);
                     editText.setText(list.get(i).getCustomerNumber());
 
-                   /* Spinner spinner = byPhaseABCLayout.findViewById(R.id.cust_type_spinnerBar);
-                    if (prefManager.getConsumerClasses() != null) {
-                        ArrayAdapter<String> locationAdapters = new ArrayAdapter<>(mainContext, R.layout.custom_spinner, prefManager.getConsumerClasses());
-                        spinner.setAdapter(locationAdapters);
-                    }*/
-
                     Spinner spinner = byPhaseABCLayout.findViewById(R.id.cust_type_spinnerBar);
                     if (prefManager.getConsumerClasses() != null) {
                         ArrayAdapter<String> locationAdapters = new ArrayAdapter<>(mainContext, R.layout.custom_spinner, prefManager.getConsumerClasses());
@@ -818,7 +812,7 @@ public class AddCustomerInfoDialog extends Dialog {
                         actualKwObject.addProperty("1", "0");
                         actualKwObject.addProperty("2", "0");
                         actualKwObject.addProperty("3", "0");
-                        actualKwObject.addProperty("7", "00");
+                        actualKwObject.addProperty("7", "0.0");
                         jsonObject.add("ActualKW", actualKwObject);
                     }
 
@@ -835,7 +829,7 @@ public class AddCustomerInfoDialog extends Dialog {
                         actualPfObject.addProperty("1", "0");
                         actualPfObject.addProperty("2", "0");
                         actualPfObject.addProperty("3", "0");
-                        actualPfObject.addProperty("7", "00");
+                        actualPfObject.addProperty("7", "0.0");
                         jsonObject.add("ActualPF", actualPfObject);
                     }
 
@@ -851,22 +845,22 @@ public class AddCustomerInfoDialog extends Dialog {
                         connectedKvaObject.addProperty("1", "0");
                         connectedKvaObject.addProperty("2", "0");
                         connectedKvaObject.addProperty("3", "0");
-                        connectedKvaObject.addProperty("7", "00");
+                        connectedKvaObject.addProperty("7", "0.0");
                         jsonObject.add("ConnectedKVA", connectedKvaObject);
                     }
 
                     EditText custCount = viewList.get(i).findViewById(R.id.custCount);
                     JsonObject customerCountObject = new JsonObject();
                     if (!custCount.getText().toString().isEmpty()) {
-                        customerCountObject.addProperty("1", "0");
-                        customerCountObject.addProperty("2", "0");
-                        customerCountObject.addProperty("3", "0");
+                        customerCountObject.addProperty("1", "00");
+                        customerCountObject.addProperty("2", "00");
+                        customerCountObject.addProperty("3", "00");
                         customerCountObject.addProperty("7", custCount.getText().toString().trim());
                         jsonObject.add("CustomerCount", customerCountObject);
                     } else {
-                        customerCountObject.addProperty("1", "0");
-                        customerCountObject.addProperty("2", "0");
-                        customerCountObject.addProperty("3", "0"); // Fixed typo "13"
+                        customerCountObject.addProperty("1", "00");
+                        customerCountObject.addProperty("2", "00");
+                        customerCountObject.addProperty("3", "00"); // Fixed typo "13"
                         customerCountObject.addProperty("7", "00");
                         jsonObject.add("CustomerCount", customerCountObject);
                     }
@@ -947,7 +941,7 @@ public class AddCustomerInfoDialog extends Dialog {
                             actualKwObject.addProperty("7", "0");
                             jsonObject.add("ActualKW", actualKwObject);
                         } else {
-                            actualKwObject.addProperty("1", "00");
+                            actualKwObject.addProperty("1", "0.0");
                             actualKwObject.addProperty("2", "0");
                             actualKwObject.addProperty("3", "0");
                             actualKwObject.addProperty("7", "0");
@@ -963,7 +957,7 @@ public class AddCustomerInfoDialog extends Dialog {
                             actualPfObject.addProperty("7", "0");
                             jsonObject.add("ActualPF", actualPfObject);
                         } else {
-                            actualPfObject.addProperty("1", "00");
+                            actualPfObject.addProperty("1", "0.0");
                             actualPfObject.addProperty("2", "0");
                             actualPfObject.addProperty("3", "0");
                             actualPfObject.addProperty("7", "0");
@@ -979,7 +973,7 @@ public class AddCustomerInfoDialog extends Dialog {
                             connectedKvaObject.addProperty("7", "0");
                             jsonObject.add("ConnectedKVA", connectedKvaObject);
                         } else {
-                            connectedKvaObject.addProperty("1", "00");
+                            connectedKvaObject.addProperty("1", "0.0");
                             connectedKvaObject.addProperty("2", "0");
                             connectedKvaObject.addProperty("3", "0");
                             connectedKvaObject.addProperty("7", "0");
@@ -995,7 +989,7 @@ public class AddCustomerInfoDialog extends Dialog {
                             custCountObject.addProperty("7", "0");
                             jsonObject.add("CustomerCount", custCountObject);
                         } else {
-                            custCountObject.addProperty("1", "00");
+                            custCountObject.addProperty("1", "0.0");
                             custCountObject.addProperty("2", "0");
                             custCountObject.addProperty("3", "0"); // Fixed typo "13"
                             custCountObject.addProperty("7", "0");
@@ -1077,7 +1071,7 @@ public class AddCustomerInfoDialog extends Dialog {
                             jsonObject.add("ActualKW", actualKwObject);
                         } else {
                             actualKwObject.addProperty("1", "0");
-                            actualKwObject.addProperty("2", "00");
+                            actualKwObject.addProperty("2", "0.0");
                             actualKwObject.addProperty("3", "0");
                             actualKwObject.addProperty("7", "0");
                             jsonObject.add("ActualKW", actualKwObject);
@@ -1093,7 +1087,7 @@ public class AddCustomerInfoDialog extends Dialog {
                             jsonObject.add("ActualPF", actualPfObject);
                         } else {
                             actualPfObject.addProperty("1", "0");
-                            actualPfObject.addProperty("2", "00");
+                            actualPfObject.addProperty("2", "0.0");
                             actualPfObject.addProperty("3", "0");
                             actualPfObject.addProperty("7", "0");
                             jsonObject.add("ActualPF", actualPfObject);
@@ -1109,7 +1103,7 @@ public class AddCustomerInfoDialog extends Dialog {
                             jsonObject.add("ConnectedKVA", connectedKvaObject);
                         } else {
                             connectedKvaObject.addProperty("1", "0");
-                            connectedKvaObject.addProperty("2", "00");
+                            connectedKvaObject.addProperty("2", "0.0");
                             connectedKvaObject.addProperty("3", "0");
                             connectedKvaObject.addProperty("7", "0");
                             jsonObject.add("ConnectedKVA", connectedKvaObject);
@@ -1125,7 +1119,7 @@ public class AddCustomerInfoDialog extends Dialog {
                             jsonObject.add("CustomerCount", custCountObject);
                         } else {
                             custCountObject.addProperty("1", "0");
-                            custCountObject.addProperty("2", "00");
+                            custCountObject.addProperty("2", "0.0");
                             custCountObject.addProperty("3", "0"); // Fixed typo "13"
                             custCountObject.addProperty("7", "0");
                             jsonObject.add("CustomerCount", custCountObject);
@@ -1208,7 +1202,7 @@ public class AddCustomerInfoDialog extends Dialog {
                         } else {
                             actualKwObject.addProperty("1", "0");
                             actualKwObject.addProperty("2", "0");
-                            actualKwObject.addProperty("3", "00");
+                            actualKwObject.addProperty("3", "0.0");
                             actualKwObject.addProperty("7", "0");
                             jsonObject.add("ActualKW", actualKwObject);
                         }
@@ -1224,7 +1218,7 @@ public class AddCustomerInfoDialog extends Dialog {
                         } else {
                             actualPfObject.addProperty("1", "0");
                             actualPfObject.addProperty("2", "0");
-                            actualPfObject.addProperty("3", "00");
+                            actualPfObject.addProperty("3", "0.0");
                             actualPfObject.addProperty("7", "0");
                             jsonObject.add("ActualPF", actualPfObject);
                         }
@@ -1240,7 +1234,7 @@ public class AddCustomerInfoDialog extends Dialog {
                         } else {
                             connectedKvaObject.addProperty("1", "0");
                             connectedKvaObject.addProperty("2", "0");
-                            connectedKvaObject.addProperty("3", "00");
+                            connectedKvaObject.addProperty("3", "0.0");
                             connectedKvaObject.addProperty("7", "0");
                             jsonObject.add("ConnectedKVA", connectedKvaObject);
                         }
@@ -1248,15 +1242,15 @@ public class AddCustomerInfoDialog extends Dialog {
                         EditText custCount = viewList.get(i).findViewById(R.id.customerCCount);
                         JsonObject customerCountObject = new JsonObject();
                         if (!custCount.getText().toString().isEmpty()) {
-                            customerCountObject.addProperty("1", "0");
-                            customerCountObject.addProperty("2", "0");
+                            customerCountObject.addProperty("1", "00");
+                            customerCountObject.addProperty("2", "00");
                             customerCountObject.addProperty("3", custCount.getText().toString().trim());
-                            customerCountObject.addProperty("7", "0");
+                            customerCountObject.addProperty("7", "00");
                             jsonObject.add("CustomerCount", customerCountObject);
                         } else {
-                            customerCountObject.addProperty("1", "0");
-                            customerCountObject.addProperty("2", "0");
-                            customerCountObject.addProperty("3", "0"); // Fixed typo "13"
+                            customerCountObject.addProperty("1", "00");
+                            customerCountObject.addProperty("2", "00");
+                            customerCountObject.addProperty("3", "00"); // Fixed typo "13"
                             customerCountObject.addProperty("7", "00");
                             jsonObject.add("CustomerCount", customerCountObject);
                         }
@@ -1337,8 +1331,8 @@ public class AddCustomerInfoDialog extends Dialog {
                             actualABKvaObject.addProperty("7", "0");
                             jsonObject.add("ActualKW", actualABKvaObject);
                         } else {
-                            actualABKvaObject.addProperty("1", "00");
-                            actualABKvaObject.addProperty("2", "00");
+                            actualABKvaObject.addProperty("1", "0.0");
+                            actualABKvaObject.addProperty("2", "0.0");
                             actualABKvaObject.addProperty("3", "0");
                             actualABKvaObject.addProperty("7", "0");
                             jsonObject.add("ActualKW", actualABKvaObject);
@@ -1354,8 +1348,8 @@ public class AddCustomerInfoDialog extends Dialog {
                             actualABPfObject.addProperty("7", "0");
                             jsonObject.add("ActualPF", actualABPfObject);
                         } else {
-                            actualABPfObject.addProperty("1", "00");
-                            actualABPfObject.addProperty("2", "00");
+                            actualABPfObject.addProperty("1", "0.0");
+                            actualABPfObject.addProperty("2", "0.0");
                             actualABPfObject.addProperty("3", "0");
                             actualABPfObject.addProperty("7", "0");
                             jsonObject.add("ActualPF", actualABPfObject);
@@ -1371,8 +1365,8 @@ public class AddCustomerInfoDialog extends Dialog {
                             connectedABKvaObject.addProperty("7", "0");
                             jsonObject.add("ConnectedKVA", connectedABKvaObject);
                         } else {
-                            connectedABKvaObject.addProperty("1", "00");
-                            connectedABKvaObject.addProperty("2", "00");
+                            connectedABKvaObject.addProperty("1", "0.0");
+                            connectedABKvaObject.addProperty("2", "0.0");
                             connectedABKvaObject.addProperty("3", "0");
                             connectedABKvaObject.addProperty("7", "0");
                             jsonObject.add("ConnectedKVA", connectedABKvaObject);
@@ -1388,8 +1382,8 @@ public class AddCustomerInfoDialog extends Dialog {
                             custABCountObject.addProperty("7", "0");
                             jsonObject.add("CustomerCount", custABCountObject);
                         } else {
-                            custABCountObject.addProperty("1", "00");
-                            custABCountObject.addProperty("2", "00");
+                            custABCountObject.addProperty("1", "0.0");
+                            custABCountObject.addProperty("2", "0.0");
                             custABCountObject.addProperty("3", "0"); // Fixed typo
                             custABCountObject.addProperty("7", "0");
                             jsonObject.add("CustomerCount", custABCountObject);
@@ -1471,9 +1465,9 @@ public class AddCustomerInfoDialog extends Dialog {
                             actualACKvaObject.addProperty("7", "0");
                             jsonObject.add("ActualKW", actualACKvaObject);
                         } else {
-                            actualACKvaObject.addProperty("1", "00");
+                            actualACKvaObject.addProperty("1", "0.0");
                             actualACKvaObject.addProperty("2", "0");
-                            actualACKvaObject.addProperty("3", "00");
+                            actualACKvaObject.addProperty("3", "0.0");
                             actualACKvaObject.addProperty("7", "0");
                             jsonObject.add("ActualKW", actualACKvaObject);
                         }
@@ -1488,9 +1482,9 @@ public class AddCustomerInfoDialog extends Dialog {
                             actualACPfObject.addProperty("7", "0");
                             jsonObject.add("ActualPF", actualACPfObject);
                         } else {
-                            actualACPfObject.addProperty("1", "00");
+                            actualACPfObject.addProperty("1", "0.0");
                             actualACPfObject.addProperty("2", "0");
-                            actualACPfObject.addProperty("3", "00");
+                            actualACPfObject.addProperty("3", "0.0");
                             actualACPfObject.addProperty("7", "0");
                             jsonObject.add("ActualPF", actualACPfObject);
                         }
@@ -1505,9 +1499,9 @@ public class AddCustomerInfoDialog extends Dialog {
                             connectedAKvaObject.addProperty("7", "0");
                             jsonObject.add("ConnectedKVA", connectedAKvaObject);
                         } else {
-                            connectedAKvaObject.addProperty("1", "00");
+                            connectedAKvaObject.addProperty("1", "0.0");
                             connectedAKvaObject.addProperty("2", "0");
-                            connectedAKvaObject.addProperty("3", "00");
+                            connectedAKvaObject.addProperty("3", "0.0");
                             connectedAKvaObject.addProperty("7", "0");
                             jsonObject.add("ConnectedKVA", connectedAKvaObject);
                         }
@@ -1522,9 +1516,9 @@ public class AddCustomerInfoDialog extends Dialog {
                             custACCountObject.addProperty("7", "0");
                             jsonObject.add("CustomerCount", custACCountObject);
                         } else {
-                            custACCountObject.addProperty("1", "00");
+                            custACCountObject.addProperty("1", "0.0");
                             custACCountObject.addProperty("2", "0");
-                            custACCountObject.addProperty("3", "00"); // Fixed typo "13"
+                            custACCountObject.addProperty("3", "0.0"); // Fixed typo "13"
                             custACCountObject.addProperty("7", "0");
                             jsonObject.add("CustomerCount", custACCountObject);
                         }
@@ -1606,8 +1600,8 @@ public class AddCustomerInfoDialog extends Dialog {
                             jsonObject.add("ActualKW", actualBCKvaObject);
                         } else {
                             actualBCKvaObject.addProperty("1", "0");
-                            actualBCKvaObject.addProperty("2", "00");
-                            actualBCKvaObject.addProperty("3", "00");
+                            actualBCKvaObject.addProperty("2", "0.0");
+                            actualBCKvaObject.addProperty("3", "0.0");
                             actualBCKvaObject.addProperty("7", "0");
                             jsonObject.add("ActualKW", actualBCKvaObject);
                         }
@@ -1623,8 +1617,8 @@ public class AddCustomerInfoDialog extends Dialog {
                             jsonObject.add("ActualPF", actualBCPfObject);
                         } else {
                             actualBCPfObject.addProperty("1", "0");
-                            actualBCPfObject.addProperty("2", "00");
-                            actualBCPfObject.addProperty("3", "00");
+                            actualBCPfObject.addProperty("2", "0.0");
+                            actualBCPfObject.addProperty("3", "0.0");
                             actualBCPfObject.addProperty("7", "0");
                             jsonObject.add("ActualPF", actualBCPfObject);
                         }
@@ -1640,8 +1634,8 @@ public class AddCustomerInfoDialog extends Dialog {
                             jsonObject.add("ConnectedKVA", connectedBCKvaObject);
                         } else {
                             connectedBCKvaObject.addProperty("1", "0");
-                            connectedBCKvaObject.addProperty("2", "00");
-                            connectedBCKvaObject.addProperty("3", "00");
+                            connectedBCKvaObject.addProperty("2", "0.0");
+                            connectedBCKvaObject.addProperty("3", "0.0");
                             connectedBCKvaObject.addProperty("7", "0");
                             jsonObject.add("ConnectedKVA", connectedBCKvaObject);
                         }
@@ -1657,8 +1651,8 @@ public class AddCustomerInfoDialog extends Dialog {
                             jsonObject.add("CustomerCount", custBCCountObject);
                         } else {
                             custBCCountObject.addProperty("1", "0");
-                            custBCCountObject.addProperty("2", "00");
-                            custBCCountObject.addProperty("3", "00"); // Fixed typo "13"
+                            custBCCountObject.addProperty("2", "0.0");
+                            custBCCountObject.addProperty("3", "0.0"); // Fixed typo "13"
                             custBCCountObject.addProperty("7", "0");
                             jsonObject.add("CustomerCount", custBCCountObject);
                         }
@@ -1741,9 +1735,9 @@ public class AddCustomerInfoDialog extends Dialog {
                             actualABCKvaObject.addProperty("7", "0");
                             jsonObject.add("ActualKW", actualABCKvaObject);
                         } else {
-                            actualABCKvaObject.addProperty("1", "00");
-                            actualABCKvaObject.addProperty("2", "00");
-                            actualABCKvaObject.addProperty("3", "00");
+                            actualABCKvaObject.addProperty("1", "0.0");
+                            actualABCKvaObject.addProperty("2", "0.0");
+                            actualABCKvaObject.addProperty("3", "0.0");
                             actualABCKvaObject.addProperty("7", "0");
                             jsonObject.add("ActualKW", actualABCKvaObject);
                         }
@@ -1759,9 +1753,9 @@ public class AddCustomerInfoDialog extends Dialog {
                             actualABCPfObject.addProperty("7", "0");
                             jsonObject.add("ActualPF", actualABCPfObject);
                         } else {
-                            actualABCPfObject.addProperty("1", "00");
-                            actualABCPfObject.addProperty("2", "00");
-                            actualABCPfObject.addProperty("3", "00");
+                            actualABCPfObject.addProperty("1", "0.0");
+                            actualABCPfObject.addProperty("2", "0.0");
+                            actualABCPfObject.addProperty("3", "0.0");
                             actualABCPfObject.addProperty("7", "0");
                             jsonObject.add("ActualPF", actualABCPfObject);
                         }
@@ -1777,9 +1771,9 @@ public class AddCustomerInfoDialog extends Dialog {
                             connectedABCKvaObject.addProperty("7", "0");
                             jsonObject.add("ConnectedKVA", connectedABCKvaObject);
                         } else {
-                            connectedABCKvaObject.addProperty("1", "00");
-                            connectedABCKvaObject.addProperty("2", "00");
-                            connectedABCKvaObject.addProperty("3", "00");
+                            connectedABCKvaObject.addProperty("1", "0.0");
+                            connectedABCKvaObject.addProperty("2", "0.0");
+                            connectedABCKvaObject.addProperty("3", "0.0");
                             connectedABCKvaObject.addProperty("7", "0");
                             jsonObject.add("ConnectedKVA", connectedABCKvaObject);
                         }
@@ -1847,7 +1841,7 @@ public class AddCustomerInfoDialog extends Dialog {
         try {
             if (phaseType.equals("ThreePhase")) {
                 @SuppressLint("InflateParams")
-                View child1 = layoutInflater.inflate(R.layout.three_phase_layout, null);
+                View child1 = layoutInflater.inflate(R.layout.three_phase_sxst_layout, null);
                 binding.dynamicLayout.addView(child1);
                 viewList.add(child1);
                 EditText custNo = child1.findViewById(R.id.customerNumber);
@@ -1862,7 +1856,7 @@ public class AddCustomerInfoDialog extends Dialog {
             } else {
                 if (phaseValue.equals("1")) {
                     @SuppressLint("InflateParams")
-                    View byPhaseALayout = layoutInflater.inflate(R.layout.by_phase_a_layout, null);
+                    View byPhaseALayout = layoutInflater.inflate(R.layout.by_phase_a_sxst_layout, null);
                     binding.dynamicLayout.addView(byPhaseALayout);
                     viewList.add(byPhaseALayout);
 
@@ -1878,7 +1872,7 @@ public class AddCustomerInfoDialog extends Dialog {
 
                 } else if (phaseValue.equals("2")) {
                     @SuppressLint("InflateParams")
-                    View byPhaseBLayout = layoutInflater.inflate(R.layout.by_phase_b_layout, null);
+                    View byPhaseBLayout = layoutInflater.inflate(R.layout.by_phase_b_sxstlayout, null);
                     binding.dynamicLayout.addView(byPhaseBLayout);
                     viewList.add(byPhaseBLayout);
 

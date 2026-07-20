@@ -1,6 +1,7 @@
 package com.techlabs.apdcl.retrofit;
 
 import com.google.gson.JsonObject;
+import com.techlabs.apdcl.models.ConnectedDevicesModel;
 import com.techlabs.apdcl.models.ConsumerModel;
 import com.techlabs.apdcl.models.DashBoardModel;
 import com.techlabs.apdcl.models.DeleteFeature;
@@ -131,6 +132,9 @@ public interface ApiInterface {
     @POST("LayermodelInfo/")
     Call<PhotoVoltaic> getPhotoVoltaicData(@Body JsonObject jsonObject);
 
+    @POST("LayermodelInfo/")
+    Call<ConnectedDevicesModel> getConnectedDevices(@Body JsonObject jsonObject);
+
     @POST("networkzoomtolayer/")
     Call<ZoomToLayer> getNetworkZoomToLayer(@Body JsonObject jsonObject);
 
@@ -146,7 +150,7 @@ public interface ApiInterface {
     @POST("EquipmentInfo/")
     Call<PhaseStatus> getPhaseStatus(@Body JsonObject jsonObject);
 
-    @POST("trace/")
+    @POST("tracenew/")
     Call<Tracing> getTracingData(@Body JsonObject jsonObject);
 
     @POST("topology/")
@@ -260,6 +264,9 @@ public interface ApiInterface {
     @POST("SXST/SSXT_LayermodelInfo/")
     Call<Overhead> getSXSTOverheadData(@Body JsonObject jsonObject);
 
+    @POST("SXST/SSXT_LayermodelInfo/")
+    Call<Unbalanced> getSXSTUnbalancedData(@Body JsonObject jsonObject);
+
     @POST("SXST/EquipmentInfo/")
     Call<EquipmentModel> getSXSTEquipment(@Body JsonObject jsonObject);
 
@@ -288,4 +295,12 @@ public interface ApiInterface {
     @GET("status/{taskId}")
     Call<JsonObject> getLoadFlowStatus(@Path("taskId") String taskId);
 
+    @POST("SXST/SXSTDeleteFeature/")
+    Call<DeleteSectionModel> deleteSXSTSectionDevice(@Body JsonObject jsonObject);
+
+    @POST("SXST/SXSTDeleteFeature/")
+    Call<DeleteSectionModel> deleteSXSTCustomer(@Body JsonObject jsonObject);
+
+    @POST("SXST/SSXT_LayermodelInfo/")
+    Call<ConnectedDevicesModel> getSXSTConnectedDevices(@Body JsonObject jsonObject);
 }

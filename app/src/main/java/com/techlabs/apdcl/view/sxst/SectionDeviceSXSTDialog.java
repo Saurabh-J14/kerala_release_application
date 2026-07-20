@@ -119,7 +119,7 @@ public class SectionDeviceSXSTDialog extends Dialog {
         Args.deviceNumberChanged.observe((LifecycleOwner) mainContext1, deviceNumber -> {
             if (deviceNumber != null && binding != null && adapter != null) {
                 boolean hasLineTab = adapter.getTitleList().contains("Cable")
-                        || adapter.getTitleList().contains("Overhead")
+                        || adapter.getTitleList().contains("OverheadLine")
                         || adapter.getTitleList().contains("UnbalanceOverhead")
                         || adapter.getTitleList().contains("Section");
                 if (!hasLineTab) {
@@ -141,7 +141,7 @@ public class SectionDeviceSXSTDialog extends Dialog {
                         String titleStr = activeTitle.toString();
                         if (titleStr.equalsIgnoreCase("Section")
                                 || titleStr.equalsIgnoreCase("Cable")
-                                || titleStr.equalsIgnoreCase("Overhead")
+                                || titleStr.equalsIgnoreCase("OverheadLine")
                                 || titleStr.equalsIgnoreCase("UnbalanceOverhead")) {
                             binding.sectionIdEdt.setText(deviceNumber);
                         }
@@ -153,7 +153,7 @@ public class SectionDeviceSXSTDialog extends Dialog {
         Args.getSectionTypeSelection().observe((LifecycleOwner) mainContext1, selectedType -> {
             if (binding != null && adapter != null) {
                 boolean hasLineTab = adapter.getTitleList().contains("Cable")
-                        || adapter.getTitleList().contains("Overhead")
+                        || adapter.getTitleList().contains("OverheadLine")
                         || adapter.getTitleList().contains("UnbalanceOverhead")
                         || adapter.getTitleList().contains("Section");
                 if (hasLineTab) {
@@ -161,7 +161,7 @@ public class SectionDeviceSXSTDialog extends Dialog {
                     if (selectedType != null) {
                         if (selectedType.equalsIgnoreCase("Cable")) {
                             prefix = "CA_";
-                        } else if (selectedType.equalsIgnoreCase("Overhead")) {
+                        } else if (selectedType.equalsIgnoreCase("OverheadLine")) {
                             prefix = "OH_";
                         } else if (selectedType.equalsIgnoreCase("UnbalanceOverhead")) {
                             prefix = "UO_";
@@ -205,34 +205,45 @@ public class SectionDeviceSXSTDialog extends Dialog {
         }
 
         binding.phaseA.setOnCheckedChangeListener((buttonView, chk) -> {
-            if (binding.phaseB.isChecked() || binding.phaseC.isChecked() && !chk) {
-                binding.phaseA.setChecked(chk);
+            if (chk) {
                 CheckPhase();
-            } else if (!binding.phaseB.isChecked() && !binding.phaseC.isChecked() && !chk) {
-                binding.phaseA.setChecked(true);
-                CheckPhase();
+            } else {
+                if (binding.phaseB.isChecked() || binding.phaseC.isChecked()) {
+                    CheckPhase();
+                } else {
+                    binding.phaseA.setChecked(true);
+                    CheckPhase();
+                }
             }
         });
 
         binding.phaseB.setOnCheckedChangeListener((buttonView, chk) -> {
-            if (binding.phaseA.isChecked() || binding.phaseC.isChecked() && !chk) {
-                binding.phaseB.setChecked(chk);
+            if (chk) {
                 CheckPhase();
-            } else if (!binding.phaseA.isChecked() && !binding.phaseC.isChecked() && !chk) {
-                binding.phaseB.setChecked(true);
-                CheckPhase();
+            } else {
+                if (binding.phaseA.isChecked() || binding.phaseC.isChecked()) {
+                    CheckPhase();
+                } else {
+                    binding.phaseB.setChecked(true);
+                    CheckPhase();
+                }
             }
         });
 
         binding.phaseC.setOnCheckedChangeListener((buttonView, chk) -> {
-            if (binding.phaseA.isChecked() || binding.phaseB.isChecked() && !chk) {
-                binding.phaseC.setChecked(chk);
+            if (chk) {
                 CheckPhase();
-            } else if (!binding.phaseA.isChecked() && !binding.phaseB.isChecked() && !chk) {
-                binding.phaseC.setChecked(true);
-                CheckPhase();
+            } else {
+                if (binding.phaseA.isChecked() || binding.phaseB.isChecked()) {
+                    CheckPhase();
+                } else {
+                    binding.phaseC.setChecked(true);
+                    CheckPhase();
+                }
             }
         });
+
+        CheckPhase();
 
         binding.okbtn.setOnClickListener(v -> {
             for (int i = 0; i < adapter.getItemCount(); i++) {
@@ -301,7 +312,7 @@ public class SectionDeviceSXSTDialog extends Dialog {
                 public void onTabSelected(TabLayout.Tab tab) {
                     tabPosition = tab.getPosition();
                     boolean hasLineTab = adapter.getTitleList().contains("Cable")
-                            || adapter.getTitleList().contains("Overhead")
+                            || adapter.getTitleList().contains("OverheadLine")
                             || adapter.getTitleList().contains("UnbalanceOverhead")
                             || adapter.getTitleList().contains("Section");
                     if (!hasLineTab) {
@@ -394,7 +405,7 @@ public class SectionDeviceSXSTDialog extends Dialog {
                                 if (adapter.getItemCount() < 1) {
                                     menuItem.setChecked(!menuItem.isChecked());
 
-                                    TransformerDialogFragment transformerDialogFragment = new TransformerDialogFragment(networkId, 0, voltage, uploadId);
+                                    TransformerDialogFragment transformerDialogFragment = new TransformerDialogFragment(networkId, -1, voltage, uploadId);
                                     adapter.addFragment(transformerDialogFragment, "Transformer");
                                     binding.viewPager.setAdapter(adapter);
                                     viewPager.requestLayout();
@@ -417,7 +428,7 @@ public class SectionDeviceSXSTDialog extends Dialog {
                             } else {
                                 if (adapter.getItemCount() < 1) {
                                     menuItem.setChecked(!menuItem.isChecked());
-                                    adapter.addFragment(new FuseDialogFragment(networkId, 0, voltage, uploadId), "Fuse");
+                                    adapter.addFragment(new FuseDialogFragment(networkId, -1, voltage, uploadId), "Fuse");
                                     binding.viewPager.setAdapter(adapter);
                                     viewPager.requestLayout();
                                     adapter.notifyDataSetChanged();
@@ -440,7 +451,7 @@ public class SectionDeviceSXSTDialog extends Dialog {
                             } else {
                                 if (adapter.getItemCount() < 1) {
                                     menuItem.setChecked(!menuItem.isChecked());
-                                    adapter.addFragment(new BreakerDialogFragment(networkId, 0, voltage, uploadId), "Breaker");
+                                    adapter.addFragment(new BreakerDialogFragment(networkId, -1, voltage, uploadId), "Breaker");
                                     binding.viewPager.setAdapter(adapter);
                                     viewPager.requestLayout();
                                     adapter.notifyDataSetChanged();
@@ -465,7 +476,7 @@ public class SectionDeviceSXSTDialog extends Dialog {
                             } else {
                                 if (adapter.getItemCount() < 1) {
                                     menuItem.setChecked(!menuItem.isChecked());
-                                    adapter.addFragment(new SwitchDialogFragment(networkId, 0, voltage, uploadId), "Switch");
+                                    adapter.addFragment(new SwitchDialogFragment(networkId, -1, voltage, uploadId), "Switch");
                                     binding.viewPager.setAdapter(adapter);
                                     viewPager.requestLayout();
                                     adapter.notifyDataSetChanged();
@@ -581,7 +592,7 @@ public class SectionDeviceSXSTDialog extends Dialog {
                             } else {
                                 if (adapter.getItemCount() < 1) {
                                     menuItem.setChecked(!menuItem.isChecked());
-                                    adapter.addFragment(new CapacitorDialogFragment(networkId, 0, voltage), "Capacitor");
+                                    adapter.addFragment(new CapacitorDialogFragment(networkId, -1, voltage), "Capacitor");
                                     binding.viewPager.setAdapter(adapter);
                                     viewPager.requestLayout();
                                     adapter.notifyDataSetChanged();
@@ -635,7 +646,7 @@ public class SectionDeviceSXSTDialog extends Dialog {
                 binding.viewPager.setCurrentItem(0, false);
             }
             boolean hasLineTab = adapter.getTitleList().contains("Cable")
-                    || adapter.getTitleList().contains("Overhead")
+                    || adapter.getTitleList().contains("OverheadLine")
                     || adapter.getTitleList().contains("UnbalanceOverhead")
                     || adapter.getTitleList().contains("Section");
             if (!hasLineTab) {
@@ -896,7 +907,11 @@ public class SectionDeviceSXSTDialog extends Dialog {
                             breakerObject.addProperty("Length", 0);
                         }
 
-                        breakerObject.addProperty("Location", bundle.getString("Location"));
+                        try {
+                            breakerObject.addProperty("Location", Integer.parseInt(bundle.getString("Location", "1")));
+                        } catch (Exception e) {
+                            breakerObject.addProperty("Location", 1);
+                        }
 
                         breakerObject.addProperty("ConnectionStatus", bundle.getString("ConnectionStatus"));
                         breakerObject.addProperty("EquipmentId", bundle.getString("EquipmentId"));
@@ -941,7 +956,11 @@ public class SectionDeviceSXSTDialog extends Dialog {
                         switchObject.addProperty("DeviceNumber", bundle.getString("DeviceNumber"));
                         switchObject.addProperty("DeviceType", bundle.getString("DeviceType"));
 
-                        switchObject.addProperty("Location", bundle.getString("Location"));
+                        try {
+                            switchObject.addProperty("Location", Integer.parseInt(bundle.getString("Location", "1")));
+                        } catch (Exception e) {
+                            switchObject.addProperty("Location", 1);
+                        }
 
                         switchObject.addProperty("ConnectionStatus", bundle.getString("ConnectionStatus"));
                         switchObject.addProperty("EquipmentId", bundle.getString("EquipmentId"));
@@ -969,7 +988,11 @@ public class SectionDeviceSXSTDialog extends Dialog {
                         fuseObject.addProperty("DeviceNumber", bundle.getString("DeviceNumber"));
                         fuseObject.addProperty("DeviceType", bundle.getString("DeviceType"));
 
-                        fuseObject.addProperty("Location", bundle.getString("Location"));
+                        try {
+                            fuseObject.addProperty("Location", Integer.parseInt(bundle.getString("Location", "1")));
+                        } catch (Exception e) {
+                            fuseObject.addProperty("Location", 1);
+                        }
 
                         fuseObject.addProperty("Status", bundle.getString("Status"));
                         fuseObject.addProperty("EquipmentID", bundle.getString("EquipmentID"));
@@ -996,7 +1019,11 @@ public class SectionDeviceSXSTDialog extends Dialog {
                     if (!sectionData.isEmpty()) {
                         transformerObject.addProperty("DeviceNumber", bundle.getString("DeviceNumber"));
                         transformerObject.addProperty("DeviceType", bundle.getString("DeviceType"));
-                        transformerObject.addProperty("Location", bundle.getString("Location"));
+                        try {
+                            transformerObject.addProperty("Location", Integer.parseInt(bundle.getString("Location", "1")));
+                        } catch (Exception e) {
+                            transformerObject.addProperty("Location", 1);
+                        }
                         transformerObject.addProperty("Status", bundle.getString("Status"));
                         transformerObject.addProperty("EquipmentID", bundle.getString("EquipmentID"));
                         transformerObject.addProperty("DTCName", bundle.getString("dtName"));
@@ -1024,7 +1051,11 @@ public class SectionDeviceSXSTDialog extends Dialog {
                     if (!sectionData.isEmpty()) {
                         capacitorObject.addProperty("DeviceNumber", bundle.getString("DeviceNumber"));
                         capacitorObject.addProperty("DeviceType", bundle.getString("DeviceType"));
-                        capacitorObject.addProperty("Location", bundle.getString("Location"));
+                        try {
+                            capacitorObject.addProperty("Location", Integer.parseInt(bundle.getString("Location", "1")));
+                        } catch (Exception e) {
+                            capacitorObject.addProperty("Location", 1);
+                        }
                         capacitorObject.addProperty("Status", bundle.getString("Status"));
                         capacitorObject.addProperty("EquipmentID", bundle.getString("EquipmentID"));
                         deviceArray.add(capacitorObject);
@@ -1051,7 +1082,11 @@ public class SectionDeviceSXSTDialog extends Dialog {
                         spotLoadObject.addProperty("DeviceNumber", bundle.getString("DeviceNumber"));
                         spotLoadObject.addProperty("DeviceType", bundle.getString("DeviceType"));
 
-                        spotLoadObject.addProperty("Location", bundle.getString("Location"));
+                        try {
+                            spotLoadObject.addProperty("Location", Integer.parseInt(bundle.getString("Location", "1")));
+                        } catch (Exception e) {
+                            spotLoadObject.addProperty("Location", 1);
+                        }
 
                         spotLoadObject.addProperty("PhaseType", bundle.getString("PhaseType"));
                         if (bundle.getString("LoadValue") != null) {
@@ -1092,7 +1127,7 @@ public class SectionDeviceSXSTDialog extends Dialog {
             try {
                 Bundle bundle = Args.getSectionParameter().getValue();
                 boolean hasLineTab = adapter.getTitleList().contains("Cable")
-                        || adapter.getTitleList().contains("Overhead")
+                        || adapter.getTitleList().contains("OverheadLine")
                         || adapter.getTitleList().contains("UnbalanceOverhead")
                         || adapter.getTitleList().contains("Section");
                 String currentSectionId = binding != null ? binding.sectionIdEdt.getText().toString().trim() : "";
@@ -1126,7 +1161,18 @@ public class SectionDeviceSXSTDialog extends Dialog {
                         UTMConverter.Result utm = UTMConverter.fromLatLon(firstPoint.getLatitude(), firstPoint.getLongitude());
                         fromNodeId = String.format(java.util.Locale.US, "%.3f_%.3f", utm.easting, utm.northing);
                     } else if (!TextUtils.isEmpty(nodeIdX) && !TextUtils.isEmpty(nodeIdY)) {
-                        fromNodeId = nodeIdX + "_" + nodeIdY;
+                        try {
+                            double xVal = Double.parseDouble(nodeIdX);
+                            double yVal = Double.parseDouble(nodeIdY);
+                            if (Math.abs(xVal) <= 180.0 && Math.abs(yVal) <= 90.0) {
+                                UTMConverter.Result utm = UTMConverter.fromLatLon(yVal, xVal);
+                                fromNodeId = String.format(java.util.Locale.US, "%.3f_%.3f", utm.easting, utm.northing);
+                            } else {
+                                fromNodeId = nodeIdX + "_" + nodeIdY;
+                            }
+                        } catch (Exception e) {
+                            fromNodeId = nodeIdX + "_" + nodeIdY;
+                        }
                     }
                 }
                 sectionData.addProperty("Username", prefManager.getUserName());
@@ -1178,8 +1224,16 @@ public class SectionDeviceSXSTDialog extends Dialog {
                         GeoPoint point = newSectionGeoPointList.get(j);
                         if (j == 0 && !TextUtils.isEmpty(nodeIdX) && !TextUtils.isEmpty(nodeIdY)) {
                             try {
-                                latArray.add(Double.parseDouble(nodeIdX));
-                                lonArray.add(Double.parseDouble(nodeIdY));
+                                double xVal = Double.parseDouble(nodeIdX);
+                                double yVal = Double.parseDouble(nodeIdY);
+                                if (Math.abs(xVal) <= 180.0 && Math.abs(yVal) <= 90.0) {
+                                    UTMConverter.Result utm = UTMConverter.fromLatLon(yVal, xVal);
+                                    latArray.add(utm.easting);
+                                    lonArray.add(utm.northing);
+                                } else {
+                                    latArray.add(xVal);
+                                    lonArray.add(yVal);
+                                }
                             } catch (Exception e) {
                                 double lat = point.getLatitude();
                                 double lon = point.getLongitude();
@@ -1255,7 +1309,7 @@ public class SectionDeviceSXSTDialog extends Dialog {
             try {
                 String sectionId = sectionData.has("SectionId") ? sectionData.get("SectionId").getAsString() : "";
                 boolean hasLineTab = adapter.getTitleList().contains("Cable")
-                        || adapter.getTitleList().contains("Overhead")
+                        || adapter.getTitleList().contains("OverheadLine")
                         || adapter.getTitleList().contains("UnbalanceOverhead")
                         || adapter.getTitleList().contains("Section");
                 if (!hasLineTab && !TextUtils.isEmpty(sectionId)) {

@@ -23,7 +23,7 @@ public class Battery {
         @SerializedName("Networkid")
         private String networkId;
 
-        @SerializedName("EquipmentId")
+        @SerializedName(value = "EquipmentId", alternate = {"EquipmentID"})
         private String equipmentId;
 
         @SerializedName("phase")

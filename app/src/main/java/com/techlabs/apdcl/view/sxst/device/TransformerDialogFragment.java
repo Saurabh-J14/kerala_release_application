@@ -3,6 +3,7 @@ package com.techlabs.apdcl.view.sxst.device;
 import android.annotation.SuppressLint;
 import android.os.Build;
 import android.os.Bundle;
+import android.text.TextUtils;
 import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -35,7 +36,7 @@ import retrofit2.Retrofit;
 
 public class TransformerDialogFragment extends Fragment {
 
-    private final String[] locations = {"At FromNode", "At ToNode"};
+    private final String[] locations = {"At FromNode", "At ToNode", "At Middle"};
     private final String[] status = {"Connected", "DisConnected"};
     private final String networkId;
     private final String uploadId;
@@ -43,6 +44,11 @@ public class TransformerDialogFragment extends Fragment {
     private PrefManager prefManager;
     private int location;
     private String voltage;
+    private boolean isExistingLine = false;
+
+    public void setExistingLine(boolean existingLine) {
+        this.isExistingLine = existingLine;
+    }
 
     public TransformerDialogFragment(String networkId, int location, String voltage, String uploadId) {
         this.networkId = networkId;
@@ -83,16 +89,36 @@ public class TransformerDialogFragment extends Fragment {
 
         ArrayAdapter<String> statusAdapters = new ArrayAdapter<>(requireActivity(), R.layout.custom_spinner, status);
         binding.statusSpinnerBar.setAdapter(statusAdapters);
+        binding.statusSpinnerBar.setText("Connected", false);
+        binding.statusSpinnerBar.setThreshold(0);
+        binding.statusSpinnerBar.setOnTouchListener((v, event) -> {
+            if (binding.statusSpinnerBar.getAdapter() != null) {
+                binding.statusSpinnerBar.showDropDown();
+            }
+            return false;
+        });
 
         ArrayAdapter<String> locationAdapters = new ArrayAdapter<>(requireActivity(), R.layout.custom_spinner, locations);
         binding.locationSpinnerBar.setAdapter(locationAdapters);
-
-        if (location != 0) {
-            if (location == 1) {
-                binding.locationSpinnerBar.setSelection(0);
-            } else {
-                binding.locationSpinnerBar.setSelection(1);
+        binding.locationSpinnerBar.setThreshold(0);
+        binding.locationSpinnerBar.setOnTouchListener((v, event) -> {
+            if (binding.locationSpinnerBar.getAdapter() != null) {
+                binding.locationSpinnerBar.showDropDown();
             }
+            return false;
+        });
+
+        if (location == -1) {
+            binding.locationSpinnerBar.setText("At Middle", false);
+            binding.locationSpinnerBar.setEnabled(false);
+        } else if (location != 0) {
+            if (location == 1) {
+                binding.locationSpinnerBar.setText("At FromNode", false);
+            } else {
+                binding.locationSpinnerBar.setText("At ToNode", false);
+            }
+        } else {
+            binding.locationSpinnerBar.setText("At FromNode", false);
         }
 
         if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(requireActivity())) {
@@ -125,12 +151,19 @@ public class TransformerDialogFragment extends Fragment {
         Bundle bundle = this.getArguments();
         if (bundle == null) bundle = new Bundle();
         JsonObject jsonObject = new JsonObject();
-        jsonObject.addProperty("Type", "Voltage");
-        String getVoltage = voltage != null ? voltage.replaceAll("[^0-9.]", "") : "";
-        jsonObject.addProperty("Voltage", getVoltage);
-        jsonObject.addProperty("Subtype", transformer);
-        jsonObject.addProperty("UserType", prefManager.getUserType());
-        jsonObject.addProperty("UploadId", bundle.getString("UploadId", uploadId));
+        if (isExistingLine) {
+            jsonObject.addProperty("Type", "Equipment");
+            jsonObject.addProperty("Subtype", transformer);
+            jsonObject.addProperty("UserType", prefManager.getUserType());
+            jsonObject.addProperty("UploadId", bundle.getString("UploadId", uploadId));
+        } else {
+            jsonObject.addProperty("Type", "Voltage");
+            String getVoltage = voltage != null ? voltage.replaceAll("[^0-9.]", "") : "";
+            jsonObject.addProperty("Voltage", getVoltage);
+            jsonObject.addProperty("Subtype", transformer);
+            jsonObject.addProperty("UserType", prefManager.getUserType());
+            jsonObject.addProperty("UploadId", bundle.getString("UploadId", uploadId));
+        }
         Retrofit retrofit = RetrofitClient.getClient(requireContext());
         ApiInterface apiInterface = retrofit.create(ApiInterface.class);
         Call<EquipmentModel> call = apiInterface.getSXSTEquipment(jsonObject);
@@ -144,10 +177,17 @@ public class TransformerDialogFragment extends Fragment {
                     binding.dtInfoLayout.setVisibility(View.VISIBLE);
                     EquipmentModel equipmentModel = response.body();
                     assert equipmentModel != null;
-                    if (!equipmentModel.getEquipmentId().isEmpty()) {
-                        ArrayAdapter<String> adapters = new ArrayAdapter<>(requireContext(), R.layout.custom_spinner, equipmentModel.getEquipmentId());
+                    java.util.List<String> equipmentId = null;
+                    if (equipmentModel.getEquipmentId() != null && !equipmentModel.getEquipmentId().isEmpty()) {
+                        equipmentId = equipmentModel.getEquipmentId();
+                    } else if (equipmentModel.getAllEquipmentId() != null && equipmentModel.getAllEquipmentId().getEquipmentId() != null && !equipmentModel.getAllEquipmentId().getEquipmentId().isEmpty()) {
+                        equipmentId = equipmentModel.getAllEquipmentId().getEquipmentId();
+                    }
+
+                    if (equipmentId != null && !equipmentId.isEmpty()) {
+                        ArrayAdapter<String> adapters = new ArrayAdapter<>(requireContext(), R.layout.custom_spinner, equipmentId);
                         binding.equipIdSpinnerBar.setAdapter(adapters);
-                        binding.equipIdSpinnerBar.setText(equipmentModel.getEquipmentId().get(0), false);
+                        binding.equipIdSpinnerBar.setText(equipmentId.get(0), false);
                     }
 
                 } else {
@@ -208,17 +248,20 @@ public class TransformerDialogFragment extends Fragment {
 
     @RequiresApi(api = Build.VERSION_CODES.VANILLA_ICE_CREAM)
     private void checkDetails() {
-        if (binding != null && binding.equipIdSpinnerBar.getText() != null /*&& !binding.equipIdSpinnerBar.getText().isEmpty()*/ && binding.deviceNumberEdt.getText() != null && binding.statusSpinnerBar.getSelectedItem() != null && binding.locationSpinnerBar.getSelectedItem() != null) {
+        if (binding != null && binding.equipIdSpinnerBar.getText() != null /*&& !binding.equipIdSpinnerBar.getText().isEmpty()*/ && binding.deviceNumberEdt.getText() != null && binding.locationSpinnerBar.getText() != null && !TextUtils.isEmpty(binding.locationSpinnerBar.getText()) && binding.statusSpinnerBar.getText() != null && !TextUtils.isEmpty(binding.statusSpinnerBar.getText())) {
             Bundle bundle = new Bundle();
             bundle.putString("DeviceNumber", binding.deviceNumberEdt.getText().toString());
             bundle.putString("DeviceType", "Transformer");
-            if (binding.locationSpinnerBar.getSelectedItem().equals("At ToNode")) {
+            String selectedLoc = binding.locationSpinnerBar.getText().toString().trim();
+            if (selectedLoc.equals("At ToNode")) {
                 bundle.putString("Location", "2");
+            } else if (selectedLoc.equals("At Middle")) {
+                bundle.putString("Location", "0");
             } else {
                 bundle.putString("Location", "1");
             }
 
-            String selectedStatus = String.valueOf(binding.statusSpinnerBar.getSelectedItem()).trim();
+            String selectedStatus = binding.statusSpinnerBar.getText().toString().trim();
             bundle.putString("Status", selectedStatus.equalsIgnoreCase("Connected") ? "0" : "1");
 
             if (!binding.dtNameEdt.getText().toString().trim().isEmpty()) {
@@ -231,6 +274,8 @@ public class TransformerDialogFragment extends Fragment {
             Args.setTransformerParameter(bundle);
         }
     }
+
+
 
     @Override
     public void onPause() {

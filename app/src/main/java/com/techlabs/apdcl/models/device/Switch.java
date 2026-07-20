@@ -34,7 +34,7 @@ public class Switch {
         @SerializedName("Location")
         @Expose
         private Integer location;
-        @SerializedName("EquipmentId")
+        @SerializedName(value = "EquipmentId", alternate = {"EquipmentID"})
         @Expose
         private String equipmentId;
         @SerializedName("ClosedPhase")

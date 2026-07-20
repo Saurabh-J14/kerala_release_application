@@ -143,6 +143,7 @@
 
     <string-array name="defaults">
         <item>Default</item>
+        <item>Commercial</item>
     </string-array>
 
     <string-array name="format">

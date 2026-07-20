@@ -38,7 +38,7 @@ public class Transformer {
         @SerializedName("Location")
         @Expose
         private Object location;
-        @SerializedName("EquipmentId")
+        @SerializedName(value = "EquipmentId", alternate = {"EquipmentID"})
         @Expose
         private String equipmentId;
         @SerializedName("ComponentMask")
@@ -49,7 +49,7 @@ public class Transformer {
         private Integer phaseType;
         @SerializedName("WindingType")
         @Expose
-        private Integer windingType;
+        private String windingType;
         @SerializedName("NominalRatingKVA")
         @Expose
         private Float nominalRatingKVA;
@@ -148,7 +148,7 @@ public class Transformer {
         private String comments;
         @SerializedName("InsulationType")
         @Expose
-        private Integer insulationType;
+        private String insulationType;
         @SerializedName("Phase")
         @Expose
         private Integer phase;
@@ -313,11 +313,11 @@ public class Transformer {
             this.phaseType = phaseType;
         }
 
-        public Integer getWindingType() {
+        public String getWindingType() {
             return windingType;
         }
 
-        public void setWindingType(Integer windingType) {
+        public void setWindingType(String windingType) {
             this.windingType = windingType;
         }
 
@@ -583,11 +583,11 @@ public class Transformer {
             this.comments = comments;
         }
 
-        public Integer getInsulationType() {
+        public String getInsulationType() {
             return insulationType;
         }
 
-        public void setInsulationType(Integer insulationType) {
+        public void setInsulationType(String insulationType) {
             this.insulationType = insulationType;
         }
 

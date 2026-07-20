@@ -36,7 +36,7 @@ import retrofit2.Retrofit;
 
 public class CapacitorDialogFragment extends Fragment {
 
-    private final String[] locations = {"At FromNode", "At ToNode"};
+    private final String[] locations = {"At FromNode", "At ToNode", "At Middle"};
     private final String[] status = {"Connected", "DisConnected"};
     private final String networkId;
     private final int location;
@@ -82,7 +82,10 @@ public class CapacitorDialogFragment extends Fragment {
         ArrayAdapter<String> locationAdapters = new ArrayAdapter<>(requireActivity(), R.layout.custom_spinner, locations);
         binding.locationSpinnersBar.setAdapter(locationAdapters);
 
-        if (location != 0) {
+        if (location == -1) {
+            binding.locationSpinnersBar.setSelection(2);
+            binding.locationSpinnersBar.setEnabled(false);
+        } else if (location != 0) {
             if (location == 1) {
                 binding.locationSpinnersBar.setSelection(0);
             } else {
@@ -145,10 +148,19 @@ public class CapacitorDialogFragment extends Fragment {
                     binding.cableInfoLayout.setVisibility(View.VISIBLE);
                     EquipmentModel equipmentModel = response.body();
                     assert equipmentModel != null;
-                    if (!equipmentModel.getEquipmentId().isEmpty()) {
-                        ArrayAdapter<String> adapters = new ArrayAdapter<>(requireContext(), R.layout.custom_spinner, equipmentModel.getEquipmentId());
+                    java.util.List<String> equipmentId = null;
+                    if (equipmentModel != null) {
+                        if (equipmentModel.getEquipmentId() != null && !equipmentModel.getEquipmentId().isEmpty()) {
+                            equipmentId = equipmentModel.getEquipmentId();
+                        } else if (equipmentModel.getAllEquipmentId() != null && equipmentModel.getAllEquipmentId().getEquipmentId() != null && !equipmentModel.getAllEquipmentId().getEquipmentId().isEmpty()) {
+                            equipmentId = equipmentModel.getAllEquipmentId().getEquipmentId();
+                        }
+                    }
+
+                    if (equipmentId != null && !equipmentId.isEmpty()) {
+                        ArrayAdapter<String> adapters = new ArrayAdapter<>(requireContext(), R.layout.custom_spinner, equipmentId);
                         binding.equipIdSpinnerBar.setAdapter(adapters);
-                        binding.equipIdSpinnerBar.setText(equipmentModel.getEquipmentId().get(0), false);
+                        binding.equipIdSpinnerBar.setText(equipmentId.get(0), false);
                     }
                 } else {
                     binding.shimmerLayout.stopShimmer();
@@ -213,8 +225,11 @@ public class CapacitorDialogFragment extends Fragment {
             Bundle bundle = new Bundle();
             bundle.putString("DeviceNumber", binding.deviceNumbersEdt.getText().toString().trim());
             bundle.putString("DeviceType", "17");
-            if (binding.locationSpinnersBar.getSelectedItem().equals("At ToNode")) {
+            String selectedLoc = binding.locationSpinnersBar.getSelectedItem().toString();
+            if (selectedLoc.equals("At ToNode")) {
                 bundle.putString("Location", "2");
+            } else if (selectedLoc.equals("At Middle")) {
+                bundle.putString("Location", "0");
             } else {
                 bundle.putString("Location", "1");
             }
