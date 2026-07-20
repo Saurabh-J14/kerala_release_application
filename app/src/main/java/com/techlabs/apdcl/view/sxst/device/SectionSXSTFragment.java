@@ -42,7 +42,7 @@ import retrofit2.Retrofit;
 
 public class SectionSXSTFragment extends Fragment {
 
-    private final String[] typeList = {"Cable", "Overhead", "UnbalanceOverhead"};
+    private final String[] typeList = {"Cable", "OverheadLine", "UnbalanceOverhead"};
     private final String[] statusList = {"Connected", "Disconnected"};
     private FragmentSectionSxstBinding binding;
     private PrefManager prefManager;
@@ -67,8 +67,8 @@ public class SectionSXSTFragment extends Fragment {
         if (savedTypeVal != null && !savedTypeVal.isEmpty()) {
             if (savedTypeVal.equals("1") || savedTypeVal.equalsIgnoreCase("Cable")) {
                 savedType = "Cable";
-            } else if (savedTypeVal.equals("2") || savedTypeVal.equalsIgnoreCase("Overhead")) {
-                savedType = "Overhead";
+            } else if (savedTypeVal.equals("2") || savedTypeVal.equalsIgnoreCase("OverheadLine")) {
+                savedType = "OverheadLine";
             } else if (savedTypeVal.equals("23") || savedTypeVal.equalsIgnoreCase("UnbalanceOverhead")) {
                 savedType = "UnbalanceOverhead";
             }
@@ -161,7 +161,7 @@ public class SectionSXSTFragment extends Fragment {
         if (eqType.equals("Cable")) {
             binding.deviceNumbersEdt.setText("CA_");
             binding.eqIdTv.setText("Cable ID");
-        } else if (eqType.equals("Overhead")) {
+        } else if (eqType.equals("OverheadLine")) {
             binding.deviceNumbersEdt.setText("OH_");
             binding.eqIdTv.setText("Line ID");
         } else {
@@ -267,8 +267,8 @@ public class SectionSXSTFragment extends Fragment {
                 Bundle bundle = new Bundle();
                 if (binding.typeSpinnerBar.getSelectedItem().toString().equals("Cable")) {
                     bundle.putString("DeviceType", "Cable");
-                } else if (binding.typeSpinnerBar.getSelectedItem().toString().equals("Overhead")) {
-                    bundle.putString("DeviceType", "Overhead");
+                } else if (binding.typeSpinnerBar.getSelectedItem().toString().equals("OverheadLine")) {
+                    bundle.putString("DeviceType", "OverheadLine");
                 } else {
                     bundle.putString("DeviceType", "UnbalanceOverhead");
                 }

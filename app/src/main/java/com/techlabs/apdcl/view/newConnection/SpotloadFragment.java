@@ -272,13 +272,13 @@ public class SpotloadFragment extends Fragment {
                         binding.ccBEdt.setText("0.0");
                         binding.ccCEdt.setText("0.0");
                         binding.connectedCapacityTotalEdt.setText(String.format(Locale.US, "%.3f", 0.0d));
-                        binding.customerAEdt.setText("0.0");
-                        binding.customerBEdt.setText("0.0");
-                        binding.customerCEdt.setText("0.0");
-                        binding.customerTotalTv.setText("0.0");
+                        binding.customerAEdt.setText("00");
+                        binding.customerBEdt.setText("00");
+                        binding.customerCEdt.setText("00");
+                        binding.customerTotalTv.setText("00");
                     } else {
                         binding.spConnectedCapacityEdt.setText("0.0");
-                        binding.spCustomersEdt.setText("0.0");
+                        binding.spCustomersEdt.setText("00");
                     }
                     return;
                 }

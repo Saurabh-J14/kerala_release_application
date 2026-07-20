@@ -33,8 +33,7 @@ import com.techlabs.apdcl.models.del.UpdateDeviceModel;
 import com.techlabs.apdcl.models.device.Transformer;
 import com.techlabs.apdcl.retrofit.ApiInterface;
 import com.techlabs.apdcl.retrofit.RetrofitClient;
-
-import java.util.Arrays;
+import java.util.List;
 import java.util.Objects;
 
 import retrofit2.Call;
@@ -53,6 +52,8 @@ public class TransformerDialog extends Dialog {
     private boolean isSxstDevice;
     private String sxstId;
     private String[] statusList = {"Connected", "Disconnected"};
+
+    private String[] locationList = {"At From Node", "At To Node", "At Middle Node"};
     private String[] dtIdList;
     private String networkId;
 
@@ -94,6 +95,12 @@ public class TransformerDialog extends Dialog {
         binding.statusSpinnersBar.setOnClickListener(v -> binding.statusSpinnersBar.showDropDown());
         binding.dtIDSpinner.setThreshold(0);
         binding.dtIDSpinner.setOnClickListener(v -> binding.dtIDSpinner.showDropDown());
+        binding.spLengthTv.setThreshold(0);
+        binding.spLengthTv.setOnClickListener(v -> binding.spLengthTv.showDropDown());
+
+        ArrayAdapter<String> locationAdapter = new ArrayAdapter<>(mainContext, R.layout.custom_spinner, locationList);
+        locationAdapter.setDropDownViewResource(R.layout.custom_spinner);
+        binding.spLengthTv.setAdapter(locationAdapter);
 
         binding.imgClose.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -105,7 +112,7 @@ public class TransformerDialog extends Dialog {
         if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(getContext())) {
             getTransformerDetails();
             if (prefManager.getUserType().contains("Edit") || isSxstDevice) {
-                getEquipment(voltage);
+                getAllEquipment(voltage);
             }
         } else {
             final Dialog dialog = new Dialog(getContext());
@@ -121,7 +128,7 @@ public class TransformerDialog extends Dialog {
                     if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(getContext())) {
                         getTransformerDetails();
                         if (prefManager.getUserType().contains("Edit") || isSxstDevice) {
-                            getEquipment(voltage);
+                            getAllEquipment(voltage);
                         }
                         dialog.dismiss();
                     }
@@ -255,6 +262,7 @@ public class TransformerDialog extends Dialog {
             binding.cChkBox.setClickable(true);
             binding.statusSpinnersBar.setEnabled(true);
             binding.dtIDSpinner.setEnabled(true);
+            binding.spLengthTv.setEnabled(true);
         } else {
             binding.editTransformerLayout.setVisibility(View.GONE);
             binding.aChkBox.setClickable(false);
@@ -262,6 +270,7 @@ public class TransformerDialog extends Dialog {
             binding.cChkBox.setClickable(false);
             binding.statusSpinnersBar.setEnabled(false);
             binding.dtIDSpinner.setEnabled(false);
+            binding.spLengthTv.setEnabled(false);
         }
 
         binding.nodeBtn.setOnClickListener(view -> {
@@ -378,23 +387,90 @@ public class TransformerDialog extends Dialog {
                                     binding.zoneTv.setText("UNDEFINED");
                                 }
 
-                                if (transformer.getOutput().getEquipmentId() != null && !transformer.getOutput().getEquipmentId().isEmpty() && !transformer.getOutput().getEquipmentId().equals("null")) {
-                                    currentLineId = transformer.getOutput().getEquipmentId();
-                                    dtIdList = new String[]{currentLineId};
-                                } else {
-                                    currentLineId = "Undefined";
-                                    dtIdList = new String[]{"Undefined"};
-                                }
-                                ArrayAdapter<String> idAdapter = new ArrayAdapter<>(mainContext, R.layout.custom_spinner, dtIdList);
-                                idAdapter.setDropDownViewResource(R.layout.custom_spinner);
-                                binding.dtIDSpinner.setAdapter(idAdapter);
-                                binding.dtIDSpinner.setText(currentLineId, false);
-                                idAdapter.notifyDataSetChanged();
+                                  if (transformer.getOutput().getEquipmentId() != null && !transformer.getOutput().getEquipmentId().isEmpty() && !transformer.getOutput().getEquipmentId().equals("null")) {
+                                      currentLineId = transformer.getOutput().getEquipmentId();
+                                  } else {
+                                      currentLineId = "Undefined";
+                                  }
+                                  ArrayAdapter<String> idAdapter = null;
+                                  if (dtIdList == null || dtIdList.length == 0) {
+                                      dtIdList = new String[]{currentLineId};
+                                      idAdapter = new ArrayAdapter<>(mainContext, R.layout.custom_spinner, dtIdList);
+                                      idAdapter.setDropDownViewResource(R.layout.custom_spinner);
+                                      binding.dtIDSpinner.setAdapter(idAdapter);
+                                  } else {
+                                      if (currentLineId != null && !currentLineId.equals("Undefined") && !java.util.Arrays.asList(dtIdList).contains(currentLineId)) {
+                                          String[] tempList = new String[dtIdList.length + 1];
+                                          System.arraycopy(dtIdList, 0, tempList, 0, dtIdList.length);
+                                          tempList[dtIdList.length] = currentLineId;
+                                          dtIdList = tempList;
+                                          idAdapter = new ArrayAdapter<>(mainContext, R.layout.custom_spinner, dtIdList);
+                                          idAdapter.setDropDownViewResource(R.layout.custom_spinner);
+                                          binding.dtIDSpinner.setAdapter(idAdapter);
+                                      }
+                                  }
+                                  binding.dtIDSpinner.setText(currentLineId, false);
+                                  if (idAdapter != null) idAdapter.notifyDataSetChanged();
 
-                                if (transformer.getOutput().getDeviceNumber() != null && !transformer.getOutput().getDeviceNumber().isEmpty() && !transformer.getOutput().getDeviceNumber().equals("null")) {
-                                    binding.spNumberTv.setText(transformer.getOutput().getDeviceNumber());
-                                    binding.spNumberTv.setText(transformer.getOutput().getDeviceNumber());
-                                }
+                                 if (transformer.getOutput().getDeviceNumber() != null && !transformer.getOutput().getDeviceNumber().isEmpty() && !transformer.getOutput().getDeviceNumber().equals("null")) {
+                                     binding.spNumberTv.setText(transformer.getOutput().getDeviceNumber());
+                                 }
+
+                                 if (prefManager.getUserType().contains("Edit") || isSxstDevice) {
+                                     Float primVolt = transformer.getOutput().getPrimaryVoltageKVLL();
+                                     Float secVolt = transformer.getOutput().getSecondaryVoltageKVLL();
+                                     
+                                     String primStr = primVolt != null ? (primVolt == primVolt.intValue() ? String.valueOf(primVolt.intValue()) : String.valueOf(primVolt).replaceAll("0*$", "")) : "";
+                                     String secStr = secVolt != null ? (secVolt == secVolt.intValue() ? String.valueOf(secVolt.intValue()) : String.valueOf(secVolt).replaceAll("0*$", "")) : "";
+                                     
+                                     if (!primStr.isEmpty()) {
+                                         final String finalSecStr = secStr;
+                                         final String finalPrimStr = primStr;
+                                         
+                                         JsonObject jsonObject = new JsonObject();
+                                         if (isSxstDevice) {
+                                             jsonObject.addProperty("Type", "Voltage");
+                                             jsonObject.addProperty("Voltage", primStr);
+                                             jsonObject.addProperty("Subtype", "Transformer");
+                                             jsonObject.addProperty("UserType", prefManager.getUserType());
+                                             jsonObject.addProperty("UploadId", sxstId);
+                                         } else {
+                                             jsonObject.addProperty("NetworkId", networkId);
+                                             jsonObject.addProperty("Type", "Voltage");
+                                             jsonObject.addProperty("Voltage", primStr);
+                                             jsonObject.addProperty("Subtype", "Transformer");
+                                             jsonObject.addProperty("UserType", prefManager.getUserType());
+                                             jsonObject.addProperty("CYMDBNET", prefManager.getDBName());
+                                         }
+                                         ApiInterface apiInterface = RetrofitClient.getClient(mainContext).create(ApiInterface.class);
+                                         Call<EquipmentModel> equipmentCall = isSxstDevice ? apiInterface.getEquipmentDataSXST(jsonObject) : apiInterface.getEquipmentData(jsonObject);
+                                         equipmentCall.enqueue(new Callback<EquipmentModel>() {
+                                             @Override
+                                             public void onResponse(@NonNull Call<EquipmentModel> responseCall, @NonNull Response<EquipmentModel> response) {
+                                                 List<String> firstList = new java.util.ArrayList<>();
+                                                 if (response.code() == 200 && response.body() != null) {
+                                                     EquipmentModel model = response.body();
+                                                     List<String> list = model.getEquipmentId() != null ? model.getEquipmentId() : (model.getAllEquipmentId() != null ? model.getAllEquipmentId().getEquipmentId() : null);
+                                                     if (list != null) {
+                                                         firstList.addAll(list);
+                                                     }
+                                                 }
+                                                 if (!finalSecStr.isEmpty() && !finalSecStr.equals(finalPrimStr)) {
+                                                     getEquipment(finalSecStr, firstList);
+                                                 } else {
+                                                     getEquipment(finalPrimStr, firstList);
+                                                 }
+                                             }
+
+                                             @Override
+                                             public void onFailure(@NonNull Call<EquipmentModel> responseCall, @NonNull Throwable t) {
+                                                 if (!finalSecStr.isEmpty()) {
+                                                     getEquipment(finalSecStr, null);
+                                                 }
+                                             }
+                                         });
+                                     }
+                                 }
 
                                 ArrayAdapter<String> statusAdapter = new ArrayAdapter<>(mainContext, R.layout.custom_spinner, statusList);
                                 statusAdapter.setDropDownViewResource(R.layout.custom_spinner);
@@ -421,12 +497,14 @@ public class TransformerDialog extends Dialog {
 
                                 if (transformer.getOutput().getLocation() != null && !transformer.getOutput().getLocation().toString().isEmpty() && !transformer.getOutput().getLocation().toString().equals("null")) {
                                     if (transformer.getOutput().getLocation() == 1) {
-                                        binding.spLengthTv.setText("At From Node");
+                                        binding.spLengthTv.setText("At From Node", false);
                                     } else if (transformer.getOutput().getLocation() == 2) {
-                                        binding.spLengthTv.setText("At To Node");
+                                        binding.spLengthTv.setText("At To Node", false);
                                     } else {
-                                        binding.spLengthTv.setText("At Middle Node");
+                                        binding.spLengthTv.setText("At Middle Node", false);
                                     }
+                                } else {
+                                    binding.spLengthTv.setText("At Middle Node", false);
                                 }
 
                                 if (transformer.getOutput().getFaultIndicator() != null && !transformer.getOutput().getFaultIndicator().toString().isEmpty() && !transformer.getOutput().getFaultIndicator().toString().equals("null")) {
@@ -506,10 +584,6 @@ public class TransformerDialog extends Dialog {
                                 } else {
                                     binding.corTypeChk.setChecked(false);
                                 }
-
-                                if (voltage != null) {
-                                    binding.voltageTransformerTv.setText(voltage);
-                                }
                             }
                         }
                     } catch (Exception e) {
@@ -553,13 +627,20 @@ public class TransformerDialog extends Dialog {
         });
     }
 
-    private void getEquipment(String voltage) {
+    private void getAllEquipment(String voltage) {
+        getEquipment(voltage, null);
+    }
+
+    private void getEquipment(String voltage, final java.util.List<String> accumulatedList) {
         JsonObject jsonObject = new JsonObject();
         if (isSxstDevice) {
-            jsonObject.addProperty("NetworkId", networkId);
-            jsonObject.addProperty("Type", "Voltage");
+            if (voltage != null && !voltage.isEmpty() && !voltage.equals("Undefined")) {
+                jsonObject.addProperty("Type", "Voltage");
+                jsonObject.addProperty("Voltage", voltage);
+            } else {
+                jsonObject.addProperty("Type", "Equipment");
+            }
             jsonObject.addProperty("Subtype", "Transformer");
-            jsonObject.addProperty("Voltage", voltage);
             jsonObject.addProperty("UserType", prefManager.getUserType());
             jsonObject.addProperty("UploadId", sxstId);
         } else {
@@ -582,18 +663,33 @@ public class TransformerDialog extends Dialog {
                         if (equipmentModel == null) {
                             return;
                         }
+                        java.util.List<String> equipmentId = null;
                         if (equipmentModel.getEquipmentId() != null && !equipmentModel.getEquipmentId().isEmpty()) {
-                            dtIdList = equipmentModel.getEquipmentId().toArray(new String[0]);
-                            if (currentLineId != null && !currentLineId.equals("Undefined") && !Arrays.asList(dtIdList).contains(currentLineId)) {
+                            equipmentId = equipmentModel.getEquipmentId();
+                        } else if (equipmentModel.getAllEquipmentId() != null && equipmentModel.getAllEquipmentId().getEquipmentId() != null && !equipmentModel.getAllEquipmentId().getEquipmentId().isEmpty()) {
+                            equipmentId = equipmentModel.getAllEquipmentId().getEquipmentId();
+                        }
+
+                        java.util.List<String> mergedList = accumulatedList != null ? accumulatedList : new java.util.ArrayList<>();
+                        if (equipmentId != null && !equipmentId.isEmpty()) {
+                            for (String id : equipmentId) {
+                                if (!mergedList.contains(id)) {
+                                    mergedList.add(id);
+                                }
+                            }
+                        }
+
+                        if (!mergedList.isEmpty()) {
+                            dtIdList = mergedList.toArray(new String[0]);
+                            if (currentLineId != null && !currentLineId.equals("Undefined") && !java.util.Arrays.asList(dtIdList).contains(currentLineId)) {
                                 String[] tempList = new String[dtIdList.length + 1];
                                 System.arraycopy(dtIdList, 0, tempList, 0, dtIdList.length);
                                 tempList[dtIdList.length] = currentLineId;
                                 dtIdList = tempList;
                             }
-                        } /*else {
+                        } else {
                             dtIdList = new String[0];
-                            Snackbar.make(binding.getRoot(), "No EquipmentId found for voltage " + voltage, Snackbar.LENGTH_LONG).show();
-                        }*/
+                        }
                         ArrayAdapter<String> idAdapter = new ArrayAdapter<>(mainContext, R.layout.custom_spinner, dtIdList);
                         idAdapter.setDropDownViewResource(R.layout.custom_spinner);
                         binding.dtIDSpinner.setAdapter(idAdapter);
@@ -605,7 +701,6 @@ public class TransformerDialog extends Dialog {
                         idAdapter.notifyDataSetChanged();
                     } catch (Exception e) {
                         dtIdList = new String[0];
-//                        Snackbar.make(binding.getRoot(), "No EquipmentId found for voltage " + voltage, Snackbar.LENGTH_LONG).show();
                         ArrayAdapter<String> idAdapter = new ArrayAdapter<>(mainContext, R.layout.custom_spinner, dtIdList);
                         idAdapter.setDropDownViewResource(R.layout.custom_spinner);
                         binding.dtIDSpinner.setAdapter(idAdapter);
@@ -622,7 +717,7 @@ public class TransformerDialog extends Dialog {
                     TextView description = layout.findViewById(R.id.descripTv);
                     header.setText(response.message() + " - " + response.code());
                     description.setText(mainContext.getString(R.string.error_msg));
-                    Ok.setOnClickListener(v -> getEquipment(voltage));
+                    Ok.setOnClickListener(v -> getAllEquipment(voltage));
                     Toast toast = new Toast(mainContext);
                     toast.setGravity(Gravity.FILL_HORIZONTAL | Gravity.BOTTOM, 0, 0);
                     toast.setDuration(Toast.LENGTH_LONG);
@@ -633,18 +728,12 @@ public class TransformerDialog extends Dialog {
 
             @Override
             public void onFailure(@NonNull Call<EquipmentModel> call, @NonNull Throwable t) {
-                @SuppressLint("InflateParams")
-                View layout = LayoutInflater.from(mainContext).inflate(R.layout.toast_layout, null);
-                TextView Ok = layout.findViewById(R.id.okBtn);
-                @SuppressLint({"MissingInflatedId", "LocalSuppress"}) TextView header = layout.findViewById(R.id.headerTv);
-                @SuppressLint({"MissingInflatedId", "LocalSuppress"}) TextView description = layout.findViewById(R.id.descripTv);
-                header.setText(mainContext.getString(R.string.error));
-                description.setText(mainContext.getString(R.string.error_msg));
-                Toast toast = new Toast(mainContext);
-                toast.setGravity(Gravity.FILL_HORIZONTAL | Gravity.BOTTOM, 0, 0);
-                toast.setDuration(Toast.LENGTH_LONG);
-                toast.setView(layout);
-                toast.show();
+                dtIdList = new String[0];
+                ArrayAdapter<String> idAdapter = new ArrayAdapter<>(mainContext, R.layout.custom_spinner, dtIdList);
+                idAdapter.setDropDownViewResource(R.layout.custom_spinner);
+                binding.dtIDSpinner.setAdapter(idAdapter);
+                binding.dtIDSpinner.setText("", false);
+                idAdapter.notifyDataSetChanged();
             }
         });
     }
@@ -657,24 +746,24 @@ public class TransformerDialog extends Dialog {
         binding.statusSpinnersBar.setError(null);
         binding.dtIDSpinner.setError(null);
         boolean isCancel = false;
-        View focusView = null;
+//        View focusView = null;
 
         if (binding.spNumberTv.getText().toString().trim().isEmpty()) {
             binding.spNumberTv.setError("Device Number cannot be empty!");
-            focusView = binding.spNumberTv;
+//            focusView = binding.spNumberTv;
             isCancel = true;
         }
 
         if (binding.sectionTv.getText().toString().trim().isEmpty()) {
             binding.sectionTv.setError("Section ID cannot be empty!");
-            focusView = binding.sectionTv;
+//            focusView = binding.sectionTv;
             isCancel = true;
         }
 
         String status = "";
         if (binding.statusSpinnersBar.getText().toString().trim().isEmpty()) {
             binding.statusSpinnersBar.setError("Please select a status!");
-            focusView = binding.statusSpinnersBar;
+//            focusView = binding.statusSpinnersBar;
             isCancel = true;
         } else {
             status = binding.statusSpinnersBar.getText().toString().trim();
@@ -688,7 +777,7 @@ public class TransformerDialog extends Dialog {
             }
             if (!isValidStatus) {
                 binding.statusSpinnersBar.setError("Invalid status selected!");
-                focusView = binding.statusSpinnersBar;
+//                focusView = binding.statusSpinnersBar;
                 isCancel = true;
             }
         }
@@ -697,7 +786,7 @@ public class TransformerDialog extends Dialog {
         if (binding.dtIDSpinner.getText().toString().trim().isEmpty()) {
             id = "";
             binding.dtIDSpinner.setError("Please select an ID!");
-            focusView = binding.dtIDSpinner;
+//            focusView = binding.dtIDSpinner;
             isCancel = true;
         } else {
             id = binding.dtIDSpinner.getText().toString().trim();
@@ -711,13 +800,13 @@ public class TransformerDialog extends Dialog {
             }
             if (!isValidId) {
                 binding.dtIDSpinner.setError("Invalid ID selected!");
-                focusView = binding.dtIDSpinner;
+//                focusView = binding.dtIDSpinner;
                 isCancel = true;
             }
         }
 
         if (isCancel) {
-            focusView.requestFocus();
+//            focusView.requestFocus();
         } else {
             String deviceNumber = binding.spNumberTv.getText().toString().trim();
             String statusCode = status.equals("Connected") ? "0" : "1";
@@ -779,19 +868,23 @@ public class TransformerDialog extends Dialog {
             @Override
             public void onResponse(@NonNull Call<UpdateDeviceModel> call, @NonNull Response<UpdateDeviceModel> response) {
                 if (response.code() == 200) {
-                    try {
-                        UpdateDeviceModel updateDeviceModel = response.body();
-                        assert updateDeviceModel != null;
-                        String message = updateDeviceModel.getResults() != null && !updateDeviceModel.getResults().isEmpty()
-                                ? updateDeviceModel.getResults().get(0).getMessage()
-                                : "Device updated successfully";
-                        Snackbar snack = Snackbar.make(findViewById(android.R.id.content), message, Snackbar.LENGTH_LONG);
-                        snack.show();
-                        new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(TransformerDialog.this::dismiss, 350);
-                    } catch (Exception e) {
-                        ErrorPdfLogger.logCrash(mainContext, e);
-                        e.printStackTrace();
-                        showErrorToast(response.message(), mainContext.getString(R.string.error_msg));
+                    if (isSxstDevice) {
+                        sendLocationUpdate(apiInterface);
+                    } else {
+                        try {
+                            UpdateDeviceModel updateDeviceModel = response.body();
+                            assert updateDeviceModel != null;
+                            String message = updateDeviceModel.getResults() != null && !updateDeviceModel.getResults().isEmpty()
+                                    ? updateDeviceModel.getResults().get(0).getMessage()
+                                    : "Device updated successfully";
+                            Snackbar snack = Snackbar.make(findViewById(android.R.id.content), message, Snackbar.LENGTH_LONG);
+                            snack.show();
+                            new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(TransformerDialog.this::dismiss, 350);
+                        } catch (Exception e) {
+                            ErrorPdfLogger.logCrash(mainContext, e);
+                            e.printStackTrace();
+                            showErrorToast(response.message(), mainContext.getString(R.string.error_msg));
+                        }
                     }
                 } else {
                     showErrorToast(response.message() + " - " + response.code(), mainContext.getString(R.string.error_msg));
@@ -802,6 +895,57 @@ public class TransformerDialog extends Dialog {
             public void onFailure(@NonNull Call<UpdateDeviceModel> call, @NonNull Throwable t) {
                 ErrorPdfLogger.logApiFailure(mainContext, "POST", "/DeviceUpdate/", t);
                 showErrorToast(mainContext.getString(R.string.error), mainContext.getString(R.string.error_msg));
+            }
+        });
+    }
+
+    private void sendLocationUpdate(ApiInterface apiInterface) {
+        JsonObject locationObj = new JsonObject();
+        locationObj.addProperty("id", sxstId);
+
+        JsonObject sectionObj = new JsonObject();
+        sectionObj.addProperty("SectionId", binding.sectionTv.getText().toString().trim());
+        sectionObj.addProperty("NetworkId", networkId);
+
+        JsonObject devObj = new JsonObject();
+        devObj.addProperty("DeviceNumber", deviceNumber);
+        devObj.addProperty("DeviceType", deviceType);
+
+        String selectedLocation = binding.spLengthTv.getText().toString().trim();
+        String locationVal = "0";
+        if (selectedLocation.contains("From")) {
+            locationVal = "1";
+        } else if (selectedLocation.contains("To")) {
+            locationVal = "2";
+        } else {
+            locationVal = "0";
+        }
+        devObj.addProperty("Location", locationVal);
+
+        JsonArray deviceArray = new JsonArray();
+        deviceArray.add(devObj);
+
+        JsonObject dataItem = new JsonObject();
+        dataItem.add("Section", sectionObj);
+        dataItem.add("Device", deviceArray);
+
+        JsonArray dataArray = new JsonArray();
+        dataArray.add(dataItem);
+
+        locationObj.add("Data", dataArray);
+
+        Call<UpdateDeviceModel> locCall = apiInterface.getSXSTDeviceUpdate(locationObj);
+        locCall.enqueue(new Callback<UpdateDeviceModel>() {
+            @Override
+            public void onResponse(@NonNull Call<UpdateDeviceModel> call, @NonNull Response<UpdateDeviceModel> response) {
+                Snackbar snack = Snackbar.make(findViewById(android.R.id.content), "Device and location updated successfully", Snackbar.LENGTH_LONG);
+                snack.show();
+                new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(TransformerDialog.this::dismiss, 350);
+            }
+            @Override
+            public void onFailure(@NonNull Call<UpdateDeviceModel> call, @NonNull Throwable t) {
+                showErrorToast("Location update failed: " + t.getMessage(), mainContext.getString(R.string.error_msg));
+                new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(TransformerDialog.this::dismiss, 350);
             }
         });
     }

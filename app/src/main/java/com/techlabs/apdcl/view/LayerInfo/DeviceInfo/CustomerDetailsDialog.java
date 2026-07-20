@@ -108,7 +108,7 @@ public class CustomerDetailsDialog extends Dialog {
 
         binding.recyclerView.setLayoutManager(new LinearLayoutManager(mainContext));
         if (customerData != null && !customerData.isEmpty()) {
-            customersAdapter = new CustomersAdapter(mainContext, customerData, deviceNumber, networkId);
+            customersAdapter = new CustomersAdapter(mainContext, customerData, deviceNumber, networkId, isSxstDevice, sxstId);
             binding.recyclerView.setAdapter(customersAdapter);
         } else {
             Toast.makeText(mainContext, "No customer data to display", Toast.LENGTH_SHORT).show();
@@ -566,23 +566,6 @@ public class CustomerDetailsDialog extends Dialog {
             deviceObject.addProperty("PhaseType", phaseType);
             deviceObject.addProperty("LoadValueType", loadType);
             deviceObject.addProperty("NumberOfCustomer", String.valueOf(updatedList.size()));
-            /*double totalCount = 0.0;
-            for (SpotLoad.Output.CustomerData data : updatedList) {
-                if (data == null || data.getCustomerCount() == null) {
-                    continue;
-                }
-
-                try {
-                    totalCount += data.getCustomerCount().get1() != null ? Double.parseDouble(data.getCustomerCount().get1().trim()) : 0.0d;
-                    totalCount += data.getCustomerCount().get2() != null ? Double.parseDouble(data.getCustomerCount().get2().trim()) : 0.0d;
-                    totalCount += data.getCustomerCount().get3() != null ? Double.parseDouble(data.getCustomerCount().get3().trim()) : 0.0d;
-                    totalCount += data.getCustomerCount().get7() != null ? Double.parseDouble(data.getCustomerCount().get7().trim()) : 0.0d;
-                } catch (NumberFormatException ignored) {
-                }
-            }
-
-            long roundedTotal = Math.round(totalCount);
-            deviceObject.addProperty("NumberOfCustomer", Math.abs(totalCount - roundedTotal) < 0.0001d ? String.valueOf(roundedTotal) : String.valueOf(totalCount));*/
             deviceObject.add("CustomerData", customerArray);
 
             JsonArray deviceArray = new JsonArray();

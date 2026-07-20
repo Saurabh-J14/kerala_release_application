@@ -39,14 +39,21 @@ import java.util.Locale;
 
 public class SwitchDialogFragment extends Fragment {
 
-    private final String[] locations = {"At FromNode", "At ToNode"};
+    private final String[] locations = {"At FromNode", "At ToNode", "At Middle"};
     private final String[] status = {"Connected", "DisConnected"};
+    private final String[] states = {"Closed", "Open"};
     private final String networkId;
+
     private final int location;
     private final String uploadId;
     private FragmentSwitchDialogBinding binding;
     private PrefManager prefManager;
     private String voltage;
+    private boolean isExistingLine = false;
+
+    public void setExistingLine(boolean existingLine) {
+        this.isExistingLine = existingLine;
+    }
 
     public SwitchDialogFragment(String networkId, int location, String voltage, String uploadId) {
         this.networkId = networkId;
@@ -62,7 +69,7 @@ public class SwitchDialogFragment extends Fragment {
     public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
         binding = FragmentSwitchDialogBinding.inflate(inflater, container, false);
-        prefManager = new PrefManager(getContext());
+        prefManager = new PrefManager(getActivity());
         return binding.getRoot();
     }
 
@@ -73,8 +80,6 @@ public class SwitchDialogFragment extends Fragment {
         binding.shimmerLayout.startShimmer();
         binding.shimmerLayout.setVisibility(View.VISIBLE);
         binding.cableInfoLayout.setVisibility(View.GONE);
-        binding.deviceNumbersEdt.setText("SW_");
-        Args.deviceNumberChanged.setValue("SW_");
         binding.deviceNumbersEdt.addTextChangedListener(new android.text.TextWatcher() {
             @Override
             public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
@@ -86,18 +91,48 @@ public class SwitchDialogFragment extends Fragment {
             }
         });
 
-        ArrayAdapter<String> statusAdapters = new ArrayAdapter<>(requireActivity(), R.layout.custom_spinner, status);
-        binding.statusSpinnersBar.setAdapter(statusAdapters);
+        ArrayAdapter<String> statusAdapter = new ArrayAdapter<>(requireActivity(), R.layout.custom_spinner, status);
+        binding.statusSpinnersBar.setAdapter(statusAdapter);
+        binding.statusSpinnersBar.setThreshold(0);
+        binding.statusSpinnersBar.setOnTouchListener((v, event) -> {
+            if (binding.statusSpinnersBar.getAdapter() != null) {
+                binding.statusSpinnersBar.showDropDown();
+            }
+            return false;
+        });
+
+        ArrayAdapter<String> stateAdapter = new ArrayAdapter<>(requireActivity(), R.layout.custom_spinner, states);
+        binding.stateSpinnerBar.setAdapter(stateAdapter);
+        binding.stateSpinnerBar.setText("Closed", false);
+        binding.stateSpinnerBar.setThreshold(0);
+        binding.stateSpinnerBar.setOnTouchListener((v, event) -> {
+            if (binding.stateSpinnerBar.getAdapter() != null) {
+                binding.stateSpinnerBar.showDropDown();
+            }
+            return false;
+        });
 
         ArrayAdapter<String> locationAdapters = new ArrayAdapter<>(requireActivity(), R.layout.custom_spinner, locations);
         binding.locationSpinnersBar.setAdapter(locationAdapters);
-
-        if (location != 0) {
-            if (location == 1) {
-                binding.locationSpinnersBar.setSelection(0);
-            } else {
-                binding.locationSpinnersBar.setSelection(1);
+        binding.locationSpinnersBar.setThreshold(0);
+        binding.locationSpinnersBar.setOnTouchListener((v, event) -> {
+            if (binding.locationSpinnersBar.getAdapter() != null) {
+                binding.locationSpinnersBar.showDropDown();
             }
+            return false;
+        });
+
+        if (location == -1) {
+            binding.locationSpinnersBar.setText("At Middle", false);
+            binding.locationSpinnersBar.setEnabled(false);
+        } else if (location != 0) {
+            if (location == 1) {
+                binding.locationSpinnersBar.setText("At FromNode", false);
+            } else {
+                binding.locationSpinnersBar.setText("At ToNode", false);
+            }
+        } else {
+            binding.locationSpinnersBar.setText("At FromNode", false);
         }
 
         if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(requireActivity())) {
@@ -136,12 +171,19 @@ public class SwitchDialogFragment extends Fragment {
         Bundle bundle = this.getArguments();
         if (bundle == null) bundle = new Bundle();
         JsonObject jsonObject = new JsonObject();
-        jsonObject.addProperty("Type", "Voltage");
-        String getVoltage = voltage != null ? voltage.replaceAll("[^0-9.]", "") : "";
-        jsonObject.addProperty("Voltage", getVoltage);
-        jsonObject.addProperty("Subtype", aSwitch);
-        jsonObject.addProperty("UserType", prefManager.getUserType());
-        jsonObject.addProperty("UploadId", bundle.getString("UploadId", uploadId));
+        if (isExistingLine) {
+            jsonObject.addProperty("Type", "Equipment");
+            jsonObject.addProperty("Subtype", aSwitch);
+            jsonObject.addProperty("UserType", prefManager.getUserType());
+            jsonObject.addProperty("UploadId", bundle.getString("UploadId", uploadId));
+        } else {
+            jsonObject.addProperty("Type", "Voltage");
+            String getVoltage = voltage != null ? voltage.replaceAll("[^0-9.]", "") : "";
+            jsonObject.addProperty("Voltage", getVoltage);
+            jsonObject.addProperty("Subtype", aSwitch);
+            jsonObject.addProperty("UserType", prefManager.getUserType());
+            jsonObject.addProperty("UploadId", bundle.getString("UploadId", uploadId));
+        }
         Retrofit retrofit = RetrofitClient.getClient(requireContext());
         ApiInterface apiInterface = retrofit.create(ApiInterface.class);
         Call<EquipmentModel> call = apiInterface.getSXSTEquipment(jsonObject);
@@ -154,10 +196,19 @@ public class SwitchDialogFragment extends Fragment {
                     binding.shimmerLayout.setVisibility(View.GONE);
                     binding.cableInfoLayout.setVisibility(View.VISIBLE);
                     EquipmentModel equipmentModel = response.body();
-                    if (equipmentModel != null && equipmentModel.getEquipmentId() != null && !equipmentModel.getEquipmentId().isEmpty()) {
-                        ArrayAdapter<String> adapters = new ArrayAdapter<>(requireContext(), R.layout.custom_spinner, equipmentModel.getEquipmentId());
+                    java.util.List<String> equipmentId = null;
+                    if (equipmentModel != null) {
+                        if (equipmentModel.getEquipmentId() != null && !equipmentModel.getEquipmentId().isEmpty()) {
+                            equipmentId = equipmentModel.getEquipmentId();
+                        } else if (equipmentModel.getAllEquipmentId() != null && equipmentModel.getAllEquipmentId().getEquipmentId() != null && !equipmentModel.getAllEquipmentId().getEquipmentId().isEmpty()) {
+                            equipmentId = equipmentModel.getAllEquipmentId().getEquipmentId();
+                        }
+                    }
+
+                    if (equipmentId != null && !equipmentId.isEmpty()) {
+                        ArrayAdapter<String> adapters = new ArrayAdapter<>(requireContext(), R.layout.custom_spinner, equipmentId);
                         binding.equipIdSpinnerBar.setAdapter(adapters);
-                        binding.equipIdSpinnerBar.setText(equipmentModel.getEquipmentId().get(0), false);
+                        binding.equipIdSpinnerBar.setText(equipmentId.get(0), false);
                     }
                 } else {
                     binding.shimmerLayout.stopShimmer();
@@ -224,25 +275,37 @@ public class SwitchDialogFragment extends Fragment {
         if (isCancel) {
             focusView.requestFocus();
         } else {
-            if (binding != null && binding.deviceNumbersEdt.getText() != null && binding.locationSpinnersBar.getSelectedItem() != null && binding.statusSpinnersBar.getSelectedItem() != null && binding.equipIdSpinnerBar.getText() != null && !TextUtils.isEmpty(binding.equipIdSpinnerBar.getText())) {
+            if (binding != null && binding.deviceNumbersEdt.getText() != null && binding.locationSpinnersBar.getText() != null && !TextUtils.isEmpty(binding.locationSpinnersBar.getText()) && binding.statusSpinnersBar.getText() != null && !TextUtils.isEmpty(binding.statusSpinnersBar.getText()) && binding.stateSpinnerBar.getText() != null && !TextUtils.isEmpty(binding.stateSpinnerBar.getText()) && binding.equipIdSpinnerBar.getText() != null && !TextUtils.isEmpty(binding.equipIdSpinnerBar.getText())) {
                 Bundle bundle = new Bundle();
                 bundle.putString("DeviceNumber", binding.deviceNumbersEdt.getText().toString().trim().toUpperCase(Locale.US));
                 bundle.putString("DeviceType", "Switch");
-                if (binding.locationSpinnersBar.getSelectedItem().toString().equals("At ToNode")) {
+                String selectedLoc = binding.locationSpinnersBar.getText().toString().trim();
+                if (selectedLoc.equals("At ToNode")) {
                     bundle.putString("Location", "2");
+                } else if (selectedLoc.equals("At Middle")) {
+                    bundle.putString("Location", "0");
                 } else {
                     bundle.putString("Location", "1");
                 }
 
-                if (binding.statusSpinnersBar.getSelectedItem().equals("Connected")) {
+                if (binding.statusSpinnersBar.getText().toString().trim().equals("Connected")) {
                     bundle.putString("ConnectionStatus", "Connected");
                 } else {
                     bundle.putString("ConnectionStatus", "Disconnected");
                 }
 
+                String selectedState = binding.stateSpinnerBar.getText().toString().trim();
+
+                if (selectedState.equalsIgnoreCase("Open")) {
+                    bundle.putString("ClosedPhase", "0");
+                } else {
+                    bundle.putString("ClosedPhase", "7");
+                }
+
                 bundle.putString("EquipmentId", binding.equipIdSpinnerBar.getText().toString());
                 Args.setSwitchParameter(bundle);
             }
+
         }
 
     }

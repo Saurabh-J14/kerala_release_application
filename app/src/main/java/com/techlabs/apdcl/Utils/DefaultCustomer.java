@@ -15,7 +15,7 @@ public class DefaultCustomer {
     public void OneCustomer() {
         try {
             JsonObject jsonObject = new JsonObject();
-            jsonObject.addProperty("CustomerNumber", randomNumber);
+            jsonObject.addProperty("CustomerNumber", String.valueOf(randomNumber));
             jsonObject.addProperty("CustomerType", "COMMERCIAL");
             jsonObject.addProperty("Status", "0");
             jsonObject.add("Phase", buildPhaseObject());

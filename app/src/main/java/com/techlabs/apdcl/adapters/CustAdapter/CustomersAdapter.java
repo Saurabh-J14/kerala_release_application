@@ -17,6 +17,7 @@ import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.google.android.material.snackbar.Snackbar;
 import com.google.gson.JsonObject;
 import com.techlabs.apdcl.Utils.OnCustomer;
 import com.techlabs.apdcl.Utils.PrefManager;
@@ -51,6 +52,8 @@ public class CustomersAdapter extends RecyclerView.Adapter<CustomersAdapter.Pare
     private final Map<String, CustomerCommonData> customerCommonDataMap;
     private final Map<String, List<DisplayItem>> customerChildMap;
     private final Map<String, Boolean> selectedCustomerMap;
+    private final boolean isSxstMode;
+    private final String sxstId;
     private OnCustomer onCustomers;
 
     private static class CustomerCommonData {
@@ -83,15 +86,18 @@ public class CustomersAdapter extends RecyclerView.Adapter<CustomersAdapter.Pare
         }
     }
 
-    public CustomersAdapter(Context mainContext, List<SpotLoad.Output.CustomerData> customerDataList, String deviceNumber, String networkId) {
+    public CustomersAdapter(Context mainContext, List<SpotLoad.Output.CustomerData> customerDataList, String deviceNumber, String networkId, boolean isSxstMode, String sxstId) {
         this.mainContext = mainContext;
         this.prefManager = new PrefManager(mainContext);
         this.deviceNumber = deviceNumber;
         this.networkId = networkId;
         this.customerDataList = customerDataList;
+        this.isSxstMode = isSxstMode;
+        this.sxstId = sxstId;
         this.customerCommonDataMap = new HashMap<>();
         this.customerChildMap = new HashMap<>();
         this.selectedCustomerMap = new HashMap<>();
+
 
         for (SpotLoad.Output.CustomerData customer : customerDataList) {
             if (customer != null) {
@@ -203,38 +209,38 @@ public class CustomersAdapter extends RecyclerView.Adapter<CustomersAdapter.Pare
         newCustomer.setPhase(phase);
 
         SpotLoad.Output.CustomerData.ActualKW actualKW = newCustomer.new ActualKW();
-        actualKW.set1("0.0");
-        actualKW.set2("0.0");
-        actualKW.set3("0.0");
-        actualKW.set7("0.0");
+        actualKW.set1("00");
+        actualKW.set2("00");
+        actualKW.set3("00");
+        actualKW.set7("00");
         newCustomer.setActualKW(actualKW);
 
         SpotLoad.Output.CustomerData.PowerFactor powerFactor = newCustomer.new PowerFactor();
-        powerFactor.set1("0.0");
-        powerFactor.set2("0.0");
-        powerFactor.set3("0.0");
-        powerFactor.set7("0.0");
+        powerFactor.set1("00");
+        powerFactor.set2("00");
+        powerFactor.set3("00");
+        powerFactor.set7("00");
         newCustomer.setPowerFactor(powerFactor);
 
         SpotLoad.Output.CustomerData.ConnectedKVA connectedKVA = newCustomer.new ConnectedKVA();
-        connectedKVA.set1("0.0");
-        connectedKVA.set2("0.0");
-        connectedKVA.set3("0.0");
-        connectedKVA.set7("0.0");
+        connectedKVA.set1("00");
+        connectedKVA.set2("00");
+        connectedKVA.set3("00");
+        connectedKVA.set7("00");
         newCustomer.setConnectedKVA(connectedKVA);
 
         SpotLoad.Output.CustomerData.KWH kwh = newCustomer.new KWH();
-        kwh.set1("0.0");
-        kwh.set2("0.0");
-        kwh.set3("0.0");
-        kwh.set7("0.0");
+        kwh.set1("00");
+        kwh.set2("00");
+        kwh.set3("00");
+        kwh.set7("00");
         newCustomer.setKWH(kwh);
 
         SpotLoad.Output.CustomerData.CustomerCount customerCount = newCustomer.new CustomerCount();
-        customerCount.set1("0.0");
-        customerCount.set2("0.0");
-        customerCount.set3("0.0");
-        customerCount.set7("0.0");
+        customerCount.set1("01");
+        customerCount.set2("01");
+        customerCount.set3("01");
+        customerCount.set7("01");
         newCustomer.setCustomerCount(customerCount);
 
         customerDataList.add(newCustomer);
@@ -283,15 +289,24 @@ public class CustomersAdapter extends RecyclerView.Adapter<CustomersAdapter.Pare
             jsonObject.addProperty("DeviceType", 20);
             jsonObject.addProperty("NetworkId", networkId != null ? networkId : "");
             jsonObject.addProperty("CustomerNumber", customerKey);
-            jsonObject.addProperty("CYMDBNET", prefManager.getDBName());
             jsonObject.addProperty("DeviceNumber", deviceNumber != null && !deviceNumber.trim().isEmpty() ? deviceNumber : customerKey);
 
-            Call<DeleteFeature> call = apiInterface.DeleteFeatures(jsonObject);
-            call.enqueue(new Callback<DeleteFeature>() {
+            if (isSxstMode) {
+                try {
+                    jsonObject.addProperty("id", Integer.parseInt(sxstId));
+                } catch (Exception e) {
+                    jsonObject.addProperty("id", sxstId);
+                }
+            } else {
+                jsonObject.addProperty("CYMDBNET", prefManager.getDBName());
+            }
+
+            Call call = isSxstMode ? apiInterface.deleteSXSTCustomer(jsonObject) : apiInterface.DeleteFeatures(jsonObject);
+            call.enqueue(new Callback() {
                 @Override
-                public void onResponse(@NonNull Call<DeleteFeature> call, @NonNull Response<DeleteFeature> response) {
+                public void onResponse(@NonNull Call call, @NonNull Response response) {
                     progressDialog.dismiss();
-                    Log.d("DeleteFeature", "code=" + response.code() + ", body=" + response.body());
+                    Toast.makeText(mainContext, response.message() , Toast.LENGTH_SHORT).show();
                     if (response.code() == 200) {
                         int removeIndex = -1;
                         for (int i = 0; i < customerDataList.size(); i++) {
@@ -314,7 +329,7 @@ public class CustomersAdapter extends RecyclerView.Adapter<CustomersAdapter.Pare
                 }
 
                 @Override
-                public void onFailure(@NonNull Call<DeleteFeature> call, @NonNull Throwable t) {
+                public void onFailure(@NonNull Call call, @NonNull Throwable t) {
                     progressDialog.dismiss();
                     Log.d("DeleteFeature", "failure=" + t.getLocalizedMessage(), t);
                     Toast.makeText(mainContext, t.getLocalizedMessage(), Toast.LENGTH_SHORT).show();

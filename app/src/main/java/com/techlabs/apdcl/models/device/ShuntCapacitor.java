@@ -28,7 +28,7 @@ public class ShuntCapacitor {
         @SerializedName("NetworkId")
         @Expose
         private String networkId;
-        @SerializedName("EquipmentId")
+        @SerializedName(value = "EquipmentId", alternate = {"EquipmentID"})
         @Expose
         private String equipmentId;
         @SerializedName("Status")
@@ -846,7 +846,7 @@ public class ShuntCapacitor {
         @SerializedName("NetworkId")
         @Expose
         private String networkId;
-        @SerializedName("EquipmentId")
+        @SerializedName(value = "EquipmentId", alternate = {"EquipmentID"})
         @Expose
         private String equipmentId;
         @SerializedName("Status")
