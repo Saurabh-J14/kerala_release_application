@@ -33,8 +33,7 @@ import com.techlabs.apdcl.models.del.UpdateDeviceModel;
 import com.techlabs.apdcl.models.device.Transformer;
 import com.techlabs.apdcl.retrofit.ApiInterface;
 import com.techlabs.apdcl.retrofit.RetrofitClient;
-
-import java.util.Arrays;
+import java.util.List;
 import java.util.Objects;
 
 import retrofit2.Call;
@@ -113,7 +112,7 @@ public class TransformerDialog extends Dialog {
         if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(getContext())) {
             getTransformerDetails();
             if (prefManager.getUserType().contains("Edit") || isSxstDevice) {
-                getEquipment(voltage);
+                getAllEquipment(voltage);
             }
         } else {
             final Dialog dialog = new Dialog(getContext());
@@ -129,7 +128,7 @@ public class TransformerDialog extends Dialog {
                     if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(getContext())) {
                         getTransformerDetails();
                         if (prefManager.getUserType().contains("Edit") || isSxstDevice) {
-                            getEquipment(voltage);
+                            getAllEquipment(voltage);
                         }
                         dialog.dismiss();
                     }
@@ -413,10 +412,65 @@ public class TransformerDialog extends Dialog {
                                   binding.dtIDSpinner.setText(currentLineId, false);
                                   if (idAdapter != null) idAdapter.notifyDataSetChanged();
 
-                                if (transformer.getOutput().getDeviceNumber() != null && !transformer.getOutput().getDeviceNumber().isEmpty() && !transformer.getOutput().getDeviceNumber().equals("null")) {
-                                    binding.spNumberTv.setText(transformer.getOutput().getDeviceNumber());
-                                    binding.spNumberTv.setText(transformer.getOutput().getDeviceNumber());
-                                }
+                                 if (transformer.getOutput().getDeviceNumber() != null && !transformer.getOutput().getDeviceNumber().isEmpty() && !transformer.getOutput().getDeviceNumber().equals("null")) {
+                                     binding.spNumberTv.setText(transformer.getOutput().getDeviceNumber());
+                                 }
+
+                                 if (prefManager.getUserType().contains("Edit") || isSxstDevice) {
+                                     Float primVolt = transformer.getOutput().getPrimaryVoltageKVLL();
+                                     Float secVolt = transformer.getOutput().getSecondaryVoltageKVLL();
+                                     
+                                     String primStr = primVolt != null ? (primVolt == primVolt.intValue() ? String.valueOf(primVolt.intValue()) : String.valueOf(primVolt).replaceAll("0*$", "")) : "";
+                                     String secStr = secVolt != null ? (secVolt == secVolt.intValue() ? String.valueOf(secVolt.intValue()) : String.valueOf(secVolt).replaceAll("0*$", "")) : "";
+                                     
+                                     if (!primStr.isEmpty()) {
+                                         final String finalSecStr = secStr;
+                                         final String finalPrimStr = primStr;
+                                         
+                                         JsonObject jsonObject = new JsonObject();
+                                         if (isSxstDevice) {
+                                             jsonObject.addProperty("Type", "Voltage");
+                                             jsonObject.addProperty("Voltage", primStr);
+                                             jsonObject.addProperty("Subtype", "Transformer");
+                                             jsonObject.addProperty("UserType", prefManager.getUserType());
+                                             jsonObject.addProperty("UploadId", sxstId);
+                                         } else {
+                                             jsonObject.addProperty("NetworkId", networkId);
+                                             jsonObject.addProperty("Type", "Voltage");
+                                             jsonObject.addProperty("Voltage", primStr);
+                                             jsonObject.addProperty("Subtype", "Transformer");
+                                             jsonObject.addProperty("UserType", prefManager.getUserType());
+                                             jsonObject.addProperty("CYMDBNET", prefManager.getDBName());
+                                         }
+                                         ApiInterface apiInterface = RetrofitClient.getClient(mainContext).create(ApiInterface.class);
+                                         Call<EquipmentModel> equipmentCall = isSxstDevice ? apiInterface.getEquipmentDataSXST(jsonObject) : apiInterface.getEquipmentData(jsonObject);
+                                         equipmentCall.enqueue(new Callback<EquipmentModel>() {
+                                             @Override
+                                             public void onResponse(@NonNull Call<EquipmentModel> responseCall, @NonNull Response<EquipmentModel> response) {
+                                                 List<String> firstList = new java.util.ArrayList<>();
+                                                 if (response.code() == 200 && response.body() != null) {
+                                                     EquipmentModel model = response.body();
+                                                     List<String> list = model.getEquipmentId() != null ? model.getEquipmentId() : (model.getAllEquipmentId() != null ? model.getAllEquipmentId().getEquipmentId() : null);
+                                                     if (list != null) {
+                                                         firstList.addAll(list);
+                                                     }
+                                                 }
+                                                 if (!finalSecStr.isEmpty() && !finalSecStr.equals(finalPrimStr)) {
+                                                     getEquipment(finalSecStr, firstList);
+                                                 } else {
+                                                     getEquipment(finalPrimStr, firstList);
+                                                 }
+                                             }
+
+                                             @Override
+                                             public void onFailure(@NonNull Call<EquipmentModel> responseCall, @NonNull Throwable t) {
+                                                 if (!finalSecStr.isEmpty()) {
+                                                     getEquipment(finalSecStr, null);
+                                                 }
+                                             }
+                                         });
+                                     }
+                                 }
 
                                 ArrayAdapter<String> statusAdapter = new ArrayAdapter<>(mainContext, R.layout.custom_spinner, statusList);
                                 statusAdapter.setDropDownViewResource(R.layout.custom_spinner);
@@ -573,10 +627,19 @@ public class TransformerDialog extends Dialog {
         });
     }
 
-    private void getEquipment(String voltage) {
+    private void getAllEquipment(String voltage) {
+        getEquipment(voltage, null);
+    }
+
+    private void getEquipment(String voltage, final java.util.List<String> accumulatedList) {
         JsonObject jsonObject = new JsonObject();
         if (isSxstDevice) {
-            jsonObject.addProperty("Type", "Equipment");
+            if (voltage != null && !voltage.isEmpty() && !voltage.equals("Undefined")) {
+                jsonObject.addProperty("Type", "Voltage");
+                jsonObject.addProperty("Voltage", voltage);
+            } else {
+                jsonObject.addProperty("Type", "Equipment");
+            }
             jsonObject.addProperty("Subtype", "Transformer");
             jsonObject.addProperty("UserType", prefManager.getUserType());
             jsonObject.addProperty("UploadId", sxstId);
@@ -607,8 +670,17 @@ public class TransformerDialog extends Dialog {
                             equipmentId = equipmentModel.getAllEquipmentId().getEquipmentId();
                         }
 
+                        java.util.List<String> mergedList = accumulatedList != null ? accumulatedList : new java.util.ArrayList<>();
                         if (equipmentId != null && !equipmentId.isEmpty()) {
-                            dtIdList = equipmentId.toArray(new String[0]);
+                            for (String id : equipmentId) {
+                                if (!mergedList.contains(id)) {
+                                    mergedList.add(id);
+                                }
+                            }
+                        }
+
+                        if (!mergedList.isEmpty()) {
+                            dtIdList = mergedList.toArray(new String[0]);
                             if (currentLineId != null && !currentLineId.equals("Undefined") && !java.util.Arrays.asList(dtIdList).contains(currentLineId)) {
                                 String[] tempList = new String[dtIdList.length + 1];
                                 System.arraycopy(dtIdList, 0, tempList, 0, dtIdList.length);
@@ -645,7 +717,7 @@ public class TransformerDialog extends Dialog {
                     TextView description = layout.findViewById(R.id.descripTv);
                     header.setText(response.message() + " - " + response.code());
                     description.setText(mainContext.getString(R.string.error_msg));
-                    Ok.setOnClickListener(v -> getEquipment(voltage));
+                    Ok.setOnClickListener(v -> getAllEquipment(voltage));
                     Toast toast = new Toast(mainContext);
                     toast.setGravity(Gravity.FILL_HORIZONTAL | Gravity.BOTTOM, 0, 0);
                     toast.setDuration(Toast.LENGTH_LONG);
@@ -656,18 +728,12 @@ public class TransformerDialog extends Dialog {
 
             @Override
             public void onFailure(@NonNull Call<EquipmentModel> call, @NonNull Throwable t) {
-                @SuppressLint("InflateParams")
-                View layout = LayoutInflater.from(mainContext).inflate(R.layout.toast_layout, null);
-                TextView Ok = layout.findViewById(R.id.okBtn);
-                @SuppressLint({"MissingInflatedId", "LocalSuppress"}) TextView header = layout.findViewById(R.id.headerTv);
-                @SuppressLint({"MissingInflatedId", "LocalSuppress"}) TextView description = layout.findViewById(R.id.descripTv);
-                header.setText(mainContext.getString(R.string.error));
-                description.setText(mainContext.getString(R.string.error_msg));
-                Toast toast = new Toast(mainContext);
-                toast.setGravity(Gravity.FILL_HORIZONTAL | Gravity.BOTTOM, 0, 0);
-                toast.setDuration(Toast.LENGTH_LONG);
-                toast.setView(layout);
-                toast.show();
+                dtIdList = new String[0];
+                ArrayAdapter<String> idAdapter = new ArrayAdapter<>(mainContext, R.layout.custom_spinner, dtIdList);
+                idAdapter.setDropDownViewResource(R.layout.custom_spinner);
+                binding.dtIDSpinner.setAdapter(idAdapter);
+                binding.dtIDSpinner.setText("", false);
+                idAdapter.notifyDataSetChanged();
             }
         });
     }

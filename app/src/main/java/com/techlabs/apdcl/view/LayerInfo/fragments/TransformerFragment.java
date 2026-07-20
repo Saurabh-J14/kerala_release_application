@@ -139,7 +139,7 @@ public class TransformerFragment extends Fragment {
         if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(mainContext)) {
             getTransformerDetails();
             if (prefManager.getUserType().contains("Edit") || isSxstDevice) {
-                getEquipment(voltage);
+                getAllEquipment(voltage);
             }
         }
     }
@@ -365,10 +365,19 @@ public class TransformerFragment extends Fragment {
         });
     }
 
-    private void getEquipment(String voltage) {
+    private void getAllEquipment(String voltage) {
+        getEquipment(voltage, null);
+    }
+
+    private void getEquipment(String voltage, final java.util.List<String> accumulatedList) {
         JsonObject jsonObject = new JsonObject();
         if (isSxstDevice) {
-            jsonObject.addProperty("Type", "Equipment");
+            if (voltage != null && !voltage.isEmpty() && !voltage.equals("Undefined")) {
+                jsonObject.addProperty("Type", "Voltage");
+                jsonObject.addProperty("Voltage", voltage);
+            } else {
+                jsonObject.addProperty("Type", "Equipment");
+            }
             jsonObject.addProperty("Subtype", "Transformer");
             jsonObject.addProperty("UserType", prefManager.getUserType());
             jsonObject.addProperty("UploadId", sxstId);
@@ -399,8 +408,17 @@ public class TransformerFragment extends Fragment {
                             equipmentId = equipmentModel.getAllEquipmentId().getEquipmentId();
                         }
 
+                        java.util.List<String> mergedList = accumulatedList != null ? accumulatedList : new java.util.ArrayList<>();
                         if (equipmentId != null && !equipmentId.isEmpty()) {
-                            dtIdList = equipmentId.toArray(new String[0]);
+                            for (String id : equipmentId) {
+                                if (!mergedList.contains(id)) {
+                                    mergedList.add(id);
+                                }
+                            }
+                        }
+
+                        if (!mergedList.isEmpty()) {
+                            dtIdList = mergedList.toArray(new String[0]);
                             if (currentLineId != null && !currentLineId.equals("Undefined") && !java.util.Arrays.asList(dtIdList).contains(currentLineId)) {
                                 String[] tempList = new String[dtIdList.length + 1];
                                 System.arraycopy(dtIdList, 0, tempList, 0, dtIdList.length);
