@@ -4,23 +4,16 @@ import android.annotation.SuppressLint;
 import android.app.Dialog;
 import android.content.Context;
 import android.os.Bundle;
-import android.util.Log;
-import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.view.Window;
 import android.widget.ArrayAdapter;
-import android.widget.Button;
-import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 
-import com.airbnb.lottie.LottieAnimationView;
-import com.google.android.material.snackbar.Snackbar;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.techlabs.apdcl.R;
@@ -37,7 +30,6 @@ import com.techlabs.apdcl.models.device.Switch;
 import com.techlabs.apdcl.retrofit.ApiInterface;
 import com.techlabs.apdcl.retrofit.RetrofitClient;
 
-import java.util.Objects;
 
 import retrofit2.Call;
 import retrofit2.Callback;
@@ -523,19 +515,18 @@ public class SwitchFragment extends Fragment {
 
     private void sendLocationUpdate(ApiInterface apiInterface) {
         JsonObject locationObj = new JsonObject();
-        locationObj.addProperty("id", sxstId);
+        try {
+            locationObj.addProperty("id", Integer.parseInt(sxstId));
+        } catch (NumberFormatException e) {
+            locationObj.addProperty("id", sxstId);
+        }
 
         JsonObject sectionObj = new JsonObject();
         sectionObj.addProperty("SectionId", binding.sectionTv.getText().toString().trim());
         sectionObj.addProperty("NetworkId", networkId);
 
-        JsonObject devObj = new JsonObject();
-        devObj.addProperty("DeviceNumber", deviceNumber);
-        devObj.addProperty("DeviceType", deviceType);
-        devObj.addProperty("NetworkId", networkId);
-
         String selectedLocation = binding.location.getText().toString().trim();
-        String locationVal = "0";
+        String locationVal;
         if (selectedLocation.contains("From")) {
             locationVal = "1";
         } else if (selectedLocation.contains("To")) {
@@ -543,6 +534,10 @@ public class SwitchFragment extends Fragment {
         } else {
             locationVal = "0";
         }
+
+        JsonObject devObj = new JsonObject();
+        devObj.addProperty("DeviceNumber", deviceNumber);
+        devObj.addProperty("DeviceType", "Switch");
         devObj.addProperty("Location", locationVal);
 
         JsonArray deviceArray = new JsonArray();
@@ -557,15 +552,15 @@ public class SwitchFragment extends Fragment {
 
         locationObj.add("Data", dataArray);
 
-        Call<UpdateDeviceModel> locCall = apiInterface.getSXSTDeviceUpdate(locationObj);
-        locCall.enqueue(new Callback<UpdateDeviceModel>() {
+        Call<JsonObject> locCall = apiInterface.getNetworkData("SXST/ssxt_NewConnectionData/", locationObj);
+        locCall.enqueue(new Callback<JsonObject>() {
             @Override
-            public void onResponse(@NonNull Call<UpdateDeviceModel> call, @NonNull Response<UpdateDeviceModel> response) {
+            public void onResponse(@NonNull Call<JsonObject> call, @NonNull Response<JsonObject> response) {
                 Toast.makeText(mainContext, "Device and location updated successfully", Toast.LENGTH_LONG).show();
                 dismiss();
             }
             @Override
-            public void onFailure(@NonNull Call<UpdateDeviceModel> call, @NonNull Throwable t) {
+            public void onFailure(@NonNull Call<JsonObject> call, @NonNull Throwable t) {
                 Toast.makeText(mainContext, "Location update failed: " + t.getMessage(), Toast.LENGTH_SHORT).show();
                 dismiss();
             }

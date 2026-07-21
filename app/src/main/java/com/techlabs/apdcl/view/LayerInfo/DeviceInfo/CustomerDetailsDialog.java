@@ -40,8 +40,8 @@ import retrofit2.Retrofit;
 
 public class CustomerDetailsDialog extends Dialog {
     private final Context mainContext;
-    private final String[] formatList = {"kVA & PF", "kW & PF"};
-    private final String[] loadList = {"DEFAULT"};
+    private final String[] formatList = {"kVA & PF", "kW & PF" , "kW & Kvar"};
+    private final String[] loadList = {"DEFAULT", "DefinedByLoadModel", "LockedActualLoad", "LockedConnectedCapacity", "LockedConsumption"};
     private final List<SpotLoad.Output.CustomerData> customerData;
     private final String deviceNumber;
     private final String location;
@@ -97,12 +97,37 @@ public class CustomerDetailsDialog extends Dialog {
             indexToSelect = 0;
         } else if ("2".equalsIgnoreCase(loadType)) {
             indexToSelect = 1;
+        } else if ("0".equalsIgnoreCase(loadType)) {
+            indexToSelect = 2;
         }
-
-        binding.formatSpinner.setSelection(indexToSelect);
 
         ArrayAdapter<String> loadAdapter = new ArrayAdapter<>(mainContext, R.layout.custom_spinner, loadList);
         binding.loadModelSpinner.setAdapter(loadAdapter);
+
+        if (customerData != null && !customerData.isEmpty()) {
+            String lockAlloc = customerData.get(0).getLockDuringLoadAllocation();
+            if (lockAlloc != null) {
+                for (int i = 0; i < loadList.length; i++) {
+                    if (loadList[i].equalsIgnoreCase(lockAlloc.trim())) {
+                        binding.loadModelSpinner.setSelection(i);
+                        break;
+                    }
+                }
+            }
+        }
+
+        binding.loadModelSpinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+            @Override
+            public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
+                String selectedModel = loadList[position];
+                for (SpotLoad.Output.CustomerData cust : customerData) {
+                    cust.setLockDuringLoadAllocation(selectedModel);
+                }
+            }
+
+            @Override
+            public void onNothingSelected(AdapterView<?> parent) {}
+        });
 
         ArrayAdapter<String> formatAdapter = new ArrayAdapter<>(mainContext, R.layout.custom_spinner, formatList);
         binding.formatSpinner.setAdapter(formatAdapter);
@@ -242,308 +267,100 @@ public class CustomerDetailsDialog extends Dialog {
     @SuppressLint({"NotifyDataSetChanged", "SetTextI18n"})
     private void updateCustomerUnit(String selectedItem) {
         try {
-            //format ==   "KVA & PF": 1,  "KW & Kvar": 0 , "KW & PF": 2
-            if (customerData.get(0).getPhase().get7() == 0) {
-                if (phase.equalsIgnoreCase("1")) {
-                    //KVA & PF": 1
-                    if (selectedItem.equalsIgnoreCase("kVA & PF")) {
-                        binding.AKva.setText("Actual kVa");
-                        binding.ActualPF.setText("Actual PF");
-                        for (int i = 0; i < customerData.size(); i++) {
-                            //return kw / pf;
-                            double kw = Double.parseDouble(customerData.get(i).getActualKW().get1());
-                            double pf = Double.parseDouble(ResponseDataUtils.formatToZeroDot(Double.parseDouble(customerData.get(i).getPowerFactor().get1())));
-                            customerData.get(i).getActualKW().set1(String.valueOf(ResponseDataUtils.kwToKva(kw, pf)));
-                        }
-                        loadType = "1";
-                        customersAdapter.notifyDataSetChanged();
+            if (selectedItem.equalsIgnoreCase("kVA & PF")) {
+                binding.AKva.setText("Actual kVa");
+                binding.ActualPF.setText("Actual PF");
+            } else if (selectedItem.equalsIgnoreCase("kW & PF")) {
+                binding.AKva.setText("Actual kW");
+                binding.ActualPF.setText("Actual PF");
+            } else if (selectedItem.equalsIgnoreCase("kW & Kvar")) {
+                binding.AKva.setText("Actual kW");
+                binding.ActualPF.setText("Actual kVar");
+            }
 
-                        //"KW & PF": 2
-                    } else if (selectedItem.equalsIgnoreCase("kW & PF")) {
-                        binding.AKva.setText("Actual kW");
-                        binding.ActualPF.setText("Actual PF");
-
-                        //"KVA & PF": 1
-                        if (loadType.equalsIgnoreCase("1")) {
-                            for (int i = 0; i < customerData.size(); i++) {
-                                double kva = Double.parseDouble(customerData.get(i).getActualKW().get1());
-                                double pf = Double.parseDouble(ResponseDataUtils.formatToZeroDot(Double.parseDouble(customerData.get(i).getPowerFactor().get1())));
-                                customerData.get(i).getActualKW().set1(String.valueOf(ResponseDataUtils.kvaToKw(kva, pf)));
-                            }
-                        }
-                        loadType = "2";
-                        customersAdapter.notifyDataSetChanged();
-
-                        //"KW & Kvar": 0
+            for (int i = 0; i < customerData.size(); i++) {
+                SpotLoad.Output.CustomerData cust = customerData.get(i);
+                if (cust.getPhase() != null) {
+                    if (cust.getPhase().get1() != null && cust.getPhase().get1() != 0) {
+                        double[] converted = convertValue(cust.getActualKW().get1(), cust.getPowerFactor().get1(), loadType, selectedItem);
+                        cust.getActualKW().set1(String.format(java.util.Locale.US, "%.3f", converted[0]));
+                        cust.getPowerFactor().set1(String.format(java.util.Locale.US, "%.3f", converted[1]));
                     }
-
-                } else if (phase.equalsIgnoreCase("2")) {
-                    //KVA & PF": 1
-                    if (selectedItem.equalsIgnoreCase("kVA & PF")) {
-                        binding.AKva.setText("Actual kVa");
-                        binding.ActualPF.setText("Actual PF");
-                        for (int i = 0; i < customerData.size(); i++) {
-                            //return kw / pf;
-                            double kw = Double.parseDouble(customerData.get(i).getActualKW().get2());
-                            double pf = Double.parseDouble(ResponseDataUtils.formatToZeroDot(Double.parseDouble(customerData.get(i).getPowerFactor().get2())));
-                            customerData.get(i).getActualKW().set2(String.valueOf(ResponseDataUtils.kwToKva(kw, pf)));
-                        }
-                        loadType = "1";
-                        customersAdapter.notifyDataSetChanged();
-
-                        //"KW & PF": 2
-                    } else if (selectedItem.equalsIgnoreCase("kW & PF")) {
-                        binding.AKva.setText("Actual kW");
-                        binding.ActualPF.setText("Actual PF");
-
-                        //"KVA & PF": 1
-                        if (loadType.equalsIgnoreCase("1")) {
-                            for (int i = 0; i < customerData.size(); i++) {
-                                double kva = Double.parseDouble(customerData.get(i).getActualKW().get2());
-                                double pf = Double.parseDouble(ResponseDataUtils.formatToZeroDot(Double.parseDouble(customerData.get(i).getPowerFactor().get2())));
-                                customerData.get(i).getActualKW().set2(String.valueOf(ResponseDataUtils.kvaToKw(kva, pf)));
-                            }
-                        }
-
-                        loadType = "2";
-                        customersAdapter.notifyDataSetChanged();
+                    if (cust.getPhase().get2() != null && cust.getPhase().get2() != 0) {
+                        double[] converted = convertValue(cust.getActualKW().get2(), cust.getPowerFactor().get2(), loadType, selectedItem);
+                        cust.getActualKW().set2(String.format(java.util.Locale.US, "%.3f", converted[0]));
+                        cust.getPowerFactor().set2(String.format(java.util.Locale.US, "%.3f", converted[1]));
                     }
-
-                } else if (phase.equalsIgnoreCase("3")) {
-                    //KVA & PF": 1
-                    if (selectedItem.equalsIgnoreCase("kVA & PF")) {
-                        binding.AKva.setText("Actual kVa");
-                        binding.ActualPF.setText("Actual PF");
-                        for (int i = 0; i < customerData.size(); i++) {
-                            //return kw / pf;
-                            double kw = Double.parseDouble(customerData.get(i).getActualKW().get3());
-                            double pf = Double.parseDouble(ResponseDataUtils.formatToZeroDot(Double.parseDouble(customerData.get(i).getPowerFactor().get3())));
-                            customerData.get(i).getActualKW().set3(String.valueOf(ResponseDataUtils.kwToKva(kw, pf)));
-                        }
-                        loadType = "1";
-                        customersAdapter.notifyDataSetChanged();
-
-                        //"KW & PF": 2
-                    } else if (selectedItem.equalsIgnoreCase("kW & PF")) {
-                        binding.AKva.setText("Actual kW");
-                        binding.ActualPF.setText("Actual PF");
-
-                        //"KVA & PF": 1
-                        if (loadType.equalsIgnoreCase("1")) {
-                            for (int i = 0; i < customerData.size(); i++) {
-                                double kva = Double.parseDouble(customerData.get(i).getActualKW().get3());
-                                double pf = Double.parseDouble(ResponseDataUtils.formatToZeroDot(Double.parseDouble(customerData.get(i).getPowerFactor().get3())));
-                                customerData.get(i).getActualKW().set3(String.valueOf(ResponseDataUtils.kvaToKw(kva, pf)));
-                            }
-                        }
-
-                        loadType = "2";
-                        customersAdapter.notifyDataSetChanged();
-
-                        //"KW & Kvar": 0
+                    if (cust.getPhase().get3() != null && cust.getPhase().get3() != 0) {
+                        double[] converted = convertValue(cust.getActualKW().get3(), cust.getPowerFactor().get3(), loadType, selectedItem);
+                        cust.getActualKW().set3(String.format(java.util.Locale.US, "%.3f", converted[0]));
+                        cust.getPowerFactor().set3(String.format(java.util.Locale.US, "%.3f", converted[1]));
                     }
-
-                } else if (phase.equalsIgnoreCase("4")) {
-                    //KVA & PF": 1
-                    if (selectedItem.equalsIgnoreCase("kVA & PF")) {
-                        binding.AKva.setText("Actual kVa");
-                        binding.ActualPF.setText("Actual PF");
-                        for (int i = 0; i < customerData.size(); i++) {
-                            //return kw / pf;
-                            double kw1 = Double.parseDouble(customerData.get(i).getActualKW().get1());
-                            double kw2 = Double.parseDouble(customerData.get(i).getActualKW().get2());
-                            double pf1 = Double.parseDouble(ResponseDataUtils.formatToZeroDot(Double.parseDouble(customerData.get(i).getPowerFactor().get1())));
-                            double pf2 = Double.parseDouble(ResponseDataUtils.formatToZeroDot(Double.parseDouble(customerData.get(i).getPowerFactor().get2())));
-                            customerData.get(i).getActualKW().set1(String.valueOf(ResponseDataUtils.kwToKva(kw1, pf1)));
-                            customerData.get(i).getActualKW().set2(String.valueOf(ResponseDataUtils.kwToKva(kw2, pf2)));
-                        }
-                        loadType = "1";
-                        customersAdapter.notifyDataSetChanged();
-
-                        //"KW & PF": 2
-                    } else if (selectedItem.equalsIgnoreCase("kW & PF")) {
-                        binding.AKva.setText("Actual kW");
-                        binding.ActualPF.setText("Actual PF");
-
-                        //"KVA & PF": 1
-                        if (loadType.equalsIgnoreCase("1")) {
-                            for (int i = 0; i < customerData.size(); i++) {
-                                double kva1 = Double.parseDouble(customerData.get(i).getActualKW().get1());
-                                double kva2 = Double.parseDouble(customerData.get(i).getActualKW().get2());
-                                double pf1 = Double.parseDouble(ResponseDataUtils.formatToZeroDot(Double.parseDouble(customerData.get(i).getPowerFactor().get1())));
-                                double pf2 = Double.parseDouble(ResponseDataUtils.formatToZeroDot(Double.parseDouble(customerData.get(i).getPowerFactor().get2())));
-                                customerData.get(i).getActualKW().set1(String.valueOf(ResponseDataUtils.kvaToKw(kva1, pf1)));
-                                customerData.get(i).getActualKW().set2(String.valueOf(ResponseDataUtils.kvaToKw(kva2, pf2)));
-                            }
-                        }
-                        loadType = "2";
-                        customersAdapter.notifyDataSetChanged();
+                    if (cust.getPhase().get7() != null && cust.getPhase().get7() != 0) {
+                        double[] converted = convertValue(cust.getActualKW().get7(), cust.getPowerFactor().get7(), loadType, selectedItem);
+                        cust.getActualKW().set7(String.format(java.util.Locale.US, "%.3f", converted[0]));
+                        cust.getPowerFactor().set7(String.format(java.util.Locale.US, "%.3f", converted[1]));
                     }
-
-                } else if (phase.equalsIgnoreCase("5")) {
-                    //KVA & PF": 1
-                    if (selectedItem.equalsIgnoreCase("kVA & PF")) {
-                        binding.AKva.setText("Actual kVa");
-                        binding.ActualPF.setText("Actual PF");
-                        for (int i = 0; i < customerData.size(); i++) {
-                            //return kw / pf;
-                            double kw1 = Double.parseDouble(customerData.get(i).getActualKW().get1());
-                            double kw3 = Double.parseDouble(customerData.get(i).getActualKW().get3());
-                            double pf1 = Double.parseDouble(ResponseDataUtils.formatToZeroDot(Double.parseDouble(customerData.get(i).getPowerFactor().get1())));
-                            double pf3 = Double.parseDouble(ResponseDataUtils.formatToZeroDot(Double.parseDouble(customerData.get(i).getPowerFactor().get3())));
-                            customerData.get(i).getActualKW().set1(String.valueOf(ResponseDataUtils.kwToKva(kw1, pf1)));
-                            customerData.get(i).getActualKW().set3(String.valueOf(ResponseDataUtils.kwToKva(kw3, pf3)));
-                        }
-                        loadType = "1";
-                        customersAdapter.notifyDataSetChanged();
-
-                        //"KW & PF": 2
-                    } else if (selectedItem.equalsIgnoreCase("kW & PF")) {
-                        binding.AKva.setText("Actual kW");
-                        binding.ActualPF.setText("Actual PF");
-
-                        //"KVA & PF": 1
-                        if (loadType.equalsIgnoreCase("1")) {
-                            for (int i = 0; i < customerData.size(); i++) {
-                                double kva1 = Double.parseDouble(customerData.get(i).getActualKW().get1());
-                                double kva3 = Double.parseDouble(customerData.get(i).getActualKW().get3());
-                                double pf1 = Double.parseDouble(ResponseDataUtils.formatToZeroDot(Double.parseDouble(customerData.get(i).getPowerFactor().get1())));
-                                double pf3 = Double.parseDouble(ResponseDataUtils.formatToZeroDot(Double.parseDouble(customerData.get(i).getPowerFactor().get3())));
-                                customerData.get(i).getActualKW().set1(String.valueOf(ResponseDataUtils.kvaToKw(kva1, pf1)));
-                                customerData.get(i).getActualKW().set3(String.valueOf(ResponseDataUtils.kvaToKw(kva3, pf3)));
-                            }
-                        }
-
-                        loadType = "2";
-                        customersAdapter.notifyDataSetChanged();
-
-                        //"KW & Kvar": 0
-                    }
-
-                } else if (phase.equalsIgnoreCase("6")) {
-                    //KVA & PF": 1
-                    if (selectedItem.equalsIgnoreCase("kVA & PF")) {
-                        binding.AKva.setText("Actual kVa");
-                        binding.ActualPF.setText("Actual PF");
-                        for (int i = 0; i < customerData.size(); i++) {
-                            //return kw / pf;
-                            double kw2 = Double.parseDouble(customerData.get(i).getActualKW().get2());
-                            double kw3 = Double.parseDouble(customerData.get(i).getActualKW().get3());
-                            double pf2 = Double.parseDouble(ResponseDataUtils.formatToZeroDot(Double.parseDouble(customerData.get(i).getPowerFactor().get2())));
-                            double pf3 = Double.parseDouble(ResponseDataUtils.formatToZeroDot(Double.parseDouble(customerData.get(i).getPowerFactor().get3())));
-                            customerData.get(i).getActualKW().set2(String.valueOf(ResponseDataUtils.kwToKva(kw2, pf2)));
-                            customerData.get(i).getActualKW().set3(String.valueOf(ResponseDataUtils.kwToKva(kw3, pf3)));
-                        }
-                        loadType = "1";
-                        customersAdapter.notifyDataSetChanged();
-
-                        //"KW & PF": 2
-                    } else if (selectedItem.equalsIgnoreCase("kW & PF")) {
-                        binding.AKva.setText("Actual kW");
-                        binding.ActualPF.setText("Actual PF");
-
-                        //"KVA & PF": 1
-                        if (loadType.equalsIgnoreCase("1")) {
-                            for (int i = 0; i < customerData.size(); i++) {
-                                double kva2 = Double.parseDouble(customerData.get(i).getActualKW().get2());
-                                double kva3 = Double.parseDouble(customerData.get(i).getActualKW().get3());
-                                double pf2 = Double.parseDouble(ResponseDataUtils.formatToZeroDot(Double.parseDouble(customerData.get(i).getPowerFactor().get2())));
-                                double pf3 = Double.parseDouble(ResponseDataUtils.formatToZeroDot(Double.parseDouble(customerData.get(i).getPowerFactor().get3())));
-                                customerData.get(i).getActualKW().set2(String.valueOf(ResponseDataUtils.kvaToKw(kva2, pf2)));
-                                customerData.get(i).getActualKW().set3(String.valueOf(ResponseDataUtils.kvaToKw(kva3, pf3)));
-                            }
-                        }
-                        loadType = "2";
-                        customersAdapter.notifyDataSetChanged();
-
-                        //"KW & Kvar": 0
-                    }
-
-                } else {
-                    //KVA & PF": 1
-                    if (selectedItem.equalsIgnoreCase("kVA & PF")) {
-                        binding.AKva.setText("Actual kVa");
-                        binding.ActualPF.setText("Actual PF");
-                        for (int i = 0; i < customerData.size(); i++) {
-                            //return kw / pf;
-                            double kw1 = Double.parseDouble(customerData.get(i).getActualKW().get1());
-                            double kw2 = Double.parseDouble(customerData.get(i).getActualKW().get2());
-                            double kw3 = Double.parseDouble(customerData.get(i).getActualKW().get3());
-                            double pf1 = Double.parseDouble(ResponseDataUtils.formatToZeroDot(Double.parseDouble(customerData.get(i).getPowerFactor().get1())));
-                            double pf2 = Double.parseDouble(ResponseDataUtils.formatToZeroDot(Double.parseDouble(customerData.get(i).getPowerFactor().get2())));
-                            double pf3 = Double.parseDouble(ResponseDataUtils.formatToZeroDot(Double.parseDouble(customerData.get(i).getPowerFactor().get3())));
-                            customerData.get(i).getActualKW().set1(String.valueOf(ResponseDataUtils.kwToKva(kw1, pf1)));
-                            customerData.get(i).getActualKW().set2(String.valueOf(ResponseDataUtils.kwToKva(kw2, pf2)));
-                            customerData.get(i).getActualKW().set3(String.valueOf(ResponseDataUtils.kwToKva(kw3, pf3)));
-                        }
-                        loadType = "1";
-                        customersAdapter.notifyDataSetChanged();
-
-                        //"KW & PF": 2
-                    } else if (selectedItem.equalsIgnoreCase("kW & PF")) {
-                        binding.AKva.setText("Actual kW");
-                        binding.ActualPF.setText("Actual PF");
-
-                        //"KVA & PF": 1
-                        if (loadType.equalsIgnoreCase("1")) {
-                            for (int i = 0; i < customerData.size(); i++) {
-                                double kva1 = Double.parseDouble(customerData.get(i).getActualKW().get1());
-                                double kva2 = Double.parseDouble(customerData.get(i).getActualKW().get2());
-                                double kva3 = Double.parseDouble(customerData.get(i).getActualKW().get3());
-                                double pf1 = Double.parseDouble(ResponseDataUtils.formatToZeroDot(Double.parseDouble(customerData.get(i).getPowerFactor().get1())));
-                                double pf2 = Double.parseDouble(ResponseDataUtils.formatToZeroDot(Double.parseDouble(customerData.get(i).getPowerFactor().get2())));
-                                double pf3 = Double.parseDouble(ResponseDataUtils.formatToZeroDot(Double.parseDouble(customerData.get(i).getPowerFactor().get3())));
-                                customerData.get(i).getActualKW().set1(String.valueOf(ResponseDataUtils.kvaToKw(kva1, pf1)));
-                                customerData.get(i).getActualKW().set2(String.valueOf(ResponseDataUtils.kvaToKw(kva2, pf2)));
-                                customerData.get(i).getActualKW().set3(String.valueOf(ResponseDataUtils.kvaToKw(kva3, pf3)));
-                            }
-                        }
-
-                        loadType = "2";
-                        customersAdapter.notifyDataSetChanged();
-
-                        //"KW & Kvar": 0
-                    }
-
                 }
-            } else {
-                //KVA & PF": 1
-                if (selectedItem.equalsIgnoreCase("kVA & PF")) {
-                    binding.AKva.setText("Actual kVa");
-                    binding.ActualPF.setText("Actual PF");
-                    for (int i = 0; i < customerData.size(); i++) {
-                        //return kw / pf;
-                        double kw = Double.parseDouble(customerData.get(i).getActualKW().get7());
-                        double pf = Double.parseDouble(ResponseDataUtils.formatToZeroDot(Double.parseDouble(customerData.get(i).getPowerFactor().get7())));
-                        customerData.get(i).getActualKW().set7(String.valueOf(ResponseDataUtils.kwToKva(kw, pf)));
+            }
 
-                    }
-                    loadType = "1";
-                    customersAdapter.notifyDataSetChanged();
+            if (selectedItem.equalsIgnoreCase("kVA & PF")) {
+                loadType = "1";
+            } else if (selectedItem.equalsIgnoreCase("kW & PF")) {
+                loadType = "2";
+            } else if (selectedItem.equalsIgnoreCase("kW & Kvar")) {
+                loadType = "0";
+            }
 
-                    //"KW & PF": 2
-                } else if (selectedItem.equalsIgnoreCase("kW & PF")) {
-                    binding.AKva.setText("Actual kW");
-                    binding.ActualPF.setText("Actual PF");
-
-                    //"KVA & PF": 1
-                    if (loadType.equalsIgnoreCase("1")) {
-                        for (int i = 0; i < customerData.size(); i++) {
-                            double kva = Double.parseDouble(customerData.get(i).getActualKW().get7());
-                            double pf = Double.parseDouble(ResponseDataUtils.formatToZeroDot(Double.parseDouble(customerData.get(i).getPowerFactor().get7())));
-                            customerData.get(i).getActualKW().set7(String.valueOf(ResponseDataUtils.kvaToKw(kva, pf)));
-                        }
-                    }
-                    loadType = "2";
-                    customersAdapter.notifyDataSetChanged();
-
-                    //"KW & Kvar": 0
-                }
-
+            if (customersAdapter != null) {
+                customersAdapter.notifyDataSetChanged();
             }
         } catch (Exception e) {
             Log.d("CustomerException", "updateCustomerUnit: " + e.getLocalizedMessage());
         }
+    }
+
+    private double[] convertValue(String kwStr, String pfOrKvarStr, String currentLoadType, String selectedItem) {
+        double kwVal = 0.0;
+        double pfOrKvarVal = 0.0;
+        try {
+            if (kwStr != null && !kwStr.isEmpty()) kwVal = Double.parseDouble(kwStr);
+        } catch (Exception ignored) {}
+        try {
+            if (pfOrKvarStr != null && !pfOrKvarStr.isEmpty()) pfOrKvarVal = Double.parseDouble(pfOrKvarStr);
+        } catch (Exception ignored) {}
+
+        // 1. Convert from current format to standard kW & PF
+        double standardKw = kwVal;
+        double standardPf = pfOrKvarVal;
+        if (currentLoadType.equalsIgnoreCase("1")) { // kVA & PF
+            standardKw = kwVal * (pfOrKvarVal / 100.0);
+            standardPf = pfOrKvarVal;
+        } else if (currentLoadType.equalsIgnoreCase("2")) { // kW & PF
+            standardKw = kwVal;
+            standardPf = pfOrKvarVal;
+        } else if (currentLoadType.equalsIgnoreCase("0")) { // kW & kVAr
+            standardKw = kwVal;
+            double kva = Math.sqrt((kwVal * kwVal) + (pfOrKvarVal * pfOrKvarVal));
+            standardPf = kva > 0 ? (kwVal * 100.0) / kva : 0.0;
+        }
+
+        // 2. Convert from standard kW & PF to target format
+        double targetKwOrKva = standardKw;
+        double targetPfOrKvar = standardPf;
+        if (selectedItem.equalsIgnoreCase("kVA & PF")) {
+            targetKwOrKva = standardPf > 0 ? (standardKw * 100.0) / standardPf : 0.0;
+            targetPfOrKvar = standardPf;
+        } else if (selectedItem.equalsIgnoreCase("kW & PF")) {
+            targetKwOrKva = standardKw;
+            targetPfOrKvar = standardPf;
+        } else if (selectedItem.equalsIgnoreCase("kW & Kvar")) {
+            double kva = standardPf > 0 ? (standardKw * 100.0) / standardPf : 0.0;
+            targetKwOrKva = standardKw;
+            targetPfOrKvar = Math.sqrt(Math.max(0.0, (kva * kva) - (standardKw * standardKw)));
+        }
+
+        return new double[]{targetKwOrKva, targetPfOrKvar};
     }
 
     private void sendJsonToApi(List<SpotLoad.Output.CustomerData> updatedList) {

@@ -901,19 +901,18 @@ public class TransformerDialog extends Dialog {
 
     private void sendLocationUpdate(ApiInterface apiInterface) {
         JsonObject locationObj = new JsonObject();
-        locationObj.addProperty("id", sxstId);
+        try {
+            locationObj.addProperty("id", Integer.parseInt(sxstId));
+        } catch (NumberFormatException e) {
+            locationObj.addProperty("id", sxstId);
+        }
 
         JsonObject sectionObj = new JsonObject();
         sectionObj.addProperty("SectionId", binding.sectionTv.getText().toString().trim());
         sectionObj.addProperty("NetworkId", networkId);
 
-        JsonObject devObj = new JsonObject();
-        devObj.addProperty("DeviceNumber", deviceNumber);
-        devObj.addProperty("DeviceType", deviceType);
-        devObj.addProperty("NetworkId", networkId);
-
         String selectedLocation = binding.spLengthTv.getText().toString().trim();
-        String locationVal = "0";
+        String locationVal;
         if (selectedLocation.contains("From")) {
             locationVal = "1";
         } else if (selectedLocation.contains("To")) {
@@ -921,6 +920,10 @@ public class TransformerDialog extends Dialog {
         } else {
             locationVal = "0";
         }
+
+        JsonObject devObj = new JsonObject();
+        devObj.addProperty("DeviceNumber", deviceNumber);
+        devObj.addProperty("DeviceType", "Transformer");
         devObj.addProperty("Location", locationVal);
 
         JsonArray deviceArray = new JsonArray();
@@ -935,16 +938,16 @@ public class TransformerDialog extends Dialog {
 
         locationObj.add("Data", dataArray);
 
-        Call<UpdateDeviceModel> locCall = apiInterface.getSXSTDeviceUpdate(locationObj);
-        locCall.enqueue(new Callback<UpdateDeviceModel>() {
+        Call<JsonObject> locCall = apiInterface.getNetworkData("SXST/ssxt_NewConnectionData/", locationObj);
+        locCall.enqueue(new Callback<JsonObject>() {
             @Override
-            public void onResponse(@NonNull Call<UpdateDeviceModel> call, @NonNull Response<UpdateDeviceModel> response) {
+            public void onResponse(@NonNull Call<JsonObject> call, @NonNull Response<JsonObject> response) {
                 Snackbar snack = Snackbar.make(findViewById(android.R.id.content), "Device and location updated successfully", Snackbar.LENGTH_LONG);
                 snack.show();
                 new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(TransformerDialog.this::dismiss, 350);
             }
             @Override
-            public void onFailure(@NonNull Call<UpdateDeviceModel> call, @NonNull Throwable t) {
+            public void onFailure(@NonNull Call<JsonObject> call, @NonNull Throwable t) {
                 showErrorToast("Location update failed: " + t.getMessage(), mainContext.getString(R.string.error_msg));
                 new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(TransformerDialog.this::dismiss, 350);
             }
