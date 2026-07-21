@@ -13,6 +13,9 @@ public class EquipmentModel {
     @SerializedName("EquipmentId")
     @Expose
     private List<String> equipmentId;
+    @SerializedName("ConsumerClassID")
+    @Expose
+    private List<String> consumerClassID;
 
     public AllEquipmentId getAllEquipmentId() {
         return allEquipmentId;
@@ -28,6 +31,14 @@ public class EquipmentModel {
 
     public void setEquipmentId(List<String> equipmentId) {
         this.equipmentId = equipmentId;
+    }
+
+    public List<String> getConsumerClassID() {
+        return consumerClassID;
+    }
+
+    public void setConsumerClassID(List<String> consumerClassID) {
+        this.consumerClassID = consumerClassID;
     }
 
     public class AllEquipmentId {

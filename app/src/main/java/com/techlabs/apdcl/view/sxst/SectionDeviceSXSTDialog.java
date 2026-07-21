@@ -493,9 +493,9 @@ public class SectionDeviceSXSTDialog extends Dialog {
                                     return true;
                                 }
                                 if (adapter.getItemCount() < 3 && !Objects.equals(adapter.getPageTitle(tabPosition), "SpotLoad By Phase")) {
-                                    menuItem.setChecked(!menuItem.isChecked());
-                                    adapter.addFragment(new SpotLoadDialogFragment("byPhase", phase, 0), "SpotLoad By Phase");
-                                    binding.viewPager.setAdapter(adapter);
+                                     menuItem.setChecked(!menuItem.isChecked());
+                                     adapter.addFragment(new SpotLoadDialogFragment("byPhase", phase, 0, uploadId), "SpotLoad By Phase");
+                                     binding.viewPager.setAdapter(adapter);
                                     viewPager.requestLayout();
                                     adapter.notifyDataSetChanged();
                                     Args.setIsSpotloadValidate(true);
@@ -504,7 +504,7 @@ public class SectionDeviceSXSTDialog extends Dialog {
                             } else {
                                 if (adapter.getItemCount() < 1) {
                                     menuItem.setChecked(!menuItem.isChecked());
-                                    adapter.addFragment(new SpotLoadDialogFragment("byPhase", phase, 0), "SpotLoad By Phase");
+                                    adapter.addFragment(new SpotLoadDialogFragment("byPhase", phase, 0, uploadId), "SpotLoad By Phase");
                                     binding.viewPager.setAdapter(adapter);
                                     viewPager.requestLayout();
                                     adapter.notifyDataSetChanged();
@@ -522,9 +522,9 @@ public class SectionDeviceSXSTDialog extends Dialog {
                                         return true;
                                     }
                                     if (adapter.getItemCount() < 3 && !Objects.equals(adapter.getPageTitle(tabPosition), "SpotLoad")) {
-                                        menuItem.setChecked(!menuItem.isChecked());
-                                        adapter.addFragment(new SpotLoadDialogFragment("ThreePhase", phase, 0), "SpotLoad Three Phase");
-                                        binding.viewPager.setAdapter(adapter);
+                                         menuItem.setChecked(!menuItem.isChecked());
+                                         adapter.addFragment(new SpotLoadDialogFragment("ThreePhase", phase, 0, uploadId), "SpotLoad Three Phase");
+                                         binding.viewPager.setAdapter(adapter);
                                         viewPager.requestLayout();
                                         adapter.notifyDataSetChanged();
                                         Args.setIsSpotloadValidate(true);
@@ -549,7 +549,7 @@ public class SectionDeviceSXSTDialog extends Dialog {
                                 } else {
                                     if (adapter.getItemCount() < 1) {
                                         menuItem.setChecked(!menuItem.isChecked());
-                                        adapter.addFragment(new SpotLoadDialogFragment("ThreePhase", phase, 0), "SpotLoad Three Phase");
+                                        adapter.addFragment(new SpotLoadDialogFragment("ThreePhase", phase, 0, uploadId), "SpotLoad Three Phase");
                                         binding.viewPager.setAdapter(adapter);
                                         viewPager.requestLayout();
                                         adapter.notifyDataSetChanged();

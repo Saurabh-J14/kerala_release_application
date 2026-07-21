@@ -910,6 +910,7 @@ public class TransformerDialog extends Dialog {
         JsonObject devObj = new JsonObject();
         devObj.addProperty("DeviceNumber", deviceNumber);
         devObj.addProperty("DeviceType", deviceType);
+        devObj.addProperty("NetworkId", networkId);
 
         String selectedLocation = binding.spLengthTv.getText().toString().trim();
         String locationVal = "0";

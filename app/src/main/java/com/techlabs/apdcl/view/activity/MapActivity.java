@@ -9621,6 +9621,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
 
                     if ((object.has("Cable") && !object.getJSONObject("Cable").getJSONArray("features").toString().contains("[]")) ||
                             (object.has("Overhead") && !object.getJSONObject("Overhead").getJSONArray("features").toString().contains("[]")) ||
+                            (object.has("Unbalance") && !object.getJSONObject("Unbalance").getJSONArray("features").toString().contains("[]")) ||
                             (object.has("HEADNODE") && !object.getJSONObject("HEADNODE").getJSONArray("features").toString().contains("[]"))) {
 
                         if (object.has("HEADNODE") && !object.getJSONObject("HEADNODE").getJSONArray("features").toString().contains("[]")) {
@@ -10582,6 +10583,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                             object.optJSONObject("Node"),
                             object.optJSONObject("Cable"),
                             object.optJSONObject("Overhead"),
+                            object.optJSONObject("Unbalance"),
                             object.optJSONObject("Breaker"),
                             object.optJSONObject("Switch"),
                             object.optJSONObject("Fuse"),
@@ -10593,7 +10595,6 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                             object.optJSONObject("Reactor"),
                             object.optJSONObject("Reclosure"),
                             object.optJSONObject("Section"),
-                            object.optJSONObject("Unbalance")
                     };
 
                     for (JSONObject layer : layers) {
@@ -10702,7 +10703,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                         }
                     }
 
-                    if (!object.getJSONObject("Cable").getJSONArray("features").toString().contains("[]") || !object.getJSONObject("Overhead").getJSONArray("features").toString().contains("[]") || !object.getJSONObject("Overhead").getJSONArray("features").toString().contains("[]") || !object.getJSONObject("Source").getJSONArray("features").toString().contains("[]")) {
+                    if (!object.getJSONObject("Cable").getJSONArray("features").toString().contains("[]") || !object.getJSONObject("Overhead").getJSONArray("features").toString().contains("[]") || !object.getJSONObject("Overhead").getJSONArray("features").toString().contains("[]") ||  !object.getJSONObject("Unbalance").getJSONArray("features").toString().contains("[]") ||!object.getJSONObject("Source").getJSONArray("features").toString().contains("[]")) {
 
                         if (object.optJSONObject("Source") != null && object.optJSONObject("Source").optJSONArray("features") != null && !object.optJSONObject("Source").getJSONArray("features").toString().equals("[]")) {
                             if (sourceKml != null) {

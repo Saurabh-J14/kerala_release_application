@@ -13,20 +13,20 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Toast;
+import android.app.AlertDialog;
+import android.text.InputType;
+import android.widget.EditText;
 
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.google.android.material.snackbar.Snackbar;
 import com.google.gson.JsonObject;
 import com.techlabs.apdcl.Utils.OnCustomer;
 import com.techlabs.apdcl.Utils.PrefManager;
 import com.techlabs.apdcl.adapters.DisplayItem;
 import com.techlabs.apdcl.databinding.CustomersLayoutBinding;
 import com.techlabs.apdcl.databinding.ChildRowLayoutBinding;
-import com.techlabs.apdcl.models.DeleteFeature;
 import com.techlabs.apdcl.models.device.SpotLoad;
-import com.techlabs.apdcl.models.device.SpotLoad.Output.CustomerData;
 import com.techlabs.apdcl.retrofit.ApiInterface;
 import com.techlabs.apdcl.retrofit.RetrofitClient;
 
@@ -40,7 +40,6 @@ import java.util.Random;
 import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
-import retrofit2.Retrofit;
 
 public class CustomersAdapter extends RecyclerView.Adapter<CustomersAdapter.ParentViewHolder> {
 
@@ -143,7 +142,7 @@ public class CustomersAdapter extends RecyclerView.Adapter<CustomersAdapter.Pare
     @Override
     public void onBindViewHolder(@NonNull ParentViewHolder holder, int position) {
         SpotLoad.Output.CustomerData customer = customerDataList.get(position);
-        holder.bindView(customer);
+        holder.bindView(customer, isSxstMode, prefManager);
     }
 
     @Override
@@ -258,83 +257,74 @@ public class CustomersAdapter extends RecyclerView.Adapter<CustomersAdapter.Pare
             return false;
         }
         List<String> selectedKeys = new ArrayList<>();
-        for (int i = 0; i < customerDataList.size(); i++) {
-            SpotLoad.Output.CustomerData data = customerDataList.get(i);
-            String key = data != null && data.getCustomerNumber() != null ? data.getCustomerNumber() : null;
-            if (key != null && Boolean.TRUE.equals(selectedCustomerMap.get(key))) {
-                selectedKeys.add(key);
+        for (Map.Entry<String, java.lang.Boolean> entry : selectedCustomerMap.entrySet()) {
+            if (java.lang.Boolean.TRUE.equals(entry.getValue())) {
+                selectedKeys.add(entry.getKey());
             }
         }
 
         if (selectedKeys.isEmpty()) {
             Toast.makeText(mainContext, "Please select at least one customer", Toast.LENGTH_SHORT).show();
-            return false;
+            return true;
         }
-
-        if (customerDataList.size() - selectedKeys.size() < 1) {
+        if (selectedKeys.size() >= customerDataList.size()) {
             Toast.makeText(mainContext, "At least one customer is required", Toast.LENGTH_SHORT).show();
-            return false;
+            return true;
         }
-
         ProgressDialog progressDialog = new ProgressDialog(mainContext);
         progressDialog.setTitle("Please Wait");
         progressDialog.setMessage("Deleting data...");
         progressDialog.setCancelable(false);
         progressDialog.show();
-
-        Retrofit retrofit = RetrofitClient.getClient(mainContext);
-        ApiInterface apiInterface = retrofit.create(ApiInterface.class);
         for (String customerKey : selectedKeys) {
-            JsonObject jsonObject = new JsonObject();
-            jsonObject.addProperty("DeviceType", 20);
-            jsonObject.addProperty("NetworkId", networkId != null ? networkId : "");
-            jsonObject.addProperty("CustomerNumber", customerKey);
-            jsonObject.addProperty("DeviceNumber", deviceNumber != null && !deviceNumber.trim().isEmpty() ? deviceNumber : customerKey);
-
-            if (isSxstMode) {
-                try {
-                    jsonObject.addProperty("id", Integer.parseInt(sxstId));
-                } catch (Exception e) {
-                    jsonObject.addProperty("id", sxstId);
+            int removeIndex = -1;
+            for (int i = 0; i < customerDataList.size(); i++) {
+                SpotLoad.Output.CustomerData data = customerDataList.get(i);
+                if (data != null && customerKey.equals(data.getCustomerNumber())) {
+                    removeIndex = i;
+                    break;
                 }
-            } else {
-                jsonObject.addProperty("CYMDBNET", prefManager.getDBName());
             }
-
-            Call call = isSxstMode ? apiInterface.deleteSXSTCustomer(jsonObject) : apiInterface.DeleteFeatures(jsonObject);
-            call.enqueue(new Callback() {
-                @Override
-                public void onResponse(@NonNull Call call, @NonNull Response response) {
-                    progressDialog.dismiss();
-                    Toast.makeText(mainContext, response.message() , Toast.LENGTH_SHORT).show();
-                    if (response.code() == 200) {
-                        int removeIndex = -1;
-                        for (int i = 0; i < customerDataList.size(); i++) {
-                            SpotLoad.Output.CustomerData data = customerDataList.get(i);
-                            if (data != null && customerKey.equals(data.getCustomerNumber())) {
-                                removeIndex = i;
-                                break;
+            if (removeIndex != -1) {
+                JsonObject jsonObject = new JsonObject();
+                jsonObject.addProperty("CustomerNumber", customerKey);
+                if (isSxstMode) {
+                    jsonObject.addProperty("CYMDBNET", prefManager.getDBName());
+                    jsonObject.addProperty("DeviceNumber", deviceNumber);
+                    jsonObject.addProperty("NetworkId", networkId);
+                    jsonObject.addProperty("id", sxstId);
+                } else {
+                    jsonObject.addProperty("DeviceNumber", deviceNumber);
+                    jsonObject.addProperty("NetworkId", networkId);
+                }
+                ApiInterface apiInterface = RetrofitClient.getClient(mainContext).create(ApiInterface.class);
+                Call call = isSxstMode ? apiInterface.deleteSXSTCustomer(jsonObject) : apiInterface.DeleteFeatures(jsonObject);
+                final int index = removeIndex;
+                call.enqueue(new Callback() {
+                    @Override
+                    public void onResponse(@NonNull Call call, @NonNull Response response) {
+                        if (response.code() == 200) {
+                            progressDialog.dismiss();
+                            if (index >= 0 && index < customerDataList.size()) {
+                                customerDataList.remove(index);
+                                customerCommonDataMap.remove(customerKey);
+                                customerChildMap.remove(customerKey);
+                                selectedCustomerMap.remove(customerKey);
+                                notifyDataSetChanged();
                             }
+                            return;
                         }
-                        if (removeIndex >= 0) {
-                            customerDataList.remove(removeIndex);
-                            customerCommonDataMap.remove(customerKey);
-                            customerChildMap.remove(customerKey);
-                            selectedCustomerMap.remove(customerKey);
-                            notifyDataSetChanged();
-                        }
-                        return;
+                        Toast.makeText(mainContext, "Unable to delete customer (" + response.code() + ")", Toast.LENGTH_SHORT).show();
                     }
-                    Toast.makeText(mainContext, "Unable to delete customer (" + response.code() + ")", Toast.LENGTH_SHORT).show();
-                }
 
-                @Override
-                public void onFailure(@NonNull Call call, @NonNull Throwable t) {
-                    progressDialog.dismiss();
-                    Log.d("DeleteFeature", "failure=" + t.getLocalizedMessage(), t);
-                    Toast.makeText(mainContext, t.getLocalizedMessage(), Toast.LENGTH_SHORT).show();
-                }
-            });
+                    @Override
+                    public void onFailure(@NonNull Call call, @NonNull Throwable t) {
+                        progressDialog.dismiss();
+                        Log.d("DeleteFeature", "failure=" + t.getLocalizedMessage(), t);
+                        Toast.makeText(mainContext, t.getLocalizedMessage(), Toast.LENGTH_SHORT).show();
+                    }
+                });
+            }
         }
         return true;
     }
@@ -363,12 +353,12 @@ public class CustomersAdapter extends RecyclerView.Adapter<CustomersAdapter.Pare
         private final CustomersLayoutBinding binding;
         private final Map<String, CustomerCommonData> customerCommonDataMap;
         private final Map<String, List<DisplayItem>> customerChildMap;
-        private final Map<String, Boolean> selectedCustomerMap;
+        private final Map<String, java.lang.Boolean> selectedCustomerMap;
 
         public ParentViewHolder(@NonNull CustomersLayoutBinding binding,
-                                Map<String, CustomerCommonData> customerCommonDataMap,
-                                Map<String, List<DisplayItem>> customerChildMap,
-                                Map<String, Boolean> selectedCustomerMap) {
+                                 Map<String, CustomerCommonData> customerCommonDataMap,
+                                 Map<String, List<DisplayItem>> customerChildMap,
+                                 Map<String, java.lang.Boolean> selectedCustomerMap) {
             super(binding.getRoot());
             this.binding = binding;
             this.customerCommonDataMap = customerCommonDataMap;
@@ -377,7 +367,7 @@ public class CustomersAdapter extends RecyclerView.Adapter<CustomersAdapter.Pare
         }
 
         @SuppressLint("SetTextI18n")
-        public void bindView(SpotLoad.Output.CustomerData customer) {
+        public void bindView(SpotLoad.Output.CustomerData customer, boolean isSxstMode, PrefManager prefManager) {
             String customerKey = customer.getCustomerNumber() != null ? customer.getCustomerNumber() : String.valueOf(System.currentTimeMillis());
             CustomerCommonData commonData = customerCommonDataMap.get(customerKey);
 
@@ -386,6 +376,74 @@ public class CustomersAdapter extends RecyclerView.Adapter<CustomersAdapter.Pare
                 binding.CType.setText(commonData.consumerClassId);
                 binding.status.setText(commonData.status);
                 binding.year.setText(commonData.loadYear);
+
+                if (isSxstMode) {
+                    binding.CType.setOnClickListener(v -> {
+                        List<String> classes = prefManager.getConsumerClasses();
+                        if (classes != null && !classes.isEmpty()) {
+                            String[] items = classes.toArray(new String[0]);
+                            new AlertDialog.Builder(v.getContext())
+                                    .setTitle("Select Customer Type")
+                                    .setItems(items, (dialog, which) -> {
+                                        String selected = items[which];
+                                        binding.CType.setText(selected);
+                                        commonData.consumerClassId = selected;
+                                        customer.setConsumerClassId(selected);
+                                    })
+                                    .show();
+                        } else {
+                            Toast.makeText(v.getContext(), "No customer types available from server", Toast.LENGTH_SHORT).show();
+                        }
+                    });
+
+                    binding.status.setOnClickListener(v -> {
+                        String[] items = {"Connected", "Disconnected"};
+                        new AlertDialog.Builder(v.getContext())
+                                .setTitle("Select Status")
+                                .setItems(items, (dialog, which) -> {
+                                    String selected = items[which];
+                                    binding.status.setText(selected);
+                                    commonData.status = selected;
+                                    customer.setStatus(which == 0 ? "0" : "1");
+                                })
+                                .show();
+                    });
+
+                    binding.year.setOnClickListener(v -> {
+                        EditText input = new EditText(v.getContext());
+                        input.setInputType(InputType.TYPE_CLASS_NUMBER);
+                        input.setText(commonData.loadYear);
+                        new AlertDialog.Builder(v.getContext())
+                                .setTitle("Enter Year")
+                                .setView(input)
+                                .setPositiveButton("OK", (dialog, which) -> {
+                                    String value = input.getText().toString().trim();
+                                    binding.year.setText(value);
+                                    commonData.loadYear = value;
+                                    customer.setLoadYear(value);
+                                })
+                                .setNegativeButton("Cancel", null)
+                                .show();
+                    });
+
+                    binding.customerNumber.setOnClickListener(v -> {
+                        EditText input = new EditText(v.getContext());
+                        input.setText(commonData.customerNumber);
+                        new AlertDialog.Builder(v.getContext())
+                                .setTitle("Enter Customer Number")
+                                .setView(input)
+                                .setPositiveButton("OK", (dialog, which) -> {
+                                    String value = input.getText().toString().trim();
+                                    if (!value.isEmpty()) {
+                                        binding.customerNumber.setText(value);
+                                        commonData.customerNumber = value;
+                                        customer.setCustomerNumber(value);
+                                    }
+                                })
+                                .setNegativeButton("Cancel", null)
+                                .show();
+                    });
+                }
             }
 
             binding.childTable.removeAllViews();

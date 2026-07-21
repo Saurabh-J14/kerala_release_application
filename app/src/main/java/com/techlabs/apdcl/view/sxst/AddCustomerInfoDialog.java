@@ -25,11 +25,17 @@ import com.techlabs.apdcl.Utils.ListDataManager;
 import com.techlabs.apdcl.Utils.PrefManager;
 import com.techlabs.apdcl.Utils.ResponseDataUtils;
 import com.techlabs.apdcl.databinding.AddCustomerLayoutSxstBinding;
+import com.techlabs.apdcl.retrofit.ApiInterface;
+import com.techlabs.apdcl.retrofit.RetrofitClient;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 import java.util.concurrent.Executors;
+
+import retrofit2.Call;
+import retrofit2.Callback;
+import retrofit2.Response;
 
 public class AddCustomerInfoDialog extends Dialog {
 
@@ -43,13 +49,16 @@ public class AddCustomerInfoDialog extends Dialog {
     private int a = 1;
     private PrefManager prefManager;
     private AppDatabase appDatabase;
+    private String uploadId;
 
-    public AddCustomerInfoDialog(@NonNull Context context, String phaseType, String phase, String loadType) {
+
+    public AddCustomerInfoDialog(@NonNull Context context, String phaseType, String phase, String loadType, String uploadId) {
         super(context);
         this.mainContext = context;
         this.phaseType = phaseType;
         this.phaseValue = phase;
         this.loadType = loadType;
+        this.uploadId = uploadId;
     }
 
     @SuppressLint("SetTextI18n")
@@ -128,6 +137,7 @@ public class AddCustomerInfoDialog extends Dialog {
             dismiss();
         });
 
+        getConsumerClasses();
     }
 
     private void AddDefaultCustomer(int random) {
@@ -753,6 +763,37 @@ public class AddCustomerInfoDialog extends Dialog {
 
     }
 
+    private double[] getRawKwAndPf(String inputKwStr, String inputPfStr) {
+        double inputKw = 0.0;
+        double inputPf = 0.0;
+        try {
+            if (inputKwStr != null && !inputKwStr.isEmpty()) {
+                inputKw = Double.parseDouble(inputKwStr.trim());
+            }
+        } catch (Exception ignored) {}
+        try {
+            if (inputPfStr != null && !inputPfStr.isEmpty()) {
+                inputPf = Double.parseDouble(inputPfStr.trim());
+            }
+        } catch (Exception ignored) {}
+
+        double rawKw = inputKw;
+        double rawPf = inputPf;
+
+        if (loadType != null) {
+            if (loadType.equalsIgnoreCase("1")) {
+                rawKw = (inputKw * inputPf) / 100.0;
+                rawPf = inputPf;
+            } else if (loadType.equalsIgnoreCase("0")) {
+                double kva = Math.sqrt((inputKw * inputKw) + (inputPf * inputPf));
+                rawKw = inputKw;
+                rawPf = kva > 0 ? (inputKw * 100.0) / kva : 0.0;
+            }
+        }
+
+        return new double[]{rawKw, rawPf};
+    }
+
     private void checkDetails() {
         if (phaseType.equals("ThreePhase")) {
             try {
@@ -801,37 +842,26 @@ public class AddCustomerInfoDialog extends Dialog {
                     }
 
                     EditText actualKw = viewList.get(i).findViewById(R.id.actualKva);
+                    EditText actualPf = viewList.get(i).findViewById(R.id.actualpf);
+                    double[] rawVals = getRawKwAndPf(
+                        actualKw != null ? actualKw.getText().toString() : "",
+                        actualPf != null ? actualPf.getText().toString() : ""
+                    );
+
                     JsonObject actualKwObject = new JsonObject();
-                    if (!actualKw.getText().toString().isEmpty()) {
-                        actualKwObject.addProperty("1", "0");
-                        actualKwObject.addProperty("2", "0");
-                        actualKwObject.addProperty("3", "0");
-                        actualKwObject.addProperty("7", actualKw.getText().toString().trim());
-                        jsonObject.add("ActualKW", actualKwObject);
-                    } else {
-                        actualKwObject.addProperty("1", "0");
-                        actualKwObject.addProperty("2", "0");
-                        actualKwObject.addProperty("3", "0");
-                        actualKwObject.addProperty("7", "0.0");
-                        jsonObject.add("ActualKW", actualKwObject);
-                    }
+                    actualKwObject.addProperty("1", "0");
+                    actualKwObject.addProperty("2", "0");
+                    actualKwObject.addProperty("3", "0");
+                    actualKwObject.addProperty("7", String.valueOf(rawVals[0]));
+                    jsonObject.add("ActualKW", actualKwObject);
 
                     //Actual PF
-                    EditText actualPf = viewList.get(i).findViewById(R.id.actualpf);
                     JsonObject actualPfObject = new JsonObject();
-                    if (!actualPf.getText().toString().isEmpty()) {
-                        actualPfObject.addProperty("1", "0");
-                        actualPfObject.addProperty("2", "0");
-                        actualPfObject.addProperty("3", "0");
-                        actualPfObject.addProperty("7", actualPf.getText().toString().trim());
-                        jsonObject.add("ActualPF", actualPfObject);
-                    } else {
-                        actualPfObject.addProperty("1", "0");
-                        actualPfObject.addProperty("2", "0");
-                        actualPfObject.addProperty("3", "0");
-                        actualPfObject.addProperty("7", "0.0");
-                        jsonObject.add("ActualPF", actualPfObject);
-                    }
+                    actualPfObject.addProperty("1", "0");
+                    actualPfObject.addProperty("2", "0");
+                    actualPfObject.addProperty("3", "0");
+                    actualPfObject.addProperty("7", String.valueOf(rawVals[1]));
+                    jsonObject.add("ActualPF", actualPfObject);
 
                     EditText connectedKva = viewList.get(i).findViewById(R.id.connectedKva);
                     JsonObject connectedKvaObject = new JsonObject();
@@ -933,36 +963,25 @@ public class AddCustomerInfoDialog extends Dialog {
                         }
 
                         EditText actualKw = viewList.get(i).findViewById(R.id.actualKva);
-                        JsonObject actualKwObject = new JsonObject();
-                        if (!actualKw.getText().toString().isEmpty()) {
-                            actualKwObject.addProperty("1", actualKw.getText().toString().trim());
-                            actualKwObject.addProperty("2", "0");
-                            actualKwObject.addProperty("3", "0");
-                            actualKwObject.addProperty("7", "0");
-                            jsonObject.add("ActualKW", actualKwObject);
-                        } else {
-                            actualKwObject.addProperty("1", "0.0");
-                            actualKwObject.addProperty("2", "0");
-                            actualKwObject.addProperty("3", "0");
-                            actualKwObject.addProperty("7", "0");
-                            jsonObject.add("ActualKW", actualKwObject);
-                        }
-
                         EditText actualPf = viewList.get(i).findViewById(R.id.aActualPf);
+                        double[] rawVals = getRawKwAndPf(
+                            actualKw != null ? actualKw.getText().toString() : "",
+                            actualPf != null ? actualPf.getText().toString() : ""
+                        );
+
+                        JsonObject actualKwObject = new JsonObject();
+                        actualKwObject.addProperty("1", String.valueOf(rawVals[0]));
+                        actualKwObject.addProperty("2", "0");
+                        actualKwObject.addProperty("3", "0");
+                        actualKwObject.addProperty("7", "0");
+                        jsonObject.add("ActualKW", actualKwObject);
+
                         JsonObject actualPfObject = new JsonObject();
-                        if (!actualPf.getText().toString().isEmpty()) {
-                            actualPfObject.addProperty("1", actualPf.getText().toString().trim());
-                            actualPfObject.addProperty("2", "0");
-                            actualPfObject.addProperty("3", "0");
-                            actualPfObject.addProperty("7", "0");
-                            jsonObject.add("ActualPF", actualPfObject);
-                        } else {
-                            actualPfObject.addProperty("1", "0.0");
-                            actualPfObject.addProperty("2", "0");
-                            actualPfObject.addProperty("3", "0");
-                            actualPfObject.addProperty("7", "0");
-                            jsonObject.add("ActualPF", actualPfObject);
-                        }
+                        actualPfObject.addProperty("1", String.valueOf(rawVals[1]));
+                        actualPfObject.addProperty("2", "0");
+                        actualPfObject.addProperty("3", "0");
+                        actualPfObject.addProperty("7", "0");
+                        jsonObject.add("ActualPF", actualPfObject);
 
                         EditText connectedKva = viewList.get(i).findViewById(R.id.connectedKva);
                         JsonObject connectedKvaObject = new JsonObject();
@@ -1062,36 +1081,25 @@ public class AddCustomerInfoDialog extends Dialog {
                         }
 
                         EditText actualKw = viewList.get(i).findViewById(R.id.actualBKva);
-                        JsonObject actualKwObject = new JsonObject();
-                        if (!actualKw.getText().toString().isEmpty()) {
-                            actualKwObject.addProperty("1", "0");
-                            actualKwObject.addProperty("2", actualKw.getText().toString().trim());
-                            actualKwObject.addProperty("3", "0");
-                            actualKwObject.addProperty("7", "0");
-                            jsonObject.add("ActualKW", actualKwObject);
-                        } else {
-                            actualKwObject.addProperty("1", "0");
-                            actualKwObject.addProperty("2", "0.0");
-                            actualKwObject.addProperty("3", "0");
-                            actualKwObject.addProperty("7", "0");
-                            jsonObject.add("ActualKW", actualKwObject);
-                        }
-
                         EditText actualPf = viewList.get(i).findViewById(R.id.actualBPF);
+                        double[] rawVals = getRawKwAndPf(
+                            actualKw != null ? actualKw.getText().toString() : "",
+                            actualPf != null ? actualPf.getText().toString() : ""
+                        );
+
+                        JsonObject actualKwObject = new JsonObject();
+                        actualKwObject.addProperty("1", "0");
+                        actualKwObject.addProperty("2", String.valueOf(rawVals[0]));
+                        actualKwObject.addProperty("3", "0");
+                        actualKwObject.addProperty("7", "0");
+                        jsonObject.add("ActualKW", actualKwObject);
+
                         JsonObject actualPfObject = new JsonObject();
-                        if (!actualPf.getText().toString().isEmpty()) {
-                            actualPfObject.addProperty("1", "0");
-                            actualPfObject.addProperty("2", actualPf.getText().toString().trim());
-                            actualPfObject.addProperty("3", "0");
-                            actualPfObject.addProperty("7", "0");
-                            jsonObject.add("ActualPF", actualPfObject);
-                        } else {
-                            actualPfObject.addProperty("1", "0");
-                            actualPfObject.addProperty("2", "0.0");
-                            actualPfObject.addProperty("3", "0");
-                            actualPfObject.addProperty("7", "0");
-                            jsonObject.add("ActualPF", actualPfObject);
-                        }
+                        actualPfObject.addProperty("1", "0");
+                        actualPfObject.addProperty("2", String.valueOf(rawVals[1]));
+                        actualPfObject.addProperty("3", "0");
+                        actualPfObject.addProperty("7", "0");
+                        jsonObject.add("ActualPF", actualPfObject);
 
                         EditText connectedKva = viewList.get(i).findViewById(R.id.connectedBKva);
                         JsonObject connectedKvaObject = new JsonObject();
@@ -1192,36 +1200,25 @@ public class AddCustomerInfoDialog extends Dialog {
                         }
 
                         EditText actualKw = viewList.get(i).findViewById(R.id.actualCKva);
-                        JsonObject actualKwObject = new JsonObject();
-                        if (!actualKw.getText().toString().isEmpty()) {
-                            actualKwObject.addProperty("1", "0");
-                            actualKwObject.addProperty("2", "0");
-                            actualKwObject.addProperty("3", actualKw.getText().toString().trim());
-                            actualKwObject.addProperty("7", "0");
-                            jsonObject.add("ActualKW", actualKwObject);
-                        } else {
-                            actualKwObject.addProperty("1", "0");
-                            actualKwObject.addProperty("2", "0");
-                            actualKwObject.addProperty("3", "0.0");
-                            actualKwObject.addProperty("7", "0");
-                            jsonObject.add("ActualKW", actualKwObject);
-                        }
-
                         EditText actualPf = viewList.get(i).findViewById(R.id.actualCPf);
+                        double[] rawVals = getRawKwAndPf(
+                            actualKw != null ? actualKw.getText().toString() : "",
+                            actualPf != null ? actualPf.getText().toString() : ""
+                        );
+
+                        JsonObject actualKwObject = new JsonObject();
+                        actualKwObject.addProperty("1", "0");
+                        actualKwObject.addProperty("2", "0");
+                        actualKwObject.addProperty("3", String.valueOf(rawVals[0]));
+                        actualKwObject.addProperty("7", "0");
+                        jsonObject.add("ActualKW", actualKwObject);
+
                         JsonObject actualPfObject = new JsonObject();
-                        if (!actualPf.getText().toString().isEmpty()) {
-                            actualPfObject.addProperty("1", "0");
-                            actualPfObject.addProperty("2", "0");
-                            actualPfObject.addProperty("3", actualPf.getText().toString().trim());
-                            actualPfObject.addProperty("7", "0");
-                            jsonObject.add("ActualPF", actualPfObject);
-                        } else {
-                            actualPfObject.addProperty("1", "0");
-                            actualPfObject.addProperty("2", "0");
-                            actualPfObject.addProperty("3", "0.0");
-                            actualPfObject.addProperty("7", "0");
-                            jsonObject.add("ActualPF", actualPfObject);
-                        }
+                        actualPfObject.addProperty("1", "0");
+                        actualPfObject.addProperty("2", "0");
+                        actualPfObject.addProperty("3", String.valueOf(rawVals[1]));
+                        actualPfObject.addProperty("7", "0");
+                        jsonObject.add("ActualPF", actualPfObject);
 
                         EditText connectedKva = viewList.get(i).findViewById(R.id.connectedCKva);
                         JsonObject connectedKvaObject = new JsonObject();
@@ -1969,6 +1966,84 @@ public class AddCustomerInfoDialog extends Dialog {
             }
         } catch (Exception e) {
             e.getLocalizedMessage();
+        }
+    }
+
+    private void getConsumerClasses() {
+        if (uploadId == null || uploadId.isEmpty()) {
+            return;
+        }
+        JsonObject jsonObject = new JsonObject();
+        jsonObject.addProperty("Type", "ConsumerClass");
+        try {
+            jsonObject.addProperty("UploadId", Integer.parseInt(uploadId));
+        } catch (Exception e) {
+            jsonObject.addProperty("UploadId", uploadId);
+        }
+
+        ApiInterface apiInterface = RetrofitClient.getClient(mainContext).create(ApiInterface.class);
+        Call<JsonObject> call = apiInterface.getSXSTConsumerClass(jsonObject);
+        call.enqueue(new Callback<JsonObject>() {
+            @Override
+            public void onResponse(@NonNull Call<JsonObject> call, @NonNull Response<JsonObject> response) {
+                if (response.code() == 200 && response.body() != null) {
+                    JsonObject body = response.body();
+                    Log.d("AddCustomerInfoDialog", "onResponse body: " + body.toString());
+                    List<String> consumerClasses = new ArrayList<>();
+                    if (body.has("ConsumerClassID") && body.get("ConsumerClassID").isJsonArray()) {
+                        com.google.gson.JsonArray array = body.getAsJsonArray("ConsumerClassID");
+                        for (int i = 0; i < array.size(); i++) {
+                            consumerClasses.add(array.get(i).getAsString());
+                        }
+                    } else if (body.has("EquipmentId") && body.get("EquipmentId").isJsonArray()) {
+                        com.google.gson.JsonArray array = body.getAsJsonArray("EquipmentId");
+                        for (int i = 0; i < array.size(); i++) {
+                            consumerClasses.add(array.get(i).getAsString());
+                        }
+                    } else if (body.has("AllEquipmentId") && body.get("AllEquipmentId").isJsonObject()) {
+                        JsonObject allEquipment = body.getAsJsonObject("AllEquipmentId");
+                        if (allEquipment.has("EquipmentId") && allEquipment.get("EquipmentId").isJsonArray()) {
+                            com.google.gson.JsonArray array = allEquipment.getAsJsonArray("EquipmentId");
+                            for (int i = 0; i < array.size(); i++) {
+                                consumerClasses.add(array.get(i).getAsString());
+                            }
+                        }
+                    }
+
+                    if (!consumerClasses.isEmpty()) {
+                        prefManager.saveConsumerClasses(consumerClasses);
+                        updateAllSpinners(consumerClasses);
+                    }
+                }
+            }
+
+            @Override
+            public void onFailure(@NonNull Call<JsonObject> call, @NonNull Throwable t) {
+                t.printStackTrace();
+            }
+        });
+    }
+
+    private void updateAllSpinners(List<String> consumerClasses) {
+        if (consumerClasses == null || consumerClasses.isEmpty()) return;
+        for (View view : viewList) {
+            if (view != null) {
+                Spinner spinner = view.findViewById(R.id.cust_type_spinnerBar);
+                if (spinner != null) {
+                    String selectedItem = null;
+                    if (spinner.getSelectedItem() != null) {
+                        selectedItem = spinner.getSelectedItem().toString();
+                    }
+                    ArrayAdapter<String> locationAdapters = new ArrayAdapter<>(mainContext, R.layout.custom_spinner, consumerClasses);
+                    spinner.setAdapter(locationAdapters);
+                    if (selectedItem != null && !selectedItem.isEmpty()) {
+                        int pos = locationAdapters.getPosition(selectedItem);
+                        if (pos != -1) {
+                            spinner.setSelection(pos);
+                        }
+                    }
+                }
+            }
         }
     }
 

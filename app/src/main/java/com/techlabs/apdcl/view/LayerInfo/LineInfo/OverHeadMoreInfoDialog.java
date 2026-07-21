@@ -261,7 +261,7 @@ public class OverHeadMoreInfoDialog extends Dialog implements SectionCallBack {
                                     Snackbar.make(binding.getRoot(), "SpotLoad Three Phase is already selected.", Snackbar.LENGTH_LONG).show();
                                     return true;
                                 }
-                                adapter.addFragment(new SpotLoadDialogFragment("byPhase", phase, 0), "SpotLoad By Phase");
+                                adapter.addFragment(new SpotLoadDialogFragment("byPhase", phase, 0, sxstId), "SpotLoad By Phase");
                                 insertDevices.put("SpotLoad By Phase", 20);
                                 insertedDevices.put("SpotLoad By Phase", 20);
                                 viewPager.setAdapter(adapter);
@@ -276,7 +276,7 @@ public class OverHeadMoreInfoDialog extends Dialog implements SectionCallBack {
                                     Snackbar.make(binding.getRoot(), "SpotLoad By Phase is already selected.", Snackbar.LENGTH_LONG).show();
                                     return true;
                                 }
-                                adapter.addFragment(new SpotLoadDialogFragment("ThreePhase", phase, 0), "SpotLoad Three Phase");
+                                adapter.addFragment(new SpotLoadDialogFragment("ThreePhase", phase, 0, sxstId), "SpotLoad Three Phase");
                                 insertDevices.put("SpotLoad", 20);
                                 insertedDevices.put("SpotLoad", 20);
                                 viewPager.setAdapter(adapter);
@@ -845,9 +845,12 @@ public class OverHeadMoreInfoDialog extends Dialog implements SectionCallBack {
 
     private void getConnectedDevices() {
         JsonObject jsonObject1 = new JsonObject();
-        jsonObject1.addProperty("DeviceNumber", deviceNumber);
+        String sectionId = binding.sectionIdEdt.getText().toString().trim();
+        if (sectionId.isEmpty()) {
+            sectionId = deviceNumber;
+        }
+        jsonObject1.addProperty("DeviceNumber", sectionId);
         jsonObject1.addProperty("DeviceType", "40");
-        jsonObject1.addProperty("SectionId", deviceNumber);
         jsonObject1.addProperty("UserType", "View");
         if (isSxstDevice) {
             jsonObject1.addProperty("type", "ssxt");

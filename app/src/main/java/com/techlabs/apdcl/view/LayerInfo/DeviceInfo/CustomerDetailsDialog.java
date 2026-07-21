@@ -30,6 +30,7 @@ import com.techlabs.apdcl.models.device.SpotLoad;
 import com.techlabs.apdcl.retrofit.ApiInterface;
 import com.techlabs.apdcl.retrofit.RetrofitClient;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import retrofit2.Call;
@@ -182,6 +183,60 @@ public class CustomerDetailsDialog extends Dialog {
             }
         });
 
+        getConsumerClasses();
+    }
+
+    private void getConsumerClasses() {
+        if (sxstId == null || sxstId.isEmpty()) {
+            return;
+        }
+        JsonObject jsonObject = new JsonObject();
+        jsonObject.addProperty("Type", "ConsumerClass");
+        try {
+            jsonObject.addProperty("UploadId", Integer.parseInt(sxstId));
+        } catch (Exception e) {
+            jsonObject.addProperty("UploadId", sxstId);
+        }
+
+        ApiInterface apiInterface = RetrofitClient.getClient(mainContext).create(ApiInterface.class);
+        Call<JsonObject> call = apiInterface.getSXSTConsumerClass(jsonObject);
+        call.enqueue(new Callback<JsonObject>() {
+            @Override
+            public void onResponse(@NonNull Call<JsonObject> call, @NonNull Response<JsonObject> response) {
+                if (response.code() == 200 && response.body() != null) {
+                    JsonObject body = response.body();
+                    List<String> consumerClasses = new ArrayList<>();
+                    if (body.has("ConsumerClassID") && body.get("ConsumerClassID").isJsonArray()) {
+                        JsonArray array = body.getAsJsonArray("ConsumerClassID");
+                        for (int i = 0; i < array.size(); i++) {
+                            consumerClasses.add(array.get(i).getAsString());
+                        }
+                    } else if (body.has("EquipmentId") && body.get("EquipmentId").isJsonArray()) {
+                        JsonArray array = body.getAsJsonArray("EquipmentId");
+                        for (int i = 0; i < array.size(); i++) {
+                            consumerClasses.add(array.get(i).getAsString());
+                        }
+                    } else if (body.has("AllEquipmentId") && body.get("AllEquipmentId").isJsonObject()) {
+                        JsonObject allEquipment = body.getAsJsonObject("AllEquipmentId");
+                        if (allEquipment.has("EquipmentId") && allEquipment.get("EquipmentId").isJsonArray()) {
+                            JsonArray array = allEquipment.getAsJsonArray("EquipmentId");
+                            for (int i = 0; i < array.size(); i++) {
+                                consumerClasses.add(array.get(i).getAsString());
+                            }
+                        }
+                    }
+
+                    if (!consumerClasses.isEmpty()) {
+                        prefManager.saveConsumerClasses(consumerClasses);
+                    }
+                }
+            }
+
+            @Override
+            public void onFailure(@NonNull Call<JsonObject> call, @NonNull Throwable t) {
+                t.printStackTrace();
+            }
+        });
     }
 
     @SuppressLint({"NotifyDataSetChanged", "SetTextI18n"})
