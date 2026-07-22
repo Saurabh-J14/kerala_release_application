@@ -3,6 +3,7 @@ package com.techlabs.apdcl.view.LayerInfo.fragments;
 import android.annotation.SuppressLint;
 import android.app.Dialog;
 import android.content.Context;
+import android.content.DialogInterface;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -27,7 +28,6 @@ import com.techlabs.apdcl.view.LayerInfo.LineInfo.UnbalanceMoreInfoDialog;
 import java.util.ArrayList;
 import java.util.List;
 
-import android.content.DialogInterface;
 import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
