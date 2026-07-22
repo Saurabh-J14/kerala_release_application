@@ -233,8 +233,8 @@
                 android:padding="8dp"
                 android:layout_marginTop="6dp"
                 android:scaleType="centerInside"
-                android:src="@drawable/ic_sxst"
-                android:visibility="gone"
+                android:src="@drawable/edit"
+                android:visibility="visible"
                 app:tint="@color/white" />
 
             <LinearLayout
@@ -247,30 +247,19 @@
                 android:visibility="gone">
 
                 <ImageButton
-                    android:id="@+id/analysisSXST_img_btn"
+                    android:id="@+id/sxst_deleteBtn"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="7dp"
                     android:background="@null"
                     android:paddingLeft="2sp"
                     android:paddingRight="2sp"
-                    android:src="@drawable/renewable"
-                    app:tint="@color/blue" />
-
-                <ImageButton
-                    android:id="@+id/reportBtnSXST"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="7dp"
-                    android:background="@null"
-                    android:paddingLeft="2sp"
-                    android:paddingRight="2sp"
-                    android:src="@drawable/report"
+                    android:src="@drawable/delete"
                     android:visibility="visible"
                     app:tint="@color/blue" />
 
                 <ImageButton
-                    android:id="@+id/draw_line_sxst"
+                    android:id="@+id/sxst_draw_line"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="7dp"
@@ -282,7 +271,7 @@
                     android:visibility="visible" />
 
                 <ImageButton
-                    android:id="@+id/nodeUpdateSXST"
+                    android:id="@+id/sxst_nodeUpdate"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="7dp"
@@ -294,26 +283,14 @@
             </LinearLayout>
 
             <ImageButton
-                android:id="@+id/zoom_out"
+                android:id="@+id/location_marker"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="7dp"
                 android:background="@null"
                 android:paddingLeft="2sp"
                 android:paddingRight="2sp"
-                android:src="@drawable/minimum"
-                app:tint="@color/blue" />
-
-            <ImageButton
-                android:id="@+id/zoom_in"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="7dp"
-                android:layout_marginBottom="7dp"
-                android:background="@null"
-                android:paddingLeft="2sp"
-                android:paddingRight="2sp"
-                android:src="@drawable/maximum"
+                android:src="@drawable/location_markers"
                 app:tint="@color/blue" />
 
             <ImageButton
@@ -339,16 +316,27 @@
                 app:tint="@color/blue" />
 
             <ImageButton
-                android:id="@+id/location_marker"
+                android:id="@+id/zoom_out"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="7dp"
                 android:background="@null"
                 android:paddingLeft="2sp"
                 android:paddingRight="2sp"
-                android:src="@drawable/location_markers"
+                android:src="@drawable/minimum"
                 app:tint="@color/blue" />
 
+            <ImageButton
+                android:id="@+id/zoom_in"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="7dp"
+                android:layout_marginBottom="7dp"
+                android:background="@null"
+                android:paddingLeft="2sp"
+                android:paddingRight="2sp"
+                android:src="@drawable/maximum"
+                app:tint="@color/blue" />
 
         </LinearLayout>
 
