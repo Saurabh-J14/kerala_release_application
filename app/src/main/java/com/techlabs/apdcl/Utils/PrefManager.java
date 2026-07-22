@@ -87,6 +87,15 @@ public class PrefManager {
         return this.pref.getString(UserType, "");
     }
 
+    public void setOriginalUserType(String b) {
+        this.editor.putString("OriginalUserType", b);
+        this.editor.commit();
+    }
+
+    public String getOriginalUserType() {
+        return this.pref.getString("OriginalUserType", "");
+    }
+
     public void setAccessToken(String b) {
         this.editor.putString(AccessToken, b);
         this.editor.commit();

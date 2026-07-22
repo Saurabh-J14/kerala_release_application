@@ -446,8 +446,13 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
         intent = getIntent();
         if ("NSC".equalsIgnoreCase(intent.getStringExtra("Type"))) {
             prefManager.setEditMode("NSC");
+            prefManager.setUserType("Edit");
         } else {
             prefManager.setEditMode("Normal");
+            String originalType = prefManager.getOriginalUserType();
+            if (originalType != null && !originalType.isEmpty()) {
+                prefManager.setUserType(originalType);
+            }
         }
         popupMenu = new PopupMenu(MapActivity.this, binding.analysisImgBtn);
         popupMenu.getMenuInflater().inflate(R.menu.analysis_menu, popupMenu.getMenu());
@@ -16121,13 +16126,14 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                     endY = fromY_d;
                 }
 
+                double lineAngle = ResponseDataUtils.calculateAngles(startX, startY, endX, endY);
                 String loc = Objects.toString(kmlPlacemark.getExtendedData("Location"), "");
                 if ("1".equals(loc) || "2".equals(loc) || spLineSectionList.contains(kmlPlacemark.getExtendedData("DeviceNumber"))) {
                     marker.setIcon(new BitmapDrawable(mapView.getContext().getResources(), addPaddingToBitmap(changeBgTransparentBitmapColor(paddedBitmap, Color.BLACK), 0, 0)));
-                    marker.setRotation((float) ResponseDataUtils.calculateAngles(startY, startX, endY, endX)+180);
+                    marker.setRotation((float) (lineAngle + 90));
                 } else {
                     marker.setIcon(new BitmapDrawable(mapView.getContext().getResources(), addPaddingToBitmap(changeBgTransparentBitmapColor(BitmapImg.Spotload(), Color.BLACK), 0, 70)));
-                    marker.setRotation((float) ResponseDataUtils.calculateAngles(startX, startY, endX, endY)+180);
+                    marker.setRotation((float) (lineAngle + 90));
                 }
                 marker.setTitle(
                         fromNodeId + "|" + toNodeId + "|" + Objects.toString(kmlPlacemark.getExtendedData("SectionId"), "") + "|" + Objects.toString(kmlPlacemark.getExtendedData("DeviceNumber"), "") + "|" +

@@ -139,6 +139,7 @@ public class Profile extends AppCompatActivity {
     private void clearPrefAndGoToLogin() {
         prefManager.setIsUserLogin(false);
         prefManager.setUserType(null);
+        prefManager.setOriginalUserType(null);
         prefManager.setAccessToken(null);
         prefManager.setUserName(null);
         prefManager.setName(null);
