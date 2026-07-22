@@ -58,6 +58,7 @@
 
 
                 <LinearLayout
+                    android:id="@+id/section_layout"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="horizontal"
@@ -88,68 +89,76 @@
 
                 </LinearLayout>
 
-                <View
-                    android:layout_width="match_parent"
-                    android:layout_height="2dp"
-                    android:background="#F67C7C" />
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:paddingLeft="5sp"
-                    android:text="@string/phase"
-                    android:textColor="@color/red"
-                    android:textSize="14sp"
-                    android:textStyle="bold" />
-
                 <LinearLayout
+                    android:id="@+id/phase_layout"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="horizontal"
-                    android:weightSum="3.0">
+                    android:orientation="vertical">
 
-                    <CheckBox
-                        android:id="@+id/a_chk_box"
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="2dp"
+                        android:background="#F67C7C" />
+
+                    <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_weight="1.0"
-                        android:clickable="false"
-                        android:paddingLeft="8sp"
-                        android:text="@string/a"
-                        android:textColor="@color/black"
-                        android:textSize="12sp"
+                        android:paddingLeft="5sp"
+                        android:text="@string/phase"
+                        android:textColor="@color/red"
+                        android:textSize="14sp"
                         android:textStyle="bold" />
 
-                    <CheckBox
-                        android:id="@+id/b_chk_box"
+                    <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_weight="1.0"
-                        android:clickable="false"
-                        android:paddingLeft="8sp"
-                        android:text="@string/b"
-                        android:textColor="@color/black"
-                        android:textSize="12sp"
-                        android:textStyle="bold" />
+                        android:orientation="horizontal"
+                        android:weightSum="3.0">
 
-                    <CheckBox
-                        android:id="@+id/c_chk_box"
+                        <CheckBox
+                            android:id="@+id/a_chk_box"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1.0"
+                            android:clickable="false"
+                            android:paddingLeft="8sp"
+                            android:text="@string/a"
+                            android:textColor="@color/black"
+                            android:textSize="12sp"
+                            android:textStyle="bold" />
+
+                        <CheckBox
+                            android:id="@+id/b_chk_box"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1.0"
+                            android:clickable="false"
+                            android:paddingLeft="8sp"
+                            android:text="@string/b"
+                            android:textColor="@color/black"
+                            android:textSize="12sp"
+                            android:textStyle="bold" />
+
+                        <CheckBox
+                            android:id="@+id/c_chk_box"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1.0"
+                            android:clickable="false"
+                            android:paddingLeft="8sp"
+                            android:text="@string/c"
+                            android:textColor="@color/black"
+                            android:textSize="12sp"
+                            android:textStyle="bold" />
+
+                    </LinearLayout>
+
+                    <View
                         android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1.0"
-                        android:clickable="false"
-                        android:paddingLeft="8sp"
-                        android:text="@string/c"
-                        android:textColor="@color/black"
-                        android:textSize="12sp"
-                        android:textStyle="bold" />
+                        android:layout_height="1dp"
+                        android:background="#cdcdcd" />
 
                 </LinearLayout>
-
-                <View
-                    android:layout_width="match_parent"
-                    android:layout_height="1dp"
-                    android:background="#cdcdcd" />
 
                 <LinearLayout
                     android:visibility="gone"

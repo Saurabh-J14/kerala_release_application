@@ -271,6 +271,9 @@ public interface ApiInterface {
     Call<EquipmentModel> getSXSTEquipment(@Body JsonObject jsonObject);
 
     @POST("SXST/EquipmentInfo/")
+    Call<JsonObject> getSXSTConsumerClass(@Body JsonObject jsonObject);
+
+    @POST("SXST/EquipmentInfo/")
     Call<VoltageModel> getSXSTVoltage(@Body JsonObject jsonObject);
 
     @POST("SXST/EquipmentInfo/")
@@ -303,4 +306,7 @@ public interface ApiInterface {
 
     @POST("SXST/SSXT_LayermodelInfo/")
     Call<ConnectedDevicesModel> getSXSTConnectedDevices(@Body JsonObject jsonObject);
+
+    @POST("SXST/ssxt_networkzoomtolayer/")
+    Call<ZoomToLayer> getSXSTNetworkZoomToLayer(@Body JsonObject jsonObject);
 }

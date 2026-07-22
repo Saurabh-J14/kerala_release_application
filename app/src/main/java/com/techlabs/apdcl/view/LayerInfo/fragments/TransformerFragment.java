@@ -4,41 +4,31 @@ import android.annotation.SuppressLint;
 import android.app.Dialog;
 import android.content.Context;
 import android.os.Bundle;
-import android.util.Log;
-import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.view.Window;
 import android.widget.ArrayAdapter;
-import android.widget.Button;
-import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 
-import com.airbnb.lottie.LottieAnimationView;
-import com.google.android.material.snackbar.Snackbar;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.techlabs.apdcl.R;
 import com.techlabs.apdcl.Utils.Args;
 import com.techlabs.apdcl.Utils.PrefManager;
 import com.techlabs.apdcl.Utils.ResponseDataUtils;
-import com.techlabs.apdcl.Utils.custom.ErrorPdfLogger;
 import com.techlabs.apdcl.databinding.DtinfoLayoutBinding;
-import com.techlabs.apdcl.view.LayerInfo.LineInfo.CableMoreInfoDialog;
-import com.techlabs.apdcl.view.LayerInfo.LineInfo.OverHeadMoreInfoDialog;
-import com.techlabs.apdcl.view.LayerInfo.LineInfo.UnbalanceMoreInfoDialog;
 import com.techlabs.apdcl.models.EquipmentModel;
 import com.techlabs.apdcl.models.del.UpdateDeviceModel;
 import com.techlabs.apdcl.models.device.Transformer;
 import com.techlabs.apdcl.retrofit.ApiInterface;
 import com.techlabs.apdcl.retrofit.RetrofitClient;
-
-import java.util.Objects;
+import com.techlabs.apdcl.view.LayerInfo.LineInfo.CableMoreInfoDialog;
+import com.techlabs.apdcl.view.LayerInfo.LineInfo.OverHeadMoreInfoDialog;
+import com.techlabs.apdcl.view.LayerInfo.LineInfo.UnbalanceMoreInfoDialog;
 
 import retrofit2.Call;
 import retrofit2.Callback;
@@ -86,6 +76,8 @@ public class TransformerFragment extends Fragment {
         prefManager = new PrefManager(mainContext);
 
         binding.btnLayout.setVisibility(View.GONE);
+        binding.sectionLayout.setVisibility(View.GONE);
+        binding.phaseLayout.setVisibility(View.GONE);
         binding.imgClose.setVisibility(View.GONE);
         binding.headerLayout.setVisibility(View.GONE);
         binding.dtInfoLayout.setVisibility(View.VISIBLE);
@@ -130,11 +122,12 @@ public class TransformerFragment extends Fragment {
         binding.okbtns.setOnClickListener(v -> checkDetails());
         binding.canclebtns.setOnClickListener(v -> dismiss());
 
-        Args.getIsTransformerValidate().observe(getViewLifecycleOwner(), aBoolean -> {
-            if (aBoolean) {
-                checkDetails();
-            }
-        });
+         Args.setIsTransformerValidate(false);
+         Args.getIsTransformerValidate().observe(getViewLifecycleOwner(), aBoolean -> {
+             if (aBoolean) {
+                 checkDetails();
+             }
+         });
 
         if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(mainContext)) {
             getTransformerDetails();
@@ -474,55 +467,68 @@ public class TransformerFragment extends Fragment {
             isCancel = true;
         }
 
-        if (binding.sectionTv.getText().toString().trim().isEmpty()) {
-            binding.sectionTv.setError("Section ID cannot be empty!");
-            focusView = binding.sectionTv;
-            isCancel = true;
-        }
+         if (binding.sectionLayout.getVisibility() != View.GONE && binding.sectionTv.getText().toString().trim().isEmpty()) {
+             binding.sectionTv.setError("Section ID cannot be empty!");
+             focusView = binding.sectionTv;
+             isCancel = true;
+         }
 
-        String status = "";
-        if (binding.statusSpinnersBar.getText().toString().trim().isEmpty()) {
-            binding.statusSpinnersBar.setError("Please select a status!");
-            focusView = binding.statusSpinnersBar;
-            isCancel = true;
-        } else {
-            status = binding.statusSpinnersBar.getText().toString().trim();
-            ArrayAdapter<?> statusAdapter = (ArrayAdapter<?>) binding.statusSpinnersBar.getAdapter();
-            boolean isValidStatus = false;
-            for (int i = 0; i < statusAdapter.getCount(); i++) {
-                if (status.equals(statusAdapter.getItem(i).toString())) {
-                    isValidStatus = true;
-                    break;
-                }
-            }
-            if (!isValidStatus) {
-                binding.statusSpinnersBar.setError("Invalid status selected!");
-                focusView = binding.statusSpinnersBar;
-                isCancel = true;
-            }
-        }
+         String status = "";
+         if (binding.statusSpinnersBar.getText().toString().trim().isEmpty()) {
+             binding.statusSpinnersBar.setError("Please select a status!");
+             focusView = binding.statusSpinnersBar;
+             isCancel = true;
+         } else {
+             status = binding.statusSpinnersBar.getText().toString().trim();
+             ArrayAdapter<?> statusAdapter = (ArrayAdapter<?>) binding.statusSpinnersBar.getAdapter();
+             boolean isValidStatus = false;
+             if (statusAdapter != null) {
+                 for (int i = 0; i < statusAdapter.getCount(); i++) {
+                     if (status.equals(statusAdapter.getItem(i).toString())) {
+                         isValidStatus = true;
+                         break;
+                     }
+                 }
+             }
+             if (status.equalsIgnoreCase("Connected") || status.equalsIgnoreCase("Disconnected") || status.equalsIgnoreCase("By Passed")) {
+                 isValidStatus = true;
+             }
+             if (!isValidStatus) {
+                 binding.statusSpinnersBar.setError("Invalid status selected!");
+                 focusView = binding.statusSpinnersBar;
+                 isCancel = true;
+             }
+         }
 
-        String id = "";
-        if (binding.dtIDSpinner.getText().toString().trim().isEmpty()) {
-            binding.dtIDSpinner.setError("Please select an ID!");
-            focusView = binding.dtIDSpinner;
-            isCancel = true;
-        } else {
-            id = binding.dtIDSpinner.getText().toString().trim();
-            ArrayAdapter<?> idAdapter = (ArrayAdapter<?>) binding.dtIDSpinner.getAdapter();
-            boolean isValidId = false;
-            for (int i = 0; i < idAdapter.getCount(); i++) {
-                if (id.equals(idAdapter.getItem(i).toString())) {
-                    isValidId = true;
-                    break;
-                }
-            }
-            if (!isValidId) {
-                binding.dtIDSpinner.setError("Invalid ID selected!");
-                focusView = binding.dtIDSpinner;
-                isCancel = true;
-            }
-        }
+         String id = "";
+         if (binding.dtIDSpinner.getText().toString().trim().isEmpty()) {
+             binding.dtIDSpinner.setError("Please select an ID!");
+             focusView = binding.dtIDSpinner;
+             isCancel = true;
+         } else {
+             id = binding.dtIDSpinner.getText().toString().trim();
+             ArrayAdapter<?> idAdapter = (ArrayAdapter<?>) binding.dtIDSpinner.getAdapter();
+             boolean isValidId = false;
+             if (idAdapter != null) {
+                 for (int i = 0; i < idAdapter.getCount(); i++) {
+                     if (id.equals(idAdapter.getItem(i).toString())) {
+                         isValidId = true;
+                         break;
+                     }
+                 }
+             }
+             if (id.equals(currentLineId)) {
+                 isValidId = true;
+             }
+             if (!isValidId && idAdapter == null) {
+                 isValidId = !id.isEmpty();
+             }
+             if (!isValidId) {
+                 binding.dtIDSpinner.setError("Invalid ID selected!");
+                 focusView = binding.dtIDSpinner;
+                 isCancel = true;
+             }
+         }
 
         if (isCancel) {
             focusView.requestFocus();
@@ -601,19 +607,18 @@ public class TransformerFragment extends Fragment {
 
     private void sendLocationUpdate(ApiInterface apiInterface) {
         JsonObject locationObj = new JsonObject();
-        locationObj.addProperty("id", sxstId);
+        try {
+            locationObj.addProperty("id", Integer.parseInt(sxstId));
+        } catch (NumberFormatException e) {
+            locationObj.addProperty("id", sxstId);
+        }
 
         JsonObject sectionObj = new JsonObject();
         sectionObj.addProperty("SectionId", binding.sectionTv.getText().toString().trim());
         sectionObj.addProperty("NetworkId", networkId);
 
-        JsonObject devObj = new JsonObject();
-        devObj.addProperty("DeviceNumber", deviceNumber);
-        devObj.addProperty("DeviceType", deviceType);
-        devObj.addProperty("NetworkId", networkId);
-
         String selectedLocation = binding.spLengthTv.getText().toString().trim();
-        String locationVal = "0";
+        String locationVal;
         if (selectedLocation.contains("From")) {
             locationVal = "1";
         } else if (selectedLocation.contains("To")) {
@@ -621,6 +626,10 @@ public class TransformerFragment extends Fragment {
         } else {
             locationVal = "0";
         }
+
+        JsonObject devObj = new JsonObject();
+        devObj.addProperty("DeviceNumber", deviceNumber);
+        devObj.addProperty("DeviceType", "Transformer");
         devObj.addProperty("Location", locationVal);
 
         JsonArray deviceArray = new JsonArray();
@@ -635,15 +644,15 @@ public class TransformerFragment extends Fragment {
 
         locationObj.add("Data", dataArray);
 
-        Call<UpdateDeviceModel> locCall = apiInterface.getSXSTDeviceUpdate(locationObj);
-        locCall.enqueue(new Callback<UpdateDeviceModel>() {
+        Call<JsonObject> locCall = apiInterface.getNetworkData("SXST/ssxt_NewConnectionData/", locationObj);
+        locCall.enqueue(new Callback<JsonObject>() {
             @Override
-            public void onResponse(@NonNull Call<UpdateDeviceModel> call, @NonNull Response<UpdateDeviceModel> response) {
+            public void onResponse(@NonNull Call<JsonObject> call, @NonNull Response<JsonObject> response) {
                 Toast.makeText(mainContext, "Device and location updated successfully", Toast.LENGTH_LONG).show();
                 dismiss();
             }
             @Override
-            public void onFailure(@NonNull Call<UpdateDeviceModel> call, @NonNull Throwable t) {
+            public void onFailure(@NonNull Call<JsonObject> call, @NonNull Throwable t) {
                 Toast.makeText(mainContext, "Location update failed: " + t.getMessage(), Toast.LENGTH_SHORT).show();
                 dismiss();
             }

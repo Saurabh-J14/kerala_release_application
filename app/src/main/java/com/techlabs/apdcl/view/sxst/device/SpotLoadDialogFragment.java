@@ -28,6 +28,7 @@ import com.techlabs.apdcl.databinding.FragmentSpotLoadDialogBinding;
 import com.techlabs.apdcl.view.sxst.AddCustomerInfoDialog;
 
 import java.util.List;
+import java.util.Locale;
 import java.util.concurrent.Executors;
 
 public class SpotLoadDialogFragment extends Fragment {
@@ -42,10 +43,14 @@ public class SpotLoadDialogFragment extends Fragment {
     private String loadType;
     private AppDatabase appDatabase;
 
-    public SpotLoadDialogFragment(String phaseType, String phase, int location) {
+    private String uploadId;
+    private List<CustomerData> currentCustomerList;
+
+    public SpotLoadDialogFragment(String phaseType, String phase, int location, String uploadId) {
         this.phaseType = phaseType;
         this.phase = phase;
         this.location = location;
+        this.uploadId = uploadId;
     }
 
     @Override
@@ -125,7 +130,7 @@ public class SpotLoadDialogFragment extends Fragment {
         binding.customDetails.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                addCustomerInfoDialog = new AddCustomerInfoDialog(requireActivity(), phaseType, phase, loadType);
+                addCustomerInfoDialog = new AddCustomerInfoDialog(requireActivity(), phaseType, phase, loadType, uploadId);
                 addCustomerInfoDialog.setCancelable(false);
                 addCustomerInfoDialog.setOnDismissListener(dialog -> {
                     getCustomerData();
@@ -167,48 +172,64 @@ public class SpotLoadDialogFragment extends Fragment {
     @SuppressLint("DefaultLocale")
     private void updateUi(List<CustomerData> dataList) {
         if (dataList == null || dataList.isEmpty()) return;
+        this.currentCustomerList = dataList;
+
+        String selectedFormat = "kW & PF";
+        if (binding.formatSpinnerBar.getSelectedItem() != null) {
+            selectedFormat = binding.formatSpinnerBar.getSelectedItem().toString();
+        }
+        getDataFormat(selectedFormat);
+    }
+
+    private double[] getValues(double kw, double pf, String selectedFormat) {
+        double displayRealPower = kw;
+        double displayPowerFactorOrKVar = pf;
+
+        if ("kVA & PF".equalsIgnoreCase(selectedFormat)) {
+            displayRealPower = pf > 0 ? (kw * 100.0) / pf : 0.0;
+            displayPowerFactorOrKVar = pf;
+        } else if ("kW & kVAr".equalsIgnoreCase(selectedFormat)) {
+            double kva = pf > 0 ? (kw * 100.0) / pf : 0.0;
+            displayRealPower = kw;
+            displayPowerFactorOrKVar = Math.sqrt(Math.max(0.0, (kva * kva) - (kw * kw)));
+        } else { // "kW & PF"
+            displayRealPower = kw;
+            displayPowerFactorOrKVar = pf;
+        }
+
+        return new double[]{displayRealPower, displayPowerFactorOrKVar};
+    }
+
+    @SuppressLint("DefaultLocale")
+    private void getDataFormat(String selectedFormat) {
+        if (currentCustomerList == null || currentCustomerList.isEmpty()) return;
+
         double threePhaseRealPower = 0.0;
         double threePhaseTotalPowerFactor = 0.0;
-        double threePhaseConsumption = 0.0;
         double threePhaseConnectedCapacity = 0.0;
-        double threePhaseCustomer = 00;
+        double threePhaseCustomer = 0.0;
         double powerFactorCount = 0;
 
-        if (dataList.get(0).phaseType.equalsIgnoreCase("ThreePhase")) {
+        if (currentCustomerList.get(0).phaseType.equalsIgnoreCase("ThreePhase")) {
             binding.singlePhaseCheckedLayout.setVisibility(View.GONE);
             binding.threePhaseCheckedLayout.setVisibility(View.VISIBLE);
 
-            threePhaseRealPower = 0.0;
-            threePhaseTotalPowerFactor = 0.0;
-            threePhaseConnectedCapacity = 0.0;
-            threePhaseCustomer = 0.0;
-            powerFactorCount = 0;
+            for (int i = 0; i < currentCustomerList.size(); i++) {
+                JsonObject kwObject = currentCustomerList.get(i).getActualKWObject();
+                JsonObject pfObject = currentCustomerList.get(i).getActualPfObject();
+                JsonObject kVaObject = currentCustomerList.get(i).getConnKVAObject();
+                JsonObject custObject = currentCustomerList.get(i).getCustNoObject();
 
-            for (int i = 0; i < dataList.size(); i++) {
-
-                JsonObject kwObject = dataList.get(i).getActualKWObject();
-                JsonObject pfObject = dataList.get(i).getActualPfObject();
-                JsonObject kVaObject = dataList.get(i).getConnKVAObject();
-                JsonObject custObject = dataList.get(i).getCustNoObject();
-
-                // Total kW
                 threePhaseRealPower += getSafeDouble(kwObject, "7");
-
-                // Average PF
                 double pf = getSafeDouble(pfObject, "7");
                 if (pf > 0) {
                     threePhaseTotalPowerFactor += pf;
                     powerFactorCount++;
                 }
-
-                // Total Connected Capacity
                 threePhaseConnectedCapacity += getSafeDouble(kVaObject, "7");
-
-                // Total Customers
                 threePhaseCustomer += getSafeDouble(custObject, "7");
             }
 
-//            double averagePowerFactor = powerFactorCount > 0 ? threePhaseTotalPowerFactor / powerFactorCount : 0.0;
             double overallPF = getCalculation(
                     new double[]{threePhaseRealPower},
                     new double[]{powerFactorCount > 0
@@ -216,10 +237,12 @@ public class SpotLoadDialogFragment extends Fragment {
                             : 0.0}
             );
 
-            binding.threePhaseRealPowerTvEdt.setText(String.format("%.3f", threePhaseRealPower));
-            binding.threePhasePowerFactorEdt.setText(String.format("%.3f", overallPF));
-            binding.spConnectedCapacityEdt.setText(String.format("%.3f", threePhaseConnectedCapacity));
-            binding.spCustomersEdt.setText(String.format("%.0f", threePhaseCustomer));
+            double[] displayVals = getValues(threePhaseRealPower, overallPF, selectedFormat);
+
+            binding.threePhaseRealPowerTvEdt.setText(String.format(Locale.US, "%.3f", displayVals[0]));
+            binding.threePhasePowerFactorEdt.setText(String.format(Locale.US, "%.3f", displayVals[1]));
+            binding.spConnectedCapacityEdt.setText(String.format(Locale.US, "%.3f", threePhaseConnectedCapacity));
+            binding.spCustomersEdt.setText(String.format(Locale.US, "%.0f", threePhaseCustomer));
         } else {
             binding.singlePhaseCheckedLayout.setVisibility(View.VISIBLE);
             binding.threePhaseCheckedLayout.setVisibility(View.GONE);
@@ -228,40 +251,37 @@ public class SpotLoadDialogFragment extends Fragment {
                 double aPF = 0.0;
                 double aConnKva = 0.0;
                 double aCust = 0.0;
-
                 powerFactorCount = 0;
 
-                for (int i = 0; i < dataList.size(); i++) {
-                    JsonObject kwObject = dataList.get(i).getActualKWObject();
-                    JsonObject pfObject = dataList.get(i).getActualPfObject();
-                    JsonObject kVaObject = dataList.get(i).getConnKVAObject();
-                    JsonObject custObject = dataList.get(i).getCustNoObject();
+                for (int i = 0; i < currentCustomerList.size(); i++) {
+                    JsonObject kwObject = currentCustomerList.get(i).getActualKWObject();
+                    JsonObject pfObject = currentCustomerList.get(i).getActualPfObject();
+                    JsonObject kVaObject = currentCustomerList.get(i).getConnKVAObject();
+                    JsonObject custObject = currentCustomerList.get(i).getCustNoObject();
 
                     aKw += getSafeDouble(kwObject, "1");
-//                    aPF += getSafeDouble(pfObject, "1");
-//                    powerFactorCount++;
                     double pf = getSafeDouble(pfObject, "1");
                     if (pf > 0) {
                         aPF += pf;
                         powerFactorCount++;
                     }
-
                     aConnKva += getSafeDouble(kVaObject, "1");
                     aCust += getSafeDouble(custObject, "1");
                 }
 
                 double averagePF = powerFactorCount > 0 ? aPF / powerFactorCount : 0.0;
+                double[] displayVals = getValues(aKw, averagePF, selectedFormat);
 
-                binding.singlePhaseRealPowerAEdt.setText(String.valueOf(aKw));
-                binding.singlePhaseRealPowerTotalEdt.setText(String.valueOf(aKw));
+                binding.singlePhaseRealPowerAEdt.setText(String.format(Locale.US, "%.3f", displayVals[0]));
+                binding.singlePhaseRealPowerTotalEdt.setText(String.format(Locale.US, "%.3f", displayVals[0]));
 
-                binding.singlePhasePowerFactorAEdt.setText(String.format("%.3f", averagePF));
-                binding.singlePhasePowerFactorTotalEdt.setText(String.format("%.3f", averagePF));
+                binding.singlePhasePowerFactorAEdt.setText(String.format(Locale.US, "%.3f", displayVals[1]));
+                binding.singlePhasePowerFactorTotalEdt.setText(String.format(Locale.US, "%.3f", displayVals[1]));
 
-                binding.ccAEdt.setText(String.valueOf(aConnKva));
-                binding.connectedCapacityTotalEdt.setText(String.valueOf(aConnKva));
-                binding.customerAEdt.setText(String.valueOf(aCust));
-                binding.customerTotalTv.setText(String.valueOf(aCust));
+                binding.ccAEdt.setText(String.format(Locale.US, "%.3f", aConnKva));
+                binding.connectedCapacityTotalEdt.setText(String.format(Locale.US, "%.3f", aConnKva));
+                binding.customerAEdt.setText(String.format(Locale.US, "%.0f", aCust));
+                binding.customerTotalTv.setText(String.format(Locale.US, "%.0f", aCust));
             } else if (phase.equalsIgnoreCase("2")) {
                 double bKw = 0.0;
                 double bPF = 0.0;
@@ -269,78 +289,73 @@ public class SpotLoadDialogFragment extends Fragment {
                 double bCust = 0.0;
                 powerFactorCount = 0;
 
-                for (int i = 0; i < dataList.size(); i++) {
-                    JsonObject kwObject = dataList.get(i).getActualKWObject();
-                    JsonObject pfObject = dataList.get(i).getActualPfObject();
-                    JsonObject kVaObject = dataList.get(i).getConnKVAObject();
-                    JsonObject custObject = dataList.get(i).getCustNoObject();
+                for (int i = 0; i < currentCustomerList.size(); i++) {
+                    JsonObject kwObject = currentCustomerList.get(i).getActualKWObject();
+                    JsonObject pfObject = currentCustomerList.get(i).getActualPfObject();
+                    JsonObject kVaObject = currentCustomerList.get(i).getConnKVAObject();
+                    JsonObject custObject = currentCustomerList.get(i).getCustNoObject();
 
                     bKw += getSafeDouble(kwObject, "2");
-//                    bPF += getSafeDouble(pfObject, "2");
-//                    powerFactorCount++;
                     double pf = getSafeDouble(pfObject, "2");
                     if (pf > 0) {
                         bPF += pf;
                         powerFactorCount++;
                     }
-
                     bConnKva += getSafeDouble(kVaObject, "2");
                     bCust += getSafeDouble(custObject, "2");
                 }
 
                 double averagePF = powerFactorCount > 0 ? bPF / powerFactorCount : 0.0;
+                double[] displayVals = getValues(bKw, averagePF, selectedFormat);
 
-                binding.singlePhaseRealPowerBEdt.setText(String.valueOf(bKw));
-                binding.singlePhaseRealPowerTotalEdt.setText(String.valueOf(bKw));
+                binding.singlePhaseRealPowerBEdt.setText(String.format(Locale.US, "%.3f", displayVals[0]));
+                binding.singlePhaseRealPowerTotalEdt.setText(String.format(Locale.US, "%.3f", displayVals[0]));
 
-                binding.singlePhasePowerFactorBEdt.setText(String.format("%.3f", averagePF));
-                binding.singlePhasePowerFactorTotalEdt.setText(String.format("%.3f", averagePF));
+                binding.singlePhasePowerFactorBEdt.setText(String.format(Locale.US, "%.3f", displayVals[1]));
+                binding.singlePhasePowerFactorTotalEdt.setText(String.format(Locale.US, "%.3f", displayVals[1]));
 
-                binding.ccBEdt.setText(String.valueOf(bConnKva));
-                binding.connectedCapacityTotalEdt.setText(String.valueOf(bConnKva));
+                binding.ccBEdt.setText(String.format(Locale.US, "%.3f", bConnKva));
+                binding.connectedCapacityTotalEdt.setText(String.format(Locale.US, "%.3f", bConnKva));
 
-                binding.customerBEdt.setText(String.valueOf(bCust));
-                binding.customerTotalTv.setText(String.valueOf(bCust));
+                binding.customerBEdt.setText(String.format(Locale.US, "%.0f", bCust));
+                binding.customerTotalTv.setText(String.format(Locale.US, "%.0f", bCust));
             } else if (phase.equalsIgnoreCase("3")) {
                 double cKw = 0.0;
                 double cPF = 0.0;
                 double cConnKva = 0.0;
                 double cCust = 0.0;
-
                 powerFactorCount = 0;
 
-                for (int i = 0; i < dataList.size(); i++) {
-                    JsonObject kwObject = dataList.get(i).getActualKWObject();
-                    JsonObject pfObject = dataList.get(i).getActualPfObject();
-                    JsonObject kVaObject = dataList.get(i).getConnKVAObject();
-                    JsonObject custObject = dataList.get(i).getCustNoObject();
+                for (int i = 0; i < currentCustomerList.size(); i++) {
+                    JsonObject kwObject = currentCustomerList.get(i).getActualKWObject();
+                    JsonObject pfObject = currentCustomerList.get(i).getActualPfObject();
+                    JsonObject kVaObject = currentCustomerList.get(i).getConnKVAObject();
+                    JsonObject custObject = currentCustomerList.get(i).getCustNoObject();
 
                     cKw += getSafeDouble(kwObject, "3");
-//                    cPF += getSafeDouble(pfObject, "3");
-//                    powerFactorCount++;
                     double pf = getSafeDouble(pfObject, "3");
                     if (pf > 0) {
                         cPF += pf;
                         powerFactorCount++;
                     }
-
                     cConnKva += getSafeDouble(kVaObject, "3");
                     cCust += getSafeDouble(custObject, "3");
                 }
 
                 double averagePF = powerFactorCount > 0 ? cPF / powerFactorCount : 0.0;
+                double[] displayVals = getValues(cKw, averagePF, selectedFormat);
 
-                binding.singlePhaseRealPowerCEdt.setText(String.valueOf(cKw));
-                binding.singlePhaseRealPowerTotalEdt.setText(String.valueOf(cKw));
+                binding.singlePhaseRealPowerCEdt.setText(String.format(Locale.US, "%.3f", displayVals[0]));
+                binding.singlePhaseRealPowerTotalEdt.setText(String.format(Locale.US, "%.3f", displayVals[0]));
 
-                binding.singlePhasePowerFactorCEdt.setText(String.format("%.3f", averagePF));
-                binding.singlePhasePowerFactorTotalEdt.setText(String.format("%.3f", averagePF));
+                binding.singlePhasePowerFactorCEdt.setText(String.format(Locale.US, "%.3f", displayVals[1]));
+                binding.singlePhasePowerFactorTotalEdt.setText(String.format(Locale.US, "%.3f", displayVals[1]));
 
-                binding.ccCEdt.setText(String.valueOf(cConnKva));
-                binding.connectedCapacityTotalEdt.setText(String.valueOf(cConnKva));
+                binding.ccCEdt.setText(String.format(Locale.US, "%.3f", cConnKva));
+                binding.connectedCapacityTotalEdt.setText(String.format(Locale.US, "%.3f", cConnKva));
 
-                binding.customerCEdt.setText(String.valueOf(cCust));
-                binding.customerTotalTv.setText(String.valueOf(cCust));
+                binding.customerCEdt.setText(String.format(Locale.US, "%.0f", cCust));
+                binding.customerTotalTv.setText(String.format(Locale.US, "%.0f", cCust));
             } else if (phase.equalsIgnoreCase("4")) {
                 double aKw = 0.0;
                 double bKw = 0.0;
@@ -350,14 +365,13 @@ public class SpotLoadDialogFragment extends Fragment {
                 double bConnKva = 0.0;
                 double aCust = 0.0;
                 double bCust = 0.0;
-
                 powerFactorCount = 0;
 
-                for (int i = 0; i < dataList.size(); i++) {
-                    JsonObject kwObject = dataList.get(i).getActualKWObject();
-                    JsonObject pfObject = dataList.get(i).getActualPfObject();
-                    JsonObject kVaObject = dataList.get(i).getConnKVAObject();
-                    JsonObject custObject = dataList.get(i).getCustNoObject();
+                for (int i = 0; i < currentCustomerList.size(); i++) {
+                    JsonObject kwObject = currentCustomerList.get(i).getActualKWObject();
+                    JsonObject pfObject = currentCustomerList.get(i).getActualPfObject();
+                    JsonObject kVaObject = currentCustomerList.get(i).getConnKVAObject();
+                    JsonObject custObject = currentCustomerList.get(i).getCustNoObject();
 
                     aKw += getSafeDouble(kwObject, "1");
                     bKw += getSafeDouble(kwObject, "2");
@@ -374,27 +388,30 @@ public class SpotLoadDialogFragment extends Fragment {
 
                 double avgAPF = powerFactorCount > 0 ? aPF / powerFactorCount : 0.0;
                 double avgBPF = powerFactorCount > 0 ? bPF / powerFactorCount : 0.0;
-//                double avgTotalPF = (avgAPF + avgBPF) / 2.0;
                 double overallPF = getCalculation(
                         new double[]{aKw, bKw},
                         new double[]{avgAPF, avgBPF}
                 );
 
-                binding.singlePhaseRealPowerAEdt.setText(String.valueOf(aKw));
-                binding.singlePhaseRealPowerBEdt.setText(String.valueOf(bKw));
-                binding.singlePhaseRealPowerTotalEdt.setText(String.valueOf(aKw + bKw));
+                double[] aVals = getValues(aKw, avgAPF, selectedFormat);
+                double[] bVals = getValues(bKw, avgBPF, selectedFormat);
+                double[] totalVals = getValues(aKw + bKw, overallPF, selectedFormat);
 
-                binding.singlePhasePowerFactorAEdt.setText(String.format("%.3f", avgAPF));
-                binding.singlePhasePowerFactorBEdt.setText(String.format("%.3f", avgBPF));
-                binding.singlePhasePowerFactorTotalEdt.setText(String.format("%.3f", overallPF));
+                binding.singlePhaseRealPowerAEdt.setText(String.format(Locale.US, "%.3f", aVals[0]));
+                binding.singlePhaseRealPowerBEdt.setText(String.format(Locale.US, "%.3f", bVals[0]));
+                binding.singlePhaseRealPowerTotalEdt.setText(String.format(Locale.US, "%.3f", totalVals[0]));
 
-                binding.ccAEdt.setText(String.valueOf(aConnKva));
-                binding.ccBEdt.setText(String.valueOf(bConnKva));
-                binding.connectedCapacityTotalEdt.setText(String.valueOf(aConnKva + bConnKva));
+                binding.singlePhasePowerFactorAEdt.setText(String.format(Locale.US, "%.3f", aVals[1]));
+                binding.singlePhasePowerFactorBEdt.setText(String.format(Locale.US, "%.3f", bVals[1]));
+                binding.singlePhasePowerFactorTotalEdt.setText(String.format(Locale.US, "%.3f", totalVals[1]));
 
-                binding.customerAEdt.setText(String.valueOf(aCust));
-                binding.customerBEdt.setText(String.valueOf(bCust));
-                binding.customerTotalTv.setText(String.valueOf(aCust + bCust));
+                binding.ccAEdt.setText(String.format(Locale.US, "%.3f", aConnKva));
+                binding.ccBEdt.setText(String.format(Locale.US, "%.3f", bConnKva));
+                binding.connectedCapacityTotalEdt.setText(String.format(Locale.US, "%.3f", aConnKva + bConnKva));
+
+                binding.customerAEdt.setText(String.format(Locale.US, "%.0f", aCust));
+                binding.customerBEdt.setText(String.format(Locale.US, "%.0f", bCust));
+                binding.customerTotalTv.setText(String.format(Locale.US, "%.0f", aCust + bCust));
             } else if (phase.equalsIgnoreCase("5")) {
                 double aKw = 0.0;
                 double cKw = 0.0;
@@ -404,14 +421,13 @@ public class SpotLoadDialogFragment extends Fragment {
                 double cConnKva = 0.0;
                 double aCust = 0.0;
                 double cCust = 0.0;
-
                 powerFactorCount = 0;
 
-                for (int i = 0; i < dataList.size(); i++) {
-                    JsonObject kwObject = dataList.get(i).getActualKWObject();
-                    JsonObject pfObject = dataList.get(i).getActualPfObject();
-                    JsonObject kVaObject = dataList.get(i).getConnKVAObject();
-                    JsonObject custObject = dataList.get(i).getCustNoObject();
+                for (int i = 0; i < currentCustomerList.size(); i++) {
+                    JsonObject kwObject = currentCustomerList.get(i).getActualKWObject();
+                    JsonObject pfObject = currentCustomerList.get(i).getActualPfObject();
+                    JsonObject kVaObject = currentCustomerList.get(i).getConnKVAObject();
+                    JsonObject custObject = currentCustomerList.get(i).getCustNoObject();
 
                     aKw += getSafeDouble(kwObject, "1");
                     cKw += getSafeDouble(kwObject, "3");
@@ -429,27 +445,30 @@ public class SpotLoadDialogFragment extends Fragment {
 
                 double avgAPF = powerFactorCount > 0 ? aPF / powerFactorCount : 0.0;
                 double avgCPF = powerFactorCount > 0 ? cPF / powerFactorCount : 0.0;
-//                double avgTotalPF = (avgAPF + avgCPF) / 2.0;
                 double overallPF = getCalculation(
                         new double[]{aKw, cKw},
                         new double[]{avgAPF, avgCPF}
                 );
 
-                binding.singlePhaseRealPowerAEdt.setText(String.valueOf(aKw));
-                binding.singlePhaseRealPowerCEdt.setText(String.valueOf(cKw));
-                binding.singlePhaseRealPowerTotalEdt.setText(String.valueOf(aKw + cKw));
+                double[] aVals = getValues(aKw, avgAPF, selectedFormat);
+                double[] cVals = getValues(cKw, avgCPF, selectedFormat);
+                double[] totalVals = getValues(aKw + cKw, overallPF, selectedFormat);
 
-                binding.singlePhasePowerFactorAEdt.setText(String.format("%.3f", avgAPF));
-                binding.singlePhasePowerFactorCEdt.setText(String.format("%.3f", avgCPF));
-                binding.singlePhasePowerFactorTotalEdt.setText(String.format("%.3f", overallPF));
+                binding.singlePhaseRealPowerAEdt.setText(String.format(Locale.US, "%.3f", aVals[0]));
+                binding.singlePhaseRealPowerCEdt.setText(String.format(Locale.US, "%.3f", cVals[0]));
+                binding.singlePhaseRealPowerTotalEdt.setText(String.format(Locale.US, "%.3f", totalVals[0]));
 
-                binding.ccAEdt.setText(String.valueOf(aConnKva));
-                binding.ccCEdt.setText(String.valueOf(cConnKva));
-                binding.connectedCapacityTotalEdt.setText(String.valueOf(aConnKva + cConnKva));
+                binding.singlePhasePowerFactorAEdt.setText(String.format(Locale.US, "%.3f", aVals[1]));
+                binding.singlePhasePowerFactorCEdt.setText(String.format(Locale.US, "%.3f", cVals[1]));
+                binding.singlePhasePowerFactorTotalEdt.setText(String.format(Locale.US, "%.3f", totalVals[1]));
 
-                binding.customerAEdt.setText(String.valueOf(aCust));
-                binding.customerCEdt.setText(String.valueOf(cCust));
-                binding.customerTotalTv.setText(String.valueOf(aCust + cCust));
+                binding.ccAEdt.setText(String.format(Locale.US, "%.3f", aConnKva));
+                binding.ccCEdt.setText(String.format(Locale.US, "%.3f", cConnKva));
+                binding.connectedCapacityTotalEdt.setText(String.format(Locale.US, "%.3f", aConnKva + cConnKva));
+
+                binding.customerAEdt.setText(String.format(Locale.US, "%.0f", aCust));
+                binding.customerCEdt.setText(String.format(Locale.US, "%.0f", cCust));
+                binding.customerTotalTv.setText(String.format(Locale.US, "%.0f", aCust + cCust));
             } else if (phase.equalsIgnoreCase("6")) {
                 double bKw = 0.0;
                 double cKw = 0.0;
@@ -459,14 +478,13 @@ public class SpotLoadDialogFragment extends Fragment {
                 double cConnKva = 0.0;
                 double bCust = 0.0;
                 double cCust = 0.0;
-
                 powerFactorCount = 0;
 
-                for (int i = 0; i < dataList.size(); i++) {
-                    JsonObject kwObject = dataList.get(i).getActualKWObject();
-                    JsonObject pfObject = dataList.get(i).getActualPfObject();
-                    JsonObject kVaObject = dataList.get(i).getConnKVAObject();
-                    JsonObject custObject = dataList.get(i).getCustNoObject();
+                for (int i = 0; i < currentCustomerList.size(); i++) {
+                    JsonObject kwObject = currentCustomerList.get(i).getActualKWObject();
+                    JsonObject pfObject = currentCustomerList.get(i).getActualPfObject();
+                    JsonObject kVaObject = currentCustomerList.get(i).getConnKVAObject();
+                    JsonObject custObject = currentCustomerList.get(i).getCustNoObject();
 
                     bKw += getSafeDouble(kwObject, "2");
                     cKw += getSafeDouble(kwObject, "3");
@@ -484,27 +502,30 @@ public class SpotLoadDialogFragment extends Fragment {
 
                 double avgBPF = powerFactorCount > 0 ? bPF / powerFactorCount : 0.0;
                 double avgCPF = powerFactorCount > 0 ? cPF / powerFactorCount : 0.0;
-//                double avgTotalPF = (avgBPF + avgCPF) / 2.0;
                 double overallPF = getCalculation(
                         new double[]{bKw, cKw},
                         new double[]{avgBPF, avgCPF}
                 );
 
-                binding.singlePhaseRealPowerBEdt.setText(String.valueOf(bKw));
-                binding.singlePhaseRealPowerCEdt.setText(String.valueOf(cKw));
-                binding.singlePhaseRealPowerTotalEdt.setText(String.valueOf(bKw + cKw));
+                double[] bVals = getValues(bKw, avgBPF, selectedFormat);
+                double[] cVals = getValues(cKw, avgCPF, selectedFormat);
+                double[] totalVals = getValues(bKw + cKw, overallPF, selectedFormat);
 
-                binding.singlePhasePowerFactorBEdt.setText(String.format("%.3f", avgBPF));
-                binding.singlePhasePowerFactorCEdt.setText(String.format("%.3f", avgCPF));
-                binding.singlePhasePowerFactorTotalEdt.setText(String.format("%.3f", overallPF));
+                binding.singlePhaseRealPowerBEdt.setText(String.format(Locale.US, "%.3f", bVals[0]));
+                binding.singlePhaseRealPowerCEdt.setText(String.format(Locale.US, "%.3f", cVals[0]));
+                binding.singlePhaseRealPowerTotalEdt.setText(String.format(Locale.US, "%.3f", totalVals[0]));
 
-                binding.ccBEdt.setText(String.valueOf(bConnKva));
-                binding.ccCEdt.setText(String.valueOf(cConnKva));
-                binding.connectedCapacityTotalEdt.setText(String.valueOf(bConnKva + cConnKva));
+                binding.singlePhasePowerFactorBEdt.setText(String.format(Locale.US, "%.3f", bVals[1]));
+                binding.singlePhasePowerFactorCEdt.setText(String.format(Locale.US, "%.3f", cVals[1]));
+                binding.singlePhasePowerFactorTotalEdt.setText(String.format(Locale.US, "%.3f", totalVals[1]));
 
-                binding.customerBEdt.setText(String.valueOf(bCust));
-                binding.customerCEdt.setText(String.valueOf(cCust));
-                binding.customerTotalTv.setText(String.valueOf(bCust + cCust));
+                binding.ccBEdt.setText(String.format(Locale.US, "%.3f", bConnKva));
+                binding.ccCEdt.setText(String.format(Locale.US, "%.3f", cConnKva));
+                binding.connectedCapacityTotalEdt.setText(String.format(Locale.US, "%.3f", bConnKva + cConnKva));
+
+                binding.customerBEdt.setText(String.format(Locale.US, "%.0f", bCust));
+                binding.customerCEdt.setText(String.format(Locale.US, "%.0f", cCust));
+                binding.customerTotalTv.setText(String.format(Locale.US, "%.0f", bCust + cCust));
             } else {
                 double aKw = 0.0;
                 double bKw = 0.0;
@@ -518,14 +539,13 @@ public class SpotLoadDialogFragment extends Fragment {
                 double aCust = 0.0;
                 double bCust = 0.0;
                 double cCust = 0.0;
-
                 powerFactorCount = 0;
 
-                for (int i = 0; i < dataList.size(); i++) {
-                    JsonObject kwObject = dataList.get(i).getActualKWObject();
-                    JsonObject pfObject = dataList.get(i).getActualPfObject();
-                    JsonObject kVaObject = dataList.get(i).getConnKVAObject();
-                    JsonObject custObject = dataList.get(i).getCustNoObject();
+                for (int i = 0; i < currentCustomerList.size(); i++) {
+                    JsonObject kwObject = currentCustomerList.get(i).getActualKWObject();
+                    JsonObject pfObject = currentCustomerList.get(i).getActualPfObject();
+                    JsonObject kVaObject = currentCustomerList.get(i).getConnKVAObject();
+                    JsonObject custObject = currentCustomerList.get(i).getCustNoObject();
 
                     aKw += getSafeDouble(kwObject, "1");
                     bKw += getSafeDouble(kwObject, "2");
@@ -548,31 +568,35 @@ public class SpotLoadDialogFragment extends Fragment {
                 double avgAPF = powerFactorCount > 0 ? aPF / powerFactorCount : 0.0;
                 double avgBPF = powerFactorCount > 0 ? bPF / powerFactorCount : 0.0;
                 double avgCPF = powerFactorCount > 0 ? cPF / powerFactorCount : 0.0;
-//                double avgTotalPF = (avgAPF + avgBPF + avgCPF) / 3.0;
                 double overallPF = getCalculation(
                         new double[]{aKw, bKw, cKw},
                         new double[]{avgAPF, avgBPF, avgCPF}
                 );
 
-                binding.singlePhaseRealPowerAEdt.setText(String.valueOf(aKw));
-                binding.singlePhaseRealPowerBEdt.setText(String.valueOf(bKw));
-                binding.singlePhaseRealPowerCEdt.setText(String.valueOf(cKw));
-                binding.singlePhaseRealPowerTotalEdt.setText(String.valueOf(aKw + bKw + cKw));
+                double[] aVals = getValues(aKw, avgAPF, selectedFormat);
+                double[] bVals = getValues(bKw, avgBPF, selectedFormat);
+                double[] cVals = getValues(cKw, avgCPF, selectedFormat);
+                double[] totalVals = getValues(aKw + bKw + cKw, overallPF, selectedFormat);
 
-                binding.singlePhasePowerFactorAEdt.setText(String.format("%.3f", avgAPF));
-                binding.singlePhasePowerFactorBEdt.setText(String.format("%.3f", avgBPF));
-                binding.singlePhasePowerFactorCEdt.setText(String.format("%.3f", avgCPF));
-                binding.singlePhasePowerFactorTotalEdt.setText(String.format("%.3f", overallPF));
+                binding.singlePhaseRealPowerAEdt.setText(String.format(Locale.US, "%.3f", aVals[0]));
+                binding.singlePhaseRealPowerBEdt.setText(String.format(Locale.US, "%.3f", bVals[0]));
+                binding.singlePhaseRealPowerCEdt.setText(String.format(Locale.US, "%.3f", cVals[0]));
+                binding.singlePhaseRealPowerTotalEdt.setText(String.format(Locale.US, "%.3f", totalVals[0]));
 
-                binding.ccAEdt.setText(String.valueOf(aConnKva));
-                binding.ccBEdt.setText(String.valueOf(bConnKva));
-                binding.ccCEdt.setText(String.valueOf(cConnKva));
-                binding.connectedCapacityTotalEdt.setText(String.valueOf(aConnKva + bConnKva + cConnKva));
+                binding.singlePhasePowerFactorAEdt.setText(String.format(Locale.US, "%.3f", aVals[1]));
+                binding.singlePhasePowerFactorBEdt.setText(String.format(Locale.US, "%.3f", bVals[1]));
+                binding.singlePhasePowerFactorCEdt.setText(String.format(Locale.US, "%.3f", cVals[1]));
+                binding.singlePhasePowerFactorTotalEdt.setText(String.format(Locale.US, "%.3f", totalVals[1]));
 
-                binding.customerAEdt.setText(String.valueOf(aCust));
-                binding.customerBEdt.setText(String.valueOf(bCust));
-                binding.customerCEdt.setText(String.valueOf(cCust));
-                binding.customerTotalTv.setText(String.valueOf(aCust + bCust + cCust));
+                binding.ccAEdt.setText(String.format(Locale.US, "%.3f", aConnKva));
+                binding.ccBEdt.setText(String.format(Locale.US, "%.3f", bConnKva));
+                binding.ccCEdt.setText(String.format(Locale.US, "%.3f", cConnKva));
+                binding.connectedCapacityTotalEdt.setText(String.format(Locale.US, "%.3f", aConnKva + bConnKva + cConnKva));
+
+                binding.customerAEdt.setText(String.format(Locale.US, "%.0f", aCust));
+                binding.customerBEdt.setText(String.format(Locale.US, "%.0f", bCust));
+                binding.customerCEdt.setText(String.format(Locale.US, "%.0f", cCust));
+                binding.customerTotalTv.setText(String.format(Locale.US, "%.0f", aCust + bCust + cCust));
             }
         }
     }
@@ -616,20 +640,20 @@ public class SpotLoadDialogFragment extends Fragment {
                 loadType = "1";
                 break;
 
-            /*case "kW & kVAr":
+            case "kW & kVAr":
                 binding.threePhaseRealPowerTv.setText("Real Power");
                 binding.threePhaseRealPowerExtension.setText("kW");
 
                 binding.singlePhaseRealPowerTv.setText("Real Power");
                 binding.singlePhaseRealPowerExtensionTv.setText("kW");
 
-                binding.threePhasePowerFactorTv.setText("Reactive Factor");
+                binding.threePhasePowerFactorTv.setText("Reactive Power");
                 binding.threePhasePowerFactorExtension.setText("kVar");
 
-                binding.singlePhasePowerFactorTv.setText("Reactive Factor");
+                binding.singlePhasePowerFactorTv.setText("Reactive Power");
                 binding.singlePhasePowerFactorExtensionTv.setText("kVar");
                 loadType = "0";
-                break;*/
+                break;
 
             case "kW & PF":
                 binding.threePhaseRealPowerTv.setText("Real Power");
@@ -646,6 +670,10 @@ public class SpotLoadDialogFragment extends Fragment {
                 loadType = "2";
                 break;
 
+        }
+
+        if (currentCustomerList != null) {
+            getDataFormat(selectedFormat);
         }
     }
 

@@ -120,7 +120,7 @@ public class SectionDeviceSXSTDialog extends Dialog {
             if (deviceNumber != null && binding != null && adapter != null) {
                 boolean hasLineTab = adapter.getTitleList().contains("Cable")
                         || adapter.getTitleList().contains("OverheadLine")
-                        || adapter.getTitleList().contains("UnbalanceOverhead")
+                        || adapter.getTitleList().contains("OverheadLineUnbalanced")
                         || adapter.getTitleList().contains("Section");
                 if (!hasLineTab) {
                     String prefix = "SEC_";
@@ -142,7 +142,7 @@ public class SectionDeviceSXSTDialog extends Dialog {
                         if (titleStr.equalsIgnoreCase("Section")
                                 || titleStr.equalsIgnoreCase("Cable")
                                 || titleStr.equalsIgnoreCase("OverheadLine")
-                                || titleStr.equalsIgnoreCase("UnbalanceOverhead")) {
+                                || titleStr.equalsIgnoreCase("OverheadLineUnbalanced")) {
                             binding.sectionIdEdt.setText(deviceNumber);
                         }
                     }
@@ -154,7 +154,7 @@ public class SectionDeviceSXSTDialog extends Dialog {
             if (binding != null && adapter != null) {
                 boolean hasLineTab = adapter.getTitleList().contains("Cable")
                         || adapter.getTitleList().contains("OverheadLine")
-                        || adapter.getTitleList().contains("UnbalanceOverhead")
+                        || adapter.getTitleList().contains("OverheadLineUnbalanced")
                         || adapter.getTitleList().contains("Section");
                 if (hasLineTab) {
                     String prefix = "CA_";
@@ -163,8 +163,8 @@ public class SectionDeviceSXSTDialog extends Dialog {
                             prefix = "CA_";
                         } else if (selectedType.equalsIgnoreCase("OverheadLine")) {
                             prefix = "OH_";
-                        } else if (selectedType.equalsIgnoreCase("UnbalanceOverhead")) {
-                            prefix = "UO_";
+                        } else if (selectedType.equalsIgnoreCase("OverheadLineUnbalanced")) {
+                            prefix = "UH_";
                         }
                     }
                     String currentText = binding.sectionIdEdt.getText().toString().trim();
@@ -172,10 +172,10 @@ public class SectionDeviceSXSTDialog extends Dialog {
                         binding.sectionIdEdt.setText(currentText.replaceFirst("^CA_", prefix));
                     } else if (currentText.startsWith("OH_")) {
                         binding.sectionIdEdt.setText(currentText.replaceFirst("^OH_", prefix));
-                    } else if (currentText.startsWith("OU_")) {
-                        binding.sectionIdEdt.setText(currentText.replaceFirst("^OU_", prefix));
-                    } else if (currentText.startsWith("UO_")) {
-                        binding.sectionIdEdt.setText(currentText.replaceFirst("^UO_", prefix));
+                    } else if (currentText.startsWith("UH_")) {
+                        binding.sectionIdEdt.setText(currentText.replaceFirst("^UH_", prefix));
+                    } else if (currentText.startsWith("UH_")) {
+                        binding.sectionIdEdt.setText(currentText.replaceFirst("^UH_", prefix));
                     } else {
                         if (currentText.startsWith("SEC_")) {
                             binding.sectionIdEdt.setText(currentText.replaceFirst("^SEC_", prefix));
@@ -313,7 +313,7 @@ public class SectionDeviceSXSTDialog extends Dialog {
                     tabPosition = tab.getPosition();
                     boolean hasLineTab = adapter.getTitleList().contains("Cable")
                             || adapter.getTitleList().contains("OverheadLine")
-                            || adapter.getTitleList().contains("UnbalanceOverhead")
+                            || adapter.getTitleList().contains("OverheadLineUnbalanced")
                             || adapter.getTitleList().contains("Section");
                     if (!hasLineTab) {
                         String prefix = "SEC_";
@@ -322,8 +322,8 @@ public class SectionDeviceSXSTDialog extends Dialog {
                             binding.sectionIdEdt.setText(currentText.replaceFirst("^CA_", prefix));
                         } else if (currentText.startsWith("OH_")) {
                             binding.sectionIdEdt.setText(currentText.replaceFirst("^OH_", prefix));
-                        } else if (currentText.startsWith("OU_")) {
-                            binding.sectionIdEdt.setText(currentText.replaceFirst("^OU_", prefix));
+                        } else if (currentText.startsWith("UH_")) {
+                            binding.sectionIdEdt.setText(currentText.replaceFirst("^UH_", prefix));
                         } else {
                             if (currentText.startsWith("SEC_")) {
                                 binding.sectionIdEdt.setText(currentText.replaceFirst("^SEC_", prefix));
@@ -493,9 +493,9 @@ public class SectionDeviceSXSTDialog extends Dialog {
                                     return true;
                                 }
                                 if (adapter.getItemCount() < 3 && !Objects.equals(adapter.getPageTitle(tabPosition), "SpotLoad By Phase")) {
-                                    menuItem.setChecked(!menuItem.isChecked());
-                                    adapter.addFragment(new SpotLoadDialogFragment("byPhase", phase, 0), "SpotLoad By Phase");
-                                    binding.viewPager.setAdapter(adapter);
+                                     menuItem.setChecked(!menuItem.isChecked());
+                                     adapter.addFragment(new SpotLoadDialogFragment("byPhase", phase, 0, uploadId), "SpotLoad By Phase");
+                                     binding.viewPager.setAdapter(adapter);
                                     viewPager.requestLayout();
                                     adapter.notifyDataSetChanged();
                                     Args.setIsSpotloadValidate(true);
@@ -504,7 +504,7 @@ public class SectionDeviceSXSTDialog extends Dialog {
                             } else {
                                 if (adapter.getItemCount() < 1) {
                                     menuItem.setChecked(!menuItem.isChecked());
-                                    adapter.addFragment(new SpotLoadDialogFragment("byPhase", phase, 0), "SpotLoad By Phase");
+                                    adapter.addFragment(new SpotLoadDialogFragment("byPhase", phase, 0, uploadId), "SpotLoad By Phase");
                                     binding.viewPager.setAdapter(adapter);
                                     viewPager.requestLayout();
                                     adapter.notifyDataSetChanged();
@@ -522,9 +522,9 @@ public class SectionDeviceSXSTDialog extends Dialog {
                                         return true;
                                     }
                                     if (adapter.getItemCount() < 3 && !Objects.equals(adapter.getPageTitle(tabPosition), "SpotLoad")) {
-                                        menuItem.setChecked(!menuItem.isChecked());
-                                        adapter.addFragment(new SpotLoadDialogFragment("ThreePhase", phase, 0), "SpotLoad Three Phase");
-                                        binding.viewPager.setAdapter(adapter);
+                                         menuItem.setChecked(!menuItem.isChecked());
+                                         adapter.addFragment(new SpotLoadDialogFragment("ThreePhase", phase, 0, uploadId), "SpotLoad Three Phase");
+                                         binding.viewPager.setAdapter(adapter);
                                         viewPager.requestLayout();
                                         adapter.notifyDataSetChanged();
                                         Args.setIsSpotloadValidate(true);
@@ -549,7 +549,7 @@ public class SectionDeviceSXSTDialog extends Dialog {
                                 } else {
                                     if (adapter.getItemCount() < 1) {
                                         menuItem.setChecked(!menuItem.isChecked());
-                                        adapter.addFragment(new SpotLoadDialogFragment("ThreePhase", phase, 0), "SpotLoad Three Phase");
+                                        adapter.addFragment(new SpotLoadDialogFragment("ThreePhase", phase, 0, uploadId), "SpotLoad Three Phase");
                                         binding.viewPager.setAdapter(adapter);
                                         viewPager.requestLayout();
                                         adapter.notifyDataSetChanged();
@@ -647,7 +647,7 @@ public class SectionDeviceSXSTDialog extends Dialog {
             }
             boolean hasLineTab = adapter.getTitleList().contains("Cable")
                     || adapter.getTitleList().contains("OverheadLine")
-                    || adapter.getTitleList().contains("UnbalanceOverhead")
+                    || adapter.getTitleList().contains("OverheadLineUnbalanced")
                     || adapter.getTitleList().contains("Section");
             if (!hasLineTab) {
                 String prefix = "SEC_";
@@ -656,8 +656,8 @@ public class SectionDeviceSXSTDialog extends Dialog {
                     binding.sectionIdEdt.setText(currentText.replaceFirst("^CA_", prefix));
                 } else if (currentText.startsWith("OH_")) {
                     binding.sectionIdEdt.setText(currentText.replaceFirst("^OH_", prefix));
-                } else if (currentText.startsWith("OU_")) {
-                    binding.sectionIdEdt.setText(currentText.replaceFirst("^OU_", prefix));
+                } else if (currentText.startsWith("UH_")) {
+                    binding.sectionIdEdt.setText(currentText.replaceFirst("^UH_", prefix));
                 } else {
                     if (currentText.startsWith("SEC_")) {
                         binding.sectionIdEdt.setText(currentText.replaceFirst("^SEC_", prefix));
@@ -873,7 +873,12 @@ public class SectionDeviceSXSTDialog extends Dialog {
                         sectionObject1.addProperty("DeviceNumber", bundle.getString("DeviceNumber"));
                         sectionObject1.addProperty("DeviceType", bundle.getString("DeviceType"));
                         sectionObject1.addProperty("Length", 0);
-                        sectionObject1.addProperty("CableID", bundle.getString("CableID"));
+                        String devType = bundle.getString("DeviceType");
+                        if ("Cable".equalsIgnoreCase(devType)) {
+                            sectionObject1.addProperty("CableID", bundle.getString("CableID"));
+                        } else {
+                            sectionObject1.addProperty("LineID", bundle.getString("CableID"));
+                        }
                         sectionObject1.addProperty("ConnectionStatus", "Connected");
                         sectionObject1.addProperty("Phase", phase);
                         sectionObject1.addProperty("NumberOfCableInParallel", 1);
@@ -1128,7 +1133,7 @@ public class SectionDeviceSXSTDialog extends Dialog {
                 Bundle bundle = Args.getSectionParameter().getValue();
                 boolean hasLineTab = adapter.getTitleList().contains("Cable")
                         || adapter.getTitleList().contains("OverheadLine")
-                        || adapter.getTitleList().contains("UnbalanceOverhead")
+                        || adapter.getTitleList().contains("OverheadLineUnbalanced")
                         || adapter.getTitleList().contains("Section");
                 String currentSectionId = binding != null ? binding.sectionIdEdt.getText().toString().trim() : "";
                 if (!hasLineTab && !TextUtils.isEmpty(currentSectionId)) {
@@ -1137,8 +1142,8 @@ public class SectionDeviceSXSTDialog extends Dialog {
                         currentSectionId = currentSectionId.replaceFirst("^CA_", prefix);
                     } else if (currentSectionId.startsWith("OH_")) {
                         currentSectionId = currentSectionId.replaceFirst("^OH_", prefix);
-                    } else if (currentSectionId.startsWith("OU_")) {
-                        currentSectionId = currentSectionId.replaceFirst("^OU_", prefix);
+                    } else if (currentSectionId.startsWith("UH_")) {
+                        currentSectionId = currentSectionId.replaceFirst("^UH_", prefix);
                     } else {
                         if (currentSectionId.startsWith("SEC_")) {
                             currentSectionId = currentSectionId.replaceFirst("^SEC_", prefix);
@@ -1310,7 +1315,7 @@ public class SectionDeviceSXSTDialog extends Dialog {
                 String sectionId = sectionData.has("SectionId") ? sectionData.get("SectionId").getAsString() : "";
                 boolean hasLineTab = adapter.getTitleList().contains("Cable")
                         || adapter.getTitleList().contains("OverheadLine")
-                        || adapter.getTitleList().contains("UnbalanceOverhead")
+                        || adapter.getTitleList().contains("OverheadLineUnbalanced")
                         || adapter.getTitleList().contains("Section");
                 if (!hasLineTab && !TextUtils.isEmpty(sectionId)) {
                     String prefix = "SEC_";
@@ -1318,8 +1323,8 @@ public class SectionDeviceSXSTDialog extends Dialog {
                         sectionId = sectionId.replaceFirst("^CA_", prefix);
                     } else if (sectionId.startsWith("OH_")) {
                         sectionId = sectionId.replaceFirst("^OH_", prefix);
-                    } else if (sectionId.startsWith("OU_")) {
-                        sectionId = sectionId.replaceFirst("^OU_", prefix);
+                    } else if (sectionId.startsWith("UH_")) {
+                        sectionId = sectionId.replaceFirst("^UH_", prefix);
                     } else {
                         if (sectionId.startsWith("SEC_")) {
                             sectionId = sectionId.replaceFirst("^SEC_", prefix);

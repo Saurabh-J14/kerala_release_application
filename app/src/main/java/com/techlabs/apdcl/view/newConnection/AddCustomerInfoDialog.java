@@ -89,10 +89,7 @@ public class AddCustomerInfoDialog extends Dialog {
             }
         });
 
-        binding.okbtn.setOnClickListener(v -> Executors.newSingleThreadExecutor().execute(() -> {
-            appDatabase.customerDataDao().deleteAll();
-            new Handler(Looper.getMainLooper()).post(this::checkDetails);
-        }));
+        binding.okbtn.setOnClickListener(v -> checkDetails());
 
         binding.add.setOnClickListener(v -> addDynamicViews(random, a++));
         binding.remove.setOnClickListener(v -> removeDynamicViews());
@@ -277,8 +274,14 @@ public class AddCustomerInfoDialog extends Dialog {
                 Spinner statusSpinner = rowView.findViewById(R.id.statusSpinnerBar);
 
                 String customerNumber = customerNumberEdt.getText().toString().trim();
-                String customerType = customerTypeSpinner.getSelectedItem().toString().trim();
-                int status = statusSpinner.getSelectedItem().equals("Connected") ? 0 : 1;
+                String customerType = "";
+                if (customerTypeSpinner != null && customerTypeSpinner.getSelectedItem() != null) {
+                    customerType = customerTypeSpinner.getSelectedItem().toString().trim();
+                }
+                int status = 0;
+                if (statusSpinner != null && statusSpinner.getSelectedItem() != null) {
+                    status = statusSpinner.getSelectedItem().equals("Connected") ? 0 : 1;
+                }
 
                 jsonObject.addProperty("CustomerNumber", customerNumber);
                 jsonObject.addProperty("CustomerType", customerType);
@@ -499,12 +502,21 @@ public class AddCustomerInfoDialog extends Dialog {
                 jsonObject.add("CustomerCount", customerCountObject);
 
                 ListDataManager.sendData(jsonObject);
-                customerList.add(new CustomerData(phaseType, Integer.parseInt(phaseValue), customerNumber, customerType, status, phaseObject, actualKwObject, actualPfObject, connectedKvaObject, customerCountObject));
+                int parsedPhase = 7;
+                try {
+                    if (phaseValue != null && !phaseValue.isEmpty() && !phaseValue.equalsIgnoreCase("None") && !phaseValue.equalsIgnoreCase("null")) {
+                        parsedPhase = Integer.parseInt(phaseValue);
+                    }
+                } catch (Exception e) {
+                    e.printStackTrace();
+                }
+                customerList.add(new CustomerData(phaseType, parsedPhase, customerNumber, customerType, status, phaseObject, actualKwObject, actualPfObject, connectedKvaObject, customerCountObject));
             }
 
             if (!customerList.isEmpty()) {
                 Executors.newSingleThreadExecutor().execute(() -> {
                     try {
+                        appDatabase.customerDataDao().deleteAll();
                         appDatabase.customerDataDao().insertAll(customerList);
                         dismiss();
                     } catch (Exception e) {

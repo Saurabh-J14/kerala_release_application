@@ -37,6 +37,9 @@ public class Unbalanced {
         @SerializedName("LineId")
         @Expose
         private String lineId;
+        @SerializedName("EquipmentId")
+        @Expose
+        private String equipmentId;
         @SerializedName("Length")
         @Expose
         private Float length;
@@ -327,6 +330,9 @@ public class Unbalanced {
 
         public String getLineId() { return lineId; }
         public void setLineId(String lineId) { this.lineId = lineId; }
+
+        public String getEquipmentId() { return equipmentId; }
+        public void setEquipmentId(String equipmentId) { this.equipmentId = equipmentId; }
 
         public Float getLength() { return length; }
         public void setLength(Float length) { this.length = length; }

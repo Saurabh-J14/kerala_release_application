@@ -1,7 +1,5 @@
 package com.techlabs.apdcl.view.LayerInfo.fragments;
 
-import com.techlabs.apdcl.view.LayerInfo.LineInfo.CableMoreInfoDialog;
-
 import android.annotation.SuppressLint;
 import android.app.Dialog;
 import android.content.Context;
@@ -22,7 +20,6 @@ import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 
 import com.airbnb.lottie.LottieAnimationView;
-import com.google.android.material.snackbar.Snackbar;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
@@ -37,6 +34,7 @@ import com.techlabs.apdcl.models.Line.Cable;
 import com.techlabs.apdcl.models.del.UpdateDeviceModel;
 import com.techlabs.apdcl.retrofit.ApiInterface;
 import com.techlabs.apdcl.retrofit.RetrofitClient;
+import com.techlabs.apdcl.view.LayerInfo.LineInfo.CableMoreInfoDialog;
 import com.techlabs.apdcl.view.activity.MapActivity;
 
 import java.util.Objects;

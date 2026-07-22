@@ -33,6 +33,7 @@ import com.techlabs.apdcl.retrofit.RetrofitClient;
 import org.osmdroid.util.GeoPoint;
 
 import java.util.ArrayList;
+import java.util.List;
 import java.util.Objects;
 
 import retrofit2.Call;
@@ -42,7 +43,7 @@ import retrofit2.Retrofit;
 
 public class SectionSXSTFragment extends Fragment {
 
-    private final String[] typeList = {"Cable", "OverheadLine", "UnbalanceOverhead"};
+    private final String[] typeList = {"Cable", "OverheadLine", "OverheadLineUnbalanced"};
     private final String[] statusList = {"Connected", "Disconnected"};
     private FragmentSectionSxstBinding binding;
     private PrefManager prefManager;
@@ -69,8 +70,8 @@ public class SectionSXSTFragment extends Fragment {
                 savedType = "Cable";
             } else if (savedTypeVal.equals("2") || savedTypeVal.equalsIgnoreCase("OverheadLine")) {
                 savedType = "OverheadLine";
-            } else if (savedTypeVal.equals("23") || savedTypeVal.equalsIgnoreCase("UnbalanceOverhead")) {
-                savedType = "UnbalanceOverhead";
+            } else if (savedTypeVal.equals("23") || savedTypeVal.equalsIgnoreCase("OverheadLineUnbalanced")) {
+                savedType = "OverheadLineUnbalanced";
             }
         }
         for (int i = 0; i < typeList.length; i++) {
@@ -165,7 +166,7 @@ public class SectionSXSTFragment extends Fragment {
             binding.deviceNumbersEdt.setText("OH_");
             binding.eqIdTv.setText("Line ID");
         } else {
-            binding.deviceNumbersEdt.setText("OU_");
+            binding.deviceNumbersEdt.setText("UH_");
             binding.eqIdTv.setText("Line ID");
         }
         Bundle bundle = this.getArguments();
@@ -174,7 +175,11 @@ public class SectionSXSTFragment extends Fragment {
         jsonObject.addProperty("Type", "Voltage");
         String getVoltage = voltage != null ? voltage.replaceAll("[^0-9.]", "") : "";
         jsonObject.addProperty("Voltage", getVoltage);
-        jsonObject.addProperty("Subtype", eqType);
+        if ("OverheadLineUnbalanced".equals(eqType)) {
+            jsonObject.addProperty("Subtype", "UnbalanceOverhead");
+        } else {
+            jsonObject.addProperty("Subtype", eqType);
+        }
         jsonObject.addProperty("UserType", prefManager.getUserType());
         jsonObject.addProperty("UploadId", bundle.getString("UploadId"));
         Retrofit retrofit = RetrofitClient.getClient(requireContext());
@@ -191,10 +196,12 @@ public class SectionSXSTFragment extends Fragment {
                         binding.cableInfoLayout.setVisibility(View.VISIBLE);
                         EquipmentModel equipmentModel = response.body();
                         assert equipmentModel != null;
-                        if (!equipmentModel.getEquipmentId().isEmpty()) {
+                        if (equipmentModel.getEquipmentId() != null && !equipmentModel.getEquipmentId().isEmpty()) {
                             ArrayAdapter<String> adapters = new ArrayAdapter<>(requireContext(), R.layout.custom_spinner, equipmentModel.getEquipmentId());
                             binding.equipIdSpinnerBar.setAdapter(adapters);
                             binding.equipIdSpinnerBar.setText(equipmentModel.getEquipmentId().get(0), false);
+                        } else {
+                            binding.equipIdSpinnerBar.setText("DEFAULT");
                         }
                     } catch (Exception e) {
                         Log.d("Exception", Objects.requireNonNull(e.getLocalizedMessage()));
@@ -270,7 +277,7 @@ public class SectionSXSTFragment extends Fragment {
                 } else if (binding.typeSpinnerBar.getSelectedItem().toString().equals("OverheadLine")) {
                     bundle.putString("DeviceType", "OverheadLine");
                 } else {
-                    bundle.putString("DeviceType", "UnbalanceOverhead");
+                    bundle.putString("DeviceType", "OverheadLineUnbalanced");
                 }
 
                 if (binding.statusSpinnersBar.getSelectedItem().equals("Connected")) {

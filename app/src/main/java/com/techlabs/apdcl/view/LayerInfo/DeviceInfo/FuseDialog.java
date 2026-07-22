@@ -23,6 +23,7 @@ import com.google.gson.JsonObject;
 import com.techlabs.apdcl.R;
 import com.techlabs.apdcl.Utils.PrefManager;
 import com.techlabs.apdcl.Utils.ResponseDataUtils;
+import com.techlabs.apdcl.Utils.UTMConversion;
 import com.techlabs.apdcl.Utils.custom.ErrorPdfLogger;
 import com.techlabs.apdcl.databinding.FuseInfoLayoutBinding;
 import com.techlabs.apdcl.models.EquipmentModel;
@@ -33,6 +34,14 @@ import com.techlabs.apdcl.models.del.UpdateDeviceModel;
 import com.techlabs.apdcl.models.device.Fuse;
 import com.techlabs.apdcl.retrofit.ApiInterface;
 import com.techlabs.apdcl.retrofit.RetrofitClient;
+import com.techlabs.apdcl.view.activity.MapActivity;
+
+import org.json.JSONArray;
+import org.json.JSONObject;
+import org.osmdroid.bonuspack.kml.KmlPlacemark;
+import org.osmdroid.bonuspack.kml.KmlPoint;
+import org.osmdroid.util.GeoPoint;
+import org.osmdroid.views.overlay.Marker;
 
 import java.util.Objects;
 
@@ -56,6 +65,7 @@ public class FuseDialog extends Dialog {
 
     private String[] fuseIdList = new String[0];
     private String[] statusList = {"Connected", "Disconnected"};
+    private String[] locationList = {"At From Node", "At To Node", "At Middle Node"};
 
     public FuseDialog(@NonNull Context context, String networkId, String voltage, String deviceNumber, String deviceType, boolean isSxstDevice, String sxstId) {
         super(context);
@@ -95,6 +105,7 @@ public class FuseDialog extends Dialog {
             binding.cChkBox.setClickable(true);
             binding.statusTv.setEnabled(true);
             binding.tyeTv.setEnabled(true);
+            binding.location.setEnabled(true);
         } else {
             binding.editFuseLayout.setVisibility(View.GONE);
             binding.aChkBox.setClickable(false);
@@ -102,6 +113,7 @@ public class FuseDialog extends Dialog {
             binding.cChkBox.setClickable(false);
             binding.statusTv.setEnabled(false);
             binding.tyeTv.setEnabled(false);
+            binding.location.setEnabled(false);
         }
 
         binding.imgClose.setOnClickListener(new View.OnClickListener() {
@@ -120,6 +132,13 @@ public class FuseDialog extends Dialog {
         ArrayAdapter<String> statusAdapter = new ArrayAdapter<>(mainContext, R.layout.custom_spinner, statusList);
         statusAdapter.setDropDownViewResource(R.layout.custom_spinner);
         binding.statusTv.setAdapter(statusAdapter);
+
+        binding.location.setThreshold(0);
+        binding.location.setOnClickListener(v -> binding.location.showDropDown());
+
+        ArrayAdapter<String> locationAdapter = new ArrayAdapter<>(mainContext, R.layout.custom_spinner, locationList);
+        locationAdapter.setDropDownViewResource(R.layout.custom_spinner);
+        binding.location.setAdapter(locationAdapter);
 
         binding.okbtns.setOnClickListener(v -> checkDetails());
         binding.canclebtns.setOnClickListener(v -> dismiss());
@@ -422,13 +441,14 @@ public class FuseDialog extends Dialog {
                                 }
                             }
 
-                            if (fuse.getOutput().getClosedPhase() != null) {
-                                if (fuse.getOutput().getClosedPhase() == 7) {
-                                    binding.stateTv.setText("Close");
-                                } else if (fuse.getOutput().getClosedPhase() == 0) {
-                                    binding.stateTv.setText("Open");
-                                }
-                            }
+                             if (fuse.getOutput().getClosedPhase() != null) {
+                                 String cp = String.valueOf(fuse.getOutput().getClosedPhase());
+                                 if (cp.equals("7") || cp.equals("7.0")) {
+                                     binding.stateTv.setText("Close");
+                                 } else if (cp.equals("0") || cp.equals("0.0")) {
+                                     binding.stateTv.setText("Open");
+                                 }
+                             }
 
                             if (fuse.getOutput().getDisconnectedPhase() != null) {
                                 if (fuse.getOutput().getDisconnectedPhase().equals("0") || fuse.getOutput().getDisconnectedPhase().equals("1")) {
@@ -1401,18 +1421,18 @@ public class FuseDialog extends Dialog {
 
     private void sendLocationUpdate(ApiInterface apiInterface) {
         JsonObject locationObj = new JsonObject();
-        locationObj.addProperty("id", sxstId);
+        try {
+            locationObj.addProperty("id", Integer.parseInt(sxstId));
+        } catch (NumberFormatException e) {
+            locationObj.addProperty("id", sxstId);
+        }
 
         JsonObject sectionObj = new JsonObject();
         sectionObj.addProperty("SectionId", binding.sectionTv.getText().toString().trim());
         sectionObj.addProperty("NetworkId", networkId);
 
-        JsonObject devObj = new JsonObject();
-        devObj.addProperty("DeviceNumber", deviceNumber);
-        devObj.addProperty("DeviceType", deviceType);
-
         String selectedLocation = binding.location.getText().toString().trim();
-        String locationVal = "0";
+        String locationVal;
         if (selectedLocation.contains("From")) {
             locationVal = "1";
         } else if (selectedLocation.contains("To")) {
@@ -1420,6 +1440,10 @@ public class FuseDialog extends Dialog {
         } else {
             locationVal = "0";
         }
+
+        JsonObject devObj = new JsonObject();
+        devObj.addProperty("DeviceNumber", deviceNumber);
+        devObj.addProperty("DeviceType", "Fuse");
         devObj.addProperty("Location", locationVal);
 
         JsonArray deviceArray = new JsonArray();
@@ -1434,16 +1458,16 @@ public class FuseDialog extends Dialog {
 
         locationObj.add("Data", dataArray);
 
-        Call<UpdateDeviceModel> locCall = apiInterface.getSXSTDeviceUpdate(locationObj);
-        locCall.enqueue(new Callback<UpdateDeviceModel>() {
+        Call<JsonObject> locCall = apiInterface.getNetworkData("SXST/ssxt_NewConnectionData/", locationObj);
+        locCall.enqueue(new Callback<JsonObject>() {
             @Override
-            public void onResponse(@NonNull Call<UpdateDeviceModel> call, @NonNull Response<UpdateDeviceModel> response) {
+            public void onResponse(@NonNull Call<JsonObject> call, @NonNull Response<JsonObject> response) {
                 Snackbar snack = Snackbar.make(findViewById(android.R.id.content), "Device and location updated successfully", Snackbar.LENGTH_LONG);
                 snack.show();
                 dismiss();
             }
             @Override
-            public void onFailure(@NonNull Call<UpdateDeviceModel> call, @NonNull Throwable t) {
+            public void onFailure(@NonNull Call<JsonObject> call, @NonNull Throwable t) {
                 Toast.makeText(mainContext, "Location update failed: " + t.getMessage(), Toast.LENGTH_SHORT).show();
                 dismiss();
             }

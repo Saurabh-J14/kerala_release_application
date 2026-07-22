@@ -1,5 +1,8 @@
 package com.techlabs.apdcl.view.LayerInfo.DeviceInfo;
 
+import com.techlabs.apdcl.Utils.UTMConversion;
+import com.techlabs.apdcl.view.activity.MapActivity;
+
 import android.annotation.SuppressLint;
 import android.app.Dialog;
 import android.content.Context;
@@ -35,6 +38,13 @@ import com.techlabs.apdcl.models.EquipmentModel;
 import com.google.gson.JsonArray;
 import android.widget.AutoCompleteTextView;
 
+import org.json.JSONArray;
+import org.json.JSONObject;
+import org.osmdroid.bonuspack.kml.KmlPlacemark;
+import org.osmdroid.bonuspack.kml.KmlPoint;
+import org.osmdroid.util.GeoPoint;
+import org.osmdroid.views.overlay.Marker;
+
 import java.util.Objects;
 
 import retrofit2.Call;
@@ -57,6 +67,7 @@ public class BreakerDialog extends Dialog {
     private String currentLineId;
     private String[] breakerIdList = new String[0];
     private String[] statusList = {"Connected", "Disconnected"};
+    private String[] locationList = {"At From Node", "At To Node", "At Middle Node"};
 
     public BreakerDialog(@NonNull Context context, String networkId, String voltage, String deviceNumber, String deviceType, boolean isSxstDevice, String sxstId) {
         super(context);
@@ -93,6 +104,7 @@ public class BreakerDialog extends Dialog {
             binding.cChkBox.setClickable(true);
             binding.statusTv.setEnabled(true);
             binding.tyeTv.setEnabled(true);
+            binding.locationBrTv.setEnabled(true);
         } else {
             binding.editBreakerLayout.setVisibility(View.GONE);
             binding.aChkBox.setClickable(false);
@@ -100,6 +112,7 @@ public class BreakerDialog extends Dialog {
             binding.cChkBox.setClickable(false);
             binding.statusTv.setEnabled(false);
             binding.tyeTv.setEnabled(false);
+            binding.locationBrTv.setEnabled(false);
         }
         binding.headerTitle.setText("Breaker");
         binding.shimmerView.startShimmer();
@@ -120,6 +133,13 @@ public class BreakerDialog extends Dialog {
         ArrayAdapter<String> statusAdapter = new ArrayAdapter<>(mainContext, R.layout.custom_spinner, statusList);
         statusAdapter.setDropDownViewResource(R.layout.custom_spinner);
         binding.statusTv.setAdapter(statusAdapter);
+
+        binding.locationBrTv.setThreshold(0);
+        binding.locationBrTv.setOnClickListener(v -> binding.locationBrTv.showDropDown());
+
+        ArrayAdapter<String> locationAdapter = new ArrayAdapter<>(mainContext, R.layout.custom_spinner, locationList);
+        locationAdapter.setDropDownViewResource(R.layout.custom_spinner);
+        binding.locationBrTv.setAdapter(locationAdapter);
 
         binding.okbtns.setOnClickListener(v -> checkDetails());
         binding.canclebtns.setOnClickListener(v -> dismiss());
@@ -1459,18 +1479,18 @@ public class BreakerDialog extends Dialog {
 
     private void sendLocationUpdate(ApiInterface apiInterface) {
         JsonObject locationObj = new JsonObject();
-        locationObj.addProperty("id", sxstId);
+        try {
+            locationObj.addProperty("id", Integer.parseInt(sxstId));
+        } catch (NumberFormatException e) {
+            locationObj.addProperty("id", sxstId);
+        }
 
         JsonObject sectionObj = new JsonObject();
         sectionObj.addProperty("SectionId", binding.sectionTv.getText().toString().trim());
         sectionObj.addProperty("NetworkId", networkId);
 
-        JsonObject devObj = new JsonObject();
-        devObj.addProperty("DeviceNumber", deviceNumber);
-        devObj.addProperty("DeviceType", deviceType);
-
         String selectedLocation = binding.locationBrTv.getText().toString().trim();
-        String locationVal = "0";
+        String locationVal;
         if (selectedLocation.contains("From")) {
             locationVal = "1";
         } else if (selectedLocation.contains("To")) {
@@ -1478,6 +1498,10 @@ public class BreakerDialog extends Dialog {
         } else {
             locationVal = "0";
         }
+
+        JsonObject devObj = new JsonObject();
+        devObj.addProperty("DeviceNumber", deviceNumber);
+        devObj.addProperty("DeviceType", "Breaker");
         devObj.addProperty("Location", locationVal);
 
         JsonArray deviceArray = new JsonArray();
@@ -1492,16 +1516,16 @@ public class BreakerDialog extends Dialog {
 
         locationObj.add("Data", dataArray);
 
-        Call<UpdateDeviceModel> locCall = apiInterface.getSXSTDeviceUpdate(locationObj);
-        locCall.enqueue(new Callback<UpdateDeviceModel>() {
+        Call<JsonObject> locCall = apiInterface.getNetworkData("SXST/ssxt_NewConnectionData/", locationObj);
+        locCall.enqueue(new Callback<JsonObject>() {
             @Override
-            public void onResponse(@NonNull Call<UpdateDeviceModel> call, @NonNull Response<UpdateDeviceModel> response) {
+            public void onResponse(@NonNull Call<JsonObject> call, @NonNull Response<JsonObject> response) {
                 Snackbar snack = Snackbar.make(findViewById(android.R.id.content), "Device and location updated successfully", Snackbar.LENGTH_LONG);
                 snack.show();
                 dismiss();
             }
             @Override
-            public void onFailure(@NonNull Call<UpdateDeviceModel> call, @NonNull Throwable t) {
+            public void onFailure(@NonNull Call<JsonObject> call, @NonNull Throwable t) {
                 Toast.makeText(mainContext, "Location update failed: " + t.getMessage(), Toast.LENGTH_SHORT).show();
                 dismiss();
             }
