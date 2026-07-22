@@ -387,90 +387,90 @@ public class TransformerDialog extends Dialog {
                                     binding.zoneTv.setText("UNDEFINED");
                                 }
 
-                                  if (transformer.getOutput().getEquipmentId() != null && !transformer.getOutput().getEquipmentId().isEmpty() && !transformer.getOutput().getEquipmentId().equals("null")) {
-                                      currentLineId = transformer.getOutput().getEquipmentId();
-                                  } else {
-                                      currentLineId = "Undefined";
-                                  }
-                                  ArrayAdapter<String> idAdapter = null;
-                                  if (dtIdList == null || dtIdList.length == 0) {
-                                      dtIdList = new String[]{currentLineId};
-                                      idAdapter = new ArrayAdapter<>(mainContext, R.layout.custom_spinner, dtIdList);
-                                      idAdapter.setDropDownViewResource(R.layout.custom_spinner);
-                                      binding.dtIDSpinner.setAdapter(idAdapter);
-                                  } else {
-                                      if (currentLineId != null && !currentLineId.equals("Undefined") && !java.util.Arrays.asList(dtIdList).contains(currentLineId)) {
-                                          String[] tempList = new String[dtIdList.length + 1];
-                                          System.arraycopy(dtIdList, 0, tempList, 0, dtIdList.length);
-                                          tempList[dtIdList.length] = currentLineId;
-                                          dtIdList = tempList;
-                                          idAdapter = new ArrayAdapter<>(mainContext, R.layout.custom_spinner, dtIdList);
-                                          idAdapter.setDropDownViewResource(R.layout.custom_spinner);
-                                          binding.dtIDSpinner.setAdapter(idAdapter);
-                                      }
-                                  }
-                                  binding.dtIDSpinner.setText(currentLineId, false);
-                                  if (idAdapter != null) idAdapter.notifyDataSetChanged();
+                                if (transformer.getOutput().getEquipmentId() != null && !transformer.getOutput().getEquipmentId().isEmpty() && !transformer.getOutput().getEquipmentId().equals("null")) {
+                                    currentLineId = transformer.getOutput().getEquipmentId();
+                                } else {
+                                    currentLineId = "Undefined";
+                                }
+                                ArrayAdapter<String> idAdapter = null;
+                                if (dtIdList == null || dtIdList.length == 0) {
+                                    dtIdList = new String[]{currentLineId};
+                                    idAdapter = new ArrayAdapter<>(mainContext, R.layout.custom_spinner, dtIdList);
+                                    idAdapter.setDropDownViewResource(R.layout.custom_spinner);
+                                    binding.dtIDSpinner.setAdapter(idAdapter);
+                                } else {
+                                    if (currentLineId != null && !currentLineId.equals("Undefined") && !java.util.Arrays.asList(dtIdList).contains(currentLineId)) {
+                                        String[] tempList = new String[dtIdList.length + 1];
+                                        System.arraycopy(dtIdList, 0, tempList, 0, dtIdList.length);
+                                        tempList[dtIdList.length] = currentLineId;
+                                        dtIdList = tempList;
+                                        idAdapter = new ArrayAdapter<>(mainContext, R.layout.custom_spinner, dtIdList);
+                                        idAdapter.setDropDownViewResource(R.layout.custom_spinner);
+                                        binding.dtIDSpinner.setAdapter(idAdapter);
+                                    }
+                                }
+                                binding.dtIDSpinner.setText(currentLineId, false);
+                                if (idAdapter != null) idAdapter.notifyDataSetChanged();
 
-                                 if (transformer.getOutput().getDeviceNumber() != null && !transformer.getOutput().getDeviceNumber().isEmpty() && !transformer.getOutput().getDeviceNumber().equals("null")) {
-                                     binding.spNumberTv.setText(transformer.getOutput().getDeviceNumber());
-                                 }
+                                if (transformer.getOutput().getDeviceNumber() != null && !transformer.getOutput().getDeviceNumber().isEmpty() && !transformer.getOutput().getDeviceNumber().equals("null")) {
+                                    binding.spNumberTv.setText(transformer.getOutput().getDeviceNumber());
+                                }
 
-                                 if (prefManager.getUserType().contains("Edit") || isSxstDevice) {
-                                     Float primVolt = transformer.getOutput().getPrimaryVoltageKVLL();
-                                     Float secVolt = transformer.getOutput().getSecondaryVoltageKVLL();
-                                     
-                                     String primStr = primVolt != null ? (primVolt == primVolt.intValue() ? String.valueOf(primVolt.intValue()) : String.valueOf(primVolt).replaceAll("0*$", "")) : "";
-                                     String secStr = secVolt != null ? (secVolt == secVolt.intValue() ? String.valueOf(secVolt.intValue()) : String.valueOf(secVolt).replaceAll("0*$", "")) : "";
-                                     
-                                     if (!primStr.isEmpty()) {
-                                         final String finalSecStr = secStr;
-                                         final String finalPrimStr = primStr;
-                                         
-                                         JsonObject jsonObject = new JsonObject();
-                                         if (isSxstDevice) {
-                                             jsonObject.addProperty("Type", "Voltage");
-                                             jsonObject.addProperty("Voltage", primStr);
-                                             jsonObject.addProperty("Subtype", "Transformer");
-                                             jsonObject.addProperty("UserType", prefManager.getUserType());
-                                             jsonObject.addProperty("UploadId", sxstId);
-                                         } else {
-                                             jsonObject.addProperty("NetworkId", networkId);
-                                             jsonObject.addProperty("Type", "Voltage");
-                                             jsonObject.addProperty("Voltage", primStr);
-                                             jsonObject.addProperty("Subtype", "Transformer");
-                                             jsonObject.addProperty("UserType", prefManager.getUserType());
-                                             jsonObject.addProperty("CYMDBNET", prefManager.getDBName());
-                                         }
-                                         ApiInterface apiInterface = RetrofitClient.getClient(mainContext).create(ApiInterface.class);
-                                         Call<EquipmentModel> equipmentCall = isSxstDevice ? apiInterface.getEquipmentDataSXST(jsonObject) : apiInterface.getEquipmentData(jsonObject);
-                                         equipmentCall.enqueue(new Callback<EquipmentModel>() {
-                                             @Override
-                                             public void onResponse(@NonNull Call<EquipmentModel> responseCall, @NonNull Response<EquipmentModel> response) {
-                                                 List<String> firstList = new java.util.ArrayList<>();
-                                                 if (response.code() == 200 && response.body() != null) {
-                                                     EquipmentModel model = response.body();
-                                                     List<String> list = model.getEquipmentId() != null ? model.getEquipmentId() : (model.getAllEquipmentId() != null ? model.getAllEquipmentId().getEquipmentId() : null);
-                                                     if (list != null) {
-                                                         firstList.addAll(list);
-                                                     }
-                                                 }
-                                                 if (!finalSecStr.isEmpty() && !finalSecStr.equals(finalPrimStr)) {
-                                                     getEquipment(finalSecStr, firstList);
-                                                 } else {
-                                                     getEquipment(finalPrimStr, firstList);
-                                                 }
-                                             }
+                                if (prefManager.getUserType().contains("Edit") || isSxstDevice) {
+                                    Float primVolt = transformer.getOutput().getPrimaryVoltageKVLL();
+                                    Float secVolt = transformer.getOutput().getSecondaryVoltageKVLL();
 
-                                             @Override
-                                             public void onFailure(@NonNull Call<EquipmentModel> responseCall, @NonNull Throwable t) {
-                                                 if (!finalSecStr.isEmpty()) {
-                                                     getEquipment(finalSecStr, null);
-                                                 }
-                                             }
-                                         });
-                                     }
-                                 }
+                                    String primStr = primVolt != null ? (primVolt == primVolt.intValue() ? String.valueOf(primVolt.intValue()) : String.valueOf(primVolt).replaceAll("0*$", "")) : "";
+                                    String secStr = secVolt != null ? (secVolt == secVolt.intValue() ? String.valueOf(secVolt.intValue()) : String.valueOf(secVolt).replaceAll("0*$", "")) : "";
+
+                                    if (!primStr.isEmpty()) {
+                                        final String finalSecStr = secStr;
+                                        final String finalPrimStr = primStr;
+
+                                        JsonObject jsonObject = new JsonObject();
+                                        if (isSxstDevice) {
+                                            jsonObject.addProperty("Type", "Voltage");
+                                            jsonObject.addProperty("Voltage", primStr);
+                                            jsonObject.addProperty("Subtype", "Transformer");
+                                            jsonObject.addProperty("UserType", prefManager.getUserType());
+                                            jsonObject.addProperty("UploadId", sxstId);
+                                        } else {
+                                            jsonObject.addProperty("NetworkId", networkId);
+                                            jsonObject.addProperty("Type", "Voltage");
+                                            jsonObject.addProperty("Voltage", primStr);
+                                            jsonObject.addProperty("Subtype", "Transformer");
+                                            jsonObject.addProperty("UserType", prefManager.getUserType());
+                                            jsonObject.addProperty("CYMDBNET", prefManager.getDBName());
+                                        }
+                                        ApiInterface apiInterface = RetrofitClient.getClient(mainContext).create(ApiInterface.class);
+                                        Call<EquipmentModel> equipmentCall = isSxstDevice ? apiInterface.getEquipmentDataSXST(jsonObject) : apiInterface.getEquipmentData(jsonObject);
+                                        equipmentCall.enqueue(new Callback<EquipmentModel>() {
+                                            @Override
+                                            public void onResponse(@NonNull Call<EquipmentModel> responseCall, @NonNull Response<EquipmentModel> response) {
+                                                List<String> firstList = new java.util.ArrayList<>();
+                                                if (response.code() == 200 && response.body() != null) {
+                                                    EquipmentModel model = response.body();
+                                                    List<String> list = model.getEquipmentId() != null ? model.getEquipmentId() : (model.getAllEquipmentId() != null ? model.getAllEquipmentId().getEquipmentId() : null);
+                                                    if (list != null) {
+                                                        firstList.addAll(list);
+                                                    }
+                                                }
+                                                if (!finalSecStr.isEmpty() && !finalSecStr.equals(finalPrimStr)) {
+                                                    getEquipment(finalSecStr, firstList);
+                                                } else {
+                                                    getEquipment(finalPrimStr, firstList);
+                                                }
+                                            }
+
+                                            @Override
+                                            public void onFailure(@NonNull Call<EquipmentModel> responseCall, @NonNull Throwable t) {
+                                                if (!finalSecStr.isEmpty()) {
+                                                    getEquipment(finalSecStr, null);
+                                                }
+                                            }
+                                        });
+                                    }
+                                }
 
                                 ArrayAdapter<String> statusAdapter = new ArrayAdapter<>(mainContext, R.layout.custom_spinner, statusList);
                                 statusAdapter.setDropDownViewResource(R.layout.custom_spinner);
