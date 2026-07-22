@@ -201,11 +201,21 @@ public class UnbalanceFragment extends Fragment {
 
         binding.statusTv.setThreshold(0);
         binding.statusTv.setOnClickListener(v -> binding.statusTv.showDropDown());
+        binding.unbalanceLineIdTv.setThreshold(0);
         binding.unbalanceLineIdTv.setOnClickListener(v -> binding.unbalanceLineIdTv.showDropDown());
 
         ArrayAdapter<String> typeAdapter = new ArrayAdapter<>(mainContext, R.layout.custom_spinner, typeList);
         typeAdapter.setDropDownViewResource(R.layout.custom_spinner);
         binding.typeSpinnertv.setAdapter(typeAdapter);
+        binding.typeSpinnertv.setThreshold(0);
+
+        String initialType = "UnbalanceOverhead";
+        if ("1".equals(deviceType)) {
+            initialType = "Cable";
+        } else if ("2".equals(deviceType)) {
+            initialType = "Overhead";
+        }
+        binding.typeSpinnertv.setText(initialType, false);
         binding.typeSpinnertv.setOnClickListener(v -> binding.typeSpinnertv.showDropDown());
 
         binding.typeSpinnertv.setOnItemClickListener((parent, view1, position, id) -> {
@@ -217,6 +227,7 @@ public class UnbalanceFragment extends Fragment {
                 binding.unbalanceIdTv.setText("Line ID");
                 deviceType = selectedType.equals("Overhead") ? "2" : "23";
             }
+            currentLineId = null;
             if ((prefManager.getUserType() != null && prefManager.getUserType().contains("Edit")) || isSxstDevice) {
                 getEquipment(selectedType, voltage);
             }
@@ -658,29 +669,50 @@ public class UnbalanceFragment extends Fragment {
 
     private void updateLineType(String eqp, String deviceType, String deviceNumber, String dbName, String status, String sectionId, String phase, String location, String length) {
         JsonObject jsonObject1 = new JsonObject();
-        jsonObject1.addProperty("NetworkId", networkId);
-        jsonObject1.addProperty("Username", prefManager.getUserName());
-        jsonObject1.addProperty("DeviceNumber", deviceNumber);
-        jsonObject1.addProperty("SectionID", sectionId);
-        jsonObject1.addProperty("DeviceType", deviceType);
-        jsonObject1.addProperty("Phase", phase);
-        jsonObject1.addProperty("Location", location);
-        jsonObject1.addProperty("Status", Integer.parseInt(status));
-        try {
-            jsonObject1.addProperty("Length", Double.parseDouble(length));
-        } catch (Exception e) {
-            jsonObject1.addProperty("Length", length);
-        }
-        jsonObject1.addProperty("CYMDBNET", dbName);
-        jsonObject1.addProperty("ID", eqp);
         jsonObject1.addProperty("is_switch", true);
+        jsonObject1.addProperty("NetworkId", networkId);
+        jsonObject1.addProperty("DeviceNumber", deviceNumber);
+        jsonObject1.addProperty("DeviceType", deviceType);
+
+        if (isSxstDevice) {
+            jsonObject1.addProperty("EquipmentID", eqp);
+            jsonObject1.addProperty("Status", status);
+            jsonObject1.addProperty("ClosedPhase", phase);
+        } else {
+            jsonObject1.addProperty("Username", prefManager.getUserName());
+            jsonObject1.addProperty("SectionID", sectionId);
+            jsonObject1.addProperty("Phase", phase);
+            jsonObject1.addProperty("Location", location);
+            try {
+                jsonObject1.addProperty("Status", Integer.parseInt(status));
+            } catch (Exception e) {
+                jsonObject1.addProperty("Status", status);
+            }
+            try {
+                jsonObject1.addProperty("Length", Double.parseDouble(length));
+            } catch (Exception e) {
+                jsonObject1.addProperty("Length", length);
+            }
+            jsonObject1.addProperty("CYMDBNET", dbName);
+            jsonObject1.addProperty("ID", eqp);
+        }
+
         JsonArray jsonArray1 = new JsonArray();
         jsonArray1.add(jsonObject1);
         JsonObject jsonObject2 = new JsonObject();
         jsonObject2.add("Data", jsonArray1);
+
+        if (isSxstDevice) {
+            try {
+                jsonObject2.addProperty("id", Integer.parseInt(sxstId));
+            } catch (Exception e) {
+                jsonObject2.addProperty("id", sxstId);
+            }
+        }
+
         Retrofit retrofit = RetrofitClient.getClient(mainContext);
         ApiInterface apiInterface = retrofit.create(ApiInterface.class);
-        Call<UpdateDeviceModel> call = apiInterface.deviceUpdate(jsonObject2);
+        Call<UpdateDeviceModel> call = isSxstDevice ? apiInterface.getSXSTDeviceUpdate(jsonObject2) : apiInterface.deviceUpdate(jsonObject2);
         call.enqueue(new Callback<UpdateDeviceModel>() {
             @Override
             public void onResponse(@NonNull Call<UpdateDeviceModel> call, @NonNull Response<UpdateDeviceModel> response) {
