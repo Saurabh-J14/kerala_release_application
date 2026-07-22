@@ -19,6 +19,7 @@ import com.google.gson.JsonObject;
 import com.techlabs.apdcl.R;
 import com.techlabs.apdcl.Utils.PrefManager;
 import com.techlabs.apdcl.Utils.ResponseDataUtils;
+import com.techlabs.apdcl.Utils.UTMConversion;
 import com.techlabs.apdcl.Utils.custom.ErrorPdfLogger;
 import com.techlabs.apdcl.databinding.SwitchInfoLayoutBinding;
 import com.techlabs.apdcl.models.Line.Cable;
@@ -32,6 +33,14 @@ import com.techlabs.apdcl.models.EquipmentModel;
 import com.google.gson.JsonArray;
 import android.widget.ArrayAdapter;
 import com.google.android.material.snackbar.Snackbar;
+import com.techlabs.apdcl.view.activity.MapActivity;
+
+import org.json.JSONArray;
+import org.json.JSONObject;
+import org.osmdroid.bonuspack.kml.KmlPlacemark;
+import org.osmdroid.bonuspack.kml.KmlPoint;
+import org.osmdroid.util.GeoPoint;
+import org.osmdroid.views.overlay.Marker;
 
 import java.util.Objects;
 

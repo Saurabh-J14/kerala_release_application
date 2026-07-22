@@ -22,6 +22,7 @@ import com.techlabs.apdcl.R;
 import com.techlabs.apdcl.Utils.Args;
 import com.techlabs.apdcl.Utils.PrefManager;
 import com.techlabs.apdcl.Utils.ResponseDataUtils;
+import com.techlabs.apdcl.Utils.UTMConversion;
 import com.techlabs.apdcl.databinding.BreakerMoreinfoLayoutBinding;
 import com.techlabs.apdcl.view.LayerInfo.LineInfo.CableMoreInfoDialog;
 import com.techlabs.apdcl.view.LayerInfo.LineInfo.OverHeadMoreInfoDialog;
@@ -31,7 +32,15 @@ import com.techlabs.apdcl.models.del.UpdateDeviceModel;
 import com.techlabs.apdcl.models.device.Breaker;
 import com.techlabs.apdcl.retrofit.ApiInterface;
 import com.techlabs.apdcl.retrofit.RetrofitClient;
+import com.techlabs.apdcl.view.activity.MapActivity;
 
+
+import org.json.JSONArray;
+import org.json.JSONObject;
+import org.osmdroid.bonuspack.kml.KmlPlacemark;
+import org.osmdroid.bonuspack.kml.KmlPoint;
+import org.osmdroid.util.GeoPoint;
+import org.osmdroid.views.overlay.Marker;
 
 import retrofit2.Call;
 import retrofit2.Callback;

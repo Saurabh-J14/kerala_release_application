@@ -1,5 +1,6 @@
 package com.techlabs.apdcl.view.LayerInfo.DeviceInfo;
 
+import com.techlabs.apdcl.Utils.UTMConversion;
 import com.techlabs.apdcl.view.activity.MapActivity;
 
 import android.annotation.SuppressLint;
@@ -36,6 +37,13 @@ import com.techlabs.apdcl.models.del.UpdateDeviceModel;
 import com.techlabs.apdcl.models.EquipmentModel;
 import com.google.gson.JsonArray;
 import android.widget.AutoCompleteTextView;
+
+import org.json.JSONArray;
+import org.json.JSONObject;
+import org.osmdroid.bonuspack.kml.KmlPlacemark;
+import org.osmdroid.bonuspack.kml.KmlPoint;
+import org.osmdroid.util.GeoPoint;
+import org.osmdroid.views.overlay.Marker;
 
 import java.util.Objects;
 

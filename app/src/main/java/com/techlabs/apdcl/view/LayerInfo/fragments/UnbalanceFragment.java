@@ -53,7 +53,7 @@ public class UnbalanceFragment extends Fragment {
     private PrefManager prefManager;
     private SectionCallBack sectionCallBack;
     private String[] statusList = {"Connected", "Disconnected"};
-    private String[] typeList = {"Cable", "Overhead", "UnbalanceOverhead"};
+    private String[] typeList = {"Cable", "Overhead", "OverheadLineUnbalanced"};
     private String phase;
     private String networkId;
     private String voltage;
@@ -99,6 +99,8 @@ public class UnbalanceFragment extends Fragment {
         if (isSxstDevice) {
             binding.headerLayout.setVisibility(View.GONE);
             binding.sectionTv.setVisibility(View.GONE);
+            binding.phase.setVisibility(View.GONE);
+            binding.v1.setVisibility(View.GONE);
             View parentSection = (View) binding.sectionTv.getParent();
             if (parentSection != null) {
                 parentSection.setVisibility(View.GONE);
@@ -311,7 +313,7 @@ public class UnbalanceFragment extends Fragment {
                                 } else if (unbalanced.getOutput().getDeviceType() == 2) {
                                     binding.typeSpinnertv.setText("Overhead", false);
                                 } else if (unbalanced.getOutput().getDeviceType() == 23) {
-                                    binding.typeSpinnertv.setText("UnbalanceOverhead", false);
+                                    binding.typeSpinnertv.setText("OverheadLineUnbalanced", false);
                                 }
                             } else {
                                 binding.typeSpinnertv.setText("UNDEFINED");
@@ -331,11 +333,18 @@ public class UnbalanceFragment extends Fragment {
                                 binding.lengthTv.setText(unbalanced.getOutput().getLength().toString() + " " + "m");
                             }
 
+                            String retrievedLineId = null;
                             if (unbalanced.getOutput().getLineId() != null && !unbalanced.getOutput().getLineId().isEmpty() && !unbalanced.getOutput().getLineId().equals("null")) {
-                                currentLineId = unbalanced.getOutput().getLineId();
-                                binding.unbalanceLineIdTv.setText(unbalanced.getOutput().getLineId(), false);
+                                retrievedLineId = unbalanced.getOutput().getLineId();
+                            } else if (unbalanced.getOutput().getEquipmentId() != null && !unbalanced.getOutput().getEquipmentId().isEmpty() && !unbalanced.getOutput().getEquipmentId().equals("null")) {
+                                retrievedLineId = unbalanced.getOutput().getEquipmentId();
+                            }
+
+                            if (retrievedLineId != null) {
+                                currentLineId = retrievedLineId;
+                                binding.unbalanceLineIdTv.setText(retrievedLineId, false);
                             } else {
-                                currentLineId = "Undefined";
+                                currentLineId = "DEFAULT";
                             }
 
                             if (unbalanced.getOutput().getFromNodeId() != null && !unbalanced.getOutput().getFromNodeId().equals("null")) {
@@ -407,16 +416,28 @@ public class UnbalanceFragment extends Fragment {
 
     private void getEquipment(String eqType, String voltage) {
         String subtype = (eqType == null || eqType.trim().isEmpty()) ? "UnbalanceOverhead" : eqType.trim();
+        if ("OverheadLineUnbalanced".equals(subtype)) {
+            subtype = "UnbalanceOverhead";
+        }
         binding.unbalanceIdTv.setText("Cable".equals(subtype) ? "Cable Id" : "Line Id");
         JsonObject jsonObject = new JsonObject();
-        jsonObject.addProperty("NetworkId", networkId);
-        jsonObject.addProperty("Type", "Voltage");
-        jsonObject.addProperty("Voltage", voltage);
-        jsonObject.addProperty("Subtype", subtype);
-        jsonObject.addProperty("UserType", prefManager.getUserType());
-        jsonObject.addProperty("CYMDBNET", prefManager.getDBName());
+        if (isSxstDevice) {
+            jsonObject.addProperty("NetworkId", networkId);
+            jsonObject.addProperty("Type", "Voltage");
+            jsonObject.addProperty("Subtype", subtype);
+            jsonObject.addProperty("Voltage", voltage);
+            jsonObject.addProperty("UserType", prefManager.getUserType());
+            jsonObject.addProperty("UploadId", sxstId);
+        } else {
+            jsonObject.addProperty("NetworkId", networkId);
+            jsonObject.addProperty("Type", "Voltage");
+            jsonObject.addProperty("Voltage", voltage);
+            jsonObject.addProperty("Subtype", subtype);
+            jsonObject.addProperty("UserType", prefManager.getUserType());
+            jsonObject.addProperty("CYMDBNET", prefManager.getDBName());
+        }
         ApiInterface apiInterface = RetrofitClient.getClient(mainContext).create(ApiInterface.class);
-        Call<EquipmentModel> call = apiInterface.getEquipmentData(jsonObject);
+        Call<EquipmentModel> call = isSxstDevice ? apiInterface.getEquipmentDataSXST(jsonObject) : apiInterface.getEquipmentData(jsonObject);
         call.enqueue(new Callback<EquipmentModel>() {
             @SuppressLint("SetTextI18n")
             @Override
@@ -425,41 +446,61 @@ public class UnbalanceFragment extends Fragment {
                     try {
                         EquipmentModel equipmentModel = response.body();
                         if (equipmentModel == null) return;
-                        if (!equipmentModel.getEquipmentId().isEmpty()) {
-                            binding.unbalanceLineIdTv.setText("", false);
+                        java.util.List<String> equipmentId = null;
+                        if (equipmentModel.getEquipmentId() != null && !equipmentModel.getEquipmentId().isEmpty()) {
+                            equipmentId = equipmentModel.getEquipmentId();
+                        } else if (equipmentModel.getAllEquipmentId() != null && equipmentModel.getAllEquipmentId().getEquipmentId() != null && !equipmentModel.getAllEquipmentId().getEquipmentId().isEmpty()) {
+                            equipmentId = equipmentModel.getAllEquipmentId().getEquipmentId();
                         }
-                        ArrayAdapter<String> idAdapter = new ArrayAdapter<>(mainContext, R.layout.custom_spinner, equipmentModel.getEquipmentId());
+
+                        if (equipmentId != null && !equipmentId.isEmpty()) {
+                            binding.unbalanceLineIdTv.setText("", false);
+                            ArrayAdapter<String> idAdapter = new ArrayAdapter<>(mainContext, R.layout.custom_spinner, equipmentId);
+                            idAdapter.setDropDownViewResource(R.layout.custom_spinner);
+                            binding.unbalanceLineIdTv.setAdapter(idAdapter);
+                            binding.unbalanceLineIdTv.setThreshold(0);
+                            if (currentLineId != null && !currentLineId.isEmpty() && idAdapter.getPosition(currentLineId) != -1) {
+                                binding.unbalanceLineIdTv.setText(currentLineId, false);
+                            } else {
+                                binding.unbalanceLineIdTv.setText(equipmentId.get(0), false);
+                            }
+                            idAdapter.notifyDataSetChanged();
+                        } else {
+                            unBalanceIdList = currentLineId != null ? new String[]{currentLineId} : new String[]{"DEFAULT"};
+                            ArrayAdapter<String> idAdapter = new ArrayAdapter<>(mainContext, R.layout.custom_spinner, unBalanceIdList);
+                            idAdapter.setDropDownViewResource(R.layout.custom_spinner);
+                            binding.unbalanceLineIdTv.setAdapter(idAdapter);
+                            binding.unbalanceLineIdTv.setText(currentLineId != null ? currentLineId : "DEFAULT", false);
+                            idAdapter.notifyDataSetChanged();
+                        }
+                    } catch (Exception e) {
+                        unBalanceIdList = currentLineId != null ? new String[]{currentLineId} : new String[]{"DEFAULT"};
+                        ArrayAdapter<String> idAdapter = new ArrayAdapter<>(mainContext, R.layout.custom_spinner, unBalanceIdList);
                         idAdapter.setDropDownViewResource(R.layout.custom_spinner);
                         binding.unbalanceLineIdTv.setAdapter(idAdapter);
-                        binding.unbalanceLineIdTv.setThreshold(0);
-                        if (currentLineId != null && !currentLineId.isEmpty() && idAdapter.getPosition(currentLineId) != -1) {
-                            binding.unbalanceLineIdTv.setText(currentLineId, false);
-                        } else {
-                            binding.unbalanceLineIdTv.setText(equipmentModel.getEquipmentId().get(0), false);
-                        }
+                        binding.unbalanceLineIdTv.setText(currentLineId != null ? currentLineId : "DEFAULT", false);
                         idAdapter.notifyDataSetChanged();
-                    } catch (Exception e) {
-                        fallbackEquipmentSpinner();
                     }
                 } else {
-                    fallbackEquipmentSpinner();
+                    unBalanceIdList = currentLineId != null ? new String[]{currentLineId} : new String[]{"DEFAULT"};
+                    ArrayAdapter<String> idAdapter = new ArrayAdapter<>(mainContext, R.layout.custom_spinner, unBalanceIdList);
+                    idAdapter.setDropDownViewResource(R.layout.custom_spinner);
+                    binding.unbalanceLineIdTv.setAdapter(idAdapter);
+                    binding.unbalanceLineIdTv.setText(currentLineId != null ? currentLineId : "DEFAULT", false);
+                    idAdapter.notifyDataSetChanged();
                 }
             }
 
             @Override
             public void onFailure(@NonNull Call<EquipmentModel> call, @NonNull Throwable t) {
-                fallbackEquipmentSpinner();
+                unBalanceIdList = currentLineId != null ? new String[]{currentLineId} : new String[]{"DEFAULT"};
+                ArrayAdapter<String> idAdapter = new ArrayAdapter<>(mainContext, R.layout.custom_spinner, unBalanceIdList);
+                idAdapter.setDropDownViewResource(R.layout.custom_spinner);
+                binding.unbalanceLineIdTv.setAdapter(idAdapter);
+                binding.unbalanceLineIdTv.setText(currentLineId != null ? currentLineId : "DEFAULT", false);
+                idAdapter.notifyDataSetChanged();
             }
         });
-    }
-
-    private void fallbackEquipmentSpinner() {
-        unBalanceIdList = currentLineId != null ? new String[]{currentLineId} : new String[]{"Undefined"};
-        ArrayAdapter<String> idAdapter = new ArrayAdapter<>(mainContext, R.layout.custom_spinner, unBalanceIdList);
-        idAdapter.setDropDownViewResource(R.layout.custom_spinner);
-        binding.unbalanceLineIdTv.setAdapter(idAdapter);
-        binding.unbalanceLineIdTv.setText(currentLineId != null ? currentLineId : "Undefined", false);
-        idAdapter.notifyDataSetChanged();
     }
 
     public void checkDetails() {
@@ -523,7 +564,7 @@ public class UnbalanceFragment extends Fragment {
             String newDeviceType = currentDeviceType;
             if (selectedType.equals("Cable")) newDeviceType = "1";
             else if (selectedType.equals("Overhead")) newDeviceType = "2";
-            else if (selectedType.equals("UnbalanceOverhead")) newDeviceType = "23";
+            else if (selectedType.equals("OverheadLineUnbalanced")) newDeviceType = "23";
             boolean isTypeChanged = !newDeviceType.equals(currentDeviceType);
             String lengthValue = "0";
             if (binding.lengthTv.getText() != null) {
