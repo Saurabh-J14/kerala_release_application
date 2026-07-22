@@ -131,6 +131,7 @@ public class LoginActivity extends AppCompatActivity {
                                 prefManager.setIsUserLogin(true);
                                 prefManager.setUserName(loginModel.getUsername());
                                 prefManager.setUserType(loginModel.getUsertype());
+                                prefManager.setOriginalUserType(loginModel.getUsertype());
                                 prefManager.setAccessToken(loginModel.getAccess());
                                 prefManager.setName(loginModel.getName());
                                 prefManager.setEmail(loginModel.getEmail());
