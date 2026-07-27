@@ -23,7 +23,6 @@ import com.google.gson.JsonObject;
 import com.techlabs.apdcl.R;
 import com.techlabs.apdcl.Utils.PrefManager;
 import com.techlabs.apdcl.Utils.ResponseDataUtils;
-import com.techlabs.apdcl.Utils.custom.ErrorPdfLogger;
 import com.techlabs.apdcl.databinding.ReclosureDialogBinding;
 import com.techlabs.apdcl.models.EquipmentModel;
 import com.techlabs.apdcl.models.Line.Cable;
@@ -568,7 +567,6 @@ public class RecloserDialog extends Dialog {
                             }
                         }
                     } catch (Exception e) {
-                        ErrorPdfLogger.logCrash(mainContext, e);
                         e.printStackTrace();
                     }
                 } else {
@@ -591,7 +589,6 @@ public class RecloserDialog extends Dialog {
 
             @Override
             public void onFailure(@NonNull Call<Switch> call, @NonNull Throwable t) {
-                ErrorPdfLogger.logApiFailure(mainContext, "POST", "/LayermodelInfo/", t);
                 binding.switchInfoLayout.setVisibility(View.VISIBLE);
                 binding.shimmerView.stopShimmer();
                 binding.shimmerView.setVisibility(View.GONE);
@@ -627,10 +624,6 @@ public class RecloserDialog extends Dialog {
                 binding.shimmerView.stopShimmer();
                 binding.shimmerView.setVisibility(View.GONE);
                 if (response.code() == 200) {
-                    ErrorPdfLogger.logApiSuccess(mainContext, "POST", "/LayermodelInfo/", response.message()
-                            + "AccessToken : " + prefManager.getAccessToken()
-                            + "requestObject : " + requestObject
-                    );
                     try {
                         Cable cable = response.body();
                         assert cable != null;
@@ -703,7 +696,7 @@ public class RecloserDialog extends Dialog {
                                 }
 
                                 if (cable.getOutput().getOperatingTemperature() != null) {
-                                    binding.condTempTv.setText(cable.getOutput().getOperatingTemperature().toString() + " " + "°F");
+                                    binding.condTempTv.setText(cable.getOutput().getOperatingTemperature().toString() + " " + "Â°F");
                                 }
 
                                 if (cable.getOutput().getNominalRating() != null && !cable.getOutput().getNominalRating().toString().isEmpty()) {
@@ -727,7 +720,7 @@ public class RecloserDialog extends Dialog {
                                 }
 
                                 if (cable.getOutput().getSizeMm2() != null) {
-                                    binding.conductorSizeTv.setText(cable.getOutput().getSizeMm2().toString() + " " + "mm²");
+                                    binding.conductorSizeTv.setText(cable.getOutput().getSizeMm2().toString() + " " + "mmÂ²");
                                 }
 
                                 if (cable.getOutput().getInsulationType() != null && !cable.getOutput().getInsulationType().equals("null")) {
@@ -751,14 +744,9 @@ public class RecloserDialog extends Dialog {
                             }
                         }
                     } catch (Exception e) {
-                        ErrorPdfLogger.logCrash(mainContext, e);
                         e.printStackTrace();
                     }
                 } else {
-                    ErrorPdfLogger.logApiError(mainContext, "POST", "/LayermodelInfo/", response.message()
-                            + "AccessToken : " + prefManager.getAccessToken()
-                            + "requestObject : " + requestObject
-                    );
                     @SuppressLint("InflateParams")
                     View layout = LayoutInflater.from(mainContext).inflate(R.layout.toast_layout, null);
                     TextView Ok = layout.findViewById(R.id.okBtn);
@@ -776,7 +764,6 @@ public class RecloserDialog extends Dialog {
 
             @Override
             public void onFailure(@NonNull Call<Cable> call, @NonNull Throwable t) {
-                ErrorPdfLogger.logApiFailure(mainContext, "POST", "/LayermodelInfo/", t);
                 binding.cableInfoLayout.setVisibility(View.VISIBLE);
                 binding.shimmerView.stopShimmer();
                 binding.shimmerView.setVisibility(View.GONE);
@@ -810,10 +797,6 @@ public class RecloserDialog extends Dialog {
                 binding.shimmerView.stopShimmer();
                 binding.shimmerView.setVisibility(View.GONE);
                 if (response.code() == 200) {
-                    ErrorPdfLogger.logApiSuccess(mainContext, "POST", "/LayermodelInfo/", response.message()
-                            + "AccessToken : " + prefManager.getAccessToken()
-                            + "requestObject : " + requestObject
-                    );
                     try {
                         Overhead overhead = response.body();
                         assert overhead != null;
@@ -897,21 +880,21 @@ public class RecloserDialog extends Dialog {
                             }
 
                             if (overhead.getOutput().getPositiveSequenceResistance() != null) {
-                                binding.positiveSequenceFirstTv.setText(overhead.getOutput().getPositiveSequenceResistance().toString() + " " + "R + jXΩ/km");
+                                binding.positiveSequenceFirstTv.setText(overhead.getOutput().getPositiveSequenceResistance().toString() + " " + "R + jXâ„¦/km");
                             } else {
                                 binding.positiveSequenceFirstTv.setText("");
                             }
 
                             if (overhead.getOutput().getPositiveSequenceReactance() != null) {
-                                binding.positiveSequenceSecondTv.setText(overhead.getOutput().getPositiveSequenceReactance().toString() + " " + "G + jBµS/km");
+                                binding.positiveSequenceSecondTv.setText(overhead.getOutput().getPositiveSequenceReactance().toString() + " " + "G + jBÂµS/km");
                             }
 
                             if (overhead.getOutput().getZeroSequenceResistance() != null) {
-                                binding.zeroSequenceFirstTv.setText(overhead.getOutput().getZeroSequenceResistance().toString() + " " + "R + jXΩ/km");
+                                binding.zeroSequenceFirstTv.setText(overhead.getOutput().getZeroSequenceResistance().toString() + " " + "R + jXâ„¦/km");
                             }
 
                             if (overhead.getOutput().getZeroSequenceReactance() != null) {
-                                binding.zeroSequenceSecondTv.setText(overhead.getOutput().getZeroSequenceReactance().toString() + " " + "G + jBµS/km");
+                                binding.zeroSequenceSecondTv.setText(overhead.getOutput().getZeroSequenceReactance().toString() + " " + "G + jBÂµS/km");
                             }
 
                             if (!overhead.getOutput().getFromNodeId().isEmpty() && !overhead.getOutput().getFromNodeId().equals("null") && overhead.getOutput().getFromNodeId() != null) {
@@ -929,14 +912,9 @@ public class RecloserDialog extends Dialog {
                             }
                         }
                     } catch (Exception e) {
-                        ErrorPdfLogger.logCrash(mainContext, e);
                         e.printStackTrace();
                     }
                 } else {
-                    ErrorPdfLogger.logApiError(mainContext, "POST", "/LayermodelInfo/", response.message()
-                            + "AccessToken : " + prefManager.getAccessToken()
-                            + "requestObject : " + requestObject
-                    );
                     @SuppressLint("InflateParams")
                     View layout = LayoutInflater.from(mainContext).inflate(R.layout.toast_layout, null);
                     TextView Ok = layout.findViewById(R.id.okBtn);
@@ -954,7 +932,6 @@ public class RecloserDialog extends Dialog {
 
             @Override
             public void onFailure(@NonNull Call<Overhead> call, @NonNull Throwable t) {
-                ErrorPdfLogger.logApiFailure(mainContext, "POST", "/LayermodelInfo/", t);
                 binding.overheadInfoLayout.setVisibility(View.VISIBLE);
                 binding.shimmerView.stopShimmer();
                 binding.shimmerView.setVisibility(View.GONE);
@@ -987,30 +964,20 @@ public class RecloserDialog extends Dialog {
                 binding.shimmerView.stopShimmer();
                 binding.shimmerView.setVisibility(View.GONE);
                 if (response.code() == 200) {
-                    ErrorPdfLogger.logApiSuccess(mainContext, "POST", "/LayermodelInfo/", response.message()
-                            + "AccessToken : " + prefManager.getAccessToken()
-                            + "requestObject : " + requestObject
-                    );
                     try {
                         Unbalanced unbalanced = response.body();
                         assert unbalanced != null;
                         if (unbalanced.getOutput() != null) {
                         }
                     } catch (Exception e) {
-                        ErrorPdfLogger.logCrash(mainContext, e);
                     }
                 } else {
-                    ErrorPdfLogger.logApiError(mainContext, "POST", "/LayermodelInfo/", response.message()
-                            + "AccessToken : " + prefManager.getAccessToken()
-                            + "requestObject : " + requestObject
-                    );
                 }
 
             }
 
             @Override
             public void onFailure(Call<Unbalanced> call, Throwable t) {
-                ErrorPdfLogger.logApiFailure(mainContext, "POST", "/LayermodelInfo/", t);
                 binding.unbalanceInfoLayout.setVisibility(View.VISIBLE);
                 binding.shimmerView.stopShimmer();
                 binding.shimmerView.setVisibility(View.GONE);

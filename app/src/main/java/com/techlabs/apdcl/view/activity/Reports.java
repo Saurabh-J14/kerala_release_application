@@ -51,7 +51,6 @@ import com.techlabs.apdcl.Utils.DataCallback;
 import com.techlabs.apdcl.Utils.DeviceArgument;
 import com.techlabs.apdcl.Utils.ExcelDownloadManager;
 import com.techlabs.apdcl.Utils.PrefManager;
-import com.techlabs.apdcl.Utils.custom.ErrorPdfLogger;
 import com.techlabs.apdcl.adapters.report.AbnormalConditionAdapter;
 import com.techlabs.apdcl.adapters.report.DetailedReportAdapter;
 import com.techlabs.apdcl.adapters.report.FaultFlowDetailedAdapter;
@@ -544,12 +543,6 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
 
                     @Override
                     public void onFailure(@NonNull Call<DashBoardModel> call, @NonNull Throwable t) {
-                        ErrorPdfLogger.logApiFailure(
-                                Reports.this,
-                                "POST",
-                                "/dashboard/",
-                                t
-                        );
                         binding.downloadProgress.setVisibility(View.GONE);
                         binding.downloadReportBtn.setVisibility(View.GONE);
                         Snackbar snack = Snackbar.make(findViewById(android.R.id.content), t.getLocalizedMessage() != null ? t.getLocalizedMessage() : getString(R.string.error_msg), Snackbar.LENGTH_LONG);
@@ -3975,7 +3968,6 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
                                 }
                             }
                         } catch (Exception e) {
-                            ErrorPdfLogger.logCrash(Reports.this,e);
                             Log.d("Exception", Objects.requireNonNull(e.getLocalizedMessage()));
                         }
                     } else {
@@ -4143,30 +4135,16 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
                             snack.show();
 
                         } catch (Exception e) {
-                            ErrorPdfLogger.logCrash(Reports.this,e);
                             e.getLocalizedMessage();
                             Snackbar.make(findViewById(android.R.id.content), "PDF conversion failed!", Snackbar.LENGTH_LONG).show();
                         }
                     } else {
-                        ErrorPdfLogger.logApiError(Reports.this, "POST", "/report/", response.message()
-                                + "UserName : " + prefManager.getUserName()
-                                + "NetworkId : " + jsonArray
-                                + "ReportName : " + selectedReport
-                                + "Type : " + intent.getStringExtra("Type")
-                                + "AccessToken : " + prefManager.getAccessToken()
-                        );
                         System.out.println("Failed response: " + response.code());
                     }
                 }
 
                 @Override
                 public void onFailure(@NonNull Call<ResponseBody> call, @NonNull Throwable t) {
-                    ErrorPdfLogger.logApiFailure(
-                            Reports.this,
-                            "POST",
-                            "/report/",
-                            t
-                    );
                     System.out.println("API call failed: " + t.getMessage());
                 }
             });
@@ -4205,7 +4183,6 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
                                 }
                             }
                         } catch (Exception e) {
-                            ErrorPdfLogger.logCrash(Reports.this,e);
                             Log.d("Exception", Objects.requireNonNull(e.getLocalizedMessage()));
                         }
                     } else {
@@ -4216,12 +4193,6 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
 
                 @Override
                 public void onFailure(@NonNull Call<DetailedReport> call, @NonNull Throwable t) {
-                    ErrorPdfLogger.logApiFailure(
-                            Reports.this,
-                            "POST",
-                            "/report/",
-                            t
-                    );
                     Snackbar snack = Snackbar.make(findViewById(android.R.id.content), getString(R.string.error_msg), Snackbar.LENGTH_LONG);
                     snack.show();
                 }
@@ -4439,13 +4410,6 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
                     binding.shimmerView.setVisibility(View.GONE);
                     binding.analysisReport.setVisibility(View.VISIBLE);
                     if (response.code() == 200) {
-                        ErrorPdfLogger.logApiSuccess(Reports.this, "POST", "/report/", response.message()
-                                + "UserName : " + prefManager.getUserName()
-                                + "NetworkId : " + jsonArray
-                                + "ReportName : " + selectedReport
-                                + "Type : " + intent.getStringExtra("Type")
-                                + "AccessToken : " + prefManager.getAccessToken()
-                        );
                         try {
                             shortCircuitDetailedModel = response.body();
                             assert shortCircuitDetailedModel != null;
@@ -4459,17 +4423,9 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
                                 }
                             }
                         } catch (Exception e) {
-                            ErrorPdfLogger.logCrash(Reports.this,e);
                             Log.d("Exception", Objects.requireNonNull(e.getLocalizedMessage()));
                         }
                     } else {
-                        ErrorPdfLogger.logApiError(Reports.this, "POST", "/report/", response.message()
-                                + "UserName : " + prefManager.getUserName()
-                                + "NetworkId : " + jsonArray
-                                + "ReportName : " + selectedReport
-                                + "Type : " + intent.getStringExtra("Type")
-                                + "AccessToken : " + prefManager.getAccessToken()
-                        );
                         Snackbar snack = Snackbar.make(findViewById(android.R.id.content), response.message() + " - " + response.code(), Snackbar.LENGTH_LONG);
                         snack.show();
                     }
@@ -4477,7 +4433,6 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
 
                 @Override
                 public void onFailure(@NonNull Call<ShortCircuitDetailedModel> call, @NonNull Throwable t) {
-                    ErrorPdfLogger.logApiFailure(Reports.this, "POST", "/report/", t);
                     Snackbar snack = Snackbar.make(findViewById(android.R.id.content), getString(R.string.error_msg), Snackbar.LENGTH_LONG);
                     snack.show();
                 }
@@ -4503,13 +4458,6 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
                     binding.shimmerView.setVisibility(View.GONE);
                     binding.analysisReport.setVisibility(View.VISIBLE);
                     if (response.code() == 200) {
-                        ErrorPdfLogger.logApiSuccess(Reports.this, "POST", "/report/", response.message()
-                                + "UserName : " + prefManager.getUserName()
-                                + "NetworkId : " + jsonArray
-                                + "ReportName : " + selectedReport
-                                + "Type : " + intent.getStringExtra("Type")
-                                + "AccessToken : " + prefManager.getAccessToken()
-                        );
                         try {
                             faultFlowDetailedModel = response.body();
                             assert faultFlowDetailedModel != null;
@@ -4523,17 +4471,9 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
                                 }
                             }
                         } catch (Exception e) {
-                            ErrorPdfLogger.logCrash(Reports.this,e);
                             Log.d("Exception", Objects.requireNonNull(e.getLocalizedMessage()));
                         }
                     } else {
-                        ErrorPdfLogger.logApiError(Reports.this, "POST", "/report/", response.message()
-                                + "UserName : " + prefManager.getUserName()
-                                + "NetworkId : " + jsonArray
-                                + "ReportName : " + selectedReport
-                                + "Type : " + intent.getStringExtra("Type")
-                                + "AccessToken : " + prefManager.getAccessToken()
-                        );
                         Snackbar snack = Snackbar.make(findViewById(android.R.id.content), response.message() + " - " + response.code(), Snackbar.LENGTH_LONG);
                         snack.show();
                     }
@@ -4541,7 +4481,6 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
 
                 @Override
                 public void onFailure(@NonNull Call<FaultFlowDetailedModel> call, @NonNull Throwable t) {
-                    ErrorPdfLogger.logApiFailure(Reports.this, "POST", "/report/", t);
                     Snackbar snack = Snackbar.make(findViewById(android.R.id.content), getString(R.string.error_msg), Snackbar.LENGTH_LONG);
                     snack.show();
                 }
@@ -4567,13 +4506,6 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
                     binding.analysisReport.setVisibility(View.GONE);
 
                     if (response.isSuccessful()) {
-                        ErrorPdfLogger.logApiSuccess(Reports.this, "POST", "/report/", response.message()
-                                + "UserName : " + prefManager.getUserName()
-                                + "NetworkId : " + jsonArray
-                                + "ReportName : " + selectedReport
-                                + "Type : " + intent.getStringExtra("Type")
-                                + "AccessToken : " + prefManager.getAccessToken()
-                        );
                         try {
                             byte[] rawData = response.body().bytes();
                             File documentsDir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOCUMENTS);
@@ -4727,20 +4659,12 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
                             Snackbar.make(findViewById(android.R.id.content), "PDF conversion failed!", Snackbar.LENGTH_LONG).show();
                         }
                     } else {
-                        ErrorPdfLogger.logApiError(Reports.this, "POST", "/report/", response.message()
-                                + "UserName : " + prefManager.getUserName()
-                                + "NetworkId : " + jsonArray
-                                + "ReportName : " + selectedReport
-                                + "Type : " + intent.getStringExtra("Type")
-                                + "AccessToken : " + prefManager.getAccessToken()
-                        );
                         System.out.println("Failed response: " + response.code());
                     }
                 }
 
                 @Override
                 public void onFailure(@NonNull Call<ResponseBody> call, @NonNull Throwable t) {
-                    ErrorPdfLogger.logApiFailure(Reports.this, "POST", "/report/", t);
                     System.out.println("API call failed: " + t.getMessage());
                 }
             });

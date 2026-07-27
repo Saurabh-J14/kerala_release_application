@@ -357,11 +357,11 @@ public class FuseFragment extends Fragment {
 
     public void checkDetails() {
         boolean isCancel = false;
-//        View focusView = null;
+        View focusView = null;
 
         if (binding.numberTv.getText().toString().trim().isEmpty()) {
             binding.numberTv.setError("Device Number cannot be empty!");
-//            focusView = binding.numberTv;
+            focusView = binding.numberTv;
             isCancel = true;
         }
 
@@ -424,7 +424,7 @@ public class FuseFragment extends Fragment {
          }
 
         if (isCancel) {
-//            focusView.requestFocus();
+            focusView.requestFocus();
         } else {
             String deviceNumber = binding.numberTv.getText().toString().trim();
             String statusCode = status.equals("Connected") ? "0" : "1";

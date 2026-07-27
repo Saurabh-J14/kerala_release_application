@@ -23,8 +23,6 @@ import com.google.gson.JsonObject;
 import com.techlabs.apdcl.R;
 import com.techlabs.apdcl.Utils.PrefManager;
 import com.techlabs.apdcl.Utils.ResponseDataUtils;
-import com.techlabs.apdcl.Utils.UTMConversion;
-import com.techlabs.apdcl.Utils.custom.ErrorPdfLogger;
 import com.techlabs.apdcl.databinding.DtinfoLayoutBinding;
 import com.techlabs.apdcl.models.EquipmentModel;
 import com.techlabs.apdcl.models.Line.Cable;
@@ -34,14 +32,6 @@ import com.techlabs.apdcl.models.del.UpdateDeviceModel;
 import com.techlabs.apdcl.models.device.Transformer;
 import com.techlabs.apdcl.retrofit.ApiInterface;
 import com.techlabs.apdcl.retrofit.RetrofitClient;
-import com.techlabs.apdcl.view.activity.MapActivity;
-
-import org.json.JSONArray;
-import org.json.JSONObject;
-import org.osmdroid.bonuspack.kml.KmlPlacemark;
-import org.osmdroid.bonuspack.kml.KmlPoint;
-import org.osmdroid.util.GeoPoint;
-import org.osmdroid.views.overlay.Marker;
 
 import java.util.List;
 import java.util.Objects;
@@ -556,24 +546,24 @@ public class TransformerDialog extends Dialog {
                                         binding.fuseAtNodeval1ATv.setText(transformer.getOutput().getVal1A().toString());
                                     }
 
-                                    if (transformer.getOutput().getVal1B() != null) {   // ← was: getVal2A()
+                                    if (transformer.getOutput().getVal1B() != null) {   // â† was: getVal2A()
                                         binding.fuseAtNodeval2ATv.setText(transformer.getOutput().getVal1B().toString());
                                     }
 
-                                    if (transformer.getOutput().getVal1C() != null) {   // ← was: getVal1A()
+                                    if (transformer.getOutput().getVal1C() != null) {   // â† was: getVal1A()
                                         binding.fuseAtNodeval3ATv.setText(transformer.getOutput().getVal1C().toString());
 
                                     }
 
-                                    if (transformer.getOutput().getVal2A() != null) {   // ← was: getVal1A()
+                                    if (transformer.getOutput().getVal2A() != null) {   // â† was: getVal1A()
                                         binding.fuseAtNodeval1BTv.setText(transformer.getOutput().getVal2A().toString());
                                     }
 
-                                    if (transformer.getOutput().getVal2B() != null) {   // ← was: getVal1A()
+                                    if (transformer.getOutput().getVal2B() != null) {   // â† was: getVal1A()
                                         binding.fuseAtNodeval2BTv.setText(transformer.getOutput().getVal2B().toString());
                                     }
 
-                                    if (transformer.getOutput().getVal2C() != null) {   // ← was: getVal1A()
+                                    if (transformer.getOutput().getVal2C() != null) {   // â† was: getVal1A()
                                         binding.fuseAtNodeval3BTv.setText(transformer.getOutput().getVal2C().toString());
                                     }
 
@@ -597,7 +587,6 @@ public class TransformerDialog extends Dialog {
                             }
                         }
                     } catch (Exception e) {
-                        ErrorPdfLogger.logCrash(mainContext, e);
                         e.printStackTrace();
                     }
                 } else {
@@ -891,7 +880,6 @@ public class TransformerDialog extends Dialog {
                             snack.show();
                             new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(TransformerDialog.this::dismiss, 350);
                         } catch (Exception e) {
-                            ErrorPdfLogger.logCrash(mainContext, e);
                             e.printStackTrace();
                             showErrorToast(response.message(), mainContext.getString(R.string.error_msg));
                         }
@@ -903,7 +891,6 @@ public class TransformerDialog extends Dialog {
 
             @Override
             public void onFailure(@NonNull Call<UpdateDeviceModel> call, @NonNull Throwable t) {
-                ErrorPdfLogger.logApiFailure(mainContext, "POST", "/DeviceUpdate/", t);
                 showErrorToast(mainContext.getString(R.string.error), mainContext.getString(R.string.error_msg));
             }
         });
@@ -1065,7 +1052,7 @@ public class TransformerDialog extends Dialog {
                             }
 
                             if (cable.getOutput().getOperatingTemperature() != null) {
-                                binding.condTempTv.setText(cable.getOutput().getOperatingTemperature().toString() + " " + "°F");
+                                binding.condTempTv.setText(cable.getOutput().getOperatingTemperature().toString() + " " + "Â°F");
                             }
 
                             if (cable.getOutput().getNominalRating() != null && !cable.getOutput().getNominalRating().toString().isEmpty()) {
@@ -1089,7 +1076,7 @@ public class TransformerDialog extends Dialog {
                             }
 
                             if (cable.getOutput().getSizeMm2() != null) {
-                                binding.conductorSizeTv.setText(cable.getOutput().getSizeMm2().toString() + " " + "mm²");
+                                binding.conductorSizeTv.setText(cable.getOutput().getSizeMm2().toString() + " " + "mmÂ²");
                             }
 
                             if (cable.getOutput().getInsulationType() != null && !cable.getOutput().getInsulationType().equals("null")) {
@@ -1115,7 +1102,6 @@ public class TransformerDialog extends Dialog {
                             }
                         }
                     } catch (Exception e) {
-                        ErrorPdfLogger.logCrash(mainContext, e);
                         e.printStackTrace();
                     }
                 } else {
@@ -1252,21 +1238,21 @@ public class TransformerDialog extends Dialog {
                             }
 
                             if (overhead.getOutput().getPositiveSequenceResistance() != null) {
-                                binding.positiveSequenceFirstTv.setText(overhead.getOutput().getPositiveSequenceResistance().toString() + " " + "R + jXΩ/km");
+                                binding.positiveSequenceFirstTv.setText(overhead.getOutput().getPositiveSequenceResistance().toString() + " " + "R + jXâ„¦/km");
                             } else {
                                 binding.positiveSequenceFirstTv.setText("");
                             }
 
                             if (overhead.getOutput().getPositiveSequenceReactance() != null) {
-                                binding.positiveSequenceSecondTv.setText(overhead.getOutput().getPositiveSequenceReactance().toString() + " " + "G + jBµS/km");
+                                binding.positiveSequenceSecondTv.setText(overhead.getOutput().getPositiveSequenceReactance().toString() + " " + "G + jBÂµS/km");
                             }
 
                             if (overhead.getOutput().getZeroSequenceResistance() != null) {
-                                binding.zeroSequenceFirstTv.setText(overhead.getOutput().getZeroSequenceResistance().toString() + " " + "R + jXΩ/km");
+                                binding.zeroSequenceFirstTv.setText(overhead.getOutput().getZeroSequenceResistance().toString() + " " + "R + jXâ„¦/km");
                             }
 
                             if (overhead.getOutput().getZeroSequenceReactance() != null) {
-                                binding.zeroSequenceSecondTv.setText(overhead.getOutput().getZeroSequenceReactance().toString() + " " + "G + jBµS/km");
+                                binding.zeroSequenceSecondTv.setText(overhead.getOutput().getZeroSequenceReactance().toString() + " " + "G + jBÂµS/km");
                             }
 
                             if (!overhead.getOutput().getFromNodeId().isEmpty() && !overhead.getOutput().getFromNodeId().equals("null") && overhead.getOutput().getFromNodeId() != null) {
@@ -1288,7 +1274,6 @@ public class TransformerDialog extends Dialog {
                             }
                         }
                     } catch (Exception e) {
-                        ErrorPdfLogger.logCrash(mainContext, e);
                         e.printStackTrace();
                     }
                 } else {
@@ -1341,10 +1326,6 @@ public class TransformerDialog extends Dialog {
                 binding.shimmerView.stopShimmer();
                 binding.shimmerView.setVisibility(View.GONE);
                 if (response.code() == 200) {
-                    ErrorPdfLogger.logApiSuccess(mainContext, "POST", "/LayermodelInfo/", response.message()
-                            + "AccessToken : " + prefManager.getAccessToken()
-                            + "requestObject : " + requestObject
-                    );
                     try {
                         Unbalanced unbalanced = response.body();
                         assert unbalanced != null;
@@ -1448,7 +1429,6 @@ public class TransformerDialog extends Dialog {
 
                         }
                     } catch (Exception e) {
-                        ErrorPdfLogger.logCrash(mainContext, e);
                         e.printStackTrace();
 
                     }

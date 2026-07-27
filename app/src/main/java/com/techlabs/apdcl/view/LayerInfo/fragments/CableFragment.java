@@ -27,7 +27,6 @@ import com.techlabs.apdcl.R;
 import com.techlabs.apdcl.Utils.PrefManager;
 import com.techlabs.apdcl.Utils.ResponseDataUtils;
 import com.techlabs.apdcl.Utils.SectionCallBack;
-import com.techlabs.apdcl.Utils.custom.ErrorPdfLogger;
 import com.techlabs.apdcl.databinding.CableInfoDialogLayoutBinding;
 import com.techlabs.apdcl.models.EquipmentModel;
 import com.techlabs.apdcl.models.Line.Cable;
@@ -450,7 +449,6 @@ public class CableFragment extends Fragment {
 
             @Override
             public void onFailure(@NonNull Call<Cable> call, @NonNull Throwable t) {
-                ErrorPdfLogger.logApiFailure(mainContext, "POST", "/LayermodelInfo/", t);
                 t.printStackTrace();
                 binding.cableInfoLayout.setVisibility(View.VISIBLE);
                 binding.shimmerView.stopShimmer();
@@ -462,12 +460,13 @@ public class CableFragment extends Fragment {
 
     private void getEquipment(String eqType, String voltage) {
         String subtype = (eqType == null || eqType.trim().isEmpty()) ? "Cable" : eqType.trim();
+        String apiSubtype = "Overhead".equals(subtype) ? "OverheadLine" : subtype;
         binding.eupID.setText(subtype.equals("Cable") ? "Cable ID" : "Line ID");
         JsonObject jsonObject = new JsonObject();
         if (isSxstDevice) {
             jsonObject.addProperty("NetworkId", networkId);
             jsonObject.addProperty("Type", "Voltage");
-            jsonObject.addProperty("Subtype", subtype);
+            jsonObject.addProperty("Subtype", apiSubtype);
             jsonObject.addProperty("Voltage", voltage);
             jsonObject.addProperty("UserType", prefManager.getUserType());
             jsonObject.addProperty("UploadId", sxstId);
@@ -475,7 +474,7 @@ public class CableFragment extends Fragment {
             jsonObject.addProperty("NetworkId", networkId);
             jsonObject.addProperty("Type", "Voltage");
             jsonObject.addProperty("Voltage", voltage);
-            jsonObject.addProperty("Subtype", subtype);
+            jsonObject.addProperty("Subtype", apiSubtype);
             jsonObject.addProperty("UserType", prefManager.getUserType());
             jsonObject.addProperty("CYMDBNET", prefManager.getDBName());
         }
@@ -510,32 +509,47 @@ public class CableFragment extends Fragment {
                             }
                             idAdapter.notifyDataSetChanged();
                         } else {
-                            fallbackEquipmentSpinner();
+                            cableIdList = currentLineId != null ? new String[]{currentLineId} : new String[]{"Undefined"};
+                            ArrayAdapter<String> idAdapter = new ArrayAdapter<>(mainContext, R.layout.custom_spinner, cableIdList);
+                            idAdapter.setDropDownViewResource(R.layout.custom_spinner);
+                            binding.cableIdSpinnerBar.setAdapter(idAdapter);
+                            binding.cableIdSpinnerBar.setThreshold(0);
+                            binding.cableIdSpinnerBar.setText(currentLineId != null ? currentLineId : "Undefined", false);
+                            idAdapter.notifyDataSetChanged();
                         }
                     } catch (Exception e) {
-                        fallbackEquipmentSpinner();
+                        cableIdList = currentLineId != null ? new String[]{currentLineId} : new String[]{"Undefined"};
+                        ArrayAdapter<String> idAdapter = new ArrayAdapter<>(mainContext, R.layout.custom_spinner, cableIdList);
+                        idAdapter.setDropDownViewResource(R.layout.custom_spinner);
+                        binding.cableIdSpinnerBar.setAdapter(idAdapter);
+                        binding.cableIdSpinnerBar.setThreshold(0);
+                        binding.cableIdSpinnerBar.setText(currentLineId != null ? currentLineId : "Undefined", false);
+                        idAdapter.notifyDataSetChanged();
                     }
                 } else {
-                    fallbackEquipmentSpinner();
+                    cableIdList = currentLineId != null ? new String[]{currentLineId} : new String[]{"Undefined"};
+                    ArrayAdapter<String> idAdapter = new ArrayAdapter<>(mainContext, R.layout.custom_spinner, cableIdList);
+                    idAdapter.setDropDownViewResource(R.layout.custom_spinner);
+                    binding.cableIdSpinnerBar.setAdapter(idAdapter);
+                    binding.cableIdSpinnerBar.setThreshold(0);
+                    binding.cableIdSpinnerBar.setText(currentLineId != null ? currentLineId : "Undefined", false);
+                    idAdapter.notifyDataSetChanged();
                 }
             }
 
             @Override
             public void onFailure(@NonNull Call<EquipmentModel> call, @NonNull Throwable t) {
-                fallbackEquipmentSpinner();
+                cableIdList = currentLineId != null ? new String[]{currentLineId} : new String[]{"Undefined"};
+                ArrayAdapter<String> idAdapter = new ArrayAdapter<>(mainContext, R.layout.custom_spinner, cableIdList);
+                idAdapter.setDropDownViewResource(R.layout.custom_spinner);
+                binding.cableIdSpinnerBar.setAdapter(idAdapter);
+                binding.cableIdSpinnerBar.setThreshold(0);
+                binding.cableIdSpinnerBar.setText(currentLineId != null ? currentLineId : "Undefined", false);
+                idAdapter.notifyDataSetChanged();
             }
         });
     }
 
-    private void fallbackEquipmentSpinner() {
-        cableIdList = currentLineId != null ? new String[]{currentLineId} : new String[]{"Undefined"};
-        ArrayAdapter<String> idAdapter = new ArrayAdapter<>(mainContext, R.layout.custom_spinner, cableIdList);
-        idAdapter.setDropDownViewResource(R.layout.custom_spinner);
-        binding.cableIdSpinnerBar.setAdapter(idAdapter);
-        binding.cableIdSpinnerBar.setThreshold(0);
-        binding.cableIdSpinnerBar.setText(currentLineId != null ? currentLineId : "Undefined", false);
-        idAdapter.notifyDataSetChanged();
-    }
 
 
     public void checkDetails() {

@@ -457,12 +457,13 @@ public class OverheadFragment extends Fragment {
 
     private void getEquipment(String eqType, String voltage) {
         String subtype = (eqType == null || eqType.trim().isEmpty()) ? "Overhead" : eqType.trim();
+        String apiSubtype = "Overhead".equals(subtype) ? "OverheadLine" : subtype;
         binding.idTv.setText("Cable".equals(subtype) ? "Cable Id" : "Line Id");
         JsonObject jsonObject = new JsonObject();
         if (isSxstDevice) {
             jsonObject.addProperty("NetworkId", networkId);
             jsonObject.addProperty("Type", "Voltage");
-            jsonObject.addProperty("Subtype", subtype);
+            jsonObject.addProperty("Subtype", apiSubtype);
             jsonObject.addProperty("Voltage", voltage);
             jsonObject.addProperty("UserType", prefManager.getUserType());
             jsonObject.addProperty("UploadId", sxstId);
@@ -470,7 +471,7 @@ public class OverheadFragment extends Fragment {
             jsonObject.addProperty("NetworkId", networkId);
             jsonObject.addProperty("Type", "Voltage");
             jsonObject.addProperty("Voltage", voltage);
-            jsonObject.addProperty("Subtype", subtype);
+            jsonObject.addProperty("Subtype", apiSubtype);
             jsonObject.addProperty("UserType", prefManager.getUserType());
             jsonObject.addProperty("CYMDBNET", prefManager.getDBName());
         }

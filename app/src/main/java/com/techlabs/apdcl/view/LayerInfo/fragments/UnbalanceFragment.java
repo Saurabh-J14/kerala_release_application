@@ -324,7 +324,7 @@ public class UnbalanceFragment extends Fragment {
                                 } else if (unbalanced.getOutput().getDeviceType() == 2) {
                                     binding.typeSpinnertv.setText("Overhead", false);
                                 } else if (unbalanced.getOutput().getDeviceType() == 23) {
-                                    binding.typeSpinnertv.setText("OverheadLineUnbalanced", false);
+                                    binding.typeSpinnertv.setText("UnbalanceOverhead", false);
                                 }
                             } else {
                                 binding.typeSpinnertv.setText("UNDEFINED");
@@ -430,12 +430,13 @@ public class UnbalanceFragment extends Fragment {
         if ("OverheadLineUnbalanced".equals(subtype)) {
             subtype = "UnbalanceOverhead";
         }
+        String apiSubtype = "Overhead".equals(subtype) ? "OverheadLine" : subtype;
         binding.unbalanceIdTv.setText("Cable".equals(subtype) ? "Cable Id" : "Line Id");
         JsonObject jsonObject = new JsonObject();
         if (isSxstDevice) {
             jsonObject.addProperty("NetworkId", networkId);
             jsonObject.addProperty("Type", "Voltage");
-            jsonObject.addProperty("Subtype", subtype);
+            jsonObject.addProperty("Subtype", apiSubtype);
             jsonObject.addProperty("Voltage", voltage);
             jsonObject.addProperty("UserType", prefManager.getUserType());
             jsonObject.addProperty("UploadId", sxstId);
@@ -443,7 +444,7 @@ public class UnbalanceFragment extends Fragment {
             jsonObject.addProperty("NetworkId", networkId);
             jsonObject.addProperty("Type", "Voltage");
             jsonObject.addProperty("Voltage", voltage);
-            jsonObject.addProperty("Subtype", subtype);
+            jsonObject.addProperty("Subtype", apiSubtype);
             jsonObject.addProperty("UserType", prefManager.getUserType());
             jsonObject.addProperty("CYMDBNET", prefManager.getDBName());
         }
@@ -587,10 +588,12 @@ public class UnbalanceFragment extends Fragment {
             final String finalLengthValue = lengthValue;
             final String finalId = id;
             if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(mainContext)) {
-                if (isTypeChanged) {
-                    updateLineType(finalId, finalNewDeviceType, deviceNumber, cymdbnet, statusCode, binding.sectionTv.getText().toString(), "1", "1", finalLengthValue);
-                } else {
-                    updateDevice(networkId, currentDeviceType, deviceNumber, finalId, statusCode, cymdbnet);
+                if (prefManager.getUserType() != null && prefManager.getUserType().contains("Edit") || isSxstDevice) {
+                    if (isTypeChanged) {
+                        updateLineType(finalId, finalNewDeviceType, deviceNumber, cymdbnet, statusCode, binding.sectionTv.getText().toString(), "1", "1", finalLengthValue);
+                    } else {
+                        updateDevice(networkId, currentDeviceType, deviceNumber, finalId, statusCode, cymdbnet);
+                    }
                 }
             } else {
                 final Dialog netErrorDialog = new Dialog(mainContext);
