@@ -1,5 +1,6 @@
 package com.techlabs.apdcl.view.LayerInfo.fragments;
 
+import com.techlabs.apdcl.Utils.ProgressBarLayout;
 import com.techlabs.apdcl.view.LayerInfo.LineInfo.UnbalanceMoreInfoDialog;
 
 import android.annotation.SuppressLint;
@@ -65,6 +66,8 @@ public class UnbalanceFragment extends Fragment {
     private boolean isSxstDevice;
     private String sxstId;
 
+    private ProgressBarLayout progressBarLayout;
+
     public UnbalanceFragment(Context context, UnbalanceMoreInfoDialog dialog, String networkId, String voltage, String deviceNumber, String deviceType, boolean isSxstDevice, String sxstId) {
         this.mainContext = context;
         this.dialog = dialog;
@@ -89,6 +92,9 @@ public class UnbalanceFragment extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
         prefManager = new PrefManager(mainContext);
+        progressBarLayout = binding.progressBarLayout;
+        progressBarLayout.startAnimation(200);
+        progressBarLayout.setVisibility(View.GONE);
 
         binding.btnLayout.setBackground(mainContext.getDrawable(R.drawable.background_layout));
         binding.nodesTvBtn.setBackground(mainContext.getDrawable(R.drawable.background_layout));
@@ -334,7 +340,7 @@ public class UnbalanceFragment extends Fragment {
                             statusAdapter.setDropDownViewResource(R.layout.custom_spinner);
                             binding.statusTv.setAdapter(statusAdapter);
                             if (unbalanced.getOutput().getStatus() != null) {
-                                String status = unbalanced.getOutput().getStatus() == 0 ? "Connected" : "Disconnected";
+                                String status = "0".equals(String.valueOf(unbalanced.getOutput().getStatus()).trim()) ? "Connected" : "Disconnected";
                                 binding.statusTv.setText(status, false);
                             } else {
                                 binding.statusTv.setText("Connected", false);
@@ -623,6 +629,12 @@ public class UnbalanceFragment extends Fragment {
     }
 
     private void updateDevice(String networkId, String deviceType, String deviceNumber, String id, String status, String cymdbnet) {
+        progressBarLayout.setProcessText("Updating Device...");
+        progressBarLayout.setVisibility(View.VISIBLE);
+        binding.unbalanceInfoLayout.setVisibility(View.GONE);
+        binding.shimmerView.setVisibility(View.VISIBLE);
+        binding.shimmerView.startShimmer();
+
         JsonObject deviceObject = new JsonObject();
         deviceObject.addProperty("NetworkId", networkId);
         deviceObject.addProperty("DeviceType", deviceType);
@@ -643,6 +655,11 @@ public class UnbalanceFragment extends Fragment {
         call.enqueue(new Callback<UpdateDeviceModel>() {
             @Override
             public void onResponse(@NonNull Call<UpdateDeviceModel> call, @NonNull Response<UpdateDeviceModel> response) {
+                progressBarLayout.setVisibility(View.GONE);
+                binding.shimmerView.stopShimmer();
+                binding.shimmerView.setVisibility(View.GONE);
+                binding.unbalanceInfoLayout.setVisibility(View.VISIBLE);
+
                 if (response.code() == 200) {
                     try {
                         UpdateDeviceModel updateDeviceModel = response.body();
@@ -650,27 +667,50 @@ public class UnbalanceFragment extends Fragment {
                         String message = updateDeviceModel.getResults() != null && !updateDeviceModel.getResults().isEmpty()
                                 ? updateDeviceModel.getResults().get(0).getMessage()
                                 : "Device updated successfully";
-                        Toast.makeText(mainContext, message, Toast.LENGTH_LONG).show();
+                        View anchor = binding != null ? binding.getRoot() : (dialog != null ? dialog.findViewById(android.R.id.content) : null);
+                        if (anchor != null) {
+                            Snackbar.make(anchor, message, Snackbar.LENGTH_LONG).show();
+                        }
                         if (dialog != null) {
                             dialog.dismiss();
                         }
                     } catch (Exception e) {
                         e.printStackTrace();
-                        showErrorToast(response.message(), mainContext.getString(R.string.error_msg));
+                        View anchor = binding != null ? binding.getRoot() : (dialog != null ? dialog.findViewById(android.R.id.content) : null);
+                        if (anchor != null) {
+                            Snackbar.make(anchor, response.message() != null ? response.message() : mainContext.getString(R.string.error_msg), Snackbar.LENGTH_LONG).show();
+                        }
                     }
                 } else {
-                    showErrorToast(response.message() + " - " + response.code(), mainContext.getString(R.string.error_msg));
+                    View anchor = binding != null ? binding.getRoot() : (dialog != null ? dialog.findViewById(android.R.id.content) : null);
+                    if (anchor != null) {
+                        Snackbar.make(anchor, response.message() + " - " + response.code(), Snackbar.LENGTH_LONG).show();
+                    }
                 }
             }
 
             @Override
             public void onFailure(@NonNull Call<UpdateDeviceModel> call, @NonNull Throwable t) {
-                showErrorToast(mainContext.getString(R.string.error), mainContext.getString(R.string.error_msg));
+                progressBarLayout.setVisibility(View.GONE);
+                binding.shimmerView.stopShimmer();
+                binding.shimmerView.setVisibility(View.GONE);
+                binding.unbalanceInfoLayout.setVisibility(View.VISIBLE);
+
+                View anchor = binding != null ? binding.getRoot() : (dialog != null ? dialog.findViewById(android.R.id.content) : null);
+                if (anchor != null) {
+                    Snackbar.make(anchor, t.getMessage() != null ? t.getMessage() : mainContext.getString(R.string.error_msg), Snackbar.LENGTH_LONG).show();
+                }
             }
         });
     }
 
     private void updateLineType(String eqp, String deviceType, String deviceNumber, String dbName, String status, String sectionId, String phase, String location, String length) {
+        progressBarLayout.setProcessText("Updating Line Type...");
+        progressBarLayout.setVisibility(View.VISIBLE);
+        binding.unbalanceInfoLayout.setVisibility(View.GONE);
+        binding.shimmerView.setVisibility(View.VISIBLE);
+        binding.shimmerView.startShimmer();
+
         JsonObject jsonObject1 = new JsonObject();
         jsonObject1.addProperty("is_switch", true);
         jsonObject1.addProperty("NetworkId", networkId);
@@ -719,6 +759,11 @@ public class UnbalanceFragment extends Fragment {
         call.enqueue(new Callback<UpdateDeviceModel>() {
             @Override
             public void onResponse(@NonNull Call<UpdateDeviceModel> call, @NonNull Response<UpdateDeviceModel> response) {
+                progressBarLayout.setVisibility(View.GONE);
+                binding.shimmerView.stopShimmer();
+                binding.shimmerView.setVisibility(View.GONE);
+                binding.unbalanceInfoLayout.setVisibility(View.VISIBLE);
+
                 if (response.code() == 200) {
                     try {
                         UpdateDeviceModel updateModel = response.body();
@@ -743,7 +788,10 @@ public class UnbalanceFragment extends Fragment {
                         if (mainContext instanceof MapActivity) {
                             ((MapActivity) mainContext).getUpdateLineType(currentDeviceType, deviceType, deviceNumber, newDeviceNumber, networkId, sectionId, eqp, length, voltage);
                         }
-                        Toast.makeText(mainContext, message, Toast.LENGTH_LONG).show();
+                        View anchor = binding != null ? binding.getRoot() : (dialog != null ? dialog.findViewById(android.R.id.content) : null);
+                        if (anchor != null) {
+                            Snackbar.make(anchor, message, Snackbar.LENGTH_LONG).show();
+                        }
                         if (dialog != null) {
                             dialog.dismiss();
                         }
@@ -751,13 +799,24 @@ public class UnbalanceFragment extends Fragment {
                         Log.d("Exception", e.getMessage());
                     }
                 } else {
-                    showErrorToast(response.message() + " - " + response.code(), mainContext.getString(R.string.error_msg));
+                    View anchor = binding != null ? binding.getRoot() : (dialog != null ? dialog.findViewById(android.R.id.content) : null);
+                    if (anchor != null) {
+                        Snackbar.make(anchor, response.message() + " - " + response.code(), Snackbar.LENGTH_LONG).show();
+                    }
                 }
             }
 
             @Override
             public void onFailure(@NonNull Call<UpdateDeviceModel> call, @NonNull Throwable t) {
-                showErrorToast(mainContext.getString(R.string.error), mainContext.getString(R.string.error_msg));
+                progressBarLayout.setVisibility(View.GONE);
+                binding.shimmerView.stopShimmer();
+                binding.shimmerView.setVisibility(View.GONE);
+                binding.unbalanceInfoLayout.setVisibility(View.VISIBLE);
+
+                View anchor = binding != null ? binding.getRoot() : (dialog != null ? dialog.findViewById(android.R.id.content) : null);
+                if (anchor != null) {
+                    Snackbar.make(anchor, t.getMessage() != null ? t.getMessage() : mainContext.getString(R.string.error_msg), Snackbar.LENGTH_LONG).show();
+                }
             }
         });
     }

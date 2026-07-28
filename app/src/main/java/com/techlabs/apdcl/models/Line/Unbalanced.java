@@ -309,7 +309,7 @@ public class Unbalanced {
         private Double toNodeY;
         @SerializedName("Status")
         @Expose
-        private Integer status;
+        private String status;
 
         // ── Getters & Setters ──────────────────────────────────────────────
 
@@ -601,7 +601,7 @@ public class Unbalanced {
         public Double getToNodeY() { return toNodeY; }
         public void setToNodeY(Double toNodeY) { this.toNodeY = toNodeY; }
 
-        public Integer getStatus() { return status; }
-        public void setStatus(Integer status) { this.status = status; }
+        public String getStatus() { return status; }
+        public void setStatus(String status) { this.status = status; }
     }
 }

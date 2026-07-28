@@ -662,9 +662,9 @@ public class SpotLoadDialog extends Dialog {
                                 }
 
                                 if (cable.getOutput().getStatus() != null) {
-                                    if (cable.getOutput().getStatus() == 0) {
+                                    if (cable.getOutput().getStatus() == "0") {
                                         binding.cstatusTv.setText("Connected");
-                                    } else if (cable.getOutput().getStatus() == 1) {
+                                    } else if (cable.getOutput().getStatus() == "1") {
                                         binding.cstatusTv.setText("DisConnected");
                                     } else {
                                         binding.cstatusTv.setText("By Passed");
@@ -856,9 +856,9 @@ public class SpotLoadDialog extends Dialog {
                             }
 
                             if (overhead.getOutput().getStatus() != null) {
-                                if (overhead.getOutput().getStatus() == 0) {
+                                if (overhead.getOutput().getStatus() == "0") {
                                     binding.overheadStatusTv.setText("Connected");
-                                } else if (overhead.getOutput().getStatus() == 1) {
+                                } else if (overhead.getOutput().getStatus() == "1") {
                                     binding.overheadStatusTv.setText("DisConnected");
                                 } else {
                                     binding.overheadStatusTv.setText("By Passed");

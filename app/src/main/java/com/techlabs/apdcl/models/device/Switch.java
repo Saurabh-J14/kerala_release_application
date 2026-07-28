@@ -96,7 +96,7 @@ public class Switch {
         private Object zoneId;
         @SerializedName("Status")
         @Expose
-        private Integer status;
+        private String status;
         @SerializedName("IsTotalDemand")
         @Expose
         private Object isTotalDemand;
@@ -355,11 +355,11 @@ public class Switch {
             this.zoneId = zoneId;
         }
 
-        public Integer getStatus() {
+        public String getStatus() {
             return status;
         }
 
-        public void setStatus(Integer status) {
+        public void setStatus(String status) {
             this.status = status;
         }
 

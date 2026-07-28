@@ -33,6 +33,9 @@ import com.techlabs.apdcl.models.device.Transformer;
 import com.techlabs.apdcl.retrofit.ApiInterface;
 import com.techlabs.apdcl.retrofit.RetrofitClient;
 
+import com.google.android.material.snackbar.Snackbar;
+import com.techlabs.apdcl.Utils.ProgressBarLayout;
+
 import java.util.List;
 import java.util.Objects;
 
@@ -42,6 +45,7 @@ import retrofit2.Response;
 
 public class TransformerDialog extends Dialog {
 
+    private ProgressBarLayout progressBarLayout;
     private Context mainContext;
     private DtinfoLayoutBinding binding;
     private JsonObject requestObject = new JsonObject();
@@ -77,6 +81,9 @@ public class TransformerDialog extends Dialog {
         super.onCreate(savedInstanceState);
         binding = DtinfoLayoutBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
+        progressBarLayout = binding.progressBarLayout;
+        progressBarLayout.startAnimation(200);
+        progressBarLayout.setVisibility(View.GONE);
         View MainLayoutBackGround = Objects.requireNonNull(getWindow()).getDecorView().getRootView();
         MainLayoutBackGround.setBackground(getContext().getDrawable(R.drawable.pop_layout_background));
         prefManager = new PrefManager(mainContext);
@@ -745,24 +752,24 @@ public class TransformerDialog extends Dialog {
         binding.statusSpinnersBar.setError(null);
         binding.dtIDSpinner.setError(null);
         boolean isCancel = false;
-//        View focusView = null;
+        View focusView = null;
 
         if (binding.spNumberTv.getText().toString().trim().isEmpty()) {
             binding.spNumberTv.setError("Device Number cannot be empty!");
-//            focusView = binding.spNumberTv;
+            focusView = binding.spNumberTv;
             isCancel = true;
         }
 
         if (binding.sectionTv.getText().toString().trim().isEmpty()) {
             binding.sectionTv.setError("Section ID cannot be empty!");
-//            focusView = binding.sectionTv;
+            focusView = binding.sectionTv;
             isCancel = true;
         }
 
         String status = "";
         if (binding.statusSpinnersBar.getText().toString().trim().isEmpty()) {
             binding.statusSpinnersBar.setError("Please select a status!");
-//            focusView = binding.statusSpinnersBar;
+            focusView = binding.statusSpinnersBar;
             isCancel = true;
         } else {
             status = binding.statusSpinnersBar.getText().toString().trim();
@@ -776,7 +783,7 @@ public class TransformerDialog extends Dialog {
             }
             if (!isValidStatus) {
                 binding.statusSpinnersBar.setError("Invalid status selected!");
-//                focusView = binding.statusSpinnersBar;
+                focusView = binding.statusSpinnersBar;
                 isCancel = true;
             }
         }
@@ -785,7 +792,7 @@ public class TransformerDialog extends Dialog {
         if (binding.dtIDSpinner.getText().toString().trim().isEmpty()) {
             id = "";
             binding.dtIDSpinner.setError("Please select an ID!");
-//            focusView = binding.dtIDSpinner;
+            focusView = binding.dtIDSpinner;
             isCancel = true;
         } else {
             id = binding.dtIDSpinner.getText().toString().trim();
@@ -799,13 +806,13 @@ public class TransformerDialog extends Dialog {
             }
             if (!isValidId) {
                 binding.dtIDSpinner.setError("Invalid ID selected!");
-//                focusView = binding.dtIDSpinner;
+                focusView = binding.dtIDSpinner;
                 isCancel = true;
             }
         }
 
         if (isCancel) {
-//            focusView.requestFocus();
+            focusView.requestFocus();
         } else {
             String deviceNumber = binding.spNumberTv.getText().toString().trim();
             String statusCode = status.equals("Connected") ? "0" : "1";
@@ -845,6 +852,11 @@ public class TransformerDialog extends Dialog {
     }
 
     private void updateDevice(String networkId, String deviceType, String deviceNumber, String id, String status, String cymdbnet) {
+        progressBarLayout.setProcessText("Updating Device...");
+        progressBarLayout.setVisibility(View.VISIBLE);
+        binding.dtInfoLayout.setVisibility(View.GONE);
+        binding.shimmerView.setVisibility(View.VISIBLE);
+        binding.shimmerView.startShimmer();
         JsonObject deviceObject = new JsonObject();
         deviceObject.addProperty("NetworkId", networkId);
         deviceObject.addProperty("DeviceType", deviceType);
@@ -870,6 +882,10 @@ public class TransformerDialog extends Dialog {
                     if (isSxstDevice) {
                         sendLocationUpdate(apiInterface);
                     } else {
+                        progressBarLayout.setVisibility(View.GONE);
+                        binding.shimmerView.stopShimmer();
+                        binding.shimmerView.setVisibility(View.GONE);
+                        binding.dtInfoLayout.setVisibility(View.VISIBLE);
                         try {
                             UpdateDeviceModel updateDeviceModel = response.body();
                             assert updateDeviceModel != null;
@@ -881,22 +897,32 @@ public class TransformerDialog extends Dialog {
                             new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(TransformerDialog.this::dismiss, 350);
                         } catch (Exception e) {
                             e.printStackTrace();
-                            showErrorToast(response.message(), mainContext.getString(R.string.error_msg));
+                            Snackbar.make(findViewById(android.R.id.content), response.message() != null ? response.message() : mainContext.getString(R.string.error_msg), Snackbar.LENGTH_LONG).show();
                         }
                     }
                 } else {
-                    showErrorToast(response.message() + " - " + response.code(), mainContext.getString(R.string.error_msg));
+                    progressBarLayout.setVisibility(View.GONE);
+                    binding.shimmerView.stopShimmer();
+                    binding.shimmerView.setVisibility(View.GONE);
+                    binding.dtInfoLayout.setVisibility(View.VISIBLE);
+                    Snackbar.make(findViewById(android.R.id.content), response.message() + " - " + response.code(), Snackbar.LENGTH_LONG).show();
                 }
             }
 
             @Override
             public void onFailure(@NonNull Call<UpdateDeviceModel> call, @NonNull Throwable t) {
-                showErrorToast(mainContext.getString(R.string.error), mainContext.getString(R.string.error_msg));
+                progressBarLayout.setVisibility(View.GONE);
+                binding.shimmerView.stopShimmer();
+                binding.shimmerView.setVisibility(View.GONE);
+                binding.dtInfoLayout.setVisibility(View.VISIBLE);
+                Snackbar.make(findViewById(android.R.id.content), t.getMessage() != null ? t.getMessage() : mainContext.getString(R.string.error_msg), Snackbar.LENGTH_LONG).show();
             }
         });
     }
 
     private void sendLocationUpdate(ApiInterface apiInterface) {
+        progressBarLayout.setProcessText("Updating Device Location...");
+        progressBarLayout.setVisibility(View.VISIBLE);
         JsonObject locationObj = new JsonObject();
         try {
             locationObj.addProperty("id", Integer.parseInt(sxstId));
@@ -939,13 +965,21 @@ public class TransformerDialog extends Dialog {
         locCall.enqueue(new Callback<JsonObject>() {
             @Override
             public void onResponse(@NonNull Call<JsonObject> call, @NonNull Response<JsonObject> response) {
+                progressBarLayout.setVisibility(View.GONE);
+                binding.shimmerView.stopShimmer();
+                binding.shimmerView.setVisibility(View.GONE);
+                binding.dtInfoLayout.setVisibility(View.VISIBLE);
                 Snackbar snack = Snackbar.make(findViewById(android.R.id.content), "Device and location updated successfully", Snackbar.LENGTH_LONG);
                 snack.show();
                 new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(TransformerDialog.this::dismiss, 350);
             }
             @Override
             public void onFailure(@NonNull Call<JsonObject> call, @NonNull Throwable t) {
-                showErrorToast("Location update failed: " + t.getMessage(), mainContext.getString(R.string.error_msg));
+                progressBarLayout.setVisibility(View.GONE);
+                binding.shimmerView.stopShimmer();
+                binding.shimmerView.setVisibility(View.GONE);
+                binding.dtInfoLayout.setVisibility(View.VISIBLE);
+                Snackbar.make(findViewById(android.R.id.content), "Location update failed: " + (t.getMessage() != null ? t.getMessage() : mainContext.getString(R.string.error_msg)), Snackbar.LENGTH_LONG).show();
                 new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(TransformerDialog.this::dismiss, 350);
             }
         });
@@ -1030,9 +1064,10 @@ public class TransformerDialog extends Dialog {
                             }
 
                             if (cable.getOutput().getStatus() != null) {
-                                if (cable.getOutput().getStatus() == 0) {
+                                String stVal = String.valueOf(cable.getOutput().getStatus()).trim();
+                                if ("0".equals(stVal)) {
                                     binding.cstatusTv.setText("Connected");
-                                } else if (cable.getOutput().getStatus() == 1) {
+                                } else if ("1".equals(stVal)) {
                                     binding.cstatusTv.setText("DisConnected");
                                 } else {
                                     binding.cstatusTv.setText("By Passed");
@@ -1210,9 +1245,9 @@ public class TransformerDialog extends Dialog {
                             }
 
                             if (overhead.getOutput().getStatus() != null) {
-                                if (overhead.getOutput().getStatus() == 0) {
+                                if (overhead.getOutput().getStatus().equals("0")) {
                                     binding.overheadStatusTv.setText("Connected");
-                                } else if (overhead.getOutput().getStatus() == 1) {
+                                } else if (overhead.getOutput().getStatus().equals("1")) {
                                     binding.overheadStatusTv.setText("DisConnected");
                                 } else {
                                     binding.overheadStatusTv.setText("By Passed");

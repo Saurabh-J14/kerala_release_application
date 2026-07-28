@@ -33,6 +33,9 @@ import com.techlabs.apdcl.models.device.Switch;
 import com.techlabs.apdcl.retrofit.ApiInterface;
 import com.techlabs.apdcl.retrofit.RetrofitClient;
 
+import com.google.android.material.snackbar.Snackbar;
+import com.techlabs.apdcl.Utils.ProgressBarLayout;
+
 import java.util.Objects;
 
 import retrofit2.Call;
@@ -41,6 +44,7 @@ import retrofit2.Response;
 
 public class RecloserDialog extends Dialog {
 
+    private ProgressBarLayout progressBarLayout;
     private final Context mainContext;
     private ReclosureDialogBinding binding;
     private JsonObject requestObject = new JsonObject();
@@ -73,6 +77,9 @@ public class RecloserDialog extends Dialog {
         super.onCreate(savedInstanceState);
         binding = ReclosureDialogBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
+        progressBarLayout = binding.progressBarLayout;
+        progressBarLayout.startAnimation(200);
+        progressBarLayout.setVisibility(View.GONE);
         View MainLayoutBackGround = Objects.requireNonNull(getWindow()).getDecorView().getRootView();
         MainLayoutBackGround.setBackground(getContext().getDrawable(R.drawable.pop_layout_background));
         prefManager = new PrefManager(mainContext);
@@ -670,18 +677,19 @@ public class RecloserDialog extends Dialog {
                                 if (cable.getOutput().getDeviceNumber() != null && !cable.getOutput().getDeviceNumber().isEmpty() && !cable.getOutput().getDeviceNumber().equals("null")) {
                                     binding.cnumberTv.setText(cable.getOutput().getDeviceNumber());
                                 } else {
-                                    binding.cnumberTv.setText("UNDEFINED");
-                                }
+                                     binding.cnumberTv.setText("UNDEFINED");
+                                 }
 
-                                if (cable.getOutput().getStatus() != null) {
-                                    if (cable.getOutput().getStatus() == 0) {
-                                        binding.cstatusTv.setText("Connected");
-                                    } else if (cable.getOutput().getStatus() == 1) {
-                                        binding.cstatusTv.setText("DisConnected");
-                                    } else {
-                                        binding.cstatusTv.setText("By Passed");
-                                    }
-                                }
+                                 if (cable.getOutput().getStatus() != null) {
+                                     String stVal = String.valueOf(cable.getOutput().getStatus()).trim();
+                                     if ("0".equals(stVal)) {
+                                         binding.cstatusTv.setText("Connected");
+                                     } else if ("1".equals(stVal)) {
+                                         binding.cstatusTv.setText("DisConnected");
+                                     } else {
+                                         binding.cstatusTv.setText("By Passed");
+                                     }
+                                 }
 
                                 if (cable.getOutput().getLength() != null) {
                                     binding.clengthTv.setText(cable.getOutput().getLength().toString() + " " + "m");
@@ -852,9 +860,10 @@ public class RecloserDialog extends Dialog {
                             }
 
                             if (overhead.getOutput().getStatus() != null) {
-                                if (overhead.getOutput().getStatus() == 0) {
+                                String stVal = String.valueOf(overhead.getOutput().getStatus()).trim();
+                                if ("0".equals(stVal)) {
                                     binding.overheadStatusTv.setText("Connected");
-                                } else if (overhead.getOutput().getStatus() == 1) {
+                                } else if ("1".equals(stVal)) {
                                     binding.overheadStatusTv.setText("DisConnected");
                                 } else {
                                     binding.overheadStatusTv.setText("By Passed");
@@ -1150,7 +1159,7 @@ public class RecloserDialog extends Dialog {
             String cymdbnet = prefManager.getDBName() != null ? prefManager.getDBName() : "";
 
             if (networkId == null) {
-                Toast.makeText(mainContext, "Network ID is missing.", Toast.LENGTH_SHORT).show();
+                Snackbar.make(findViewById(android.R.id.content), "Network ID is missing.", Snackbar.LENGTH_SHORT).show();
                 return;
             }
 
@@ -1183,12 +1192,18 @@ public class RecloserDialog extends Dialog {
     }
 
     private void updateDevice(String networkId, String deviceType, String deviceNumber, String id, String status, String cymdbnet) {
+        progressBarLayout.setProcessText("Updating Device...");
+        progressBarLayout.setVisibility(View.VISIBLE);
         JsonObject deviceObject = new JsonObject();
         deviceObject.addProperty("NetworkId", networkId);
         deviceObject.addProperty("DeviceType", deviceType);
         deviceObject.addProperty("DeviceNumber", deviceNumber);
         deviceObject.addProperty("ID", id);
-        deviceObject.addProperty("Status", status);
+        try {
+            deviceObject.addProperty("Status", Integer.parseInt(status));
+        } catch (Exception e) {
+            deviceObject.addProperty("Status", status);
+        }
         JsonArray dataArray = new JsonArray();
         dataArray.add(deviceObject);
         JsonObject obj = new JsonObject();
@@ -1210,6 +1225,7 @@ public class RecloserDialog extends Dialog {
                     if (isSxstDevice) {
                         sendLocationUpdate(apiInterface);
                     } else {
+                        progressBarLayout.setVisibility(View.GONE);
                         try {
                             UpdateDeviceModel updateDeviceModel = response.body();
                             assert updateDeviceModel != null;
@@ -1221,22 +1237,26 @@ public class RecloserDialog extends Dialog {
                             dismiss();
                         } catch (Exception e) {
                             e.printStackTrace();
-                            Toast.makeText(mainContext, response.message(), Toast.LENGTH_SHORT).show();
+                            Snackbar.make(findViewById(android.R.id.content), response.message() != null ? response.message() : "Error occurred", Snackbar.LENGTH_LONG).show();
                         }
                     }
                 } else {
-                    Toast.makeText(mainContext, response.message() + " - " + response.code(), Toast.LENGTH_SHORT).show();
+                    progressBarLayout.setVisibility(View.GONE);
+                    Snackbar.make(findViewById(android.R.id.content), response.message() + " - " + response.code(), Snackbar.LENGTH_LONG).show();
                 }
             }
 
             @Override
             public void onFailure(@NonNull Call<UpdateDeviceModel> call, @NonNull Throwable t) {
-                Toast.makeText(mainContext, t.getMessage(), Toast.LENGTH_SHORT).show();
+                progressBarLayout.setVisibility(View.GONE);
+                Snackbar.make(findViewById(android.R.id.content), t.getMessage() != null ? t.getMessage() : "Request failed", Snackbar.LENGTH_LONG).show();
             }
         });
     }
 
     private void sendLocationUpdate(ApiInterface apiInterface) {
+        progressBarLayout.setProcessText("Updating Device Location...");
+        progressBarLayout.setVisibility(View.VISIBLE);
         JsonObject locationObj = new JsonObject();
         try {
             locationObj.addProperty("id", Integer.parseInt(sxstId));
@@ -1279,13 +1299,15 @@ public class RecloserDialog extends Dialog {
         locCall.enqueue(new Callback<JsonObject>() {
             @Override
             public void onResponse(@NonNull Call<JsonObject> call, @NonNull Response<JsonObject> response) {
+                progressBarLayout.setVisibility(View.GONE);
                 Snackbar snack = Snackbar.make(findViewById(android.R.id.content), "Device and location updated successfully", Snackbar.LENGTH_LONG);
                 snack.show();
                 dismiss();
             }
             @Override
             public void onFailure(@NonNull Call<JsonObject> call, @NonNull Throwable t) {
-                Toast.makeText(mainContext, "Location update failed: " + t.getMessage(), Toast.LENGTH_SHORT).show();
+                progressBarLayout.setVisibility(View.GONE);
+                Snackbar.make(findViewById(android.R.id.content), "Location update failed: " + (t.getMessage() != null ? t.getMessage() : "Request failed"), Snackbar.LENGTH_LONG).show();
                 dismiss();
             }
         });

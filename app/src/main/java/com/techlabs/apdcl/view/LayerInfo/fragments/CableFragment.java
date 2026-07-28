@@ -20,11 +20,13 @@ import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 
 import com.airbnb.lottie.LottieAnimationView;
+import com.google.android.material.snackbar.Snackbar;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.techlabs.apdcl.R;
 import com.techlabs.apdcl.Utils.PrefManager;
+import com.techlabs.apdcl.Utils.ProgressBarLayout;
 import com.techlabs.apdcl.Utils.ResponseDataUtils;
 import com.techlabs.apdcl.Utils.SectionCallBack;
 import com.techlabs.apdcl.databinding.CableInfoDialogLayoutBinding;
@@ -62,6 +64,7 @@ public class CableFragment extends Fragment {
     private String currentDeviceType;
     private boolean isSxstDevice;
     private String sxstId;
+    private ProgressBarLayout progressBarLayout;
 
     public CableFragment(Context context, CableMoreInfoDialog dialog, String networkId, String voltage, String deviceNumber, String deviceType, boolean isSxstDevice, String sxstId) {
         this.mainContext = context;
@@ -93,6 +96,9 @@ public class CableFragment extends Fragment {
         binding.nodeBtn.setTextColor(mainContext.getColor(R.color.white));
         binding.cableInfoLayout.setVisibility(View.VISIBLE);
         binding.nodeInfoLayout.setVisibility(View.GONE);
+        progressBarLayout = binding.progressBarLayout;
+        progressBarLayout.startAnimation(200);
+        progressBarLayout.setVisibility(View.GONE);
 
         if (isSxstDevice) {
             binding.headerLayout.setVisibility(View.GONE);
@@ -334,7 +340,7 @@ public class CableFragment extends Fragment {
                             statusAdapter.setDropDownViewResource(R.layout.custom_spinner);
                             binding.statusSpinnersBar.setAdapter(statusAdapter);
                             if (cable.getOutput().getStatus() != null) {
-                                String status = cable.getOutput().getStatus() == 0 ? "Connected" : "Disconnected";
+                                String status = "0".equals(String.valueOf(cable.getOutput().getStatus()).trim()) ? "Connected" : "Disconnected";
                                 binding.statusSpinnersBar.setText(status, false);
                             } else {
                                 binding.statusSpinnersBar.setText("Connected", false);
@@ -550,8 +556,6 @@ public class CableFragment extends Fragment {
         });
     }
 
-
-
     public void checkDetails() {
         binding.deviceNumbersEdt.setError(null);
         binding.sectionIdEdt.setError(null);
@@ -648,6 +652,12 @@ public class CableFragment extends Fragment {
     }
 
     private void updateDevice(String networkId, String deviceType, String deviceNumber, String id, String status, String cymdbnet) {
+        progressBarLayout.setProcessText("Updating Device...");
+        progressBarLayout.setVisibility(View.VISIBLE);
+        binding.cableInfoLayout.setVisibility(View.GONE);
+        binding.shimmerView.setVisibility(View.VISIBLE);
+        binding.shimmerView.startShimmer();
+
         JsonObject deviceObject = new JsonObject();
         deviceObject.addProperty("NetworkId", networkId);
         deviceObject.addProperty("DeviceType", deviceType);
@@ -668,6 +678,11 @@ public class CableFragment extends Fragment {
         call.enqueue(new Callback<UpdateDeviceModel>() {
             @Override
             public void onResponse(@NonNull Call<UpdateDeviceModel> call, @NonNull Response<UpdateDeviceModel> response) {
+                progressBarLayout.setVisibility(View.GONE);
+                binding.shimmerView.stopShimmer();
+                binding.shimmerView.setVisibility(View.GONE);
+                binding.cableInfoLayout.setVisibility(View.VISIBLE);
+
                 if (response.code() == 200) {
                     try {
                         UpdateDeviceModel updateDeviceModel = response.body();
@@ -675,27 +690,49 @@ public class CableFragment extends Fragment {
                         String message = updateDeviceModel.getResults() != null && !updateDeviceModel.getResults().isEmpty()
                                 ? updateDeviceModel.getResults().get(0).getMessage()
                                 : "Device updated successfully";
-                        Toast.makeText(mainContext, message, Toast.LENGTH_LONG).show();
+                        View anchor = binding != null ? binding.getRoot() : (dialog != null ? dialog.findViewById(android.R.id.content) : null);
+                        if (anchor != null) {
+                            Snackbar.make(anchor, message, Snackbar.LENGTH_LONG).show();
+                        }
                         if (dialog != null) {
                             dialog.dismiss();
                         }
                     } catch (Exception e) {
                         e.printStackTrace();
-                        showErrorToast(response.message(), mainContext.getString(R.string.error_msg));
+                        View anchor = binding != null ? binding.getRoot() : (dialog != null ? dialog.findViewById(android.R.id.content) : null);
+                        if (anchor != null) {
+                            Snackbar.make(anchor, response.message() != null ? response.message() : mainContext.getString(R.string.error_msg), Snackbar.LENGTH_LONG).show();
+                        }
                     }
                 } else {
-                    showErrorToast(response.message() + " - " + response.code(), mainContext.getString(R.string.error_msg));
+                    View anchor = binding != null ? binding.getRoot() : (dialog != null ? dialog.findViewById(android.R.id.content) : null);
+                    if (anchor != null) {
+                        Snackbar.make(anchor, response.message() + " - " + response.code(), Snackbar.LENGTH_LONG).show();
+                    }
                 }
             }
 
             @Override
             public void onFailure(@NonNull Call<UpdateDeviceModel> call, @NonNull Throwable t) {
-                showErrorToast(mainContext.getString(R.string.error), mainContext.getString(R.string.error_msg));
+                progressBarLayout.setVisibility(View.GONE);
+                binding.shimmerView.stopShimmer();
+                binding.shimmerView.setVisibility(View.GONE);
+                binding.cableInfoLayout.setVisibility(View.VISIBLE);
+                View anchor = binding != null ? binding.getRoot() : (dialog != null ? dialog.findViewById(android.R.id.content) : null);
+                if (anchor != null) {
+                    Snackbar.make(anchor, t.getMessage() != null ? t.getMessage() : mainContext.getString(R.string.error_msg), Snackbar.LENGTH_LONG).show();
+                }
             }
         });
     }
 
     private void updateLineType(String eqp, String deviceType, String deviceNumber, String dbName, String status, String sectionId, String phase, String location, String length) {
+        progressBarLayout.setProcessText("Updating Line Type...");
+        progressBarLayout.setVisibility(View.VISIBLE);
+        binding.cableInfoLayout.setVisibility(View.GONE);
+        binding.shimmerView.setVisibility(View.VISIBLE);
+        binding.shimmerView.startShimmer();
+
         JsonObject jsonObject1 = new JsonObject();
         jsonObject1.addProperty("is_switch", true);
         jsonObject1.addProperty("NetworkId", networkId);
@@ -744,6 +781,11 @@ public class CableFragment extends Fragment {
         call.enqueue(new Callback<UpdateDeviceModel>() {
             @Override
             public void onResponse(@NonNull Call<UpdateDeviceModel> call, @NonNull Response<UpdateDeviceModel> response) {
+                progressBarLayout.setVisibility(View.GONE);
+                binding.shimmerView.stopShimmer();
+                binding.shimmerView.setVisibility(View.GONE);
+                binding.cableInfoLayout.setVisibility(View.VISIBLE);
+
                 if (response.code() == 200) {
                     try {
                         UpdateDeviceModel updateModel = response.body();
@@ -768,7 +810,7 @@ public class CableFragment extends Fragment {
                         if (mainContext instanceof MapActivity) {
                             ((MapActivity) mainContext).getUpdateLineType(currentDeviceType, deviceType, deviceNumber, newDeviceNumber, networkId, sectionId, eqp, length, voltage);
                         }
-                        Toast.makeText(mainContext, message, Toast.LENGTH_LONG).show();
+                        Snackbar.make(binding.getRoot(), message, Snackbar.LENGTH_LONG).show();
                         if (dialog != null) {
                             dialog.dismiss();
                         }
@@ -776,13 +818,23 @@ public class CableFragment extends Fragment {
                         Log.d("Exception", e.getMessage());
                     }
                 } else {
-                    showErrorToast(response.message() + " - " + response.code(), mainContext.getString(R.string.error_msg));
+                    View anchor = binding != null ? binding.getRoot() : (dialog != null ? dialog.findViewById(android.R.id.content) : null);
+                    if (anchor != null) {
+                        Snackbar.make(anchor, response.message() + " - " + response.code(), Snackbar.LENGTH_LONG).show();
+                    }
                 }
             }
 
             @Override
             public void onFailure(@NonNull Call<UpdateDeviceModel> call, @NonNull Throwable t) {
-                showErrorToast(mainContext.getString(R.string.error), mainContext.getString(R.string.error_msg));
+                progressBarLayout.setVisibility(View.GONE);
+                binding.shimmerView.stopShimmer();
+                binding.shimmerView.setVisibility(View.GONE);
+                binding.cableInfoLayout.setVisibility(View.VISIBLE);
+                View anchor = binding != null ? binding.getRoot() : (dialog != null ? dialog.findViewById(android.R.id.content) : null);
+                if (anchor != null) {
+                    Snackbar.make(anchor, t.getMessage() != null ? t.getMessage() : mainContext.getString(R.string.error_msg), Snackbar.LENGTH_LONG).show();
+                }
             }
         });
     }
@@ -803,4 +855,5 @@ public class CableFragment extends Fragment {
         toast.setView(layout);
         toast.show();
     }
+
 }

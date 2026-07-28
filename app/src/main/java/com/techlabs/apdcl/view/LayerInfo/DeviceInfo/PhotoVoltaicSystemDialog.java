@@ -361,9 +361,9 @@ public class PhotoVoltaicSystemDialog extends Dialog {
                     }
 
                     if (output.getStatus() != null) {
-                        if (output.getStatus() == 0) {
+                        if (output.getStatus() == "0") {
                             binding.cstatusTv.setText("Connected");
-                        } else if (output.getStatus() == 1) {
+                        } else if (output.getStatus() == "1") {
                             binding.cstatusTv.setText("DisConnected");
                         } else {
                             binding.cstatusTv.setText("By Passed");
@@ -465,9 +465,9 @@ public class PhotoVoltaicSystemDialog extends Dialog {
                     }
 
                     if (output.getStatus() != null) {
-                        if (output.getStatus() == 0) {
+                        if (output.getStatus() == "0") {
                             binding.overheadStatusTv.setText("Connected");
-                        } else if (output.getStatus() == 1) {
+                        } else if (output.getStatus() == "1") {
                             binding.overheadStatusTv.setText("DisConnected");
                         } else {
                             binding.overheadStatusTv.setText("By Passed");
@@ -560,9 +560,9 @@ public class PhotoVoltaicSystemDialog extends Dialog {
                     }
 
                     if (output.getStatus() != null) {
-                        if (output.getStatus() == 0) {
+                        if (output.getStatus() == "0") {
                             binding.unstatusTv.setText("Connected");
-                        } else if (output.getStatus() == 1) {
+                        } else if (output.getStatus() == "1") {
                             binding.unstatusTv.setText("DisConnected");
                         } else {
                             binding.unstatusTv.setText("By Passed");

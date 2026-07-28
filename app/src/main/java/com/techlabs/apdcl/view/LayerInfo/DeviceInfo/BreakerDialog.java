@@ -35,12 +35,16 @@ import com.google.gson.JsonArray;
 
 import java.util.Objects;
 
+import com.google.android.material.snackbar.Snackbar;
+import com.techlabs.apdcl.Utils.ProgressBarLayout;
+
 import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
 
 public class BreakerDialog extends Dialog {
 
+    private ProgressBarLayout progressBarLayout;
     private Context mainContext;
     private BreakerMoreinfoLayoutBinding binding;
     private JsonObject requestObject = new JsonObject();
@@ -74,6 +78,9 @@ public class BreakerDialog extends Dialog {
         super.onCreate(savedInstanceState);
         binding = BreakerMoreinfoLayoutBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
+        progressBarLayout = binding.progressBarLayout;
+        progressBarLayout.startAnimation(200);
+        progressBarLayout.setVisibility(View.GONE);
         View MainLayoutBackGround = Objects.requireNonNull(getWindow()).getDecorView().getRootView();
         MainLayoutBackGround.setBackground(getContext().getDrawable(R.drawable.pop_layout_background));
         prefManager = new PrefManager(mainContext);
@@ -405,9 +412,10 @@ public class BreakerDialog extends Dialog {
                             }
 
                             if (breaker.getOutput().getStatus() != null) {
-                                if (breaker.getOutput().getStatus().equals("0")) {
+                                String stVal = String.valueOf(breaker.getOutput().getStatus()).trim();
+                                if ("0".equals(stVal)) {
                                     binding.statusTv.setText("Connected", false);
-                                } else if (breaker.getOutput().getStatus().equals("1")) {
+                                } else if ("1".equals(stVal)) {
                                     binding.statusTv.setText("Disconnected", false);
                                 } else {
                                     binding.statusTv.setText("By Passed", false);
@@ -747,9 +755,10 @@ public class BreakerDialog extends Dialog {
                             }
 
                             if (cable.getOutput().getStatus() != null) {
-                                if (cable.getOutput().getStatus() == 0) {
+                                String stVal = String.valueOf(cable.getOutput().getStatus()).trim();
+                                if ("0".equals(stVal)) {
                                     binding.cstatusTv.setText("Connected");
-                                } else if (cable.getOutput().getStatus() == 1) {
+                                } else if ("1".equals(stVal)) {
                                     binding.cstatusTv.setText("DisConnected");
                                 } else {
                                     binding.cstatusTv.setText("By Passed");
@@ -923,9 +932,9 @@ public class BreakerDialog extends Dialog {
                             }
 
                             if (overhead.getOutput().getStatus() != null) {
-                                if (overhead.getOutput().getStatus() == 0) {
+                                if (overhead.getOutput().getStatus().equals("0")) {
                                     binding.overheadStatusTv.setText("Connected");
-                                } else if (overhead.getOutput().getStatus() == 1) {
+                                } else if (overhead.getOutput().getStatus().equals("1")) {
                                     binding.overheadStatusTv.setText("DisConnected");
                                 } else {
                                     binding.overheadStatusTv.setText("By Passed");
@@ -1382,6 +1391,10 @@ public class BreakerDialog extends Dialog {
     }
 
     private void updateDevice(String networkId, String deviceType, String deviceNumber, String id, String status, String cymdbnet) {
+        progressBarLayout.setProcessText("Updating Device...");
+        progressBarLayout.setVisibility(View.VISIBLE);
+        binding.breakerInfoLayout.setVisibility(View.GONE);
+        binding.shimmerView.setVisibility(View.VISIBLE);
         JsonObject deviceObject = new JsonObject();
         deviceObject.addProperty("NetworkId", networkId);
         deviceObject.addProperty("DeviceType", deviceType);
@@ -1409,6 +1422,10 @@ public class BreakerDialog extends Dialog {
                     if (isSxstDevice) {
                         sendLocationUpdate(apiInterface);
                     } else {
+                        progressBarLayout.setVisibility(View.GONE);
+                        binding.shimmerView.stopShimmer();
+                        binding.shimmerView.setVisibility(View.GONE);
+                        binding.breakerInfoLayout.setVisibility(View.VISIBLE);
                         try {
                             UpdateDeviceModel updateDeviceModel = response.body();
                             assert updateDeviceModel != null;
@@ -1420,22 +1437,31 @@ public class BreakerDialog extends Dialog {
                             dismiss();
                         } catch (Exception e) {
                             e.printStackTrace();
-                            Toast.makeText(mainContext, response.message(), Toast.LENGTH_SHORT).show();
+                            Snackbar.make(findViewById(android.R.id.content), response.message() != null ? response.message() : "Error occurred", Snackbar.LENGTH_SHORT).show();
                         }
                     }
                 } else {
-                    Toast.makeText(mainContext, response.message() + " - " + response.code(), Toast.LENGTH_SHORT).show();
+                    progressBarLayout.setVisibility(View.GONE);
+                    binding.shimmerView.stopShimmer();
+                    binding.shimmerView.setVisibility(View.GONE);
+                    binding.breakerInfoLayout.setVisibility(View.VISIBLE);                    Snackbar.make(findViewById(android.R.id.content), response.message() + " - " + response.code(), Snackbar.LENGTH_SHORT).show();
                 }
             }
 
             @Override
             public void onFailure(@NonNull Call<UpdateDeviceModel> call, @NonNull Throwable t) {
-                Toast.makeText(mainContext, t.getMessage(), Toast.LENGTH_SHORT).show();
+                progressBarLayout.setVisibility(View.GONE);
+                binding.shimmerView.stopShimmer();
+                binding.shimmerView.setVisibility(View.GONE);
+                binding.breakerInfoLayout.setVisibility(View.VISIBLE);
+                Snackbar.make(findViewById(android.R.id.content), t.getMessage() != null ? t.getMessage() : "Request failed", Snackbar.LENGTH_SHORT).show();
             }
         });
     }
 
     private void sendLocationUpdate(ApiInterface apiInterface) {
+        progressBarLayout.setProcessText("Updating Device Location...");
+        progressBarLayout.setVisibility(View.VISIBLE);
         JsonObject locationObj = new JsonObject();
         try {
             locationObj.addProperty("id", Integer.parseInt(sxstId));
@@ -1478,13 +1504,21 @@ public class BreakerDialog extends Dialog {
         locCall.enqueue(new Callback<JsonObject>() {
             @Override
             public void onResponse(@NonNull Call<JsonObject> call, @NonNull Response<JsonObject> response) {
-                Snackbar snack = Snackbar.make(findViewById(android.R.id.content), "Device and location updated successfully", Snackbar.LENGTH_LONG);
+                progressBarLayout.setVisibility(View.GONE);
+                binding.shimmerView.stopShimmer();
+                binding.shimmerView.setVisibility(View.GONE);
+                binding.breakerInfoLayout.setVisibility(View.VISIBLE);
+                Snackbar snack = Snackbar.make(findViewById(android.R.id.content), "Location updated successfully", Snackbar.LENGTH_LONG);
                 snack.show();
                 dismiss();
             }
             @Override
             public void onFailure(@NonNull Call<JsonObject> call, @NonNull Throwable t) {
-                Toast.makeText(mainContext, "Location update failed: " + t.getMessage(), Toast.LENGTH_SHORT).show();
+                progressBarLayout.setVisibility(View.GONE);
+                binding.shimmerView.stopShimmer();
+                binding.shimmerView.setVisibility(View.GONE);
+                binding.breakerInfoLayout.setVisibility(View.VISIBLE);
+                Snackbar.make(findViewById(android.R.id.content), "Location update failed: " + (t.getMessage() != null ? t.getMessage() : "Request failed"), Snackbar.LENGTH_SHORT).show();
                 dismiss();
             }
         });

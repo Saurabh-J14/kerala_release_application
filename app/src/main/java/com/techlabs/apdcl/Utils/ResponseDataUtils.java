@@ -24,6 +24,7 @@ import android.view.View;
 import android.view.Window;
 import android.view.WindowManager;
 import android.view.inputmethod.InputMethodManager;
+import android.util.LruCache;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.res.ResourcesCompat;
@@ -173,16 +174,32 @@ public class ResponseDataUtils {
         return bitmap;
     }
 
+    private static final LruCache<Drawable.ConstantState, Bitmap> sDrawableBitmapCache = new LruCache<>(64);
+
     public static Bitmap drawableToBitmap(Drawable drawable) {
+        if (drawable == null) return null;
         if (drawable instanceof BitmapDrawable) {
-            return ((BitmapDrawable) drawable).getBitmap();
+            Bitmap bm = ((BitmapDrawable) drawable).getBitmap();
+            if (bm != null && !bm.isRecycled()) {
+                return bm;
+            }
         }
-        int width = drawable.getIntrinsicWidth();
-        int height = drawable.getIntrinsicHeight();
+        Drawable.ConstantState state = drawable.getConstantState();
+        if (state != null) {
+            Bitmap cached = sDrawableBitmapCache.get(state);
+            if (cached != null && !cached.isRecycled()) {
+                return cached;
+            }
+        }
+        int width = Math.max(1, drawable.getIntrinsicWidth());
+        int height = Math.max(1, drawable.getIntrinsicHeight());
         Bitmap bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888);
         Canvas canvas = new Canvas(bitmap);
         drawable.setBounds(0, 0, canvas.getWidth(), canvas.getHeight());
         drawable.draw(canvas);
+        if (state != null) {
+            sDrawableBitmapCache.put(state, bitmap);
+        }
         return bitmap;
     }
 

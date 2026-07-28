@@ -422,8 +422,8 @@ public class ReactorDialog extends Dialog {
                     }
 
                     if (output.getStatus() != null) {
-                        if (output.getStatus() == 0) binding.cstatusTv.setText("Connected");
-                        else if (output.getStatus() == 1) binding.cstatusTv.setText("DisConnected");
+                        if (output.getStatus() == "0") binding.cstatusTv.setText("Connected");
+                        else if (output.getStatus() == "1") binding.cstatusTv.setText("DisConnected");
                         else binding.cstatusTv.setText("By Passed");
                     }
 
@@ -547,8 +547,8 @@ public class ReactorDialog extends Dialog {
                     }
 
                     if (output.getStatus() != null) {
-                        if (output.getStatus() == 0) binding.overheadStatusTv.setText("Connected");
-                        else if (output.getStatus() == 1)
+                        if (output.getStatus() == "0") binding.overheadStatusTv.setText("Connected");
+                        else if (output.getStatus() == "1")
                             binding.overheadStatusTv.setText("DisConnected");
                         else binding.overheadStatusTv.setText("By Passed");
                     } else {
