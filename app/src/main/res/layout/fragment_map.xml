@@ -129,7 +129,7 @@
                         android:src="@drawable/up_tracing" />
 
                     <ImageButton
-                        android:id="@+id/location_marker"
+                        android:id="@+id/locate_network"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="12dp"
@@ -139,7 +139,7 @@
                         android:src="@drawable/location_markers" />
 
                     <ImageButton
-                        android:id="@+id/analysis_img_btn"
+                        android:id="@+id/analysis_btn"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="12dp"

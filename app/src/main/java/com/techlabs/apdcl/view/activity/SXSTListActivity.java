@@ -8,6 +8,7 @@ import android.graphics.drawable.ColorDrawable;
 import android.net.Uri;
 import android.os.Bundle;
 import android.provider.OpenableColumns;
+import android.util.Log;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
@@ -39,6 +40,7 @@ import com.techlabs.apdcl.retrofit.RetrofitClient;
 
 import java.io.File;
 import java.util.List;
+import java.util.Objects;
 
 import okhttp3.MediaType;
 import okhttp3.MultipartBody;
@@ -62,6 +64,7 @@ public class SXSTListActivity extends AppCompatActivity implements SwipeRefreshL
     private ImageView btnCancel;
     private TextView txtFileName;
     private LinearLayout layoutUploading;
+    @SuppressLint("SetTextI18n")
     private final ActivityResultLauncher<String> filePickerLauncher =
             registerForActivityResult(new ActivityResultContracts.GetContent(),
                     uri -> {
@@ -216,6 +219,7 @@ public class SXSTListActivity extends AppCompatActivity implements SwipeRefreshL
         return true;
     }
 
+    @SuppressLint("NonConstantResourceId")
     @Override
     public boolean onOptionsItemSelected(@NonNull MenuItem item) {
 
@@ -288,6 +292,7 @@ public class SXSTListActivity extends AppCompatActivity implements SwipeRefreshL
         });
     }
 
+    @SuppressLint("SetTextI18n")
     private void showUploading() {
         layoutUploading.setVisibility(View.VISIBLE);
         btnSelect.setEnabled(false);
@@ -296,6 +301,7 @@ public class SXSTListActivity extends AppCompatActivity implements SwipeRefreshL
         btnUpload.setText("Uploading...");
     }
 
+    @SuppressLint("SetTextI18n")
     private void hideUploading() {
         layoutUploading.setVisibility(View.GONE);
         btnSelect.setEnabled(true);
@@ -359,10 +365,11 @@ public class SXSTListActivity extends AppCompatActivity implements SwipeRefreshL
 
         } catch (Exception e) {
             hideUploading();
-            e.printStackTrace();
+            Log.d("Exception uploadFile: ", Objects.requireNonNull(e.getLocalizedMessage()));
         }
     }
 
+    @SuppressLint("SetTextI18n")
     private void resetUploadDialog() {
         selectedFileUri = null;
         if (txtFileName != null) {

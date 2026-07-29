@@ -43,7 +43,6 @@ import com.google.gson.JsonObject;
 import com.techlabs.apdcl.R;
 import com.techlabs.apdcl.Utils.PrefManager;
 import com.techlabs.apdcl.Utils.ResponseDataUtils;
-import com.techlabs.apdcl.Utils.custom.ErrorPdfLogger;
 import com.techlabs.apdcl.adapters.CustomAdapter;
 import com.techlabs.apdcl.adapters.SelectedFeedersAdapter;
 import com.techlabs.apdcl.databinding.ActivityDropDownBinding;
@@ -67,13 +66,12 @@ public class DropDownActivity extends AppCompatActivity {
     private final List<String> spinDb = new ArrayList<>();
     private final List<String> projectNames = new ArrayList<>();
     private ActivityDropDownBinding binding;
-    private List<String> region = new ArrayList<>();
-    private List<String> zone = new ArrayList<>();
-    private List<String> circle = new ArrayList<>();
-    private List<String> division = new ArrayList<>();
-    private List<String> sub = new ArrayList<>();
+    private final List<String> region = new ArrayList<>();
+    private final List<String> zone = new ArrayList<>();
+    private final List<String> circle = new ArrayList<>();
+    private final List<String> division = new ArrayList<>();
+    private final List<String> sub = new ArrayList<>();
     private ArrayAdapter<String> adapter;
-    private ArrayAdapter<String> projectAdapter;
     private PrefManager prefManager;
     private SelectedFeedersAdapter rvAdapter;
     private String DbName = null;
@@ -130,7 +128,7 @@ public class DropDownActivity extends AppCompatActivity {
         binding.databaseSpin.setAdapter(adapter);
         binding.databaseSpin.setDropDownBackgroundResource(android.R.color.white);
 
-        projectAdapter = new ArrayAdapter<>(this, R.layout.custom_spinner, projectNames);
+        ArrayAdapter<String> projectAdapter = new ArrayAdapter<>(this, R.layout.custom_spinner, projectNames);
         binding.projectSpin.setAdapter(projectAdapter);
         binding.projectSpin.setDropDownBackgroundResource(android.R.color.white);
 
@@ -218,25 +216,14 @@ public class DropDownActivity extends AppCompatActivity {
             if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(DropDownActivity.this)) {
                 getRegions(DbName);
             } else {
-                final Dialog dialog = new Dialog(DropDownActivity.this);
-                dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
-                dialog.setContentView(R.layout.no_internet_dialog);
-                Objects.requireNonNull(dialog.getWindow()).setBackgroundDrawable(DropDownActivity.this.getDrawable(R.drawable.pop_background));
-                LottieAnimationView lottieAnimationView = dialog.findViewById(R.id.animation_view);
-                Button RetryBtn = dialog.findViewById(R.id.btnDialog);
-                lottieAnimationView.playAnimation();
-                RetryBtn.setOnClickListener(new View.OnClickListener() {
+                Snackbar.make(binding.getRoot(), getString(R.string.no_internet_connection), Snackbar.LENGTH_INDEFINITE).setAction("Retry", new View.OnClickListener() {
                     @Override
-                    public void onClick(View view) {
+                    public void onClick(View v) {
                         if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(DropDownActivity.this)) {
                             getRegions(DbName);
-                            dialog.dismiss();
                         }
                     }
-                });
-                dialog.setCanceledOnTouchOutside(false);
-                dialog.setCancelable(false);
-                dialog.show();
+                }).show();
             }
 
             binding.regionSpin.setText("", false);
@@ -287,7 +274,6 @@ public class DropDownActivity extends AppCompatActivity {
             @Override
             public void onResponse(@NonNull Call<DatabaseModel> call, @NonNull Response<DatabaseModel> response) {
                 if (response.code() == 200 && response.body() != null) {
-                    ErrorPdfLogger.logApiSuccess(DropDownActivity.this, "POST", "dashboard/", "HTTP " + response.code() + " : " + response.message());
                     binding.itemLayout.setVisibility(View.VISIBLE);
                     binding.shimmerView.stopShimmer();
                     binding.shimmerView.setVisibility(View.GONE);
@@ -297,7 +283,6 @@ public class DropDownActivity extends AppCompatActivity {
                     spinDb.addAll(databaseNames);
                     adapter.notifyDataSetChanged();
                 } else if (response.code() == 401) {
-                    ErrorPdfLogger.logApiError(DropDownActivity.this, "POST", "dashboard/", "HTTP " + response.code() + " : " + response.message());
                     binding.itemLayout.setVisibility(View.VISIBLE);
                     binding.shimmerView.stopShimmer();
                     binding.shimmerView.setVisibility(View.GONE);
@@ -305,7 +290,6 @@ public class DropDownActivity extends AppCompatActivity {
                     startActivity(new Intent(DropDownActivity.this, LoginActivity.class));
                     finish();
                 } else {
-                    ErrorPdfLogger.logApiError(DropDownActivity.this, "POST", "dashboard/", "HTTP " + response.code() + " : " + response.message());
                     binding.itemLayout.setVisibility(View.VISIBLE);
                     binding.shimmerView.stopShimmer();
                     binding.shimmerView.setVisibility(View.GONE);
@@ -316,7 +300,6 @@ public class DropDownActivity extends AppCompatActivity {
 
             @Override
             public void onFailure(@NonNull Call<DatabaseModel> call, @NonNull Throwable t) {
-                ErrorPdfLogger.logApiFailure(DropDownActivity.this, "POST", "dashboard/", t);
                 binding.itemLayout.setVisibility(View.VISIBLE);
                 binding.shimmerView.stopShimmer();
                 binding.shimmerView.setVisibility(View.GONE);
@@ -348,7 +331,6 @@ public class DropDownActivity extends AppCompatActivity {
             @Override
             public void onResponse(@NonNull Call<NetworkIDModel> call, @NonNull Response<NetworkIDModel> response) {
                 if (response.code() == 200 && response.body() != null) {
-                    ErrorPdfLogger.logApiSuccess(DropDownActivity.this, "POST", "dashboard/", "HTTP " + response.code() + " : " + response.message());
                     binding.itemLayout.setVisibility(View.VISIBLE);
                     binding.shimmerView.stopShimmer();
                     binding.shimmerView.setVisibility(View.GONE);
@@ -428,7 +410,6 @@ public class DropDownActivity extends AppCompatActivity {
                     }
 
                 } else if (response.code() == 401) {
-                    ErrorPdfLogger.logApiError(DropDownActivity.this, "POST", "dashboard/", "HTTP " + response.code() + " : " + response.message());
                     binding.itemLayout.setVisibility(View.VISIBLE);
                     binding.shimmerView.stopShimmer();
                     binding.shimmerView.setVisibility(View.GONE);
@@ -436,7 +417,6 @@ public class DropDownActivity extends AppCompatActivity {
                     startActivity(new Intent(DropDownActivity.this, LoginActivity.class));
                     finish();
                 } else {
-                    ErrorPdfLogger.logApiError(DropDownActivity.this, "POST", "dashboard/", "HTTP " + response.code() + " : " + response.message());
                     binding.itemLayout.setVisibility(View.VISIBLE);
                     binding.shimmerView.stopShimmer();
                     binding.shimmerView.setVisibility(View.GONE);
@@ -447,7 +427,6 @@ public class DropDownActivity extends AppCompatActivity {
 
             @Override
             public void onFailure(@NonNull Call<NetworkIDModel> call, @NonNull Throwable t) {
-                ErrorPdfLogger.logApiFailure(DropDownActivity.this, "POST", "dashboard/", t);
                 binding.itemLayout.setVisibility(View.VISIBLE);
                 binding.shimmerView.stopShimmer();
                 binding.shimmerView.setVisibility(View.GONE);
@@ -478,7 +457,6 @@ public class DropDownActivity extends AppCompatActivity {
             @Override
             public void onResponse(@NonNull Call<NetworkIDModel> call, @NonNull Response<NetworkIDModel> response) {
                 if (response.code() == 200 && response.body() != null) {
-                    ErrorPdfLogger.logApiSuccess(DropDownActivity.this, "POST", "dashboard/", "HTTP " + response.code() + " : " + response.message());
                     binding.itemLayout.setVisibility(View.VISIBLE);
                     binding.shimmerView.stopShimmer();
                     binding.shimmerView.setVisibility(View.GONE);
@@ -534,7 +512,6 @@ public class DropDownActivity extends AppCompatActivity {
                     }
 
                 } else if (response.code() == 401) {
-                    ErrorPdfLogger.logApiError(DropDownActivity.this, "POST", "dashboard/", "HTTP " + response.code() + " : " + response.message());
                     binding.itemLayout.setVisibility(View.VISIBLE);
                     binding.shimmerView.stopShimmer();
                     binding.shimmerView.setVisibility(View.GONE);
@@ -542,7 +519,6 @@ public class DropDownActivity extends AppCompatActivity {
                     startActivity(new Intent(DropDownActivity.this, LoginActivity.class));
                     finish();
                 } else {
-                    ErrorPdfLogger.logApiError(DropDownActivity.this, "POST", "dashboard/", "HTTP " + response.code() + " : " + response.message());
                     binding.itemLayout.setVisibility(View.VISIBLE);
                     binding.shimmerView.stopShimmer();
                     binding.shimmerView.setVisibility(View.GONE);
@@ -553,7 +529,6 @@ public class DropDownActivity extends AppCompatActivity {
 
             @Override
             public void onFailure(@NonNull Call<NetworkIDModel> call, @NonNull Throwable t) {
-                ErrorPdfLogger.logApiFailure(DropDownActivity.this, "POST", "dashboard/", t);
                 binding.itemLayout.setVisibility(View.VISIBLE);
                 binding.shimmerView.stopShimmer();
                 binding.shimmerView.setVisibility(View.GONE);

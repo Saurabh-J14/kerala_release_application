@@ -45,43 +45,6 @@
                 android:src="@drawable/menu_icons"
                 app:tint="@color/blue" />
 
-            <LinearLayout
-                android:id="@+id/searchContainer"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:layout_weight="2.9"
-                android:elevation="8dp"
-                android:gravity="center_vertical|end"
-                android:orientation="horizontal"
-                android:paddingEnd="10dp">
-
-                <AutoCompleteTextView
-                    android:id="@+id/searchView"
-                    android:layout_width="0dp"
-                    android:layout_height="34dp"
-                    android:layout_marginEnd="-25dp"
-                    android:layout_weight="0"
-                    android:background="@drawable/search_bg"
-                    android:hint="@string/search"
-                    android:paddingStart="10dp"
-                    android:paddingTop="4dp"
-                    android:paddingEnd="10dp"
-                    android:paddingBottom="4dp"
-                    android:textAlignment="viewStart"
-                    android:textColor="@color/black"
-                    android:textColorHint="@color/black"
-                    android:textSize="14sp"
-                    android:visibility="invisible" />
-
-                <ImageView
-                    android:id="@+id/searchIcon"
-                    android:layout_width="34dp"
-                    android:layout_height="34dp"
-                    android:layout_gravity="center_vertical"
-                    android:src="@drawable/search_icon"
-                    app:tint="@color/blue" />
-
-            </LinearLayout>
         </LinearLayout>
 
         <LinearLayout
@@ -96,7 +59,7 @@
             android:orientation="vertical">
 
             <ImageButton
-                android:id="@+id/tools_toggle_btn"
+                android:id="@+id/analysis_tools_btn"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:background="@drawable/round_fab_bg"
@@ -117,7 +80,7 @@
                 android:visibility="gone">
 
                 <ImageButton
-                    android:id="@+id/analysis_img_btn"
+                    android:id="@+id/analysis_btn"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="7dp"
@@ -142,7 +105,7 @@
             </LinearLayout>
 
             <ImageButton
-                android:id="@+id/nsc_toggle_btn"
+                android:id="@+id/nsc_btn"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
@@ -164,7 +127,7 @@
                 android:visibility="gone">
 
                 <ImageButton
-                    android:id="@+id/feasibilityIc"
+                    android:id="@+id/feasibility_analysis_btn"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="7dp"
@@ -176,7 +139,7 @@
                     app:tint="@color/blue" />
 
                 <ImageButton
-                    android:id="@+id/ncLoadFlowStatusBtn"
+                    android:id="@+id/feasibility_btn"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="7dp"
@@ -227,11 +190,11 @@
                 android:id="@+id/SXSTToggleBtn"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
                 android:background="@drawable/round_fab_bg"
                 android:clipToOutline="true"
                 android:contentDescription="Tools"
                 android:padding="8dp"
-                android:layout_marginTop="6dp"
                 android:scaleType="centerInside"
                 android:src="@drawable/edit"
                 android:visibility="visible"
@@ -283,7 +246,7 @@
             </LinearLayout>
 
             <ImageButton
-                android:id="@+id/location_marker"
+                android:id="@+id/locate_network"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="7dp"
@@ -474,7 +437,10 @@
 
                     </HorizontalScrollView>
                 </ScrollView>
+
+
             </LinearLayout>
+
         </FrameLayout>
 
         <FrameLayout
@@ -487,6 +453,8 @@
             android:gravity="bottom" />
 
     </RelativeLayout>
+
+    <!--    Navigation drawer-->
 
     <FrameLayout
         android:layout_width="320dp"
@@ -604,18 +572,6 @@
                 android:dividerHeight="8dp"
                 android:groupIndicator="@drawable/expand_indicater"
                 android:visibility="visible" />
-
-            <Button
-                android:id="@+id/navLoadBtn"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
-                android:background="@drawable/btn_background"
-                android:text="Load / Unload Network"
-                android:textAllCaps="false"
-                android:textColor="@color/white"
-                android:textStyle="bold"
-                android:visibility="gone" />
 
         </LinearLayout>
 

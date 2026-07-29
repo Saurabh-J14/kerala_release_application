@@ -4,6 +4,7 @@ import android.annotation.SuppressLint;
 import android.content.Context;
 import android.content.Intent;
 import android.graphics.Color;
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -20,6 +21,7 @@ import com.techlabs.apdcl.view.activity.MapActivity;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 public class NewConnectionAdapter extends RecyclerView.Adapter<NewConnectionAdapter.ViewHolder> {
 
@@ -79,6 +81,7 @@ public class NewConnectionAdapter extends RecyclerView.Adapter<NewConnectionAdap
             this.binding = binding;
         }
 
+        @SuppressLint("SetTextI18n")
         public void bindView(NewConnectionModel.Output item) {
 
             try {
@@ -325,21 +328,15 @@ public class NewConnectionAdapter extends RecyclerView.Adapter<NewConnectionAdap
                 });
 
             } catch (Exception e) {
-                e.getLocalizedMessage();
+                Log.d("Exception: ", Objects.requireNonNull(e.getLocalizedMessage()));
             }
 
         }
 
         private void openMapActivity(NewConnectionModel.Output item) {
             Intent intent = new Intent(mainContext, MapActivity.class);
-            prefManager.setUserType("Edit");
-            String activeDatabase = prefManager.getDatabaseSurvey();
-            if (activeDatabase == null || activeDatabase.trim().isEmpty()) {
-                activeDatabase = prefManager.getDBName();
-            }
-            if (activeDatabase != null && !activeDatabase.isEmpty()) {
-                prefManager.setDatabaseSurvey(activeDatabase);
-                prefManager.setDBName(activeDatabase);
+            if (prefManager.getDatabaseSurvey() != null && !prefManager.getDatabaseSurvey().isEmpty()) {
+                prefManager.setDBName(prefManager.getDatabaseSurvey());
             }
             ArrayList<String> list1 = new ArrayList<>();
             list1.add(item.getFeederid());
@@ -351,6 +348,7 @@ public class NewConnectionAdapter extends RecyclerView.Adapter<NewConnectionAdap
             intent.putExtra("phase", item.getRecomndPhase());
             intent.putExtra("CableLength", item.getServiceCableLength());
             intent.putExtra("Type", "NSC");
+            prefManager.setEditMode("NSC");
             mainContext.startActivity(intent);
         }
     }

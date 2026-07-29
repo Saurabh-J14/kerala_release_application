@@ -17,6 +17,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.google.android.material.snackbar.Snackbar;
 import com.google.gson.JsonObject;
 import com.techlabs.apdcl.R;
+import com.techlabs.apdcl.Utils.PrefManager;
 import com.techlabs.apdcl.Utils.ResponseDataUtils;
 import com.techlabs.apdcl.databinding.ItemSxstBinding;
 import com.techlabs.apdcl.models.DeleteSXSTModel;
@@ -42,6 +43,7 @@ public class SXSTAdapter extends RecyclerView.Adapter<SXSTAdapter.ViewHolder> {
     private final Context context;
     private final List<SXSTListModel.Output> items;
     private final List<SXSTListModel.Output> originalItems;
+    private PrefManager prefManager;
 
     public SXSTAdapter(Context context, List<SXSTListModel.Output> items) {
         this.context = context;
@@ -54,6 +56,7 @@ public class SXSTAdapter extends RecyclerView.Adapter<SXSTAdapter.ViewHolder> {
     public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
         LayoutInflater inflater = LayoutInflater.from(parent.getContext());
         ItemSxstBinding binding = ItemSxstBinding.inflate(inflater, parent, false);
+        prefManager = new PrefManager(context);
         return new ViewHolder(binding);
     }
 
@@ -211,6 +214,7 @@ public class SXSTAdapter extends RecyclerView.Adapter<SXSTAdapter.ViewHolder> {
                 intent.putExtra("Type", "SXST");
                 intent.putExtra("ID", item.getId());
                 intent.putExtra("FilePath", item.getFilePath());
+                prefManager.setEditMode("SXST");
                 context.startActivity(intent);
             });
 
