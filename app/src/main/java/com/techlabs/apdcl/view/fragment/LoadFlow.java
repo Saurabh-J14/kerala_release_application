@@ -168,9 +168,6 @@ public class LoadFlow extends BottomSheetDialogFragment {
             switch (onTab){
                 case 0:
                     parametersFragment.sendJsonObjectToActivity();
-                    /*if (parametersFragment != null && parametersFragment.hasValidData()) {
-                        parametersFragment.sendJsonObjectToActivity();
-                    }*/
                     break;
                 case 1:
                     if (networksFragment != null && networksFragment.hasValidData()) {

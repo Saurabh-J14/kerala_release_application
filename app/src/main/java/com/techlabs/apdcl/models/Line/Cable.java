@@ -335,7 +335,7 @@ public class Cable {
         private Integer cableConductorLocation;
         @SerializedName("CableSize")
         @Expose
-        private Integer cableSize;
+        private String cableSize;
         @SerializedName("Size_mm2")
         @Expose
         private Float sizeMm2;
@@ -1215,11 +1215,11 @@ public class Cable {
             this.cableConductorLocation = cableConductorLocation;
         }
 
-        public Integer getCableSize() {
+        public String getCableSize() {
             return cableSize;
         }
 
-        public void setCableSize(Integer cableSize) {
+        public void setCableSize(String cableSize) {
             this.cableSize = cableSize;
         }
 

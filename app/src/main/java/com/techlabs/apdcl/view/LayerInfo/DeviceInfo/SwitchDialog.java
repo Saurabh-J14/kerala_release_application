@@ -749,15 +749,25 @@ public class SwitchDialog extends Dialog {
                                 binding.caNominalRating.setText(cable.getOutput().getNominalRating().toString() + " " + "A");
                             }
 
+/*
                             if (cable.getOutput().getCableType() != null) {
                                 if (cable.getOutput().getCableType() == 0) {
                                     binding.cableTypeTv.setText("1C");
                                 } else if (cable.getOutput().getCableType() == 1) {
                                     binding.cableTypeTv.setText("3C");
-                                } else {
-                                    binding.cableTypeTv.setText("3.5C");
+                                } else if (cable.getOutput().getCableType() == 2) {
+                                    binding.cableTypeTv.setText("3PLEX");
+                                } else if (cable.getOutput().getCableType() == 3) {
+                                    binding.cableTypeTv.setText("4PLEX");
+                                } else if (cable.getOutput().getCableType() == 4) {
+                                    binding.cableTypeTv.setText("Undefined");
+                                } else if (cable.getOutput().getCableType() == 5) {
+                                    binding.cableTypeTv.setText("3C/G");
+                                } else if (cable.getOutput().getCableType() == 6) {
+                                    binding.cableTypeTv.setText("2PLEX");
                                 }
                             }
+*/
 
                             if (cable.getOutput().getMaterialID() != null) {
                                 binding.conductorMaterialTv.setText(cable.getOutput().getMaterialID().toString());
@@ -765,13 +775,13 @@ public class SwitchDialog extends Dialog {
                                 binding.conductorMaterialTv.setText("Default");
                             }
 
-                            if (cable.getOutput().getSizeMm2() != null) {
-                                binding.conductorSizeTv.setText(cable.getOutput().getSizeMm2().toString() + " " + "mmÂ²");
+                            if (cable.getOutput().getCableSize() != null) {
+                                binding.conductorSizeTv.setText(cable.getOutput().getCableSize().toString() + " " + "mmÂ²");
                             }
 
                             if (cable.getOutput().getInsulationType() != null && !cable.getOutput().getInsulationType().equals("null")) {
                                 binding.insulationTypeTv.setText(cable.getOutput().getInsulationType());
-                            }
+                            } else {binding.insulationTypeTv.setText("None");}
 
                             if (cable.getOutput().getFROMNodeId() != null && !cable.getOutput().getFROMNodeId().equals("null")) {
                                 binding.idFromNodesTv.setText(cable.getOutput().getFROMNodeId());

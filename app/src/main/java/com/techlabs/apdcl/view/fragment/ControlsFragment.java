@@ -82,45 +82,54 @@ public class ControlsFragment extends Fragment {
         JsonObject jsonObject = new JsonObject();
         JsonObject dashBoardJsonObject = new JsonObject();
         Bundle bundle = this.getArguments();
-        if (bundle != null) {
-            if (bundle.get("Network") != null) {
-                List<String> list = new ArrayList<String>((ArrayList<String>) Objects.requireNonNull(bundle.get("Network")));
-                JsonArray jsonArray = new Gson().toJsonTree(list).getAsJsonArray();
-                jsonObject.add("NetworkId", jsonArray);
-                dashBoardJsonObject.add("NetworkId", jsonArray);
-                dashBoardJsonObject.addProperty("UserType", prefManager.getUserType());
-                jsonObject.addProperty("Username", prefManager.getUserName());
-                jsonObject.addProperty("CYMDBNET", prefManager.getDBName());
+        if (bundle != null && bundle.get("Network") != null) {
+            List<String> list = new ArrayList<String>((ArrayList<String>) Objects.requireNonNull(bundle.get("Network")));
+            JsonArray jsonArray = new Gson().toJsonTree(list).getAsJsonArray();
+            jsonObject.add("NetworkId", jsonArray);
+            dashBoardJsonObject.add("NetworkId", jsonArray);
+            dashBoardJsonObject.addProperty("UserType", prefManager.getUserType());
+            jsonObject.addProperty("Username", prefManager.getUserName());
 
-                android.content.Intent intent = getActivity().getIntent();
-                boolean isSXST = intent != null && "SXST".equals(intent.getStringExtra("Type"));
-                if (isSXST) {
-                    jsonObject.addProperty("Loadflowtype", "SXST");
-                    String path = intent.getStringExtra("FilePath");
-                    if (path != null && !path.isEmpty()) {
-                        jsonObject.addProperty("SXST_PATH", path);
-                    }
-                } else {
-                    jsonObject.addProperty("Loadflowtype", "Database");
-                }
-                jsonObject.addProperty("method", "VoltageDropUnbalanced");
-                jsonObject.addProperty("Tolerance", "0.01");
-                jsonObject.addProperty("Iterations", "60");
-                jsonObject.addProperty("AmbientTemperature", "77");
-                jsonObject.addProperty("hour", "12");
-                jsonObject.addProperty("minute", "15");
-                jsonObject.addProperty("TransformerTapOperationMode", "Normal");
-                jsonObject.addProperty("EquipmentRatings", "0");
-                jsonObject.addProperty("ProtectiveDeviceRatings", "0");
-                if (mListener != null) {
-                    mListener.onJsonObjectReceived(jsonObject, dashBoardJsonObject, list);
+            String cymdbnet = prefManager.getDBName();
+            if (cymdbnet != null && !cymdbnet.isEmpty() && !"null".equalsIgnoreCase(cymdbnet)) {
+                jsonObject.addProperty("CYMDBNET", cymdbnet);
+            } else {
+                jsonObject.add("CYMDBNET", com.google.gson.JsonNull.INSTANCE);
+            }
+
+            android.content.Intent intent = getActivity().getIntent();
+            boolean isSXST = intent != null && "SXST".equals(intent.getStringExtra("Type"));
+            if (isSXST) {
+                jsonObject.addProperty("Loadflowtype", "SXST");
+                String idVal = intent.getStringExtra("id");
+                if (idVal == null) idVal = intent.getStringExtra("ID");
+                try {
+                    assert idVal != null;
+                    jsonObject.addProperty("id", Integer.parseInt(idVal));
+                } catch (Exception e) {
+                    jsonObject.addProperty("id", idVal);
                 }
             } else {
-                Toast.makeText(getActivity(), "Please Select Network", Toast.LENGTH_SHORT).show();
+                jsonObject.addProperty("Loadflowtype", "Database");
             }
+            jsonObject.addProperty("method", "NewtonRaphsonUnbalanced");
+            jsonObject.addProperty("Tolerance", "0.1");
+            jsonObject.addProperty("Iterations", "60");
+            jsonObject.addProperty("AmbientTemperature", "25");
+            jsonObject.addProperty("hour", "11");
+            jsonObject.addProperty("minute", "56");
+            jsonObject.addProperty("TransformerTapOperationMode", "Normal");
+            jsonObject.addProperty("EquipmentRatings", "0");
+            jsonObject.addProperty("ProtectiveDeviceRatings", "0");
+            if (mListener != null) {
+                mListener.onJsonObjectReceived(jsonObject, dashBoardJsonObject, list);
+            }
+        } else {
+            Toast.makeText(getActivity(), "Please Select Network", Toast.LENGTH_SHORT).show();
         }
-
     }
+
+
     public boolean hasValidData() {
         if (binding == null || binding.transformerTabOperation == null || binding.regularTabOperation == null) {
             return false;
