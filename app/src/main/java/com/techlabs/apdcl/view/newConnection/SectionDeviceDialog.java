@@ -34,12 +34,12 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.techlabs.apdcl.DataBase.Room.AppDatabase;
 import com.techlabs.apdcl.R;
-import com.techlabs.apdcl.Utils.AddDevice;
 import com.techlabs.apdcl.Utils.Args;
 import com.techlabs.apdcl.Utils.DefaultCustomer;
 import com.techlabs.apdcl.Utils.ListDataManager;
 import com.techlabs.apdcl.Utils.PrefManager;
 import com.techlabs.apdcl.Utils.ResponseDataUtils;
+import com.techlabs.apdcl.Utils.callback.AddDevice;
 import com.techlabs.apdcl.Utils.custom.UTM;
 import com.techlabs.apdcl.adapters.DynamicFragmentAdapter;
 import com.techlabs.apdcl.databinding.SectionDialogLayoutBinding;
@@ -181,7 +181,7 @@ public class SectionDeviceDialog extends Dialog {
                         if (addDevice != null) {
                             JsonObject jsonObject = new JsonObject();
                             jsonObject.addProperty("isCancel", true);
-                            addDevice.addDevice(jsonObject);
+                            addDevice.addDevice("98", jsonObject);
                         }
                         dismiss();
                     });
@@ -676,7 +676,7 @@ public class SectionDeviceDialog extends Dialog {
         if (addDevice != null) {
             JsonObject jsonObject = new JsonObject();
             jsonObject.addProperty("isCancel", true);
-            addDevice.addDevice(jsonObject);
+            addDevice.addDevice("98", jsonObject);
             dismiss();
         }
         dismiss();
@@ -921,7 +921,7 @@ public class SectionDeviceDialog extends Dialog {
             jsonArray.add(jsonObject1);
             jsonObject.add("Data", jsonArray);
             if (addDevice != null) {
-                addDevice.addDevice(jsonObject);
+                addDevice.addDevice("98", jsonObject);
                 dismiss();
             }
         } else {

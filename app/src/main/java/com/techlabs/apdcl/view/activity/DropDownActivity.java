@@ -66,13 +66,12 @@ public class DropDownActivity extends AppCompatActivity {
     private final List<String> spinDb = new ArrayList<>();
     private final List<String> projectNames = new ArrayList<>();
     private ActivityDropDownBinding binding;
-    private List<String> region = new ArrayList<>();
-    private List<String> zone = new ArrayList<>();
-    private List<String> circle = new ArrayList<>();
-    private List<String> division = new ArrayList<>();
-    private List<String> sub = new ArrayList<>();
+    private final List<String> region = new ArrayList<>();
+    private final List<String> zone = new ArrayList<>();
+    private final List<String> circle = new ArrayList<>();
+    private final List<String> division = new ArrayList<>();
+    private final List<String> sub = new ArrayList<>();
     private ArrayAdapter<String> adapter;
-    private ArrayAdapter<String> projectAdapter;
     private PrefManager prefManager;
     private SelectedFeedersAdapter rvAdapter;
     private String DbName = null;
@@ -129,7 +128,7 @@ public class DropDownActivity extends AppCompatActivity {
         binding.databaseSpin.setAdapter(adapter);
         binding.databaseSpin.setDropDownBackgroundResource(android.R.color.white);
 
-        projectAdapter = new ArrayAdapter<>(this, R.layout.custom_spinner, projectNames);
+        ArrayAdapter<String> projectAdapter = new ArrayAdapter<>(this, R.layout.custom_spinner, projectNames);
         binding.projectSpin.setAdapter(projectAdapter);
         binding.projectSpin.setDropDownBackgroundResource(android.R.color.white);
 
@@ -217,25 +216,14 @@ public class DropDownActivity extends AppCompatActivity {
             if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(DropDownActivity.this)) {
                 getRegions(DbName);
             } else {
-                final Dialog dialog = new Dialog(DropDownActivity.this);
-                dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
-                dialog.setContentView(R.layout.no_internet_dialog);
-                Objects.requireNonNull(dialog.getWindow()).setBackgroundDrawable(DropDownActivity.this.getDrawable(R.drawable.pop_background));
-                LottieAnimationView lottieAnimationView = dialog.findViewById(R.id.animation_view);
-                Button RetryBtn = dialog.findViewById(R.id.btnDialog);
-                lottieAnimationView.playAnimation();
-                RetryBtn.setOnClickListener(new View.OnClickListener() {
+                Snackbar.make(binding.getRoot(), getString(R.string.no_internet_connection), Snackbar.LENGTH_INDEFINITE).setAction("Retry", new View.OnClickListener() {
                     @Override
-                    public void onClick(View view) {
+                    public void onClick(View v) {
                         if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(DropDownActivity.this)) {
                             getRegions(DbName);
-                            dialog.dismiss();
                         }
                     }
-                });
-                dialog.setCanceledOnTouchOutside(false);
-                dialog.setCancelable(false);
-                dialog.show();
+                }).show();
             }
 
             binding.regionSpin.setText("", false);
