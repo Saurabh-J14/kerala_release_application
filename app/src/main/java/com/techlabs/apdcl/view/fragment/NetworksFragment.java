@@ -78,7 +78,7 @@ public class NetworksFragment extends Fragment implements NetworkIdAdapter.OnNet
         binding.alert.requestFocus();
     }
 
-    public  void sendJsonObjectToActivity() {
+    public void sendJsonObjectToActivity() {
         JsonObject jsonObject = new JsonObject();
         JsonObject dashBoardJsonObject = new JsonObject();
         List<String> selectedNetworks = adapter.getSelectedNetworks();
@@ -89,15 +89,24 @@ public class NetworksFragment extends Fragment implements NetworkIdAdapter.OnNet
             dashBoardJsonObject.add("NetworkId", jsonArray);
             dashBoardJsonObject.addProperty("UserType", prefManager.getUserType());
             jsonObject.addProperty("Username", prefManager.getUserName());
-            jsonObject.addProperty("CYMDBNET", prefManager.getDBName());
+            
+            String cymdbnet = prefManager.getDBName();
+            if (cymdbnet != null && !cymdbnet.isEmpty() && !"null".equalsIgnoreCase(cymdbnet)) {
+                jsonObject.addProperty("CYMDBNET", cymdbnet);
+            } else {
+                jsonObject.add("CYMDBNET", com.google.gson.JsonNull.INSTANCE);
+            }
 
             android.content.Intent intent = getActivity().getIntent();
             boolean isSXST = intent != null && "SXST".equals(intent.getStringExtra("Type"));
             if (isSXST) {
                 jsonObject.addProperty("Loadflowtype", "SXST");
-                String path = intent.getStringExtra("FilePath");
-                if (path != null && !path.isEmpty()) {
-                    jsonObject.addProperty("SXST_PATH", path);
+                String idVal = intent.getStringExtra("id");
+                if (idVal == null) idVal = intent.getStringExtra("ID");
+                try {
+                    jsonObject.addProperty("id", Integer.parseInt(idVal));
+                } catch (Exception e) {
+                    jsonObject.addProperty("id", idVal);
                 }
             } else {
                 jsonObject.addProperty("Loadflowtype", "Database");

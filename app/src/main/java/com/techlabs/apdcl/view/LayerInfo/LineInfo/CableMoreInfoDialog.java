@@ -320,7 +320,27 @@ public class CableMoreInfoDialog extends Dialog implements SectionCallBack {
                 insertedDevices.remove(title);
                 insertDevices.remove(title);
                 viewPager.setCurrentItem(0, false);
-                resetValidationFlagsForTitle(title);
+                switch (title) {
+                    case "Transformer":
+                        Args.setIsTransformerValidate(false);
+                        break;
+                    case "Fuse":
+                        Args.setIsFuseValidate(false);
+                        break;
+                    case "Breaker":
+                        Args.setISBreakerValidate(false);
+                        break;
+                    case "Switch":
+                        Args.setIsSwitchValidate(false);
+                        break;
+                    case "Capacitor":
+                        Args.setIsCapacitorValidate(false);
+                        break;
+                    case "SpotLoad By Phase":
+                    case "SpotLoad Three Phase":
+                        Args.setIsSpotloadValidate(false);
+                        break;
+                }
             });
 
             binding.canclebtn.setOnClickListener(v -> {
@@ -800,29 +820,7 @@ public class CableMoreInfoDialog extends Dialog implements SectionCallBack {
     public void onSectionData(String deviceType, String deviceNumber, String cableID) {
     }
 
-    private void resetValidationFlagsForTitle(String title) {
-        switch (title) {
-            case "Transformer":
-                Args.setIsTransformerValidate(false);
-                break;
-            case "Fuse":
-                Args.setIsFuseValidate(false);
-                break;
-            case "Breaker":
-                Args.setISBreakerValidate(false);
-                break;
-            case "Switch":
-                Args.setIsSwitchValidate(false);
-                break;
-            case "Capacitor":
-                Args.setIsCapacitorValidate(false);
-                break;
-            case "SpotLoad By Phase":
-            case "SpotLoad Three Phase":
-                Args.setIsSpotloadValidate(false);
-                break;
-        }
-    }
+
 
     @Override
     public void dismiss() {
@@ -872,13 +870,6 @@ public class CableMoreInfoDialog extends Dialog implements SectionCallBack {
                             if (type == null || "Cable".equalsIgnoreCase(type) || "1".equals(type) || "Overhead".equalsIgnoreCase(type) || "2".equals(type)) {
                                 continue;
                             }
-/*                            int locVal = 0;
-                            try {
-                                if (dev.getLocation() != null) {
-                                    locVal = Integer.parseInt(dev.getLocation());
-                                }
-                            } catch (NumberFormatException ignored) {}*/
-
                             if ("Breaker".equalsIgnoreCase(type) || "8".equals(type)) {
                                 if (!adapter.hasFragmentWithTitle("Breaker")) {
                                     BreakerFragment breakerFragment = new BreakerFragment(mainContext, CableMoreInfoDialog.this, networkId, voltage, dev.getDeviceNumber(), dev.getDeviceType(), isSxstDevice, sxstId);

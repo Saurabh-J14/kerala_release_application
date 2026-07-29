@@ -23,7 +23,6 @@ import com.google.gson.JsonObject;
 import com.techlabs.apdcl.R;
 import com.techlabs.apdcl.Utils.PrefManager;
 import com.techlabs.apdcl.Utils.ResponseDataUtils;
-import com.techlabs.apdcl.Utils.custom.ErrorPdfLogger;
 import com.techlabs.apdcl.databinding.ReclosureDialogBinding;
 import com.techlabs.apdcl.models.EquipmentModel;
 import com.techlabs.apdcl.models.Line.Cable;
@@ -34,6 +33,9 @@ import com.techlabs.apdcl.models.device.Switch;
 import com.techlabs.apdcl.retrofit.ApiInterface;
 import com.techlabs.apdcl.retrofit.RetrofitClient;
 
+import com.google.android.material.snackbar.Snackbar;
+import com.techlabs.apdcl.Utils.ProgressBarLayout;
+
 import java.util.Objects;
 
 import retrofit2.Call;
@@ -42,6 +44,7 @@ import retrofit2.Response;
 
 public class RecloserDialog extends Dialog {
 
+    private ProgressBarLayout progressBarLayout;
     private final Context mainContext;
     private ReclosureDialogBinding binding;
     private JsonObject requestObject = new JsonObject();
@@ -74,6 +77,9 @@ public class RecloserDialog extends Dialog {
         super.onCreate(savedInstanceState);
         binding = ReclosureDialogBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
+        progressBarLayout = binding.progressBarLayout;
+        progressBarLayout.startAnimation(200);
+        progressBarLayout.setVisibility(View.GONE);
         View MainLayoutBackGround = Objects.requireNonNull(getWindow()).getDecorView().getRootView();
         MainLayoutBackGround.setBackground(getContext().getDrawable(R.drawable.pop_layout_background));
         prefManager = new PrefManager(mainContext);
@@ -392,9 +398,9 @@ public class RecloserDialog extends Dialog {
                             }
 
                             if (sw.getOutput().getStatus() != null) {
-                                if (sw.getOutput().getStatus() == 0) {
+                                if (sw.getOutput().getStatus().equals("0")) {
                                     binding.statusTv.setText("Connected", false);
-                                } else if (sw.getOutput().getStatus() == 1) {
+                                } else if (sw.getOutput().getStatus().equals("1")) {
                                     binding.statusTv.setText("Disconnected", false);
                                 } else {
                                     binding.statusTv.setText("By Passed", false);
@@ -568,7 +574,6 @@ public class RecloserDialog extends Dialog {
                             }
                         }
                     } catch (Exception e) {
-                        ErrorPdfLogger.logCrash(mainContext, e);
                         e.printStackTrace();
                     }
                 } else {
@@ -591,7 +596,6 @@ public class RecloserDialog extends Dialog {
 
             @Override
             public void onFailure(@NonNull Call<Switch> call, @NonNull Throwable t) {
-                ErrorPdfLogger.logApiFailure(mainContext, "POST", "/LayermodelInfo/", t);
                 binding.switchInfoLayout.setVisibility(View.VISIBLE);
                 binding.shimmerView.stopShimmer();
                 binding.shimmerView.setVisibility(View.GONE);
@@ -627,10 +631,6 @@ public class RecloserDialog extends Dialog {
                 binding.shimmerView.stopShimmer();
                 binding.shimmerView.setVisibility(View.GONE);
                 if (response.code() == 200) {
-                    ErrorPdfLogger.logApiSuccess(mainContext, "POST", "/LayermodelInfo/", response.message()
-                            + "AccessToken : " + prefManager.getAccessToken()
-                            + "requestObject : " + requestObject
-                    );
                     try {
                         Cable cable = response.body();
                         assert cable != null;
@@ -677,18 +677,19 @@ public class RecloserDialog extends Dialog {
                                 if (cable.getOutput().getDeviceNumber() != null && !cable.getOutput().getDeviceNumber().isEmpty() && !cable.getOutput().getDeviceNumber().equals("null")) {
                                     binding.cnumberTv.setText(cable.getOutput().getDeviceNumber());
                                 } else {
-                                    binding.cnumberTv.setText("UNDEFINED");
-                                }
+                                     binding.cnumberTv.setText("UNDEFINED");
+                                 }
 
-                                if (cable.getOutput().getStatus() != null) {
-                                    if (cable.getOutput().getStatus() == 0) {
-                                        binding.cstatusTv.setText("Connected");
-                                    } else if (cable.getOutput().getStatus() == 1) {
-                                        binding.cstatusTv.setText("DisConnected");
-                                    } else {
-                                        binding.cstatusTv.setText("By Passed");
-                                    }
-                                }
+                                 if (cable.getOutput().getStatus() != null) {
+                                     String stVal = String.valueOf(cable.getOutput().getStatus()).trim();
+                                     if ("0".equals(stVal)) {
+                                         binding.cstatusTv.setText("Connected");
+                                     } else if ("1".equals(stVal)) {
+                                         binding.cstatusTv.setText("DisConnected");
+                                     } else {
+                                         binding.cstatusTv.setText("By Passed");
+                                     }
+                                 }
 
                                 if (cable.getOutput().getLength() != null) {
                                     binding.clengthTv.setText(cable.getOutput().getLength().toString() + " " + "m");
@@ -703,22 +704,32 @@ public class RecloserDialog extends Dialog {
                                 }
 
                                 if (cable.getOutput().getOperatingTemperature() != null) {
-                                    binding.condTempTv.setText(cable.getOutput().getOperatingTemperature().toString() + " " + "°F");
+                                    binding.condTempTv.setText(cable.getOutput().getOperatingTemperature().toString() + " " + "Â°F");
                                 }
 
                                 if (cable.getOutput().getNominalRating() != null && !cable.getOutput().getNominalRating().toString().isEmpty()) {
                                     binding.caNominalRating.setText(cable.getOutput().getNominalRating().toString() + " " + "A");
                                 }
 
+/*
                                 if (cable.getOutput().getCableType() != null) {
                                     if (cable.getOutput().getCableType() == 0) {
                                         binding.cableTypeTv.setText("1C");
                                     } else if (cable.getOutput().getCableType() == 1) {
                                         binding.cableTypeTv.setText("3C");
-                                    } else {
-                                        binding.cableTypeTv.setText("3.5C");
+                                    } else if (cable.getOutput().getCableType() == 2) {
+                                        binding.cableTypeTv.setText("3PLEX");
+                                    } else if (cable.getOutput().getCableType() == 3) {
+                                        binding.cableTypeTv.setText("4PLEX");
+                                    } else if (cable.getOutput().getCableType() == 4) {
+                                        binding.cableTypeTv.setText("Undefined");
+                                    } else if (cable.getOutput().getCableType() == 5) {
+                                        binding.cableTypeTv.setText("3C/G");
+                                    } else if (cable.getOutput().getCableType() == 6) {
+                                        binding.cableTypeTv.setText("2PLEX");
                                     }
                                 }
+*/
 
                                 if (cable.getOutput().getMaterialID() != null) {
                                     binding.conductorMaterialTv.setText(cable.getOutput().getMaterialID().toString());
@@ -726,13 +737,13 @@ public class RecloserDialog extends Dialog {
                                     binding.conductorMaterialTv.setText("Default");
                                 }
 
-                                if (cable.getOutput().getSizeMm2() != null) {
-                                    binding.conductorSizeTv.setText(cable.getOutput().getSizeMm2().toString() + " " + "mm²");
+                                if (cable.getOutput().getCableSize() != null) {
+                                    binding.conductorSizeTv.setText(cable.getOutput().getCableSize().toString() + " " + "mmÂ²");
                                 }
 
                                 if (cable.getOutput().getInsulationType() != null && !cable.getOutput().getInsulationType().equals("null")) {
                                     binding.insulationTypeTv.setText(cable.getOutput().getInsulationType());
-                                }
+                                } else {binding.insulationTypeTv.setText("None");}
 
                                 if (cable.getOutput().getFROMNodeId() != null && !cable.getOutput().getFROMNodeId().equals("null")) {
                                     binding.idFromNodesTv.setText(cable.getOutput().getFROMNodeId());
@@ -751,14 +762,9 @@ public class RecloserDialog extends Dialog {
                             }
                         }
                     } catch (Exception e) {
-                        ErrorPdfLogger.logCrash(mainContext, e);
                         e.printStackTrace();
                     }
                 } else {
-                    ErrorPdfLogger.logApiError(mainContext, "POST", "/LayermodelInfo/", response.message()
-                            + "AccessToken : " + prefManager.getAccessToken()
-                            + "requestObject : " + requestObject
-                    );
                     @SuppressLint("InflateParams")
                     View layout = LayoutInflater.from(mainContext).inflate(R.layout.toast_layout, null);
                     TextView Ok = layout.findViewById(R.id.okBtn);
@@ -776,7 +782,6 @@ public class RecloserDialog extends Dialog {
 
             @Override
             public void onFailure(@NonNull Call<Cable> call, @NonNull Throwable t) {
-                ErrorPdfLogger.logApiFailure(mainContext, "POST", "/LayermodelInfo/", t);
                 binding.cableInfoLayout.setVisibility(View.VISIBLE);
                 binding.shimmerView.stopShimmer();
                 binding.shimmerView.setVisibility(View.GONE);
@@ -810,10 +815,6 @@ public class RecloserDialog extends Dialog {
                 binding.shimmerView.stopShimmer();
                 binding.shimmerView.setVisibility(View.GONE);
                 if (response.code() == 200) {
-                    ErrorPdfLogger.logApiSuccess(mainContext, "POST", "/LayermodelInfo/", response.message()
-                            + "AccessToken : " + prefManager.getAccessToken()
-                            + "requestObject : " + requestObject
-                    );
                     try {
                         Overhead overhead = response.body();
                         assert overhead != null;
@@ -869,9 +870,10 @@ public class RecloserDialog extends Dialog {
                             }
 
                             if (overhead.getOutput().getStatus() != null) {
-                                if (overhead.getOutput().getStatus() == 0) {
+                                String stVal = String.valueOf(overhead.getOutput().getStatus()).trim();
+                                if ("0".equals(stVal)) {
                                     binding.overheadStatusTv.setText("Connected");
-                                } else if (overhead.getOutput().getStatus() == 1) {
+                                } else if ("1".equals(stVal)) {
                                     binding.overheadStatusTv.setText("DisConnected");
                                 } else {
                                     binding.overheadStatusTv.setText("By Passed");
@@ -897,21 +899,21 @@ public class RecloserDialog extends Dialog {
                             }
 
                             if (overhead.getOutput().getPositiveSequenceResistance() != null) {
-                                binding.positiveSequenceFirstTv.setText(overhead.getOutput().getPositiveSequenceResistance().toString() + " " + "R + jXΩ/km");
+                                binding.positiveSequenceFirstTv.setText(overhead.getOutput().getPositiveSequenceResistance().toString() + " " + "R + jXâ„¦/km");
                             } else {
                                 binding.positiveSequenceFirstTv.setText("");
                             }
 
                             if (overhead.getOutput().getPositiveSequenceReactance() != null) {
-                                binding.positiveSequenceSecondTv.setText(overhead.getOutput().getPositiveSequenceReactance().toString() + " " + "G + jBµS/km");
+                                binding.positiveSequenceSecondTv.setText(overhead.getOutput().getPositiveSequenceReactance().toString() + " " + "G + jBÂµS/km");
                             }
 
                             if (overhead.getOutput().getZeroSequenceResistance() != null) {
-                                binding.zeroSequenceFirstTv.setText(overhead.getOutput().getZeroSequenceResistance().toString() + " " + "R + jXΩ/km");
+                                binding.zeroSequenceFirstTv.setText(overhead.getOutput().getZeroSequenceResistance().toString() + " " + "R + jXâ„¦/km");
                             }
 
                             if (overhead.getOutput().getZeroSequenceReactance() != null) {
-                                binding.zeroSequenceSecondTv.setText(overhead.getOutput().getZeroSequenceReactance().toString() + " " + "G + jBµS/km");
+                                binding.zeroSequenceSecondTv.setText(overhead.getOutput().getZeroSequenceReactance().toString() + " " + "G + jBÂµS/km");
                             }
 
                             if (!overhead.getOutput().getFromNodeId().isEmpty() && !overhead.getOutput().getFromNodeId().equals("null") && overhead.getOutput().getFromNodeId() != null) {
@@ -929,14 +931,9 @@ public class RecloserDialog extends Dialog {
                             }
                         }
                     } catch (Exception e) {
-                        ErrorPdfLogger.logCrash(mainContext, e);
                         e.printStackTrace();
                     }
                 } else {
-                    ErrorPdfLogger.logApiError(mainContext, "POST", "/LayermodelInfo/", response.message()
-                            + "AccessToken : " + prefManager.getAccessToken()
-                            + "requestObject : " + requestObject
-                    );
                     @SuppressLint("InflateParams")
                     View layout = LayoutInflater.from(mainContext).inflate(R.layout.toast_layout, null);
                     TextView Ok = layout.findViewById(R.id.okBtn);
@@ -954,7 +951,6 @@ public class RecloserDialog extends Dialog {
 
             @Override
             public void onFailure(@NonNull Call<Overhead> call, @NonNull Throwable t) {
-                ErrorPdfLogger.logApiFailure(mainContext, "POST", "/LayermodelInfo/", t);
                 binding.overheadInfoLayout.setVisibility(View.VISIBLE);
                 binding.shimmerView.stopShimmer();
                 binding.shimmerView.setVisibility(View.GONE);
@@ -987,30 +983,20 @@ public class RecloserDialog extends Dialog {
                 binding.shimmerView.stopShimmer();
                 binding.shimmerView.setVisibility(View.GONE);
                 if (response.code() == 200) {
-                    ErrorPdfLogger.logApiSuccess(mainContext, "POST", "/LayermodelInfo/", response.message()
-                            + "AccessToken : " + prefManager.getAccessToken()
-                            + "requestObject : " + requestObject
-                    );
                     try {
                         Unbalanced unbalanced = response.body();
                         assert unbalanced != null;
                         if (unbalanced.getOutput() != null) {
                         }
                     } catch (Exception e) {
-                        ErrorPdfLogger.logCrash(mainContext, e);
                     }
                 } else {
-                    ErrorPdfLogger.logApiError(mainContext, "POST", "/LayermodelInfo/", response.message()
-                            + "AccessToken : " + prefManager.getAccessToken()
-                            + "requestObject : " + requestObject
-                    );
                 }
 
             }
 
             @Override
             public void onFailure(Call<Unbalanced> call, Throwable t) {
-                ErrorPdfLogger.logApiFailure(mainContext, "POST", "/LayermodelInfo/", t);
                 binding.unbalanceInfoLayout.setVisibility(View.VISIBLE);
                 binding.shimmerView.stopShimmer();
                 binding.shimmerView.setVisibility(View.GONE);
@@ -1183,7 +1169,7 @@ public class RecloserDialog extends Dialog {
             String cymdbnet = prefManager.getDBName() != null ? prefManager.getDBName() : "";
 
             if (networkId == null) {
-                Toast.makeText(mainContext, "Network ID is missing.", Toast.LENGTH_SHORT).show();
+                Snackbar.make(findViewById(android.R.id.content), "Network ID is missing.", Snackbar.LENGTH_SHORT).show();
                 return;
             }
 
@@ -1216,12 +1202,18 @@ public class RecloserDialog extends Dialog {
     }
 
     private void updateDevice(String networkId, String deviceType, String deviceNumber, String id, String status, String cymdbnet) {
+        progressBarLayout.setProcessText("Updating Device...");
+        progressBarLayout.setVisibility(View.VISIBLE);
         JsonObject deviceObject = new JsonObject();
         deviceObject.addProperty("NetworkId", networkId);
         deviceObject.addProperty("DeviceType", deviceType);
         deviceObject.addProperty("DeviceNumber", deviceNumber);
         deviceObject.addProperty("ID", id);
-        deviceObject.addProperty("Status", status);
+        try {
+            deviceObject.addProperty("Status", Integer.parseInt(status));
+        } catch (Exception e) {
+            deviceObject.addProperty("Status", status);
+        }
         JsonArray dataArray = new JsonArray();
         dataArray.add(deviceObject);
         JsonObject obj = new JsonObject();
@@ -1243,6 +1235,7 @@ public class RecloserDialog extends Dialog {
                     if (isSxstDevice) {
                         sendLocationUpdate(apiInterface);
                     } else {
+                        progressBarLayout.setVisibility(View.GONE);
                         try {
                             UpdateDeviceModel updateDeviceModel = response.body();
                             assert updateDeviceModel != null;
@@ -1254,22 +1247,26 @@ public class RecloserDialog extends Dialog {
                             dismiss();
                         } catch (Exception e) {
                             e.printStackTrace();
-                            Toast.makeText(mainContext, response.message(), Toast.LENGTH_SHORT).show();
+                            Snackbar.make(findViewById(android.R.id.content), response.message() != null ? response.message() : "Error occurred", Snackbar.LENGTH_LONG).show();
                         }
                     }
                 } else {
-                    Toast.makeText(mainContext, response.message() + " - " + response.code(), Toast.LENGTH_SHORT).show();
+                    progressBarLayout.setVisibility(View.GONE);
+                    Snackbar.make(findViewById(android.R.id.content), response.message() + " - " + response.code(), Snackbar.LENGTH_LONG).show();
                 }
             }
 
             @Override
             public void onFailure(@NonNull Call<UpdateDeviceModel> call, @NonNull Throwable t) {
-                Toast.makeText(mainContext, t.getMessage(), Toast.LENGTH_SHORT).show();
+                progressBarLayout.setVisibility(View.GONE);
+                Snackbar.make(findViewById(android.R.id.content), t.getMessage() != null ? t.getMessage() : "Request failed", Snackbar.LENGTH_LONG).show();
             }
         });
     }
 
     private void sendLocationUpdate(ApiInterface apiInterface) {
+        progressBarLayout.setProcessText("Updating Device Location...");
+        progressBarLayout.setVisibility(View.VISIBLE);
         JsonObject locationObj = new JsonObject();
         try {
             locationObj.addProperty("id", Integer.parseInt(sxstId));
@@ -1312,13 +1309,15 @@ public class RecloserDialog extends Dialog {
         locCall.enqueue(new Callback<JsonObject>() {
             @Override
             public void onResponse(@NonNull Call<JsonObject> call, @NonNull Response<JsonObject> response) {
+                progressBarLayout.setVisibility(View.GONE);
                 Snackbar snack = Snackbar.make(findViewById(android.R.id.content), "Device and location updated successfully", Snackbar.LENGTH_LONG);
                 snack.show();
                 dismiss();
             }
             @Override
             public void onFailure(@NonNull Call<JsonObject> call, @NonNull Throwable t) {
-                Toast.makeText(mainContext, "Location update failed: " + t.getMessage(), Toast.LENGTH_SHORT).show();
+                progressBarLayout.setVisibility(View.GONE);
+                Snackbar.make(findViewById(android.R.id.content), "Location update failed: " + (t.getMessage() != null ? t.getMessage() : "Request failed"), Snackbar.LENGTH_LONG).show();
                 dismiss();
             }
         });

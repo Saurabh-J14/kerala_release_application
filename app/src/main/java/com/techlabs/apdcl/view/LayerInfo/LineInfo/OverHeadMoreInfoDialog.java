@@ -321,7 +321,28 @@ public class OverHeadMoreInfoDialog extends Dialog implements SectionCallBack {
                 insertedDevices.remove(title);
                 insertDevices.remove(title);
                 viewPager.setCurrentItem(0, false);
-                resetValidationFlagsForTitle(title);
+                switch (title) {
+                    case "Transformer":
+                        Args.setIsTransformerValidate(false);
+                        break;
+                    case "Fuse":
+                        Args.setIsFuseValidate(false);
+                        break;
+                    case "Breaker":
+                        Args.setISBreakerValidate(false);
+                        break;
+                    case "Switch":
+                        Args.setIsSwitchValidate(false);
+                        break;
+                    case "Capacitor":
+                        Args.setIsCapacitorValidate(false);
+                        break;
+                    case "SpotLoad By Phase":
+                    case "SpotLoad Three Phase":
+                        Args.setIsSpotloadValidate(false);
+                        break;
+                }
+
             });
 
             binding.canclebtn.setOnClickListener(v -> {
@@ -802,30 +823,6 @@ public class OverHeadMoreInfoDialog extends Dialog implements SectionCallBack {
 
     @Override
     public void onSectionData(String deviceType, String deviceNumber, String cableID) {
-    }
-
-    private void resetValidationFlagsForTitle(String title) {
-        switch (title) {
-            case "Transformer":
-                Args.setIsTransformerValidate(false);
-                break;
-            case "Fuse":
-                Args.setIsFuseValidate(false);
-                break;
-            case "Breaker":
-                Args.setISBreakerValidate(false);
-                break;
-            case "Switch":
-                Args.setIsSwitchValidate(false);
-                break;
-            case "Capacitor":
-                Args.setIsCapacitorValidate(false);
-                break;
-            case "SpotLoad By Phase":
-            case "SpotLoad Three Phase":
-                Args.setIsSpotloadValidate(false);
-                break;
-        }
     }
 
     @Override

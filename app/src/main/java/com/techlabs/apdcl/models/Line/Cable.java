@@ -45,7 +45,7 @@ public class Cable {
         private Object y;
         @SerializedName("Status")
         @Expose
-        private Integer status;
+        private String status;
         @SerializedName("NominalRating")
         @Expose
         private Float nominalRating;
@@ -335,7 +335,7 @@ public class Cable {
         private Integer cableConductorLocation;
         @SerializedName("CableSize")
         @Expose
-        private Integer cableSize;
+        private String cableSize;
         @SerializedName("Size_mm2")
         @Expose
         private Float sizeMm2;
@@ -431,11 +431,11 @@ public class Cable {
             this.y = y;
         }
 
-        public Integer getStatus() {
+        public String getStatus() {
             return status;
         }
 
-        public void setStatus(Integer status) {
+        public void setStatus(String status) {
             this.status = status;
         }
 
@@ -1215,11 +1215,11 @@ public class Cable {
             this.cableConductorLocation = cableConductorLocation;
         }
 
-        public Integer getCableSize() {
+        public String getCableSize() {
             return cableSize;
         }
 
-        public void setCableSize(Integer cableSize) {
+        public void setCableSize(String cableSize) {
             this.cableSize = cableSize;
         }
 

@@ -22,7 +22,6 @@ import com.google.gson.JsonObject;
 import com.techlabs.apdcl.R;
 import com.techlabs.apdcl.Utils.PrefManager;
 import com.techlabs.apdcl.Utils.ResponseDataUtils;
-import com.techlabs.apdcl.Utils.custom.ErrorPdfLogger;
 import com.techlabs.apdcl.adapters.NewConnectionAdapter;
 import com.techlabs.apdcl.databinding.ActivityNewConnectionBinding;
 import com.techlabs.apdcl.models.nsc.NewConnectionModel;

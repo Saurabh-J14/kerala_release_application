@@ -361,9 +361,9 @@ public class PhotoVoltaicSystemDialog extends Dialog {
                     }
 
                     if (output.getStatus() != null) {
-                        if (output.getStatus() == 0) {
+                        if (output.getStatus() == "0") {
                             binding.cstatusTv.setText("Connected");
-                        } else if (output.getStatus() == 1) {
+                        } else if (output.getStatus() == "1") {
                             binding.cstatusTv.setText("DisConnected");
                         } else {
                             binding.cstatusTv.setText("By Passed");
@@ -386,15 +386,26 @@ public class PhotoVoltaicSystemDialog extends Dialog {
                         binding.condTempTv.setText(output.getOperatingTemperature() + " °F");
                     }
 
+/*
                     if (output.getCableType() != null) {
                         if (output.getCableType() == 0) {
                             binding.cableTypeTv.setText("1C");
                         } else if (output.getCableType() == 1) {
                             binding.cableTypeTv.setText("3C");
-                        } else {
-                            binding.cableTypeTv.setText("3.5C");
+                        } else if (output.getCableType() == 2) {
+                            binding.cableTypeTv.setText("3PLEX");
+                        } else if (output.getCableType() == 3) {
+                            binding.cableTypeTv.setText("4PLEX");
+                        } else if (output.getCableType() == 4) {
+                            binding.cableTypeTv.setText("Undefined");
+                        } else if (output.getCableType() == 5) {
+                            binding.cableTypeTv.setText("3C/G");
+                        } else if (output.getCableType() == 6) {
+                            binding.cableTypeTv.setText("2PLEX");
                         }
                     }
+*/
+
 
                     if (output.getMaterialID() != null) {
                         binding.conductorMaterialTv.setText(String.valueOf(output.getMaterialID()));
@@ -402,13 +413,13 @@ public class PhotoVoltaicSystemDialog extends Dialog {
                         binding.conductorMaterialTv.setText("Default");
                     }
 
-                    if (output.getSizeMm2() != null) {
-                        binding.conductorSizeTv.setText(output.getSizeMm2() + " mm²");
+                    if (output.getCableSize() != null) {
+                        binding.conductorSizeTv.setText(output.getCableSize() + " mm²");
                     }
 
                     if (output.getInsulationType() != null && !output.getInsulationType().equals("null")) {
                         binding.insulationTypeTv.setText(output.getInsulationType());
-                    }
+                    } else {binding.insulationTypeTv.setText("None");}
 
                     if (output.getFROMNodeId() != null && !output.getFROMNodeId().equals("null")) {
                         binding.idFromNodesTv.setText(output.getFROMNodeId());
@@ -465,9 +476,9 @@ public class PhotoVoltaicSystemDialog extends Dialog {
                     }
 
                     if (output.getStatus() != null) {
-                        if (output.getStatus() == 0) {
+                        if (output.getStatus() == "0") {
                             binding.overheadStatusTv.setText("Connected");
-                        } else if (output.getStatus() == 1) {
+                        } else if (output.getStatus() == "1") {
                             binding.overheadStatusTv.setText("DisConnected");
                         } else {
                             binding.overheadStatusTv.setText("By Passed");
@@ -560,9 +571,9 @@ public class PhotoVoltaicSystemDialog extends Dialog {
                     }
 
                     if (output.getStatus() != null) {
-                        if (output.getStatus() == 0) {
+                        if (output.getStatus() == "0") {
                             binding.unstatusTv.setText("Connected");
-                        } else if (output.getStatus() == 1) {
+                        } else if (output.getStatus() == "1") {
                             binding.unstatusTv.setText("DisConnected");
                         } else {
                             binding.unstatusTv.setText("By Passed");

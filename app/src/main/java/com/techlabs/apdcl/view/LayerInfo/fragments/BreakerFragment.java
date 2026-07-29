@@ -32,8 +32,8 @@ import com.techlabs.apdcl.models.del.UpdateDeviceModel;
 import com.techlabs.apdcl.models.device.Breaker;
 import com.techlabs.apdcl.retrofit.ApiInterface;
 import com.techlabs.apdcl.retrofit.RetrofitClient;
-import com.techlabs.apdcl.view.activity.MapActivity;
-
+import com.google.android.material.snackbar.Snackbar;
+import com.techlabs.apdcl.Utils.ProgressBarLayout;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -48,6 +48,7 @@ import retrofit2.Response;
 
 public class BreakerFragment extends Fragment {
 
+    private ProgressBarLayout progressBarLayout;
     private Context mainContext;
     private BreakerMoreinfoLayoutBinding binding;
     private JsonObject requestObject = new JsonObject();
@@ -86,6 +87,9 @@ public class BreakerFragment extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
         prefManager = new PrefManager(mainContext);
+        progressBarLayout = binding.progressBarLayout;
+        progressBarLayout.startAnimation(200);
+        progressBarLayout.setVisibility(View.GONE);
 
         binding.btnLayout.setVisibility(View.GONE);
         binding.sectionLayout.setVisibility(View.GONE);
@@ -400,11 +404,11 @@ public class BreakerFragment extends Fragment {
 
     public void checkDetails() {
         boolean isCancel = false;
-//        View focusView = null;
+        View focusView = null;
 
         if (binding.numberTv.getText().toString().trim().isEmpty()) {
             binding.numberTv.setError("Device Number cannot be empty!");
-//            focusView = binding.numberTv;
+            focusView = binding.numberTv;
             isCancel = true;
         }
 
@@ -467,7 +471,7 @@ public class BreakerFragment extends Fragment {
          }
 
         if (isCancel) {
-//            focusView.requestFocus();
+            focusView.requestFocus();
         } else {
             String deviceNumber = binding.numberTv.getText().toString().trim();
             String statusCode = status.equals("Connected") ? "0" : "1";
@@ -475,7 +479,7 @@ public class BreakerFragment extends Fragment {
             String cymdbnet = prefManager.getDBName() != null ? prefManager.getDBName() : "";
 
             if (networkId == null) {
-                Toast.makeText(mainContext, "Network ID is missing.", Toast.LENGTH_SHORT).show();
+                Snackbar.make(binding.getRoot(), "Network ID is missing.", Snackbar.LENGTH_SHORT).show();
                 return;
             }
 
@@ -489,6 +493,11 @@ public class BreakerFragment extends Fragment {
     }
 
     private void updateDevice(String networkId, String deviceType, String deviceNumber, String id, String status, String cymdbnet) {
+        progressBarLayout.setProcessText("Updating Device...");
+        progressBarLayout.setVisibility(View.VISIBLE);
+        binding.breakerInfoLayout.setVisibility(View.GONE);
+        binding.shimmerView.setVisibility(View.VISIBLE);
+
         JsonObject deviceObject = new JsonObject();
         deviceObject.addProperty("NetworkId", networkId);
         deviceObject.addProperty("DeviceType", deviceType);
@@ -516,32 +525,48 @@ public class BreakerFragment extends Fragment {
                     if (isSxstDevice && (dialog instanceof CableMoreInfoDialog || dialog instanceof OverHeadMoreInfoDialog || dialog instanceof UnbalanceMoreInfoDialog)) {
                         sendLocationUpdate(apiInterface);
                     } else {
+                        progressBarLayout.setVisibility(View.GONE);
+                        binding.shimmerView.stopShimmer();
+                        binding.shimmerView.setVisibility(View.GONE);
+                        binding.breakerInfoLayout.setVisibility(View.VISIBLE);
+
                         try {
                             UpdateDeviceModel updateDeviceModel = response.body();
                             assert updateDeviceModel != null;
                             String message = updateDeviceModel.getResults() != null && !updateDeviceModel.getResults().isEmpty()
                                     ? updateDeviceModel.getResults().get(0).getMessage()
                                     : "Device updated successfully";
-                            Toast.makeText(mainContext, message, Toast.LENGTH_LONG).show();
+                            Snackbar.make(binding.getRoot(), message, Snackbar.LENGTH_LONG).show();
                             dismiss();
                         } catch (Exception e) {
                             e.printStackTrace();
-                            Toast.makeText(mainContext, response.message(), Toast.LENGTH_SHORT).show();
+                            Snackbar.make(binding.getRoot(), response.message() != null ? response.message() : mainContext.getString(R.string.error_msg), Snackbar.LENGTH_SHORT).show();
                         }
                     }
                 } else {
-                    Toast.makeText(mainContext, response.message() + " - " + response.code(), Toast.LENGTH_SHORT).show();
+                    progressBarLayout.setVisibility(View.GONE);
+                    binding.shimmerView.stopShimmer();
+                    binding.shimmerView.setVisibility(View.GONE);
+                    binding.breakerInfoLayout.setVisibility(View.VISIBLE);
+
+                    Snackbar.make(binding.getRoot(), response.message() + " - " + response.code(), Snackbar.LENGTH_SHORT).show();
                 }
             }
 
             @Override
             public void onFailure(@NonNull Call<UpdateDeviceModel> call, @NonNull Throwable t) {
-                Toast.makeText(mainContext, t.getMessage(), Toast.LENGTH_SHORT).show();
+                progressBarLayout.setVisibility(View.GONE);
+                binding.shimmerView.stopShimmer();
+                binding.shimmerView.setVisibility(View.GONE);
+                binding.breakerInfoLayout.setVisibility(View.VISIBLE);
+                Snackbar.make(binding.getRoot(), t.getMessage() != null ? t.getMessage() : mainContext.getString(R.string.error_msg), Snackbar.LENGTH_SHORT).show();
             }
         });
     }
 
     private void sendLocationUpdate(ApiInterface apiInterface) {
+        progressBarLayout.setProcessText("Updating Device Location...");
+        progressBarLayout.setVisibility(View.VISIBLE);
         JsonObject locationObj = new JsonObject();
         try {
             locationObj.addProperty("id", Integer.parseInt(sxstId));
@@ -584,12 +609,20 @@ public class BreakerFragment extends Fragment {
         locCall.enqueue(new Callback<JsonObject>() {
             @Override
             public void onResponse(@NonNull Call<JsonObject> call, @NonNull Response<JsonObject> response) {
-                Toast.makeText(mainContext, "Device and location updated successfully", Toast.LENGTH_LONG).show();
+                progressBarLayout.setVisibility(View.GONE);
+                binding.shimmerView.stopShimmer();
+                binding.shimmerView.setVisibility(View.GONE);
+                binding.breakerInfoLayout.setVisibility(View.VISIBLE);
+                Snackbar.make(binding.getRoot(), "Location updated successfully", Snackbar.LENGTH_LONG).show();
                 dismiss();
             }
             @Override
             public void onFailure(@NonNull Call<JsonObject> call, @NonNull Throwable t) {
-                Toast.makeText(mainContext, "Location update failed: " + t.getMessage(), Toast.LENGTH_SHORT).show();
+                progressBarLayout.setVisibility(View.GONE);
+                binding.shimmerView.stopShimmer();
+                binding.shimmerView.setVisibility(View.GONE);
+                binding.breakerInfoLayout.setVisibility(View.VISIBLE);
+                Snackbar.make(binding.getRoot(), "Location update failed: " + (t.getMessage() != null ? t.getMessage() : "Request failed"), Snackbar.LENGTH_SHORT).show();
                 dismiss();
             }
         });

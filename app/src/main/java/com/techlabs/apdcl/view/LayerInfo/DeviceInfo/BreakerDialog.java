@@ -1,8 +1,5 @@
 package com.techlabs.apdcl.view.LayerInfo.DeviceInfo;
 
-import com.techlabs.apdcl.Utils.UTMConversion;
-import com.techlabs.apdcl.view.activity.MapActivity;
-
 import android.annotation.SuppressLint;
 import android.app.Dialog;
 import android.content.Context;
@@ -25,7 +22,6 @@ import com.google.gson.JsonObject;
 import com.techlabs.apdcl.R;
 import com.techlabs.apdcl.Utils.PrefManager;
 import com.techlabs.apdcl.Utils.ResponseDataUtils;
-import com.techlabs.apdcl.Utils.custom.ErrorPdfLogger;
 import com.techlabs.apdcl.databinding.BreakerMoreinfoLayoutBinding;
 import com.techlabs.apdcl.models.Line.Cable;
 import com.techlabs.apdcl.models.Line.Overhead;
@@ -36,16 +32,11 @@ import com.techlabs.apdcl.retrofit.RetrofitClient;
 import com.techlabs.apdcl.models.del.UpdateDeviceModel;
 import com.techlabs.apdcl.models.EquipmentModel;
 import com.google.gson.JsonArray;
-import android.widget.AutoCompleteTextView;
-
-import org.json.JSONArray;
-import org.json.JSONObject;
-import org.osmdroid.bonuspack.kml.KmlPlacemark;
-import org.osmdroid.bonuspack.kml.KmlPoint;
-import org.osmdroid.util.GeoPoint;
-import org.osmdroid.views.overlay.Marker;
 
 import java.util.Objects;
+
+import com.google.android.material.snackbar.Snackbar;
+import com.techlabs.apdcl.Utils.ProgressBarLayout;
 
 import retrofit2.Call;
 import retrofit2.Callback;
@@ -53,6 +44,7 @@ import retrofit2.Response;
 
 public class BreakerDialog extends Dialog {
 
+    private ProgressBarLayout progressBarLayout;
     private Context mainContext;
     private BreakerMoreinfoLayoutBinding binding;
     private JsonObject requestObject = new JsonObject();
@@ -86,6 +78,9 @@ public class BreakerDialog extends Dialog {
         super.onCreate(savedInstanceState);
         binding = BreakerMoreinfoLayoutBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
+        progressBarLayout = binding.progressBarLayout;
+        progressBarLayout.startAnimation(200);
+        progressBarLayout.setVisibility(View.GONE);
         View MainLayoutBackGround = Objects.requireNonNull(getWindow()).getDecorView().getRootView();
         MainLayoutBackGround.setBackground(getContext().getDrawable(R.drawable.pop_layout_background));
         prefManager = new PrefManager(mainContext);
@@ -417,9 +412,10 @@ public class BreakerDialog extends Dialog {
                             }
 
                             if (breaker.getOutput().getStatus() != null) {
-                                if (breaker.getOutput().getStatus().equals("0")) {
+                                String stVal = String.valueOf(breaker.getOutput().getStatus()).trim();
+                                if ("0".equals(stVal)) {
                                     binding.statusTv.setText("Connected", false);
-                                } else if (breaker.getOutput().getStatus().equals("1")) {
+                                } else if ("1".equals(stVal)) {
                                     binding.statusTv.setText("Disconnected", false);
                                 } else {
                                     binding.statusTv.setText("By Passed", false);
@@ -657,7 +653,6 @@ public class BreakerDialog extends Dialog {
                             }
                         }
                     } catch (Exception e) {
-                        ErrorPdfLogger.logCrash(mainContext, e);
                         Log.d("exception", e.toString());
                     }
                 } else {
@@ -710,10 +705,6 @@ public class BreakerDialog extends Dialog {
                 binding.shimmerView.stopShimmer();
                 binding.shimmerView.setVisibility(View.GONE);
                 if (response.code() == 200) {
-                    ErrorPdfLogger.logApiSuccess(mainContext, "POST", "/LayermodelInfo/", response.message()
-                            + "AccessToken : " + prefManager.getAccessToken()
-                            + "requestObject : " + requestObject
-                    );
                     try {
                         Cable cable = response.body();
                         assert cable != null;
@@ -764,9 +755,10 @@ public class BreakerDialog extends Dialog {
                             }
 
                             if (cable.getOutput().getStatus() != null) {
-                                if (cable.getOutput().getStatus() == 0) {
+                                String stVal = String.valueOf(cable.getOutput().getStatus()).trim();
+                                if ("0".equals(stVal)) {
                                     binding.cstatusTv.setText("Connected");
-                                } else if (cable.getOutput().getStatus() == 1) {
+                                } else if ("1".equals(stVal)) {
                                     binding.cstatusTv.setText("DisConnected");
                                 } else {
                                     binding.cstatusTv.setText("By Passed");
@@ -786,36 +778,45 @@ public class BreakerDialog extends Dialog {
                             }
 
                             if (cable.getOutput().getOperatingTemperature() != null) {
-                                binding.condTempTv.setText(cable.getOutput().getOperatingTemperature().toString() + " " + "°F");
+                                binding.condTempTv.setText(cable.getOutput().getOperatingTemperature().toString() + " " + "Â°F");
                             }
 
                             if (cable.getOutput().getNominalRating() != null && !cable.getOutput().getNominalRating().toString().isEmpty()) {
                                 binding.caNominalRating.setText(cable.getOutput().getNominalRating().toString() + " " + "A");
                             }
 
+/*
                             if (cable.getOutput().getCableType() != null) {
                                 if (cable.getOutput().getCableType() == 0) {
                                     binding.cableTypeTv.setText("1C");
                                 } else if (cable.getOutput().getCableType() == 1) {
                                     binding.cableTypeTv.setText("3C");
-                                } else {
-                                    binding.cableTypeTv.setText("3.5C");
+                                } else if (cable.getOutput().getCableType() == 2) {
+                                    binding.cableTypeTv.setText("3PLEX");
+                                } else if (cable.getOutput().getCableType() == 3) {
+                                    binding.cableTypeTv.setText("4PLEX");
+                                } else if (cable.getOutput().getCableType() == 4) {
+                                    binding.cableTypeTv.setText("Undefined");
+                                } else if (cable.getOutput().getCableType() == 5) {
+                                    binding.cableTypeTv.setText("3C/G");
+                                } else if (cable.getOutput().getCableType() == 6) {
+                                    binding.cableTypeTv.setText("2PLEX");
                                 }
                             }
-
+*/
                             if (cable.getOutput().getMaterialID() != null) {
                                 binding.conductorMaterialTv.setText(cable.getOutput().getMaterialID().toString());
                             } else {
                                 binding.conductorMaterialTv.setText("Default");
                             }
 
-                            if (cable.getOutput().getSizeMm2() != null) {
-                                binding.conductorSizeTv.setText(cable.getOutput().getSizeMm2().toString() + " " + "mm²");
+                            if (cable.getOutput().getCableSize() != null) {
+                                binding.conductorSizeTv.setText(cable.getOutput().getCableSize().toString() + " " + "mmÂ²");
                             }
 
                             if (cable.getOutput().getInsulationType() != null && !cable.getOutput().getInsulationType().equals("null")) {
                                 binding.insulationTypeTv.setText(cable.getOutput().getInsulationType());
-                            }
+                            } else {binding.insulationTypeTv.setText("None");}
 
                             if (cable.getOutput().getFROMNodeId() != null && !cable.getOutput().getFROMNodeId().equals("null")) {
                                 binding.idFromNodesTv.setText(cable.getOutput().getFROMNodeId());
@@ -834,14 +835,9 @@ public class BreakerDialog extends Dialog {
 
                         }
                     } catch (Exception e) {
-                        ErrorPdfLogger.logCrash(mainContext, e);
                         Log.d("exception", e.toString());
                     }
                 } else {
-                    ErrorPdfLogger.logApiError(mainContext, "POST", "/LayermodelInfo/", response.message()
-                            + "AccessToken : " + prefManager.getAccessToken()
-                            + "requestObject : " + requestObject
-                    );
                     @SuppressLint("InflateParams") View layout = LayoutInflater.from(mainContext).inflate(R.layout.toast_layout, null);
                     TextView Ok = layout.findViewById(R.id.okBtn);
                     @SuppressLint({"MissingInflatedId", "LocalSuppress"}) TextView header = layout.findViewById(R.id.headerTv);
@@ -858,7 +854,6 @@ public class BreakerDialog extends Dialog {
 
             @Override
             public void onFailure(@NonNull Call<Cable> call, @NonNull Throwable t) {
-                ErrorPdfLogger.logApiFailure(mainContext, "POST", "/LayermodelInfo/", t);
                 binding.cableInfoLayout.setVisibility(View.VISIBLE);
                 binding.shimmerView.stopShimmer();
                 binding.shimmerView.setVisibility(View.GONE);
@@ -891,10 +886,6 @@ public class BreakerDialog extends Dialog {
                 binding.shimmerView.stopShimmer();
                 binding.shimmerView.setVisibility(View.GONE);
                 if (response.code() == 200) {
-                    ErrorPdfLogger.logApiSuccess(mainContext, "POST", "/LayermodelInfo/", response.message()
-                            + "AccessToken : " + prefManager.getAccessToken()
-                            + "requestObject : " + requestObject
-                    );
                     try {
                         Overhead overhead = response.body();
                         assert overhead != null;
@@ -950,9 +941,9 @@ public class BreakerDialog extends Dialog {
                             }
 
                             if (overhead.getOutput().getStatus() != null) {
-                                if (overhead.getOutput().getStatus() == 0) {
+                                if (overhead.getOutput().getStatus().equals("0")) {
                                     binding.overheadStatusTv.setText("Connected");
-                                } else if (overhead.getOutput().getStatus() == 1) {
+                                } else if (overhead.getOutput().getStatus().equals("1")) {
                                     binding.overheadStatusTv.setText("DisConnected");
                                 } else {
                                     binding.overheadStatusTv.setText("By Passed");
@@ -978,21 +969,21 @@ public class BreakerDialog extends Dialog {
                             }
 
                             if (overhead.getOutput().getPositiveSequenceResistance() != null) {
-                                binding.positiveSequenceFirstTv.setText(overhead.getOutput().getPositiveSequenceResistance().toString() + " " + "R + jXΩ/km");
+                                binding.positiveSequenceFirstTv.setText(overhead.getOutput().getPositiveSequenceResistance().toString() + " " + "R + jXâ„¦/km");
                             } else {
                                 binding.positiveSequenceFirstTv.setText("");
                             }
 
                             if (overhead.getOutput().getPositiveSequenceReactance() != null) {
-                                binding.positiveSequenceSecondTv.setText(overhead.getOutput().getPositiveSequenceReactance().toString() + " " + "G + jBµS/km");
+                                binding.positiveSequenceSecondTv.setText(overhead.getOutput().getPositiveSequenceReactance().toString() + " " + "G + jBÂµS/km");
                             }
 
                             if (overhead.getOutput().getZeroSequenceResistance() != null) {
-                                binding.zeroSequenceFirstTv.setText(overhead.getOutput().getZeroSequenceResistance().toString() + " " + "R + jXΩ/km");
+                                binding.zeroSequenceFirstTv.setText(overhead.getOutput().getZeroSequenceResistance().toString() + " " + "R + jXâ„¦/km");
                             }
 
                             if (overhead.getOutput().getZeroSequenceReactance() != null) {
-                                binding.zeroSequenceSecondTv.setText(overhead.getOutput().getZeroSequenceReactance().toString() + " " + "G + jBµS/km");
+                                binding.zeroSequenceSecondTv.setText(overhead.getOutput().getZeroSequenceReactance().toString() + " " + "G + jBÂµS/km");
                             }
 
                             if (!overhead.getOutput().getFromNodeId().isEmpty() && !overhead.getOutput().getFromNodeId().equals("null") && overhead.getOutput().getFromNodeId() != null) {
@@ -1011,14 +1002,9 @@ public class BreakerDialog extends Dialog {
 
                         }
                     } catch (Exception e) {
-                        ErrorPdfLogger.logCrash(mainContext, e);
                         Log.d("exception", e.toString());
                     }
                 } else {
-                    ErrorPdfLogger.logApiError(mainContext, "POST", "/LayermodelInfo/", response.message()
-                            + "AccessToken : " + prefManager.getAccessToken()
-                            + "requestObject : " + requestObject
-                    );
                     @SuppressLint("InflateParams") View layout = LayoutInflater.from(mainContext).inflate(R.layout.toast_layout, null);
                     TextView Ok = layout.findViewById(R.id.okBtn);
                     @SuppressLint({"MissingInflatedId", "LocalSuppress"}) TextView header = layout.findViewById(R.id.headerTv);
@@ -1035,7 +1021,6 @@ public class BreakerDialog extends Dialog {
 
             @Override
             public void onFailure(@NonNull Call<Overhead> call, @NonNull Throwable t) {
-                ErrorPdfLogger.logApiFailure(mainContext, "POST", "/LayermodelInfo/", t);
                 binding.overheadInfoLayout.setVisibility(View.VISIBLE);
                 binding.shimmerView.stopShimmer();
                 binding.shimmerView.setVisibility(View.GONE);
@@ -1067,9 +1052,6 @@ public class BreakerDialog extends Dialog {
                 binding.shimmerView.stopShimmer();
                 binding.shimmerView.setVisibility(View.GONE);
                 if (response.code() == 200) {
-                    ErrorPdfLogger.logApiSuccess(mainContext, "POST", "/LayermodelInfo/", response.message()
-                            + "AccessToken : " + prefManager.getAccessToken()
-                            + "requestObject : " + requestObject);
                     try {
                         Unbalanced unbalanced = response.body();
                         assert unbalanced != null;
@@ -1183,15 +1165,10 @@ public class BreakerDialog extends Dialog {
 
                         }
                     } catch (Exception e) {
-                        ErrorPdfLogger.logCrash(mainContext, e);
                         e.printStackTrace();
 
                     }
                 } else {
-                    ErrorPdfLogger.logApiError(mainContext, "POST", "/LayermodelInfo/", response.message()
-                            + "AccessToken : " + prefManager.getAccessToken()
-                            + "requestObject : " + requestObject
-                    );
                     View layout = LayoutInflater.from(mainContext).inflate(R.layout.toast_layout, null);
                     TextView Ok = layout.findViewById(R.id.okBtn);
                     @SuppressLint({"MissingInflatedId", "LocalSuppress"}) TextView header = layout.findViewById(R.id.headerTv);
@@ -1209,7 +1186,6 @@ public class BreakerDialog extends Dialog {
 
             @Override
             public void onFailure(Call<Unbalanced> call, Throwable t) {
-                ErrorPdfLogger.logApiFailure(mainContext, "POST", "/LayermodelInfo/", t);
                 binding.unbalanceInfoLayout.setVisibility(View.VISIBLE);
                 binding.shimmerView.stopShimmer();
                 binding.shimmerView.setVisibility(View.GONE);
@@ -1424,6 +1400,10 @@ public class BreakerDialog extends Dialog {
     }
 
     private void updateDevice(String networkId, String deviceType, String deviceNumber, String id, String status, String cymdbnet) {
+        progressBarLayout.setProcessText("Updating Device...");
+        progressBarLayout.setVisibility(View.VISIBLE);
+        binding.breakerInfoLayout.setVisibility(View.GONE);
+        binding.shimmerView.setVisibility(View.VISIBLE);
         JsonObject deviceObject = new JsonObject();
         deviceObject.addProperty("NetworkId", networkId);
         deviceObject.addProperty("DeviceType", deviceType);
@@ -1451,6 +1431,10 @@ public class BreakerDialog extends Dialog {
                     if (isSxstDevice) {
                         sendLocationUpdate(apiInterface);
                     } else {
+                        progressBarLayout.setVisibility(View.GONE);
+                        binding.shimmerView.stopShimmer();
+                        binding.shimmerView.setVisibility(View.GONE);
+                        binding.breakerInfoLayout.setVisibility(View.VISIBLE);
                         try {
                             UpdateDeviceModel updateDeviceModel = response.body();
                             assert updateDeviceModel != null;
@@ -1462,22 +1446,31 @@ public class BreakerDialog extends Dialog {
                             dismiss();
                         } catch (Exception e) {
                             e.printStackTrace();
-                            Toast.makeText(mainContext, response.message(), Toast.LENGTH_SHORT).show();
+                            Snackbar.make(findViewById(android.R.id.content), response.message() != null ? response.message() : "Error occurred", Snackbar.LENGTH_SHORT).show();
                         }
                     }
                 } else {
-                    Toast.makeText(mainContext, response.message() + " - " + response.code(), Toast.LENGTH_SHORT).show();
+                    progressBarLayout.setVisibility(View.GONE);
+                    binding.shimmerView.stopShimmer();
+                    binding.shimmerView.setVisibility(View.GONE);
+                    binding.breakerInfoLayout.setVisibility(View.VISIBLE);                    Snackbar.make(findViewById(android.R.id.content), response.message() + " - " + response.code(), Snackbar.LENGTH_SHORT).show();
                 }
             }
 
             @Override
             public void onFailure(@NonNull Call<UpdateDeviceModel> call, @NonNull Throwable t) {
-                Toast.makeText(mainContext, t.getMessage(), Toast.LENGTH_SHORT).show();
+                progressBarLayout.setVisibility(View.GONE);
+                binding.shimmerView.stopShimmer();
+                binding.shimmerView.setVisibility(View.GONE);
+                binding.breakerInfoLayout.setVisibility(View.VISIBLE);
+                Snackbar.make(findViewById(android.R.id.content), t.getMessage() != null ? t.getMessage() : "Request failed", Snackbar.LENGTH_SHORT).show();
             }
         });
     }
 
     private void sendLocationUpdate(ApiInterface apiInterface) {
+        progressBarLayout.setProcessText("Updating Device Location...");
+        progressBarLayout.setVisibility(View.VISIBLE);
         JsonObject locationObj = new JsonObject();
         try {
             locationObj.addProperty("id", Integer.parseInt(sxstId));
@@ -1520,13 +1513,21 @@ public class BreakerDialog extends Dialog {
         locCall.enqueue(new Callback<JsonObject>() {
             @Override
             public void onResponse(@NonNull Call<JsonObject> call, @NonNull Response<JsonObject> response) {
-                Snackbar snack = Snackbar.make(findViewById(android.R.id.content), "Device and location updated successfully", Snackbar.LENGTH_LONG);
+                progressBarLayout.setVisibility(View.GONE);
+                binding.shimmerView.stopShimmer();
+                binding.shimmerView.setVisibility(View.GONE);
+                binding.breakerInfoLayout.setVisibility(View.VISIBLE);
+                Snackbar snack = Snackbar.make(findViewById(android.R.id.content), "Location updated successfully", Snackbar.LENGTH_LONG);
                 snack.show();
                 dismiss();
             }
             @Override
             public void onFailure(@NonNull Call<JsonObject> call, @NonNull Throwable t) {
-                Toast.makeText(mainContext, "Location update failed: " + t.getMessage(), Toast.LENGTH_SHORT).show();
+                progressBarLayout.setVisibility(View.GONE);
+                binding.shimmerView.stopShimmer();
+                binding.shimmerView.setVisibility(View.GONE);
+                binding.breakerInfoLayout.setVisibility(View.VISIBLE);
+                Snackbar.make(findViewById(android.R.id.content), "Location update failed: " + (t.getMessage() != null ? t.getMessage() : "Request failed"), Snackbar.LENGTH_SHORT).show();
                 dismiss();
             }
         });

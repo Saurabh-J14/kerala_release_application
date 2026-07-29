@@ -183,7 +183,7 @@ public class Overhead {
         private Object zoneId;
         @SerializedName("Status")
         @Expose
-        private Integer status;
+        private String status;
         @SerializedName("FromNodeId")
         @Expose
         private String fromNodeId;
@@ -366,8 +366,8 @@ public class Overhead {
         public Object getZoneId() { return zoneId; }
         public void setZoneId(Object zoneId) { this.zoneId = zoneId; }
 
-        public Integer getStatus() { return status; }
-        public void setStatus(Integer status) { this.status = status; }
+        public String getStatus() { return status; }
+        public void setStatus(String status) { this.status = status; }
 
         public String getFromNodeId() { return fromNodeId; }
         public void setFromNodeId(String fromNodeId) { this.fromNodeId = fromNodeId; }

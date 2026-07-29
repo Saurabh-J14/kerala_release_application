@@ -20,11 +20,13 @@ import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 
 import com.airbnb.lottie.LottieAnimationView;
+import com.google.android.material.snackbar.Snackbar;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.techlabs.apdcl.R;
 import com.techlabs.apdcl.Utils.PrefManager;
+import com.techlabs.apdcl.Utils.ProgressBarLayout;
 import com.techlabs.apdcl.Utils.ResponseDataUtils;
 import com.techlabs.apdcl.Utils.SectionCallBack;
 import com.techlabs.apdcl.databinding.CableInfoDialogLayoutBinding;
@@ -63,6 +65,8 @@ public class OverheadFragment extends Fragment {
     private boolean isSxstDevice;
     private String sxstId;
 
+    private ProgressBarLayout progressBarLayout;
+
     public OverheadFragment(Context context, OverHeadMoreInfoDialog dialog, String networkId, String voltage, String deviceNumber, String deviceType, boolean isSxstDevice, String sxstId) {
         this.mainContext = context;
         this.dialog = dialog;
@@ -87,6 +91,9 @@ public class OverheadFragment extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
         prefManager = new PrefManager(mainContext);
+        progressBarLayout = binding.progressBarLayout;
+        progressBarLayout.startAnimation(200);
+        progressBarLayout.setVisibility(View.GONE);
 
         binding.cableInfoLayout.setVisibility(View.GONE);
         binding.overheadInfoLayout.setVisibility(View.VISIBLE);
@@ -338,14 +345,6 @@ public class OverheadFragment extends Fragment {
                             } else {
                                 binding.overheadNumberTv.setText("UNDEFINED");
                             }
-
-                            ArrayAdapter<String> statusAdapters = new ArrayAdapter<>(mainContext, R.layout.custom_spinner, statusList);
-                            statusAdapters.setDropDownViewResource(R.layout.custom_spinner);
-                            binding.overheadStatus.setAdapter(statusAdapters);
-                            if (overhead.getOutput().getStatus() != null) {
-                                binding.overheadStatus.setSelection(overhead.getOutput().getStatus() == 0 ? 0 : 1);
-                            }
-
                             if (overhead.getOutput().getLength() != null) {
                                 binding.overheadLengthTv.setText(String.format("%.2f m", overhead.getOutput().getLength()));
                             } else {
@@ -356,7 +355,7 @@ public class OverheadFragment extends Fragment {
                             statusAdapter.setDropDownViewResource(R.layout.custom_spinner);
                             binding.overheadStatus.setAdapter(statusAdapter);
                             if (overhead.getOutput().getStatus() != null) {
-                                String status = overhead.getOutput().getStatus() == 0 ? "Connected" : "Disconnected";
+                                String status = "0".equals(overhead.getOutput().getStatus().trim()) ? "Connected" : "Disconnected";
                                 binding.overheadStatus.setText(status, false);
                             } else {
                                 binding.overheadStatus.setText("Connected", false);
@@ -457,12 +456,13 @@ public class OverheadFragment extends Fragment {
 
     private void getEquipment(String eqType, String voltage) {
         String subtype = (eqType == null || eqType.trim().isEmpty()) ? "Overhead" : eqType.trim();
+        String apiSubtype = "Overhead".equals(subtype) ? "OverheadLine" : subtype;
         binding.idTv.setText("Cable".equals(subtype) ? "Cable Id" : "Line Id");
         JsonObject jsonObject = new JsonObject();
         if (isSxstDevice) {
             jsonObject.addProperty("NetworkId", networkId);
             jsonObject.addProperty("Type", "Voltage");
-            jsonObject.addProperty("Subtype", subtype);
+            jsonObject.addProperty("Subtype", apiSubtype);
             jsonObject.addProperty("Voltage", voltage);
             jsonObject.addProperty("UserType", prefManager.getUserType());
             jsonObject.addProperty("UploadId", sxstId);
@@ -470,7 +470,7 @@ public class OverheadFragment extends Fragment {
             jsonObject.addProperty("NetworkId", networkId);
             jsonObject.addProperty("Type", "Voltage");
             jsonObject.addProperty("Voltage", voltage);
-            jsonObject.addProperty("Subtype", subtype);
+            jsonObject.addProperty("Subtype", apiSubtype);
             jsonObject.addProperty("UserType", prefManager.getUserType());
             jsonObject.addProperty("CYMDBNET", prefManager.getDBName());
         }
@@ -651,6 +651,12 @@ public class OverheadFragment extends Fragment {
     }
 
     private void updateDevice(String networkId, String deviceType, String deviceNumber, String id, String status, String cymdbnet) {
+        progressBarLayout.setProcessText("Updating Device...");
+        progressBarLayout.setVisibility(View.VISIBLE);
+        binding.overheadInfoLayout.setVisibility(View.GONE);
+        binding.shimmerView.setVisibility(View.VISIBLE);
+        binding.shimmerView.startShimmer();
+
         JsonObject deviceObject = new JsonObject();
         deviceObject.addProperty("NetworkId", networkId);
         deviceObject.addProperty("DeviceType", deviceType);
@@ -671,6 +677,11 @@ public class OverheadFragment extends Fragment {
         call.enqueue(new Callback<UpdateDeviceModel>() {
             @Override
             public void onResponse(@NonNull Call<UpdateDeviceModel> call, @NonNull Response<UpdateDeviceModel> response) {
+                progressBarLayout.setVisibility(View.GONE);
+                binding.shimmerView.stopShimmer();
+                binding.shimmerView.setVisibility(View.GONE);
+                binding.overheadInfoLayout.setVisibility(View.VISIBLE);
+
                 if (response.code() == 200) {
                     try {
                         UpdateDeviceModel updateDeviceModel = response.body();
@@ -678,27 +689,49 @@ public class OverheadFragment extends Fragment {
                         String message = updateDeviceModel.getResults() != null && !updateDeviceModel.getResults().isEmpty()
                                 ? updateDeviceModel.getResults().get(0).getMessage()
                                 : "Device updated successfully";
-                        Toast.makeText(mainContext, message, Toast.LENGTH_LONG).show();
+                        View anchor = binding != null ? binding.getRoot() : (dialog != null ? dialog.findViewById(android.R.id.content) : null);
+                        if (anchor != null) {
+                            Snackbar.make(anchor, message, Snackbar.LENGTH_LONG).show();
+                        }
                         if (dialog != null) {
                             dialog.dismiss();
                         }
                     } catch (Exception e) {
                         e.printStackTrace();
-                        showErrorToast(response.message(), mainContext.getString(R.string.error_msg));
+                        View anchor = binding != null ? binding.getRoot() : (dialog != null ? dialog.findViewById(android.R.id.content) : null);
+                        if (anchor != null) {
+                            Snackbar.make(anchor, response.message() != null ? response.message() : mainContext.getString(R.string.error_msg), Snackbar.LENGTH_LONG).show();
+                        }
                     }
                 } else {
-                    showErrorToast(response.message() + " - " + response.code(), mainContext.getString(R.string.error_msg));
+                    View anchor = binding != null ? binding.getRoot() : (dialog != null ? dialog.findViewById(android.R.id.content) : null);
+                    if (anchor != null) {
+                        Snackbar.make(anchor, response.message() + " - " + response.code(), Snackbar.LENGTH_LONG).show();
+                    }
                 }
             }
 
             @Override
             public void onFailure(@NonNull Call<UpdateDeviceModel> call, @NonNull Throwable t) {
-                showErrorToast(mainContext.getString(R.string.error), mainContext.getString(R.string.error_msg));
+                progressBarLayout.setVisibility(View.GONE);
+                binding.shimmerView.stopShimmer();
+                binding.shimmerView.setVisibility(View.GONE);
+                binding.overheadInfoLayout.setVisibility(View.VISIBLE);
+                View anchor = binding != null ? binding.getRoot() : (dialog != null ? dialog.findViewById(android.R.id.content) : null);
+                if (anchor != null) {
+                    Snackbar.make(anchor, t.getMessage() != null ? t.getMessage() : mainContext.getString(R.string.error_msg), Snackbar.LENGTH_LONG).show();
+                }
             }
         });
     }
 
     private void updateLineType(String eqp, String deviceType, String deviceNumber, String dbName, String status, String sectionId, String phase, String location, String length) {
+        progressBarLayout.setProcessText("Updating Line Type...");
+        progressBarLayout.setVisibility(View.VISIBLE);
+        binding.overheadInfoLayout.setVisibility(View.GONE);
+        binding.shimmerView.setVisibility(View.VISIBLE);
+        binding.shimmerView.startShimmer();
+
         JsonObject jsonObject1 = new JsonObject();
         jsonObject1.addProperty("is_switch", true);
         jsonObject1.addProperty("NetworkId", networkId);
@@ -747,6 +780,11 @@ public class OverheadFragment extends Fragment {
         call.enqueue(new Callback<UpdateDeviceModel>() {
             @Override
             public void onResponse(@NonNull Call<UpdateDeviceModel> call, @NonNull Response<UpdateDeviceModel> response) {
+                progressBarLayout.setVisibility(View.GONE);
+                binding.shimmerView.stopShimmer();
+                binding.shimmerView.setVisibility(View.GONE);
+                binding.overheadInfoLayout.setVisibility(View.VISIBLE);
+
                 if (response.code() == 200) {
                     try {
                         UpdateDeviceModel updateModel = response.body();
@@ -771,7 +809,10 @@ public class OverheadFragment extends Fragment {
                         if (mainContext instanceof MapActivity) {
                             ((MapActivity) mainContext).getUpdateLineType(currentDeviceType, deviceType, deviceNumber, newDeviceNumber, networkId, sectionId, eqp, length, voltage);
                         }
-                        Toast.makeText(mainContext, message, Toast.LENGTH_LONG).show();
+                        View anchor = binding != null ? binding.getRoot() : (dialog != null ? dialog.findViewById(android.R.id.content) : null);
+                        if (anchor != null) {
+                            Snackbar.make(anchor, message, Snackbar.LENGTH_LONG).show();
+                        }
                         if (dialog != null) {
                             dialog.dismiss();
                         }
@@ -779,13 +820,24 @@ public class OverheadFragment extends Fragment {
                         Log.d("Exception", e.getMessage());
                     }
                 } else {
-                    showErrorToast(response.message() + " - " + response.code(), mainContext.getString(R.string.error_msg));
+                    View anchor = binding != null ? binding.getRoot() : (dialog != null ? dialog.findViewById(android.R.id.content) : null);
+                    if (anchor != null) {
+                        Snackbar.make(anchor, response.message() + " - " + response.code(), Snackbar.LENGTH_LONG).show();
+                    }
                 }
             }
 
             @Override
             public void onFailure(@NonNull Call<UpdateDeviceModel> call, @NonNull Throwable t) {
-                showErrorToast(mainContext.getString(R.string.error), mainContext.getString(R.string.error_msg));
+                progressBarLayout.setVisibility(View.GONE);
+                binding.shimmerView.stopShimmer();
+                binding.shimmerView.setVisibility(View.GONE);
+                binding.overheadInfoLayout.setVisibility(View.VISIBLE);
+
+                View anchor = binding != null ? binding.getRoot() : (dialog != null ? dialog.findViewById(android.R.id.content) : null);
+                if (anchor != null) {
+                    Snackbar.make(anchor, t.getMessage() != null ? t.getMessage() : mainContext.getString(R.string.error_msg), Snackbar.LENGTH_LONG).show();
+                }
             }
         });
     }

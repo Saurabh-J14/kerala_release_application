@@ -23,8 +23,6 @@ import com.google.gson.JsonObject;
 import com.techlabs.apdcl.R;
 import com.techlabs.apdcl.Utils.PrefManager;
 import com.techlabs.apdcl.Utils.ResponseDataUtils;
-import com.techlabs.apdcl.Utils.UTMConversion;
-import com.techlabs.apdcl.Utils.custom.ErrorPdfLogger;
 import com.techlabs.apdcl.databinding.DtinfoLayoutBinding;
 import com.techlabs.apdcl.models.EquipmentModel;
 import com.techlabs.apdcl.models.Line.Cable;
@@ -34,14 +32,9 @@ import com.techlabs.apdcl.models.del.UpdateDeviceModel;
 import com.techlabs.apdcl.models.device.Transformer;
 import com.techlabs.apdcl.retrofit.ApiInterface;
 import com.techlabs.apdcl.retrofit.RetrofitClient;
-import com.techlabs.apdcl.view.activity.MapActivity;
 
-import org.json.JSONArray;
-import org.json.JSONObject;
-import org.osmdroid.bonuspack.kml.KmlPlacemark;
-import org.osmdroid.bonuspack.kml.KmlPoint;
-import org.osmdroid.util.GeoPoint;
-import org.osmdroid.views.overlay.Marker;
+import com.google.android.material.snackbar.Snackbar;
+import com.techlabs.apdcl.Utils.ProgressBarLayout;
 
 import java.util.List;
 import java.util.Objects;
@@ -52,6 +45,7 @@ import retrofit2.Response;
 
 public class TransformerDialog extends Dialog {
 
+    private ProgressBarLayout progressBarLayout;
     private Context mainContext;
     private DtinfoLayoutBinding binding;
     private JsonObject requestObject = new JsonObject();
@@ -87,6 +81,9 @@ public class TransformerDialog extends Dialog {
         super.onCreate(savedInstanceState);
         binding = DtinfoLayoutBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
+        progressBarLayout = binding.progressBarLayout;
+        progressBarLayout.startAnimation(200);
+        progressBarLayout.setVisibility(View.GONE);
         View MainLayoutBackGround = Objects.requireNonNull(getWindow()).getDecorView().getRootView();
         MainLayoutBackGround.setBackground(getContext().getDrawable(R.drawable.pop_layout_background));
         prefManager = new PrefManager(mainContext);
@@ -556,24 +553,24 @@ public class TransformerDialog extends Dialog {
                                         binding.fuseAtNodeval1ATv.setText(transformer.getOutput().getVal1A().toString());
                                     }
 
-                                    if (transformer.getOutput().getVal1B() != null) {   // ← was: getVal2A()
+                                    if (transformer.getOutput().getVal1B() != null) {   // â† was: getVal2A()
                                         binding.fuseAtNodeval2ATv.setText(transformer.getOutput().getVal1B().toString());
                                     }
 
-                                    if (transformer.getOutput().getVal1C() != null) {   // ← was: getVal1A()
+                                    if (transformer.getOutput().getVal1C() != null) {   // â† was: getVal1A()
                                         binding.fuseAtNodeval3ATv.setText(transformer.getOutput().getVal1C().toString());
 
                                     }
 
-                                    if (transformer.getOutput().getVal2A() != null) {   // ← was: getVal1A()
+                                    if (transformer.getOutput().getVal2A() != null) {   // â† was: getVal1A()
                                         binding.fuseAtNodeval1BTv.setText(transformer.getOutput().getVal2A().toString());
                                     }
 
-                                    if (transformer.getOutput().getVal2B() != null) {   // ← was: getVal1A()
+                                    if (transformer.getOutput().getVal2B() != null) {   // â† was: getVal1A()
                                         binding.fuseAtNodeval2BTv.setText(transformer.getOutput().getVal2B().toString());
                                     }
 
-                                    if (transformer.getOutput().getVal2C() != null) {   // ← was: getVal1A()
+                                    if (transformer.getOutput().getVal2C() != null) {   // â† was: getVal1A()
                                         binding.fuseAtNodeval3BTv.setText(transformer.getOutput().getVal2C().toString());
                                     }
 
@@ -597,7 +594,6 @@ public class TransformerDialog extends Dialog {
                             }
                         }
                     } catch (Exception e) {
-                        ErrorPdfLogger.logCrash(mainContext, e);
                         e.printStackTrace();
                     }
                 } else {
@@ -756,24 +752,24 @@ public class TransformerDialog extends Dialog {
         binding.statusSpinnersBar.setError(null);
         binding.dtIDSpinner.setError(null);
         boolean isCancel = false;
-//        View focusView = null;
+        View focusView = null;
 
         if (binding.spNumberTv.getText().toString().trim().isEmpty()) {
             binding.spNumberTv.setError("Device Number cannot be empty!");
-//            focusView = binding.spNumberTv;
+            focusView = binding.spNumberTv;
             isCancel = true;
         }
 
         if (binding.sectionTv.getText().toString().trim().isEmpty()) {
             binding.sectionTv.setError("Section ID cannot be empty!");
-//            focusView = binding.sectionTv;
+            focusView = binding.sectionTv;
             isCancel = true;
         }
 
         String status = "";
         if (binding.statusSpinnersBar.getText().toString().trim().isEmpty()) {
             binding.statusSpinnersBar.setError("Please select a status!");
-//            focusView = binding.statusSpinnersBar;
+            focusView = binding.statusSpinnersBar;
             isCancel = true;
         } else {
             status = binding.statusSpinnersBar.getText().toString().trim();
@@ -787,7 +783,7 @@ public class TransformerDialog extends Dialog {
             }
             if (!isValidStatus) {
                 binding.statusSpinnersBar.setError("Invalid status selected!");
-//                focusView = binding.statusSpinnersBar;
+                focusView = binding.statusSpinnersBar;
                 isCancel = true;
             }
         }
@@ -796,7 +792,7 @@ public class TransformerDialog extends Dialog {
         if (binding.dtIDSpinner.getText().toString().trim().isEmpty()) {
             id = "";
             binding.dtIDSpinner.setError("Please select an ID!");
-//            focusView = binding.dtIDSpinner;
+            focusView = binding.dtIDSpinner;
             isCancel = true;
         } else {
             id = binding.dtIDSpinner.getText().toString().trim();
@@ -810,13 +806,13 @@ public class TransformerDialog extends Dialog {
             }
             if (!isValidId) {
                 binding.dtIDSpinner.setError("Invalid ID selected!");
-//                focusView = binding.dtIDSpinner;
+                focusView = binding.dtIDSpinner;
                 isCancel = true;
             }
         }
 
         if (isCancel) {
-//            focusView.requestFocus();
+            focusView.requestFocus();
         } else {
             String deviceNumber = binding.spNumberTv.getText().toString().trim();
             String statusCode = status.equals("Connected") ? "0" : "1";
@@ -856,6 +852,11 @@ public class TransformerDialog extends Dialog {
     }
 
     private void updateDevice(String networkId, String deviceType, String deviceNumber, String id, String status, String cymdbnet) {
+        progressBarLayout.setProcessText("Updating Device...");
+        progressBarLayout.setVisibility(View.VISIBLE);
+        binding.dtInfoLayout.setVisibility(View.GONE);
+        binding.shimmerView.setVisibility(View.VISIBLE);
+        binding.shimmerView.startShimmer();
         JsonObject deviceObject = new JsonObject();
         deviceObject.addProperty("NetworkId", networkId);
         deviceObject.addProperty("DeviceType", deviceType);
@@ -881,6 +882,10 @@ public class TransformerDialog extends Dialog {
                     if (isSxstDevice) {
                         sendLocationUpdate(apiInterface);
                     } else {
+                        progressBarLayout.setVisibility(View.GONE);
+                        binding.shimmerView.stopShimmer();
+                        binding.shimmerView.setVisibility(View.GONE);
+                        binding.dtInfoLayout.setVisibility(View.VISIBLE);
                         try {
                             UpdateDeviceModel updateDeviceModel = response.body();
                             assert updateDeviceModel != null;
@@ -891,25 +896,33 @@ public class TransformerDialog extends Dialog {
                             snack.show();
                             new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(TransformerDialog.this::dismiss, 350);
                         } catch (Exception e) {
-                            ErrorPdfLogger.logCrash(mainContext, e);
                             e.printStackTrace();
-                            showErrorToast(response.message(), mainContext.getString(R.string.error_msg));
+                            Snackbar.make(findViewById(android.R.id.content), response.message() != null ? response.message() : mainContext.getString(R.string.error_msg), Snackbar.LENGTH_LONG).show();
                         }
                     }
                 } else {
-                    showErrorToast(response.message() + " - " + response.code(), mainContext.getString(R.string.error_msg));
+                    progressBarLayout.setVisibility(View.GONE);
+                    binding.shimmerView.stopShimmer();
+                    binding.shimmerView.setVisibility(View.GONE);
+                    binding.dtInfoLayout.setVisibility(View.VISIBLE);
+                    Snackbar.make(findViewById(android.R.id.content), response.message() + " - " + response.code(), Snackbar.LENGTH_LONG).show();
                 }
             }
 
             @Override
             public void onFailure(@NonNull Call<UpdateDeviceModel> call, @NonNull Throwable t) {
-                ErrorPdfLogger.logApiFailure(mainContext, "POST", "/DeviceUpdate/", t);
-                showErrorToast(mainContext.getString(R.string.error), mainContext.getString(R.string.error_msg));
+                progressBarLayout.setVisibility(View.GONE);
+                binding.shimmerView.stopShimmer();
+                binding.shimmerView.setVisibility(View.GONE);
+                binding.dtInfoLayout.setVisibility(View.VISIBLE);
+                Snackbar.make(findViewById(android.R.id.content), t.getMessage() != null ? t.getMessage() : mainContext.getString(R.string.error_msg), Snackbar.LENGTH_LONG).show();
             }
         });
     }
 
     private void sendLocationUpdate(ApiInterface apiInterface) {
+        progressBarLayout.setProcessText("Updating Device Location...");
+        progressBarLayout.setVisibility(View.VISIBLE);
         JsonObject locationObj = new JsonObject();
         try {
             locationObj.addProperty("id", Integer.parseInt(sxstId));
@@ -952,13 +965,21 @@ public class TransformerDialog extends Dialog {
         locCall.enqueue(new Callback<JsonObject>() {
             @Override
             public void onResponse(@NonNull Call<JsonObject> call, @NonNull Response<JsonObject> response) {
+                progressBarLayout.setVisibility(View.GONE);
+                binding.shimmerView.stopShimmer();
+                binding.shimmerView.setVisibility(View.GONE);
+                binding.dtInfoLayout.setVisibility(View.VISIBLE);
                 Snackbar snack = Snackbar.make(findViewById(android.R.id.content), "Device and location updated successfully", Snackbar.LENGTH_LONG);
                 snack.show();
                 new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(TransformerDialog.this::dismiss, 350);
             }
             @Override
             public void onFailure(@NonNull Call<JsonObject> call, @NonNull Throwable t) {
-                showErrorToast("Location update failed: " + t.getMessage(), mainContext.getString(R.string.error_msg));
+                progressBarLayout.setVisibility(View.GONE);
+                binding.shimmerView.stopShimmer();
+                binding.shimmerView.setVisibility(View.GONE);
+                binding.dtInfoLayout.setVisibility(View.VISIBLE);
+                Snackbar.make(findViewById(android.R.id.content), "Location update failed: " + (t.getMessage() != null ? t.getMessage() : mainContext.getString(R.string.error_msg)), Snackbar.LENGTH_LONG).show();
                 new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(TransformerDialog.this::dismiss, 350);
             }
         });
@@ -1043,9 +1064,10 @@ public class TransformerDialog extends Dialog {
                             }
 
                             if (cable.getOutput().getStatus() != null) {
-                                if (cable.getOutput().getStatus() == 0) {
+                                String stVal = String.valueOf(cable.getOutput().getStatus()).trim();
+                                if ("0".equals(stVal)) {
                                     binding.cstatusTv.setText("Connected");
-                                } else if (cable.getOutput().getStatus() == 1) {
+                                } else if ("1".equals(stVal)) {
                                     binding.cstatusTv.setText("DisConnected");
                                 } else {
                                     binding.cstatusTv.setText("By Passed");
@@ -1065,22 +1087,32 @@ public class TransformerDialog extends Dialog {
                             }
 
                             if (cable.getOutput().getOperatingTemperature() != null) {
-                                binding.condTempTv.setText(cable.getOutput().getOperatingTemperature().toString() + " " + "°F");
+                                binding.condTempTv.setText(cable.getOutput().getOperatingTemperature().toString() + " " + "Â°F");
                             }
 
                             if (cable.getOutput().getNominalRating() != null && !cable.getOutput().getNominalRating().toString().isEmpty()) {
                                 binding.caNominalRating.setText(cable.getOutput().getNominalRating().toString() + " " + "A");
                             }
 
+/*
                             if (cable.getOutput().getCableType() != null) {
                                 if (cable.getOutput().getCableType() == 0) {
                                     binding.cableTypeTv.setText("1C");
                                 } else if (cable.getOutput().getCableType() == 1) {
                                     binding.cableTypeTv.setText("3C");
-                                } else {
-                                    binding.cableTypeTv.setText("3.5C");
+                                } else if (cable.getOutput().getCableType() == 2) {
+                                    binding.cableTypeTv.setText("3PLEX");
+                                } else if (cable.getOutput().getCableType() == 3) {
+                                    binding.cableTypeTv.setText("4PLEX");
+                                } else if (cable.getOutput().getCableType() == 4) {
+                                    binding.cableTypeTv.setText("Undefined");
+                                } else if (cable.getOutput().getCableType() == 5) {
+                                    binding.cableTypeTv.setText("3C/G");
+                                } else if (cable.getOutput().getCableType() == 6) {
+                                    binding.cableTypeTv.setText("2PLEX");
                                 }
                             }
+*/
 
                             if (cable.getOutput().getMaterialID() != null) {
                                 binding.conductorMaterialTv.setText(cable.getOutput().getMaterialID().toString());
@@ -1088,13 +1120,13 @@ public class TransformerDialog extends Dialog {
                                 binding.conductorMaterialTv.setText("Default");
                             }
 
-                            if (cable.getOutput().getSizeMm2() != null) {
-                                binding.conductorSizeTv.setText(cable.getOutput().getSizeMm2().toString() + " " + "mm²");
+                            if (cable.getOutput().getCableSize() != null) {
+                                binding.conductorSizeTv.setText(cable.getOutput().getCableSize().toString() + " " + "mmÂ²");
                             }
 
                             if (cable.getOutput().getInsulationType() != null && !cable.getOutput().getInsulationType().equals("null")) {
                                 binding.insulationTypeTv.setText(cable.getOutput().getInsulationType());
-                            }
+                            } else {binding.insulationTypeTv.setText("None");}
 
                             if (cable.getOutput().getFROMNodeId() != null && !cable.getOutput().getFROMNodeId().equals("null")) {
                                 binding.idFromNodesTv.setText(cable.getOutput().getFROMNodeId());
@@ -1115,7 +1147,6 @@ public class TransformerDialog extends Dialog {
                             }
                         }
                     } catch (Exception e) {
-                        ErrorPdfLogger.logCrash(mainContext, e);
                         e.printStackTrace();
                     }
                 } else {
@@ -1224,9 +1255,9 @@ public class TransformerDialog extends Dialog {
                             }
 
                             if (overhead.getOutput().getStatus() != null) {
-                                if (overhead.getOutput().getStatus() == 0) {
+                                if (overhead.getOutput().getStatus().equals("0")) {
                                     binding.overheadStatusTv.setText("Connected");
-                                } else if (overhead.getOutput().getStatus() == 1) {
+                                } else if (overhead.getOutput().getStatus().equals("1")) {
                                     binding.overheadStatusTv.setText("DisConnected");
                                 } else {
                                     binding.overheadStatusTv.setText("By Passed");
@@ -1252,21 +1283,21 @@ public class TransformerDialog extends Dialog {
                             }
 
                             if (overhead.getOutput().getPositiveSequenceResistance() != null) {
-                                binding.positiveSequenceFirstTv.setText(overhead.getOutput().getPositiveSequenceResistance().toString() + " " + "R + jXΩ/km");
+                                binding.positiveSequenceFirstTv.setText(overhead.getOutput().getPositiveSequenceResistance().toString() + " " + "R + jXâ„¦/km");
                             } else {
                                 binding.positiveSequenceFirstTv.setText("");
                             }
 
                             if (overhead.getOutput().getPositiveSequenceReactance() != null) {
-                                binding.positiveSequenceSecondTv.setText(overhead.getOutput().getPositiveSequenceReactance().toString() + " " + "G + jBµS/km");
+                                binding.positiveSequenceSecondTv.setText(overhead.getOutput().getPositiveSequenceReactance().toString() + " " + "G + jBÂµS/km");
                             }
 
                             if (overhead.getOutput().getZeroSequenceResistance() != null) {
-                                binding.zeroSequenceFirstTv.setText(overhead.getOutput().getZeroSequenceResistance().toString() + " " + "R + jXΩ/km");
+                                binding.zeroSequenceFirstTv.setText(overhead.getOutput().getZeroSequenceResistance().toString() + " " + "R + jXâ„¦/km");
                             }
 
                             if (overhead.getOutput().getZeroSequenceReactance() != null) {
-                                binding.zeroSequenceSecondTv.setText(overhead.getOutput().getZeroSequenceReactance().toString() + " " + "G + jBµS/km");
+                                binding.zeroSequenceSecondTv.setText(overhead.getOutput().getZeroSequenceReactance().toString() + " " + "G + jBÂµS/km");
                             }
 
                             if (!overhead.getOutput().getFromNodeId().isEmpty() && !overhead.getOutput().getFromNodeId().equals("null") && overhead.getOutput().getFromNodeId() != null) {
@@ -1288,7 +1319,6 @@ public class TransformerDialog extends Dialog {
                             }
                         }
                     } catch (Exception e) {
-                        ErrorPdfLogger.logCrash(mainContext, e);
                         e.printStackTrace();
                     }
                 } else {
@@ -1341,10 +1371,6 @@ public class TransformerDialog extends Dialog {
                 binding.shimmerView.stopShimmer();
                 binding.shimmerView.setVisibility(View.GONE);
                 if (response.code() == 200) {
-                    ErrorPdfLogger.logApiSuccess(mainContext, "POST", "/LayermodelInfo/", response.message()
-                            + "AccessToken : " + prefManager.getAccessToken()
-                            + "requestObject : " + requestObject
-                    );
                     try {
                         Unbalanced unbalanced = response.body();
                         assert unbalanced != null;
@@ -1448,7 +1474,6 @@ public class TransformerDialog extends Dialog {
 
                         }
                     } catch (Exception e) {
-                        ErrorPdfLogger.logCrash(mainContext, e);
                         e.printStackTrace();
 
                     }
