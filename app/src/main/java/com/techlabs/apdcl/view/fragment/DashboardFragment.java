@@ -41,15 +41,14 @@ import java.util.List;
 import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
+import retrofit2.Retrofit;
 
 public class DashboardFragment extends Fragment {
 
     private final List<ValueAnimator> activeAnimators = new ArrayList<>();
     private FragmentDashboardBinding binding;
     private PrefManager prefManager;
-    private Call<ProjectModel> projectCall;
     private Call<DatabaseModel> dashboardCall;
-    private Snackbar activeSnackbar;
 
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container,
@@ -167,42 +166,27 @@ public class DashboardFragment extends Fragment {
         if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(requireActivity())) {
             getProject();
         } else {
-            showErrorSnackbar(requireContext().getString(R.string.no_internet_connection));
+            Snackbar.make(binding.getRoot(), requireContext().getString(R.string.no_internet_connection), Snackbar.LENGTH_LONG).setAction("Retry", new View.OnClickListener() {
+                @Override
+                public void onClick(View view) {
+                    if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(requireActivity())) {
+                        getProject();
+                    }
+                }
+            }).show();
         }
-    }
-
-    private void showErrorSnackbar(String message) {
-        if (!isAdded() || getView() == null || binding == null) return;
-
-        if (activeSnackbar != null && activeSnackbar.isShown()) {
-            activeSnackbar.dismiss();
-        }
-        activeSnackbar = Snackbar.make(getView(), message, Snackbar.LENGTH_INDEFINITE)
-                .setAction("Retry", v -> {
-                    if (isAdded()) getProject();
-                });
-        activeSnackbar.show();
     }
 
     private void getProject() {
-        if (!isAdded() || getContext() == null || binding == null) return;
-
         binding.dashboardLayout.setVisibility(View.GONE);
         binding.shimmerView.setVisibility(View.VISIBLE);
         binding.shimmerView.startShimmer();
-
-        if (projectCall != null && !projectCall.isCanceled()) {
-            projectCall.cancel();
-        }
-
-        ApiInterface apiInterface = RetrofitClient.getClient(requireContext()).create(ApiInterface.class);
-        projectCall = apiInterface.project(prefManager.getUserName());
-
-        projectCall.enqueue(new Callback<ProjectModel>() {
+        Retrofit retrofit = RetrofitClient.getClient(requireActivity());
+        ApiInterface apiInterface = retrofit.create(ApiInterface.class);
+        Call<ProjectModel> call = apiInterface.project(prefManager.getUserName());
+        call.enqueue(new Callback<ProjectModel>() {
             @Override
             public void onResponse(@NonNull Call<ProjectModel> call, @NonNull Response<ProjectModel> response) {
-                if (!isAdded() || getContext() == null || binding == null) return;
-
                 if (response.code() == 200) {
                     ProjectModel projectModel = response.body();
                     if (projectModel != null) {
@@ -217,34 +201,30 @@ public class DashboardFragment extends Fragment {
                         getDashboardData();
                     }
                 } else if (response.code() == 401) {
-                    handleLogout();
+                    prefManager.setIsUserLogin(false);
+                    Intent intent = new Intent(requireActivity(), LoginActivity.class);
+                    startActivity(intent);
+                    requireActivity().finish();
                 } else {
-                    showErrorSnackbar(response.code() + " - " + getString(R.string.error_msg));
+                    Snackbar.make(binding.getRoot(), response.code() + " - " + getString(R.string.error_msg), Snackbar.LENGTH_LONG).show();
                 }
             }
 
             @Override
             public void onFailure(@NonNull Call<ProjectModel> call, @NonNull Throwable t) {
-                if (!isAdded() || getContext() == null || binding == null) return;
-
-                if (call.isCanceled()) return;
-
-                showErrorSnackbar(getString(R.string.error_msg));
+                Snackbar.make(binding.getRoot(), getString(R.string.error_msg), Snackbar.LENGTH_LONG).show();
             }
         });
     }
 
     private void getDashboardData() {
         if (!isAdded() || getContext() == null || binding == null) return;
-
         binding.dashboardLayout.setVisibility(View.GONE);
         binding.shimmerView.setVisibility(View.VISIBLE);
         binding.shimmerView.startShimmer();
-
         if (dashboardCall != null && !dashboardCall.isCanceled()) {
             dashboardCall.cancel();
         }
-
         ApiInterface apiInterface = RetrofitClient.getClient(requireContext()).create(ApiInterface.class);
         JsonObject jsonObject = new JsonObject();
         jsonObject.add("NetworkId", new JsonArray());
@@ -258,14 +238,11 @@ public class DashboardFragment extends Fragment {
         jsonObject.addProperty("DashBoardType", "Main");
         jsonObject.addProperty("CYMDBNET", "");
         jsonObject.addProperty("Mode", "Mobile");
-
         dashboardCall = apiInterface.DatabaseList(jsonObject);
-
         dashboardCall.enqueue(new Callback<DatabaseModel>() {
             @Override
             public void onResponse(@NonNull Call<DatabaseModel> call, @NonNull Response<DatabaseModel> response) {
                 if (!isAdded() || getContext() == null || binding == null) return;
-
                 binding.swipeRefresh.setRefreshing(false);
                 binding.dashboardLayout.setVisibility(View.VISIBLE);
                 binding.shimmerView.stopShimmer();
@@ -296,7 +273,12 @@ public class DashboardFragment extends Fragment {
                 } else if (response.code() == 401) {
                     handleLogout();
                 } else {
-                    showErrorSnackbar(response.message() + " - " + response.code());
+                    Snackbar.make(binding.getRoot(), response.message() + " - " + response.code(), Snackbar.LENGTH_LONG).setAction("Retry", new View.OnClickListener() {
+                        @Override
+                        public void onClick(View view) {
+                            getDashboardData();
+                        }
+                    }).show();
                 }
             }
 
@@ -311,11 +293,18 @@ public class DashboardFragment extends Fragment {
                 binding.shimmerView.stopShimmer();
                 binding.shimmerView.setVisibility(View.GONE);
 
-                showErrorSnackbar("Something went wrong. Try again.");
+                Snackbar.make(binding.getRoot(), "Something went wrong. Try again.", Snackbar.LENGTH_LONG).setAction("Retry", new View.OnClickListener() {
+                    @Override
+                    public void onClick(View view) {
+                        getDashboardData();
+                    }
+                }).show();
+
             }
         });
     }
 
+    @SuppressLint("DefaultLocale")
     private void valueAnimator(final TextView textView, double targetValue, int duration) {
         if (textView == null || !isAdded() || binding == null) return;
 
@@ -477,7 +466,7 @@ public class DashboardFragment extends Fragment {
     }
 
     private void handleLogout() {
-        if (!isAdded() || requireActivity() == null || requireActivity().isFinishing()) return;
+        if (!isAdded() || requireActivity().isFinishing()) return;
 
         prefManager.setIsUserLogin(false);
         Intent intent = new Intent(requireActivity(), LoginActivity.class);
@@ -489,11 +478,6 @@ public class DashboardFragment extends Fragment {
     @Override
     public void onDestroyView() {
         super.onDestroyView();
-
-        if (projectCall != null && !projectCall.isCanceled()) {
-            projectCall.cancel();
-            projectCall = null;
-        }
         if (dashboardCall != null && !dashboardCall.isCanceled()) {
             dashboardCall.cancel();
             dashboardCall = null;
@@ -507,22 +491,11 @@ public class DashboardFragment extends Fragment {
         }
         activeAnimators.clear();
 
-        if (activeSnackbar != null && activeSnackbar.isShown()) {
-            activeSnackbar.dismiss();
-            activeSnackbar = null;
-        }
-
         if (binding != null) {
             binding.shimmerView.stopShimmer();
             binding.shimmerView.setVisibility(View.GONE);
-
-            if (binding.swipeRefresh != null) {
-                binding.swipeRefresh.setOnRefreshListener(null);
-            }
-            if (binding.toolbar != null) {
-                binding.toolbar.setOnMenuItemClickListener(null);
-            }
-
+            binding.swipeRefresh.setOnRefreshListener(null);
+            binding.toolbar.setOnMenuItemClickListener(null);
             binding = null;
         }
     }

@@ -14,7 +14,6 @@ public class Config {
     public static String loadFlowTaskId = "";
     public static boolean isLoadFlow = false;
     public static boolean isShortCircuit = false;
-    public static boolean isSXSTMode = false;
     public static String shortCircuitTaskId = "";
     public static boolean isLoadAllocation = false;
     public static boolean isTreeNode = false;

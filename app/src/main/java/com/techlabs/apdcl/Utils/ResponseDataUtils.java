@@ -368,4 +368,35 @@ public class ResponseDataUtils {
         return totalDistance;
     }
 
+    public static int safeParseInt(String value) {
+        if (value == null || value.trim().isEmpty()) {
+            return 0;
+        }
+        try {
+            return Integer.parseInt(value);
+        } catch (NumberFormatException e) {
+            String lower = value.trim().toLowerCase(java.util.Locale.US);
+            if (lower.contains("cabel") || lower.contains("cable") || lower.equals("1")) {
+                return 1;
+            } else if (lower.contains("overhead") || lower.equals("2")) {
+                return 2;
+            } else if (lower.contains("unbalance") || lower.equals("23")) {
+                return 23;
+            } else if (lower.contains("transformer") || lower.equals("5")) {
+                return 5;
+            } else if (lower.contains("fuse") || lower.equals("14")) {
+                return 14;
+            } else if (lower.contains("switch") || lower.equals("13")) {
+                return 13;
+            } else if (lower.contains("breaker") || lower.equals("8")) {
+                return 8;
+            } else if (lower.contains("spotload") || lower.equals("20")) {
+                return 20;
+            } else if (lower.contains("capacitor") || lower.contains("shunt") || lower.equals("17")) {
+                return 17;
+            }
+            return 0;
+        }
+    }
+
 }

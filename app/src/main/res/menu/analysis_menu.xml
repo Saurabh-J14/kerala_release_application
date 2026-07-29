@@ -13,13 +13,4 @@
         android:id="@+id/analysis_loadAllocation"
         android:title="@string/load_allocations" />
 
-
-    <item
-        android:id="@+id/feasibility_before"
-        android:title="@string/before" />
-    <item
-        android:id="@+id/feasibility_after"
-        android:title="@string/after" />
-
-
 </menu>
