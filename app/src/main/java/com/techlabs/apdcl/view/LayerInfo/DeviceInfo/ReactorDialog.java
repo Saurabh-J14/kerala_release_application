@@ -443,7 +443,6 @@ public class ReactorDialog extends Dialog {
                         binding.condTempTv.setText(output.getOperatingTemperature() + " °F");
                     }
 
-/*
                     if (output.getCableType() != null) {
                         if (output.getCableType() == 0) {
                             binding.cableTypeTv.setText("1C");
@@ -461,7 +460,6 @@ public class ReactorDialog extends Dialog {
                             binding.cableTypeTv.setText("2PLEX");
                         }
                     }
-*/
 
 
                     if (output.getMaterialID() != null) {

@@ -4437,9 +4437,12 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
         jsonObject.addProperty("SCtype", isSxstMode ? "SXST" : "Database");
         if (isSxstMode) {
             jsonObject.remove("CYMDBNET");
-            String path = getIntent() != null ? getIntent().getStringExtra("FilePath") : null;
-            if (path != null && !path.isEmpty()) {
-                jsonObject.addProperty("SXST_PATH", path);
+            String idVal = getIntent() != null ? getIntent().getStringExtra("id") : null;
+            if (idVal == null && getIntent() != null) idVal = getIntent().getStringExtra("ID");
+            try {
+                jsonObject.addProperty("id", Integer.parseInt(idVal));
+            } catch (Exception e) {
+                jsonObject.addProperty("id", idVal);
             }
         } else if (!jsonObject.has("CYMDBNET") && prefManager.getDBName() != null) {
             jsonObject.addProperty("CYMDBNET", prefManager.getDBName());
@@ -4667,7 +4670,6 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
             }
         }).start();
     }
-
     private void LoadAllocationAnalysis(JsonObject jsonObject) {
         progressBarLayout.setProcessText("Load Allocation Analysis Run...");
         progressBarLayout.setVisibility(View.VISIBLE);

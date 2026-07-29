@@ -429,7 +429,6 @@ public class BatteryDeviceInfoDialog extends Dialog {
                                 binding.condTempTv.setText(cable.getOutput().getOperatingTemperature().toString() + " " + "°F");
                             }
 
-/*
                             if (cable.getOutput().getCableType() != null) {
                                 if (cable.getOutput().getCableType() == 0) {
                                     binding.cableTypeTv.setText("1C");
@@ -447,7 +446,6 @@ public class BatteryDeviceInfoDialog extends Dialog {
                                     binding.cableTypeTv.setText("2PLEX");
                                 }
                             }
-*/
 
                             if (cable.getOutput().getMaterialID() != null) {
                                 binding.conductorMaterialTv.setText(cable.getOutput().getMaterialID().toString());
