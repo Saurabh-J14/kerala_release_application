@@ -142,11 +142,21 @@ public class OverheadFragment extends Fragment {
 
         binding.overheadStatus.setThreshold(0);
         binding.overheadStatus.setOnClickListener(v -> binding.overheadStatus.showDropDown());
+        binding.overHeadLineId.setThreshold(0);
         binding.overHeadLineId.setOnClickListener(v -> binding.overHeadLineId.showDropDown());
 
         ArrayAdapter<String> typeAdapter = new ArrayAdapter<>(mainContext, R.layout.custom_spinner, typeList);
         typeAdapter.setDropDownViewResource(R.layout.custom_spinner);
         binding.typeSpinner.setAdapter(typeAdapter);
+        binding.typeSpinner.setThreshold(0);
+
+        String initialType = "Overhead";
+        if ("1".equals(deviceType)) {
+            initialType = "Cable";
+        } else if ("23".equals(deviceType)) {
+            initialType = "UnbalanceOverhead";
+        }
+        binding.typeSpinner.setText(initialType, false);
         binding.typeSpinner.setOnClickListener(v -> binding.typeSpinner.showDropDown());
 
         if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(mainContext)) {
@@ -230,6 +240,7 @@ public class OverheadFragment extends Fragment {
                 binding.idTv.setText("Line Id");
                 deviceType = selectedType.equals("Overhead") ? "2" : "23";
             }
+            currentLineId = null;
             if ((prefManager.getUserType() != null && prefManager.getUserType().contains("Edit")) || isSxstDevice) {
                 getEquipment(selectedType, voltage);
             }
@@ -448,14 +459,23 @@ public class OverheadFragment extends Fragment {
         String subtype = (eqType == null || eqType.trim().isEmpty()) ? "Overhead" : eqType.trim();
         binding.idTv.setText("Cable".equals(subtype) ? "Cable Id" : "Line Id");
         JsonObject jsonObject = new JsonObject();
-        jsonObject.addProperty("NetworkId", networkId);
-        jsonObject.addProperty("Type", "Voltage");
-        jsonObject.addProperty("Voltage", voltage);
-        jsonObject.addProperty("Subtype", subtype);
-        jsonObject.addProperty("UserType", prefManager.getUserType());
-        jsonObject.addProperty("CYMDBNET", prefManager.getDBName());
+        if (isSxstDevice) {
+            jsonObject.addProperty("NetworkId", networkId);
+            jsonObject.addProperty("Type", "Voltage");
+            jsonObject.addProperty("Subtype", subtype);
+            jsonObject.addProperty("Voltage", voltage);
+            jsonObject.addProperty("UserType", prefManager.getUserType());
+            jsonObject.addProperty("UploadId", sxstId);
+        } else {
+            jsonObject.addProperty("NetworkId", networkId);
+            jsonObject.addProperty("Type", "Voltage");
+            jsonObject.addProperty("Voltage", voltage);
+            jsonObject.addProperty("Subtype", subtype);
+            jsonObject.addProperty("UserType", prefManager.getUserType());
+            jsonObject.addProperty("CYMDBNET", prefManager.getDBName());
+        }
         ApiInterface apiInterface = RetrofitClient.getClient(mainContext).create(ApiInterface.class);
-        Call<EquipmentModel> call = apiInterface.getEquipmentData(jsonObject);
+        Call<EquipmentModel> call = isSxstDevice ? apiInterface.getEquipmentDataSXST(jsonObject) : apiInterface.getEquipmentData(jsonObject);
         call.enqueue(new Callback<EquipmentModel>() {
             @SuppressLint("SetTextI18n")
             @Override
@@ -464,42 +484,64 @@ public class OverheadFragment extends Fragment {
                     try {
                         EquipmentModel equipmentModel = response.body();
                         if (equipmentModel == null) return;
-                        if (equipmentModel.getAllEquipmentId() != null && equipmentModel.getEquipmentId() != null && !equipmentModel.getEquipmentId().isEmpty()) {
-                            binding.overHeadLineId.setText("", false);
+
+                        java.util.List<String> equipmentId = null;
+                        if (equipmentModel.getEquipmentId() != null && !equipmentModel.getEquipmentId().isEmpty()) {
+                            equipmentId = equipmentModel.getEquipmentId();
+                        } else if (equipmentModel.getAllEquipmentId() != null && equipmentModel.getAllEquipmentId().getEquipmentId() != null && !equipmentModel.getAllEquipmentId().getEquipmentId().isEmpty()) {
+                            equipmentId = equipmentModel.getAllEquipmentId().getEquipmentId();
                         }
-                        ArrayAdapter<String> idAdapter = new ArrayAdapter<>(mainContext, R.layout.custom_spinner, equipmentModel.getEquipmentId());
+
+                        if (equipmentId != null && !equipmentId.isEmpty()) {
+                            binding.overHeadLineId.setText("", false);
+                            ArrayAdapter<String> idAdapter = new ArrayAdapter<>(mainContext, R.layout.custom_spinner, equipmentId);
+                            idAdapter.setDropDownViewResource(R.layout.custom_spinner);
+                            binding.overHeadLineId.setAdapter(idAdapter);
+                            binding.overHeadLineId.setThreshold(0);
+                            if (currentLineId != null && !currentLineId.isEmpty() && idAdapter.getPosition(currentLineId) != -1) {
+                                binding.overHeadLineId.setText(currentLineId, false);
+                            } else {
+                                binding.overHeadLineId.setText(equipmentId.get(0), false);
+                            }
+                            idAdapter.notifyDataSetChanged();
+                        } else {
+                            overHeadIdList = currentLineId != null ? new String[]{currentLineId} : new String[]{"Undefined"};
+                            ArrayAdapter<String> idAdapter = new ArrayAdapter<>(mainContext, R.layout.custom_spinner, overHeadIdList);
+                            idAdapter.setDropDownViewResource(R.layout.custom_spinner);
+                            binding.overHeadLineId.setAdapter(idAdapter);
+                            binding.overHeadLineId.setText(currentLineId != null ? currentLineId : "Undefined", false);
+                            idAdapter.notifyDataSetChanged();
+                        }
+                    } catch (Exception e) {
+                        overHeadIdList = currentLineId != null ? new String[]{currentLineId} : new String[]{"Undefined"};
+                        ArrayAdapter<String> idAdapter = new ArrayAdapter<>(mainContext, R.layout.custom_spinner, overHeadIdList);
                         idAdapter.setDropDownViewResource(R.layout.custom_spinner);
                         binding.overHeadLineId.setAdapter(idAdapter);
-                        binding.overHeadLineId.setThreshold(0);
-                        if (currentLineId != null && !currentLineId.isEmpty() && idAdapter.getPosition(currentLineId) != -1) {
-                            binding.overHeadLineId.setText(currentLineId, false);
-                        } else {
-                            binding.overHeadLineId.setText(equipmentModel.getEquipmentId().get(0), false);
-                        }
+                        binding.overHeadLineId.setText(currentLineId != null ? currentLineId : "Undefined", false);
                         idAdapter.notifyDataSetChanged();
-                    } catch (Exception e) {
-                        fallbackEquipmentSpinner();
                     }
                 } else {
-                    fallbackEquipmentSpinner();
+                    overHeadIdList = currentLineId != null ? new String[]{currentLineId} : new String[]{"Undefined"};
+                    ArrayAdapter<String> idAdapter = new ArrayAdapter<>(mainContext, R.layout.custom_spinner, overHeadIdList);
+                    idAdapter.setDropDownViewResource(R.layout.custom_spinner);
+                    binding.overHeadLineId.setAdapter(idAdapter);
+                    binding.overHeadLineId.setText(currentLineId != null ? currentLineId : "Undefined", false);
+                    idAdapter.notifyDataSetChanged();
                 }
             }
 
             @Override
             public void onFailure(@NonNull Call<EquipmentModel> call, @NonNull Throwable t) {
-                fallbackEquipmentSpinner();
+                overHeadIdList = currentLineId != null ? new String[]{currentLineId} : new String[]{"Undefined"};
+                ArrayAdapter<String> idAdapter = new ArrayAdapter<>(mainContext, R.layout.custom_spinner, overHeadIdList);
+                idAdapter.setDropDownViewResource(R.layout.custom_spinner);
+                binding.overHeadLineId.setAdapter(idAdapter);
+                binding.overHeadLineId.setText(currentLineId != null ? currentLineId : "Undefined", false);
+                idAdapter.notifyDataSetChanged();
             }
         });
     }
 
-    private void fallbackEquipmentSpinner() {
-        overHeadIdList = currentLineId != null ? new String[]{currentLineId} : new String[]{"Undefined"};
-        ArrayAdapter<String> idAdapter = new ArrayAdapter<>(mainContext, R.layout.custom_spinner, overHeadIdList);
-        idAdapter.setDropDownViewResource(R.layout.custom_spinner);
-        binding.overHeadLineId.setAdapter(idAdapter);
-        binding.overHeadLineId.setText(currentLineId != null ? currentLineId : "Undefined", false);
-        idAdapter.notifyDataSetChanged();
-    }
 
     public void checkDetails() {
         binding.overheadNumberTv.setError(null);
@@ -574,10 +616,12 @@ public class OverheadFragment extends Fragment {
             final String finalLengthValue = lengthValue;
             final String finalId = id;
             if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(mainContext)) {
-                if (isTypeChanged) {
-                    updateLineType(finalId, finalNewDeviceType, deviceNumber, cymdbnet, statusCode, binding.sectionIdEdt.getText().toString(), "1", "1", finalLengthValue);
-                } else {
-                    updateDevice(networkId, currentDeviceType, deviceNumber, finalId, statusCode, cymdbnet);
+                if (prefManager.getUserType() != null && prefManager.getUserType().contains("Edit") || isSxstDevice) {
+                    if (isTypeChanged) {
+                        updateLineType(finalId, finalNewDeviceType, deviceNumber, cymdbnet, statusCode, binding.sectionIdEdt.getText().toString(), "1", "1", finalLengthValue);
+                    } else {
+                        updateDevice(networkId, currentDeviceType, deviceNumber, finalId, statusCode, cymdbnet);
+                    }
                 }
             } else {
                 final Dialog netErrorDialog = new Dialog(mainContext);
@@ -656,29 +700,50 @@ public class OverheadFragment extends Fragment {
 
     private void updateLineType(String eqp, String deviceType, String deviceNumber, String dbName, String status, String sectionId, String phase, String location, String length) {
         JsonObject jsonObject1 = new JsonObject();
-        jsonObject1.addProperty("NetworkId", networkId);
-        jsonObject1.addProperty("Username", prefManager.getUserName());
-        jsonObject1.addProperty("DeviceNumber", deviceNumber);
-        jsonObject1.addProperty("SectionID", sectionId);
-        jsonObject1.addProperty("DeviceType", deviceType);
-        jsonObject1.addProperty("Phase", phase);
-        jsonObject1.addProperty("Location", location);
-        jsonObject1.addProperty("Status", Integer.parseInt(status));
-        try {
-            jsonObject1.addProperty("Length", Double.parseDouble(length));
-        } catch (Exception e) {
-            jsonObject1.addProperty("Length", length);
-        }
-        jsonObject1.addProperty("CYMDBNET", dbName);
-        jsonObject1.addProperty("ID", eqp);
         jsonObject1.addProperty("is_switch", true);
+        jsonObject1.addProperty("NetworkId", networkId);
+        jsonObject1.addProperty("DeviceNumber", deviceNumber);
+        jsonObject1.addProperty("DeviceType", deviceType);
+
+        if (isSxstDevice) {
+            jsonObject1.addProperty("EquipmentID", eqp);
+            jsonObject1.addProperty("Status", status);
+            jsonObject1.addProperty("ClosedPhase", phase);
+        } else {
+            jsonObject1.addProperty("Username", prefManager.getUserName());
+            jsonObject1.addProperty("SectionID", sectionId);
+            jsonObject1.addProperty("Phase", phase);
+            jsonObject1.addProperty("Location", location);
+            try {
+                jsonObject1.addProperty("Status", Integer.parseInt(status));
+            } catch (Exception e) {
+                jsonObject1.addProperty("Status", status);
+            }
+            try {
+                jsonObject1.addProperty("Length", Double.parseDouble(length));
+            } catch (Exception e) {
+                jsonObject1.addProperty("Length", length);
+            }
+            jsonObject1.addProperty("CYMDBNET", dbName);
+            jsonObject1.addProperty("ID", eqp);
+        }
+
         JsonArray jsonArray1 = new JsonArray();
         jsonArray1.add(jsonObject1);
         JsonObject jsonObject2 = new JsonObject();
         jsonObject2.add("Data", jsonArray1);
+
+        if (isSxstDevice) {
+            try {
+                jsonObject2.addProperty("id", Integer.parseInt(sxstId));
+            } catch (Exception e) {
+                jsonObject2.addProperty("id", sxstId);
+            }
+        }
+
         Retrofit retrofit = RetrofitClient.getClient(mainContext);
         ApiInterface apiInterface = retrofit.create(ApiInterface.class);
-        Call<UpdateDeviceModel> call = apiInterface.deviceUpdate(jsonObject2);
+        Call<UpdateDeviceModel> call = isSxstDevice ? apiInterface.getSXSTDeviceUpdate(jsonObject2) : apiInterface.deviceUpdate(jsonObject2);
         call.enqueue(new Callback<UpdateDeviceModel>() {
             @Override
             public void onResponse(@NonNull Call<UpdateDeviceModel> call, @NonNull Response<UpdateDeviceModel> response) {
