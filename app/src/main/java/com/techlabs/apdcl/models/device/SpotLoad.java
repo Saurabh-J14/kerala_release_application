@@ -8,11 +8,23 @@ public class SpotLoad {
 
     @SerializedName("output")
     List<Output> output;
+
+    @SerializedName("status")
+    Integer status;
+
     public void setOutput(List<Output> output) {
         this.output = output;
     }
     public List<Output> getOutput() {
         return output;
+    }
+
+    public Integer getStatus() {
+        return status;
+    }
+
+    public void setStatus(Integer status) {
+        this.status = status;
     }
 
     public class Output {
@@ -273,6 +285,9 @@ public class SpotLoad {
             @SerializedName("CustomerCount")
             CustomerCount customerCount;
 
+            @SerializedName("PhaseType")
+            String phaseType;
+
             public void setCustomerNumber(String CustomerNumber) {
                 this.customerNumber = CustomerNumber;
             }
@@ -363,6 +378,13 @@ public class SpotLoad {
             }
             public CustomerCount getCustomerCount() {
                 return customerCount;
+            }
+
+            public void setPhaseType(String phaseType) {
+                this.phaseType = phaseType;
+            }
+            public String getPhaseType() {
+                return phaseType;
             }
 
             public class CustomerCount {

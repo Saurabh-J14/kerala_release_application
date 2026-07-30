@@ -310,12 +310,11 @@ public class SpotLoadDialog extends Dialog {
                             binding.btnLayout.setWeightSum(3);
                             binding.cableBtn.setVisibility(View.VISIBLE);
                             if (spotLoad.getOutput() != null && !spotLoad.getOutput().isEmpty()) {
-                                int deviceTypeLine = spotLoad.getOutput().get(0).getDeviceTypeLine();
-                                if (deviceTypeLine == 1) {
+                                if (spotLoad.getOutput().get(0).getDeviceTypeLine() == 1) {
                                     binding.cableBtn.setText("Cable");
-                                } else if (deviceTypeLine == 2) {
+                                } else if (spotLoad.getOutput().get(0).getDeviceTypeLine() == 2) {
                                     binding.cableBtn.setText("Balance");
-                                } else if (deviceTypeLine == 17) {
+                                } else if (spotLoad.getOutput().get(0).getDeviceTypeLine() == 17) {
                                     binding.cableBtn.setText("UnBalance");
                                 } else {
                                     binding.btnLayout.setWeightSum(2);
