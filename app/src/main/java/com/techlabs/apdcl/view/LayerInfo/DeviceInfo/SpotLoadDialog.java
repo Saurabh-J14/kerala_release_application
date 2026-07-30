@@ -86,6 +86,7 @@ public class SpotLoadDialog extends Dialog {
         binding.nodeBtn.setTextColor(getContext().getColor(R.color.white));
         binding.spLoadModelTv.setText("DEFAULT");
         binding.editSpotloadLayout.setVisibility(View.GONE);
+        binding.spotLoadInfoLayout.setVisibility(View.VISIBLE);
 
         binding.imgClose.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -145,6 +146,7 @@ public class SpotLoadDialog extends Dialog {
                 binding.cableInfoLayout.setVisibility(View.VISIBLE);
                 binding.overheadInfoLayout.setVisibility(View.GONE);
                 binding.unbalanceInfoLayout.setVisibility(View.GONE);
+                binding.spotLoadInfoLayout.setVisibility(View.GONE);
                 if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(getContext())) {
                     if (!requestObject.toString().contains("{}")) {
                         getCableInfo();
@@ -179,6 +181,7 @@ public class SpotLoadDialog extends Dialog {
                 binding.overheadInfoLayout.setVisibility(View.VISIBLE);
                 binding.cableInfoLayout.setVisibility(View.GONE);
                 binding.unbalanceInfoLayout.setVisibility(View.GONE);
+                binding.spotLoadInfoLayout.setVisibility(View.GONE);
                 if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(getContext())) {
                     if (!requestObject.toString().contains("{}")) {
                         getOverheadInfo();
@@ -214,6 +217,7 @@ public class SpotLoadDialog extends Dialog {
                 binding.overheadInfoLayout.setVisibility(View.GONE);
                 binding.cableInfoLayout.setVisibility(View.GONE);
                 binding.unbalanceInfoLayout.setVisibility(View.GONE);
+                binding.spotLoadInfoLayout.setVisibility(View.GONE);
                 if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(getContext())) {
                     getUnBalanceInfo();
                 } else {
@@ -514,6 +518,8 @@ public class SpotLoadDialog extends Dialog {
                                     binding.locationTv.setText("At From Node");
                                 } else if (spotLoad.getOutput().get(0).getLocation() == 2) {
                                     binding.locationTv.setText("At To Node");
+                                }else if (spotLoad.getOutput().get(0).getLocation() == 0) {
+                                    binding.locationTv.setText("At To Middle");
                                 }
                             }
 
@@ -691,7 +697,6 @@ public class SpotLoadDialog extends Dialog {
                                     binding.caNominalRating.setText(cable.getOutput().getNominalRating().toString() + " " + "A");
                                 }
 
-/*
                                 if (cable.getOutput().getCableType() != null) {
                                     if (cable.getOutput().getCableType() == 0) {
                                         binding.cableTypeTv.setText("1C");
@@ -709,7 +714,6 @@ public class SpotLoadDialog extends Dialog {
                                         binding.cableTypeTv.setText("2PLEX");
                                     }
                                 }
-*/
 
                                 if (cable.getOutput().getMaterialID() != null) {
                                     binding.conductorMaterialTv.setText(cable.getOutput().getMaterialID().toString());
@@ -815,7 +819,7 @@ public class SpotLoadDialog extends Dialog {
                         Overhead overhead = response.body();
                         assert overhead != null;
                         if (overhead.getOutput() != null) {
-                            if (!overhead.getOutput().getSectionId().isEmpty() && !overhead.getOutput().getSectionId().equals("null") && overhead.getOutput().getSectionId() != null) {
+                            if (overhead.getOutput().getSectionId() != null && !overhead.getOutput().getSectionId().isEmpty() && !overhead.getOutput().getSectionId().equals("null")) {
                                 binding.sectionIdTv.setText(overhead.getOutput().getSectionId());
                             } else {
                                 binding.sectionIdTv.setText("UNDEFINED");
@@ -859,16 +863,16 @@ public class SpotLoadDialog extends Dialog {
                                 binding.overheadTyeTv.setText("UNDEFINED");
                             }
 
-                            if (!overhead.getOutput().getDeviceNumber().isEmpty() && !overhead.getOutput().getDeviceNumber().equals("null") && overhead.getOutput().getDeviceNumber() != null) {
+                            if (overhead.getOutput().getDeviceNumber() != null && !overhead.getOutput().getDeviceNumber().isEmpty() && !overhead.getOutput().getDeviceNumber().equals("null")) {
                                 binding.overheadNumberTv.setText(overhead.getOutput().getDeviceNumber());
                             } else {
                                 binding.overheadNumberTv.setText("UNDEFINED");
                             }
 
                             if (overhead.getOutput().getStatus() != null) {
-                                if (overhead.getOutput().getStatus() == "0") {
+                                if (overhead.getOutput().getStatus().equals("0")) {
                                     binding.overheadStatusTv.setText("Connected");
-                                } else if (overhead.getOutput().getStatus() == "1") {
+                                } else if (overhead.getOutput().getStatus().equals("1")) {
                                     binding.overheadStatusTv.setText("DisConnected");
                                 } else {
                                     binding.overheadStatusTv.setText("By Passed");
@@ -889,7 +893,7 @@ public class SpotLoadDialog extends Dialog {
                                 binding.overheadLengthIdTv.setText("UNDEFINED");
                             }
 
-                            if (!overhead.getOutput().getLineId().isEmpty() && !overhead.getOutput().getLineId().equals("null") && overhead.getOutput().getLineId() != null) {
+                            if (overhead.getOutput().getLineId() != null && !overhead.getOutput().getLineId().isEmpty() && !overhead.getOutput().getLineId().equals("null")) {
                                 binding.overheadLengthIdTv.setText(overhead.getOutput().getLineId());
                             } else {
                                 binding.overheadLengthIdTv.setText("UNDEFINED");
@@ -1004,10 +1008,10 @@ public class SpotLoadDialog extends Dialog {
                         Unbalanced unbalanced = response.body();
                         assert unbalanced != null;
                         if (unbalanced.getOutput() != null) {
-                            if (!unbalanced.getOutput().getSectionId().isEmpty() && unbalanced.getOutput().getSectionId() != null) {
+                            if (unbalanced.getOutput().getSectionId() != null && !unbalanced.getOutput().getSectionId().isEmpty()) {
                                 binding.sectionIdTv.setText(unbalanced.getOutput().getSectionId());
                             }
-                            if (!unbalanced.getOutput().getPhase().toString().isEmpty() && !unbalanced.getOutput().getPhase().toString().equals("null") && unbalanced.getOutput().getPhase() != null) {
+                            if (unbalanced.getOutput().getPhase() != null && !unbalanced.getOutput().getPhase().toString().isEmpty() && !unbalanced.getOutput().getPhase().toString().equals("null")) {
                                 if (unbalanced.getOutput().getPhase() == 1) {
                                     binding.aChkBox.setChecked(true);
                                     binding.bChkBox.setChecked(false);
@@ -1041,7 +1045,7 @@ public class SpotLoadDialog extends Dialog {
                             if (unbalanced.getOutput().getZoneId() != null && !unbalanced.getOutput().getZoneId().toString().isEmpty()) {
                                 binding.zoneTv.setText(unbalanced.getOutput().getZoneId().toString());
                             }
-                            if (!unbalanced.getOutput().getDeviceType().toString().isEmpty() && !unbalanced.getOutput().getDeviceType().toString().equals("null") && unbalanced.getOutput().getDeviceType() != null) {
+                            if (unbalanced.getOutput().getDeviceType() != null && !unbalanced.getOutput().getDeviceType().toString().isEmpty() && !unbalanced.getOutput().getDeviceType().toString().equals("null")) {
                                 if (unbalanced.getOutput().getDeviceType().toString().equals("1")) {
                                     binding.untyeTv.setText("Cable");
                                 } else if (unbalanced.getOutput().getDeviceType().toString().equals("2")) {
@@ -1051,24 +1055,14 @@ public class SpotLoadDialog extends Dialog {
                                 }
                             }
 
-                            if (!unbalanced.getOutput().getDeviceNumber().isEmpty() && !unbalanced.getOutput().getDeviceNumber().equals("null") && unbalanced.getOutput().getDeviceNumber() != null) {
+                            if (unbalanced.getOutput().getDeviceNumber() != null && !unbalanced.getOutput().getDeviceNumber().isEmpty() && !unbalanced.getOutput().getDeviceNumber().equals("null")) {
                                 binding.unnumberTv.setText(unbalanced.getOutput().getDeviceNumber());
                             }
 
-                            /*ArrayAdapter<String> statusAdapter = new ArrayAdapter<>(mainContext, R.layout.custom_spinner, statusList);
-                            statusAdapter.setDropDownViewResource(R.layout.custom_spinner);
-                            binding.unstatusTv.setAdapter(statusAdapter);
-                            if (unbalanced.getOutput().getStatus() != null) {
-                                String status = unbalanced.getOutput().getStatus() == 0 ? "Connected" : "Disconnected";
-                                binding.unstatusTv.setText(status, false);
-                            } else {
-                                binding.unstatusTv.setText("Connected", false);
-                            }*/
-
-                            if (!unbalanced.getOutput().getLength().toString().isEmpty() && !unbalanced.getOutput().getLength().toString().equals("null") && unbalanced.getOutput().getLength() != null) {
+                            if (unbalanced.getOutput().getLength() != null && !unbalanced.getOutput().getLength().toString().isEmpty() && !unbalanced.getOutput().getLength().toString().equals("null")) {
                                 binding.unlengthTv.setText(unbalanced.getOutput().getLength().toString() + " " + "m");
                             }
-                            if (!unbalanced.getOutput().getLineId().isEmpty() && !unbalanced.getOutput().getLineId().equals("null") && unbalanced.getOutput().getLineId() != null) {
+                            if (unbalanced.getOutput().getLineId() != null && !unbalanced.getOutput().getLineId().isEmpty() && !unbalanced.getOutput().getLineId().equals("null")) {
                                 binding.unbalanceLineIdTv.setText(unbalanced.getOutput().getLineId());
                             }
 
@@ -1080,28 +1074,27 @@ public class SpotLoadDialog extends Dialog {
                                 unBalanceIdList = new String[]{"Undefined"};
                             }
 
-
-                            if (!unbalanced.getOutput().getFromNodeId().isEmpty() && !unbalanced.getOutput().getFromNodeId().equals("null") && unbalanced.getOutput().getFromNodeId() != null) {
+                            if (unbalanced.getOutput().getFromNodeId() != null && !unbalanced.getOutput().getFromNodeId().isEmpty() && !unbalanced.getOutput().getFromNodeId().equals("null")) {
                                 binding.idFromNodesTv.setText(unbalanced.getOutput().getFromNodeId());
                             }
 
-                            if (!unbalanced.getOutput().getFromNodeX().toString().isEmpty() && !unbalanced.getOutput().getFromNodeX().toString().equals("null") && unbalanced.getOutput().getFromNodeX() != null) {
+                            if (unbalanced.getOutput().getFromNodeX() != null && !unbalanced.getOutput().getFromNodeX().toString().isEmpty() && !unbalanced.getOutput().getFromNodeX().toString().equals("null")) {
                                 binding.xFromNodesTv.setText(unbalanced.getOutput().getFromNodeX().toString());
                             }
 
-                            if (!unbalanced.getOutput().getFromNodeY().toString().isEmpty() && !unbalanced.getOutput().getFromNodeY().toString().equals("null") && unbalanced.getOutput().getFromNodeY() != null) {
+                            if (unbalanced.getOutput().getFromNodeY() != null && !unbalanced.getOutput().getFromNodeY().toString().isEmpty() && !unbalanced.getOutput().getFromNodeY().toString().equals("null")) {
                                 binding.yFromNodesTv.setText(unbalanced.getOutput().getFromNodeY().toString());
                             }
 
-                            if (!unbalanced.getOutput().getToNodeId().isEmpty() && !unbalanced.getOutput().getToNodeId().equals("null") && unbalanced.getOutput().getToNodeId() != null) {
+                            if (unbalanced.getOutput().getToNodeId() != null && !unbalanced.getOutput().getToNodeId().isEmpty() && !unbalanced.getOutput().getToNodeId().equals("null")) {
                                 binding.idToNodeTv.setText(unbalanced.getOutput().getToNodeId());
                             }
 
-                            if (!unbalanced.getOutput().getToNodeX().toString().isEmpty() && !unbalanced.getOutput().getToNodeX().toString().equals("null") && unbalanced.getOutput().getToNodeX() != null) {
+                            if (unbalanced.getOutput().getToNodeX() != null && !unbalanced.getOutput().getToNodeX().toString().isEmpty() && !unbalanced.getOutput().getToNodeX().toString().equals("null")) {
                                 binding.xToNodeTv.setText(unbalanced.getOutput().getToNodeX().toString());
                             }
 
-                            if (!unbalanced.getOutput().getToNodeY().toString().isEmpty() && !unbalanced.getOutput().getToNodeY().toString().equals("null") && unbalanced.getOutput().getToNodeY() != null) {
+                            if (unbalanced.getOutput().getToNodeY() != null && !unbalanced.getOutput().getToNodeY().toString().isEmpty() && !unbalanced.getOutput().getToNodeY().toString().equals("null")) {
                                 binding.yToNodesTv.setText(unbalanced.getOutput().getToNodeY().toString());
                             }
 

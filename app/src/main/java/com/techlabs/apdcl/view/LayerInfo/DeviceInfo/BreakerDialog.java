@@ -437,6 +437,8 @@ public class BreakerDialog extends Dialog {
                                     binding.locationBrTv.setText("At From Node");
                                 } else if (breaker.getOutput().getLocation().equals("2")) {
                                     binding.locationBrTv.setText("At To Node");
+                                } else if (breaker.getOutput().getLocation().equals("0")) {
+                                    binding.locationBrTv.setText("At To Middle");
                                 }
                             } else {
                                 binding.locationBrTv.setText("UNDEFINED");
@@ -785,7 +787,6 @@ public class BreakerDialog extends Dialog {
                                 binding.caNominalRating.setText(cable.getOutput().getNominalRating().toString() + " " + "A");
                             }
 
-/*
                             if (cable.getOutput().getCableType() != null) {
                                 if (cable.getOutput().getCableType() == 0) {
                                     binding.cableTypeTv.setText("1C");
@@ -803,7 +804,6 @@ public class BreakerDialog extends Dialog {
                                     binding.cableTypeTv.setText("2PLEX");
                                 }
                             }
-*/
                             if (cable.getOutput().getMaterialID() != null) {
                                 binding.conductorMaterialTv.setText(cable.getOutput().getMaterialID().toString());
                             } else {

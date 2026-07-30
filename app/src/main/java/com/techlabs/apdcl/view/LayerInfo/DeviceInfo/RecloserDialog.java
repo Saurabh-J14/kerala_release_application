@@ -416,6 +416,8 @@ public class RecloserDialog extends Dialog {
                                     binding.location.setText("At From Node");
                                 } else if (sw.getOutput().getLocation() == 2) {
                                     binding.location.setText("At To Node");
+                                } else if (sw.getOutput().getLocation() == 0) {
+                                    binding.location.setText("At To Middle");
                                 }
                             }
 
@@ -711,7 +713,6 @@ public class RecloserDialog extends Dialog {
                                     binding.caNominalRating.setText(cable.getOutput().getNominalRating().toString() + " " + "A");
                                 }
 
-/*
                                 if (cable.getOutput().getCableType() != null) {
                                     if (cable.getOutput().getCableType() == 0) {
                                         binding.cableTypeTv.setText("1C");
@@ -729,7 +730,6 @@ public class RecloserDialog extends Dialog {
                                         binding.cableTypeTv.setText("2PLEX");
                                     }
                                 }
-*/
 
                                 if (cable.getOutput().getMaterialID() != null) {
                                     binding.conductorMaterialTv.setText(cable.getOutput().getMaterialID().toString());

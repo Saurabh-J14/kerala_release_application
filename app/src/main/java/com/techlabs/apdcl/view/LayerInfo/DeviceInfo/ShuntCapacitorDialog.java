@@ -327,6 +327,8 @@ public class ShuntCapacitorDialog extends Dialog {
                                     binding.shuntLengthTv.setText("At From Node");
                                 } else if (shuntCapacitor.getOutput().getLocation() == 2) {
                                     binding.shuntLengthTv.setText("At To Node");
+                                } else if (shuntCapacitor.getOutput().getLocation() == 0) {
+                                    binding.shuntLengthTv.setText("At To Middle");
                                 } else {
                                     binding.shuntLengthTv.setText("At Middle Node");
                                 }
@@ -498,7 +500,6 @@ public class ShuntCapacitorDialog extends Dialog {
                                     binding.condTempTv.setText(cable.getOutput().getOperatingTemperature().toString() + " " + "°F");
                                 }
 
-/*
                                 if (cable.getOutput().getCableType() != null) {
                                     if (cable.getOutput().getCableType() == 0) {
                                         binding.cableTypeTv.setText("1C");
@@ -516,7 +517,6 @@ public class ShuntCapacitorDialog extends Dialog {
                                         binding.cableTypeTv.setText("2PLEX");
                                     }
                                 }
-*/
 
                                 if (cable.getOutput().getMaterialID() != null) {
                                     binding.conductorMaterialTv.setText(cable.getOutput().getMaterialID().toString());

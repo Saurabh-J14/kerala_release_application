@@ -507,7 +507,7 @@ public class TransformerDialog extends Dialog {
                                         binding.spLengthTv.setText("At From Node", false);
                                     } else if (transformer.getOutput().getLocation() == 2) {
                                         binding.spLengthTv.setText("At To Node", false);
-                                    } else {
+                                    } else if (transformer.getOutput().getLocation() == 0){
                                         binding.spLengthTv.setText("At Middle Node", false);
                                     }
                                 } else {
@@ -1094,7 +1094,6 @@ public class TransformerDialog extends Dialog {
                                 binding.caNominalRating.setText(cable.getOutput().getNominalRating().toString() + " " + "A");
                             }
 
-/*
                             if (cable.getOutput().getCableType() != null) {
                                 if (cable.getOutput().getCableType() == 0) {
                                     binding.cableTypeTv.setText("1C");
@@ -1112,7 +1111,6 @@ public class TransformerDialog extends Dialog {
                                     binding.cableTypeTv.setText("2PLEX");
                                 }
                             }
-*/
 
                             if (cable.getOutput().getMaterialID() != null) {
                                 binding.conductorMaterialTv.setText(cable.getOutput().getMaterialID().toString());
