@@ -264,9 +264,9 @@ public class Cable {
         @SerializedName("Standard")
         @Expose
         private String standard;
-        @SerializedName("CableType")
-        @Expose
-        private Integer cableType;
+//        @SerializedName("CableType")
+//        @Expose
+//        private Integer cableType;
         @SerializedName("NumberOfGroundingConductors")
         @Expose
         private Integer numberOfGroundingConductors;
@@ -1031,13 +1031,13 @@ public class Cable {
             this.standard = standard;
         }
 
-        public Integer getCableType() {
+        /*public Integer getCableType() {
             return cableType;
         }
 
         public void setCableType(Integer cableType) {
             this.cableType = cableType;
-        }
+        }*/
 
         public Integer getNumberOfGroundingConductors() {
             return numberOfGroundingConductors;
