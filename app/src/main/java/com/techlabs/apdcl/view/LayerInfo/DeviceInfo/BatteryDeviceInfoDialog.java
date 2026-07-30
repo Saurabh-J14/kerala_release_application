@@ -244,6 +244,8 @@ public class BatteryDeviceInfoDialog extends Dialog {
                             binding.shuntLocation.setText("At From Node");
                         } else if (output.getLocation() == 2) {
                             binding.shuntLocation.setText("At To Node");
+                        }else if (output.getLocation() == 0) {
+                            binding.shuntLocation.setText("At To Middle");
                         } else {
                             binding.shuntLocation.setText(" ");
                         }
@@ -429,7 +431,6 @@ public class BatteryDeviceInfoDialog extends Dialog {
                                 binding.condTempTv.setText(cable.getOutput().getOperatingTemperature().toString() + " " + "°F");
                             }
 
-/*
                             if (cable.getOutput().getCableType() != null) {
                                 if (cable.getOutput().getCableType() == 0) {
                                     binding.cableTypeTv.setText("1C");
@@ -447,7 +448,6 @@ public class BatteryDeviceInfoDialog extends Dialog {
                                     binding.cableTypeTv.setText("2PLEX");
                                 }
                             }
-*/
 
                             if (cable.getOutput().getMaterialID() != null) {
                                 binding.conductorMaterialTv.setText(cable.getOutput().getMaterialID().toString());

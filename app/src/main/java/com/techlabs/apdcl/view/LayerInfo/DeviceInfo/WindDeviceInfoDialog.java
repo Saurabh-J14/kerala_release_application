@@ -381,7 +381,7 @@ public class WindDeviceInfoDialog extends Dialog {
                         binding.condTempTv.setText(output.getOperatingTemperature() + " °F");
                     }
 
-                    /*if (output.getCableType() != null) {
+                    if (output.getCableType() != null) {
                         if (output.getCableType() == 0) {
                             binding.cableTypeTv.setText("1C");
                         } else if (output.getCableType() == 1) {
@@ -397,7 +397,7 @@ public class WindDeviceInfoDialog extends Dialog {
                         } else if (output.getCableType() == 6) {
                             binding.cableTypeTv.setText("2PLEX");
                         }
-                    }*/
+                    }
 
                     if (output.getMaterialID() != null) {
                         binding.conductorMaterialTv.setText(String.valueOf(output.getMaterialID()));

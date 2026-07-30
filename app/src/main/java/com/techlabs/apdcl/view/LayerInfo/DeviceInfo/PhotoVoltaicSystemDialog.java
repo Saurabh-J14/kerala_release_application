@@ -251,6 +251,8 @@ public class PhotoVoltaicSystemDialog extends Dialog {
                             binding.shuntLocation.setText("At From Node");
                         } else if (output.getLocation() == 2) {
                             binding.shuntLocation.setText("At To Node");
+                        } else if (output.getLocation() == 0) {
+                            binding.shuntLocation.setText("At To Middle");
                         } else {
                             binding.shuntLocation.setText(" ");
                         }
@@ -386,7 +388,6 @@ public class PhotoVoltaicSystemDialog extends Dialog {
                         binding.condTempTv.setText(output.getOperatingTemperature() + " °F");
                     }
 
-/*
                     if (output.getCableType() != null) {
                         if (output.getCableType() == 0) {
                             binding.cableTypeTv.setText("1C");
@@ -404,7 +405,6 @@ public class PhotoVoltaicSystemDialog extends Dialog {
                             binding.cableTypeTv.setText("2PLEX");
                         }
                     }
-*/
 
 
                     if (output.getMaterialID() != null) {
