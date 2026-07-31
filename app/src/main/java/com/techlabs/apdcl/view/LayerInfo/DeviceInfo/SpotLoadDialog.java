@@ -307,15 +307,20 @@ public class SpotLoadDialog extends Dialog {
                         assert spotLoad != null;
                         if (spotLoad.getOutput() != null) {
                             customerData = spotLoad.getOutput().get(0).getCustomerData();
-                            binding.btnLayout.setWeightSum(3);
-                            binding.cableBtn.setVisibility(View.VISIBLE);
-                            if (spotLoad.getOutput() != null && !spotLoad.getOutput().isEmpty()) {
-                                if (spotLoad.getOutput().get(0).getDeviceTypeLine() == 1) {
+                            Integer deviceTypeLine = spotLoad.getOutput().get(0).getDeviceTypeLine();
+                            if (deviceTypeLine != null) {
+                                if (deviceTypeLine == 1) {
                                     binding.cableBtn.setText("Cable");
-                                } else if (spotLoad.getOutput().get(0).getDeviceTypeLine() == 2) {
+                                    binding.cableBtn.setVisibility(View.VISIBLE);
+                                    binding.btnLayout.setWeightSum(3);
+                                } else if (deviceTypeLine == 2) {
                                     binding.cableBtn.setText("Balance");
-                                } else if (spotLoad.getOutput().get(0).getDeviceTypeLine() == 17) {
+                                    binding.cableBtn.setVisibility(View.VISIBLE);
+                                    binding.btnLayout.setWeightSum(3);
+                                } else if (deviceTypeLine == 23) {
                                     binding.cableBtn.setText("UnBalance");
+                                    binding.cableBtn.setVisibility(View.VISIBLE);
+                                    binding.btnLayout.setWeightSum(3);
                                 } else {
                                     binding.btnLayout.setWeightSum(2);
                                     binding.cableBtn.setVisibility(View.GONE);
@@ -325,9 +330,13 @@ public class SpotLoadDialog extends Dialog {
                                 binding.cableBtn.setVisibility(View.GONE);
                             }
 
-                            if (!spotLoad.getOutput().get(0).getSectionId().equals("null") && prefManager.getUserType() != null) {
-                                requestObject.addProperty("DeviceNumber", spotLoad.getOutput().get(0).getLineDeviceNumber());
-                                requestObject.addProperty("DeviceType", spotLoad.getOutput().get(0).getDeviceTypeLine().toString());
+                            if (spotLoad.getOutput().get(0).getSectionId() != null && !spotLoad.getOutput().get(0).getSectionId().equals("null") && prefManager.getUserType() != null) {
+                                if (spotLoad.getOutput().get(0).getLineDeviceNumber() != null) {
+                                    requestObject.addProperty("DeviceNumber", spotLoad.getOutput().get(0).getLineDeviceNumber());
+                                }
+                                if (spotLoad.getOutput().get(0).getDeviceTypeLine() != null) {
+                                    requestObject.addProperty("DeviceType", spotLoad.getOutput().get(0).getDeviceTypeLine().toString());
+                                }
                                 requestObject.addProperty("UserType", prefManager.getUserType());
                                 requestObject.addProperty("CYMDBNET", prefManager.getDBName());
                                 if (isSxstDevice) {
@@ -338,13 +347,13 @@ public class SpotLoadDialog extends Dialog {
                                 }
                             }
 
-                            if (!spotLoad.getOutput().get(0).getSectionId().isEmpty() && !spotLoad.getOutput().get(0).getSectionId().equals("null") && spotLoad.getOutput().get(0).getSectionId() != null) {
+                            if (spotLoad.getOutput().get(0).getSectionId() != null && !spotLoad.getOutput().get(0).getSectionId().isEmpty() && !spotLoad.getOutput().get(0).getSectionId().equals("null")) {
                                 binding.sectionIdTv.setText(spotLoad.getOutput().get(0).getSectionId());
                                 sectionID = spotLoad.getOutput().get(0).getSectionId();
                             }
 
                             deviceNumber = spotLoad.getOutput().get(0).getDeviceNumber();
-                            location = spotLoad.getOutput().get(0).getLocation().toString();
+                            location = spotLoad.getOutput().get(0).getLocation() != null ? spotLoad.getOutput().get(0).getLocation().toString() : "0";
                             loadType = spotLoad.getOutput().get(0).getLoadValueType();
                             sectionId = spotLoad.getOutput().get(0).getSectionId();
                             networkId = spotLoad.getOutput().get(0).getNetworkId();
