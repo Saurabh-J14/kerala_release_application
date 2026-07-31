@@ -351,7 +351,6 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
     private final List<GeoPoint> coordinateList = new ArrayList<>();
     private Map<String, Polyline> polylineMap;
     private SectionDeviceDialog sectionDialog;
-    //    private PopupMenu popupMenu;
     private boolean isrEnabled = false;
     private AlertDialog feasibilityDialog;
     private boolean isFeasibilityDialogRequested = false;
@@ -447,14 +446,8 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
         binding.map.invalidate();
         intent = getIntent();
 
-        /*popupMenu = new PopupMenu(MapActivity.this, binding.analysisBtn);
-        popupMenu.getMenuInflater().inflate(R.menu.analysis_menu, popupMenu.getMenu());*/
         rvAdapter = new SelectedFeedersAdapter(this, ResponseDataUtils.NetworkList);
         checkedFeederIds.addAll(rvAdapter.getSelectedItems());
-
-//        getFeederNavigationData();
-//        updateNavLoadButton();
-//        binding.navLoadBtn.setOnClickListener(v -> applyCheckedFeeders());
 
         //View And Analysis
         binding.mapLayer.setOnClickListener(v -> {
@@ -1178,6 +1171,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                             loadFlow.show(getSupportFragmentManager(), loadFlow.getTag());
                             return true;
                         }
+                        break;
 
                     case R.id.analysis_shortcircuit:
                         if (intent.getStringArrayListExtra("NetworkId") != null || isSxstMode) {
@@ -1191,6 +1185,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                             shortCircuit.show(getSupportFragmentManager(), shortCircuit.getTag());
                             return true;
                         }
+                        break;
 
                     case R.id.analysis_loadAllocation:
                         if (intent.getStringArrayListExtra("NetworkId") != null) {
@@ -1345,134 +1340,9 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
 
         binding.nodeUpdate.setOnClickListener(v -> dialogPendingNodeUpdate());
 
-        binding.deleteBtn.setOnClickListener(v -> {
-            new AlertDialog.Builder(MapActivity.this)
-                    .setTitle("Delete Section")
-                    .setMessage("Are you sure you want to delete this section?")
-                    .setPositiveButton("Yes", (dialog, which) -> {
-                        String deviceType = sectionType != null ? sectionType : "1";
-                        String deviceDeviceType = "5";
-                        Log.d("DeleteDebug", "Selected Device Number: " + DelDeviceNumber);
-                        boolean typeFound = false;
-                        if (DelDeviceNumber != null) {
-                            Marker clickedMarker = DelDevice.get(DelDeviceNumber);
-                            if (clickedMarker != null && clickedMarker.getRelatedObject() instanceof KmlPlacemark placemark) {
-                                String clickedDeviceType = placemark.getExtendedData("DeviceType");
-                                if (clickedDeviceType != null && !clickedDeviceType.isEmpty()) {
-                                    clickedDeviceType = clickedDeviceType.trim().toLowerCase();
-                                    if (clickedDeviceType.equals("8") || clickedDeviceType.contains("breaker")) {
-                                        deviceDeviceType = "8";
-                                        typeFound = true;
-                                    } else if (clickedDeviceType.equals("5") || clickedDeviceType.contains("transformer")) {
-                                        deviceDeviceType = "5";
-                                        typeFound = true;
-                                    } else if (clickedDeviceType.equals("14") || clickedDeviceType.contains("fuse")) {
-                                        deviceDeviceType = "14";
-                                        typeFound = true;
-                                    } else if (clickedDeviceType.equals("13") || clickedDeviceType.contains("switch")) {
-                                        deviceDeviceType = "13";
-                                        typeFound = true;
-                                    } else if (clickedDeviceType.equals("17") || clickedDeviceType.equals("61") || clickedDeviceType.contains("capacitor")) {
-                                        deviceDeviceType = "17";
-                                        typeFound = true;
-                                    } else if (clickedDeviceType.equals("20") || clickedDeviceType.contains("spotload") || clickedDeviceType.contains("spot load")) {
-                                        deviceDeviceType = "20";
-                                        typeFound = true;
-                                    } else if (clickedDeviceType.equals("10") || clickedDeviceType.contains("reclosure") || clickedDeviceType.contains("recloser")) {
-                                        deviceDeviceType = "10";
-                                        typeFound = true;
-                                    } else if (clickedDeviceType.equals("18") || clickedDeviceType.contains("reactor")) {
-                                        deviceDeviceType = "18";
-                                        typeFound = true;
-                                    } else if (clickedDeviceType.equals("41") || clickedDeviceType.contains("wind")) {
-                                        deviceDeviceType = "41";
-                                        typeFound = true;
-                                    } else if (clickedDeviceType.equals("80") || clickedDeviceType.contains("battery")) {
-                                        deviceDeviceType = "80";
-                                        typeFound = true;
-                                    } else if (clickedDeviceType.equals("45") || clickedDeviceType.contains("photovoltaic") || clickedDeviceType.contains("photo voltic")) {
-                                        deviceDeviceType = "45";
-                                        typeFound = true;
-                                    }
-                                }
-                            }
-                        }
-                        if (!typeFound) {
-                            if (breakerSectionId.containsKey(DelDeviceNumber)) {
-                                deviceDeviceType = "8"; // Circuit Breaker
-                            } else if (twoWindingTransformerSectionId.containsKey(DelDeviceNumber)) {
-                                deviceDeviceType = "5"; // Transformer
-                            } else if (fuseSectionId.containsKey(DelDeviceNumber)) {
-                                deviceDeviceType = "14"; // Fuse
-                            } else if (switchSectionId.containsKey(DelDeviceNumber)) {
-                                deviceDeviceType = "13"; // Switch
-                            } else if (shuntCapacitorSectionId.containsKey(DelDeviceNumber)) {
-                                deviceDeviceType = "17"; // Shunt Capacitor
-                            } else if (spotloadSectionId.containsKey(DelDeviceNumber)) {
-                                deviceDeviceType = "20"; // SpotLoad
-                            }
-                        }
+        binding.deleteBtn.setOnClickListener(v -> showDeleteSectionConfirmation());
 
-                        String nodeID = nodeId != null ? nodeId : selectedNodeID != null ? selectedNodeID : "";
-
-                        String currentNetId = isSxstMode ? networkId : (intent.getStringArrayListExtra("NetworkId") != null && !intent.getStringArrayListExtra("NetworkId").isEmpty() ? intent.getStringArrayListExtra("NetworkId").get(0).trim() : "");
-                        if (DelSectionId != null && !DelSectionId.isEmpty()) {
-                            deleteSection(DelSectionId, currentNetId, nodeID, deviceType);
-                        } else if (DelDeviceNumber != null && !DelDeviceNumber.isEmpty()) {
-                            deleteDevice(DelDeviceNumber, currentNetId, nodeID, deviceDeviceType);
-                        } else {
-                            Snackbar.make(binding.getRoot(), "Please Select Device!", Snackbar.LENGTH_SHORT).show();
-                        }
-                    })
-                    .setNegativeButton("No", (dialog, which) -> {
-                        dialog.dismiss();
-                    }).show();
-        });
-
-        binding.drawLine.setOnClickListener(v -> {
-            ArrayList<String> networkIds = intent.getStringArrayListExtra("NetworkId");
-            String selectedNetworkId = isSxstMode ? networkId : (networkIds != null && !networkIds.isEmpty() ? networkIds.get(0).trim() : null);
-
-            if (selectedNetworkId != null && selectedNodeID != null && newSectionGeoPointList != null && nodeIdX != null && nodeIdY != null && !newSectionGeoPointList.isEmpty() && newSectionGeoPointList.size() > 1) {
-                String voltage = TextUtils.isEmpty(selectedNodeVoltage) ? "" : selectedNodeVoltage;
-                if (TextUtils.isEmpty(voltage)) {
-                    for (Polyline polyline : OhSectionId.values()) {
-                        if (polyline != null && polyline.getRelatedObject() instanceof KmlPlacemark) {
-                            String voltage1 = ((KmlPlacemark) polyline.getRelatedObject()).getExtendedData("Voltage");
-                            if (!TextUtils.isEmpty(voltage1)) {
-                                voltage = voltage1;
-                                break;
-                            }
-                        }
-                    }
-                }
-                if (TextUtils.isEmpty(voltage)) {
-                    for (Polyline polyline : cableSectionId.values()) {
-                        if (polyline != null && polyline.getRelatedObject() instanceof KmlPlacemark) {
-                            String voltage1 = ((KmlPlacemark) polyline.getRelatedObject()).getExtendedData("Voltage");
-                            if (!TextUtils.isEmpty(voltage1)) {
-                                voltage = voltage1;
-                                break;
-                            }
-                        }
-                    }
-                }
-                if (voltage != null) {
-                    voltage = voltage.replaceAll("[^0-9.]", "");
-                }
-                if (isSxstMode) {
-                    SectionDeviceSXSTDialog sxstSectionDialog = new SectionDeviceSXSTDialog(MapActivity.this, newSectionGeoPointList, selectedNetworkId, selectedNodeID, nodeIdX, nodeIdY, voltage, currentSxstId);
-                    sxstSectionDialog.setCancelable(false);
-                    sxstSectionDialog.show();
-                } else {
-                    sectionDialog = new SectionDeviceDialog(MapActivity.this, newSectionGeoPointList, selectedNetworkId, selectedNodeID, intent.getStringExtra("ApplicationID"), nodeIdX, nodeIdY, voltage);
-                    sectionDialog.setCancelable(false);
-                    sectionDialog.show();
-                }
-            } else {
-                Snackbar.make(binding.getRoot(), "Please Select The FromNode!", Snackbar.LENGTH_SHORT).show();
-            }
-        });
+        binding.drawLine.setOnClickListener(v -> showDrawSectionDialog());
 
         //SXST Featrures
 
@@ -1533,136 +1403,9 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
             dialogPendingNodeUpdate();
         });
 
-        binding.sxstDeleteBtn.setOnClickListener(view -> {
-            new AlertDialog.Builder(MapActivity.this)
-                    .setTitle("Delete Section")
-                    .setMessage("Are you sure you want to delete this section?")
-                    .setPositiveButton("Yes", (dialog, which) -> {
-                        String deviceType = sectionType != null ? sectionType : "1";
-                        String deviceDeviceType = "5";
-                        Log.d("DeleteDebug", "Selected Device Number: " + DelDeviceNumber);
-                        boolean typeFound = false;
-                        if (DelDeviceNumber != null) {
-                            Marker clickedMarker = DelDevice.get(DelDeviceNumber);
-                            if (clickedMarker != null && clickedMarker.getRelatedObject() instanceof KmlPlacemark placemark) {
-                                String clickedDeviceType = placemark.getExtendedData("DeviceType");
-                                if (clickedDeviceType != null && !clickedDeviceType.isEmpty()) {
-                                    clickedDeviceType = clickedDeviceType.trim().toLowerCase();
-                                    if (clickedDeviceType.equals("8") || clickedDeviceType.contains("breaker")) {
-                                        deviceDeviceType = "8";
-                                        typeFound = true;
-                                    } else if (clickedDeviceType.equals("5") || clickedDeviceType.contains("transformer")) {
-                                        deviceDeviceType = "5";
-                                        typeFound = true;
-                                    } else if (clickedDeviceType.equals("14") || clickedDeviceType.contains("fuse")) {
-                                        deviceDeviceType = "14";
-                                        typeFound = true;
-                                    } else if (clickedDeviceType.equals("13") || clickedDeviceType.contains("switch")) {
-                                        deviceDeviceType = "13";
-                                        typeFound = true;
-                                    } else if (clickedDeviceType.equals("17") || clickedDeviceType.equals("61") || clickedDeviceType.contains("capacitor")) {
-                                        deviceDeviceType = "17";
-                                        typeFound = true;
-                                    } else if (clickedDeviceType.equals("20") || clickedDeviceType.contains("spotload") || clickedDeviceType.contains("spot load")) {
-                                        deviceDeviceType = "20";
-                                        typeFound = true;
-                                    } else if (clickedDeviceType.equals("10") || clickedDeviceType.contains("reclosure") || clickedDeviceType.contains("recloser")) {
-                                        deviceDeviceType = "10";
-                                        typeFound = true;
-                                    } else if (clickedDeviceType.equals("18") || clickedDeviceType.contains("reactor")) {
-                                        deviceDeviceType = "18";
-                                        typeFound = true;
-                                    } else if (clickedDeviceType.equals("41") || clickedDeviceType.contains("wind")) {
-                                        deviceDeviceType = "41";
-                                        typeFound = true;
-                                    } else if (clickedDeviceType.equals("80") || clickedDeviceType.contains("battery")) {
-                                        deviceDeviceType = "80";
-                                        typeFound = true;
-                                    } else if (clickedDeviceType.equals("45") || clickedDeviceType.contains("photovoltaic") || clickedDeviceType.contains("photo voltic")) {
-                                        deviceDeviceType = "45";
-                                        typeFound = true;
-                                    }
-                                }
-                            }
-                        }
-                        if (!typeFound) {
-                            if (breakerSectionId.containsKey(DelDeviceNumber)) {
-                                deviceDeviceType = "8"; // Circuit Breaker
-                            } else if (twoWindingTransformerSectionId.containsKey(DelDeviceNumber)) {
-                                deviceDeviceType = "5"; // Transformer
-                            } else if (fuseSectionId.containsKey(DelDeviceNumber)) {
-                                deviceDeviceType = "14"; // Fuse
-                            } else if (switchSectionId.containsKey(DelDeviceNumber)) {
-                                deviceDeviceType = "13"; // Switch
-                            } else if (shuntCapacitorSectionId.containsKey(DelDeviceNumber)) {
-                                deviceDeviceType = "17"; // Shunt Capacitor
-                            } else if (spotloadSectionId.containsKey(DelDeviceNumber)) {
-                                deviceDeviceType = "20"; // SpotLoad
-                            }
-                        }
+        binding.sxstDeleteBtn.setOnClickListener(view -> showDeleteSectionConfirmation());
 
-                        String nodeID = nodeId != null ? nodeId : selectedNodeID != null ? selectedNodeID : "";
-
-                        String currentNetId = isSxstMode ? networkId : (intent.getStringArrayListExtra("NetworkId") != null && !intent.getStringArrayListExtra("NetworkId").isEmpty() ? intent.getStringArrayListExtra("NetworkId").get(0).trim() : "");
-                        if (DelSectionId != null && !DelSectionId.isEmpty()) {
-                            deleteSection(DelSectionId, currentNetId, nodeID, deviceType);
-                        } else if (DelDeviceNumber != null && !DelDeviceNumber.isEmpty()) {
-                            deleteDevice(DelDeviceNumber, currentNetId, nodeID, deviceDeviceType);
-                        } else {
-                            Snackbar.make(binding.getRoot(), "Please Select Device!", Snackbar.LENGTH_SHORT).show();
-                        }
-                    })
-                    .setNegativeButton("No", (dialog, which) -> {
-                        dialog.dismiss();
-                    })
-                    .show();
-        });
-
-        binding.sxstDrawLine.setOnClickListener(view -> {
-            ArrayList<String> networkIds = intent.getStringArrayListExtra("NetworkId");
-            String selectedNetworkId = isSxstMode ? networkId : (networkIds != null && !networkIds.isEmpty() ? networkIds.get(0).trim() : null);
-
-            if (selectedNetworkId != null && selectedNodeID != null && newSectionGeoPointList != null && nodeIdX != null && nodeIdY != null && !newSectionGeoPointList.isEmpty() && newSectionGeoPointList.size() > 1) {
-                String voltage = TextUtils.isEmpty(selectedNodeVoltage) ? "" : selectedNodeVoltage;
-                if (TextUtils.isEmpty(voltage)) {
-                    for (Polyline polyline : OhSectionId.values()) {
-                        if (polyline != null && polyline.getRelatedObject() instanceof KmlPlacemark) {
-                            String voltage1 = ((KmlPlacemark) polyline.getRelatedObject()).getExtendedData("Voltage");
-                            if (!TextUtils.isEmpty(voltage1)) {
-                                voltage = voltage1;
-                                break;
-                            }
-                        }
-                    }
-                }
-                if (TextUtils.isEmpty(voltage)) {
-                    for (Polyline polyline : cableSectionId.values()) {
-                        if (polyline != null && polyline.getRelatedObject() instanceof KmlPlacemark) {
-                            String voltage1 = ((KmlPlacemark) polyline.getRelatedObject()).getExtendedData("Voltage");
-                            if (!TextUtils.isEmpty(voltage1)) {
-                                voltage = voltage1;
-                                break;
-                            }
-                        }
-                    }
-                }
-                if (voltage != null) {
-                    voltage = voltage.replaceAll("[^0-9.]", "");
-                }
-                if (isSxstMode) {
-                    SectionDeviceSXSTDialog sxstSectionDialog = new SectionDeviceSXSTDialog(MapActivity.this, newSectionGeoPointList, selectedNetworkId, selectedNodeID, nodeIdX, nodeIdY, voltage, currentSxstId);
-                    sxstSectionDialog.setCancelable(false);
-                    sxstSectionDialog.show();
-                } else {
-                    sectionDialog = new SectionDeviceDialog(MapActivity.this, newSectionGeoPointList, selectedNetworkId, selectedNodeID, intent.getStringExtra("ApplicationID"), nodeIdX, nodeIdY, voltage);
-                    sectionDialog.setCancelable(false);
-                    sectionDialog.show();
-                }
-            } else {
-                Snackbar.make(binding.getRoot(), "Please Select The FromNode!", Snackbar.LENGTH_SHORT).show();
-            }
-
-        });
+        binding.sxstDrawLine.setOnClickListener(view -> showDrawSectionDialog());
 
         if ("NSC".equals(intent.getStringExtra("Type"))) {
             binding.nscBtn.setVisibility(VISIBLE);
@@ -1798,7 +1541,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                 progressBarLayout.setProcessText("Load-Flow Analysis Run...");
                 progressBarLayout.setVisibility(View.VISIBLE);
                 Config.isLoadFlow = jsonObject2.getBoolean("isLoadFlow");
-                Config.isShortCircuit = jsonObject2.getBoolean("isLoadFlow");
+                Config.isShortCircuit = false;
                 binding.reportBtn.setVisibility(View.GONE);
                 CancelAnalysis();
             } else {
@@ -1849,14 +1592,16 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
 
     @Override
     public boolean onClose() {
-        adapter.filterData("");
+        if (adapter != null) {
+            adapter.filterData("");
+        }
         return false;
     }
 
     @Override
     public boolean onQueryTextSubmit(String query) {
-        adapter.filterData(query);
         if (adapter != null) {
+            adapter.filterData(query);
             expandAll();
         }
         return false;
@@ -1892,12 +1637,13 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                 }
                 return true;
             }
-        }else {
+        } else {
             Snackbar.make(binding.getRoot(), "Please enable editing to use this feature.", Snackbar.LENGTH_SHORT).show();
+            return true;
         }
 
 
-        if (Objects.requireNonNull(intent.getStringExtra("Type")).contains("NSC")) {
+        if (intent.getStringExtra("Type") != null && intent.getStringExtra("Type").contains("NSC")) {
             if (!newSectionGeoPointList.isEmpty() && !coordinateList.isEmpty() && selectedNodeID != null) {
                 newSectionGeoPointList.add(p);
                 coordinateList.add(p);
@@ -2681,7 +2427,10 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                     try {
                         progressBarLayout.setVisibility(View.GONE);
                         DeleteSectionModel deleteSectionModel = response.body();
-                        assert deleteSectionModel != null;
+                        if (deleteSectionModel == null) {
+                            Snackbar.make(binding.getRoot(), getString(R.string.error_msg), Snackbar.LENGTH_SHORT).show();
+                            return;
+                        }
                         if (deleteSectionModel.getMessage() != null && (deleteSectionModel.getMessage().contains("Feature Deleted Successfully") || deleteSectionModel.getMessage().toLowerCase().contains("deleted successfully"))) {
                             if (true) {
                                 if (secNodeSectionId.get(delDeviceNumber) != null) {
@@ -2891,6 +2640,8 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                             } else {
                                 Snackbar.make(binding.getRoot(), deleteSectionModel.getMessage(), Snackbar.LENGTH_SHORT).show();
                             }
+                        } else {
+                            Snackbar.make(binding.getRoot(), deleteSectionModel.getMessage() != null ? deleteSectionModel.getMessage() : getString(R.string.error_msg), Snackbar.LENGTH_SHORT).show();
                         }
                     } catch (Exception e) {
                         Log.e("MapActivity", "Exception in deleteSection: " + e.getLocalizedMessage());
@@ -2962,7 +2713,10 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                     try {
                         progressBarLayout.setVisibility(View.GONE);
                         DeleteSectionModel deleteDeviceModel = response.body();
-                        assert deleteDeviceModel != null;
+                        if (deleteDeviceModel == null) {
+                            Snackbar.make(binding.getRoot(), getString(R.string.error_msg), Snackbar.LENGTH_SHORT).show();
+                            return;
+                        }
                         if (deleteDeviceModel.getMessage() != null && (deleteDeviceModel.getMessage().contains("Feature Deleted Successfully") || deleteDeviceModel.getMessage().toLowerCase().contains("deleted successfully"))) {
 
                             if (intent.getStringArrayListExtra("NetworkId") != null || isSxstMode) {
@@ -4228,9 +3982,18 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
             jsonObject.addProperty("Nodeid", nodeId);
             jsonObject.addProperty("Direction", "Upstream");
             jsonObject.addProperty("UserType", prefManager.getUserType());
-            jsonObject.addProperty("CYMDBNET", prefManager.getDBName());
+            if (isSxstMode){
+                jsonObject.addProperty("UploadId", intent.getStringExtra("ID"));
+            }else {
+                jsonObject.addProperty("CYMDBNET", prefManager.getDBName());
+            }
             ApiInterface apiInterface = RetrofitClient.getClient(MapActivity.this).create(ApiInterface.class);
-            Call<Tracing> call = apiInterface.getTracingData(jsonObject);
+            Call<Tracing> call;
+            if (isSxstMode) {
+                call = apiInterface.getSXSTTracingData(jsonObject);
+            } else {
+                call = apiInterface.getTracingData(jsonObject);
+            }
             call.enqueue(new Callback<Tracing>() {
                 @Override
                 public void onResponse(@NonNull Call<Tracing> call, @NonNull Response<Tracing> response) {
@@ -4276,9 +4039,20 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
             jsonObject.addProperty("Nodeid", nodeId);
             jsonObject.addProperty("Direction", "Downstream");
             jsonObject.addProperty("UserType", prefManager.getUserType());
-            jsonObject.addProperty("CYMDBNET", prefManager.getDBName());
+            if (isSxstMode){
+                jsonObject.addProperty("UploadId", intent.getStringExtra("ID"));
+            }else {
+                jsonObject.addProperty("CYMDBNET", prefManager.getDBName());
+            }
+            //jsonObject.addProperty("CYMDBNET", prefManager.getDBName());
             ApiInterface apiInterface = RetrofitClient.getClient(MapActivity.this).create(ApiInterface.class);
-            Call<Tracing> call = apiInterface.getTracingData(jsonObject);
+            Call<Tracing> call;
+            if (isSxstMode) {
+                call = apiInterface.getSXSTTracingData(jsonObject);
+            } else {
+                call = apiInterface.getTracingData(jsonObject);
+            }
+            //Call<Tracing> call = apiInterface.getTracingData(jsonObject);
             call.enqueue(new Callback<Tracing>() {
                 @Override
                 public void onResponse(@NonNull Call<Tracing> call, @NonNull Response<Tracing> response) {
@@ -4311,6 +4085,144 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
         } else {
             Snackbar snack = Snackbar.make(findViewById(android.R.id.content), "Please select any network!", Snackbar.LENGTH_LONG);
             snack.show();
+        }
+    }
+
+    /**
+     * Shared by deleteBtn and sxstDeleteBtn: resolves the device type of the currently
+     * selected marker/section, then dispatches to deleteSection or deleteDevice.
+     * Extracted from two byte-identical click listeners.
+     */
+    private void showDeleteSectionConfirmation() {
+        new AlertDialog.Builder(MapActivity.this)
+                .setTitle("Delete Section")
+                .setMessage("Are you sure you want to delete this section?")
+                .setPositiveButton("Yes", (dialog, which) -> {
+                    String deviceType = sectionType != null ? sectionType : "1";
+                    String deviceDeviceType = "5";
+                    Log.d("DeleteDebug", "Selected Device Number: " + DelDeviceNumber);
+                    boolean typeFound = false;
+                    if (DelDeviceNumber != null) {
+                        Marker clickedMarker = DelDevice.get(DelDeviceNumber);
+                        if (clickedMarker != null && clickedMarker.getRelatedObject() instanceof KmlPlacemark placemark) {
+                            String clickedDeviceType = placemark.getExtendedData("DeviceType");
+                            if (clickedDeviceType != null && !clickedDeviceType.isEmpty()) {
+                                clickedDeviceType = clickedDeviceType.trim().toLowerCase();
+                                if (clickedDeviceType.equals("8") || clickedDeviceType.contains("breaker")) {
+                                    deviceDeviceType = "8";
+                                    typeFound = true;
+                                } else if (clickedDeviceType.equals("5") || clickedDeviceType.contains("transformer")) {
+                                    deviceDeviceType = "5";
+                                    typeFound = true;
+                                } else if (clickedDeviceType.equals("14") || clickedDeviceType.contains("fuse")) {
+                                    deviceDeviceType = "14";
+                                    typeFound = true;
+                                } else if (clickedDeviceType.equals("13") || clickedDeviceType.contains("switch")) {
+                                    deviceDeviceType = "13";
+                                    typeFound = true;
+                                } else if (clickedDeviceType.equals("17") || clickedDeviceType.equals("61") || clickedDeviceType.contains("capacitor")) {
+                                    deviceDeviceType = "17";
+                                    typeFound = true;
+                                } else if (clickedDeviceType.equals("20") || clickedDeviceType.contains("spotload") || clickedDeviceType.contains("spot load")) {
+                                    deviceDeviceType = "20";
+                                    typeFound = true;
+                                } else if (clickedDeviceType.equals("10") || clickedDeviceType.contains("reclosure") || clickedDeviceType.contains("recloser")) {
+                                    deviceDeviceType = "10";
+                                    typeFound = true;
+                                } else if (clickedDeviceType.equals("18") || clickedDeviceType.contains("reactor")) {
+                                    deviceDeviceType = "18";
+                                    typeFound = true;
+                                } else if (clickedDeviceType.equals("41") || clickedDeviceType.contains("wind")) {
+                                    deviceDeviceType = "41";
+                                    typeFound = true;
+                                } else if (clickedDeviceType.equals("80") || clickedDeviceType.contains("battery")) {
+                                    deviceDeviceType = "80";
+                                    typeFound = true;
+                                } else if (clickedDeviceType.equals("45") || clickedDeviceType.contains("photovoltaic") || clickedDeviceType.contains("photo voltic")) {
+                                    deviceDeviceType = "45";
+                                    typeFound = true;
+                                }
+                            }
+                        }
+                    }
+                    if (!typeFound) {
+                        if (breakerSectionId.containsKey(DelDeviceNumber)) {
+                            deviceDeviceType = "8"; // Circuit Breaker
+                        } else if (twoWindingTransformerSectionId.containsKey(DelDeviceNumber)) {
+                            deviceDeviceType = "5"; // Transformer
+                        } else if (fuseSectionId.containsKey(DelDeviceNumber)) {
+                            deviceDeviceType = "14"; // Fuse
+                        } else if (switchSectionId.containsKey(DelDeviceNumber)) {
+                            deviceDeviceType = "13"; // Switch
+                        } else if (shuntCapacitorSectionId.containsKey(DelDeviceNumber)) {
+                            deviceDeviceType = "17"; // Shunt Capacitor
+                        } else if (spotloadSectionId.containsKey(DelDeviceNumber)) {
+                            deviceDeviceType = "20"; // SpotLoad
+                        }
+                    }
+
+                    String nodeID = nodeId != null ? nodeId : selectedNodeID != null ? selectedNodeID : "";
+
+                    String currentNetId = isSxstMode ? networkId : (intent.getStringArrayListExtra("NetworkId") != null && !intent.getStringArrayListExtra("NetworkId").isEmpty() ? intent.getStringArrayListExtra("NetworkId").get(0).trim() : "");
+                    if (DelSectionId != null && !DelSectionId.isEmpty()) {
+                        deleteSection(DelSectionId, currentNetId, nodeID, deviceType);
+                    } else if (DelDeviceNumber != null && !DelDeviceNumber.isEmpty()) {
+                        deleteDevice(DelDeviceNumber, currentNetId, nodeID, deviceDeviceType);
+                    } else {
+                        Snackbar.make(binding.getRoot(), "Please Select Device!", Snackbar.LENGTH_SHORT).show();
+                    }
+                })
+                .setNegativeButton("No", (dialog, which) -> dialog.dismiss())
+                .show();
+    }
+
+    /**
+     * Shared by drawLine and sxstDrawLine: resolves the section voltage from the selected
+     * node or a connected Overhead/Cable section, then opens the appropriate section-device dialog.
+     * Extracted from two byte-identical click listeners.
+     */
+    private void showDrawSectionDialog() {
+        ArrayList<String> networkIds = intent.getStringArrayListExtra("NetworkId");
+        String selectedNetworkId = isSxstMode ? networkId : (networkIds != null && !networkIds.isEmpty() ? networkIds.get(0).trim() : null);
+
+        if (selectedNetworkId != null && selectedNodeID != null && newSectionGeoPointList != null && nodeIdX != null && nodeIdY != null && !newSectionGeoPointList.isEmpty() && newSectionGeoPointList.size() > 1) {
+            String voltage = TextUtils.isEmpty(selectedNodeVoltage) ? "" : selectedNodeVoltage;
+            if (TextUtils.isEmpty(voltage)) {
+                for (Polyline polyline : OhSectionId.values()) {
+                    if (polyline != null && polyline.getRelatedObject() instanceof KmlPlacemark) {
+                        String voltage1 = ((KmlPlacemark) polyline.getRelatedObject()).getExtendedData("Voltage");
+                        if (!TextUtils.isEmpty(voltage1)) {
+                            voltage = voltage1;
+                            break;
+                        }
+                    }
+                }
+            }
+            if (TextUtils.isEmpty(voltage)) {
+                for (Polyline polyline : cableSectionId.values()) {
+                    if (polyline != null && polyline.getRelatedObject() instanceof KmlPlacemark) {
+                        String voltage1 = ((KmlPlacemark) polyline.getRelatedObject()).getExtendedData("Voltage");
+                        if (!TextUtils.isEmpty(voltage1)) {
+                            voltage = voltage1;
+                            break;
+                        }
+                    }
+                }
+            }
+            if (voltage != null) {
+                voltage = voltage.replaceAll("[^0-9.]", "");
+            }
+            if (isSxstMode) {
+                SectionDeviceSXSTDialog sxstSectionDialog = new SectionDeviceSXSTDialog(MapActivity.this, newSectionGeoPointList, selectedNetworkId, selectedNodeID, nodeIdX, nodeIdY, voltage, currentSxstId);
+                sxstSectionDialog.setCancelable(false);
+                sxstSectionDialog.show();
+            } else {
+                sectionDialog = new SectionDeviceDialog(MapActivity.this, newSectionGeoPointList, selectedNetworkId, selectedNodeID, intent.getStringExtra("ApplicationID"), nodeIdX, nodeIdY, voltage);
+                sectionDialog.setCancelable(false);
+                sectionDialog.show();
+            }
+        } else {
+            Snackbar.make(binding.getRoot(), "Please Select The FromNode!", Snackbar.LENGTH_SHORT).show();
         }
     }
 
@@ -10847,12 +10759,10 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                                     Snackbar.make(findViewById(android.R.id.content), "Please you can select 3 feeder maximum !", Snackbar.LENGTH_LONG).show();
                                 } else {
                                     checkedFeederIds.add(feederTreeNode.getNetworkId());
-                                    //updateNavLoadButton();
                                 }
                             }
                         } else {
                             checkedFeederIds.remove(feederTreeNode.getNetworkId());
-                            //updateNavLoadButton();
                         }
                     });
                 } else {
@@ -15579,7 +15489,8 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
             binding.btnConventional.setOnClickListener(v -> {
                 shortCircuit = new ShortCircuit(MapActivity.this);
                 Bundle bundle = new Bundle();
-                bundle.putStringArrayList("Network", intent.getStringArrayListExtra("NetworkId"));
+                ArrayList<String> networkList = isSxstMode ? ResponseDataUtils.NetworkList : intent.getStringArrayListExtra("NetworkId");
+                bundle.putStringArrayList("Network", networkList);
                 bundle.putString("Index", "1");
                 bundle.putString("NodeId", nodeID);
                 shortCircuit.setArguments(bundle);

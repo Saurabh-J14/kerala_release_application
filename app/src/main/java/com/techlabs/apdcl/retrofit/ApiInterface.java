@@ -151,6 +151,9 @@ public interface ApiInterface {
     @POST("tracenew/")
     Call<Tracing> getTracingData(@Body JsonObject jsonObject);
 
+    @POST("SXST/tracenewsxst/")
+    Call<Tracing> getSXSTTracingData(@Body JsonObject jsonObject);
+
     @POST("topology/")
     Call<Topology> getTopologyData(@Body JsonObject jsonObject);
 
