@@ -1536,7 +1536,7 @@
                         android:layout_height="wrap_content"
                         android:layout_weight="1.10"
                         android:padding="5sp"
-                        android:text="@string/cond_temperature"
+                        android:text="Operating Temp"
                         android:textColor="@color/black"
                         android:textSize="12sp"
                         android:textStyle="bold" />

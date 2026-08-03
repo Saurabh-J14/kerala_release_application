@@ -37,23 +37,32 @@ import retrofit2.Retrofit;
 public class CapacitorDialogFragment extends Fragment {
 
     private final String[] locations = {"At FromNode", "At ToNode", "At Middle"};
-    private final String[] status = {"Connected", "DisConnected"};
+    private final String[] status = {"Connected", "Disconnected"};
     private final String networkId;
     private final int location;
-    private FragmentCapacitorDialogBinding binding;
     private String voltage;
+    private String uploadId;
+    private boolean isExistingLine = false;
+    private FragmentCapacitorDialogBinding binding;
     private PrefManager prefManager;
 
-    public CapacitorDialogFragment(String networkId, int location, String voltage) {
+    public void setExistingLine(boolean existingLine) {this.isExistingLine = existingLine;}
+
+    public CapacitorDialogFragment(String networkId, int location, String voltage, String uploadId) {
         this.networkId = networkId;
         this.location = location;
         this.voltage = voltage;
+        this.uploadId = uploadId;
+        Bundle args = new Bundle();
+        args.putString("UploadId", uploadId);
+        setArguments(args);
     }
 
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
         binding = FragmentCapacitorDialogBinding.inflate(inflater, container, false);
+        prefManager = new PrefManager(requireActivity());
         return binding.getRoot();
     }
 
@@ -75,7 +84,6 @@ public class CapacitorDialogFragment extends Fragment {
         });
         Args.deviceNumberChanged.setValue(binding.deviceNumbersEdt.getText().toString());
 
-        prefManager = new PrefManager(requireContext());
         ArrayAdapter<String> statusAdapters = new ArrayAdapter<>(requireActivity(), R.layout.custom_spinner, status);
         binding.statusSpinnersBar.setAdapter(statusAdapters);
 
@@ -94,13 +102,13 @@ public class CapacitorDialogFragment extends Fragment {
         }
 
         if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(requireContext())) {
-            getCapacitorEquipment(networkId, "Shuntcapacitor", voltage);
+            getCapacitorEquipment("Shuntcapacitor", voltage);
         } else {
             Snackbar.make(binding.getRoot(), "No Internet Connection", Snackbar.LENGTH_LONG).setAction("Retry", new View.OnClickListener() {
                 @Override
                 public void onClick(View v) {
                     if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(requireContext())) {
-                        getCapacitorEquipment(networkId, "Shuntcapacitor", voltage);
+                        getCapacitorEquipment("Shuntcapacitor", voltage);
                     }
                 }
             }).show();
@@ -126,15 +134,23 @@ public class CapacitorDialogFragment extends Fragment {
 
     }
 
-    private void getCapacitorEquipment(String networkId, String shuntcapacitor, String voltage) {
+    private void getCapacitorEquipment(String shunt, String voltage) {
+        Bundle bundle = this.getArguments();
+        if (bundle == null) bundle = new Bundle();
         JsonObject jsonObject = new JsonObject();
-        jsonObject.addProperty("NetworkId", networkId);
-        jsonObject.addProperty("Type", "Voltage");
-        String getVoltage = voltage != null ? voltage.replaceAll("[^0-9.]", "") : "";
-        jsonObject.addProperty("Voltage", getVoltage);
-        jsonObject.addProperty("Subtype", shuntcapacitor);
-        jsonObject.addProperty("UserType", "Survey");
-        jsonObject.addProperty("CYMDBNET", prefManager.getDBName());
+        if (isExistingLine) {
+            jsonObject.addProperty("Type", "Equipment");
+            jsonObject.addProperty("Subtype", shunt);
+            jsonObject.addProperty("UserType", prefManager.getUserType());
+            jsonObject.addProperty("UploadId", bundle.getString("UploadId", uploadId));
+        } else {
+            jsonObject.addProperty("Type", "Voltage");
+            String getVoltage = voltage != null ? voltage.replaceAll("[^0-9.]", "") : "";
+            jsonObject.addProperty("Voltage", getVoltage);
+            jsonObject.addProperty("Subtype", shunt);
+            jsonObject.addProperty("UserType", prefManager.getUserType());
+            jsonObject.addProperty("UploadId", bundle.getString("UploadId", uploadId));
+        }
         Retrofit retrofit = RetrofitClient.getClient(requireContext());
         ApiInterface apiInterface = retrofit.create(ApiInterface.class);
         Call<EquipmentModel> call = apiInterface.getSXSTEquipment(jsonObject);
@@ -176,7 +192,7 @@ public class CapacitorDialogFragment extends Fragment {
                     header.setText(response.message() + " - " + response.code());
                     description.setText(requireContext().getString(R.string.error_msg));
                     Ok.setOnClickListener(v -> {
-                        getCapacitorEquipment(networkId, shuntcapacitor, voltage);
+                        getCapacitorEquipment(shunt, voltage);
                     });
                     Toast toast = new Toast(requireContext());
                     toast.setGravity(Gravity.FILL_HORIZONTAL | Gravity.BOTTOM, 0, 0);
@@ -201,7 +217,7 @@ public class CapacitorDialogFragment extends Fragment {
                 header.setText(requireContext().getString(R.string.error));
                 description.setText(requireContext().getString(R.string.error_msg));
                 Ok.setOnClickListener(v -> {
-                    getCapacitorEquipment(networkId, shuntcapacitor, voltage);
+                    getCapacitorEquipment(shunt, voltage);
                 });
                 Toast toast = new Toast(requireContext());
                 toast.setGravity(Gravity.FILL_HORIZONTAL | Gravity.BOTTOM, 0, 0);
@@ -224,7 +240,8 @@ public class CapacitorDialogFragment extends Fragment {
         if (binding != null && binding.deviceNumbersEdt.getText() != null && binding.locationSpinnersBar.getSelectedItem() != null && binding.statusSpinnersBar.getSelectedItem() != null && binding.equipIdSpinnerBar.getText() != null && !TextUtils.isEmpty(binding.equipIdSpinnerBar.getText())) {
             Bundle bundle = new Bundle();
             bundle.putString("DeviceNumber", binding.deviceNumbersEdt.getText().toString().trim());
-            bundle.putString("DeviceType", "17");
+            bundle.putString("DeviceType", "ShuntCapacitor");
+            bundle.putString("Length", "0");
             String selectedLoc = binding.locationSpinnersBar.getSelectedItem().toString();
             if (selectedLoc.equals("At ToNode")) {
                 bundle.putString("Location", "2");
@@ -234,13 +251,12 @@ public class CapacitorDialogFragment extends Fragment {
                 bundle.putString("Location", "1");
             }
 
-            if (binding.statusSpinnersBar.getSelectedItem().equals("Connected")) {
-                bundle.putString("Status", "0");
-            } else {
-                bundle.putString("Status", "1");
-            }
+            String selectedStatus = binding.statusSpinnersBar.getSelectedItem().toString();
+            bundle.putString("ConnectionStatus", selectedStatus);
+            bundle.putString("Status", selectedStatus);
 
-            bundle.putString("EquipmentID", binding.equipIdSpinnerBar.getText().toString());
+            String equipId = binding.equipIdSpinnerBar.getText().toString().trim();
+            bundle.putString("EquipmentId", equipId);
             Args.setCapacitorParameter(bundle);
         }
     }

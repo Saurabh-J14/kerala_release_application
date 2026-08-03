@@ -45,7 +45,7 @@
                 android:background="@drawable/edt_txt_background"
                 android:inputType="numberDecimal"
                 android:padding="4sp"
-                android:text="sw"
+                android:text="SC_"
                 android:clickable="false"
                 android:cursorVisible="false"
                 android:focusable="false"
