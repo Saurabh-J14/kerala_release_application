@@ -142,6 +142,7 @@ public class SpotLoadDialog extends Dialog {
             binding.SpotLoadBtn.setTextColor(getContext().getColor(R.color.white));
             binding.spotLoadInfoLayout.setVisibility(View.GONE);
             binding.nodeInfoLayout.setVisibility(View.GONE);
+            binding.headerTitle.setText("Cable");
             if (binding.cableBtn.getText().toString().equals("Cable")) {
                 binding.cableInfoLayout.setVisibility(View.VISIBLE);
                 binding.overheadInfoLayout.setVisibility(View.GONE);
@@ -182,6 +183,7 @@ public class SpotLoadDialog extends Dialog {
                 binding.cableInfoLayout.setVisibility(View.GONE);
                 binding.unbalanceInfoLayout.setVisibility(View.GONE);
                 binding.spotLoadInfoLayout.setVisibility(View.GONE);
+                binding.headerTitle.setText("Balance");
                 if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(getContext())) {
                     if (!requestObject.toString().contains("{}")) {
                         getOverheadInfo();
