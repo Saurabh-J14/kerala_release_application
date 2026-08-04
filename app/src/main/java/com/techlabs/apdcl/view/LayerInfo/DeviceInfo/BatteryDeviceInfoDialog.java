@@ -424,7 +424,7 @@ public class BatteryDeviceInfoDialog extends Dialog {
                             }
 
                             if (cable.getOutput().getNumberOfCableInParallel() != null) {
-                                binding.cnbCablePhaseTv.setText(cable.getOutput().getNumberOfCableInParallel().toString() + " " + "runs");
+                                binding.cnbCablePhaseTv.setText(cable.getOutput().getNumberOfCableInParallel().toString());
                             }
 
                             if (cable.getOutput().getOperatingTemperature() != null) {
