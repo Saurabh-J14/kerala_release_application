@@ -177,6 +177,11 @@ public class FuseDialog extends Dialog {
             binding.nodeBtn.setBackground(getContext().getDrawable(R.drawable.background_layout));
             binding.nodeBtn.setTextColor(getContext().getColor(R.color.white));
             binding.breakerInfoLayout.setVisibility(View.VISIBLE);
+            if ((prefManager.getUserType() != null && prefManager.getUserType().contains("Edit")) || isSxstDevice) {
+                binding.editFuseLayout.setVisibility(View.VISIBLE);
+            } else {
+                binding.editFuseLayout.setVisibility(View.GONE);
+            }
             binding.cableInfoLayout.setVisibility(View.GONE);
             binding.overheadInfoLayout.setVisibility(View.GONE);
             binding.unbalanceInfoLayout.setVisibility(View.GONE);
@@ -192,6 +197,7 @@ public class FuseDialog extends Dialog {
             binding.breakerBtn.setBackground(getContext().getDrawable(R.drawable.background_layout));
             binding.breakerBtn.setTextColor(getContext().getColor(R.color.white));
             binding.breakerInfoLayout.setVisibility(View.GONE);
+            binding.editFuseLayout.setVisibility(View.GONE);
             binding.nodeInfoLayout.setVisibility(View.GONE);
             if (binding.cableBtn.getText().toString().equals("Cable")) {
                 binding.cableInfoLayout.setVisibility(View.VISIBLE);
@@ -714,7 +720,7 @@ public class FuseDialog extends Dialog {
                             }
 
                             if (cable.getOutput().getNumberOfCableInParallel() != null) {
-                                binding.cnbCablePhaseTv.setText(cable.getOutput().getNumberOfCableInParallel().toString() + "  " + "runs");
+                                binding.cnbCablePhaseTv.setText(cable.getOutput().getNumberOfCableInParallel().toString());
                             }
 
                             if (cable.getOutput().getOperatingTemperature() != null) {

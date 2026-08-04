@@ -361,7 +361,7 @@ public class CableFragment extends Fragment {
                             }
 
                             if (cable.getOutput().getNumberOfCableInParallel() != null) {
-                                binding.nbCablePhaseTv.setText(cable.getOutput().getNumberOfCableInParallel().toString() + " " + "runs");
+                                binding.nbCablePhaseTv.setText(cable.getOutput().getNumberOfCableInParallel().toString());
                             }
 
                             if (cable.getOutput().getOperatingTemperature() != null) {

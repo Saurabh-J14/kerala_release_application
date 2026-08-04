@@ -58,9 +58,6 @@ public class SwitchDialog extends Dialog {
     private String[] statusList = {"Connected", "Disconnected"};
     private String[] locationList = {"At From Node", "At To Node", "At Middle Node"};
 
-    public SwitchDialog(@NonNull Context context, String networkId, String voltage, String deviceNumber, String deviceType) {
-        this(context, networkId, voltage, deviceNumber, deviceType, false, null);
-    }
 
     public SwitchDialog(@NonNull Context context, String networkId, String voltage, String deviceNumber, String deviceType, boolean isSxstDevice, String sxstId) {
         super(context);
@@ -179,7 +176,6 @@ public class SwitchDialog extends Dialog {
             binding.nodeBtn.setBackground(getContext().getDrawable(R.drawable.background_layout));
             binding.nodeBtn.setTextColor(getContext().getColor(R.color.white));
             binding.switchInfoLayout.setVisibility(View.VISIBLE);
-            binding.editSwitchLayout.setVisibility(View.GONE);
             binding.cableInfoLayout.setVisibility(View.GONE);
             binding.overheadInfoLayout.setVisibility(View.GONE);
             binding.unbalanceInfoLayout.setVisibility(View.GONE);
@@ -738,7 +734,7 @@ public class SwitchDialog extends Dialog {
                             }
 
                             if (cable.getOutput().getNumberOfCableInParallel() != null) {
-                                binding.cnbCablePhaseTv.setText(cable.getOutput().getNumberOfCableInParallel().toString() + "  " + "runs");
+                                binding.cnbCablePhaseTv.setText(cable.getOutput().getNumberOfCableInParallel().toString());
                             }
 
                             if (cable.getOutput().getOperatingTemperature() != null) {
