@@ -17,7 +17,6 @@ import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
-import androidx.lifecycle.Observer;
 
 import com.google.android.material.snackbar.Snackbar;
 import com.google.gson.JsonObject;
@@ -25,13 +24,10 @@ import com.techlabs.apdcl.R;
 import com.techlabs.apdcl.Utils.Args;
 import com.techlabs.apdcl.Utils.PrefManager;
 import com.techlabs.apdcl.Utils.ResponseDataUtils;
-import com.techlabs.apdcl.Utils.SectionCallBack;
 import com.techlabs.apdcl.databinding.FragmentSection2Binding;
 import com.techlabs.apdcl.models.EquipmentModel;
 import com.techlabs.apdcl.retrofit.ApiInterface;
 import com.techlabs.apdcl.retrofit.RetrofitClient;
-
-import java.util.Objects;
 
 import retrofit2.Call;
 import retrofit2.Callback;
@@ -132,9 +128,9 @@ public class SectionFragment extends Fragment {
 
     @SuppressLint("SetTextI18n")
     private void getEquipment(String eqType) {
-        if (eqType.equals("Cable")){
+        if (eqType.equals("Cable")) {
             binding.idTv.setText("Cable Id");
-        }else {
+        } else {
             binding.idTv.setText("Line Id");
         }
         Bundle bundle = this.getArguments();
@@ -165,7 +161,7 @@ public class SectionFragment extends Fragment {
                             binding.cableIdSpinnerBar.setAdapter(adapters);
                         }
                     } catch (Exception e) {
-                        Log.d("Exception", Objects.requireNonNull(e.getLocalizedMessage()));
+                        Log.d("Exception", String.valueOf(e.getLocalizedMessage()));
                     }
                 } else {
                     @SuppressLint("InflateParams")
@@ -245,9 +241,9 @@ public class SectionFragment extends Fragment {
 
                 bundle.putString("DeviceNumber", binding.deviceNumbersEdt.getText().toString().trim());
 
-                if (binding.statusSpinnersBar.getSelectedItem().equals("Connected")){
+                if (binding.statusSpinnersBar.getSelectedItem().equals("Connected")) {
                     bundle.putString("Status", "0");
-                }else {
+                } else {
                     bundle.putString("Status", "1");
                 }
 

@@ -1,13 +1,13 @@
 package com.techlabs.apdcl.retrofit;
 
 import com.google.gson.JsonObject;
-import com.techlabs.apdcl.models.ConnectedDevicesModel;
 import com.techlabs.apdcl.models.ConsumerModel;
 import com.techlabs.apdcl.models.DashBoardModel;
 import com.techlabs.apdcl.models.DeleteFeature;
 import com.techlabs.apdcl.models.DeleteSXSTModel;
 import com.techlabs.apdcl.models.DeviceIdModel;
 import com.techlabs.apdcl.models.EquipmentModel;
+import com.techlabs.apdcl.models.FindDeviceModel;
 import com.techlabs.apdcl.models.Line.Cable;
 import com.techlabs.apdcl.models.Line.Overhead;
 import com.techlabs.apdcl.models.Line.Unbalanced;
@@ -28,7 +28,7 @@ import com.techlabs.apdcl.models.analysis.ShortCircuitBoxModel;
 import com.techlabs.apdcl.models.analysis.ShortCircuitDetailedModel;
 import com.techlabs.apdcl.models.dashboard.DatabaseModel;
 import com.techlabs.apdcl.models.dashboard.NetworkIDModel;
-import com.techlabs.apdcl.models.del.DeleteSectionModel;
+import com.techlabs.apdcl.models.del.DeleteModel;
 import com.techlabs.apdcl.models.del.UpdateDeviceModel;
 import com.techlabs.apdcl.models.device.Battery;
 import com.techlabs.apdcl.models.device.Breaker;
@@ -130,9 +130,6 @@ public interface ApiInterface {
     @POST("LayermodelInfo/")
     Call<PhotoVoltaic> getPhotoVoltaicData(@Body JsonObject jsonObject);
 
-    @POST("LayermodelInfo/")
-    Call<ConnectedDevicesModel> getConnectedDevices(@Body JsonObject jsonObject);
-
     @POST("networkzoomtolayer/")
     Call<ZoomToLayer> getNetworkZoomToLayer(@Body JsonObject jsonObject);
 
@@ -217,14 +214,11 @@ public interface ApiInterface {
     @POST("DeviceUpdate/")
     Call<UpdateDeviceModel> deviceUpdate(@Body JsonObject jsonObject);
 
-    @POST("deletefeature/")
-    Call<DeleteSectionModel> deleteSection(@Body JsonObject jsonObject);
-
     @POST("EquipmentInfo/")
     Call<ConsumerModel> consumerData(@Body JsonObject jsonObject);
 
     @POST("deletefeature/")
-    Call<DeleteFeature> DeleteFeatures(@Body JsonObject jsonObject);
+    Call<DeleteModel> DeleteFeatures(@Body JsonObject jsonObject);
 
     @GET("SXST/SXSTList/")
     Call<SXSTListModel> getSXSTList();
@@ -300,14 +294,15 @@ public interface ApiInterface {
     Call<JsonObject> getLoadFlowStatus(@Path("taskId") String taskId);
 
     @POST("SXST/SXSTDeleteFeature/")
-    Call<DeleteSectionModel> deleteSXSTSectionDevice(@Body JsonObject jsonObject);
-
-    @POST("SXST/SXSTDeleteFeature/")
-    Call<DeleteSectionModel> deleteSXSTCustomer(@Body JsonObject jsonObject);
+    Call<DeleteFeature> deleteSXSTDevice(@Body JsonObject jsonObject);
 
     @POST("SXST/SSXT_LayermodelInfo/")
-    Call<ConnectedDevicesModel> getSXSTConnectedDevices(@Body JsonObject jsonObject);
+    Call<FindDeviceModel> getSXSTConnectedDevices(@Body JsonObject jsonObject);
 
     @POST("SXST/ssxt_networkzoomtolayer/")
     Call<ZoomToLayer> getSXSTNetworkZoomToLayer(@Body JsonObject jsonObject);
+
+    @POST("LayermodelInfo/")
+    Call<FindDeviceModel> FindDevice(@Body JsonObject jsonObject);
+
 }

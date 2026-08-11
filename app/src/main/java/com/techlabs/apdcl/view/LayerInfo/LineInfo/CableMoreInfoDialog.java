@@ -35,7 +35,7 @@ import com.techlabs.apdcl.Utils.SectionCallBack;
 import com.techlabs.apdcl.Utils.callback.AddDevice;
 import com.techlabs.apdcl.adapters.DynamicFragmentAdapter;
 import com.techlabs.apdcl.databinding.EditDeviceLayoutBinding;
-import com.techlabs.apdcl.models.ConnectedDevicesModel;
+import com.techlabs.apdcl.models.FindDeviceModel;
 import com.techlabs.apdcl.retrofit.ApiInterface;
 import com.techlabs.apdcl.retrofit.RetrofitClient;
 import com.techlabs.apdcl.view.LayerInfo.fragments.BreakerFragment;
@@ -119,7 +119,7 @@ public class CableMoreInfoDialog extends Dialog implements SectionCallBack {
         Args.spotloadParameter.setValue(null);
     }
 
-    @SuppressLint({"UseCompatLoadingForDrawables", "NotifyDataSetChanged"})
+    @SuppressLint({"UseCompatLoadingForDrawables", "NotifyDataSetChanged", "SetTextI18n"})
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -149,22 +149,14 @@ public class CableMoreInfoDialog extends Dialog implements SectionCallBack {
             if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(mainContext)) {
                     getConnectedDevices();
             } else {
-                final Dialog dialog = new Dialog(mainContext);
-                dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
-                dialog.setContentView(R.layout.no_internet_dialog);
-                Objects.requireNonNull(dialog.getWindow()).setBackgroundDrawable(mainContext.getDrawable(R.drawable.pop_background));
-                LottieAnimationView lottieAnimationView = dialog.findViewById(R.id.animation_view);
-                Button RetryBtn = dialog.findViewById(R.id.btnDialog);
-                lottieAnimationView.playAnimation();
-                RetryBtn.setOnClickListener(view -> {
-                    if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(mainContext)) {
-                        getConnectedDevices();
-                        dialog.dismiss();
+                Snackbar.make(binding.getRoot(), mainContext.getString(R.string.no_internet_connection), Snackbar.LENGTH_INDEFINITE).setAction("Retry", new View.OnClickListener() {
+                    @Override
+                    public void onClick(View v) {
+                        if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(mainContext)) {
+                            getConnectedDevices();
+                        }
                     }
-                });
-                dialog.setCanceledOnTouchOutside(false);
-                dialog.setCancelable(false);
-                dialog.show();
+                }).show();
             }
 
             binding.addDevice.setVisibility(View.VISIBLE);
@@ -300,7 +292,7 @@ public class CableMoreInfoDialog extends Dialog implements SectionCallBack {
                     });
                     popupMenu.show();
                 } catch (Exception e) {
-                    Log.d("Exception", Objects.requireNonNull(e.getLocalizedMessage()));
+                    Log.d("Exception", String.valueOf(e.getLocalizedMessage()));
                 }
             });
 
@@ -444,7 +436,7 @@ public class CableMoreInfoDialog extends Dialog implements SectionCallBack {
                 }
             }
         } catch (Exception e) {
-            Log.d("Exception", Objects.requireNonNull(e.getLocalizedMessage()));
+            Log.d("Exception", String.valueOf(e.getLocalizedMessage()));
         }
     }
 
@@ -490,7 +482,7 @@ public class CableMoreInfoDialog extends Dialog implements SectionCallBack {
                         getSectionDeviceData();
                     }
                 } catch (Exception e) {
-                    Log.d("Exception", Objects.requireNonNull(e.getLocalizedMessage()));
+                    Log.d("Exception", String.valueOf(e.getLocalizedMessage()));
                 }
             }
         });
@@ -526,7 +518,7 @@ public class CableMoreInfoDialog extends Dialog implements SectionCallBack {
                         getSectionDeviceData();
                     }
                 } catch (Exception e) {
-                    Log.d("Exception", Objects.requireNonNull(e.getLocalizedMessage()));
+                    Log.d("Exception", String.valueOf(e.getLocalizedMessage()));
                 }
             }
         });
@@ -562,7 +554,7 @@ public class CableMoreInfoDialog extends Dialog implements SectionCallBack {
                         getSectionDeviceData();
                     }
                 } catch (Exception e) {
-                    Log.d("Exception", Objects.requireNonNull(e.getLocalizedMessage()));
+                    Log.d("Exception", String.valueOf(e.getLocalizedMessage()));
                 }
             }
         });
@@ -594,7 +586,7 @@ public class CableMoreInfoDialog extends Dialog implements SectionCallBack {
                         getSectionDeviceData();
                     }
                 } catch (Exception e) {
-                    Log.d("Exception", Objects.requireNonNull(e.getLocalizedMessage()));
+                    Log.d("Exception", String.valueOf(e.getLocalizedMessage()));
                 }
             }
         });
@@ -625,7 +617,7 @@ public class CableMoreInfoDialog extends Dialog implements SectionCallBack {
                         getSectionDeviceData();
                     }
                 } catch (Exception e) {
-                    Log.d("Exception", Objects.requireNonNull(e.getLocalizedMessage()));
+                    Log.d("Exception", String.valueOf(e.getLocalizedMessage()));
                 }
             }
         });
@@ -671,7 +663,7 @@ public class CableMoreInfoDialog extends Dialog implements SectionCallBack {
                         getSectionDeviceData();
                     }
                 } catch (Exception e) {
-                    Log.d("Exception", Objects.requireNonNull(e.getLocalizedMessage()));
+                    Log.d("Exception", String.valueOf(e.getLocalizedMessage()));
                 }
             }
         });
@@ -738,7 +730,7 @@ public class CableMoreInfoDialog extends Dialog implements SectionCallBack {
                     }
                 }
             } catch (Exception e) {
-                Log.d("Exception", Objects.requireNonNull(e.getLocalizedMessage()));
+                Log.d("Exception", String.valueOf(e.getLocalizedMessage()));
             }
         }
     }
@@ -857,36 +849,36 @@ public class CableMoreInfoDialog extends Dialog implements SectionCallBack {
 
         Retrofit retrofit = RetrofitClient.getClient(mainContext);
         ApiInterface apiInterface = retrofit.create(ApiInterface.class);
-        Call<ConnectedDevicesModel> call = isSxstDevice ? apiInterface.getSXSTConnectedDevices(jsonObject1) : apiInterface.getConnectedDevices(jsonObject1);
-        call.enqueue(new Callback<ConnectedDevicesModel>() {
+        Call<FindDeviceModel> call = isSxstDevice ? apiInterface.getSXSTConnectedDevices(jsonObject1) : apiInterface.FindDevice(jsonObject1);
+        call.enqueue(new Callback<FindDeviceModel>() {
             @Override
-            public void onResponse(@NonNull Call<ConnectedDevicesModel> call, @NonNull Response<ConnectedDevicesModel> response) {
+            public void onResponse(@NonNull Call<FindDeviceModel> call, @NonNull Response<FindDeviceModel> response) {
                 if (response.code() == 200 && response.body() != null) {
-                    ConnectedDevicesModel model = response.body();
+                    FindDeviceModel model = response.body();
                     if (model.getOutput() != null) {
                         boolean hasChanges = false;
-                        for (ConnectedDevicesModel.Output dev : model.getOutput()) {
-                            String type = dev.getDeviceType();
+                        for (FindDeviceModel.Output dev : model.getOutput()) {
+                            String type = String.valueOf(dev.getDeviceType());
                             if (type == null || "Cable".equalsIgnoreCase(type) || "1".equals(type) || "Overhead".equalsIgnoreCase(type) || "2".equals(type)) {
                                 continue;
                             }
                             if ("Breaker".equalsIgnoreCase(type) || "8".equals(type)) {
                                 if (!adapter.hasFragmentWithTitle("Breaker")) {
-                                    BreakerFragment breakerFragment = new BreakerFragment(mainContext, CableMoreInfoDialog.this, networkId, voltage, dev.getDeviceNumber(), dev.getDeviceType(), isSxstDevice, sxstId);
+                                    BreakerFragment breakerFragment = new BreakerFragment(mainContext, CableMoreInfoDialog.this, networkId, voltage, dev.getDeviceNumber(), String.valueOf(dev.getDeviceType()), isSxstDevice, sxstId);
                                     adapter.addFragment(breakerFragment, "Breaker");
                                     insertedDevices.put("Breaker", 8);
                                     hasChanges = true;
                                 }
                             } else if ("ShuntCapacitor".equalsIgnoreCase(type) || "Capacitor".equalsIgnoreCase(type) || "17".equals(type)) {
                                 if (!adapter.hasFragmentWithTitle("Capacitor")) {
-                                    CapacitorFragment capacitorFragment = new CapacitorFragment(mainContext, CableMoreInfoDialog.this, networkId, voltage, dev.getDeviceNumber(), dev.getDeviceType());
+                                    CapacitorFragment capacitorFragment = new CapacitorFragment(mainContext, CableMoreInfoDialog.this, networkId, voltage, dev.getDeviceNumber(), String.valueOf(dev.getDeviceType()));
                                     adapter.addFragment(capacitorFragment, "Capacitor");
                                     insertedDevices.put("Capacitor", 17);
                                     hasChanges = true;
                                 }
                             } else if ("Fuse".equalsIgnoreCase(type) || "14".equals(type)) {
                                 if (!adapter.hasFragmentWithTitle("Fuse")) {
-                                    FuseFragment fuseFragment = new FuseFragment(mainContext, CableMoreInfoDialog.this, networkId, voltage, dev.getDeviceNumber(), dev.getDeviceType(), isSxstDevice, sxstId);
+                                    FuseFragment fuseFragment = new FuseFragment(mainContext, CableMoreInfoDialog.this, networkId, voltage, dev.getDeviceNumber(), String.valueOf(dev.getDeviceType()), isSxstDevice, sxstId);
                                     adapter.addFragment(fuseFragment, "Fuse");
                                     insertedDevices.put("Fuse", 14);
                                     hasChanges = true;
@@ -894,7 +886,7 @@ public class CableMoreInfoDialog extends Dialog implements SectionCallBack {
                             } else if ("SpotLoad".equalsIgnoreCase(type) || "20".equals(type)) {
                                 if (!adapter.hasFragmentWithTitle("SpotLoad Three Phase") && !adapter.hasFragmentWithTitle("SpotLoad By Phase")) {
                                     String ph = !TextUtils.isEmpty(phase) ? phase : "7";
-                                    SpotLoadFragment spotLoadFragment = new SpotLoadFragment(mainContext, CableMoreInfoDialog.this, networkId, voltage, dev.getDeviceNumber(), dev.getDeviceType(), isSxstDevice, sxstId);
+                                    SpotLoadFragment spotLoadFragment = new SpotLoadFragment(mainContext, CableMoreInfoDialog.this, networkId, voltage, dev.getDeviceNumber(), String.valueOf(dev.getDeviceType()), isSxstDevice, sxstId);
                                     if ("7".equals(ph)) {
                                         adapter.addFragment(spotLoadFragment, "SpotLoad Three Phase");
                                         insertedDevices.put("SpotLoad", 20);
@@ -906,14 +898,14 @@ public class CableMoreInfoDialog extends Dialog implements SectionCallBack {
                                 }
                             } else if ("Switch".equalsIgnoreCase(type) || "13".equals(type)) {
                                 if (!adapter.hasFragmentWithTitle("Switch")) {
-                                    SwitchFragment switchFragment = new SwitchFragment(mainContext, CableMoreInfoDialog.this, networkId, voltage, dev.getDeviceNumber(), dev.getDeviceType(), isSxstDevice, sxstId);
+                                    SwitchFragment switchFragment = new SwitchFragment(mainContext, CableMoreInfoDialog.this, networkId, voltage, dev.getDeviceNumber(), String.valueOf(dev.getDeviceType()), isSxstDevice, sxstId);
                                     adapter.addFragment(switchFragment, "Switch");
                                     insertedDevices.put("Switch", 13);
                                     hasChanges = true;
                                 }
                             } else if ("Transformer".equalsIgnoreCase(type) || "5".equals(type)) {
                                 if (!adapter.hasFragmentWithTitle("Transformer")) {
-                                    TransformerFragment transformerFragment = new TransformerFragment(mainContext, CableMoreInfoDialog.this, networkId, voltage, dev.getDeviceNumber(), dev.getDeviceType(), isSxstDevice, sxstId);
+                                    TransformerFragment transformerFragment = new TransformerFragment(mainContext, CableMoreInfoDialog.this, networkId, voltage, dev.getDeviceNumber(), String.valueOf(dev.getDeviceType()), isSxstDevice, sxstId);
                                     adapter.addFragment(transformerFragment, "Transformer");
                                     insertedDevices.put("Transformer", 5);
                                     hasChanges = true;
@@ -938,7 +930,7 @@ public class CableMoreInfoDialog extends Dialog implements SectionCallBack {
 
 
             @Override
-            public void onFailure(@NonNull Call<ConnectedDevicesModel> call, @NonNull Throwable t) {
+            public void onFailure(@NonNull Call<FindDeviceModel> call, @NonNull Throwable t) {
                 Log.d("ConnectedDevices", "failure: " + t.getLocalizedMessage());
             }
         });

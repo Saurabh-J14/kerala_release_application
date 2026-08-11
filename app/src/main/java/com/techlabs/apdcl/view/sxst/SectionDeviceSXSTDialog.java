@@ -861,7 +861,7 @@ public class SectionDeviceSXSTDialog extends Dialog {
             }
 
         } catch (Exception e) {
-            Log.d("Exception", Objects.requireNonNull(e.getLocalizedMessage()));
+            Log.d("Exception", String.valueOf(e.getLocalizedMessage()));
         }
     }
 
@@ -889,7 +889,7 @@ public class SectionDeviceSXSTDialog extends Dialog {
                         getSectionDeviceData();
                     }
                 } catch (Exception e) {
-                    Log.d("Exception", Objects.requireNonNull(e.getLocalizedMessage()));
+                    Log.d("Exception", String.valueOf(e.getLocalizedMessage()));
                 }
             } else {
                 if (binding != null) {
@@ -943,7 +943,7 @@ public class SectionDeviceSXSTDialog extends Dialog {
                         getSectionDeviceData();
                     }
                 } catch (Exception e) {
-                    Log.d("Exception", Objects.requireNonNull(e.getLocalizedMessage()));
+                    Log.d("Exception", String.valueOf(e.getLocalizedMessage()));
                 }
             } else {
                 if (binding != null) {
@@ -975,7 +975,7 @@ public class SectionDeviceSXSTDialog extends Dialog {
                         getSectionDeviceData();
                     }
                 } catch (Exception e) {
-                    Log.d("Exception", Objects.requireNonNull(e.getLocalizedMessage()));
+                    Log.d("Exception", String.valueOf(e.getLocalizedMessage()));
                 }
             } else {
                 if (binding != null) {
@@ -1007,7 +1007,7 @@ public class SectionDeviceSXSTDialog extends Dialog {
                         getSectionDeviceData();
                     }
                 } catch (Exception e) {
-                    Log.d("Exception", Objects.requireNonNull(e.getLocalizedMessage()));
+                    Log.d("Exception", String.valueOf(e.getLocalizedMessage()));
                 }
             } else {
                 if (binding != null) {
@@ -1038,7 +1038,7 @@ public class SectionDeviceSXSTDialog extends Dialog {
                         getSectionDeviceData();
                     }
                 } catch (Exception e) {
-                    Log.d("Exception", Objects.requireNonNull(e.getLocalizedMessage()));
+                    Log.d("Exception", String.valueOf(e.getLocalizedMessage()));
                 }
             } else {
                 if (binding != null) {
@@ -1069,7 +1069,7 @@ public class SectionDeviceSXSTDialog extends Dialog {
                         getSectionDeviceData();
                     }
                 } catch (Exception e) {
-                    Log.d("Exception", Objects.requireNonNull(e.getLocalizedMessage()));
+                    Log.d("Exception", String.valueOf(e.getLocalizedMessage()));
                 }
             } else {
                 if (binding != null) {
@@ -1116,7 +1116,7 @@ public class SectionDeviceSXSTDialog extends Dialog {
                         getSectionDeviceData();
                     }
                 } catch (Exception e) {
-                    Log.d("Exception", Objects.requireNonNull(e.getLocalizedMessage()));
+                    Log.d("Exception", String.valueOf(e.getLocalizedMessage()));
                 }
             } else {
                 if (binding != null) {
@@ -1302,7 +1302,7 @@ public class SectionDeviceSXSTDialog extends Dialog {
                     }
                 }
             } catch (Exception e) {
-                Log.d("Exception", Objects.requireNonNull(e.getLocalizedMessage()));
+                Log.d("Exception", String.valueOf(e.getLocalizedMessage()));
             }
         } else {
             Snackbar.make(binding.getRoot(), "Some Required Field Empty!", Snackbar.LENGTH_SHORT).show();

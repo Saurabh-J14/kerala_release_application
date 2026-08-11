@@ -21,7 +21,7 @@ import com.techlabs.apdcl.view.activity.MapActivity;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
+import java.util.Locale;
 
 public class NewConnectionAdapter extends RecyclerView.Adapter<NewConnectionAdapter.ViewHolder> {
 
@@ -59,12 +59,13 @@ public class NewConnectionAdapter extends RecyclerView.Adapter<NewConnectionAdap
     @SuppressLint("NotifyDataSetChanged")
     public void filter(String text) {
         list.clear();
-        if (text.isEmpty()) {
+        if (text == null || text.trim().isEmpty()) {
             list.addAll(updateList);
         } else {
-            text = text.toLowerCase();
+            String query = text.trim().toLowerCase(Locale.US);
             for (NewConnectionModel.Output item : updateList) {
-                if (item.getApplicationID().contains(text)) {
+                String applicationId = item.getApplicationID();
+                if (applicationId != null && applicationId.toLowerCase(Locale.US).contains(query)) {
                     list.add(item);
                 }
             }
@@ -129,15 +130,17 @@ public class NewConnectionAdapter extends RecyclerView.Adapter<NewConnectionAdap
                 }
 
                 if (item.getRecomndPhase() != null && !item.getRecomndPhase().isEmpty()) {
-                    if (item.getRecomndPhase() == "7") {
+                    if (item.getRecomndPhase().equals("7")) {
                         binding.newConnectionTitleLayout.recomndPhase.setText("ABC");
-                    } else if (item.getRecomndPhase() == "3") {
+                    } else if (item.getRecomndPhase().equals("3")) {
                         binding.newConnectionTitleLayout.recomndPhase.setText("C");
-                    } else if (item.getRecomndPhase() == "1") {
+                    } else if (item.getRecomndPhase().equals("1")) {
                         binding.newConnectionTitleLayout.recomndPhase.setText("A");
+                    } else {
+                        binding.newConnectionTitleLayout.recomndPhase.setText("");
                     }
                 } else {
-                    binding.newConnectionTitleLayout.nearstConsumerNoTv.setText("");
+                    binding.newConnectionTitleLayout.recomndPhase.setText("");
                 }
 
                 if (item.getRemark() != null && !item.getRemark().isEmpty()) {
@@ -189,15 +192,17 @@ public class NewConnectionAdapter extends RecyclerView.Adapter<NewConnectionAdap
                 }
 
                 if (item.getRecomndPhase() != null && !item.getRecomndPhase().isEmpty()) {
-                    if (item.getRecomndPhase() == "7") {
+                    if (item.getRecomndPhase().equals("7")) {
                         binding.newConnectionContentLayout.recomndPhase.setText("ABC");
-                    } else if (item.getRecomndPhase() == "3") {
+                    } else if (item.getRecomndPhase().equals("3")) {
                         binding.newConnectionContentLayout.recomndPhase.setText("C");
-                    } else if (item.getRecomndPhase() == "1") {
+                    } else if (item.getRecomndPhase().equals("1")) {
                         binding.newConnectionContentLayout.recomndPhase.setText("A");
+                    } else {
+                        binding.newConnectionContentLayout.recomndPhase.setText("");
                     }
                 } else {
-                    binding.newConnectionContentLayout.nearstConsumerNoTv.setText("");
+                    binding.newConnectionContentLayout.recomndPhase.setText("");
                 }
 
                 if (item.getRemark() != null && !item.getRemark().isEmpty()) {
@@ -328,7 +333,7 @@ public class NewConnectionAdapter extends RecyclerView.Adapter<NewConnectionAdap
                 });
 
             } catch (Exception e) {
-                Log.d("Exception: ", Objects.requireNonNull(e.getLocalizedMessage()));
+                Log.d("Exception: ", String.valueOf(e.getLocalizedMessage()));
             }
 
         }

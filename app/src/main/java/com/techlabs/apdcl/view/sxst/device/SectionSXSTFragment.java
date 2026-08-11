@@ -33,8 +33,6 @@ import com.techlabs.apdcl.retrofit.RetrofitClient;
 import org.osmdroid.util.GeoPoint;
 
 import java.util.ArrayList;
-import java.util.List;
-import java.util.Objects;
 
 import retrofit2.Call;
 import retrofit2.Callback;
@@ -136,9 +134,13 @@ public class SectionSXSTFragment extends Fragment {
 
         binding.deviceNumbersEdt.addTextChangedListener(new android.text.TextWatcher() {
             @Override
-            public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+            }
+
             @Override
-            public void onTextChanged(CharSequence s, int start, int before, int count) {}
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+            }
+
             @Override
             public void afterTextChanged(android.text.Editable s) {
                 Args.deviceNumberChanged.setValue(s.toString());
@@ -204,7 +206,7 @@ public class SectionSXSTFragment extends Fragment {
                             binding.equipIdSpinnerBar.setText("DEFAULT");
                         }
                     } catch (Exception e) {
-                        Log.d("Exception", Objects.requireNonNull(e.getLocalizedMessage()));
+                        Log.d("Exception", String.valueOf(e.getLocalizedMessage()));
                     }
                 } else {
                     binding.shimmerLayout.stopShimmer();
