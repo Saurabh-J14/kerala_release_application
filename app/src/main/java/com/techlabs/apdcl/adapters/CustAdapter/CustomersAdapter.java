@@ -289,13 +289,14 @@ public class CustomersAdapter extends RecyclerView.Adapter<CustomersAdapter.Pare
                 JsonObject jsonObject = new JsonObject();
                 jsonObject.addProperty("CustomerNumber", customerKey);
                 if (isSxstMode) {
-                    jsonObject.addProperty("CYMDBNET", prefManager.getDBName());
                     jsonObject.addProperty("DeviceNumber", deviceNumber);
                     jsonObject.addProperty("NetworkId", networkId);
                     jsonObject.addProperty("id", sxstId);
                 } else {
                     jsonObject.addProperty("DeviceNumber", deviceNumber);
                     jsonObject.addProperty("NetworkId", networkId);
+                    jsonObject.addProperty("CYMDBNET", prefManager.getDBName());
+                    jsonObject.addProperty("DeviceType", 20);
                 }
                 ApiInterface apiInterface = RetrofitClient.getClient(mainContext).create(ApiInterface.class);
                 Call call = isSxstMode ? apiInterface.deleteSXSTCustomer(jsonObject) : apiInterface.DeleteFeatures(jsonObject);
