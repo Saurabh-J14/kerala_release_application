@@ -90,7 +90,7 @@ public class SwitchFragment extends Fragment {
         binding.switchInfoLayout.setVisibility(View.VISIBLE);
 
         binding.editSwitchLayout.setVisibility(View.GONE);
-        if ((prefManager.getUserType() != null && prefManager.getUserType().contains("Edit")) || isSxstDevice) {
+        if (("NSC".equalsIgnoreCase(prefManager.getEditMode())) || isSxstDevice) {
             binding.aChkBox.setClickable(true);
             binding.bChkBox.setClickable(true);
             binding.cChkBox.setClickable(true);
@@ -137,7 +137,7 @@ public class SwitchFragment extends Fragment {
 
         if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(mainContext)) {
             getSwitchInfo();
-            if (prefManager.getUserType().contains("Edit") || isSxstDevice) {
+            if ("NSC".equalsIgnoreCase(prefManager.getEditMode()) || isSxstDevice) {
                 getEquipment(voltage);
             }
         }
@@ -459,7 +459,7 @@ public class SwitchFragment extends Fragment {
 
             final String finalId = id;
             if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(mainContext)) {
-                if (prefManager.getUserType() != null && prefManager.getUserType().contains("Edit") || isSxstDevice) {
+                if ("NSC".equalsIgnoreCase(prefManager.getEditMode()) || isSxstDevice) {
                     updateDevice(networkId, deviceType, deviceNumber, finalId, statusCode, cymdbnet);
                 }
             }

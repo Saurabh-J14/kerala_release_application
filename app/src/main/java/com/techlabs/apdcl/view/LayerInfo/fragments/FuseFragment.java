@@ -91,7 +91,7 @@ public class FuseFragment extends Fragment {
         binding.breakerInfoLayout.setVisibility(View.VISIBLE);
 
         binding.editFuseLayout.setVisibility(View.GONE);
-        if ((prefManager.getUserType() != null && prefManager.getUserType().contains("Edit")) || isSxstDevice) {
+        if (("NSC".equalsIgnoreCase(prefManager.getEditMode())) || isSxstDevice) {
             binding.aChkBox.setClickable(true);
             binding.bChkBox.setClickable(true);
             binding.cChkBox.setClickable(true);
@@ -138,7 +138,7 @@ public class FuseFragment extends Fragment {
 
         if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(mainContext)) {
             getFuseInfo();
-            if (prefManager.getUserType().contains("Edit") || isSxstDevice) {
+            if ("NSC".equalsIgnoreCase(prefManager.getEditMode()) || isSxstDevice) {
                 getEquipment(voltage);
             }
         }
@@ -445,7 +445,7 @@ public class FuseFragment extends Fragment {
 
             final String finalId = id;
             if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(mainContext)) {
-                if (prefManager.getUserType() != null && prefManager.getUserType().contains("Edit") || isSxstDevice) {
+                if ("NSC".equalsIgnoreCase(prefManager.getEditMode()) || isSxstDevice) {
                     updateDevice(networkId, deviceType, deviceNumber, finalId, statusCode, cymdbnet);
                 }
             }

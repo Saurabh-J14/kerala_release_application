@@ -12569,7 +12569,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                         if (marker == null) {
                             marker = breakerSectionId.get(kmlPlacemark.getExtendedData("SectionId"));
                         }
-                        if (marker != null && (prefManager.getUserType().contains("Edit") || isSxstMode)) {
+                        if (marker != null && ("NSC".equalsIgnoreCase(prefManager.getEditMode()) || isSxstMode)) {
                             DelDevice.put(kmlPlacemark.getExtendedData("DeviceNumber"), marker);
                         }
                         String localVoltage = voltageVal;
@@ -12610,7 +12610,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                         if (marker == null) {
                             marker = twoWindingTransformerSectionId.get(kmlPlacemark.getExtendedData("SectionId"));
                         }
-                        if (marker != null && (prefManager.getUserType().contains("Edit") || isSxstMode)) {
+                        if (marker != null && ("NSC".equalsIgnoreCase(prefManager.getEditMode()) || isSxstMode)) {
                             DelDevice.put(kmlPlacemark.getExtendedData("DeviceNumber"), marker);
                         }
                         String localVoltage = voltageVal;
@@ -12651,7 +12651,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                         if (marker == null) {
                             marker = switchSectionId.get(kmlPlacemark.getExtendedData("SectionId"));
                         }
-                        if (marker != null && (prefManager.getUserType().contains("Edit") || isSxstMode)) {
+                        if (marker != null && ("NSC".equalsIgnoreCase(prefManager.getEditMode()) || isSxstMode)) {
                             DelDevice.put(kmlPlacemark.getExtendedData("DeviceNumber"), marker);
                         }
                         String localVoltage = voltageVal;
@@ -12692,7 +12692,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                         if (marker == null) {
                             marker = fuseSectionId.get(kmlPlacemark.getExtendedData("SectionId"));
                         }
-                        if (marker != null && (prefManager.getUserType().contains("Edit") || isSxstMode)) {
+                        if (marker != null && ("NSC".equalsIgnoreCase(prefManager.getEditMode()) || isSxstMode)) {
                             DelDevice.put(kmlPlacemark.getExtendedData("DeviceNumber"), marker);
                         }
                         String localVoltage = voltageVal;
@@ -12733,7 +12733,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                         if (marker == null) {
                             marker = shuntCapacitorSectionId.get(kmlPlacemark.getExtendedData("SectionId"));
                         }
-                        if (marker != null && (prefManager.getUserType().contains("Edit") || isSxstMode)) {
+                        if (marker != null && ("NSC".equalsIgnoreCase(prefManager.getEditMode()) || isSxstMode)) {
                             DelDevice.put(kmlPlacemark.getExtendedData("DeviceNumber"), marker);
                         }
                         String localVoltage = voltageVal;
@@ -12774,7 +12774,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                         if (marker == null) {
                             marker = spotloadSectionId.get(kmlPlacemark.getExtendedData("SectionId"));
                         }
-                        if (marker != null && (prefManager.getUserType().contains("Edit") || isSxstMode)) {
+                        if (marker != null && ("NSC".equalsIgnoreCase(prefManager.getEditMode()) || isSxstMode)) {
                             DelDevice.put(kmlPlacemark.getExtendedData("DeviceNumber"), marker);
                         }
                         if (Config.isLoadFlow) {
@@ -12810,7 +12810,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                         if (marker == null) {
                             marker = reclosureSectionId.get(kmlPlacemark.getExtendedData("SectionId"));
                         }
-                        if (marker != null && (prefManager.getUserType().contains("Edit") || isSxstMode)) {
+                        if (marker != null && ("NSC".equalsIgnoreCase(prefManager.getEditMode()) || isSxstMode)) {
                             DelDevice.put(kmlPlacemark.getExtendedData("DeviceNumber"), marker);
                         }
                         if (Config.isLoadFlow) {
@@ -12846,7 +12846,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                         if (marker == null) {
                             marker = reactorSectionId.get(kmlPlacemark.getExtendedData("SectionId"));
                         }
-                        if (marker != null && (prefManager.getUserType().contains("Edit") || isSxstMode)) {
+                        if (marker != null && ("NSC".equalsIgnoreCase(prefManager.getEditMode()) || isSxstMode)) {
                             DelDevice.put(kmlPlacemark.getExtendedData("DeviceNumber"), marker);
                         }
                         String localVoltage = voltageVal;
@@ -12887,7 +12887,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                         if (marker == null) {
                             marker = WindSectionId.get(kmlPlacemark.getExtendedData("SectionId"));
                         }
-                        if (marker != null && (prefManager.getUserType().contains("Edit") || isSxstMode)) {
+                        if (marker != null && ("NSC".equalsIgnoreCase(prefManager.getEditMode()) || isSxstMode)) {
                             DelDevice.put(kmlPlacemark.getExtendedData("DeviceNumber"), marker);
                         }
                         String localVoltage = voltageVal;
@@ -12928,7 +12928,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                         if (marker == null) {
                             marker = batterySectionId.get(kmlPlacemark.getExtendedData("SectionId"));
                         }
-                        if (marker != null && (prefManager.getUserType().contains("Edit") || isSxstMode)) {
+                        if (marker != null && ("NSC".equalsIgnoreCase(prefManager.getEditMode()) || isSxstMode)) {
                             DelDevice.put(kmlPlacemark.getExtendedData("DeviceNumber"), marker);
                         }
                         if (Config.isLoadFlow) {
@@ -12964,7 +12964,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                         if (marker == null) {
                             marker = photoVolticSystemSectionId.get(kmlPlacemark.getExtendedData("SectionId"));
                         }
-                        if (marker != null && (prefManager.getUserType().contains("Edit") || isSxstMode)) {
+                        if (marker != null && ("NSC".equalsIgnoreCase(prefManager.getEditMode()) || isSxstMode)) {
                             DelDevice.put(kmlPlacemark.getExtendedData("DeviceNumber"), marker);
                         }
                         if (Config.isLoadFlow) {
@@ -12996,7 +12996,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                         }
                     } else if (devType.equals("1") || devType.equalsIgnoreCase("Overhead") || devType.equalsIgnoreCase("Overhead Line") || devType.equalsIgnoreCase("OverheadLine")) {
                         // Overhead Line
-                        if (prefManager.getUserType().contains("Edit") || isSxstMode) {
+                        if ("NSC".equalsIgnoreCase(prefManager.getEditMode()) || isSxstMode) {
                             DelSectionId = kmlPlacemark.getExtendedData("SectionId");
                             DelDeviceNumber = null;
                             if (DelDevice != null) DelDevice.clear();
@@ -13028,7 +13028,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                         }
                     } else if (devType.equals("2") || devType.equalsIgnoreCase("Cable")) {
                         // Cable
-                        if (prefManager.getUserType().contains("Edit") || isSxstMode) {
+                        if ("NSC".equalsIgnoreCase(prefManager.getEditMode()) || isSxstMode) {
                             DelSectionId = kmlPlacemark.getExtendedData("SectionId");
                             DelDeviceNumber = null;
                             if (DelDevice != null) DelDevice.clear();
@@ -13060,7 +13060,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                         }
                     } else if (devType.equals("24") || devType.equalsIgnoreCase("Unbalanced Line") || devType.equalsIgnoreCase("UnbalancedLine") || devType.equalsIgnoreCase("Unbalanced")) {
                         // Unbalanced Line
-                        if (prefManager.getUserType().contains("Edit") || isSxstMode) {
+                        if ("NSC".equalsIgnoreCase(prefManager.getEditMode()) || isSxstMode) {
                             DelSectionId = kmlPlacemark.getExtendedData("SectionId");
                             DelDeviceNumber = null;
                             if (DelDevice != null) DelDevice.clear();
@@ -15004,7 +15004,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                 Bitmap bitmap = drawableToBitmap(drawable);
                 marker.setIcon(new BitmapDrawable(mapView.getContext().getResources(), bitmap));
 
-                if ((prefManager.getUserType() != null && prefManager.getUserType().contains("Edit")) || isSxstMode) {
+                if (("NSC".equalsIgnoreCase(prefManager.getEditMode())) || isSxstMode) {
                     marker.setDraggable(true);
                 }
 
@@ -15599,7 +15599,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                 Bitmap bitmap = drawableToBitmap(drawable);
                 marker.setIcon(new BitmapDrawable(mapView.getContext().getResources(), changeBgTransparentBitmapColor(bitmap, Color.RED)));
 
-                if (prefManager.getUserType() != null && prefManager.getUserType().contains("Edit")) {
+                if ("NSC".equalsIgnoreCase(prefManager.getEditMode())) {
 //                    marker.setDraggable(true);
                 }
 

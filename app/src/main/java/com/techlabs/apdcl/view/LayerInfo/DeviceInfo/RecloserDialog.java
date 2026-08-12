@@ -95,7 +95,7 @@ public class RecloserDialog extends Dialog {
         binding.headerTitle.setText("Recloser");
         binding.infoTitleTv.setText("Recloser");
 
-        if ((prefManager.getUserType() != null && prefManager.getUserType().contains("Edit")) || isSxstDevice) {
+        if (("NSC".equalsIgnoreCase(prefManager.getEditMode())) || isSxstDevice) {
             binding.editSwitchLayout.setVisibility(View.VISIBLE);
             binding.aChkBox.setClickable(true);
             binding.bChkBox.setClickable(true);
@@ -142,7 +142,7 @@ public class RecloserDialog extends Dialog {
 
         if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(getContext())) {
             getSwitchInfo();
-            if (prefManager.getUserType().contains("Edit") || isSxstDevice) {
+            if ("NSC".equalsIgnoreCase(prefManager.getEditMode()) || isSxstDevice) {
                 getEquipment(voltage);
             }
         } else {
@@ -158,7 +158,7 @@ public class RecloserDialog extends Dialog {
                 public void onClick(View view) {
                     if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(getContext())) {
                         getSwitchInfo();
-                        if (prefManager.getUserType().contains("Edit") || isSxstDevice) {
+                        if ("NSC".equalsIgnoreCase(prefManager.getEditMode()) || isSxstDevice) {
                             getEquipment(voltage);
                         }
                     }
@@ -177,7 +177,7 @@ public class RecloserDialog extends Dialog {
             binding.nodeBtn.setBackground(getContext().getDrawable(R.drawable.background_layout));
             binding.nodeBtn.setTextColor(getContext().getColor(R.color.white));
             binding.switchInfoLayout.setVisibility(View.VISIBLE);
-            if ((prefManager.getUserType() != null && prefManager.getUserType().contains("Edit")) || isSxstDevice) {
+            if (("NSC".equalsIgnoreCase(prefManager.getEditMode())) || isSxstDevice) {
                 binding.editSwitchLayout.setVisibility(View.VISIBLE);
             } else {
                 binding.editSwitchLayout.setVisibility(View.GONE);
@@ -1181,7 +1181,7 @@ public class RecloserDialog extends Dialog {
 
             final String finalId = id;
             if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(mainContext)) {
-                if (prefManager.getUserType() != null && prefManager.getUserType().contains("Edit") || isSxstDevice) {
+                if ("NSC".equalsIgnoreCase(prefManager.getEditMode()) || isSxstDevice) {
                     updateDevice(networkId, deviceType, deviceNumber, finalId, statusCode, cymdbnet);
                 }
             } else {
@@ -1194,7 +1194,7 @@ public class RecloserDialog extends Dialog {
                 lottieAnimationView.playAnimation();
                 retryBtn.setOnClickListener(view -> {
                     if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(mainContext)) {
-                        if (prefManager.getUserType() != null && prefManager.getUserType().contains("Edit")) {
+                        if ("NSC".equalsIgnoreCase(prefManager.getEditMode())) {
                             updateDevice(networkId, deviceType, deviceNumber, finalId, statusCode, cymdbnet);
                         }
                         dialog.dismiss();

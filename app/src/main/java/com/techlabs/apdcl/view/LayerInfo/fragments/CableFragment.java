@@ -133,7 +133,7 @@ public class CableFragment extends Fragment {
             binding.bChkBox.setClickable(true);
             binding.cChkBox.setClickable(true);
 
-            if (prefManager.getUserType() != null && prefManager.getUserType().contains("Edit")) {
+            if ("NSC".equalsIgnoreCase(prefManager.getEditMode())) {
                 binding.editBtnLayout.setVisibility(View.VISIBLE);
             } else {
                 binding.editBtnLayout.setVisibility(View.GONE);
@@ -148,7 +148,7 @@ public class CableFragment extends Fragment {
 
         if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(mainContext)) {
             getCableInfo();
-            if ((prefManager.getUserType() != null && prefManager.getUserType().contains("Edit")) || isSxstDevice) {
+            if (("NSC".equalsIgnoreCase(prefManager.getEditMode())) || isSxstDevice) {
                 getEquipment("Cable", voltage);
             }
         } else {
@@ -189,7 +189,7 @@ public class CableFragment extends Fragment {
             binding.nodeBtn.setTextColor(mainContext.getColor(R.color.black));
         });
 
-        if ((prefManager.getUserType() != null && prefManager.getUserType().contains("Edit")) || isSxstDevice) {
+        if (("NSC".equalsIgnoreCase(prefManager.getEditMode())) || isSxstDevice) {
             binding.SpinnerTvType.setEnabled(true);
             binding.statusSpinnersBar.setEnabled(true);
             binding.cableIdSpinnerBar.setEnabled(true);
@@ -241,7 +241,7 @@ public class CableFragment extends Fragment {
                 deviceType = selectedType.equals("Overhead") ? "2" : "23";
             }
             currentLineId = null;
-            if ((prefManager.getUserType() != null && prefManager.getUserType().contains("Edit")) || isSxstDevice) {
+            if (("NSC".equalsIgnoreCase(prefManager.getEditMode())) || isSxstDevice) {
                 getEquipment(selectedType, voltage);
             }
         });
@@ -628,7 +628,7 @@ public class CableFragment extends Fragment {
 
             final String finalId = id;
             if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(mainContext)) {
-                if (prefManager.getUserType() != null && prefManager.getUserType().contains("Edit") || isSxstDevice) {
+                if ("NSC".equalsIgnoreCase(prefManager.getEditMode()) || isSxstDevice) {
                     if (isTypeChanged) {
                         updateLineType(finalId, newDeviceType, deviceNumber, cymdbnet, statusCode, binding.sectionIdEdt.getText().toString(), phase, "1", lengthValue);
                     } else {
@@ -645,7 +645,7 @@ public class CableFragment extends Fragment {
                 lottieAnimationView.playAnimation();
                 retryBtn.setOnClickListener(view1 -> {
                     if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(mainContext)) {
-                        if (prefManager.getUserType() != null && prefManager.getUserType().contains("Edit")) {
+                        if ("NSC".equalsIgnoreCase(prefManager.getEditMode())) {
                             updateDevice(networkId, deviceType, deviceNumber, finalId, statusCode, cymdbnet);
                         }
                         netErrorDialog.dismiss();
