@@ -582,7 +582,7 @@ public class SectionDeviceSXSTDialog extends Dialog {
                             if (adapter.getTitleList().contains("Section")) {
                                 if (adapter.getItemCount() < 3 && !Objects.equals(adapter.getPageTitle(tabPosition), "Capacitor")) {
                                     menuItem.setChecked(!menuItem.isChecked());
-                                    adapter.addFragment(new CapacitorDialogFragment(networkId, 0, voltage), "Capacitor");
+                                    adapter.addFragment(new CapacitorDialogFragment(networkId, 0, voltage, uploadId), "Capacitor");
                                     binding.viewPager.setAdapter(adapter);
                                     viewPager.requestLayout();
                                     adapter.notifyDataSetChanged();
@@ -592,7 +592,7 @@ public class SectionDeviceSXSTDialog extends Dialog {
                             } else {
                                 if (adapter.getItemCount() < 1) {
                                     menuItem.setChecked(!menuItem.isChecked());
-                                    adapter.addFragment(new CapacitorDialogFragment(networkId, -1, voltage), "Capacitor");
+                                    adapter.addFragment(new CapacitorDialogFragment(networkId, -1, voltage, uploadId), "Capacitor");
                                     binding.viewPager.setAdapter(adapter);
                                     viewPager.requestLayout();
                                     adapter.notifyDataSetChanged();
@@ -1051,18 +1051,21 @@ public class SectionDeviceSXSTDialog extends Dialog {
 
     private void getCapacitorData() {
         Args.getCapacitorParameter().observe((LifecycleOwner) mainContext1, bundle -> {
-            if (bundle != null && bundle.getString("DeviceNumber") != null && bundle.getString("DeviceType") != null && bundle.getString("Location") != null && bundle.getString("Status") != null && bundle.getString("EquipmentID") != null && capacitorObject.isEmpty()) {
+            if (bundle != null && bundle.getString("DeviceNumber") != null && bundle.getString("DeviceType") != null && bundle.getString("Location") != null && bundle.getString("ConnectionStatus") != null && bundle.getString("EquipmentId") != null && capacitorObject.isEmpty()) {
                 try {
                     if (!sectionData.isEmpty()) {
                         capacitorObject.addProperty("DeviceNumber", bundle.getString("DeviceNumber"));
                         capacitorObject.addProperty("DeviceType", bundle.getString("DeviceType"));
                         try {
-                            capacitorObject.addProperty("Location", Integer.parseInt(bundle.getString("Location", "1")));
+                            capacitorObject.addProperty("Length", Integer.parseInt(bundle.getString("Length", "0")));
                         } catch (Exception e) {
-                            capacitorObject.addProperty("Location", 1);
+                            capacitorObject.addProperty("Length", 0);
                         }
-                        capacitorObject.addProperty("Status", bundle.getString("Status"));
-                        capacitorObject.addProperty("EquipmentID", bundle.getString("EquipmentID"));
+
+                        capacitorObject.addProperty("EquipmentId", bundle.getString("EquipmentId"));
+                        capacitorObject.addProperty("ConnectionStatus", bundle.getString("ConnectionStatus"));
+                        capacitorObject.addProperty("Phase", !TextUtils.isEmpty(phase) ? phase : "7");
+                        capacitorObject.addProperty("Location", bundle.getString("Location", "1"));
                         deviceArray.add(capacitorObject);
                         sendData();
                     } else {

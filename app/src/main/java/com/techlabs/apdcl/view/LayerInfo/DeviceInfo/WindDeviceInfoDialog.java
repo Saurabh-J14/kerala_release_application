@@ -374,7 +374,7 @@ public class WindDeviceInfoDialog extends Dialog {
                     }
 
                     if (output.getNumberOfCableInParallel() != null) {
-                        binding.cnbCablePhaseTv.setText(output.getNumberOfCableInParallel() + " runs");
+                        binding.cnbCablePhaseTv.setText(output.getNumberOfCableInParallel());
                     }
 
                     if (output.getOperatingTemperature() != null) {

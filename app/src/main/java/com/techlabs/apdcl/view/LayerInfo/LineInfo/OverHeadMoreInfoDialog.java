@@ -278,7 +278,9 @@ public class OverHeadMoreInfoDialog extends Dialog implements SectionCallBack {
                             return true;
                         } else if (itemId == R.id.shunt_capacitor_menu) {
                             if (adapter.getItemCount() < 5 && !adapter.hasFragmentWithTitle("Capacitor")) {
-                                adapter.addFragment(new CapacitorDialogFragment(networkId, 0, voltage), "Capacitor");
+                                CapacitorDialogFragment capacitorDialogFragment = new CapacitorDialogFragment(networkId, 0, voltage, sxstId);
+                                capacitorDialogFragment.setExistingLine(true);
+                                adapter.addFragment(capacitorDialogFragment, "Capacitor");
                                 insertDevices.put("Capacitor", 17);
                                 insertedDevices.put("Capacitor", 17);
                                 viewPager.setAdapter(adapter);
