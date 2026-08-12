@@ -181,7 +181,7 @@ public class SourceEditSXSTDialog extends Dialog {
                     dismiss();
                 }
             }catch (Exception e){
-                Log.d("Exception", Objects.requireNonNull(e.getLocalizedMessage()));
+                Log.d("Exception", String.valueOf(e.getLocalizedMessage()));
             }
         }
     }

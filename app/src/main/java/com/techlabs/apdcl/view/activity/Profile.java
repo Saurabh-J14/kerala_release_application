@@ -23,7 +23,6 @@ import com.techlabs.apdcl.models.Logout;
 import com.techlabs.apdcl.retrofit.ApiInterface;
 import com.techlabs.apdcl.retrofit.RetrofitClient;
 
-import java.util.Objects;
 
 import retrofit2.Call;
 import retrofit2.Callback;
@@ -40,8 +39,6 @@ public class Profile extends AppCompatActivity {
         binding = ActivityProfileBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
         prefManager = new PrefManager(this);
-
-        // ✅ Single call — clean
         loadProfileData();
 
         binding.btnLogout.setOnClickListener(v -> {
@@ -61,11 +58,9 @@ public class Profile extends AppCompatActivity {
     @SuppressLint("SetTextI18n")
     private void loadProfileData() {
         try {
-            // ✅ Name — from loginModel.getName()
             String name = prefManager.getName();
             binding.profileName.setText((name != null && !name.isBlank()) ? name : "");
 
-            // ✅ UserType | ID — from loginModel.getUsertype() + loginModel.getUsername()
             String userType = prefManager.getUserType();
             String userName = prefManager.getUserName();
             if (userType != null && !userType.isBlank() && userName != null && !userName.isBlank()) {
@@ -76,20 +71,15 @@ public class Profile extends AppCompatActivity {
                 binding.empProfileIdTv.setText("");
             }
 
-            // ✅ Email — from loginModel.getEmail()
             String email = prefManager.getEmail();
             binding.emailTv.setText((email != null && !email.isBlank()) ? email : "");
 
-            // ❌ Mobile — API me nahi hai
             binding.mobileNoTv.setText("");
 
-            // ❌ Place of Work — API me nahi hai
             binding.placeWorkTv.setText("");
 
-            // ❌ Region, Zone, Circle — API me nahi hai
             binding.regionDivisionCircleTv.setText("");
 
-            // ✅ Last Login — from loginModel.getStartTime()
             String lastLogin = prefManager.getLastLogin();
             if (lastLogin != null && !lastLogin.isBlank()) {
                 binding.tvLastLogin.setText(ResponseDataUtils.formatDateTime(lastLogin));
@@ -97,11 +87,10 @@ public class Profile extends AppCompatActivity {
                 binding.tvLastLogin.setText("");
             }
 
-            // ❌ Last Logout — API me nahi hai
             binding.tvLastLogout.setText("");
 
         } catch (Exception e) {
-            Log.d("ProfileException", Objects.requireNonNull(e.getLocalizedMessage()));
+            Log.d("ProfileException", String.valueOf(e.getLocalizedMessage()));
         }
     }
 

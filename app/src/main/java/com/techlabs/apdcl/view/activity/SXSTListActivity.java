@@ -40,7 +40,7 @@ import com.techlabs.apdcl.retrofit.RetrofitClient;
 
 import java.io.File;
 import java.util.List;
-import java.util.Objects;
+import java.util.Locale;
 
 import okhttp3.MediaType;
 import okhttp3.MultipartBody;
@@ -68,11 +68,11 @@ public class SXSTListActivity extends AppCompatActivity implements SwipeRefreshL
     private final ActivityResultLauncher<String> filePickerLauncher =
             registerForActivityResult(new ActivityResultContracts.GetContent(),
                     uri -> {
-                        if (uri == null) return;
+                        if (uri == null || isFinishing() || binding == null || txtFileName == null) return;
 
                         String fileName = getFileName(uri);
 
-                        if (fileName == null || !fileName.toLowerCase().endsWith(".sxst")) {
+                        if (fileName == null || !fileName.toLowerCase(Locale.US).endsWith(".sxst")) {
                             selectedFileUri = null;
                             txtFileName.setText("No file selected");
                             Snackbar.make(binding.getRoot(), "Please select only .sxst file", Snackbar.LENGTH_LONG).show();
@@ -245,6 +245,16 @@ public class SXSTListActivity extends AppCompatActivity implements SwipeRefreshL
             activeSnackbar.dismiss();
         }
 
+        if (uploadDialog != null && uploadDialog.isShowing()) {
+            uploadDialog.dismiss();
+        }
+        uploadDialog = null;
+        layoutUploading = null;
+        txtFileName = null;
+        btnSelect = null;
+        btnUpload = null;
+        btnCancel = null;
+
         if (binding != null) {
             binding.shimmerViewContainer.stopShimmer();
             binding = null;
@@ -284,7 +294,7 @@ public class SXSTListActivity extends AppCompatActivity implements SwipeRefreshL
             }
 
             String fileName = getFileName(selectedFileUri);
-            if (fileName == null || !fileName.toLowerCase().endsWith(".sxst")) {
+            if (fileName == null || !fileName.toLowerCase(Locale.US).endsWith(".sxst")) {
                 Snackbar.make(binding.getRoot(), "Invalid file. Please select a .sxst file.", Snackbar.LENGTH_LONG).show();
                 return;
             }
@@ -292,8 +302,19 @@ public class SXSTListActivity extends AppCompatActivity implements SwipeRefreshL
         });
     }
 
+    private boolean isUploadDialogReady() {
+        return layoutUploading != null
+                && txtFileName != null
+                && btnSelect != null
+                && btnUpload != null
+                && btnCancel != null;
+    }
+
     @SuppressLint("SetTextI18n")
     private void showUploading() {
+        if (!isUploadDialogReady()) {
+            return;
+        }
         layoutUploading.setVisibility(View.VISIBLE);
         btnSelect.setEnabled(false);
         btnUpload.setEnabled(false);
@@ -303,12 +324,16 @@ public class SXSTListActivity extends AppCompatActivity implements SwipeRefreshL
 
     @SuppressLint("SetTextI18n")
     private void hideUploading() {
-        layoutUploading.setVisibility(View.GONE);
-        btnSelect.setEnabled(true);
-        btnUpload.setEnabled(true);
-        btnCancel.setEnabled(true);
-        btnUpload.setText("Upload");
-        uploadDialog.dismiss();
+        if (isUploadDialogReady()) {
+            layoutUploading.setVisibility(View.GONE);
+            btnSelect.setEnabled(true);
+            btnUpload.setEnabled(true);
+            btnCancel.setEnabled(true);
+            btnUpload.setText("Upload");
+        }
+        if (uploadDialog != null && uploadDialog.isShowing() && !isFinishing()) {
+            uploadDialog.dismiss();
+        }
     }
 
     private void openFilePicker() {
@@ -316,18 +341,20 @@ public class SXSTListActivity extends AppCompatActivity implements SwipeRefreshL
     }
 
     private String getFileName(Uri uri) {
-        String result = "";
-        Cursor cursor = getContentResolver().query(uri, null, null, null, null);
+        String result = null;
 
-        if (cursor != null) {
-            int index = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME);
+        try (Cursor cursor = getContentResolver().query(uri, null, null, null, null)) {
+            if (cursor != null && cursor.moveToFirst()) {
+                int index = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME);
+                if (index >= 0 && !cursor.isNull(index)) {
+                    result = cursor.getString(index);
+                }
+            }
+        } catch (Exception e) {
+            Log.d("Exception getFileName: ", String.valueOf(e.getLocalizedMessage()));
+        }
 
-            cursor.moveToFirst();
-
-            result = cursor.getString(index);
-
-            cursor.close();
-        } else {
+        if (result == null || result.trim().isEmpty()) {
             result = uri.getLastPathSegment();
         }
         return result;
@@ -345,6 +372,9 @@ public class SXSTListActivity extends AppCompatActivity implements SwipeRefreshL
                     .enqueue(new Callback<ResponseBody>() {
                         @Override
                         public void onResponse(@NonNull Call<ResponseBody> call, @NonNull Response<ResponseBody> response) {
+                            if (isFinishing() || binding == null) {
+                                return;
+                            }
                             hideUploading();
                             resetUploadDialog();
                             if (response.isSuccessful()) {
@@ -357,6 +387,9 @@ public class SXSTListActivity extends AppCompatActivity implements SwipeRefreshL
 
                         @Override
                         public void onFailure(@NonNull Call<ResponseBody> call, @NonNull Throwable t) {
+                            if (isFinishing() || binding == null) {
+                                return;
+                            }
                             hideUploading();
                             resetUploadDialog();
                             Snackbar.make(binding.getRoot(), getString(R.string.error_msg), Snackbar.LENGTH_LONG).show();
@@ -364,35 +397,29 @@ public class SXSTListActivity extends AppCompatActivity implements SwipeRefreshL
                     });
 
         } catch (Exception e) {
+            Log.d("Exception uploadFile: ", String.valueOf(e.getLocalizedMessage()));
+            if (isFinishing() || binding == null) {
+                return;
+            }
             hideUploading();
-            Log.d("Exception uploadFile: ", Objects.requireNonNull(e.getLocalizedMessage()));
+            resetUploadDialog();
+            Snackbar.make(binding.getRoot(), "Could not read the selected file. Please try again.", Snackbar.LENGTH_LONG).show();
         }
     }
 
     @SuppressLint("SetTextI18n")
     private void resetUploadDialog() {
         selectedFileUri = null;
-        if (txtFileName != null) {
-            txtFileName.setText("No file selected");
-            txtFileName.setTextColor(Color.parseColor("#6B7280"));
+        if (!isUploadDialogReady()) {
+            return;
         }
-
-        if (layoutUploading != null) {
-            layoutUploading.setVisibility(View.GONE);
-        }
-
-        if (btnUpload != null) {
-            btnUpload.setText("Upload");
-            btnUpload.setEnabled(true);
-        }
-
-        if (btnSelect != null) {
-            btnSelect.setEnabled(true);
-        }
-
-        if (btnCancel != null) {
-            btnCancel.setEnabled(true);
-        }
+        txtFileName.setText("No file selected");
+        txtFileName.setTextColor(Color.parseColor("#6B7280"));
+        layoutUploading.setVisibility(View.GONE);
+        btnSelect.setEnabled(true);
+        btnUpload.setEnabled(true);
+        btnUpload.setText("Upload");
+        btnCancel.setEnabled(true);
     }
 
 }

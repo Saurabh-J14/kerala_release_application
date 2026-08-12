@@ -425,5 +425,6 @@
 
     <string name="no_internet_connection">No internet connection. Please try again later.</string>
     <string name="api_key">AIzaSyA9SW4RjNiewL-mH0vRJSGpqqmF0pIWeus</string>
+    <string name="_0_0">0.0</string>
 
 </resources>

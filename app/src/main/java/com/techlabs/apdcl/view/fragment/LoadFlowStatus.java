@@ -89,28 +89,28 @@ public class LoadFlowStatus extends BottomSheetDialogFragment {
                         for (int i = 0; i < newConnectionModel.getOutput().size(); i++) {
                             if (newConnectionModel.getOutput().get(i).getFeederid().contains(networkID.get(0))) {
 
-                                if (newConnectionModel.getOutput().get(i).getApplicationID() != null && !newConnectionModel.getOutput().get(i).getApplicationID().toString().isEmpty()) {
-                                    binding.applicationID.setText(newConnectionModel.getOutput().get(i).getApplicationID().toString());
+                                if (newConnectionModel.getOutput().get(i).getApplicationID() != null && !newConnectionModel.getOutput().get(i).getApplicationID().isEmpty()) {
+                                    binding.applicationID.setText(newConnectionModel.getOutput().get(i).getApplicationID());
                                 }
 
                                 if (newConnectionModel.getOutput().get(i).getDtgisid() != null && !newConnectionModel.getOutput().get(i).getDtgisid().isEmpty()) {
                                     binding.dtId.setText(newConnectionModel.getOutput().get(i).getDtgisid());
                                 }
 
-                                if (newConnectionModel.getOutput().get(i).getBeforePercentageVR() != null && !newConnectionModel.getOutput().get(i).getBeforePercentageVR().toString().isEmpty()) {
-                                    binding.beforeVrPercentage.setText(newConnectionModel.getOutput().get(i).getBeforePercentageVR().toString());
+                                if (newConnectionModel.getOutput().get(i).getBeforePercentageVR() != null && !newConnectionModel.getOutput().get(i).getBeforePercentageVR().isEmpty()) {
+                                    binding.beforeVrPercentage.setText(newConnectionModel.getOutput().get(i).getBeforePercentageVR());
                                 }
 
-                                if (newConnectionModel.getOutput().get(i).getAfterPercentageVR() != null && !newConnectionModel.getOutput().get(i).getAfterPercentageVR().toString().isEmpty()) {
-                                    binding.afterVrPercentage.setText(newConnectionModel.getOutput().get(i).getAfterPercentageVR().toString());
+                                if (newConnectionModel.getOutput().get(i).getAfterPercentageVR() != null && !newConnectionModel.getOutput().get(i).getAfterPercentageVR().isEmpty()) {
+                                    binding.afterVrPercentage.setText(newConnectionModel.getOutput().get(i).getAfterPercentageVR());
                                 }
 
-                                if (newConnectionModel.getOutput().get(i).getBeforeDTLoading() != null && !newConnectionModel.getOutput().get(i).getBeforeDTLoading().toString().isEmpty()) {
-                                    binding.beforeDtLoading.setText(newConnectionModel.getOutput().get(i).getBeforeDTLoading().toString());
+                                if (newConnectionModel.getOutput().get(i).getBeforeDTLoading() != null && !newConnectionModel.getOutput().get(i).getBeforeDTLoading().isEmpty()) {
+                                    binding.beforeDtLoading.setText(newConnectionModel.getOutput().get(i).getBeforeDTLoading());
                                 }
 
-                                if (newConnectionModel.getOutput().get(i).getAfterDTLoading() != null && !newConnectionModel.getOutput().get(i).getAfterDTLoading().toString().isEmpty()) {
-                                    binding.afterDtLoading.setText(newConnectionModel.getOutput().get(i).getAfterDTLoading().toString());
+                                if (newConnectionModel.getOutput().get(i).getAfterDTLoading() != null && !newConnectionModel.getOutput().get(i).getAfterDTLoading().isEmpty()) {
+                                    binding.afterDtLoading.setText(newConnectionModel.getOutput().get(i).getAfterDTLoading());
                                 }
 
                                 if (newConnectionModel.getOutput().get(i).getFeasibility() != null && !newConnectionModel.getOutput().get(i).getFeasibility().isEmpty()) {

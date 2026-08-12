@@ -6,20 +6,8 @@ import android.content.Context;
 import android.os.Bundle;
 import android.text.TextUtils;
 import android.util.Log;
-import android.view.MenuItem;
 import android.view.View;
 import android.view.WindowManager;
-import com.techlabs.apdcl.models.ConnectedDevicesModel;
-import com.techlabs.apdcl.retrofit.ApiInterface;
-import com.techlabs.apdcl.retrofit.RetrofitClient;
-import com.airbnb.lottie.LottieAnimationView;
-import android.view.Window;
-import android.widget.Button;
-import com.techlabs.apdcl.Utils.ResponseDataUtils;
-import retrofit2.Call;
-import retrofit2.Callback;
-import retrofit2.Response;
-import retrofit2.Retrofit;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.widget.PopupMenu;
@@ -39,11 +27,14 @@ import com.techlabs.apdcl.Utils.Args;
 import com.techlabs.apdcl.Utils.DefaultCustomer;
 import com.techlabs.apdcl.Utils.ListDataManager;
 import com.techlabs.apdcl.Utils.PrefManager;
+import com.techlabs.apdcl.Utils.ResponseDataUtils;
 import com.techlabs.apdcl.Utils.SectionCallBack;
 import com.techlabs.apdcl.Utils.callback.AddDevice;
 import com.techlabs.apdcl.adapters.DynamicFragmentAdapter;
 import com.techlabs.apdcl.databinding.EditDeviceLayoutBinding;
-import com.techlabs.apdcl.models.ConnectedDevicesModel;
+import com.techlabs.apdcl.models.FindDeviceModel;
+import com.techlabs.apdcl.retrofit.ApiInterface;
+import com.techlabs.apdcl.retrofit.RetrofitClient;
 import com.techlabs.apdcl.view.LayerInfo.fragments.BreakerFragment;
 import com.techlabs.apdcl.view.LayerInfo.fragments.CapacitorFragment;
 import com.techlabs.apdcl.view.LayerInfo.fragments.FuseFragment;
@@ -62,6 +53,11 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Objects;
+
+import retrofit2.Call;
+import retrofit2.Callback;
+import retrofit2.Response;
+import retrofit2.Retrofit;
 
 public class UnbalanceMoreInfoDialog extends Dialog implements SectionCallBack {
 
@@ -120,7 +116,7 @@ public class UnbalanceMoreInfoDialog extends Dialog implements SectionCallBack {
         Args.spotloadParameter.setValue(null);
     }
 
-    @SuppressLint({"UseCompatLoadingForDrawables", "NotifyDataSetChanged"})
+    @SuppressLint({"UseCompatLoadingForDrawables", "NotifyDataSetChanged", "SetTextI18n"})
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -150,25 +146,15 @@ public class UnbalanceMoreInfoDialog extends Dialog implements SectionCallBack {
             if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(mainContext)) {
                 getConnectedDevices();
             } else {
-                final Dialog dialog = new Dialog(mainContext);
-                dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
-                dialog.setContentView(R.layout.no_internet_dialog);
-                Objects.requireNonNull(dialog.getWindow()).setBackgroundDrawable(mainContext.getDrawable(R.drawable.pop_background));
-                LottieAnimationView lottieAnimationView = dialog.findViewById(R.id.animation_view);
-                Button RetryBtn = dialog.findViewById(R.id.btnDialog);
-                lottieAnimationView.playAnimation();
-                RetryBtn.setOnClickListener(view -> {
-                    if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(mainContext)) {
-                        getConnectedDevices();
-                        dialog.dismiss();
+                Snackbar.make(binding.getRoot(), mainContext.getString(R.string.no_internet_connection), Snackbar.LENGTH_INDEFINITE).setAction("Retry", new View.OnClickListener() {
+                    @Override
+                    public void onClick(View v) {
+                        if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(mainContext)) {
+                            getConnectedDevices();
+                        }
                     }
-                });
-                dialog.setCanceledOnTouchOutside(false);
-                dialog.setCancelable(false);
-                dialog.show();
+                }).show();
             }
-
-
 
             binding.addDevice.setVisibility(View.VISIBLE);
             binding.removeDevice.setVisibility(View.INVISIBLE);
@@ -191,10 +177,12 @@ public class UnbalanceMoreInfoDialog extends Dialog implements SectionCallBack {
                 }
 
                 @Override
-                public void onTabUnselected(TabLayout.Tab tab) {}
+                public void onTabUnselected(TabLayout.Tab tab) {
+                }
 
                 @Override
-                public void onTabReselected(TabLayout.Tab tab) {}
+                public void onTabReselected(TabLayout.Tab tab) {
+                }
             });
 
             binding.addDevice.setOnClickListener(v -> {
@@ -305,7 +293,7 @@ public class UnbalanceMoreInfoDialog extends Dialog implements SectionCallBack {
                     });
                     popupMenu.show();
                 } catch (Exception e) {
-                    Log.d("Exception", Objects.requireNonNull(e.getLocalizedMessage()));
+                    Log.d("Exception", String.valueOf(e.getLocalizedMessage()));
                 }
             });
 
@@ -363,7 +351,8 @@ public class UnbalanceMoreInfoDialog extends Dialog implements SectionCallBack {
                         else if (title.equals("Fuse")) Args.setIsFuseValidate(true);
                         else if (title.equals("Breaker")) Args.setISBreakerValidate(true);
                         else if (title.equals("Switch")) Args.setIsSwitchValidate(true);
-                        else if (title.equals("SpotLoad By Phase") || title.equals("SpotLoad Three Phase")) Args.setIsSpotloadValidate(true);
+                        else if (title.equals("SpotLoad By Phase") || title.equals("SpotLoad Three Phase"))
+                            Args.setIsSpotloadValidate(true);
                         else if (title.equals("Capacitor")) Args.setIsCapacitorValidate(true);
                     }
                     CheckDetails();
@@ -450,7 +439,7 @@ public class UnbalanceMoreInfoDialog extends Dialog implements SectionCallBack {
                 }
             }
         } catch (Exception e) {
-            Log.d("Exception", Objects.requireNonNull(e.getLocalizedMessage()));
+            Log.d("Exception", String.valueOf(e.getLocalizedMessage()));
         }
     }
 
@@ -496,7 +485,7 @@ public class UnbalanceMoreInfoDialog extends Dialog implements SectionCallBack {
                         getSectionDeviceData();
                     }
                 } catch (Exception e) {
-                    Log.d("Exception", Objects.requireNonNull(e.getLocalizedMessage()));
+                    Log.d("Exception", String.valueOf(e.getLocalizedMessage()));
                 }
             }
         });
@@ -532,7 +521,7 @@ public class UnbalanceMoreInfoDialog extends Dialog implements SectionCallBack {
                         getSectionDeviceData();
                     }
                 } catch (Exception e) {
-                    Log.d("Exception", Objects.requireNonNull(e.getLocalizedMessage()));
+                    Log.d("Exception", String.valueOf(e.getLocalizedMessage()));
                 }
             }
         });
@@ -568,7 +557,7 @@ public class UnbalanceMoreInfoDialog extends Dialog implements SectionCallBack {
                         getSectionDeviceData();
                     }
                 } catch (Exception e) {
-                    Log.d("Exception", Objects.requireNonNull(e.getLocalizedMessage()));
+                    Log.d("Exception", String.valueOf(e.getLocalizedMessage()));
                 }
             }
         });
@@ -600,7 +589,7 @@ public class UnbalanceMoreInfoDialog extends Dialog implements SectionCallBack {
                         getSectionDeviceData();
                     }
                 } catch (Exception e) {
-                    Log.d("Exception", Objects.requireNonNull(e.getLocalizedMessage()));
+                    Log.d("Exception", String.valueOf(e.getLocalizedMessage()));
                 }
             }
         });
@@ -631,7 +620,7 @@ public class UnbalanceMoreInfoDialog extends Dialog implements SectionCallBack {
                         getSectionDeviceData();
                     }
                 } catch (Exception e) {
-                    Log.d("Exception", Objects.requireNonNull(e.getLocalizedMessage()));
+                    Log.d("Exception", String.valueOf(e.getLocalizedMessage()));
                 }
             }
         });
@@ -677,7 +666,7 @@ public class UnbalanceMoreInfoDialog extends Dialog implements SectionCallBack {
                         getSectionDeviceData();
                     }
                 } catch (Exception e) {
-                    Log.d("Exception", Objects.requireNonNull(e.getLocalizedMessage()));
+                    Log.d("Exception", String.valueOf(e.getLocalizedMessage()));
                 }
             }
         });
@@ -745,7 +734,7 @@ public class UnbalanceMoreInfoDialog extends Dialog implements SectionCallBack {
                     }
                 }
             } catch (Exception e) {
-                Log.d("Exception", Objects.requireNonNull(e.getLocalizedMessage()));
+                Log.d("Exception", String.valueOf(e.getLocalizedMessage()));
             }
         }
     }
@@ -865,43 +854,44 @@ public class UnbalanceMoreInfoDialog extends Dialog implements SectionCallBack {
 
         Retrofit retrofit = RetrofitClient.getClient(mainContext);
         ApiInterface apiInterface = retrofit.create(ApiInterface.class);
-        Call<ConnectedDevicesModel> call = isSxstDevice ? apiInterface.getSXSTConnectedDevices(jsonObject1) : apiInterface.getConnectedDevices(jsonObject1);
-        call.enqueue(new Callback<ConnectedDevicesModel>() {
+        Call<FindDeviceModel> call = isSxstDevice ? apiInterface.getSXSTConnectedDevices(jsonObject1) : apiInterface.FindDevice(jsonObject1);
+        call.enqueue(new Callback<FindDeviceModel>() {
             @Override
-            public void onResponse(@NonNull Call<ConnectedDevicesModel> call, @NonNull Response<ConnectedDevicesModel> response) {
+            public void onResponse(@NonNull Call<FindDeviceModel> call, @NonNull Response<FindDeviceModel> response) {
                 if (response.code() == 200 && response.body() != null) {
-                    ConnectedDevicesModel model = response.body();
+                    FindDeviceModel model = response.body();
                     if (model.getOutput() != null) {
                         boolean hasChanges = false;
-                        for (ConnectedDevicesModel.Output dev : model.getOutput()) {
-                            String type = dev.getDeviceType();
+                        for (FindDeviceModel.Output dev : model.getOutput()) {
+                            String type = String.valueOf(dev.getDeviceType());
                             if (type == null || "Cable".equalsIgnoreCase(type) || "1".equals(type) || "Overhead".equalsIgnoreCase(type) || "2".equals(type) || "UnbalanceOverhead".equalsIgnoreCase(type) || "17".equals(type)) {
                                 continue;
                             }
                             int locVal = 0;
                             try {
                                 if (dev.getLocation() != null) {
-                                    locVal = Integer.parseInt(dev.getLocation());
+                                    locVal = dev.getLocation();
                                 }
-                            } catch (NumberFormatException ignored) {}
+                            } catch (NumberFormatException ignored) {
+                            }
 
                             if ("Breaker".equalsIgnoreCase(type) || "8".equals(type)) {
                                 if (!adapter.hasFragmentWithTitle("Breaker")) {
-                                    BreakerFragment breakerFragment = new BreakerFragment(mainContext, UnbalanceMoreInfoDialog.this, networkId, voltage, dev.getDeviceNumber(), dev.getDeviceType(), isSxstDevice, sxstId);
+                                    BreakerFragment breakerFragment = new BreakerFragment(mainContext, UnbalanceMoreInfoDialog.this, networkId, voltage, dev.getDeviceNumber(), String.valueOf(dev.getDeviceType()), isSxstDevice, sxstId);
                                     adapter.addFragment(breakerFragment, "Breaker");
                                     insertedDevices.put("Breaker", 8);
                                     hasChanges = true;
                                 }
                             } else if ("ShuntCapacitor".equalsIgnoreCase(type) || "Capacitor".equalsIgnoreCase(type) || "17".equals(type)) {
                                 if (!adapter.hasFragmentWithTitle("Capacitor")) {
-                                    CapacitorFragment capacitorFragment = new CapacitorFragment(mainContext, UnbalanceMoreInfoDialog.this, networkId, voltage, dev.getDeviceNumber(), dev.getDeviceType());
+                                    CapacitorFragment capacitorFragment = new CapacitorFragment(mainContext, UnbalanceMoreInfoDialog.this, networkId, voltage, dev.getDeviceNumber(), String.valueOf(dev.getDeviceType()));
                                     adapter.addFragment(capacitorFragment, "Capacitor");
                                     insertedDevices.put("Capacitor", 17);
                                     hasChanges = true;
                                 }
                             } else if ("Fuse".equalsIgnoreCase(type) || "14".equals(type)) {
                                 if (!adapter.hasFragmentWithTitle("Fuse")) {
-                                    FuseFragment fuseFragment = new FuseFragment(mainContext, UnbalanceMoreInfoDialog.this, networkId, voltage, dev.getDeviceNumber(), dev.getDeviceType(), isSxstDevice, sxstId);
+                                    FuseFragment fuseFragment = new FuseFragment(mainContext, UnbalanceMoreInfoDialog.this, networkId, voltage, dev.getDeviceNumber(), String.valueOf(dev.getDeviceType()), isSxstDevice, sxstId);
                                     adapter.addFragment(fuseFragment, "Fuse");
                                     insertedDevices.put("Fuse", 14);
                                     hasChanges = true;
@@ -909,7 +899,7 @@ public class UnbalanceMoreInfoDialog extends Dialog implements SectionCallBack {
                             } else if ("SpotLoad".equalsIgnoreCase(type) || "20".equals(type)) {
                                 if (!adapter.hasFragmentWithTitle("SpotLoad Three Phase") && !adapter.hasFragmentWithTitle("SpotLoad By Phase")) {
                                     String ph = !TextUtils.isEmpty(phase) ? phase : "7";
-                                    SpotLoadFragment spotLoadFragment = new SpotLoadFragment(mainContext, UnbalanceMoreInfoDialog.this, networkId, voltage, dev.getDeviceNumber(), dev.getDeviceType(), isSxstDevice, sxstId);
+                                    SpotLoadFragment spotLoadFragment = new SpotLoadFragment(mainContext, UnbalanceMoreInfoDialog.this, networkId, voltage, dev.getDeviceNumber(), String.valueOf(dev.getDeviceType()), isSxstDevice, sxstId);
                                     if ("7".equals(ph)) {
                                         adapter.addFragment(spotLoadFragment, "SpotLoad Three Phase");
                                         insertedDevices.put("SpotLoad", 20);
@@ -921,14 +911,14 @@ public class UnbalanceMoreInfoDialog extends Dialog implements SectionCallBack {
                                 }
                             } else if ("Switch".equalsIgnoreCase(type) || "13".equals(type)) {
                                 if (!adapter.hasFragmentWithTitle("Switch")) {
-                                    SwitchFragment switchFragment = new SwitchFragment(mainContext, UnbalanceMoreInfoDialog.this, networkId, voltage, dev.getDeviceNumber(), dev.getDeviceType(), isSxstDevice, sxstId);
+                                    SwitchFragment switchFragment = new SwitchFragment(mainContext, UnbalanceMoreInfoDialog.this, networkId, voltage, dev.getDeviceNumber(), String.valueOf(dev.getDeviceType()), isSxstDevice, sxstId);
                                     adapter.addFragment(switchFragment, "Switch");
                                     insertedDevices.put("Switch", 13);
                                     hasChanges = true;
                                 }
                             } else if ("Transformer".equalsIgnoreCase(type) || "5".equals(type)) {
                                 if (!adapter.hasFragmentWithTitle("Transformer")) {
-                                    TransformerFragment transformerFragment = new TransformerFragment(mainContext, UnbalanceMoreInfoDialog.this, networkId, voltage, dev.getDeviceNumber(), dev.getDeviceType(), isSxstDevice, sxstId);
+                                    TransformerFragment transformerFragment = new TransformerFragment(mainContext, UnbalanceMoreInfoDialog.this, networkId, voltage, dev.getDeviceNumber(), String.valueOf(dev.getDeviceType()), isSxstDevice, sxstId);
                                     adapter.addFragment(transformerFragment, "Transformer");
                                     insertedDevices.put("Transformer", 5);
                                     hasChanges = true;
@@ -953,7 +943,7 @@ public class UnbalanceMoreInfoDialog extends Dialog implements SectionCallBack {
 
 
             @Override
-            public void onFailure(@NonNull Call<ConnectedDevicesModel> call, @NonNull Throwable t) {
+            public void onFailure(@NonNull Call<FindDeviceModel> call, @NonNull Throwable t) {
                 Log.d("ConnectedDevices", "failure: " + t.getLocalizedMessage());
             }
         });

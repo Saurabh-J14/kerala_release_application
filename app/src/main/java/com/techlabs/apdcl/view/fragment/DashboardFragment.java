@@ -71,11 +71,9 @@ public class DashboardFragment extends Fragment {
         MenuItem featuresItem = binding.toolbar.getMenu().findItem(R.id.menu_features);
         MenuItem surveyItem = binding.toolbar.getMenu().findItem(R.id.menu_survey);
         MenuItem sxstItem = binding.toolbar.getMenu().findItem(R.id.menu_sxst);
-        if (prefManager.getUserType().equalsIgnoreCase("Admin") || prefManager.getUserType().equalsIgnoreCase("Edit")) {
-            binding.toolbar.getMenu().getItem(1).setVisible(true);
-        } else {
-            binding.toolbar.getMenu().getItem(1).setVisible(false);
-        }
+        // Every menu item stays visible for all user types (defaults come from dashboard_menu.xml).
+        // Do not hide items by index here - getItem(index) previously hid "Features" by mistake.
+        // Edit-only gating for New Connection lives in DropDownActivity's nav_nsc menu.
 
         if (featuresItem != null && featuresItem.getIcon() != null) {
             featuresItem.getIcon().setTint(getResources().getColor(R.color.white));
