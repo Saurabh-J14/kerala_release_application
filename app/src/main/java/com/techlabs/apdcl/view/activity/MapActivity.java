@@ -92,6 +92,7 @@ import com.techlabs.apdcl.Utils.PrefManager;
 import com.techlabs.apdcl.Utils.ProgressBarLayout;
 import com.techlabs.apdcl.Utils.ResponseDataUtils;
 import com.techlabs.apdcl.Utils.ShortCircuitArgument;
+import com.techlabs.apdcl.Utils.TracingAnimator;
 import com.techlabs.apdcl.Utils.UTMConversion;
 import com.techlabs.apdcl.Utils.UTMConverter;
 import com.techlabs.apdcl.Utils.callback.AddDevice;
@@ -332,6 +333,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
     private PrefManager prefManager;
     private final List<GeoPoint> newConnectionGeoPoint = new ArrayList<>();
     private Boolean isTracing = false;
+    private TracingAnimator tracingAnimator;
     private Intent intent;
     private ProgressBarLayout progressBarLayout;
     private int overVolatgeCount;
@@ -432,6 +434,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
         progressBarLayout.startAnimation(200);
         progressBarLayout.setVisibility(GONE);
         prefManager = new PrefManager(MapActivity.this);
+        tracingAnimator = new TracingAnimator(binding.map);
 
         Config.isLoadFlow = false;
         Config.isShortCircuit = false;
@@ -2826,6 +2829,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
 
     @Override
     protected void onDestroy() {
+        if (tracingAnimator != null) tracingAnimator.stop();
         super.onDestroy();
         if (progressBarLayout != null) {
             progressBarLayout.stopAnimation();
@@ -5320,6 +5324,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
     }
 
     private void ReSetColor() {
+        if (tracingAnimator != null) tracingAnimator.stop();
         if (Config.isLoadFlow) {
             isTracing = false;
             if (cablePolylines != null && !cablePolylines.isEmpty()) {
@@ -10110,7 +10115,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
         @Override
         protected void onPreExecute() {
             super.onPreExecute();
-            progressBarLayout.setVisibility(VISIBLE);
+            progressBarLayout.setVisibility(View.VISIBLE);
         }
 
         @SuppressLint("WrongThread")
@@ -10770,18 +10775,6 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
 
                     for (int i = 0; i < tracing.getOutput().size(); i++) {
 
-                        if (cableSectionId.get(tracing.getOutput().get(i)) != null) {
-                            Objects.requireNonNull(cableSectionId.get(tracing.getOutput().get(i))).setColor(Color.GREEN);
-                        }
-
-                        if (OhSectionId.get(tracing.getOutput().get(i)) != null) {
-                            Objects.requireNonNull(OhSectionId.get(tracing.getOutput().get(i))).setColor(Color.GREEN);
-                        }
-
-                        if (unBalancedSectionIds.get(tracing.getOutput().get(i)) != null) {
-                            Objects.requireNonNull(unBalancedSectionIds.get(tracing.getOutput().get(i))).setColor(Color.GREEN);
-                        }
-
                         if (breakerSectionId.get(tracing.getOutput().get(i)) != null) {
                             @SuppressLint("UseCompatLoadingForDrawables") Drawable drawable = getResources().getDrawable(R.drawable.breaker);
                             Bitmap bitmap = drawableToBitmap(drawable);
@@ -10830,17 +10823,11 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                             }
                         }
 
-                        if (!secNodeSectionId.isEmpty()) {
-                            if (secNodeSectionId.get(tracing.getOutput().get(i)) != null) {
-                                Objects.requireNonNull(secNodeSectionId.get(tracing.getOutput().get(i))).getPaint().setColor(Color.GREEN);
-                            }
-                        }
-
                     }
                 }
 
             } catch (Exception e) {
-                Log.d("Exception", String.valueOf(e.getLocalizedMessage()));
+                Log.d("Exception", Objects.requireNonNull(e.getLocalizedMessage()));
             }
             return null;
         }
@@ -10848,7 +10835,16 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
         @Override
         protected void onPostExecute(String s) {
             super.onPostExecute(s);
-            progressBarLayout.setVisibility(GONE);
+            progressBarLayout.setVisibility(View.GONE);
+            if (tracing != null && tracing.getOutput() != null && !tracing.getOutput().isEmpty() && tracingAnimator != null) {
+                tracingAnimator.start(tracing.getOutput(), secId -> {
+                    Polyline p = cableSectionId.get(secId);
+                    if (p == null) p = OhSectionId.get(secId);
+                    if (p == null) p = unBalancedSectionIds.get(secId);
+                    if (p == null) p = secNodeSectionId.get(secId);
+                    return p;
+                });
+            }
             binding.map.invalidate();
         }
 

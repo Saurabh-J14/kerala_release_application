@@ -299,7 +299,7 @@ public class CustomersAdapter extends RecyclerView.Adapter<CustomersAdapter.Pare
                     jsonObject.addProperty("DeviceType", 20);
                 }
                 ApiInterface apiInterface = RetrofitClient.getClient(mainContext).create(ApiInterface.class);
-                Call call = isSxstMode ? apiInterface.deleteSXSTCustomer(jsonObject) : apiInterface.DeleteFeatures(jsonObject);
+                Call call = isSxstMode ? apiInterface.deleteSXSTDevice(jsonObject) : apiInterface.DeleteFeatures(jsonObject);
                 final int index = removeIndex;
                 call.enqueue(new Callback() {
                     @Override
