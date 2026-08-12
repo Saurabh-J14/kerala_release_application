@@ -99,7 +99,7 @@ public class BreakerFragment extends Fragment {
         binding.breakerInfoLayout.setVisibility(View.VISIBLE);
 
         binding.editBreakerLayout.setVisibility(View.GONE);
-        if ((prefManager.getUserType() != null && prefManager.getUserType().contains("Edit")) || isSxstDevice) {
+        if (("NSC".equalsIgnoreCase(prefManager.getEditMode())) || isSxstDevice) {
             binding.aChkBox.setClickable(true);
             binding.bChkBox.setClickable(true);
             binding.cChkBox.setClickable(true);
@@ -146,7 +146,7 @@ public class BreakerFragment extends Fragment {
 
         if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(mainContext)) {
             getBreakerInfo();
-            if (prefManager.getUserType().contains("Edit") || isSxstDevice) {
+            if ("NSC".equalsIgnoreCase(prefManager.getEditMode()) || isSxstDevice) {
                 getEquipment(voltage);
             }
         }
@@ -485,7 +485,7 @@ public class BreakerFragment extends Fragment {
 
             final String finalId = id;
             if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(mainContext)) {
-                if (prefManager.getUserType() != null && prefManager.getUserType().contains("Edit") || isSxstDevice) {
+                if ("NSC".equalsIgnoreCase(prefManager.getEditMode()) || isSxstDevice) {
                     updateDevice(networkId, deviceType, deviceNumber, finalId, statusCode, cymdbnet);
                 }
             }

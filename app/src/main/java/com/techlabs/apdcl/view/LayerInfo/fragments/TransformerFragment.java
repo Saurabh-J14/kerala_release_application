@@ -91,7 +91,7 @@ public class TransformerFragment extends Fragment {
         binding.meterLayout.setVisibility(View.GONE);
 
         binding.editTransformerLayout.setVisibility(View.GONE);
-        if ((prefManager.getUserType() != null && prefManager.getUserType().contains("Edit")) || isSxstDevice) {
+        if (("NSC".equalsIgnoreCase(prefManager.getEditMode())) || isSxstDevice) {
             binding.aChkBox.setClickable(true);
             binding.bChkBox.setClickable(true);
             binding.cChkBox.setClickable(true);
@@ -138,7 +138,7 @@ public class TransformerFragment extends Fragment {
 
         if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(mainContext)) {
             getTransformerDetails();
-            if (prefManager.getUserType().contains("Edit") || isSxstDevice) {
+            if ("NSC".equalsIgnoreCase(prefManager.getEditMode()) || isSxstDevice) {
                 getAllEquipment(voltage);
             }
         }
@@ -552,7 +552,7 @@ public class TransformerFragment extends Fragment {
 
             final String finalId = id;
             if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(mainContext)) {
-                if (prefManager.getUserType() != null && prefManager.getUserType().contains("Edit") || isSxstDevice) {
+                if ("NSC".equalsIgnoreCase(prefManager.getEditMode()) || isSxstDevice) {
                     updateDevice(networkId, deviceType, deviceNumber, finalId, statusCode, cymdbnet);
                 }
             }

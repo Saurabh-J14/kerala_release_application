@@ -92,7 +92,7 @@ public class BreakerDialog extends Dialog {
         binding.nodeBtn.setTextColor(getContext().getColor(R.color.white));
         binding.breakerInfoLayout.setVisibility(View.VISIBLE);
 
-        if ((prefManager.getUserType() != null && prefManager.getUserType().contains("Edit")) || isSxstDevice) {
+        if (("NSC".equalsIgnoreCase(prefManager.getEditMode())) || isSxstDevice) {
             binding.editBreakerLayout.setVisibility(View.VISIBLE);
             binding.aChkBox.setClickable(true);
             binding.bChkBox.setClickable(true);
@@ -141,7 +141,7 @@ public class BreakerDialog extends Dialog {
 
         if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(getContext())) {
             getBreakerInfo();
-            if (prefManager.getUserType().contains("Edit") || isSxstDevice) {
+            if ("NSC".equalsIgnoreCase(prefManager.getEditMode()) || isSxstDevice) {
                 getEquipment(voltage);
             }
         }
@@ -154,7 +154,7 @@ public class BreakerDialog extends Dialog {
             binding.nodeBtn.setBackground(getContext().getDrawable(R.drawable.background_layout));
             binding.nodeBtn.setTextColor(getContext().getColor(R.color.white));
             binding.breakerInfoLayout.setVisibility(View.VISIBLE);
-            if ((prefManager.getUserType() != null && prefManager.getUserType().contains("Edit")) || isSxstDevice) {
+            if (("NSC".equalsIgnoreCase(prefManager.getEditMode())) || isSxstDevice) {
                 binding.editBreakerLayout.setVisibility(View.VISIBLE);
             } else {
                 binding.editBreakerLayout.setVisibility(View.GONE);
@@ -1380,7 +1380,7 @@ public class BreakerDialog extends Dialog {
 
             final String finalId = id;
             if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(mainContext)) {
-                if (prefManager.getUserType() != null && prefManager.getUserType().contains("Edit") || isSxstDevice) {
+                if ("NSC".equalsIgnoreCase(prefManager.getEditMode()) || isSxstDevice) {
                     updateDevice(networkId, deviceType, deviceNumber, finalId, statusCode, cymdbnet);
                 }
             } else {
@@ -1393,7 +1393,7 @@ public class BreakerDialog extends Dialog {
                 lottieAnimationView.playAnimation();
                 retryBtn.setOnClickListener(view -> {
                     if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(mainContext)) {
-                        if (prefManager.getUserType() != null && prefManager.getUserType().contains("Edit")) {
+                        if ("NSC".equalsIgnoreCase(prefManager.getEditMode())) {
                             updateDevice(networkId, deviceType, deviceNumber, finalId, statusCode, cymdbnet);
                         }
                         dialog.dismiss();

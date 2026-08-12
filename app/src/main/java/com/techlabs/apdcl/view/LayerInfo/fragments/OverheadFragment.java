@@ -134,7 +134,7 @@ public class OverheadFragment extends Fragment {
             binding.bChkBox.setClickable(true);
             binding.cChkBox.setClickable(true);
 
-            if (prefManager.getUserType() != null && prefManager.getUserType().contains("Edit")) {
+            if ("NSC".equalsIgnoreCase(prefManager.getEditMode())) {
                 binding.editBtnLayout.setVisibility(View.VISIBLE);
             } else {
                 binding.editBtnLayout.setVisibility(View.GONE);
@@ -171,7 +171,7 @@ public class OverheadFragment extends Fragment {
 
         if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(mainContext)) {
             getOverheadInfo();
-            if ((prefManager.getUserType() != null && prefManager.getUserType().contains("Edit")) || isSxstDevice) {
+            if (("NSC".equalsIgnoreCase(prefManager.getEditMode())) || isSxstDevice) {
                 getEquipment("Overhead", voltage);
             }
         } else {
@@ -214,7 +214,7 @@ public class OverheadFragment extends Fragment {
             binding.nodeBtn.setTextColor(mainContext.getColor(R.color.black));
         });
 
-        if ((prefManager.getUserType() != null && prefManager.getUserType().contains("Edit")) || isSxstDevice) {
+        if (("NSC".equalsIgnoreCase(prefManager.getEditMode())) || isSxstDevice) {
             binding.aChkBox.setClickable(true);
             binding.bChkBox.setClickable(true);
             binding.cChkBox.setClickable(true);
@@ -251,7 +251,7 @@ public class OverheadFragment extends Fragment {
                 deviceType = selectedType.equals("Overhead") ? "2" : "23";
             }
             currentLineId = null;
-            if ((prefManager.getUserType() != null && prefManager.getUserType().contains("Edit")) || isSxstDevice) {
+            if (("NSC".equalsIgnoreCase(prefManager.getEditMode())) || isSxstDevice) {
                 getEquipment(selectedType, voltage);
             }
         });
@@ -615,7 +615,7 @@ public class OverheadFragment extends Fragment {
             final String finalLengthValue = lengthValue;
             final String finalId = id;
             if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(mainContext)) {
-                if (prefManager.getUserType() != null && prefManager.getUserType().contains("Edit") || isSxstDevice) {
+                if ("NSC".equalsIgnoreCase(prefManager.getEditMode()) || isSxstDevice) {
                     if (isTypeChanged) {
                         updateLineType(finalId, finalNewDeviceType, deviceNumber, cymdbnet, statusCode, binding.sectionIdEdt.getText().toString(), "1", "1", finalLengthValue);
                     } else {
@@ -632,7 +632,7 @@ public class OverheadFragment extends Fragment {
                 lottieAnimationView.playAnimation();
                 retryBtn.setOnClickListener(view1 -> {
                     if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(mainContext)) {
-                        if (prefManager.getUserType() != null && prefManager.getUserType().contains("Edit")) {
+                        if ("NSC".equalsIgnoreCase(prefManager.getEditMode())) {
                             if (isTypeChanged) {
                                 updateLineType(finalId, finalNewDeviceType, deviceNumber, cymdbnet, statusCode, binding.sectionIdEdt.getText().toString(), "1", "1", finalLengthValue);
                             } else {

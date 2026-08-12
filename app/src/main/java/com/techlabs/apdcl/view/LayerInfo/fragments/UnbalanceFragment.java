@@ -137,7 +137,7 @@ public class UnbalanceFragment extends Fragment {
             binding.bPhase.setClickable(true);
             binding.cPhase.setClickable(true);
 
-            if (prefManager.getUserType() != null && prefManager.getUserType().contains("Edit")) {
+            if ("NSC".equalsIgnoreCase(prefManager.getEditMode())) {
                 binding.editUnbalnceLayout.setVisibility(View.VISIBLE);
             } else {
                 binding.editUnbalnceLayout.setVisibility(View.GONE);
@@ -152,7 +152,7 @@ public class UnbalanceFragment extends Fragment {
 
         if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(mainContext)) {
             getUnbalancedInfo();
-            if ((prefManager.getUserType() != null && prefManager.getUserType().contains("Edit")) || isSxstDevice) {
+            if (("NSC".equalsIgnoreCase(prefManager.getEditMode())) || isSxstDevice) {
                 getEquipment("UnbalanceOverhead", voltage);
             }
         } else {
@@ -195,7 +195,7 @@ public class UnbalanceFragment extends Fragment {
             binding.nodesTvBtn.setTextColor(mainContext.getColor(R.color.black));
         });
 
-        if ((prefManager.getUserType() != null && prefManager.getUserType().contains("Edit")) || isSxstDevice) {
+        if (("NSC".equalsIgnoreCase(prefManager.getEditMode())) || isSxstDevice) {
             binding.typeSpinnertv.setEnabled(true);
             binding.statusTv.setEnabled(true);
             binding.unbalanceLineIdTv.setEnabled(true);
@@ -237,7 +237,7 @@ public class UnbalanceFragment extends Fragment {
                 deviceType = selectedType.equals("Overhead") ? "2" : "23";
             }
             currentLineId = null;
-            if ((prefManager.getUserType() != null && prefManager.getUserType().contains("Edit")) || isSxstDevice) {
+            if (("NSC".equalsIgnoreCase(prefManager.getEditMode())) || isSxstDevice) {
                 getEquipment(selectedType, voltage);
             }
         });
@@ -599,7 +599,7 @@ public class UnbalanceFragment extends Fragment {
             final String finalLengthValue = lengthValue;
             final String finalId = id;
             if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(mainContext)) {
-                if (prefManager.getUserType() != null && prefManager.getUserType().contains("Edit") || isSxstDevice) {
+                if ("NSC".equalsIgnoreCase(prefManager.getEditMode()) || isSxstDevice) {
                     if (isTypeChanged) {
                         updateLineType(finalId, finalNewDeviceType, deviceNumber, cymdbnet, statusCode, binding.sectionTv.getText().toString(), "1", "1", finalLengthValue);
                     } else {
@@ -616,7 +616,7 @@ public class UnbalanceFragment extends Fragment {
                 lottieAnimationView.playAnimation();
                 retryBtn.setOnClickListener(view1 -> {
                     if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(mainContext)) {
-                        if (prefManager.getUserType() != null && prefManager.getUserType().contains("Edit")) {
+                        if ("NSC".equalsIgnoreCase(prefManager.getEditMode())) {
                             if (isTypeChanged) {
                                 updateLineType(finalId, finalNewDeviceType, deviceNumber, cymdbnet, statusCode, binding.sectionTv.getText().toString(), "1", "1", finalLengthValue);
                             } else {
