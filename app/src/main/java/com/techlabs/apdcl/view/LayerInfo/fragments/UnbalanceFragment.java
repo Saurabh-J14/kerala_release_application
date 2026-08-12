@@ -209,6 +209,9 @@ public class UnbalanceFragment extends Fragment {
         binding.statusTv.setOnClickListener(v -> binding.statusTv.showDropDown());
         binding.unbalanceLineIdTv.setThreshold(0);
         binding.unbalanceLineIdTv.setOnClickListener(v -> binding.unbalanceLineIdTv.showDropDown());
+        binding.unbalanceLineIdTv.setOnItemClickListener((parent, view1, position, id1) -> {
+            currentLineId = parent.getItemAtPosition(position).toString();
+        });
 
         ArrayAdapter<String> typeAdapter = new ArrayAdapter<>(mainContext, R.layout.custom_spinner, typeList);
         typeAdapter.setDropDownViewResource(R.layout.custom_spinner);
@@ -350,7 +353,7 @@ public class UnbalanceFragment extends Fragment {
                                 binding.lengthTv.setText(unbalanced.getOutput().getLength().toString() + " " + "m");
                             }
 
-                            String retrievedLineId = null;
+                            /*String retrievedLineId = null;
                             if (unbalanced.getOutput().getLineId() != null && !unbalanced.getOutput().getLineId().isEmpty() && !unbalanced.getOutput().getLineId().equals("null")) {
                                 retrievedLineId = unbalanced.getOutput().getLineId();
                             } else if (unbalanced.getOutput().getEquipmentId() != null && !unbalanced.getOutput().getEquipmentId().isEmpty() && !unbalanced.getOutput().getEquipmentId().equals("null")) {
@@ -362,6 +365,12 @@ public class UnbalanceFragment extends Fragment {
                                 binding.unbalanceLineIdTv.setText(retrievedLineId, false);
                             } else {
                                 currentLineId = "DEFAULT";
+                            }*/
+                            if (unbalanced.getOutput().getLineId() != null && !unbalanced.getOutput().getLineId().isEmpty() && !unbalanced.getOutput().getLineId().equals("null")) {
+                                currentLineId = unbalanced.getOutput().getLineId();
+                                binding.unbalanceLineIdTv.setText(currentLineId, false);
+                            } else {
+                                currentLineId = "Undefined";
                             }
 
                             if (unbalanced.getOutput().getFromNodeId() != null && !unbalanced.getOutput().getFromNodeId().equals("null")) {
@@ -472,17 +481,13 @@ public class UnbalanceFragment extends Fragment {
                         }
 
                         if (equipmentId != null && !equipmentId.isEmpty()) {
-                            binding.unbalanceLineIdTv.setText("", false);
                             ArrayAdapter<String> idAdapter = new ArrayAdapter<>(mainContext, R.layout.custom_spinner, equipmentId);
                             idAdapter.setDropDownViewResource(R.layout.custom_spinner);
                             binding.unbalanceLineIdTv.setAdapter(idAdapter);
                             binding.unbalanceLineIdTv.setThreshold(0);
-                            if (currentLineId != null && !currentLineId.isEmpty() && idAdapter.getPosition(currentLineId) != -1) {
+                            if (currentLineId != null && !currentLineId.isEmpty() && !currentLineId.equalsIgnoreCase("null") && !currentLineId.equalsIgnoreCase("DEFAULT") && !currentLineId.equalsIgnoreCase("Undefined")) {
                                 binding.unbalanceLineIdTv.setText(currentLineId, false);
-                            } else {
-                                binding.unbalanceLineIdTv.setText(equipmentId.get(0), false);
                             }
-                            idAdapter.notifyDataSetChanged();
                         } else {
                             unBalanceIdList = currentLineId != null ? new String[]{currentLineId} : new String[]{"DEFAULT"};
                             ArrayAdapter<String> idAdapter = new ArrayAdapter<>(mainContext, R.layout.custom_spinner, unBalanceIdList);

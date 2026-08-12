@@ -151,6 +151,9 @@ public class OverheadFragment extends Fragment {
         binding.overheadStatus.setOnClickListener(v -> binding.overheadStatus.showDropDown());
         binding.overHeadLineId.setThreshold(0);
         binding.overHeadLineId.setOnClickListener(v -> binding.overHeadLineId.showDropDown());
+        binding.overHeadLineId.setOnItemClickListener((parent, view1, position, id1) -> {
+            currentLineId = parent.getItemAtPosition(position).toString();
+        });
 
         ArrayAdapter<String> typeAdapter = new ArrayAdapter<>(mainContext, R.layout.custom_spinner, typeList);
         typeAdapter.setDropDownViewResource(R.layout.custom_spinner);
@@ -361,12 +364,12 @@ public class OverheadFragment extends Fragment {
                                 binding.overheadStatus.setText("Connected", false);
                             }
 
-                            if (overhead.getOutput().getLineId() != null && !overhead.getOutput().getLineId().isEmpty() && !overhead.getOutput().getLineId().equals("null")) {
-                                currentLineId = overhead.getOutput().getLineId();
-                                binding.overHeadLineId.setText(overhead.getOutput().getLineId(), false);
-                            } else {
-                                currentLineId = "Undefined";
-                            }
+                             if (overhead.getOutput().getLineId() != null && !overhead.getOutput().getLineId().isEmpty() && !overhead.getOutput().getLineId().equals("null")) {
+                                 currentLineId = overhead.getOutput().getLineId();
+                                 binding.overHeadLineId.setText(currentLineId, false);
+                             } else {
+                                 currentLineId = "Undefined";
+                             }
 
                             if (overhead.getOutput().getNominalRating() != null && !overhead.getOutput().getNominalRating().toString().isEmpty() && !overhead.getOutput().getNominalRating().equals("null")) {
                                 binding.ohNominalRating.setText(overhead.getOutput().getNominalRating().toString() + " " + "A");
@@ -493,17 +496,13 @@ public class OverheadFragment extends Fragment {
                         }
 
                         if (equipmentId != null && !equipmentId.isEmpty()) {
-                            binding.overHeadLineId.setText("", false);
                             ArrayAdapter<String> idAdapter = new ArrayAdapter<>(mainContext, R.layout.custom_spinner, equipmentId);
                             idAdapter.setDropDownViewResource(R.layout.custom_spinner);
                             binding.overHeadLineId.setAdapter(idAdapter);
                             binding.overHeadLineId.setThreshold(0);
-                            if (currentLineId != null && !currentLineId.isEmpty() && idAdapter.getPosition(currentLineId) != -1) {
+                            if (currentLineId != null && !currentLineId.isEmpty() && !currentLineId.equalsIgnoreCase("null") && !currentLineId.equalsIgnoreCase("Undefined")) {
                                 binding.overHeadLineId.setText(currentLineId, false);
-                            } else {
-                                binding.overHeadLineId.setText(equipmentId.get(0), false);
                             }
-                            idAdapter.notifyDataSetChanged();
                         } else {
                             overHeadIdList = currentLineId != null ? new String[]{currentLineId} : new String[]{"Undefined"};
                             ArrayAdapter<String> idAdapter = new ArrayAdapter<>(mainContext, R.layout.custom_spinner, overHeadIdList);

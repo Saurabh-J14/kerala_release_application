@@ -213,6 +213,9 @@ public class CableFragment extends Fragment {
         binding.statusSpinnersBar.setOnClickListener(v -> binding.statusSpinnersBar.showDropDown());
         binding.cableIdSpinnerBar.setThreshold(0);
         binding.cableIdSpinnerBar.setOnClickListener(v -> binding.cableIdSpinnerBar.showDropDown());
+        binding.cableIdSpinnerBar.setOnItemClickListener((parent, view1, position, id1) -> {
+            currentLineId = parent.getItemAtPosition(position).toString();
+        });
 
         ArrayAdapter<String> typeAdapter = new ArrayAdapter<>(mainContext, R.layout.custom_spinner, typeList);
         typeAdapter.setDropDownViewResource(R.layout.custom_spinner);
@@ -355,7 +358,7 @@ public class CableFragment extends Fragment {
 
                             if (cable.getOutput().getCableId() != null && !cable.getOutput().getCableId().isEmpty() && !cable.getOutput().getCableId().equals("null")) {
                                 currentLineId = cable.getOutput().getCableId();
-                                binding.cableIdSpinnerBar.setText(cable.getOutput().getCableId(), false);
+                                binding.cableIdSpinnerBar.setText(currentLineId, false);
                             } else {
                                 currentLineId = "Undefined";
                             }
@@ -511,17 +514,13 @@ public class CableFragment extends Fragment {
                         }
 
                         if (equipmentId != null && !equipmentId.isEmpty()) {
-                            binding.cableIdSpinnerBar.setText("", false);
                             ArrayAdapter<String> idAdapter = new ArrayAdapter<>(mainContext, R.layout.custom_spinner, equipmentId);
                             idAdapter.setDropDownViewResource(R.layout.custom_spinner);
                             binding.cableIdSpinnerBar.setAdapter(idAdapter);
                             binding.cableIdSpinnerBar.setThreshold(0);
-                            if (currentLineId != null && !currentLineId.isEmpty() && idAdapter.getPosition(currentLineId) != -1) {
+                            if (currentLineId != null && !currentLineId.isEmpty() && !currentLineId.equalsIgnoreCase("null") && !currentLineId.equalsIgnoreCase("Undefined")) {
                                 binding.cableIdSpinnerBar.setText(currentLineId, false);
-                            } else {
-                                binding.cableIdSpinnerBar.setText(equipmentId.get(0), false);
                             }
-                            idAdapter.notifyDataSetChanged();
                         } else {
                             cableIdList = currentLineId != null ? new String[]{currentLineId} : new String[]{"Undefined"};
                             ArrayAdapter<String> idAdapter = new ArrayAdapter<>(mainContext, R.layout.custom_spinner, cableIdList);
