@@ -1,21 +1,18 @@
 package com.techlabs.apdcl.adapters.CustAdapter;
 
-import static android.view.View.GONE;
-import static android.view.View.VISIBLE;
-
 import android.annotation.SuppressLint;
+import android.app.AlertDialog;
 import android.app.ProgressDialog;
 import android.content.Context;
 import android.text.Editable;
+import android.text.InputType;
 import android.text.TextWatcher;
 import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.Toast;
-import android.app.AlertDialog;
-import android.text.InputType;
 import android.widget.EditText;
+import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
@@ -24,8 +21,10 @@ import com.google.gson.JsonObject;
 import com.techlabs.apdcl.Utils.OnCustomer;
 import com.techlabs.apdcl.Utils.PrefManager;
 import com.techlabs.apdcl.adapters.DisplayItem;
-import com.techlabs.apdcl.databinding.CustomersLayoutBinding;
 import com.techlabs.apdcl.databinding.ChildRowLayoutBinding;
+import com.techlabs.apdcl.databinding.CustomersLayoutBinding;
+import com.techlabs.apdcl.models.DeleteFeature;
+import com.techlabs.apdcl.models.del.DeleteModel;
 import com.techlabs.apdcl.models.device.SpotLoad;
 import com.techlabs.apdcl.retrofit.ApiInterface;
 import com.techlabs.apdcl.retrofit.RetrofitClient;
@@ -286,44 +285,76 @@ public class CustomersAdapter extends RecyclerView.Adapter<CustomersAdapter.Pare
                 }
             }
             if (removeIndex != -1) {
-                JsonObject jsonObject = new JsonObject();
-                jsonObject.addProperty("CustomerNumber", customerKey);
                 if (isSxstMode) {
+                    JsonObject jsonObject = new JsonObject();
+                    jsonObject.addProperty("CustomerNumber", customerKey);
                     jsonObject.addProperty("CYMDBNET", prefManager.getDBName());
-                    jsonObject.addProperty("DeviceNumber", deviceNumber);
+                    jsonObject.addProperty("DeviceNumber", Integer.parseInt(deviceNumber));
                     jsonObject.addProperty("NetworkId", networkId);
                     jsonObject.addProperty("id", sxstId);
+                    ApiInterface apiInterface = RetrofitClient.getClient(mainContext).create(ApiInterface.class);
+                    Call<DeleteFeature> call = apiInterface.deleteSXSTDevice(jsonObject);
+                    final int index = removeIndex;
+                    call.enqueue(new Callback() {
+                        @SuppressLint("NotifyDataSetChanged")
+                        @Override
+                        public void onResponse(@NonNull Call call, @NonNull Response response) {
+                            if (response.code() == 200) {
+                                progressDialog.dismiss();
+                                if (index < customerDataList.size()) {
+                                    customerDataList.remove(index);
+                                    customerCommonDataMap.remove(customerKey);
+                                    customerChildMap.remove(customerKey);
+                                    selectedCustomerMap.remove(customerKey);
+                                    notifyDataSetChanged();
+                                }
+                                return;
+                            }
+                            Toast.makeText(mainContext, "Unable to delete customer (" + response.code() + ")", Toast.LENGTH_SHORT).show();
+                        }
+
+                        @Override
+                        public void onFailure(@NonNull Call call, @NonNull Throwable t) {
+                            progressDialog.dismiss();
+                            Log.d("DeleteFeature", "failure=" + t.getLocalizedMessage(), t);
+                            Toast.makeText(mainContext, t.getLocalizedMessage(), Toast.LENGTH_SHORT).show();
+                        }
+                    });
                 } else {
+                    JsonObject jsonObject = new JsonObject();
+                    jsonObject.addProperty("CustomerNumber", customerKey);
                     jsonObject.addProperty("DeviceNumber", deviceNumber);
                     jsonObject.addProperty("NetworkId", networkId);
-                }
-                ApiInterface apiInterface = RetrofitClient.getClient(mainContext).create(ApiInterface.class);
-                Call call = isSxstMode ? apiInterface.deleteSXSTCustomer(jsonObject) : apiInterface.DeleteFeatures(jsonObject);
-                final int index = removeIndex;
-                call.enqueue(new Callback() {
-                    @Override
-                    public void onResponse(@NonNull Call call, @NonNull Response response) {
-                        if (response.code() == 200) {
-                            progressDialog.dismiss();
-                            if (index >= 0 && index < customerDataList.size()) {
-                                customerDataList.remove(index);
-                                customerCommonDataMap.remove(customerKey);
-                                customerChildMap.remove(customerKey);
-                                selectedCustomerMap.remove(customerKey);
-                                notifyDataSetChanged();
+                    ApiInterface apiInterface = RetrofitClient.getClient(mainContext).create(ApiInterface.class);
+                    Call<DeleteModel> call = apiInterface.DeleteFeatures(jsonObject);
+                    final int index = removeIndex;
+                    call.enqueue(new Callback() {
+                        @SuppressLint("NotifyDataSetChanged")
+                        @Override
+                        public void onResponse(@NonNull Call call, @NonNull Response response) {
+                            if (response.code() == 200) {
+                                progressDialog.dismiss();
+                                if (index < customerDataList.size()) {
+                                    customerDataList.remove(index);
+                                    customerCommonDataMap.remove(customerKey);
+                                    customerChildMap.remove(customerKey);
+                                    selectedCustomerMap.remove(customerKey);
+                                    notifyDataSetChanged();
+                                }
+                                return;
                             }
-                            return;
+                            Toast.makeText(mainContext, "Unable to delete customer (" + response.code() + ")", Toast.LENGTH_SHORT).show();
                         }
-                        Toast.makeText(mainContext, "Unable to delete customer (" + response.code() + ")", Toast.LENGTH_SHORT).show();
-                    }
 
-                    @Override
-                    public void onFailure(@NonNull Call call, @NonNull Throwable t) {
-                        progressDialog.dismiss();
-                        Log.d("DeleteFeature", "failure=" + t.getLocalizedMessage(), t);
-                        Toast.makeText(mainContext, t.getLocalizedMessage(), Toast.LENGTH_SHORT).show();
-                    }
-                });
+                        @Override
+                        public void onFailure(@NonNull Call call, @NonNull Throwable t) {
+                            progressDialog.dismiss();
+                            Log.d("DeleteFeature", "failure=" + t.getLocalizedMessage(), t);
+                            Toast.makeText(mainContext, t.getLocalizedMessage(), Toast.LENGTH_SHORT).show();
+                        }
+                    });
+                }
+
             }
         }
         return true;
@@ -349,6 +380,7 @@ public class CustomersAdapter extends RecyclerView.Adapter<CustomersAdapter.Pare
         }
         return childItems;
     }
+
     public static class ParentViewHolder extends RecyclerView.ViewHolder {
         private final CustomersLayoutBinding binding;
         private final Map<String, CustomerCommonData> customerCommonDataMap;
@@ -356,9 +388,9 @@ public class CustomersAdapter extends RecyclerView.Adapter<CustomersAdapter.Pare
         private final Map<String, java.lang.Boolean> selectedCustomerMap;
 
         public ParentViewHolder(@NonNull CustomersLayoutBinding binding,
-                                 Map<String, CustomerCommonData> customerCommonDataMap,
-                                 Map<String, List<DisplayItem>> customerChildMap,
-                                 Map<String, java.lang.Boolean> selectedCustomerMap) {
+                                Map<String, CustomerCommonData> customerCommonDataMap,
+                                Map<String, List<DisplayItem>> customerChildMap,
+                                Map<String, java.lang.Boolean> selectedCustomerMap) {
             super(binding.getRoot());
             this.binding = binding;
             this.customerCommonDataMap = customerCommonDataMap;
@@ -634,8 +666,13 @@ public class CustomersAdapter extends RecyclerView.Adapter<CustomersAdapter.Pare
             this.listener = listener;
         }
 
-        @Override public void beforeTextChanged(CharSequence s, int a, int b, int c) {}
-        @Override public void afterTextChanged(Editable s) {}
+        @Override
+        public void beforeTextChanged(CharSequence s, int a, int b, int c) {
+        }
+
+        @Override
+        public void afterTextChanged(Editable s) {
+        }
 
         @Override
         public void onTextChanged(CharSequence s, int a, int b, int c) {

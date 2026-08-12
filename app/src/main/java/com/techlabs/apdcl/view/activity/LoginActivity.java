@@ -24,7 +24,6 @@ import com.techlabs.apdcl.models.LoginModel;
 import com.techlabs.apdcl.retrofit.ApiInterface;
 import com.techlabs.apdcl.retrofit.RetrofitClient;
 
-import java.util.Objects;
 
 import retrofit2.Call;
 import retrofit2.Callback;
@@ -146,7 +145,7 @@ public class LoginActivity extends AppCompatActivity {
                             }
                         }
                     } catch (Exception e) {
-                        Log.d("Exception", Objects.requireNonNull(e.getLocalizedMessage()));
+                        Log.d("Exception", String.valueOf(e.getLocalizedMessage()));
                     }
                 } else {
                     binding.mainCard.setVisibility(View.VISIBLE);

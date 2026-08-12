@@ -20,15 +20,24 @@ import android.location.Location;
 import android.net.ConnectivityManager;
 import android.net.NetworkInfo;
 import android.util.Log;
+import android.util.LruCache;
+import android.view.Gravity;
+import android.view.LayoutInflater;
 import android.view.View;
+import android.view.ViewGroup;
 import android.view.Window;
 import android.view.WindowManager;
+import android.view.animation.AlphaAnimation;
+import android.view.animation.Animation;
 import android.view.inputmethod.InputMethodManager;
-import android.util.LruCache;
+import android.widget.FrameLayout;
+import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.coordinatorlayout.widget.CoordinatorLayout;
 import androidx.core.content.res.ResourcesCompat;
 
+import com.google.android.material.snackbar.Snackbar;
 import com.google.gson.JsonObject;
 import com.techlabs.apdcl.R;
 
@@ -414,6 +423,64 @@ public class ResponseDataUtils {
             }
             return 0;
         }
+    }
+
+    public static Snackbar showCustomPillSnackbar(View rootView, String message) {
+
+        // 1. Create a standard Snackbar
+        Snackbar snackbar = Snackbar.make(rootView, "", Snackbar.LENGTH_INDEFINITE);
+        ViewGroup snackbarView = (ViewGroup) snackbar.getView();
+
+        // 2. Force the Snackbar container to shrink and center
+        ViewGroup.LayoutParams layoutParams = snackbarView.getLayoutParams();
+        if (layoutParams instanceof CoordinatorLayout.LayoutParams) {
+            CoordinatorLayout.LayoutParams params = (CoordinatorLayout.LayoutParams) layoutParams;
+            params.width = ViewGroup.LayoutParams.WRAP_CONTENT;
+            params.gravity = Gravity.CENTER_HORIZONTAL | Gravity.BOTTOM;
+            params.setMargins(0, 0, 0, 100);
+            snackbarView.setLayoutParams(params);
+        } else if (layoutParams instanceof FrameLayout.LayoutParams) {
+            FrameLayout.LayoutParams params = (FrameLayout.LayoutParams) layoutParams;
+            params.width = ViewGroup.LayoutParams.WRAP_CONTENT;
+            params.gravity = Gravity.CENTER_HORIZONTAL | Gravity.BOTTOM;
+            params.setMargins(0, 0, 0, 100);
+            snackbarView.setLayoutParams(params);
+        }
+
+        // 3. Hide the default Snackbar background and text
+        snackbarView.setBackgroundColor(Color.TRANSPARENT);
+        snackbarView.setPadding(0, 0, 0, 0);
+        TextView defaultText = snackbarView.findViewById(com.google.android.material.R.id.snackbar_text);
+        if (defaultText != null) {
+            defaultText.setVisibility(View.INVISIBLE);
+        }
+
+        // 4. Inflate our custom pill layout
+        LayoutInflater inflater = LayoutInflater.from(rootView.getContext());
+        View customView = inflater.inflate(R.layout.layout_custom_snackbar, null);
+
+       /* // 5. Set the custom message dynamically
+        TextView customText = customView.findViewById(R.id.custom_snackbar_text);
+        if (customText != null && message != null) {
+            customText.setText(message);
+        }*/
+
+        // 6. Find the dot view and apply the blink animation
+        View blinkingDot = customView.findViewById(R.id.blinking_dot);
+        if (blinkingDot != null) {
+            Animation blinkAnimation = new AlphaAnimation(0.1f, 1.0f);
+            blinkAnimation.setDuration(600);
+            blinkAnimation.setRepeatMode(Animation.REVERSE);
+            blinkAnimation.setRepeatCount(Animation.INFINITE);
+            blinkingDot.startAnimation(blinkAnimation);
+        }
+
+        // 7. Add custom view to the Snackbar and show it
+        snackbarView.addView(customView, 0);
+        snackbar.show();
+
+        // 8. Return the snackbar so it can be closed later!
+        return snackbar;
     }
 
 }

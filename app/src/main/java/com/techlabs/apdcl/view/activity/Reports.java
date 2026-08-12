@@ -404,7 +404,7 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
                 }
 
             } catch (Exception e) {
-                Log.d("Exception", Objects.requireNonNull(e.getLocalizedMessage()));
+                Log.d("Exception", String.valueOf(e.getLocalizedMessage()));
             }
         });*/
 
@@ -495,7 +495,7 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
                     }
 
                 } catch (Exception e) {
-                    Log.d("Exception", Objects.requireNonNull(e.getLocalizedMessage()));
+                    Log.d("Exception", String.valueOf(e.getLocalizedMessage()));
                 }
                 break;
         }
@@ -551,7 +551,7 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
                 });
             }
         } catch (Exception e) {
-            Log.d("Exception", Objects.requireNonNull(e.getLocalizedMessage()));
+            Log.d("Exception", String.valueOf(e.getLocalizedMessage()));
         }
     }
 
@@ -3968,7 +3968,7 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
                                 }
                             }
                         } catch (Exception e) {
-                            Log.d("Exception", Objects.requireNonNull(e.getLocalizedMessage()));
+                            Log.d("Exception", String.valueOf(e.getLocalizedMessage()));
                         }
                     } else {
                         Snackbar snack = Snackbar.make(findViewById(android.R.id.content), response.message() + " - " + response.code(), Snackbar.LENGTH_LONG);
@@ -4183,7 +4183,7 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
                                 }
                             }
                         } catch (Exception e) {
-                            Log.d("Exception", Objects.requireNonNull(e.getLocalizedMessage()));
+                            Log.d("Exception", String.valueOf(e.getLocalizedMessage()));
                         }
                     } else {
                         Snackbar snack = Snackbar.make(findViewById(android.R.id.content), response.message() + " - " + response.code(), Snackbar.LENGTH_LONG);
@@ -4230,7 +4230,7 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
                                 }
                             }
                         } catch (Exception e) {
-                            Log.d("Exception", Objects.requireNonNull(e.getLocalizedMessage()));
+                            Log.d("Exception", String.valueOf(e.getLocalizedMessage()));
                         }
                     } else {
                         Snackbar snack = Snackbar.make(findViewById(android.R.id.content), response.message() + " - " + response.code(), Snackbar.LENGTH_LONG);
@@ -4277,7 +4277,7 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
                                 }
                             }
                         } catch (Exception e) {
-                            Log.d("Exception", Objects.requireNonNull(e.getLocalizedMessage()));
+                            Log.d("Exception", String.valueOf(e.getLocalizedMessage()));
                         }
 
                     } else {
@@ -4374,7 +4374,7 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
                                 }
                             }
                         } catch (Exception e) {
-                            Log.d("Exception", Objects.requireNonNull(e.getLocalizedMessage()));
+                            Log.d("Exception", String.valueOf(e.getLocalizedMessage()));
                         }
                     } else {
                         Snackbar snack = Snackbar.make(findViewById(android.R.id.content), response.message() + " - " + response.code(), Snackbar.LENGTH_LONG);
@@ -4423,7 +4423,7 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
                                 }
                             }
                         } catch (Exception e) {
-                            Log.d("Exception", Objects.requireNonNull(e.getLocalizedMessage()));
+                            Log.d("Exception", String.valueOf(e.getLocalizedMessage()));
                         }
                     } else {
                         Snackbar snack = Snackbar.make(findViewById(android.R.id.content), response.message() + " - " + response.code(), Snackbar.LENGTH_LONG);
@@ -4471,7 +4471,7 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
                                 }
                             }
                         } catch (Exception e) {
-                            Log.d("Exception", Objects.requireNonNull(e.getLocalizedMessage()));
+                            Log.d("Exception", String.valueOf(e.getLocalizedMessage()));
                         }
                     } else {
                         Snackbar snack = Snackbar.make(findViewById(android.R.id.content), response.message() + " - " + response.code(), Snackbar.LENGTH_LONG);
@@ -4737,7 +4737,7 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
             }
             overLoadTransformerAdapter.filterList(filterdList);
         } catch (Exception e) {
-            Log.d("Exception", Objects.requireNonNull(e.getLocalizedMessage()));
+            Log.d("Exception", String.valueOf(e.getLocalizedMessage()));
         }
     }
 

@@ -3,8 +3,8 @@ package com.techlabs.apdcl.view.newConnection;
 import android.annotation.SuppressLint;
 import android.app.Dialog;
 import android.content.Context;
-import android.os.Handler;
 import android.os.Bundle;
+import android.os.Handler;
 import android.os.Looper;
 import android.text.Html;
 import android.text.TextUtils;
@@ -13,9 +13,7 @@ import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.MenuItem;
 import android.view.View;
-import android.view.Window;
 import android.view.WindowManager;
-import android.widget.Button;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -26,7 +24,6 @@ import androidx.lifecycle.LifecycleOwner;
 import androidx.lifecycle.Observer;
 import androidx.viewpager2.widget.ViewPager2;
 
-import com.airbnb.lottie.LottieAnimationView;
 import com.google.android.material.snackbar.Snackbar;
 import com.google.android.material.tabs.TabLayout;
 import com.google.android.material.tabs.TabLayoutMediator;
@@ -130,28 +127,15 @@ public class SectionDeviceDialog extends Dialog {
         if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(mainContext)) {
             getPhaseStatus("ConnectedPhase", prefManager.getUserType(), nodeIdX, nodeIdY, prefManager.getDBName());
         } else {
-            final Dialog dialog = new Dialog(mainContext);
-            dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
-            dialog.setContentView(R.layout.no_internet_dialog);
-            Objects.requireNonNull(dialog.getWindow()).setBackgroundDrawable(mainContext.getDrawable(R.drawable.pop_background));
-            LottieAnimationView lottieAnimationView = dialog.findViewById(R.id.animation_view);
-            Button RetryBtn = dialog.findViewById(R.id.btnDialog);
-            lottieAnimationView.playAnimation();
-            RetryBtn.setOnClickListener(new View.OnClickListener() {
+            Snackbar.make(binding.getRoot(), mainContext.getString(R.string.no_internet_connection), Snackbar.LENGTH_INDEFINITE).setAction("Retry", new View.OnClickListener() {
                 @Override
-                public void onClick(View view) {
+                public void onClick(View v) {
                     if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(mainContext)) {
                         getPhaseStatus("ConnectedPhase", prefManager.getUserType(), nodeIdX, nodeIdY, prefManager.getDBName());
-                        dialog.dismiss();
                     }
                 }
-            });
-            dialog.setCanceledOnTouchOutside(false);
-            dialog.setCancelable(false);
-            dialog.show();
+            }).show();
         }
-
-//        binding.sectionIdEdt.setText("CA_" + applicationId);
 
         binding.okbtn.setOnClickListener(v -> {
             for (int i = 0; i < adapter.getItemCount(); i++) {
@@ -465,47 +449,6 @@ public class SectionDeviceDialog extends Dialog {
                 binding.sectionIdEdt.setText("SEC_" + applicationId);
             }
 
-            /* if (adapter.getItemCount() > 1 && !adapter.getPageTitle(tabPosition).equals("Section")) {
-                adapter.removeFragment(tabPosition);
-
-                if (adapter.getPageTitle(tabPosition).equals("Transformer")) {
-                    Args.setIsTransformerValidate(false);
-                }
-
-                if (adapter.getPageTitle(tabPosition).equals("SpotLoad By Phase")) {
-                    Args.setIsSpotloadValidate(false);
-                    binding.phaseA.setEnabled(true);
-                    binding.phaseA.setFocusable(true);
-                    binding.phaseA.setClickable(true);
-
-                    binding.phaseB.setEnabled(true);
-                    binding.phaseB.setFocusable(true);
-                    binding.phaseB.setClickable(true);
-
-                    binding.phaseC.setEnabled(true);
-                    binding.phaseC.setFocusable(true);
-                    binding.phaseC.setClickable(true);
-                }
-
-                if (adapter.getPageTitle(tabPosition).equals("SpotLoad Three Phase")) {
-                    Args.setIsSpotloadValidate(false);
-                    binding.phaseA.setEnabled(true);
-                    binding.phaseA.setFocusable(true);
-                    binding.phaseA.setClickable(true);
-
-                    binding.phaseB.setEnabled(true);
-                    binding.phaseB.setFocusable(true);
-                    binding.phaseB.setClickable(true);
-
-                    binding.phaseC.setEnabled(true);
-                    binding.phaseC.setFocusable(true);
-                    binding.phaseC.setClickable(true);
-                }
-
-            } else {
-                Snackbar.make(binding.getRoot(), "Section is required", Snackbar.LENGTH_LONG).show();
-            }*/
-
         });
     }
 
@@ -743,7 +686,7 @@ public class SectionDeviceDialog extends Dialog {
             }
 
         } catch (Exception e) {
-            Log.d("Exception", Objects.requireNonNull(e.getLocalizedMessage()));
+            Log.d("Exception", String.valueOf(e.getLocalizedMessage()));
         }
     }
 
@@ -766,7 +709,7 @@ public class SectionDeviceDialog extends Dialog {
                         getSectionDeviceData();
                     }
                 } catch (Exception e) {
-                    Log.d("Exception", Objects.requireNonNull(e.getLocalizedMessage()));
+                    Log.d("Exception", String.valueOf(e.getLocalizedMessage()));
                 }
             } else {
                 if (binding != null) {
@@ -796,7 +739,7 @@ public class SectionDeviceDialog extends Dialog {
                         getSectionDeviceData();
                     }
                 } catch (Exception e) {
-                    Log.d("Exception", Objects.requireNonNull(e.getLocalizedMessage()));
+                    Log.d("Exception", String.valueOf(e.getLocalizedMessage()));
                 }
             } else {
                 if (binding != null) {
@@ -845,10 +788,10 @@ public class SectionDeviceDialog extends Dialog {
                             getSectionDeviceData();
                         }
                     } catch (Exception e) {
-                        Log.d("Exception", Objects.requireNonNull(e.getLocalizedMessage()));
+                        Log.d("Exception", String.valueOf(e.getLocalizedMessage()));
                     }
                 } else {
-                    if(binding !=null){
+                    if (binding != null) {
                         Snackbar.make(binding.getRoot(), "All filed are required!", Snackbar.LENGTH_LONG).show();
                     }
                 }

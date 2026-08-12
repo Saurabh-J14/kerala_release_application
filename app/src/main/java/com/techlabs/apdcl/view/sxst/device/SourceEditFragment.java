@@ -31,7 +31,6 @@ import com.techlabs.apdcl.view.activity.LoginActivity;
 
 import org.json.JSONObject;
 
-import java.util.Objects;
 
 import retrofit2.Call;
 import retrofit2.Callback;
@@ -77,7 +76,14 @@ public class SourceEditFragment extends Fragment {
             binding.shimmerLayout.stopShimmer();
             binding.shimmerLayout.setVisibility(View.GONE);
             binding.sourceEditLayout.setVisibility(View.VISIBLE);
-            Snackbar.make(binding.getRoot(), "No Internet Connection", Snackbar.LENGTH_LONG).show();
+            Snackbar.make(binding.getRoot(), requireContext().getString(R.string.no_internet_connection), Snackbar.LENGTH_INDEFINITE).setAction("Retry", new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(requireActivity())) {
+                        getDeviceIdEquimpemnt();
+                    }
+                }
+            }).show();
         }
 
         binding.equipmentSpinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
@@ -87,7 +93,14 @@ public class SourceEditFragment extends Fragment {
                 if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(requireActivity())) {
                     getDeviceVoltage(item);
                 } else {
-                    Snackbar.make(binding.getRoot(), "No Internet Connection", Snackbar.LENGTH_LONG).show();
+                    Snackbar.make(binding.getRoot(), requireContext().getString(R.string.no_internet_connection), Snackbar.LENGTH_INDEFINITE).setAction("Retry", new View.OnClickListener() {
+                        @Override
+                        public void onClick(View v) {
+                            if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(requireActivity())) {
+                                getDeviceVoltage(item);
+                            }
+                        }
+                    }).show();
                 }
             }
 
@@ -124,7 +137,7 @@ public class SourceEditFragment extends Fragment {
                             binding.voltageC.setText(voltageModel.getVoltage().toString());
                         }
                     } catch (Exception e) {
-                        Log.d("Exception", Objects.requireNonNull(e.getLocalizedMessage()));
+                        Log.d("Exception", String.valueOf(e.getLocalizedMessage()));
                     }
                 }else if (response.code() == 401){
                     prefManager.setIsUserLogin(false);
@@ -179,7 +192,7 @@ public class SourceEditFragment extends Fragment {
                         ArrayAdapter<String> adapter = new ArrayAdapter<>(requireActivity(), R.layout.custom_spinner, deviceId);
                         binding.equipmentSpinner.setAdapter(adapter);
                     } catch (Exception e) {
-                        Log.d("Exception", Objects.requireNonNull(e.getLocalizedMessage()));
+                        Log.d("Exception", String.valueOf(e.getLocalizedMessage()));
                     }
                 }else if (response.code() == 401){
                     prefManager.setIsUserLogin(false);
@@ -232,7 +245,7 @@ public class SourceEditFragment extends Fragment {
             jsonObject.put("Latitude", binding.latitude.getText().toString());
             jsonObject.put("Longitude", binding.longitude.getText().toString());
         } catch (Exception e) {
-            Log.d("Exception", Objects.requireNonNull(e.getLocalizedMessage()));
+            Log.d("Exception", String.valueOf(e.getLocalizedMessage()));
         }
         return jsonObject;
     }

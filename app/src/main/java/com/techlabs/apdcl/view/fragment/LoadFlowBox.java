@@ -1,7 +1,6 @@
 package com.techlabs.apdcl.view.fragment;
 
 import android.annotation.SuppressLint;
-import android.app.Dialog;
 import android.content.Context;
 import android.graphics.Color;
 import android.os.Bundle;
@@ -9,8 +8,6 @@ import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.view.Window;
-import android.widget.Button;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -18,35 +15,33 @@ import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
 import androidx.fragment.app.FragmentTransaction;
 
-import com.airbnb.lottie.LottieAnimationView;
 import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.android.material.snackbar.Snackbar;
 import com.google.gson.Gson;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.techlabs.apdcl.R;
+import com.techlabs.apdcl.Utils.Config;
 import com.techlabs.apdcl.Utils.PrefManager;
 import com.techlabs.apdcl.Utils.ResponseDataUtils;
-import com.techlabs.apdcl.Utils.Config;
 import com.techlabs.apdcl.databinding.FragmentLoadFlowBoxBinding;
 import com.techlabs.apdcl.models.loadflow.LoadFlowBoxData;
 import com.techlabs.apdcl.retrofit.ApiInterface;
 import com.techlabs.apdcl.retrofit.RetrofitClient;
 
 import java.util.List;
-import java.util.Objects;
 
 import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
 
 public class LoadFlowBox extends Fragment {
-    private Context mContext;
+    private final Context mContext;
     private FragmentLoadFlowBoxBinding binding;
     private String deviceNumber = null;
     private String type = "0";
-    private List<String> list;
-    private String equipId;
+    private final List<String> list;
+    private final String equipId;
     private BottomSheetDialog dialog;
     private PrefManager prefManager;
 
@@ -88,25 +83,14 @@ public class LoadFlowBox extends Fragment {
         if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(mContext)) {
             loadFlowBoxData();
         } else {
-            final Dialog dialog = new Dialog(mContext);
-            dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
-            dialog.setContentView(R.layout.no_internet_dialog);
-            Objects.requireNonNull(dialog.getWindow()).setBackgroundDrawable(getContext().getDrawable(R.drawable.pop_background));
-            LottieAnimationView lottieAnimationView = dialog.findViewById(R.id.animation_view);
-            Button RetryBtn = dialog.findViewById(R.id.btnDialog);
-            lottieAnimationView.playAnimation();
-            RetryBtn.setOnClickListener(new View.OnClickListener() {
+            Snackbar.make(binding.getRoot(), requireContext().getString(R.string.no_internet_connection), Snackbar.LENGTH_INDEFINITE).setAction("Retry", new View.OnClickListener() {
                 @Override
-                public void onClick(View view) {
+                public void onClick(View v) {
                     if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(mContext)) {
                         loadFlowBoxData();
-                        dialog.dismiss();
                     }
                 }
-            });
-            dialog.setCanceledOnTouchOutside(false);
-            dialog.setCancelable(false);
-            dialog.show();
+            }).show();
         }
 
     }
@@ -388,7 +372,7 @@ public class LoadFlowBox extends Fragment {
                             snack.show();
                         }
                     } catch (Exception e) {
-                        Log.d("Exception", Objects.requireNonNull(e.getLocalizedMessage()));
+                        Log.d("Exception", String.valueOf(e.getLocalizedMessage()));
                     }
                 } else {
                     Snackbar snack = Snackbar.make(requireActivity().findViewById(android.R.id.content), response.message() + " - " + response.code(), Snackbar.LENGTH_LONG);

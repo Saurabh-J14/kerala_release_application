@@ -133,10 +133,10 @@ public class SXSTAdapter extends RecyclerView.Adapter<SXSTAdapter.ViewHolder> {
                 binding.deleteBtn.setVisibility(View.VISIBLE);
                 binding.deleteBtn.setEnabled(true);
                 DeleteSXSTModel deleteSXSTModel = response.body();
-                if (deleteSXSTModel != null && "200".equals(deleteSXSTModel.getStatus())) {
+                if (response.isSuccessful() && deleteSXSTModel != null && "200".equals(deleteSXSTModel.getStatus())) {
                     removeItemById(id);
                 } else {
-                    Toast.makeText(context, deleteSXSTModel != null ? response.message() : "Delete failed", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(context, deleteFailedMessage(response, deleteSXSTModel), Toast.LENGTH_SHORT).show();
                 }
             }
 
@@ -148,6 +148,16 @@ public class SXSTAdapter extends RecyclerView.Adapter<SXSTAdapter.ViewHolder> {
                 Toast.makeText(context, context.getString(R.string.error_msg), Toast.LENGTH_SHORT).show();
             }
         });
+    }
+
+    private String deleteFailedMessage(Response<DeleteSXSTModel> response, DeleteSXSTModel body) {
+        if (body != null && body.getOutput() != null && !body.getOutput().trim().isEmpty()) {
+            return body.getOutput().trim();
+        }
+        if (!response.isSuccessful()) {
+            return "Delete failed - " + response.code();
+        }
+        return "Delete failed";
     }
 
     private void removeItemById(String id) {
