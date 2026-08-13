@@ -69,6 +69,8 @@ public class SectionDeviceDialog extends Dialog {
     private final JsonObject sectionData = new JsonObject();
     private final JsonObject sectionObject1 = new JsonObject();
     private final JsonObject transformerObject = new JsonObject();
+    private final JsonObject fuseObject = new JsonObject();
+    private final JsonObject switchObject = new JsonObject();
     private final JsonObject spotLoadObject = new JsonObject();
     private String sectionID;
     private final String applicationId;
@@ -143,6 +145,10 @@ public class SectionDeviceDialog extends Dialog {
                     Args.setNSCSectionValidate(true);
                 } else if (Objects.equals(adapter.getPageTitle(i), "Transformer")) {
                     Args.setNSCIsTransformerValidate(true);
+                } else if (Objects.equals(adapter.getPageTitle(i), "Fuse")) {
+                    Args.setNSCIsFuseValidate(true);
+                } else if (Objects.equals(adapter.getPageTitle(i), "Switch")) {
+                    Args.setNSCIsSwitchValidate(true);
                 } else if (Objects.equals(adapter.getPageTitle(i), "SpotLoad By Phase")) {
                     Args.setNSCIsSpotloadValidate(true);
                 } else if (Objects.equals(adapter.getPageTitle(i), "SpotLoad Three Phase")) {
@@ -238,6 +244,15 @@ public class SectionDeviceDialog extends Dialog {
             popupMenu.getMenuInflater().inflate(R.menu.add_device_menu, popupMenu.getMenu());
             popupMenu.setForceShowIcon(true);
 
+            MenuItem breakerMenuItem = popupMenu.getMenu().findItem(R.id.breaker_menu);
+            if (breakerMenuItem != null) {
+                breakerMenuItem.setVisible(false);
+            }
+            MenuItem shuntCapacitorMenuItem = popupMenu.getMenu().findItem(R.id.shunt_capacitor_menu);
+            if (shuntCapacitorMenuItem != null) {
+                shuntCapacitorMenuItem.setVisible(false);
+            }
+
             if (!adapter.getTitleList().contains("Section") && adapter.getItemCount() == 1) {
                 popupMenu.getMenu().getItem(0).setEnabled(false);
                 popupMenu.getMenu().getItem(1).setEnabled(false);
@@ -272,6 +287,56 @@ public class SectionDeviceDialog extends Dialog {
                                     viewPager.requestLayout();
                                     adapter.notifyDataSetChanged();
                                     Args.setNSCIsTransformerValidate(true);
+                                }
+                            }
+                            return true;
+
+                        case R.id.fuse_menu:
+                            if (adapter.getTitleList().contains("Section")) {
+                                if (adapter.getItemCount() < 2 && !Objects.equals(adapter.getPageTitle(tabPosition), "Fuse")) {
+                                    menuItem.setChecked(!menuItem.isChecked());
+                                    FuseFragment fuseNSCFragment = new FuseFragment(networkId, applicationId, equipVoltage != null ? equipVoltage : "");
+                                    adapter.addFragment(fuseNSCFragment, "Fuse");
+                                    binding.viewPager.setAdapter(adapter);
+                                    viewPager.requestLayout();
+                                    adapter.notifyDataSetChanged();
+                                    Args.setNSCIsFuseValidate(true);
+
+                                }
+                            } else {
+                                if (adapter.getItemCount() < 2) {
+                                    menuItem.setChecked(!menuItem.isChecked());
+                                    FuseFragment fuseNSCFragment = new FuseFragment(networkId, applicationId, equipVoltage != null ? equipVoltage : "");
+                                    adapter.addFragment(fuseNSCFragment, "Fuse");
+                                    binding.viewPager.setAdapter(adapter);
+                                    viewPager.requestLayout();
+                                    adapter.notifyDataSetChanged();
+                                    Args.setNSCIsFuseValidate(true);
+                                }
+                            }
+                            return true;
+
+                        case R.id.switched_menu:
+                            if (adapter.getTitleList().contains("Section")) {
+                                if (adapter.getItemCount() < 2 && !Objects.equals(adapter.getPageTitle(tabPosition), "Switch")) {
+                                    menuItem.setChecked(!menuItem.isChecked());
+                                    SwitchFragment switchNSCFragment = new SwitchFragment(networkId, applicationId, equipVoltage != null ? equipVoltage : "");
+                                    adapter.addFragment(switchNSCFragment, "Switch");
+                                    binding.viewPager.setAdapter(adapter);
+                                    viewPager.requestLayout();
+                                    adapter.notifyDataSetChanged();
+                                    Args.setNSCIsSwitchValidate(true);
+
+                                }
+                            } else {
+                                if (adapter.getItemCount() < 2) {
+                                    menuItem.setChecked(!menuItem.isChecked());
+                                    SwitchFragment switchNSCFragment = new SwitchFragment(networkId, applicationId, equipVoltage != null ? equipVoltage : "");
+                                    adapter.addFragment(switchNSCFragment, "Switch");
+                                    binding.viewPager.setAdapter(adapter);
+                                    viewPager.requestLayout();
+                                    adapter.notifyDataSetChanged();
+                                    Args.setNSCIsSwitchValidate(true);
                                 }
                             }
                             return true;
@@ -456,6 +521,14 @@ public class SectionDeviceDialog extends Dialog {
         switch (title) {
             case "Transformer":
                 Args.setIsTransformerValidate(false);
+                break;
+
+            case "Fuse":
+                Args.setIsFuseValidate(false);
+                break;
+
+            case "Switch":
+                Args.setIsSwitchValidate(false);
                 break;
 
             case "SpotLoad By Phase":
@@ -677,6 +750,12 @@ public class SectionDeviceDialog extends Dialog {
                 } else if (Objects.equals(adapter.getPageTitle(i), "Transformer")) {
                     getTransformerData();
 
+                } else if (Objects.equals(adapter.getPageTitle(i), "Fuse")) {
+                    getFuseData();
+
+                } else if (Objects.equals(adapter.getPageTitle(i), "Switch")) {
+                    getSwitchData();
+
                 } else if (Objects.equals(adapter.getPageTitle(i), "SpotLoad By Phase")) {
                     getSpotLoadData();
 
@@ -734,6 +813,68 @@ public class SectionDeviceDialog extends Dialog {
                         transformerObject.addProperty("Status", bundle.getString("Status"));
                         transformerObject.addProperty("EquipmentID", bundle.getString("EquipmentID"));
                         devicesArrays.add(transformerObject);
+                        sendData();
+                    } else {
+                        getSectionDeviceData();
+                    }
+                } catch (Exception e) {
+                    Log.d("Exception", String.valueOf(e.getLocalizedMessage()));
+                }
+            } else {
+                if (binding != null) {
+                    Snackbar.make(binding.getRoot(), "All filed are required!", Snackbar.LENGTH_LONG).show();
+                }
+            }
+
+        });
+    }
+
+    private void getFuseData() {
+        Args.getNSCFuseParameter().observe((LifecycleOwner) mainContext, bundle -> {
+            if (bundle != null && bundle.getString("DeviceNumber") != null && bundle.getString("DeviceType") != null && bundle.getString("Location") != null && bundle.getString("Status") != null && bundle.getString("EquipmentID") != null && fuseObject.isEmpty()) {
+                try {
+                    if (!sectionData.isEmpty()) {
+                        fuseObject.addProperty("DeviceNumber", bundle.getString("DeviceNumber"));
+                        fuseObject.addProperty("DeviceType", bundle.getString("DeviceType"));
+                        if (sectionObject1.isEmpty()) {
+                            fuseObject.addProperty("Location", "0");
+                        } else {
+                            fuseObject.addProperty("Location", bundle.getString("Location"));
+                        }
+                        fuseObject.addProperty("Status", bundle.getString("Status"));
+                        fuseObject.addProperty("EquipmentID", bundle.getString("EquipmentID"));
+                        devicesArrays.add(fuseObject);
+                        sendData();
+                    } else {
+                        getSectionDeviceData();
+                    }
+                } catch (Exception e) {
+                    Log.d("Exception", String.valueOf(e.getLocalizedMessage()));
+                }
+            } else {
+                if (binding != null) {
+                    Snackbar.make(binding.getRoot(), "All filed are required!", Snackbar.LENGTH_LONG).show();
+                }
+            }
+
+        });
+    }
+
+    private void getSwitchData() {
+        Args.getNSCSwitchParameter().observe((LifecycleOwner) mainContext, bundle -> {
+            if (bundle != null && bundle.getString("DeviceNumber") != null && bundle.getString("DeviceType") != null && bundle.getString("Location") != null && bundle.getString("Status") != null && bundle.getString("EquipmentID") != null && switchObject.isEmpty()) {
+                try {
+                    if (!sectionData.isEmpty()) {
+                        switchObject.addProperty("DeviceNumber", bundle.getString("DeviceNumber"));
+                        switchObject.addProperty("DeviceType", bundle.getString("DeviceType"));
+                        if (sectionObject1.isEmpty()) {
+                            switchObject.addProperty("Location", "0");
+                        } else {
+                            switchObject.addProperty("Location", bundle.getString("Location"));
+                        }
+                        switchObject.addProperty("Status", bundle.getString("Status"));
+                        switchObject.addProperty("EquipmentID", bundle.getString("EquipmentID"));
+                        devicesArrays.add(switchObject);
                         sendData();
                     } else {
                         getSectionDeviceData();
@@ -834,6 +975,14 @@ public class SectionDeviceDialog extends Dialog {
                         break;
                     case "Transformer":
                         getTransformerData();
+                        break;
+
+                    case "Fuse":
+                        getFuseData();
+                        break;
+
+                    case "Switch":
+                        getSwitchData();
                         break;
 
                     case "SpotLoad By Phase":

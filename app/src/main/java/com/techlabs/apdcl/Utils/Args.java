@@ -180,6 +180,10 @@ public class Args {
     public static MutableLiveData<Bundle> nSCSectionParameter = new MutableLiveData<>();
     public static MutableLiveData<Boolean> isNSCTransformerValidate = new MutableLiveData<>();
     public static MutableLiveData<Bundle> nscTransformerParameter = new MutableLiveData<>();
+    public static MutableLiveData<Boolean> isNSCFuseValidate = new MutableLiveData<>();
+    public static MutableLiveData<Bundle> nscFuseParameter = new MutableLiveData<>();
+    public static MutableLiveData<Boolean> isNSCSwitchValidate = new MutableLiveData<>();
+    public static MutableLiveData<Bundle> nscSwitchParameter = new MutableLiveData<>();
     public static MutableLiveData<Boolean> isNSCSpotloadValidate = new MutableLiveData<>();
     public static MutableLiveData<Bundle> nscSpotloadParameter = new MutableLiveData<>();
     public static MutableLiveData<String> isNSCPhaseValidate = new MutableLiveData<>();
@@ -214,6 +218,38 @@ public class Args {
 
     public static void setNSCTransformerParameter(Bundle bundle) {
         nscTransformerParameter.setValue(bundle);
+    }
+
+    public static LiveData<Boolean> getNSCIsFuseValidate() {
+        return isNSCFuseValidate;
+    }
+
+    public static void setNSCIsFuseValidate(boolean value) {
+        isNSCFuseValidate.setValue(value);
+    }
+
+    public static LiveData<Bundle> getNSCFuseParameter() {
+        return nscFuseParameter;
+    }
+
+    public static void setNSCFuseParameter(Bundle bundle) {
+        nscFuseParameter.setValue(bundle);
+    }
+
+    public static LiveData<Boolean> getNSCIsSwitchValidate() {
+        return isNSCSwitchValidate;
+    }
+
+    public static void setNSCIsSwitchValidate(boolean value) {
+        isNSCSwitchValidate.setValue(value);
+    }
+
+    public static LiveData<Bundle> getNSCSwitchParameter() {
+        return nscSwitchParameter;
+    }
+
+    public static void setNSCSwitchParameter(Bundle bundle) {
+        nscSwitchParameter.setValue(bundle);
     }
 
     public static LiveData<Boolean> getNSCIsSpotloadValidate() {
