@@ -1,6 +1,7 @@
 package com.techlabs.apdcl.view.activity;
 
 import static android.view.View.GONE;
+import static android.view.View.INVISIBLE;
 import static android.view.View.VISIBLE;
 import static com.techlabs.apdcl.Utils.Config.networkIdList;
 import static com.techlabs.apdcl.Utils.ResponseDataUtils.addPaddingFeaturesToBitmap;
@@ -20,6 +21,7 @@ import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.content.res.ColorStateList;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Color;
@@ -421,13 +423,12 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
         @SuppressLint("DiscouragedApi")
         int id = binding.search.getContext().getResources().getIdentifier("android:id/search_src_text", null, null);
         TextView textView = binding.search.findViewById(id);
-        textView.setTextColor(Color.BLACK);
-        textView.setHintTextColor(Color.BLACK);
-        binding.navigationmenu.post(() -> {
-            int indicatorStart = (int) (8 * getResources().getDisplayMetrics().density);
-            int indicatorEnd = (int) (30 * getResources().getDisplayMetrics().density);
-            binding.navigationmenu.setIndicatorBoundsRelative(indicatorStart, indicatorEnd);
-        });
+        if (textView != null) {
+            textView.setTextColor(Color.BLACK);
+            textView.setHintTextColor(getColor(R.color.nav_text_muted));
+            textView.setTextSize(14);
+        }
+        styleSearchViewPlate();
 
         polylineMap = new HashMap<>();
         progressBarLayout = binding.progressBarLayout;
@@ -1561,6 +1562,14 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
             binding.navVersion.setText("Version");
         }
 
+        String signedInAs = buildDrawerIdentity(prefManager.getUserName(), prefManager.getProjectName());
+        if (signedInAs.isEmpty()) {
+            binding.navUserName.setVisibility(GONE);
+        } else {
+            binding.navUserName.setText(signedInAs);
+            binding.navUserName.setVisibility(VISIBLE);
+        }
+
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override
             public void handleOnBackPressed() {
@@ -1579,6 +1588,161 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
         binding.map.getOverlays().add(evOverlay);
         binding.map.invalidate();
 
+    }
+
+    /**
+     * Maps a device-family row to its single-line schematic icon. Section names arrive with
+     * their count appended ("Fuse (12)"), so matching is by substring. Returns 0 when the
+     * row is not a known device family, in which case the caller hides the icon.
+     */
+    private static int deviceIconRes(String sectionName) {
+        if (sectionName == null) {
+            return 0;
+        }
+        String name = sectionName.toLowerCase(Locale.ROOT);
+        if (name.contains("cable")) {
+            return R.drawable.ic_dev_cable;
+        }
+        if (name.contains("overhead")) {
+            return R.drawable.ic_dev_overhead;
+        }
+        if (name.contains("unbalance")) {
+            return R.drawable.ic_dev_unbalance;
+        }
+        if (name.contains("transformer")) {
+            return R.drawable.ic_dev_transformer;
+        }
+        if (name.contains("spotload")) {
+            return R.drawable.ic_dev_spotload;
+        }
+        if (name.contains("switch")) {
+            return R.drawable.ic_dev_switch;
+        }
+        if (name.contains("breaker")) {
+            return R.drawable.ic_dev_breaker;
+        }
+        if (name.contains("fuse")) {
+            return R.drawable.ic_dev_fuse;
+        }
+        if (name.contains("capacitor")) {
+            return R.drawable.ic_dev_capacitor;
+        }
+        if (name.contains("reactor")) {
+            return R.drawable.ic_dev_reactor;
+        }
+        if (name.contains("section")) {
+            return R.drawable.ic_dev_sectionalizer;
+        }
+        if (name.contains("reclos")) {
+            return R.drawable.ic_dev_recloser;
+        }
+        if (name.contains("photovoltaic")) {
+            return R.drawable.ic_dev_solar;
+        }
+        if (name.contains("bess")) {
+            return R.drawable.ic_dev_battery;
+        }
+        if (name.contains("wesc")) {
+            return R.drawable.ic_dev_wind;
+        }
+        if (name.contains("source")) {
+            return R.drawable.ic_dev_source;
+        }
+        if (name.contains("disconnected") || name.contains("interconnection")
+                || name.contains("isolated") || name.contains("loop")) {
+            return R.drawable.ic_dev_node;
+        }
+        return 0;
+    }
+
+    /**
+     * Joins the signed-in user and project for the drawer header, tolerating either half
+     * being missing. Returns an empty string when there is nothing worth showing.
+     */
+    private static String buildDrawerIdentity(String userName, String projectName) {
+        String user = userName != null ? userName.trim() : "";
+        String project = projectName != null ? projectName.trim() : "";
+        if (!user.isEmpty() && !project.isEmpty()) {
+            return user + " · " + project;
+        }
+        return !user.isEmpty() ? user : project;
+    }
+
+    /**
+     * Drawer sections are the fixed groups built in {@code buildSections}. Each carries its
+     * own icon and accent pair so the tree is scannable at a glance, and so a new section
+     * cannot be half-registered with an icon but no colour. Anything unexpected falls back
+     * to {@link NavSectionStyle#FEEDER}.
+     */
+    private enum NavSectionStyle {
+        FEEDER("Feeder", R.drawable.ic_nav_feeder, R.color.nav_sec_feeder, R.color.nav_sec_feeder_tile),
+        DEVICES("Devices", R.drawable.ic_nav_devices, R.color.nav_sec_devices, R.color.nav_sec_devices_tile),
+        TOPOLOGY("Topology", R.drawable.ic_nav_topology, R.color.nav_sec_topology, R.color.nav_sec_topology_tile);
+
+        private final String title;
+        private final int iconRes;
+        private final int accentColorRes;
+        private final int tileColorRes;
+
+        NavSectionStyle(String title, int iconRes, int accentColorRes, int tileColorRes) {
+            this.title = title;
+            this.iconRes = iconRes;
+            this.accentColorRes = accentColorRes;
+            this.tileColorRes = tileColorRes;
+        }
+
+        static NavSectionStyle of(String sectionTitle) {
+            for (NavSectionStyle style : values()) {
+                if (style.title.equalsIgnoreCase(sectionTitle)) {
+                    return style;
+                }
+            }
+            return FEEDER;
+        }
+    }
+
+    /**
+     * The framework SearchView ships a plate with an underline and a wide gap before the
+     * hint. Both fight the rounded drawer search pill, so they are stripped here.
+     */
+    @SuppressLint("DiscouragedApi")
+    private void styleSearchViewPlate() {
+        float density = getResources().getDisplayMetrics().density;
+
+        View plate = findSearchViewPart("search_plate");
+        if (plate != null) {
+            int platePadding = (int) (8 * density);
+            plate.setBackground(null);
+            plate.setPadding(platePadding, 0, platePadding, 0);
+        }
+
+        View submitArea = findSearchViewPart("submit_area");
+        if (submitArea != null) {
+            submitArea.setBackground(null);
+        }
+
+        View editFrame = findSearchViewPart("search_edit_frame");
+        if (editFrame != null && editFrame.getLayoutParams() instanceof LinearLayout.LayoutParams editFrameParams) {
+            editFrameParams.leftMargin = 0;
+            editFrameParams.rightMargin = 0;
+            editFrame.setLayoutParams(editFrameParams);
+        }
+
+        if (findSearchViewPart("search_mag_icon") instanceof ImageView magIcon) {
+            int iconSize = (int) (18 * density);
+            ViewGroup.LayoutParams magIconParams = magIcon.getLayoutParams();
+            magIconParams.width = iconSize;
+            magIconParams.height = iconSize;
+            magIcon.setLayoutParams(magIconParams);
+            magIcon.setColorFilter(getColor(R.color.nav_text_muted));
+        }
+    }
+
+    /** Resolves one of the framework SearchView's internal children, or null if absent. */
+    @SuppressLint("DiscouragedApi")
+    private View findSearchViewPart(String name) {
+        int id = getResources().getIdentifier("android:id/" + name, null, null);
+        return id != 0 ? binding.search.findViewById(id) : null;
     }
 
     private void getFeatures(String delSectionId) {
@@ -10910,12 +11074,31 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
             }
             TextView listTitleTextView = convertView.findViewById(R.id.first_tv);
             TextView countTextView = convertView.findViewById(R.id.first_count_tv);
+            ImageView arrowImageView = convertView.findViewById(R.id.first_arrow_img);
+            ImageView iconImageView = convertView.findViewById(R.id.first_icon_img);
+
+            NavSectionStyle style = NavSectionStyle.of(navigationSection.title());
+            int accentColor = MapActivity.this.getColor(style.accentColorRes);
+            int tileColor = MapActivity.this.getColor(style.tileColorRes);
+
+            iconImageView.setImageResource(style.iconRes);
+            iconImageView.setColorFilter(accentColor);
+            convertView.findViewById(R.id.first_icon_tile).setBackgroundTintList(ColorStateList.valueOf(tileColor));
+
             listTitleTextView.setTypeface(null, Typeface.BOLD);
-            listTitleTextView.setTextSize(16);
-            listTitleTextView.setTextColor(MapActivity.this.getColor(R.color.blue));
+            listTitleTextView.setTextSize(15);
+            listTitleTextView.setTextColor(accentColor);
             listTitleTextView.setText(navigationSection.title());
-            countTextView.setText("(" + navigationSection.displayCount() + ")");
+
+            countTextView.setText(String.valueOf(navigationSection.displayCount()));
             countTextView.setVisibility(VISIBLE);
+            countTextView.setBackgroundTintList(ColorStateList.valueOf(isExpanded ? accentColor : tileColor));
+            countTextView.setTextColor(isExpanded ? MapActivity.this.getColor(R.color.white) : accentColor);
+
+            convertView.setBackgroundResource(isExpanded ? R.drawable.nav_group_bg_expanded : R.drawable.nav_group_bg);
+            convertView.setElevation((isExpanded ? 3 : 1) * context.getResources().getDisplayMetrics().density);
+            arrowImageView.setColorFilter(accentColor);
+            arrowImageView.setRotation(isExpanded ? 90f : 0f);
             return convertView;
         }
 
@@ -10927,14 +11110,20 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                 convertView = layoutInflater.inflate(R.layout.row_second, null);
             }
             TextView tv = convertView.findViewById(R.id.row_second_tv);
-            TextView dTypeTv = convertView.findViewById(R.id.dType_tv);
             ImageView img = convertView.findViewById(R.id.arro_imageview);
+            ImageView deviceIcon = convertView.findViewById(R.id.row_second_icon);
             ItemViewHelper recyclerView = convertView.findViewById(R.id.main_recyclervie);
             View childContainer = convertView.findViewById(R.id.child_row_container);
             View expandableLayout = convertView.findViewById(R.id.expandable_layout);
             Object child = getChild(groupPosition, childPosition);
 
+            NavSectionStyle style = NavSectionStyle.of(((navigationSection) getGroup(groupPosition)).title());
+            int accentColor = MapActivity.this.getColor(style.accentColorRes);
+
             tv.setTypeface(null, Typeface.BOLD);
+            tv.setTextColor(accentColor);
+            img.setColorFilter(accentColor);
+            deviceIcon.setVisibility(INVISIBLE);
             recyclerView.setNestedScrollingEnabled(true);
             recyclerView.setHasFixedSize(true);
             recyclerView.setItemAnimator(null);
@@ -10943,14 +11132,13 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                 recyclerView.setLayoutManager(new LinearLayoutManager(context));
             }
             recyclerView.setMaxHeightPx((int) (280 * context.getResources().getDisplayMetrics().density));
-            int rowIndent = (int) (18 * context.getResources().getDisplayMetrics().density);
+            // The row's own inset now comes from row_second.xml padding, which — unlike the
+            // layout_margin it replaced — actually survives AbsListView's layout params.
             int nestedIndent = (int) (14 * context.getResources().getDisplayMetrics().density);
-            childContainer.setPadding(rowIndent, childContainer.getPaddingTop(), childContainer.getPaddingRight(), childContainer.getPaddingBottom());
             expandableLayout.setPadding(nestedIndent, expandableLayout.getPaddingTop(), expandableLayout.getPaddingRight(), expandableLayout.getPaddingBottom());
 
             if (child instanceof DType type) {
                 tv.setText(type.getName());
-                dTypeTv.setText(String.valueOf(type.getType()));
                 img.setVisibility(GONE);
                 recyclerView.setVisibility(GONE);
                 childContainer.setOnClickListener(view -> openNavigationItem(type.getName(), String.valueOf(type.getType())));
@@ -10961,7 +11149,6 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                     titleText += " (" + feederTreeNode.getDisplayCount() + ")";
                 }
                 tv.setText(titleText);
-                dTypeTv.setText("");
                 img.setVisibility(VISIBLE);
                 img.setRotation(expandedKeys.contains(key) ? 90f : 0f);
 
@@ -11009,9 +11196,15 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                 String key = groupPosition + "_" + childPosition;
                 boolean expanded = expandedKeys.contains(key);
                 tv.setText(continent.getName());
-                dTypeTv.setText("");
                 img.setVisibility(VISIBLE);
                 img.setRotation(expanded ? 90f : 0f);
+
+                int deviceIconRes = deviceIconRes(continent.getName());
+                if (deviceIconRes != 0) {
+                    deviceIcon.setImageResource(deviceIconRes);
+                    deviceIcon.setColorFilter(accentColor);
+                    deviceIcon.setVisibility(VISIBLE);
+                }
                 boolean isSourceNodeGroup = continent.getName() != null && continent.getName().toLowerCase().contains("source");
 
                 NestedDeviceAdapter nestedAdapter = null;
@@ -11286,6 +11479,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
             holder.nestedRecyclerView.setVisibility(GONE);
             holder.arrowImageView.setVisibility(GONE);
             holder.checkBox.setVisibility(GONE);
+            holder.statusDot.setVisibility(GONE);
             holder.lineContainer.setVisibility(VISIBLE);
 
             if (item instanceof DType type) {
@@ -11298,9 +11492,11 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
             } else if (item instanceof FeederTreeNode feederTreeNode) {
                 holder.lineContainer.setVisibility(GONE);
                 if (feederTreeNode.isLeaf()) {
+                    boolean isLoadedNetwork = rvAdapter.getSelectedItems().contains(feederTreeNode.getNetworkId());
                     holder.title.setText(feederTreeNode.getNetworkId());
-                    holder.title.setTextColor(rvAdapter.getSelectedItems().contains(feederTreeNode.getNetworkId()) ? MapActivity.this.getColor(R.color.green) : MapActivity.this.getColor(R.color.black));
+                    holder.title.setTextColor(isLoadedNetwork ? MapActivity.this.getColor(R.color.green) : MapActivity.this.getColor(R.color.black));
                     holder.title.setTextSize(10);
+                    holder.statusDot.setVisibility(isLoadedNetwork ? VISIBLE : GONE);
                     holder.checkBox.setVisibility(GONE);
                     holder.checkBox.setChecked(checkedFeederIds.contains(feederTreeNode.getNetworkId()));
                     holder.itemView.setOnClickListener(view -> holder.checkBox.performClick());
@@ -11369,6 +11565,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
             private final AppCompatCheckBox checkBox;
             private final ItemViewHelper nestedRecyclerView;
             private final View lineContainer;
+            private final View statusDot;
 
             NestedDeviceViewHolder(@NonNull View itemView) {
                 super(itemView);
@@ -11377,6 +11574,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                 checkBox = itemView.findViewById(R.id.nested_checkbox);
                 nestedRecyclerView = itemView.findViewById(R.id.nested_recycler_view);
                 lineContainer = itemView.findViewById(R.id.nested_line_container);
+                statusDot = itemView.findViewById(R.id.nested_status_dot);
                 nestedRecyclerView.setNestedScrollingEnabled(true);
                 nestedRecyclerView.setHasFixedSize(true);
                 nestedRecyclerView.setItemAnimator(null);

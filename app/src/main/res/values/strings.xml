@@ -427,4 +427,12 @@
     <string name="api_key">AIzaSyA9SW4RjNiewL-mH0vRJSGpqqmF0pIWeus</string>
     <string name="_0_0">0.0</string>
 
+    <string name="nav_app_title">UtilityNet</string>
+    <string name="nav_explorer_label">NETWORK EXPLORER</string>
+    <string name="nav_powered_by">POWERED BY TRIDENT TECH LABS</string>
+    <string name="nav_profile_desc">Open profile</string>
+    <string name="nav_company_desc">Trident Tech Labs</string>
+    <string name="nav_expand_desc">Expand section</string>
+    <string name="nav_section_desc">Section</string>
+
 </resources>
