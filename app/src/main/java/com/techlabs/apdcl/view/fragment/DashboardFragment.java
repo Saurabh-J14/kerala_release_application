@@ -192,7 +192,9 @@ public class DashboardFragment extends Fragment {
                         for (ProjectModel.ProjectName project : projectList) {
                             if ("Propose".equalsIgnoreCase(project.getServerType())) {
                                 prefManager.setDatabaseSurvey(project.getDatabase());
-                            } else if ("Production".equalsIgnoreCase(project.getServerType())) {
+                            } else if ("Production".equalsIgnoreCase(project.getServerType())
+                                    && project.getProjectName() != null
+                                    && !project.getProjectName().isEmpty()) {
                                 prefManager.setProjectName(project.getProjectName());
                             }
                         }
