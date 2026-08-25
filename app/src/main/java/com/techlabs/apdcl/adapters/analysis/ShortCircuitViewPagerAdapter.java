@@ -9,8 +9,6 @@ import androidx.fragment.app.FragmentManager;
 import androidx.lifecycle.Lifecycle;
 import androidx.viewpager2.adapter.FragmentStateAdapter;
 
-import com.techlabs.apdcl.view.fragment.NetworksFragment;
-import com.techlabs.apdcl.view.fragment.ParametersFragment;
 import com.techlabs.apdcl.view.fragment.ShortCircuitCalculation;
 import com.techlabs.apdcl.view.fragment.ShortCircuitNetworks;
 import com.techlabs.apdcl.view.fragment.ShortCircuitParameters;

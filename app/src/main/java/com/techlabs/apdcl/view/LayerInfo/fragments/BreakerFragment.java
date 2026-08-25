@@ -10,7 +10,6 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ArrayAdapter;
-import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -22,7 +21,6 @@ import com.techlabs.apdcl.R;
 import com.techlabs.apdcl.Utils.Args;
 import com.techlabs.apdcl.Utils.PrefManager;
 import com.techlabs.apdcl.Utils.ResponseDataUtils;
-import com.techlabs.apdcl.Utils.UTMConversion;
 import com.techlabs.apdcl.databinding.BreakerMoreinfoLayoutBinding;
 import com.techlabs.apdcl.view.LayerInfo.LineInfo.CableMoreInfoDialog;
 import com.techlabs.apdcl.view.LayerInfo.LineInfo.OverHeadMoreInfoDialog;
@@ -35,12 +33,6 @@ import com.techlabs.apdcl.retrofit.RetrofitClient;
 import com.google.android.material.snackbar.Snackbar;
 import com.techlabs.apdcl.Utils.ProgressBarLayout;
 
-import org.json.JSONArray;
-import org.json.JSONObject;
-import org.osmdroid.bonuspack.kml.KmlPlacemark;
-import org.osmdroid.bonuspack.kml.KmlPoint;
-import org.osmdroid.util.GeoPoint;
-import org.osmdroid.views.overlay.Marker;
 
 import retrofit2.Call;
 import retrofit2.Callback;

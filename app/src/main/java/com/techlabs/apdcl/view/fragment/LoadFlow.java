@@ -26,12 +26,10 @@ import com.google.android.material.tabs.TabLayout;
 import com.google.gson.JsonObject;
 import com.techlabs.apdcl.R;
 import com.techlabs.apdcl.Utils.LoadFlowArgument;
-import com.techlabs.apdcl.adapters.NetworkIdAdapter;
 import com.techlabs.apdcl.adapters.analysis.LoadFlowViewPagerAdapter;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
 
 public class LoadFlow extends BottomSheetDialogFragment {
 

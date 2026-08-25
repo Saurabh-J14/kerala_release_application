@@ -5,7 +5,6 @@ import androidx.room.PrimaryKey;
 
 import com.google.gson.JsonObject;
 
-import org.json.JSONObject;
 
 @Entity(tableName = "ConsumerDetails")
 public class CustomerData {
