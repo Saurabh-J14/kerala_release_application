@@ -204,6 +204,7 @@ public class ResponseDataUtils {
         int height = Math.max(1, drawable.getIntrinsicHeight());
         Bitmap bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888);
         Canvas canvas = new Canvas(bitmap);
+        canvas.drawColor(Color.argb(1, 0, 0, 0));
         drawable.setBounds(0, 0, canvas.getWidth(), canvas.getHeight());
         drawable.draw(canvas);
         if (state != null) {
@@ -229,7 +230,7 @@ public class ResponseDataUtils {
         Paint paint = new Paint();
         ColorFilter filter = new PorterDuffColorFilter(color, PorterDuff.Mode.SRC_IN);
         paint.setColorFilter(filter);
-        canvas.drawColor(Color.TRANSPARENT);
+        canvas.drawColor(Color.argb(1, 0, 0, 0));
         canvas.drawText("", 2, 2, paint);
         canvas.drawBitmap(sourceBitmap, 0, 0, paint);
         return resultBitmap;
