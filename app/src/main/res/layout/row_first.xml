@@ -1,40 +1,72 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.coordinatorlayout.widget.CoordinatorLayout
-    xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginHorizontal="4dp"
-    android:background="@drawable/rv_bg"
-    app:cardCornerRadius="12dp"
-    app:cardElevation="10dp">
+    android:background="@drawable/nav_group_bg"
+    android:elevation="1dp"
+    android:foreground="?attr/selectableItemBackground"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingStart="10dp"
+    android:paddingTop="10dp"
+    android:paddingEnd="12dp"
+    android:paddingBottom="10dp">
 
-    <LinearLayout
-        android:layout_width="match_parent"
+    <FrameLayout
+        android:id="@+id/first_icon_tile"
+        android:layout_width="36dp"
+        android:layout_height="36dp"
+        android:background="@drawable/nav_icon_tile">
+
+        <ImageView
+            android:id="@+id/first_icon_img"
+            android:layout_width="19dp"
+            android:layout_height="19dp"
+            android:layout_gravity="center"
+            android:contentDescription="@string/nav_section_desc"
+            android:src="@drawable/ic_nav_feeder" />
+
+    </FrameLayout>
+
+    <TextView
+        android:id="@+id/first_tv"
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:paddingStart="30dp"
-        android:paddingEnd="10dp">
+        android:layout_marginStart="12dp"
+        android:layout_weight="1"
+        android:ellipsize="end"
+        android:letterSpacing="0.01"
+        android:maxLines="1"
+        android:textColor="@color/blue"
+        android:textSize="15sp"
+        android:textStyle="bold"
+        tools:text="Feeder" />
 
-        <TextView
-            android:id="@+id/first_tv"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:textColor="@color/blue"
-            android:textSize="16sp"
-            android:textStyle="bold" />
+    <TextView
+        android:id="@+id/first_count_tv"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="8dp"
+        android:background="@drawable/nav_count_badge"
+        android:gravity="center"
+        android:minWidth="28dp"
+        android:paddingStart="9dp"
+        android:paddingTop="3dp"
+        android:paddingEnd="9dp"
+        android:paddingBottom="3dp"
+        android:textColor="@color/blue"
+        android:textSize="12sp"
+        android:textStyle="bold"
+        tools:text="4" />
 
-        <TextView
-            android:id="@+id/first_count_tv"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="6dp"
-            android:paddingHorizontal="8dp"
-            android:paddingVertical="4dp"
-            android:textColor="@color/blue"
-            android:textSize="12sp"
-            android:textStyle="bold" />
-    </LinearLayout>
+    <ImageView
+        android:id="@+id/first_arrow_img"
+        android:layout_width="18dp"
+        android:layout_height="18dp"
+        android:layout_marginStart="6dp"
+        android:contentDescription="@string/nav_expand_desc"
+        android:rotation="0"
+        android:src="@drawable/right_arrow" />
 
-</androidx.coordinatorlayout.widget.CoordinatorLayout>
+</LinearLayout>
