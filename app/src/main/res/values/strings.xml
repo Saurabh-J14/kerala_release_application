@@ -426,5 +426,7 @@
     <string name="no_internet_connection">No internet connection. Please try again later.</string>
     <string name="api_key">AIzaSyA9SW4RjNiewL-mH0vRJSGpqqmF0pIWeus</string>
     <string name="_0_0">0.0</string>
+    <string name="new_application_details">New Application Details</string>
+    <string name="app_2026_9081">APP-2026-9081</string>
 
 </resources>

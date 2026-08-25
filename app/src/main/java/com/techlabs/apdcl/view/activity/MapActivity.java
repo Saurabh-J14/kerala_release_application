@@ -118,6 +118,7 @@ import com.techlabs.apdcl.models.trace.Tracing;
 import com.techlabs.apdcl.models.zoom.ZoomToLayer;
 import com.techlabs.apdcl.retrofit.ApiInterface;
 import com.techlabs.apdcl.retrofit.RetrofitClient;
+import com.techlabs.apdcl.view.LayerInfo.CreateSxSt;
 import com.techlabs.apdcl.view.LayerInfo.DeviceInfo.BatteryDeviceInfoDialog;
 import com.techlabs.apdcl.view.LayerInfo.DeviceInfo.BreakerDialog;
 import com.techlabs.apdcl.view.LayerInfo.DeviceInfo.FuseDialog;
@@ -1477,6 +1478,8 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
         });
 
         binding.sxstDrawLine.setOnClickListener(view -> showDrawSectionDialog());
+
+        binding.sxstCreate.setOnClickListener(view -> new CreateSxSt(MapActivity.this).show());
 
         if ("NSC".equals(Mode)) {
             binding.nscBtn.setVisibility(VISIBLE);

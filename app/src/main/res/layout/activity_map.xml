@@ -210,6 +210,17 @@
                 android:visibility="gone">
 
                 <ImageButton
+                    android:id="@+id/sxst_create"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="7dp"
+                    android:background="@drawable/round_fab_bg"
+                    android:contentDescription="Create SXST"
+                    android:padding="5dp"
+                    android:src="@drawable/ic_add"
+                    app:tint="@color/white" />
+
+                <ImageButton
                     android:id="@+id/sxst_deleteBtn"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
