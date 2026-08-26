@@ -14,11 +14,12 @@
         android:layout_height="wrap_content"
         android:orientation="vertical">
 
+        <!-- Header -->
         <TextView
             android:id="@+id/header_title"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:background="#274472"
+            android:background="@drawable/bg_dialog_header"
             android:ellipsize="end"
             android:gravity="center"
             android:maxLines="1"
@@ -26,13 +27,14 @@
             android:paddingVertical="14dp"
             android:text="@string/new_application_details"
             android:textColor="@android:color/white"
-            android:textSize="15sp"
+            android:textSize="16sp"
             android:textStyle="bold" />
 
         <ScrollView
             android:id="@+id/body_scroll"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_weight="1"
             android:clipToPadding="false"
             android:scrollbarStyle="outsideOverlay"
             android:scrollbars="vertical">
@@ -43,458 +45,239 @@
                 android:orientation="vertical"
                 android:padding="16dp">
 
-                <TextView
+                <!-- Application ID (Read Only) -->
+                <com.google.android.material.textfield.TextInputLayout
+                    style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox.Dense"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:drawablePadding="6dp"
-                    android:ellipsize="end"
-                    android:gravity="center_vertical"
-                    android:maxLines="1"
-                    android:text="@string/application_id"
-                    android:textColor="#333333"
-                    android:textSize="12sp"
-                    android:textStyle="bold"
-                    app:drawableStartCompat="@drawable/ic_field_application" />
+                    android:layout_marginBottom="12dp"
+                    android:hint="@string/application_id"
+                    app:boxBackgroundColor="#F3F4F6"
+                    app:startIconDrawable="@drawable/ic_field_application">
 
-                <com.google.android.material.card.MaterialCardView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="6dp"
-                    android:layout_marginBottom="14dp"
-                    app:cardBackgroundColor="#F3F4F6"
-                    app:cardCornerRadius="6dp"
-                    app:cardElevation="0dp"
-                    app:strokeColor="#D1D5DB"
-                    app:strokeWidth="1dp">
-
-                    <LinearLayout
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/application_id_txt"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:gravity="center_vertical"
-                        android:minHeight="44dp"
-                        android:orientation="horizontal"
-                        android:paddingHorizontal="12dp">
+                        android:focusable="false"
+                        android:paddingVertical="10dp"
+                        android:text="@string/app_2026_9081"
+                        android:textColorHint="#4B5563"
+                        android:textColor="@color/black"
+                        android:textSize="15sp"
+                        android:enabled="false"/>
+                </com.google.android.material.textfield.TextInputLayout>
 
-                        <TextView
-                            android:id="@+id/application_id_txt"
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:ellipsize="end"
-                            android:maxLines="1"
-                            android:text="@string/app_2026_9081"
-                            android:textColor="#4B5563"
-                            android:textSize="13sp" />
-
-                        <ImageView
-                            android:layout_width="18dp"
-                            android:layout_height="18dp"
-                            android:layout_marginStart="8dp"
-                            android:contentDescription="@null"
-                            android:src="@drawable/ic_field_application"
-                            app:tint="#6B7280" />
-
-                    </LinearLayout>
-                </com.google.android.material.card.MaterialCardView>
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:drawableStart="@drawable/ic_field_feeder"
-                    android:drawablePadding="6dp"
-                    android:ellipsize="end"
-                    android:gravity="center_vertical"
-                    android:maxLines="1"
-                    android:text="Feeder ID"
-                    android:textColor="#333333"
-                    android:textSize="12sp"
-                    android:textStyle="bold" />
-
-                <com.google.android.material.card.MaterialCardView
+                <!-- Feeder ID (Dropdown) -->
+                <com.google.android.material.textfield.TextInputLayout
+                    style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox.Dense.ExposedDropdownMenu"
                     android:id="@+id/feeder_card"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="6dp"
-                    android:layout_marginBottom="14dp"
-                    android:clickable="true"
-                    android:focusable="true"
-                    app:cardBackgroundColor="@android:color/white"
-                    app:cardCornerRadius="6dp"
-                    app:cardElevation="0dp"
-                    app:strokeColor="#D1D5DB"
-                    app:strokeWidth="1dp">
+                    android:layout_marginBottom="12dp"
+                    android:hint="Feeder ID"
+                    app:startIconDrawable="@drawable/ic_field_feeder">
 
-                    <LinearLayout
+                    <AutoCompleteTextView
+                        android:id="@+id/feeder_id_txt"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:gravity="center_vertical"
-                        android:minHeight="44dp"
-                        android:orientation="horizontal"
-                        android:paddingHorizontal="12dp">
+                        android:inputType="none"
+                        android:singleLine="true"
+                        android:maxLines="1"
+                        android:ellipsize="end"
+                        android:paddingVertical="10dp"
+                        android:textSize="15sp"
+                        android:enabled="false"/>
+                </com.google.android.material.textfield.TextInputLayout>
 
-                        <TextView
-                            android:id="@+id/feeder_id_txt"
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:ellipsize="end"
-                            android:maxLines="1"
-                            android:text="Select Feeder..."
-                            android:textColor="#6B7280"
-                            android:textSize="13sp" />
-
-                        <ImageView
-                            android:layout_width="18dp"
-                            android:layout_height="18dp"
-                            android:layout_marginStart="8dp"
-                            android:contentDescription="@null"
-                            android:src="@drawable/down_arrow"
-                            android:tint="#6B7280" />
-                    </LinearLayout>
-                </com.google.android.material.card.MaterialCardView>
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:drawableStart="@drawable/ic_field_dtr"
-                    android:drawablePadding="6dp"
-                    android:ellipsize="end"
-                    android:gravity="center_vertical"
-                    android:maxLines="1"
-                    android:text="DTR ID"
-                    android:textColor="#333333"
-                    android:textSize="12sp"
-                    android:textStyle="bold" />
-
-                <com.google.android.material.card.MaterialCardView
+                <!-- DTR ID (Dropdown) -->
+                <com.google.android.material.textfield.TextInputLayout
+                    style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox.Dense.ExposedDropdownMenu"
                     android:id="@+id/dtr_card"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="6dp"
-                    android:layout_marginBottom="14dp"
-                    android:clickable="true"
-                    android:focusable="true"
-                    app:cardBackgroundColor="@android:color/white"
-                    app:cardCornerRadius="6dp"
-                    app:cardElevation="0dp"
-                    app:strokeColor="#D1D5DB"
-                    app:strokeWidth="1dp">
+                    android:layout_marginBottom="12dp"
+                    android:hint="DTR ID"
+                    app:startIconDrawable="@drawable/ic_field_dtr">
 
-                    <LinearLayout
+                    <AutoCompleteTextView
+                        android:id="@+id/dtr_id_txt"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:gravity="center_vertical"
-                        android:minHeight="44dp"
-                        android:orientation="horizontal"
-                        android:paddingHorizontal="12dp">
+                        android:inputType="none"
+                        android:singleLine="true"
+                        android:maxLines="1"
+                        android:ellipsize="end"
+                        android:paddingVertical="10dp"
+                        android:textSize="15sp"
+                        android:enabled="false"/>
+                </com.google.android.material.textfield.TextInputLayout>
 
-                        <TextView
-                            android:id="@+id/dtr_id_txt"
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:ellipsize="end"
-                            android:maxLines="1"
-                            android:text="Select DTR..."
-                            android:textColor="#6B7280"
-                            android:textSize="13sp" />
-
-                        <ImageView
-                            android:layout_width="18dp"
-                            android:layout_height="18dp"
-                            android:layout_marginStart="8dp"
-                            android:contentDescription="@null"
-                            android:src="@drawable/down_arrow"
-                            android:tint="#6B7280" />
-                    </LinearLayout>
-                </com.google.android.material.card.MaterialCardView>
-
-                <TextView
+                <!-- Pole No -->
+                <com.google.android.material.textfield.TextInputLayout
+                    style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox.Dense"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:drawableStart="@drawable/ic_field_pole"
-                    android:drawablePadding="6dp"
-                    android:ellipsize="end"
-                    android:gravity="center_vertical"
-                    android:maxLines="1"
-                    android:text="Pole No."
-                    android:textColor="#333333"
-                    android:textSize="12sp"
-                    android:textStyle="bold" />
+                    android:layout_marginBottom="12dp"
+                    android:hint="Pole No."
+                    app:startIconDrawable="@drawable/ic_field_pole">
 
-                <com.google.android.material.card.MaterialCardView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="6dp"
-                    android:layout_marginBottom="14dp"
-                    app:cardBackgroundColor="@android:color/white"
-                    app:cardCornerRadius="6dp"
-                    app:cardElevation="0dp"
-                    app:strokeColor="#D1D5DB"
-                    app:strokeWidth="1dp">
-
-                    <EditText
+                    <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/pole_no_edt"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:background="@null"
-                        android:gravity="center_vertical"
-                        android:hint="Enter Pole No. (e.g., P-102)"
                         android:imeOptions="actionNext"
                         android:inputType="text"
                         android:maxLines="1"
-                        android:minHeight="44dp"
-                        android:paddingHorizontal="12dp"
-                        android:textColor="#374151"
-                        android:textColorHint="#9CA3AF"
-                        android:textSize="13sp" />
-                </com.google.android.material.card.MaterialCardView>
+                        android:paddingVertical="10dp"
+                        android:textColorHint="#4B5563"
+                        android:textColor="@color/black"
+                        android:textSize="15sp"
+                        android:enabled="false"/>
+                </com.google.android.material.textfield.TextInputLayout>
 
+                <!-- Coordinates (X and Y side by side) -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:baselineAligned="false"
                     android:orientation="horizontal">
 
-                    <LinearLayout
+                    <!-- Location X -->
+                    <com.google.android.material.textfield.TextInputLayout
+                        style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox.Dense"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_marginEnd="6dp"
                         android:layout_weight="1"
-                        android:orientation="vertical">
+                        android:hint="Location X"
+                        app:startIconDrawable="@drawable/ic_field_location">
 
-                        <TextView
+                        <com.google.android.material.textfield.TextInputEditText
+                            android:id="@+id/location_x_edt"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:drawableStart="@drawable/ic_field_location"
-                            android:drawablePadding="6dp"
-                            android:ellipsize="end"
-                            android:gravity="center_vertical"
-                            android:maxLines="1"
-                            android:text="Location X"
-                            android:textColor="#333333"
-                            android:textSize="12sp"
-                            android:textStyle="bold" />
+                            android:imeOptions="actionNext"
+                            android:inputType="numberDecimal|numberSigned"
+                            android:paddingVertical="10dp"
+                            android:textColorHint="#4B5563"
+                            android:textColor="@color/black"
+                            android:textSize="15sp"
+                            android:enabled="false"/>
+                    </com.google.android.material.textfield.TextInputLayout>
 
-                        <com.google.android.material.card.MaterialCardView
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="6dp"
-                            app:cardBackgroundColor="@android:color/white"
-                            app:cardCornerRadius="6dp"
-                            app:cardElevation="0dp"
-                            app:strokeColor="#D1D5DB"
-                            app:strokeWidth="1dp">
-
-                            <EditText
-                                android:id="@+id/location_x_edt"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:background="@null"
-                                android:gravity="center_vertical"
-                                android:imeOptions="actionNext"
-                                android:inputType="numberDecimal|numberSigned"
-                                android:maxLines="1"
-                                android:minHeight="44dp"
-                                android:paddingHorizontal="12dp"
-                                android:text="28.6139"
-                                android:textColor="#374151"
-                                android:textSize="13sp" />
-                        </com.google.android.material.card.MaterialCardView>
-                    </LinearLayout>
-
-                    <LinearLayout
+                    <!-- Location Y -->
+                    <com.google.android.material.textfield.TextInputLayout
+                        style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox.Dense"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_marginStart="6dp"
                         android:layout_weight="1"
-                        android:orientation="vertical">
+                        android:hint="Location Y">
 
-                        <TextView
+                        <com.google.android.material.textfield.TextInputEditText
+                            android:id="@+id/location_y_edt"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:drawableStart="@drawable/ic_field_location"
-                            android:drawablePadding="6dp"
-                            android:ellipsize="end"
-                            android:gravity="center_vertical"
-                            android:maxLines="1"
-                            android:text="Location Y"
-                            android:textColor="#333333"
-                            android:textSize="12sp"
-                            android:textStyle="bold" />
-
-                        <com.google.android.material.card.MaterialCardView
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="6dp"
-                            app:cardBackgroundColor="@android:color/white"
-                            app:cardCornerRadius="6dp"
-                            app:cardElevation="0dp"
-                            app:strokeColor="#D1D5DB"
-                            app:strokeWidth="1dp">
-
-                            <EditText
-                                android:id="@+id/location_y_edt"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:background="@null"
-                                android:gravity="center_vertical"
-                                android:imeOptions="actionNext"
-                                android:inputType="numberDecimal|numberSigned"
-                                android:maxLines="1"
-                                android:minHeight="44dp"
-                                android:paddingHorizontal="12dp"
-                                android:text="77.2090"
-                                android:textColor="#374151"
-                                android:textSize="13sp" />
-                        </com.google.android.material.card.MaterialCardView>
-                    </LinearLayout>
+                            android:imeOptions="actionNext"
+                            android:inputType="numberDecimal|numberSigned"
+                            android:paddingVertical="10dp"
+                            android:textColorHint="#4B5563"
+                            android:textColor="@color/black"
+                            android:textSize="15sp"
+                            android:enabled="false"/>
+                    </com.google.android.material.textfield.TextInputLayout>
                 </LinearLayout>
 
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/fetch_location_btn"
-                    style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                <!-- File Name Field -->
+                <com.google.android.material.textfield.TextInputLayout
+                    style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox.Dense"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="10dp"
-                    android:layout_marginBottom="14dp"
-                    android:ellipsize="end"
-                    android:insetTop="0dp"
-                    android:insetBottom="0dp"
-                    android:maxLines="1"
-                    android:minWidth="0dp"
-                    android:minHeight="48dp"
-                    android:paddingHorizontal="8dp"
-                    android:text="Fetch Location"
-                    android:textAllCaps="false"
-                    android:textColor="#274472"
-                    android:textSize="13sp"
-                    app:cornerRadius="6dp"
-                    app:icon="@drawable/ic_field_location"
-                    app:iconGravity="textStart"
-                    app:iconPadding="6dp"
-                    app:iconSize="18dp"
-                    app:iconTint="#274472"
-                    app:strokeColor="#274472" />
+                    android:layout_marginTop="8dp"
+                    android:layout_marginBottom="16dp"
+                    android:hint="File Name">
 
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:drawableStart="@drawable/ic_field_demand"
-                    android:drawablePadding="6dp"
-                    android:ellipsize="end"
-                    android:gravity="center_vertical"
-                    android:maxLines="1"
-                    android:text="Consumer Demand"
-                    android:textColor="#333333"
-                    android:textSize="12sp"
-                    android:textStyle="bold" />
-
-                <com.google.android.material.card.MaterialCardView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="6dp"
-                    app:cardBackgroundColor="@android:color/white"
-                    app:cardCornerRadius="6dp"
-                    app:cardElevation="0dp"
-                    app:strokeColor="#D1D5DB"
-                    app:strokeWidth="1dp">
-
-                    <LinearLayout
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/file_name_edt"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:minHeight="44dp"
-                        android:orientation="horizontal">
+                        android:imeOptions="actionNext"
+                        android:inputType="text"
+                        android:paddingVertical="10dp"
+                        android:textColorHint="#4B5563"
+                        android:textColor="@color/black"
+                        android:textSize="15sp" />
+                </com.google.android.material.textfield.TextInputLayout>
 
-                        <EditText
-                            android:id="@+id/demand_edt"
-                            android:layout_width="0dp"
-                            android:layout_height="match_parent"
-                            android:layout_weight="1"
-                            android:background="@null"
-                            android:gravity="center_vertical"
-                            android:imeOptions="actionDone"
-                            android:inputType="numberDecimal"
-                            android:maxLines="1"
-                            android:minHeight="44dp"
-                            android:paddingHorizontal="12dp"
-                            android:text="5.0"
-                            android:textColor="#374151"
-                            android:textSize="13sp" />
-
-                        <View
-                            android:layout_width="1dp"
-                            android:layout_height="match_parent"
-                            android:background="#D1D5DB" />
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="match_parent"
-                            android:background="#F3F4F6"
-                            android:gravity="center"
-                            android:maxLines="1"
-                            android:paddingHorizontal="16dp"
-                            android:text="kW"
-                            android:textColor="#6B7280"
-                            android:textSize="13sp" />
-                    </LinearLayout>
-                </com.google.android.material.card.MaterialCardView>
-
-                <LinearLayout
+                <!-- Demand -->
+                <com.google.android.material.textfield.TextInputLayout
+                    style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox.Dense"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="24dp"
-                    android:baselineAligned="false"
-                    android:orientation="horizontal"
-                    android:weightSum="2">
+                    android:layout_marginBottom="4dp"
+                    android:hint="Consumer Demand"
+                    app:startIconDrawable="@drawable/ic_field_demand"
+                    app:suffixText="kW">
 
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/cancel_btn"
-                        android:layout_width="0dp"
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/demand_edt"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginEnd="6dp"
-                        android:layout_weight="1"
-                        android:ellipsize="end"
-                        android:insetTop="0dp"
-                        android:insetBottom="0dp"
-                        android:maxLines="1"
-                        android:minWidth="0dp"
-                        android:minHeight="48dp"
-                        android:paddingHorizontal="8dp"
-                        android:text="Cancel"
-                        android:textAllCaps="false"
-                        android:textColor="@android:color/white"
-                        android:textSize="14sp"
-                        app:backgroundTint="#808080"
-                        app:cornerRadius="6dp" />
+                        android:imeOptions="actionDone"
+                        android:inputType="numberDecimal"
+                        android:paddingVertical="10dp"
+                        android:textColorHint="#4B5563"
+                        android:textColor="@color/black"
+                        android:textSize="15sp"
+                        android:enabled="false"/>
+                </com.google.android.material.textfield.TextInputLayout>
 
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/save_btn"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="6dp"
-                        android:layout_weight="1"
-                        android:ellipsize="end"
-                        android:insetTop="0dp"
-                        android:insetBottom="0dp"
-                        android:maxLines="1"
-                        android:minWidth="0dp"
-                        android:minHeight="48dp"
-                        android:paddingHorizontal="8dp"
-                        android:text="Save Details"
-                        android:textAllCaps="false"
-                        android:textColor="@android:color/white"
-                        android:textSize="14sp"
-                        app:backgroundTint="#4CAF50"
-                        app:cornerRadius="6dp"
-                        app:icon="@drawable/ic_check_circle"
-                        app:iconGravity="textStart"
-                        app:iconPadding="6dp"
-                        app:iconSize="18dp"
-                        app:iconTint="@android:color/white" />
-                </LinearLayout>
             </LinearLayout>
         </ScrollView>
-    </LinearLayout>
 
+        <!-- PINNED BUTTONS -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:baselineAligned="false"
+            android:orientation="horizontal"
+            android:paddingHorizontal="16dp"
+            android:paddingBottom="16dp"
+            android:paddingTop="8dp"
+            android:weightSum="2">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/cancel_btn"
+                style="@style/Widget.MaterialComponents.Button.TextButton"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="6dp"
+                android:layout_weight="1"
+                android:minHeight="48dp"
+                android:text="Cancel"
+                android:textAllCaps="false"
+                android:textColor="#6B7280"
+                android:textSize="15sp"
+                app:cornerRadius="6dp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/save_btn"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="6dp"
+                android:layout_weight="1"
+                android:minHeight="48dp"
+                android:text="@string/create"
+                android:textAllCaps="false"
+                android:textColor="@android:color/white"
+                android:textSize="15sp"
+                app:backgroundTint="#4CAF50"
+                app:cornerRadius="6dp"
+                app:icon="@drawable/ic_check_circle"
+                app:iconGravity="textStart"
+                app:iconTint="@android:color/white" />
+        </LinearLayout>
+    </LinearLayout>
 </com.google.android.material.card.MaterialCardView>

@@ -48,6 +48,7 @@ import android.view.MenuItem;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.Window;
 import android.view.WindowManager;
 import android.view.animation.AccelerateDecelerateInterpolator;
 import android.view.animation.DecelerateInterpolator;
@@ -78,6 +79,7 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.snackbar.Snackbar;
+import com.google.android.material.textfield.TextInputEditText;
 import com.google.gson.Gson;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
@@ -89,6 +91,7 @@ import com.techlabs.apdcl.Utils.Config;
 import com.techlabs.apdcl.Utils.LoadAllocationArgument;
 import com.techlabs.apdcl.Utils.LoadFlowArgument;
 import com.techlabs.apdcl.Utils.MapLayer;
+import com.techlabs.apdcl.Utils.MessageExtractor;
 import com.techlabs.apdcl.Utils.OTFToBitmapConverter;
 import com.techlabs.apdcl.Utils.PrefManager;
 import com.techlabs.apdcl.Utils.ProgressBarLayout;
@@ -99,15 +102,20 @@ import com.techlabs.apdcl.Utils.UTMConversion;
 import com.techlabs.apdcl.Utils.UTMConverter;
 import com.techlabs.apdcl.Utils.callback.AddDevice;
 import com.techlabs.apdcl.Utils.custom.ItemViewHelper;
+import com.techlabs.apdcl.Utils.pollingData.ApiPollingManager;
+import com.techlabs.apdcl.Utils.pollingData.PollingCallback;
 import com.techlabs.apdcl.adapters.SelectedFeedersAdapter;
 import com.techlabs.apdcl.databinding.ActivityMapBinding;
+import com.techlabs.apdcl.databinding.CreateSxstLayoutBinding;
 import com.techlabs.apdcl.databinding.FeasibilityBinding;
 import com.techlabs.apdcl.databinding.NodePopLayoutBinding;
 import com.techlabs.apdcl.models.ConsumerModel;
 import com.techlabs.apdcl.models.Continent;
+import com.techlabs.apdcl.models.CreateSXSTModel;
 import com.techlabs.apdcl.models.DType;
 import com.techlabs.apdcl.models.DeleteFeature;
 import com.techlabs.apdcl.models.FindDeviceModel;
+import com.techlabs.apdcl.models.SXSTStausModel;
 import com.techlabs.apdcl.models.Topology;
 import com.techlabs.apdcl.models.analysis.LoadAllocationModel;
 import com.techlabs.apdcl.models.analysis.LoadFlowEdtModel;
@@ -120,7 +128,6 @@ import com.techlabs.apdcl.models.trace.Tracing;
 import com.techlabs.apdcl.models.zoom.ZoomToLayer;
 import com.techlabs.apdcl.retrofit.ApiInterface;
 import com.techlabs.apdcl.retrofit.RetrofitClient;
-import com.techlabs.apdcl.view.LayerInfo.CreateSxSt;
 import com.techlabs.apdcl.view.LayerInfo.DeviceInfo.BatteryDeviceInfoDialog;
 import com.techlabs.apdcl.view.LayerInfo.DeviceInfo.BreakerDialog;
 import com.techlabs.apdcl.view.LayerInfo.DeviceInfo.FuseDialog;
@@ -377,6 +384,9 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
     private Snackbar activeSnackbar;
     private FindDeviceModel findDeviceModel;
     private String Mode;
+    private ApiPollingManager pollingManager;
+    private ApiInterface apiService;
+    private CreateSxStDialog createSxStDialog;
 
     @SuppressLint({"ClickableViewAccessibility", "MissingInflatedId", "WrongViewCast", "NonConstantResourceId", "UseCompatLoadingForDrawables", "NotifyDataSetChanged", "SetTextI18n"})
     @Override
@@ -430,6 +440,9 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
             textView.setTextSize(14);
         }
         styleSearchViewPlate();
+
+        apiService = RetrofitClient.getClient(this).create(ApiInterface.class);
+        pollingManager = new ApiPollingManager();
 
         polylineMap = new HashMap<>();
         progressBarLayout = binding.progressBarLayout;
@@ -1408,7 +1421,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                 Args.setNSCIsSpotloadValidate(false);
                 Args.setNSCIsTransformerValidate(false);
                 clearVertexNode();
-               // stopStudySession();
+                // stopStudySession();
 
             } else {
                 if (isExpanded[0]) {
@@ -1480,15 +1493,23 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
 
         binding.sxstDrawLine.setOnClickListener(view -> showDrawSectionDialog());
 
-        binding.sxstCreate.setOnClickListener(view -> new CreateSxSt(MapActivity.this).show());
-
         if ("NSC".equals(Mode)) {
             binding.nscBtn.setVisibility(VISIBLE);
             binding.analysisToolsBtn.setVisibility(GONE);
             binding.SXSTToggleBtn.setVisibility(GONE);
-            startStudySession();
 
-            if (intent.getStringArrayListExtra("NetworkId") != null && !Objects.requireNonNull(intent.getStringArrayListExtra("NetworkId")).isEmpty()) {
+            String feederId = intent.getStringExtra("feeder_id");
+            String dtrId = intent.getStringExtra("dtr_id");
+            String poleNo = intent.getStringExtra("pole_no");
+            String locationX = intent.getStringExtra("location_x");
+            String locationY = intent.getStringExtra("location_y");
+            String consumerDemand = intent.getStringExtra("consumer_demand");
+            String applicationId = intent.getStringExtra("application_id");
+
+            createSxStDialog = new CreateSxStDialog(this, applicationId, feederId, dtrId, poleNo, locationX, locationY, consumerDemand);
+            createSxStDialog.show();
+
+            /*if (intent.getStringArrayListExtra("NetworkId") != null && !Objects.requireNonNull(intent.getStringArrayListExtra("NetworkId")).isEmpty()) {
                 if (!intent.getStringArrayListExtra("NetworkId").get(0).trim().isEmpty()) {
                     if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(MapActivity.this)) {
                         getNetworkData(intent.getStringArrayListExtra("NetworkId").get(0).trim());
@@ -1502,7 +1523,8 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                         }).show();
                     }
                 }
-            }
+            }*/
+
         } else if ("SXST".equals(Mode)) {
             binding.nscBtn.setVisibility(GONE);
             binding.analysisToolsBtn.setVisibility(VISIBLE);
@@ -1593,11 +1615,6 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
 
     }
 
-    /**
-     * Maps a device-family row to its single-line schematic icon. Section names arrive with
-     * their count appended ("Fuse (12)"), so matching is by substring. Returns 0 when the
-     * row is not a known device family, in which case the caller hides the icon.
-     */
     private static int deviceIconRes(String sectionName) {
         if (sectionName == null) {
             return 0;
@@ -1658,10 +1675,6 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
         return 0;
     }
 
-    /**
-     * Joins the signed-in user and project for the drawer header, tolerating either half
-     * being missing. Returns an empty string when there is nothing worth showing.
-     */
     private static String buildDrawerIdentity(String userName, String projectName) {
         String user = userName != null ? userName.trim() : "";
         String project = projectName != null ? projectName.trim() : "";
@@ -1671,12 +1684,6 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
         return !user.isEmpty() ? user : project;
     }
 
-    /**
-     * Drawer sections are the fixed groups built in {@code buildSections}. Each carries its
-     * own icon and accent pair so the tree is scannable at a glance, and so a new section
-     * cannot be half-registered with an icon but no colour. Anything unexpected falls back
-     * to {@link NavSectionStyle#FEEDER}.
-     */
     private enum NavSectionStyle {
         FEEDER("Feeder", R.drawable.ic_nav_feeder, R.color.nav_sec_feeder, R.color.nav_sec_feeder_tile),
         DEVICES("Devices", R.drawable.ic_nav_devices, R.color.nav_sec_devices, R.color.nav_sec_devices_tile),
@@ -1704,10 +1711,6 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
         }
     }
 
-    /**
-     * The framework SearchView ships a plate with an underline and a wide gap before the
-     * hint. Both fight the rounded drawer search pill, so they are stripped here.
-     */
     @SuppressLint("DiscouragedApi")
     private void styleSearchViewPlate() {
         float density = getResources().getDisplayMetrics().density;
@@ -1741,7 +1744,6 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
         }
     }
 
-    /** Resolves one of the framework SearchView's internal children, or null if absent. */
     @SuppressLint("DiscouragedApi")
     private View findSearchViewPart(String name) {
         int id = getResources().getIdentifier("android:id/" + name, null, null);
@@ -9143,7 +9145,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                     binding.navigationmenu.setAdapter(sideBar);
                 }
 
-                if (!Mode.equals("NSC")) {
+               /* if (!Mode.equals("NSC")) {
                     if (!isBounding) {
                         if (CableKml != null) {
                             BoundingBox boundingBox = CableKml.mKmlRoot.getBoundingBox();
@@ -9171,11 +9173,35 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                     if (intent.getStringExtra("NearstConsumerNo") != null && !Objects.requireNonNull(intent.getStringExtra("NearstConsumerNo")).isEmpty() && intent.getStringExtra("DeviceType") != null && !Objects.requireNonNull(intent.getStringExtra("DeviceType")).isEmpty()) {
                         getDeviceLocation(intent.getStringExtra("NearstConsumerNo"), "42", prefManager.getUserType());
                     }
+                }*/
+
+                if (!isBounding) {
+                    if (CableKml != null) {
+                        BoundingBox boundingBox = CableKml.mKmlRoot.getBoundingBox();
+                        mMapView.zoomToBoundingBox(boundingBox, true);
+                        mMapView.getBoundingBox().getCenter();
+                        mMapView.getController().setZoom(7.0);
+                        mMapView.getController().setCenter(boundingBox.getCenter());
+                        mMapView.zoomToBoundingBox(boundingBox.increaseByScale(1.3f), true);
+                        isBounding = true;
+                        mMapView.invalidate();
+                    } else if (overheadKml != null) {
+                        BoundingBox boundingBox = overheadKml.mKmlRoot.getBoundingBox();
+                        mMapView.zoomToBoundingBox(boundingBox, true);
+                        mMapView.getBoundingBox().getCenter();
+                        mMapView.getController().setZoom(7.0);
+                        mMapView.getController().setCenter(boundingBox.getCenter());
+                        mMapView.zoomToBoundingBox(boundingBox.increaseByScale(1.3f), true);
+                        isBounding = true;
+                        mMapView.invalidate();
+                    }
+                } else {
+                    binding.map.invalidate();
                 }
 
-                if (!selectedFeeder.isEmpty()) {
+                /*if (!selectedFeeder.isEmpty()) {
                     getNetworkData(selectedFeeder.get(0));
-                }
+                }*/
 
                 if (!isTopology) {
                     if (intent.getStringArrayListExtra("NetworkId") != null) {
@@ -16051,6 +16077,281 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
         if (activeSnackbar != null && activeSnackbar.isShown()) {
             activeSnackbar.dismiss();
         }
+    }
+
+    private class CreateSxStDialog extends Dialog {
+        private CreateSxstLayoutBinding binding;
+        private final String application_id;
+        private final String feederID;
+        private final String dtr_id;
+        private final String pole_no;
+        private final String location_x;
+        private final String location_y;
+        private final String consumer_demand;
+
+        public CreateSxStDialog(@NonNull Context context, String application_id, String feederID, String dtr_id, String pole_no, String location_x, String location_y, String consumer_demand) {
+            super(context);
+            this.application_id = application_id;
+            this.feederID = feederID;
+            this.dtr_id = dtr_id;
+            this.pole_no = pole_no;
+            this.location_x = location_x;
+            this.location_y = location_y;
+            this.consumer_demand = consumer_demand;
+        }
+
+        @Override
+        protected void onCreate(Bundle savedInstanceState) {
+            super.onCreate(savedInstanceState);
+            requestWindowFeature(Window.FEATURE_NO_TITLE);
+            binding = CreateSxstLayoutBinding.inflate(getLayoutInflater());
+            setContentView(binding.getRoot());
+            setCanceledOnTouchOutside(false);
+            setupWindowAttributes();
+            binding.applicationIdTxt.setText(safeText(application_id));
+            binding.feederIdTxt.setText(safeText(feederID));
+            binding.dtrIdTxt.setText(safeText(dtr_id));
+            binding.poleNoEdt.setText(safeText(pole_no));
+            binding.locationXEdt.setText(safeText(location_x));
+            binding.locationYEdt.setText(safeText(location_y));
+            binding.demandEdt.setText(safeText(consumer_demand));
+
+            binding.cancelBtn.setOnClickListener(view -> dismiss());
+
+            binding.saveBtn.setOnClickListener(v -> {
+                boolean isValid = true;
+                View focusView = null;
+                if (binding.feederIdTxt.getText().toString().trim().isEmpty()) {
+                    binding.feederIdTxt.setError("Feeder ID is required");
+                    isValid = false;
+                    if (focusView == null) focusView = binding.feederIdTxt;
+                }
+
+                if (binding.dtrIdTxt.getText().toString().trim().isEmpty()) {
+                    binding.dtrIdTxt.setError("DTR ID is required");
+                    isValid = false;
+                    if (focusView == null) focusView = binding.dtrIdTxt;
+                }
+
+                if (binding.poleNoEdt.getText().toString().trim().isEmpty()) {
+                    binding.poleNoEdt.setError("Pole No is required");
+                    isValid = false;
+                    if (focusView == null) focusView = binding.poleNoEdt;
+                }
+
+                if (binding.locationXEdt.getText().toString().trim().isEmpty()) {
+                    binding.locationXEdt.setError("Location X is required");
+                    isValid = false;
+                    if (focusView == null) focusView = binding.locationXEdt;
+                }
+
+                if (binding.locationYEdt.getText().toString().trim().isEmpty()) {
+                    binding.locationYEdt.setError("Location Y is required");
+                    isValid = false;
+                    if (focusView == null) focusView = binding.locationYEdt;
+                }
+
+                if (binding.fileNameEdt.getText().toString().trim().isEmpty()) {
+                    binding.fileNameEdt.setError("File Name is required");
+                    isValid = false;
+                    if (focusView == null) focusView = binding.fileNameEdt;
+                }
+
+                if (binding.demandEdt.getText().toString().trim().isEmpty()) {
+                    binding.demandEdt.setError("Demand is required");
+                    isValid = false;
+                    if (focusView == null) focusView = binding.demandEdt;
+                }
+                if (isValid) {
+                    // Retrieve final validated strings
+                    String feederId = binding.feederIdTxt.getText().toString().trim();
+                    String dtrId = binding.dtrIdTxt.getText().toString().trim();
+                    String poleNo = binding.poleNoEdt.getText().toString().trim();
+                    double locationX = Double.parseDouble(binding.locationXEdt.getText().toString().trim());
+                    double locationY = Double.parseDouble(binding.locationYEdt.getText().toString().trim());
+                    String fileName = binding.fileNameEdt.getText().toString().trim();
+                    double demand = Double.parseDouble(binding.demandEdt.getText().toString().trim());
+                    if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(MapActivity.this)){
+                        CreateSXST(application_id, feederId, dtrId, poleNo, locationX, locationY, demand, fileName, binding.fileNameEdt);
+                    }else {
+                        Snackbar.make(binding.getRoot(), getString(R.string.no_internet_connection), Snackbar.LENGTH_INDEFINITE).setAction("Retry", new View.OnClickListener() {
+                            @Override
+                            public void onClick(View v) {
+                                if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(MapActivity.this)){
+                                    CreateSXST(application_id, feederId, dtrId, poleNo, locationX, locationY, demand, fileName, binding.fileNameEdt);
+                                }
+                            }
+                        }).show();
+                    }
+                } else {
+                    focusView.requestFocus();
+                }
+            });
+        }
+
+        private void setupWindowAttributes() {
+            Window window = getWindow();
+            if (window != null) {
+                WindowManager.LayoutParams windowParams = new WindowManager.LayoutParams();
+                windowParams.copyFrom(window.getAttributes());
+
+                // Set width with margins
+                int margin = (int) (16 * getContext().getResources().getDisplayMetrics().density);
+                windowParams.width = getContext().getResources().getDisplayMetrics().widthPixels - (margin * 2);
+
+                // Let the ScrollView weight handle the dynamic height
+                windowParams.height = WindowManager.LayoutParams.WRAP_CONTENT;
+                windowParams.gravity = Gravity.CENTER;
+
+                window.setAttributes(windowParams);
+                window.setBackgroundDrawableResource(android.R.color.transparent);
+
+                // Ensure keyboard resizes the layout without overlapping
+                window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
+
+                // *** DELETED THE setConstraints LINE HERE ***
+            }
+        }
+
+        private String safeText(String text) {
+            if (text != null && !text.trim().isEmpty()) {
+                return text;
+            }
+            return "unDefined";
+        }
+
+        public CreateSxstLayoutBinding getBinding() {
+            return binding;
+        }
+    }
+
+    private void CreateSXST(String applicationId, String feederID, String dtrId, String poleNo, double locationX, double locationY, double consumerDemand, String fileName, TextInputEditText fileNameEdt) {
+        Log.d("CreateSXST: ", "ApiCalling...");
+        createSxStDialog.dismiss();
+        progressBarLayout.setProcessText("Create SXST File...");
+        progressBarLayout.setVisibility(VISIBLE);
+        JsonObject jsonObject = new JsonObject();
+        JsonArray jsonArray = new JsonArray();
+        jsonArray.add(feederID);
+        jsonObject.add("feeder_list", jsonArray);
+        jsonObject.addProperty("application_id", applicationId);
+        jsonObject.addProperty("filename", fileName);
+        jsonObject.addProperty("user_id", "905");
+        Retrofit retrofit = RetrofitClient.getClient(MapActivity.this);
+        ApiInterface apiInterface = retrofit.create(ApiInterface.class);
+        Call<CreateSXSTModel> call = apiInterface.createSXST(jsonObject);
+        call.enqueue(new Callback<CreateSXSTModel>() {
+            @Override
+            public void onResponse(@NonNull Call<CreateSXSTModel> call, @NonNull Response<CreateSXSTModel> response) {
+                if (response.code() == 200) {
+                    Log.d("CreateSXST: ", "Sucess...");
+                    CreateSXSTModel createSXSTModel = response.body();
+                    assert createSXSTModel != null;
+                    if (createSXSTModel.getMessage().equalsIgnoreCase("Export task started.")) {
+                        getpullingData(createSXSTModel.getData().getTaskId());
+                    } else {
+                        MessageExtractor.ExtractedInfo info = MessageExtractor.extractFileAndWorkId(createSXSTModel.getMessage());
+                        if (info != null) {
+                            getNetworks(info.workId, info.fileName, "Edit", "ssxt");
+                            // Print to Android Logcat
+                            Log.d("ExtractedData", "File Name: " + info.fileName);
+                            Log.d("ExtractedData", "Work ID: " + info.workId);
+
+                            // You can now use info.fileName and info.workId to show a Toast,
+                            // update a TextView, or trigger another API call.
+                        } else {
+                            Log.e("ExtractedData", "Could not find file name and work ID in the message.");
+                        }
+                        Snackbar.make(binding.getRoot(), createSXSTModel.getMessage(), Snackbar.LENGTH_LONG).show();
+                        progressBarLayout.setVisibility(GONE);
+                    }
+                } else {
+                    progressBarLayout.setVisibility(GONE);
+                    Snackbar snack = Snackbar.make(findViewById(android.R.id.content), response.message() + " - " + response.code(), Snackbar.LENGTH_LONG);
+                    snack.show();
+                }
+            }
+
+            @Override
+            public void onFailure(@NonNull Call<CreateSXSTModel> call, @NonNull Throwable t) {
+                progressBarLayout.setVisibility(GONE);
+                Snackbar snack = Snackbar.make(binding.getRoot(), getString(R.string.error_msg), Snackbar.LENGTH_LONG);
+                snack.show();
+            }
+        });
+    }
+
+    private void getpullingData(String taskId) {
+        Log.d("PollingData", "getpullingData: ");
+        progressBarLayout.setProcessText("Creating SXST File...");
+        progressBarLayout.setVisibility(VISIBLE);
+        Call<SXSTStausModel> call = apiService.SXSTStaus(taskId);
+        pollingManager.startPolling(call, new PollingCallback<SXSTStausModel>() {
+            @Override
+            public void onDataReceived(SXSTStausModel sxstStausModel) {
+                if (sxstStausModel == null) return;
+                String currentState = sxstStausModel.getState();
+                if ("SUCCESS".equalsIgnoreCase(currentState)) {
+                    Log.d("PollingData", "SUCCESS: ");
+                    getNetworks(sxstStausModel.getResult().getWorkid(), sxstStausModel.getResult().getFilename(), "Edit", "ssxt");
+                } else {
+                    Log.d("onDataReceived: ", currentState != null ? currentState : "UNKNOWN");
+                }
+            }
+
+            @Override
+            public boolean isPollingFinished(SXSTStausModel sxstStausModel) {
+                if (sxstStausModel == null || sxstStausModel.getState() == null) return false;
+                return sxstStausModel.getState().equalsIgnoreCase("SUCCESS") ||
+                        sxstStausModel.getState().equalsIgnoreCase("FAILED");
+            }
+
+            @Override
+            public void onError(String errorMessage) {
+                Snackbar.make(binding.getRoot(), "Error: " + errorMessage, Snackbar.LENGTH_SHORT).show();
+            }
+
+            @Override
+            public void onPollingStopped() {
+                Snackbar.make(binding.getRoot(), "Data Sync Completed", Snackbar.LENGTH_SHORT).show();
+
+            }
+
+        });
+    }
+
+    private void getNetworks(String workid, String filename, String edit, String ssxt) {
+        Log.d("Networks", "Start: ");
+        progressBarLayout.setProcessText("Reading Networks Data...");
+        progressBarLayout.setVisibility(VISIBLE);
+        JsonObject jsonObject = new JsonObject();
+        jsonObject.addProperty("workid", workid);
+        jsonObject.addProperty("filename", filename);
+        jsonObject.addProperty("UserType", edit);
+        jsonObject.addProperty("type", ssxt);
+        ApiInterface apiInterface = RetrofitClient.getClient(MapActivity.this).create(ApiInterface.class);
+        Call<JsonObject> call = apiInterface.getNetworkData("SXST/SavedSXSTNetworkData/", jsonObject);
+        call.enqueue(new Callback<JsonObject>() {
+            @Override
+            public void onResponse(@NonNull Call<JsonObject> call, @NonNull Response<JsonObject> response) {
+                if (response.code() == 200) {
+                    try {
+                        Log.d("Networks", "Success: ");
+                        JsonObject jsonObject1 = response.body();
+                        assert jsonObject1 != null;
+                        JSONObject jsonObject2 = new JSONObject(jsonObject1.toString());
+                        new AddGeoJsonData(binding.map, jsonObject2).execute();
+                    } catch (Exception e) {
+                        e.getLocalizedMessage();
+                    }
+                }
+            }
+
+            @Override
+            public void onFailure(@NonNull Call<JsonObject> call, @NonNull Throwable t) {
+                progressBarLayout.setVisibility(GONE);
+            }
+        });
     }
 
 }

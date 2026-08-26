@@ -2,6 +2,7 @@ package com.techlabs.apdcl.retrofit;
 
 import com.google.gson.JsonObject;
 import com.techlabs.apdcl.models.ConsumerModel;
+import com.techlabs.apdcl.models.CreateSXSTModel;
 import com.techlabs.apdcl.models.DashBoardModel;
 import com.techlabs.apdcl.models.DeleteFeature;
 import com.techlabs.apdcl.models.DeleteSXSTModel;
@@ -16,6 +17,7 @@ import com.techlabs.apdcl.models.Logout;
 import com.techlabs.apdcl.models.PhaseStatus;
 import com.techlabs.apdcl.models.ProjectModel;
 import com.techlabs.apdcl.models.ReportNameModel;
+import com.techlabs.apdcl.models.SXSTStausModel;
 import com.techlabs.apdcl.models.ShuntReactorModel;
 import com.techlabs.apdcl.models.Topology;
 import com.techlabs.apdcl.models.VoltageModel;
@@ -67,7 +69,7 @@ import retrofit2.http.Url;
 
 public interface ApiInterface {
 
-    @POST("AdminPanel/user/loginNew/")
+    @POST("AdminPanel/user/login/")
     Call<LoginModel> login(@Body JsonObject jsonObject);
 
     @POST("AdminPanel/user/logout/")
@@ -304,5 +306,14 @@ public interface ApiInterface {
 
     @POST("LayermodelInfo/")
     Call<FindDeviceModel> FindDevice(@Body JsonObject jsonObject);
+
+    @GET("status/{userId}")
+    Call<SXSTStausModel> SXSTStaus(@Path("userId") String taskId);
+
+    @POST("SXST/export_feeders_new/")
+    Call<CreateSXSTModel> createSXST(@Body JsonObject jsonObject);
+
+    @POST("SXST/SavedSXSTNetworkData/")
+    Call<JsonObject> networks(@Body JsonObject jsonObject);
 
 }

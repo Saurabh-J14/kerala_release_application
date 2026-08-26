@@ -436,5 +436,6 @@
     <string name="nav_company_desc">Trident Tech Labs</string>
     <string name="nav_expand_desc">Expand section</string>
     <string name="nav_section_desc">Section</string>
+    <string name="create">Create</string>
 
 </resources>
