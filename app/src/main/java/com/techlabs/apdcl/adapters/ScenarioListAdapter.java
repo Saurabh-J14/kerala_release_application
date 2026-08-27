@@ -2,6 +2,7 @@ package com.techlabs.apdcl.adapters;
 
 import android.annotation.SuppressLint;
 import android.content.Context;
+import android.content.Intent;
 import android.content.res.ColorStateList;
 import android.graphics.Color;
 import android.view.LayoutInflater;
@@ -11,9 +12,12 @@ import android.view.ViewGroup;
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.google.android.material.snackbar.Snackbar;
 import com.techlabs.apdcl.R;
+import com.techlabs.apdcl.Utils.PrefManager;
 import com.techlabs.apdcl.databinding.ItemScenarioListBinding;
 import com.techlabs.apdcl.models.sxst.ScenarioListModel;
+import com.techlabs.apdcl.view.activity.MapActivity;
 
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -23,31 +27,23 @@ import java.util.Set;
 
 public class ScenarioListAdapter extends RecyclerView.Adapter<ScenarioListAdapter.ViewHolder> {
 
-    public interface OnItemActionListener {
-        void onView(ScenarioListModel.Output item);
-
-        void onDelete(ScenarioListModel.Output item);
-
-        void onFinalise(ScenarioListModel.Output item);
-    }
-
     private final Context context;
     private final List<ScenarioListModel.Output> items;
     private final List<ScenarioListModel.Output> originalItems;
-    private final OnItemActionListener actionListener;
     private final Set<Integer> expandedPositions = new HashSet<>();
+    private PrefManager prefManager;
 
-    public ScenarioListAdapter(Context context, List<ScenarioListModel.Output> items, OnItemActionListener actionListener) {
+    public ScenarioListAdapter(Context context, List<ScenarioListModel.Output> items) {
         this.context = context;
         this.items = new ArrayList<>(items);
         this.originalItems = new ArrayList<>(items);
-        this.actionListener = actionListener;
     }
 
     @NonNull
     @Override
     public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
         ItemScenarioListBinding binding = ItemScenarioListBinding.inflate(LayoutInflater.from(parent.getContext()), parent, false);
+        prefManager = new PrefManager(context);
         return new ViewHolder(binding);
     }
 
@@ -180,22 +176,23 @@ public class ScenarioListAdapter extends RecyclerView.Adapter<ScenarioListAdapte
             });
 
             binding.viewBtn.setOnClickListener(v -> {
-                if (actionListener != null) {
-                    actionListener.onView(item);
+                if (item.getId() == null) {
+                    return;
                 }
+                Intent intent = new Intent(context, MapActivity.class);
+                intent.putExtra("Type", "NSC");
+                intent.putExtra("ID", String.valueOf(item.getId()));
+                intent.putExtra("WorkId", item.getApplicationId());
+                intent.putExtra("FileName", item.getFileName());
+                prefManager.setEditMode("NSC");
+                context.startActivity(intent);
             });
 
-            binding.deleteBtn.setOnClickListener(v -> {
-                if (actionListener != null) {
-                    actionListener.onDelete(item);
-                }
-            });
+            binding.deleteBtn.setOnClickListener(v ->
+                    Snackbar.make(binding.getRoot(), "Delete is not available yet", Snackbar.LENGTH_SHORT).show());
 
-            binding.finaliseBtn.setOnClickListener(v -> {
-                if (actionListener != null) {
-                    actionListener.onFinalise(item);
-                }
-            });
+            binding.finaliseBtn.setOnClickListener(v ->
+                    Snackbar.make(binding.getRoot(), "Finalise is not available yet", Snackbar.LENGTH_SHORT).show());
         }
     }
 }
