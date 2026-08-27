@@ -52,6 +52,7 @@ import com.techlabs.apdcl.models.report.OverLoadLineAndCablesReport;
 import com.techlabs.apdcl.models.report.OverLoadTransformerReport;
 import com.techlabs.apdcl.models.report.TransformerReport;
 import com.techlabs.apdcl.models.sxst.SXSTListModel;
+import com.techlabs.apdcl.models.sxst.ScenarioListModel;
 import com.techlabs.apdcl.models.trace.Tracing;
 import com.techlabs.apdcl.models.zoom.ZoomToLayer;
 
@@ -224,6 +225,9 @@ public interface ApiInterface {
 
     @GET("SXST/SXSTList/")
     Call<SXSTListModel> getSXSTList();
+
+    @GET("SXST/Scenario_List/")
+    Call<ScenarioListModel> getScenarioList();
 
     @POST("SXST/SSXT_LayermodelInfo/")
     Call<Breaker> getSXSTBreakerData(@Body JsonObject jsonObject);

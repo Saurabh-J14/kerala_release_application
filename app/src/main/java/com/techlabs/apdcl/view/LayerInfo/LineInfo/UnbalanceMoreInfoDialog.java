@@ -70,6 +70,8 @@ public class UnbalanceMoreInfoDialog extends Dialog implements SectionCallBack {
     private final String currentDeviceType;
     private final boolean isSxstDevice;
     private final String sxstId;
+    private final String applicationId;
+    private final String fileName;
 
     private PrefManager prefManager;
     private int tabPosition;
@@ -96,8 +98,7 @@ public class UnbalanceMoreInfoDialog extends Dialog implements SectionCallBack {
     private String fromX = "0";
     private String fromY = "0";
 
-
-    public UnbalanceMoreInfoDialog(@NonNull Context context, String networkId, String voltage, String deviceNumber, String deviceType, boolean isSxstDevice, String sxstId) {
+    public UnbalanceMoreInfoDialog(@NonNull Context context, String networkId, String voltage, String deviceNumber, String deviceType, boolean isSxstDevice, String sxstId, String applicationId, String fileName) {
         super(context);
         this.mainContext = context;
         this.networkId = networkId;
@@ -107,6 +108,8 @@ public class UnbalanceMoreInfoDialog extends Dialog implements SectionCallBack {
         this.currentDeviceType = deviceType;
         this.isSxstDevice = isSxstDevice;
         this.sxstId = sxstId;
+        this.applicationId = applicationId;
+        this.fileName = fileName;
 
         Args.transformerParameter.setValue(null);
         Args.breakerParameter.setValue(null);
@@ -139,7 +142,7 @@ public class UnbalanceMoreInfoDialog extends Dialog implements SectionCallBack {
             binding.sectionIdEdt.setText(deviceNumber);
             binding.sectionIdEdt.setEnabled(false);
 
-            UnbalanceFragment unbalanceFragment = new UnbalanceFragment(mainContext, this, networkId, voltage, deviceNumber, deviceType, isSxstDevice, sxstId);
+            UnbalanceFragment unbalanceFragment = new UnbalanceFragment(mainContext, this, networkId, voltage, deviceNumber, deviceType, isSxstDevice, sxstId, applicationId, fileName);
             adapter.addFragment(unbalanceFragment, "Unbalance");
             insertedDevices.put("Unbalance", 23);
             viewPager.setAdapter(adapter);
@@ -376,7 +379,7 @@ public class UnbalanceMoreInfoDialog extends Dialog implements SectionCallBack {
             View MainLayoutBackGround = getWindow().getDecorView().getRootView();
             MainLayoutBackGround.setBackground(getContext().getDrawable(R.drawable.pop_background));
 
-            UnbalanceFragment unbalanceFragment = new UnbalanceFragment(mainContext, this, networkId, voltage, deviceNumber, deviceType, isSxstDevice, sxstId);
+            UnbalanceFragment unbalanceFragment = new UnbalanceFragment(mainContext, this, networkId, voltage, deviceNumber, deviceType, isSxstDevice, sxstId, applicationId, fileName);
             View fragmentView = unbalanceFragment.onCreateView(getLayoutInflater(), null, null);
             setContentView(fragmentView);
             unbalanceFragment.onViewCreated(fragmentView, null);
@@ -877,7 +880,7 @@ public class UnbalanceMoreInfoDialog extends Dialog implements SectionCallBack {
 
                             if ("Breaker".equalsIgnoreCase(type) || "8".equals(type)) {
                                 if (!adapter.hasFragmentWithTitle("Breaker")) {
-                                    BreakerFragment breakerFragment = new BreakerFragment(mainContext, UnbalanceMoreInfoDialog.this, networkId, voltage, dev.getDeviceNumber(), String.valueOf(dev.getDeviceType()), isSxstDevice, sxstId);
+                                    BreakerFragment breakerFragment = new BreakerFragment(mainContext, UnbalanceMoreInfoDialog.this, networkId, voltage, dev.getDeviceNumber(), String.valueOf(dev.getDeviceType()), isSxstDevice, sxstId, applicationId, fileName);
                                     adapter.addFragment(breakerFragment, "Breaker");
                                     insertedDevices.put("Breaker", 8);
                                     hasChanges = true;
@@ -891,7 +894,7 @@ public class UnbalanceMoreInfoDialog extends Dialog implements SectionCallBack {
                                 }
                             } else if ("Fuse".equalsIgnoreCase(type) || "14".equals(type)) {
                                 if (!adapter.hasFragmentWithTitle("Fuse")) {
-                                    FuseFragment fuseFragment = new FuseFragment(mainContext, UnbalanceMoreInfoDialog.this, networkId, voltage, dev.getDeviceNumber(), String.valueOf(dev.getDeviceType()), isSxstDevice, sxstId);
+                                    FuseFragment fuseFragment = new FuseFragment(mainContext, UnbalanceMoreInfoDialog.this, networkId, voltage, dev.getDeviceNumber(), String.valueOf(dev.getDeviceType()), isSxstDevice, sxstId, applicationId, fileName);
                                     adapter.addFragment(fuseFragment, "Fuse");
                                     insertedDevices.put("Fuse", 14);
                                     hasChanges = true;
@@ -911,14 +914,14 @@ public class UnbalanceMoreInfoDialog extends Dialog implements SectionCallBack {
                                 }
                             } else if ("Switch".equalsIgnoreCase(type) || "13".equals(type)) {
                                 if (!adapter.hasFragmentWithTitle("Switch")) {
-                                    SwitchFragment switchFragment = new SwitchFragment(mainContext, UnbalanceMoreInfoDialog.this, networkId, voltage, dev.getDeviceNumber(), String.valueOf(dev.getDeviceType()), isSxstDevice, sxstId);
+                                    SwitchFragment switchFragment = new SwitchFragment(mainContext, UnbalanceMoreInfoDialog.this, networkId, voltage, dev.getDeviceNumber(), String.valueOf(dev.getDeviceType()), isSxstDevice, sxstId, applicationId, fileName);
                                     adapter.addFragment(switchFragment, "Switch");
                                     insertedDevices.put("Switch", 13);
                                     hasChanges = true;
                                 }
                             } else if ("Transformer".equalsIgnoreCase(type) || "5".equals(type)) {
                                 if (!adapter.hasFragmentWithTitle("Transformer")) {
-                                    TransformerFragment transformerFragment = new TransformerFragment(mainContext, UnbalanceMoreInfoDialog.this, networkId, voltage, dev.getDeviceNumber(), String.valueOf(dev.getDeviceType()), isSxstDevice, sxstId);
+                                    TransformerFragment transformerFragment = new TransformerFragment(mainContext, UnbalanceMoreInfoDialog.this, networkId, voltage, dev.getDeviceNumber(), String.valueOf(dev.getDeviceType()), isSxstDevice, sxstId, applicationId, fileName);
                                     adapter.addFragment(transformerFragment, "Transformer");
                                     insertedDevices.put("Transformer", 5);
                                     hasChanges = true;

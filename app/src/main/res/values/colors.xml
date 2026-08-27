@@ -13,6 +13,7 @@
     <color name="white">#FFFFFFFF</color>
     <color name="red">#d1261e</color>
     <color name="blue">#183883</color>
+    <color name="yellow">#FFC107</color>
     <color name="lineIndicator">#E6C0C0C0</color>
     <color name="log">#E9E8E8</color>
     <color name="green">#14C61B</color>

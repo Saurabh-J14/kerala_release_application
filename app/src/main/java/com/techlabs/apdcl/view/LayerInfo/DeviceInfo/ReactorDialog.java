@@ -39,15 +39,18 @@ public class ReactorDialog extends Dialog {
     private String deviceType;
     private boolean isSxstDevice;
     private String sxstId;
+    private String applicationId;
+    private String fileName;
+    private boolean lineIsORM;
     private ShuntreactordialogBinding binding;
     private JsonObject requestObject = new JsonObject();
     private PrefManager prefManager;
 
     public ReactorDialog(@NonNull Context context, String networkId, String voltage, String deviceNumber, String deviceType) {
-        this(context, networkId, voltage, deviceNumber, deviceType, false, null);
+        this(context, networkId, voltage, deviceNumber, deviceType, false, null, null, null);
     }
 
-    public ReactorDialog(@NonNull Context context, String networkId, String voltage, String deviceNumber, String deviceType, boolean isSxstDevice, String sxstId) {
+    public ReactorDialog(@NonNull Context context, String networkId, String voltage, String deviceNumber, String deviceType, boolean isSxstDevice, String sxstId, String applicationId, String fileName) {
         super(context);
         this.mainContext = context;
         this.networkId = networkId;
@@ -56,6 +59,8 @@ public class ReactorDialog extends Dialog {
         this.deviceType = deviceType;
         this.isSxstDevice = isSxstDevice;
         this.sxstId = sxstId;
+        this.applicationId = applicationId;
+        this.fileName = fileName;
     }
 
     @SuppressLint({"UseCompatLoadingForDrawables", "SetTextI18n"})
@@ -200,15 +205,22 @@ public class ReactorDialog extends Dialog {
         jsonObject.addProperty("DeviceNumber", deviceNumber);
         jsonObject.addProperty("DeviceType", deviceType);
         jsonObject.addProperty("UserType", prefManager.getUserType());
-        jsonObject.addProperty("CYMDBNET", prefManager.getDBName());
+        boolean isORM = isSxstDevice;
         if (isSxstDevice) {
             jsonObject.addProperty("type", "ssxt");
             if (sxstId != null && !sxstId.isEmpty()) {
                 jsonObject.addProperty("id", sxstId);
             }
+        } else if (applicationId != null && !applicationId.isEmpty()) {
+            isORM = true;
+            jsonObject.addProperty("type", "ssxt");
+            jsonObject.addProperty("application_id", applicationId);
+            jsonObject.addProperty("filename", fileName);
+        } else {
+            jsonObject.addProperty("CYMDBNET", prefManager.getDBName());
         }
         ApiInterface apiInterface = RetrofitClient.getClient(mainContext).create(ApiInterface.class);
-        Call<ShuntReactorModel> call = isSxstDevice ? apiInterface.getSXSTReactorData(jsonObject) : apiInterface.getReactorData(jsonObject);
+        Call<ShuntReactorModel> call = isORM ? apiInterface.getSXSTReactorData(jsonObject) : apiInterface.getReactorData(jsonObject);
         call.enqueue(new Callback<ShuntReactorModel>() {
             @SuppressLint("SetTextI18n")
             @Override
@@ -249,7 +261,20 @@ public class ReactorDialog extends Dialog {
                         requestObject.addProperty("DeviceNumber", output.getLineDeviceNumber());
                         requestObject.addProperty("DeviceType", output.getDeviceTypeLine().toString());
                         requestObject.addProperty("UserType", prefManager.getUserType());
-                        requestObject.addProperty("CYMDBNET", prefManager.getDBName());
+                        lineIsORM = isSxstDevice;
+                        if (isSxstDevice) {
+                            requestObject.addProperty("type", "ssxt");
+                            if (sxstId != null && !sxstId.isEmpty()) {
+                                requestObject.addProperty("id", sxstId);
+                            }
+                        } else if (applicationId != null && !applicationId.isEmpty()) {
+                            lineIsORM = true;
+                            requestObject.addProperty("type", "ssxt");
+                            requestObject.addProperty("application_id", applicationId);
+                            requestObject.addProperty("filename", fileName);
+                        } else {
+                            requestObject.addProperty("CYMDBNET", prefManager.getDBName());
+                        }
                     }
 
 
@@ -372,7 +397,7 @@ public class ReactorDialog extends Dialog {
         binding.shimmerView.setVisibility(View.VISIBLE);
         binding.shimmerView.startShimmer();
         ApiInterface apiInterface = RetrofitClient.getClient(mainContext).create(ApiInterface.class);
-        Call<Cable> call = apiInterface.getCableData(requestObject);
+        Call<Cable> call = lineIsORM ? apiInterface.getSXSTCableData(requestObject) : apiInterface.getCableData(requestObject);
         call.enqueue(new Callback<Cable>() {
             @SuppressLint("SetTextI18n")
             @Override
@@ -510,7 +535,7 @@ public class ReactorDialog extends Dialog {
         binding.shimmerView.setVisibility(View.VISIBLE);
         binding.shimmerView.startShimmer();
         ApiInterface apiInterface = RetrofitClient.getClient(mainContext).create(ApiInterface.class);
-        Call<Overhead> call = apiInterface.getOverheadData(requestObject);
+        Call<Overhead> call = lineIsORM ? apiInterface.getSXSTOverheadData(requestObject) : apiInterface.getOverheadData(requestObject);
         call.enqueue(new Callback<Overhead>() {
             @SuppressLint("SetTextI18n")
             @Override

@@ -42,12 +42,14 @@ public class BatteryDeviceInfoDialog extends Dialog {
     private String deviceType;
     private boolean isSxstDevice;
     private String sxstId;
+    private String applicationId;
+    private String fileName;
     private BatteryDeviceInfoDialogBinding binding;
     private PrefManager prefManager;
     private JsonObject requestObject = new JsonObject();
 
 
-    public BatteryDeviceInfoDialog(@NonNull Context context, String networkId, String deviceNumber, String deviceType, boolean isSxstDevice, String sxstId) {
+    public BatteryDeviceInfoDialog(@NonNull Context context, String networkId, String deviceNumber, String deviceType, boolean isSxstDevice, String sxstId, String applicationId, String fileName) {
         super(context);
         this.mainContext = context;
         this.networkId = networkId;
@@ -55,6 +57,8 @@ public class BatteryDeviceInfoDialog extends Dialog {
         this.deviceType = deviceType;
         this.isSxstDevice = isSxstDevice;
         this.sxstId = sxstId;
+        this.applicationId = applicationId;
+        this.fileName = fileName;
     }
 
     @SuppressLint({"SetTextI18n", "UseCompatLoadingForDrawables"})
@@ -174,15 +178,22 @@ public class BatteryDeviceInfoDialog extends Dialog {
         jsonObject.addProperty("DeviceNumber", deviceNumber);
         jsonObject.addProperty("DeviceType", deviceType);
         jsonObject.addProperty("UserType", prefManager.getUserType());
-        jsonObject.addProperty("CYMDBNET", dbName);
+        boolean isORM = isSxstDevice;
         if (isSxstDevice) {
             jsonObject.addProperty("type", "ssxt");
             if (sxstId != null && !sxstId.isEmpty()) {
                 jsonObject.addProperty("id", sxstId);
             }
+        } else if (applicationId != null && !applicationId.isEmpty()) {
+            isORM = true;
+            jsonObject.addProperty("type", "ssxt");
+            jsonObject.addProperty("application_id", applicationId);
+            jsonObject.addProperty("filename", fileName);
+        } else {
+            jsonObject.addProperty("CYMDBNET", dbName);
         }
         ApiInterface apiInterface = RetrofitClient.getClient(mainContext).create(ApiInterface.class);
-        Call<Battery> call = isSxstDevice ? apiInterface.getSXSTBatteryData(jsonObject) : apiInterface.getBatteryData(jsonObject);
+        Call<Battery> call = isORM ? apiInterface.getSXSTBatteryData(jsonObject) : apiInterface.getBatteryData(jsonObject);
         call.enqueue(new Callback<Battery>() {
             @Override
             public void onResponse(@NonNull Call<Battery> call, @NonNull Response<Battery> response) {
