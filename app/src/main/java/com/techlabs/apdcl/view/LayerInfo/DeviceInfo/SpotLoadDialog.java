@@ -51,6 +51,9 @@ public class SpotLoadDialog extends Dialog {
     private String sectionId;
     private boolean isSxstDevice;
     private String sxstId;
+    private String applicationId;
+    private String fileName;
+    private boolean lineIsORM;
 
     private String fromNodeId;
     private JsonObject requestObject = new JsonObject();
@@ -59,7 +62,7 @@ public class SpotLoadDialog extends Dialog {
     private String[] unBalanceIdList;
     private String currentLineId;
 
-    public SpotLoadDialog(@NonNull Context context, String networkId, String deviceNumber, String deviceType, boolean isSxstDevice, String sxstId) {
+    public SpotLoadDialog(@NonNull Context context, String networkId, String deviceNumber, String deviceType, boolean isSxstDevice, String sxstId, String applicationId, String fileName) {
         super(context);
         this.mainContext = context;
         this.networkId = networkId;
@@ -67,6 +70,8 @@ public class SpotLoadDialog extends Dialog {
         this.deviceType = deviceType;
         this.isSxstDevice = isSxstDevice;
         this.sxstId = sxstId;
+        this.applicationId = applicationId;
+        this.fileName = fileName;
     }
 
     @SuppressLint({"ResourceType", "SetTextI18n", "UseCompatLoadingForDrawables"})
@@ -287,15 +292,22 @@ public class SpotLoadDialog extends Dialog {
         jsonObject.addProperty("DeviceNumber", deviceNumber);
         jsonObject.addProperty("DeviceType", deviceType);
         jsonObject.addProperty("UserType", prefManager.getUserType());
-        jsonObject.addProperty("CYMDBNET", prefManager.getDBName());
+        boolean isORM = isSxstDevice;
         if (isSxstDevice) {
             jsonObject.addProperty("type", "ssxt");
             if (sxstId != null && !sxstId.isEmpty()) {
                 jsonObject.addProperty("id", sxstId);
             }
+        } else if (applicationId != null && !applicationId.isEmpty()) {
+            isORM = true;
+            jsonObject.addProperty("type", "ssxt");
+            jsonObject.addProperty("application_id", applicationId);
+            jsonObject.addProperty("filename", fileName);
+        } else {
+            jsonObject.addProperty("CYMDBNET", prefManager.getDBName());
         }
         ApiInterface apiInterface = RetrofitClient.getClient(mainContext).create(ApiInterface.class);
-        Call<SpotLoad> call = isSxstDevice ? apiInterface.getSXSTSpotLoadData(jsonObject) : apiInterface.getSpotLoadData(jsonObject);
+        Call<SpotLoad> call = isORM ? apiInterface.getSXSTSpotLoadData(jsonObject) : apiInterface.getSpotLoadData(jsonObject);
         call.enqueue(new Callback<SpotLoad>() {
             @SuppressLint({"SetTextI18n", "DefaultLocale"})
             @Override
@@ -340,12 +352,19 @@ public class SpotLoadDialog extends Dialog {
                                     requestObject.addProperty("DeviceType", spotLoad.getOutput().get(0).getDeviceTypeLine().toString());
                                 }
                                 requestObject.addProperty("UserType", prefManager.getUserType());
-                                requestObject.addProperty("CYMDBNET", prefManager.getDBName());
+                                lineIsORM = isSxstDevice;
                                 if (isSxstDevice) {
                                     requestObject.addProperty("type", "ssxt");
                                     if (sxstId != null && !sxstId.isEmpty()) {
                                         requestObject.addProperty("id", sxstId);
                                     }
+                                } else if (applicationId != null && !applicationId.isEmpty()) {
+                                    lineIsORM = true;
+                                    requestObject.addProperty("type", "ssxt");
+                                    requestObject.addProperty("application_id", applicationId);
+                                    requestObject.addProperty("filename", fileName);
+                                } else {
+                                    requestObject.addProperty("CYMDBNET", prefManager.getDBName());
                                 }
                             }
 
@@ -619,7 +638,7 @@ public class SpotLoadDialog extends Dialog {
         binding.shimmerView.setVisibility(View.VISIBLE);
         binding.shimmerView.startShimmer();
         ApiInterface apiInterface = RetrofitClient.getClient(mainContext).create(ApiInterface.class);
-        Call<Cable> call = isSxstDevice ? apiInterface.getSXSTCableData(requestObject) : apiInterface.getCableData(requestObject);
+        Call<Cable> call = lineIsORM ? apiInterface.getSXSTCableData(requestObject) : apiInterface.getCableData(requestObject);
         call.enqueue(new Callback<Cable>() {
             @SuppressLint("SetTextI18n")
             @Override
@@ -816,7 +835,7 @@ public class SpotLoadDialog extends Dialog {
         binding.shimmerView.setVisibility(View.VISIBLE);
         binding.shimmerView.startShimmer();
         ApiInterface apiInterface = RetrofitClient.getClient(mainContext).create(ApiInterface.class);
-        Call<Overhead> call = isSxstDevice ? apiInterface.getSXSTOverheadData(requestObject) :apiInterface.getOverheadData(requestObject);
+        Call<Overhead> call = lineIsORM ? apiInterface.getSXSTOverheadData(requestObject) : apiInterface.getOverheadData(requestObject);
         call.enqueue(new Callback<Overhead>() {
             @SuppressLint("SetTextI18n")
             @Override

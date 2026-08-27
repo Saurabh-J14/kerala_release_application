@@ -52,6 +52,9 @@ public class SwitchDialog extends Dialog {
     private String deviceType;
     private boolean isSxstDevice;
     private String sxstId;
+    private String applicationId;
+    private String fileName;
+    private boolean lineIsORM;
     private String[] unBalanceIdList;
     private String currentLineId;
     private String[] switchIdList = new String[0];
@@ -59,7 +62,7 @@ public class SwitchDialog extends Dialog {
     private String[] locationList = {"At From Node", "At To Node", "At Middle Node"};
 
 
-    public SwitchDialog(@NonNull Context context, String networkId, String voltage, String deviceNumber, String deviceType, boolean isSxstDevice, String sxstId) {
+    public SwitchDialog(@NonNull Context context, String networkId, String voltage, String deviceNumber, String deviceType, boolean isSxstDevice, String sxstId, String applicationId, String fileName) {
         super(context);
         this.mainContext = context;
         this.networkId = networkId;
@@ -68,6 +71,8 @@ public class SwitchDialog extends Dialog {
         this.deviceType = deviceType;
         this.isSxstDevice = isSxstDevice;
         this.sxstId = sxstId;
+        this.applicationId = applicationId;
+        this.fileName = fileName;
     }
 
     @SuppressLint({"MissingInflatedId", "UseCompatLoadingForDrawables", "SetTextI18n"})
@@ -321,15 +326,22 @@ public class SwitchDialog extends Dialog {
         jsonObject.addProperty("DeviceNumber", deviceNumber);
         jsonObject.addProperty("DeviceType", deviceType);
         jsonObject.addProperty("UserType", prefManager.getUserType());
-        jsonObject.addProperty("CYMDBNET", dbName);
+        boolean isORM = isSxstDevice;
         if (isSxstDevice) {
             jsonObject.addProperty("type", "ssxt");
             if (sxstId != null && !sxstId.isEmpty()) {
                 jsonObject.addProperty("id", sxstId);
             }
+        } else if (applicationId != null && !applicationId.isEmpty()) {
+            isORM = true;
+            jsonObject.addProperty("type", "ssxt");
+            jsonObject.addProperty("application_id", applicationId);
+            jsonObject.addProperty("filename", fileName);
+        } else {
+            jsonObject.addProperty("CYMDBNET", dbName);
         }
         ApiInterface apiInterface = RetrofitClient.getClient(mainContext).create(ApiInterface.class);
-        Call<Switch> call = isSxstDevice ? apiInterface.getSXSTSwitchData(jsonObject) : apiInterface.getSwitchData(jsonObject);
+        Call<Switch> call = isORM ? apiInterface.getSXSTSwitchData(jsonObject) : apiInterface.getSwitchData(jsonObject);
         call.enqueue(new Callback<Switch>() {
             @SuppressLint("SetTextI18n")
             @Override
@@ -361,12 +373,19 @@ public class SwitchDialog extends Dialog {
                                 requestObject.addProperty("DeviceNumber", sw.getOutput().getLineDeviceNumber().toString());
                                 requestObject.addProperty("DeviceType", sw.getOutput().getDeviceTypeLine().toString());
                                 requestObject.addProperty("UserType", prefManager.getUserType());
-                                requestObject.addProperty("CYMDBNET", dbName);
+                                lineIsORM = isSxstDevice;
                                 if (isSxstDevice) {
                                     requestObject.addProperty("type", "ssxt");
                                     if (sxstId != null && !sxstId.isEmpty()) {
                                         requestObject.addProperty("id", sxstId);
                                     }
+                                } else if (applicationId != null && !applicationId.isEmpty()) {
+                                    lineIsORM = true;
+                                    requestObject.addProperty("type", "ssxt");
+                                    requestObject.addProperty("application_id", applicationId);
+                                    requestObject.addProperty("filename", fileName);
+                                } else {
+                                    requestObject.addProperty("CYMDBNET", dbName);
                                 }
                             }
 
@@ -657,7 +676,7 @@ public class SwitchDialog extends Dialog {
         binding.shimmerView.setVisibility(View.VISIBLE);
         binding.shimmerView.startShimmer();
         ApiInterface apiInterface = RetrofitClient.getClient(mainContext).create(ApiInterface.class);
-        Call<Cable> call = apiInterface.getCableData(requestObject);
+        Call<Cable> call = lineIsORM ? apiInterface.getSXSTCableData(requestObject) : apiInterface.getCableData(requestObject);
         call.enqueue(new Callback<Cable>() {
             @SuppressLint("SetTextI18n")
             @Override
@@ -841,7 +860,7 @@ public class SwitchDialog extends Dialog {
         binding.shimmerView.setVisibility(View.VISIBLE);
         binding.shimmerView.startShimmer();
         ApiInterface apiInterface = RetrofitClient.getClient(mainContext).create(ApiInterface.class);
-        Call<Overhead> call = apiInterface.getOverheadData(requestObject);
+        Call<Overhead> call = lineIsORM ? apiInterface.getSXSTOverheadData(requestObject) : apiInterface.getOverheadData(requestObject);
         call.enqueue(new Callback<Overhead>() {
             @SuppressLint("SetTextI18n")
             @Override

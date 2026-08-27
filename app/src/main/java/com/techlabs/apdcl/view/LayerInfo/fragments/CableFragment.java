@@ -64,9 +64,10 @@ public class CableFragment extends Fragment {
     private String currentDeviceType;
     private boolean isSxstDevice;
     private String sxstId;
+    private String applicationId;
+    private String fileName;
     private ProgressBarLayout progressBarLayout;
-
-    public CableFragment(Context context, CableMoreInfoDialog dialog, String networkId, String voltage, String deviceNumber, String deviceType, boolean isSxstDevice, String sxstId) {
+    public CableFragment(Context context, CableMoreInfoDialog dialog, String networkId, String voltage, String deviceNumber, String deviceType, boolean isSxstDevice, String sxstId, String applicationId, String fileName) {
         this.mainContext = context;
         this.dialog = dialog;
         this.sectionCallBack = dialog;
@@ -77,6 +78,8 @@ public class CableFragment extends Fragment {
         this.currentDeviceType = deviceType;
         this.isSxstDevice = isSxstDevice;
         this.sxstId = sxstId;
+        this.applicationId = applicationId;
+        this.fileName = fileName;
     }
 
     @Override
@@ -255,16 +258,22 @@ public class CableFragment extends Fragment {
         jsonObject.addProperty("DeviceNumber", deviceNumber);
         jsonObject.addProperty("DeviceType", deviceType);
         jsonObject.addProperty("UserType", prefManager.getUserType());
+        boolean isORM = isSxstDevice;
         if (isSxstDevice) {
             jsonObject.addProperty("type", "ssxt");
             if (sxstId != null && !sxstId.isEmpty()) {
                 jsonObject.addProperty("id", sxstId);
             }
+        } else if (applicationId != null && !applicationId.isEmpty()) {
+            isORM = true;
+            jsonObject.addProperty("type", "ssxt");
+            jsonObject.addProperty("application_id", applicationId);
+            jsonObject.addProperty("filename", fileName);
         } else {
             jsonObject.addProperty("CYMDBNET", prefManager.getDBName());
         }
         ApiInterface apiInterface = RetrofitClient.getClient(mainContext).create(ApiInterface.class);
-        Call<Cable> call = isSxstDevice ? apiInterface.getSXSTCableData(jsonObject) : apiInterface.getCableData(jsonObject);
+        Call<Cable> call = isORM ? apiInterface.getSXSTCableData(jsonObject) : apiInterface.getCableData(jsonObject);
         call.enqueue(new Callback<Cable>() {
             @SuppressLint("SetTextI18n")
             @Override

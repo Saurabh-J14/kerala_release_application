@@ -33,8 +33,10 @@ import com.techlabs.apdcl.Utils.FileUtil;
 import com.techlabs.apdcl.Utils.PrefManager;
 import com.techlabs.apdcl.Utils.ResponseDataUtils;
 import com.techlabs.apdcl.adapters.SXSTAdapter;
+import com.techlabs.apdcl.adapters.ScenarioListAdapter;
 import com.techlabs.apdcl.databinding.ActivitySxstListBinding;
 import com.techlabs.apdcl.models.sxst.SXSTListModel;
+import com.techlabs.apdcl.models.sxst.ScenarioListModel;
 import com.techlabs.apdcl.retrofit.ApiInterface;
 import com.techlabs.apdcl.retrofit.RetrofitClient;
 
@@ -56,6 +58,9 @@ public class SXSTListActivity extends AppCompatActivity implements SwipeRefreshL
     private PrefManager prefManager;
     private SXSTAdapter adapter;
     private Call<SXSTListModel> sxstCall;
+    private ScenarioListAdapter scenarioListAdapter;
+    private Call<ScenarioListModel> scenarioListCall;
+    private boolean showScenarioList;
     private Snackbar activeSnackbar;
     private Uri selectedFileUri;
     private AlertDialog uploadDialog;
@@ -91,9 +96,14 @@ public class SXSTListActivity extends AppCompatActivity implements SwipeRefreshL
         setContentView(binding.getRoot());
 
         prefManager = new PrefManager(getApplicationContext());
+        showScenarioList = getIntent().getBooleanExtra("ShowScenarioList", false);
+
         setSupportActionBar(binding.toolbar);
         binding.toolbar.setNavigationIcon(null);
-        binding.toolbar.setTitle("SXST Load");
+        binding.toolbar.setTitle(showScenarioList ? "New Connection List " : "SXST Load");
+        if (showScenarioList) {
+            binding.emptyView.setText("No saved scenarios found");
+        }
         binding.refreshLayout.setOnRefreshListener(this);
         binding.refreshLayout.setColorSchemeColors(ContextCompat.getColor(this, R.color.blue));
         binding.shimmerViewContainer.startShimmer();
@@ -106,7 +116,12 @@ public class SXSTListActivity extends AppCompatActivity implements SwipeRefreshL
 
             @Override
             public boolean onQueryTextChange(String newText) {
-                if (adapter != null) {
+                if (showScenarioList) {
+                    if (scenarioListAdapter != null) {
+                        scenarioListAdapter.filter(newText);
+                        updateEmptyState(scenarioListAdapter.getItemCount() == 0);
+                    }
+                } else if (adapter != null) {
                     adapter.filter(newText);
                     updateEmptyState(adapter.getItemCount() == 0);
                 }
@@ -115,13 +130,21 @@ public class SXSTListActivity extends AppCompatActivity implements SwipeRefreshL
         });
 
         if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(this)) {
-            getSxstList();
+            fetchList();
         } else {
             showError(getString(R.string.no_internet_connection));
         }
     }
 
-    private void getSxstList() {
+    private void fetchList() {
+        if (showScenarioList) {
+            getScenarioList();
+        } else {
+            getSXSTList();
+        }
+    }
+
+    private void getSXSTList() {
         if (sxstCall != null && !sxstCall.isCanceled()) {
             sxstCall.cancel();
         }
@@ -178,6 +201,89 @@ public class SXSTListActivity extends AppCompatActivity implements SwipeRefreshL
         });
     }
 
+    private void getScenarioList() {
+        if (scenarioListCall != null && !scenarioListCall.isCanceled()) {
+            scenarioListCall.cancel();
+        }
+
+        binding.recyclerView.setVisibility(View.GONE);
+        binding.emptyView.setVisibility(View.GONE);
+        binding.shimmerViewContainer.setVisibility(View.VISIBLE);
+        binding.shimmerViewContainer.startShimmer();
+
+        ApiInterface apiInterface = RetrofitClient.getClient(this).create(ApiInterface.class);
+        scenarioListCall = apiInterface.getScenarioList();
+        scenarioListCall.enqueue(new Callback<ScenarioListModel>() {
+            @Override
+            public void onResponse(@NonNull Call<ScenarioListModel> call, @NonNull Response<ScenarioListModel> response) {
+                if (isFinishing() || binding == null) {
+                    return;
+                }
+
+                binding.shimmerViewContainer.stopShimmer();
+                binding.shimmerViewContainer.setVisibility(View.GONE);
+                binding.refreshLayout.setRefreshing(false);
+                if (response.code() == 200) {
+                    ScenarioListModel model = response.body();
+                    List<ScenarioListModel.Output> data = model != null ? model.getOutput() : null;
+                    if (data != null && !data.isEmpty()) {
+                        scenarioListAdapter = new ScenarioListAdapter(SXSTListActivity.this, data, new ScenarioListAdapter.OnItemActionListener() {
+                            @Override
+                            public void onView(ScenarioListModel.Output item) {
+                                loadScenario(item);
+                            }
+
+                            @Override
+                            public void onDelete(ScenarioListModel.Output item) {
+                                Snackbar.make(binding.getRoot(), "Delete is not available yet", Snackbar.LENGTH_SHORT).show();
+                            }
+
+                            @Override
+                            public void onFinalise(ScenarioListModel.Output item) {
+                                Snackbar.make(binding.getRoot(), "Finalise is not available yet", Snackbar.LENGTH_SHORT).show();
+                            }
+                        });
+                        binding.recyclerView.setLayoutManager(new LinearLayoutManager(SXSTListActivity.this));
+                        binding.recyclerView.setHasFixedSize(true);
+                        binding.recyclerView.setAdapter(scenarioListAdapter);
+                        binding.recyclerView.setVisibility(View.VISIBLE);
+                        updateEmptyState(false);
+                    } else {
+                        updateEmptyState(true);
+                    }
+                } else if (response.code() == 401) {
+                    prefManager.setIsUserLogin(false);
+                    startActivity(new Intent(SXSTListActivity.this, LoginActivity.class));
+                    finish();
+                } else {
+                    showError(response.message() + " - " + response.code());
+                }
+            }
+
+            @Override
+            public void onFailure(@NonNull Call<ScenarioListModel> call, @NonNull Throwable t) {
+                if (isFinishing() || binding == null || call.isCanceled()) {
+                    return;
+                }
+                binding.shimmerViewContainer.stopShimmer();
+                binding.shimmerViewContainer.setVisibility(View.GONE);
+                binding.refreshLayout.setRefreshing(false);
+                showError(getString(R.string.error_msg));
+            }
+        });
+    }
+
+    private void loadScenario(ScenarioListModel.Output item) {
+        if (item.getId() == null) {
+            return;
+        }
+        Intent intent = new Intent(SXSTListActivity.this, MapActivity.class);
+        intent.putExtra("Type", "SXST");
+        intent.putExtra("ID", String.valueOf(item.getId()));
+        prefManager.setEditMode("SXST");
+        startActivity(intent);
+    }
+
     private void updateEmptyState(boolean showEmpty) {
         if (binding == null) {
             return;
@@ -194,13 +300,13 @@ public class SXSTListActivity extends AppCompatActivity implements SwipeRefreshL
             activeSnackbar.dismiss();
         }
         activeSnackbar = Snackbar.make(binding.getRoot(), message, Snackbar.LENGTH_INDEFINITE);
-        activeSnackbar.setAction("Retry", v -> getSxstList());
+        activeSnackbar.setAction("Retry", v -> fetchList());
         activeSnackbar.show();
     }
 
     @Override
     public void onRefresh() {
-        getSxstList();
+        fetchList();
     }
 
     @Override
@@ -209,6 +315,11 @@ public class SXSTListActivity extends AppCompatActivity implements SwipeRefreshL
         getMenuInflater().inflate(R.menu.file_upload_menu, menu);
 
         MenuItem uploadItem = menu.findItem(R.id.menu_upload);
+
+        if (showScenarioList) {
+            uploadItem.setVisible(false);
+            return true;
+        }
 
         View actionView = uploadItem.getActionView();
 
@@ -241,6 +352,10 @@ public class SXSTListActivity extends AppCompatActivity implements SwipeRefreshL
             sxstCall.cancel();
         }
 
+        if (scenarioListCall != null && !scenarioListCall.isCanceled()) {
+            scenarioListCall.cancel();
+        }
+
         if (activeSnackbar != null && activeSnackbar.isShown()) {
             activeSnackbar.dismiss();
         }
@@ -261,6 +376,7 @@ public class SXSTListActivity extends AppCompatActivity implements SwipeRefreshL
         }
 
         adapter = null;
+        scenarioListAdapter = null;
     }
 
     private void showUploadDialog() {
@@ -379,7 +495,7 @@ public class SXSTListActivity extends AppCompatActivity implements SwipeRefreshL
                             resetUploadDialog();
                             if (response.isSuccessful()) {
                                 Snackbar.make(binding.getRoot(), "File Uploaded Successfully", Snackbar.LENGTH_LONG).show();
-                                getSxstList();
+                                getSXSTList();
                             } else {
                                 Snackbar.make(binding.getRoot(), "Upload Failed : " + response.code(), Snackbar.LENGTH_LONG).show();
                             }

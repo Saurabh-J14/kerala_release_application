@@ -38,11 +38,14 @@ public class PhotoVoltaicSystemDialog extends Dialog {
     private String deviceType;
     private boolean isSxstDevice;
     private String sxstId;
+    private String applicationId;
+    private String fileName;
+    private boolean lineIsORM;
     private final JsonObject requestObject = new JsonObject();
     private PhotovoltaicsystemdialogBinding binding;
     private PrefManager prefManager;
 
-    public PhotoVoltaicSystemDialog(@NonNull Context context, String networkId, String deviceNumber, String deviceType, boolean isSxstDevice, String sxstId) {
+    public PhotoVoltaicSystemDialog(@NonNull Context context, String networkId, String deviceNumber, String deviceType, boolean isSxstDevice, String sxstId, String applicationId, String fileName) {
         super(context);
         this.mainContext = context;
         this.networkId = networkId;
@@ -50,6 +53,8 @@ public class PhotoVoltaicSystemDialog extends Dialog {
         this.deviceType = deviceType;
         this.isSxstDevice = isSxstDevice;
         this.sxstId = sxstId;
+        this.applicationId = applicationId;
+        this.fileName = fileName;
     }
 
     @Override
@@ -184,15 +189,22 @@ public class PhotoVoltaicSystemDialog extends Dialog {
         jsonObject.addProperty("DeviceNumber", deviceNumber);
         jsonObject.addProperty("DeviceType", deviceType);
         jsonObject.addProperty("UserType", prefManager.getUserType());
-        jsonObject.addProperty("CYMDBNET", prefManager.getDBName());
+        boolean isORM = isSxstDevice;
         if (isSxstDevice) {
             jsonObject.addProperty("type", "ssxt");
             if (sxstId != null && !sxstId.isEmpty()) {
                 jsonObject.addProperty("id", sxstId);
             }
+        } else if (applicationId != null && !applicationId.isEmpty()) {
+            isORM = true;
+            jsonObject.addProperty("type", "ssxt");
+            jsonObject.addProperty("application_id", applicationId);
+            jsonObject.addProperty("filename", fileName);
+        } else {
+            jsonObject.addProperty("CYMDBNET", prefManager.getDBName());
         }
         ApiInterface apiInterface = RetrofitClient.getClient(mainContext).create(ApiInterface.class);
-        Call<PhotoVoltaic> call = isSxstDevice ? apiInterface.getSXSTPhotoVoltaicData(jsonObject) : apiInterface.getPhotoVoltaicData(jsonObject);
+        Call<PhotoVoltaic> call = isORM ? apiInterface.getSXSTPhotoVoltaicData(jsonObject) : apiInterface.getPhotoVoltaicData(jsonObject);
         call.enqueue(new Callback<PhotoVoltaic>() {
             @Override
             public void onResponse(@NonNull Call<PhotoVoltaic> call, @NonNull Response<PhotoVoltaic> response) {
@@ -217,7 +229,20 @@ public class PhotoVoltaicSystemDialog extends Dialog {
                         requestObject.addProperty("DeviceNumber", output.getDevicenumberLine());
                         requestObject.addProperty("DeviceType", String.valueOf(output.getDevicetypeLine()));
                         requestObject.addProperty("UserType", prefManager.getUserType());
-                        requestObject.addProperty("CYMDBNET", prefManager.getDBName());
+                        lineIsORM = isSxstDevice;
+                        if (isSxstDevice) {
+                            requestObject.addProperty("type", "ssxt");
+                            if (sxstId != null && !sxstId.isEmpty()) {
+                                requestObject.addProperty("id", sxstId);
+                            }
+                        } else if (applicationId != null && !applicationId.isEmpty()) {
+                            lineIsORM = true;
+                            requestObject.addProperty("type", "ssxt");
+                            requestObject.addProperty("application_id", applicationId);
+                            requestObject.addProperty("filename", fileName);
+                        } else {
+                            requestObject.addProperty("CYMDBNET", prefManager.getDBName());
+                        }
                     }
 
                     if (output.getSectionId() != null && !output.getSectionId().isEmpty() && !output.getSectionId().equals("null")) {
@@ -334,7 +359,7 @@ public class PhotoVoltaicSystemDialog extends Dialog {
         binding.shimmerView.setVisibility(View.VISIBLE);
         binding.shimmerView.startShimmer();
         ApiInterface apiInterface = RetrofitClient.getClient(mainContext).create(ApiInterface.class);
-        Call<Cable> call = apiInterface.getCableData(requestObject);
+        Call<Cable> call = lineIsORM ? apiInterface.getSXSTCableData(requestObject) : apiInterface.getCableData(requestObject);
         call.enqueue(new Callback<Cable>() {
             @Override
             public void onResponse(@NonNull Call<Cable> call, @NonNull Response<Cable> response) {
@@ -451,7 +476,7 @@ public class PhotoVoltaicSystemDialog extends Dialog {
         binding.shimmerView.setVisibility(View.VISIBLE);
         binding.shimmerView.startShimmer();
         ApiInterface apiInterface = RetrofitClient.getClient(mainContext).create(ApiInterface.class);
-        Call<Overhead> call = apiInterface.getOverheadData(requestObject);
+        Call<Overhead> call = lineIsORM ? apiInterface.getSXSTOverheadData(requestObject) : apiInterface.getOverheadData(requestObject);
         call.enqueue(new Callback<Overhead>() {
             @Override
             public void onResponse(@NonNull Call<Overhead> call, @NonNull Response<Overhead> response) {

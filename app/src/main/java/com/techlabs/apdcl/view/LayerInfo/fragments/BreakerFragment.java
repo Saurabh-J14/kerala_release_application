@@ -51,13 +51,15 @@ public class BreakerFragment extends Fragment {
     private String deviceType;
     private boolean isSxstDevice;
     private String sxstId;
+    private String applicationId;
+    private String fileName;
     private Dialog dialog;
     private String[] breakerIdList = new String[0];
     private String[] statusList = {"Connected", "Disconnected"};
     private String[] locationList = {"At From Node", "At To Node", "At Middle Node"};
     private String currentLineId;
 
-    public BreakerFragment(Context context, Dialog dialog, String networkId, String voltage, String deviceNumber, String deviceType, boolean isSxstDevice, String sxstId) {
+    public BreakerFragment(Context context, Dialog dialog, String networkId, String voltage, String deviceNumber, String deviceType, boolean isSxstDevice, String sxstId, String applicationId, String fileName) {
         this.mainContext = context;
         this.dialog = dialog;
         this.networkId = networkId;
@@ -66,6 +68,8 @@ public class BreakerFragment extends Fragment {
         this.deviceType = "Breaker".equalsIgnoreCase(deviceType) ? "8" : deviceType;
         this.isSxstDevice = isSxstDevice;
         this.sxstId = sxstId;
+        this.applicationId = applicationId;
+        this.fileName = fileName;
     }
 
     @Override
@@ -152,15 +156,22 @@ public class BreakerFragment extends Fragment {
         jsonObject.addProperty("DeviceNumber", deviceNumber);
         jsonObject.addProperty("DeviceType", deviceType);
         jsonObject.addProperty("UserType", prefManager.getUserType());
-        jsonObject.addProperty("CYMDBNET", prefManager.getDBName());
+        boolean isORM = isSxstDevice;
         if (isSxstDevice) {
             jsonObject.addProperty("type", "ssxt");
             if (sxstId != null && !sxstId.isEmpty()) {
                 jsonObject.addProperty("id", sxstId);
             }
+        } else if (applicationId != null && !applicationId.isEmpty()) {
+            isORM = true;
+            jsonObject.addProperty("type", "ssxt");
+            jsonObject.addProperty("application_id", applicationId);
+            jsonObject.addProperty("filename", fileName);
+        } else {
+            jsonObject.addProperty("CYMDBNET", prefManager.getDBName());
         }
         ApiInterface apiInterface = RetrofitClient.getClient(mainContext).create(ApiInterface.class);
-        Call<Breaker> call = isSxstDevice ? apiInterface.getSXSTBreakerData(jsonObject) : apiInterface.getBreakerData(jsonObject);
+        Call<Breaker> call = isORM ? apiInterface.getSXSTBreakerData(jsonObject) : apiInterface.getBreakerData(jsonObject);
         call.enqueue(new Callback<Breaker>() {
             @SuppressLint("SetTextI18n")
             @Override
