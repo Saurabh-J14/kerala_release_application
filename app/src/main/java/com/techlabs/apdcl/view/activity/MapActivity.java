@@ -1500,16 +1500,30 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
             binding.analysisToolsBtn.setVisibility(GONE);
             binding.SXSTToggleBtn.setVisibility(VISIBLE);
 
-            String feederId = intent.getStringExtra("feeder_id");
-            String dtrId = intent.getStringExtra("dtr_id");
-            String poleNo = intent.getStringExtra("pole_no");
-            String locationX = intent.getStringExtra("location_x");
-            String locationY = intent.getStringExtra("location_y");
-            String consumerDemand = intent.getStringExtra("consumer_demand");
-            applicationId = intent.getStringExtra("application_id");
+            if (!TextUtils.isEmpty(intent.getStringExtra("WorkId")) && !TextUtils.isEmpty(intent.getStringExtra("FileName"))) {
+                applicationId = intent.getStringExtra("WorkId");
+                sxstFileName = intent.getStringExtra("FileName");
+                if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(MapActivity.this)) {
+                    getNetworks(intent.getStringExtra("WorkId"), intent.getStringExtra("FileName"), "Edit", "ssxt");
+                } else {
+                    Snackbar.make(binding.getRoot(), getString(R.string.no_internet_connection), Snackbar.LENGTH_INDEFINITE).setAction("Retry", v -> {
+                        if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(this)) {
+                            getNetworks(intent.getStringExtra("WorkId"), intent.getStringExtra("FileName"), "Edit", "ssxt");
+                        }
+                    }).show();
+                }
+            } else {
+                String feederId = intent.getStringExtra("feeder_id");
+                String dtrId = intent.getStringExtra("dtr_id");
+                String poleNo = intent.getStringExtra("pole_no");
+                String locationX = intent.getStringExtra("location_x");
+                String locationY = intent.getStringExtra("location_y");
+                String consumerDemand = intent.getStringExtra("consumer_demand");
+                applicationId = intent.getStringExtra("application_id");
 
-            createSxStDialog = new CreateSxStDialog(this, applicationId, feederId, dtrId, poleNo, locationX, locationY, consumerDemand);
-            createSxStDialog.show();
+                createSxStDialog = new CreateSxStDialog(this, applicationId, feederId, dtrId, poleNo, locationX, locationY, consumerDemand);
+                createSxStDialog.show();
+            }
 
             binding.scenarioListBtn.setVisibility(VISIBLE);
             binding.scenarioListBtn.setOnClickListener(v -> {

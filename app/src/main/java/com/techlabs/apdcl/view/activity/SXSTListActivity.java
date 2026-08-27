@@ -227,22 +227,7 @@ public class SXSTListActivity extends AppCompatActivity implements SwipeRefreshL
                     ScenarioListModel model = response.body();
                     List<ScenarioListModel.Output> data = model != null ? model.getOutput() : null;
                     if (data != null && !data.isEmpty()) {
-                        scenarioListAdapter = new ScenarioListAdapter(SXSTListActivity.this, data, new ScenarioListAdapter.OnItemActionListener() {
-                            @Override
-                            public void onView(ScenarioListModel.Output item) {
-                                loadScenario(item);
-                            }
-
-                            @Override
-                            public void onDelete(ScenarioListModel.Output item) {
-                                Snackbar.make(binding.getRoot(), "Delete is not available yet", Snackbar.LENGTH_SHORT).show();
-                            }
-
-                            @Override
-                            public void onFinalise(ScenarioListModel.Output item) {
-                                Snackbar.make(binding.getRoot(), "Finalise is not available yet", Snackbar.LENGTH_SHORT).show();
-                            }
-                        });
+                        scenarioListAdapter = new ScenarioListAdapter(SXSTListActivity.this, data);
                         binding.recyclerView.setLayoutManager(new LinearLayoutManager(SXSTListActivity.this));
                         binding.recyclerView.setHasFixedSize(true);
                         binding.recyclerView.setAdapter(scenarioListAdapter);
@@ -271,17 +256,6 @@ public class SXSTListActivity extends AppCompatActivity implements SwipeRefreshL
                 showError(getString(R.string.error_msg));
             }
         });
-    }
-
-    private void loadScenario(ScenarioListModel.Output item) {
-        if (item.getId() == null) {
-            return;
-        }
-        Intent intent = new Intent(SXSTListActivity.this, MapActivity.class);
-        intent.putExtra("Type", "SXST");
-        intent.putExtra("ID", String.valueOf(item.getId()));
-        prefManager.setEditMode("SXST");
-        startActivity(intent);
     }
 
     private void updateEmptyState(boolean showEmpty) {
