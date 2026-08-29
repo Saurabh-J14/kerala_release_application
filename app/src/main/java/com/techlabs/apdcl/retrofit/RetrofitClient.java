@@ -21,7 +21,7 @@ public class RetrofitClient {
 
     // Note: Since this is HTTP (not HTTPS), ensure android:usesCleartextTraffic="true"
     // is set in your AndroidManifest.xml for Android 9+ (API 28+).
-    private static final String BASE_URL = "http://192.168.1.101:2951/";
+    private static final String BASE_URL = "http://103.8.43.36:3100/api/";
 
     // volatile ensures thread-safe initialization
     private static volatile Retrofit retrofit = null;
