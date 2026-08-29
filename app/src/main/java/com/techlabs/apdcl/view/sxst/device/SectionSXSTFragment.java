@@ -183,7 +183,12 @@ public class SectionSXSTFragment extends Fragment {
             jsonObject.addProperty("Subtype", eqType);
         }
         jsonObject.addProperty("UserType", prefManager.getUserType());
-        jsonObject.addProperty("UploadId", bundle.getString("UploadId"));
+        if (!TextUtils.isEmpty(bundle.getString("UploadId"))) {
+            jsonObject.addProperty("UploadId", bundle.getString("UploadId"));
+        } else if (!TextUtils.isEmpty(bundle.getString("ApplicationId"))) {
+            jsonObject.addProperty("application_id", bundle.getString("ApplicationId"));
+            jsonObject.addProperty("filename", bundle.getString("FileName"));
+        }
         Retrofit retrofit = RetrofitClient.getClient(requireContext());
         ApiInterface apiInterface = retrofit.create(ApiInterface.class);
         Call<EquipmentModel> call = apiInterface.getSXSTEquipment(jsonObject);

@@ -227,7 +227,7 @@ public interface ApiInterface {
     @GET("SXST/SXSTList/")
     Call<SXSTListModel> getSXSTList();
 
-    @GET("SXST/Scenario_List/")
+    @POST("SXST/Scenario_List/")
     Call<ScenarioListModel> getScenarioList();
 
     @POST("SXST/SSXT_LayermodelInfo/")

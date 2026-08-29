@@ -40,6 +40,8 @@ public class TransformerDialogFragment extends Fragment {
     private final String[] status = {"Connected", "DisConnected"};
     private final String networkId;
     private final String uploadId;
+    private final String applicationId;
+    private final String fileName;
     private FragmentTransformerDialogBinding binding;
     private PrefManager prefManager;
     private int location;
@@ -51,10 +53,16 @@ public class TransformerDialogFragment extends Fragment {
     }
 
     public TransformerDialogFragment(String networkId, int location, String voltage, String uploadId) {
+        this(networkId, location, voltage, uploadId, null, null);
+    }
+
+    public TransformerDialogFragment(String networkId, int location, String voltage, String uploadId, String applicationId, String fileName) {
         this.networkId = networkId;
         this.location = location;
         this.voltage = voltage;
         this.uploadId = uploadId;
+        this.applicationId = applicationId;
+        this.fileName = fileName;
         Bundle args = new Bundle();
         args.putString("UploadId", uploadId);
         setArguments(args);
@@ -155,14 +163,26 @@ public class TransformerDialogFragment extends Fragment {
             jsonObject.addProperty("Type", "Equipment");
             jsonObject.addProperty("Subtype", transformer);
             jsonObject.addProperty("UserType", prefManager.getUserType());
-            jsonObject.addProperty("UploadId", bundle.getString("UploadId", uploadId));
+            String bundleUploadId = bundle.getString("UploadId", uploadId);
+            if (!TextUtils.isEmpty(bundleUploadId)) {
+                jsonObject.addProperty("UploadId", bundleUploadId);
+            } else if (!TextUtils.isEmpty(applicationId)) {
+                jsonObject.addProperty("application_id", applicationId);
+                jsonObject.addProperty("filename", fileName);
+            }
         } else {
             jsonObject.addProperty("Type", "Voltage");
             String getVoltage = voltage != null ? voltage.replaceAll("[^0-9.]", "") : "";
             jsonObject.addProperty("Voltage", getVoltage);
             jsonObject.addProperty("Subtype", transformer);
             jsonObject.addProperty("UserType", prefManager.getUserType());
-            jsonObject.addProperty("UploadId", bundle.getString("UploadId", uploadId));
+            String bundleUploadId = bundle.getString("UploadId", uploadId);
+            if (!TextUtils.isEmpty(bundleUploadId)) {
+                jsonObject.addProperty("UploadId", bundleUploadId);
+            } else if (!TextUtils.isEmpty(applicationId)) {
+                jsonObject.addProperty("application_id", applicationId);
+                jsonObject.addProperty("filename", fileName);
+            }
         }
         Retrofit retrofit = RetrofitClient.getClient(requireContext());
         ApiInterface apiInterface = retrofit.create(ApiInterface.class);
