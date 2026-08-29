@@ -357,6 +357,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
     private boolean isBounding = false;
     private boolean isTopology = false;
     private boolean isSxstMode = false;
+    private boolean isORM = false;
     private String currentSxstId;
     private String applicationId;
     private String sxstFileName;
@@ -1512,6 +1513,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
             if (!TextUtils.isEmpty(intent.getStringExtra("WorkId")) && !TextUtils.isEmpty(intent.getStringExtra("FileName"))) {
                 applicationId = intent.getStringExtra("WorkId");
                 sxstFileName = intent.getStringExtra("FileName");
+                isORM = true;
                 if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(MapActivity.this)) {
                     getNetworks(intent.getStringExtra("WorkId"), intent.getStringExtra("FileName"), "Edit", "ssxt");
                 } else {
@@ -3185,6 +3187,20 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                 return true;
             }
 
+            if (isORM) {
+                if (!coordinateList.isEmpty() && !newSectionGeoPointList.isEmpty() && selectedNodeID != null && nodeIdX != null && nodeIdY != null) {
+                    if (!newSectionGeoPointList.contains(p)) {
+                        coordinateList.add(p);
+                        newSectionGeoPointList.add(p);
+                        addNewSections(coordinateList);
+                    }
+                } else {
+                    Snackbar snack = Snackbar.make(findViewById(android.R.id.content), "Please select From Node!", Snackbar.LENGTH_LONG);
+                    snack.show();
+                }
+                return true;
+            }
+
             if (Mode != null && Mode.equalsIgnoreCase("NSC")) {
                 if (!newSectionGeoPointList.isEmpty() && !coordinateList.isEmpty() && selectedNodeID != null) {
                     newSectionGeoPointList.add(p);
@@ -3218,7 +3234,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
         progressBarLayout.setProcessText("Add New Section");
         progressBarLayout.setVisibility(VISIBLE);
         ApiInterface apiInterface = RetrofitClient.getClient(MapActivity.this).create(ApiInterface.class);
-        Call<JsonObject> call = isSxstMode ? apiInterface.getNetworkData("SXST/ssxt_NewConnectionData/", jsonObject) : apiInterface.getNetworkData("NewConnectionData/", jsonObject);
+        Call<JsonObject> call = (isSxstMode || isORM) ? apiInterface.getNetworkData("SXST/ssxt_NewConnectionData/", jsonObject) : apiInterface.getNetworkData("NewConnectionData/", jsonObject);
         call.enqueue(new Callback<JsonObject>() {
             @SuppressLint({"SetTextI18n", "SuspiciousIndentation"})
             @Override
@@ -5141,7 +5157,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
 
     private void showDrawSectionDialog() {
         ArrayList<String> networkIds = intent.getStringArrayListExtra("NetworkId");
-        String selectedNetworkId = isSxstMode ? networkId : (networkIds != null && !networkIds.isEmpty() ? networkIds.get(0).trim() : null);
+        String selectedNetworkId = (isSxstMode || isORM) ? networkId : (networkIds != null && !networkIds.isEmpty() ? networkIds.get(0).trim() : null);
 
         if (selectedNetworkId != null && selectedNodeID != null && newSectionGeoPointList != null && nodeIdX != null && nodeIdY != null && !newSectionGeoPointList.isEmpty() && newSectionGeoPointList.size() > 1) {
             String voltage = TextUtils.isEmpty(selectedNodeVoltage) ? "" : selectedNodeVoltage;
@@ -5170,8 +5186,8 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
             if (voltage != null) {
                 voltage = voltage.replaceAll("[^0-9.]", "");
             }
-            if (isSxstMode) {
-                SectionDeviceSXSTDialog sxstSectionDialog = new SectionDeviceSXSTDialog(MapActivity.this, newSectionGeoPointList, selectedNetworkId, selectedNodeID, nodeIdX, nodeIdY, voltage, currentSxstId);
+            if (isSxstMode || isORM) {
+                SectionDeviceSXSTDialog sxstSectionDialog = new SectionDeviceSXSTDialog(MapActivity.this, newSectionGeoPointList, selectedNetworkId, selectedNodeID, nodeIdX, nodeIdY, voltage, currentSxstId, applicationId, sxstFileName);
                 sxstSectionDialog.setCancelable(false);
                 sxstSectionDialog.show();
             } else {
@@ -15123,7 +15139,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                     if (toNodeId != null && toNodeId.trim().isEmpty()) {
                         toNodeId = null;
                     }
-                    if (isSxstMode) {
+                    if (isSxstMode || isORM) {
                         selectedNodeID = kmlPlacemark.getExtendedData("NodeId");
                         nodeIdX = kmlPlacemark.getExtendedData("X");
                         if (nodeIdX == null || nodeIdX.trim().isEmpty()) {

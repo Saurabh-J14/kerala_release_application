@@ -50,15 +50,23 @@ public class AddCustomerInfoDialog extends Dialog {
     private PrefManager prefManager;
     private AppDatabase appDatabase;
     private String uploadId;
+    private String applicationId;
+    private String fileName;
 
 
     public AddCustomerInfoDialog(@NonNull Context context, String phaseType, String phase, String loadType, String uploadId) {
+        this(context, phaseType, phase, loadType, uploadId, null, null);
+    }
+
+    public AddCustomerInfoDialog(@NonNull Context context, String phaseType, String phase, String loadType, String uploadId, String applicationId, String fileName) {
         super(context);
         this.mainContext = context;
         this.phaseType = phaseType;
         this.phaseValue = phase;
         this.loadType = loadType;
         this.uploadId = uploadId;
+        this.applicationId = applicationId;
+        this.fileName = fileName;
     }
 
     @SuppressLint("SetTextI18n")
@@ -2081,15 +2089,22 @@ public class AddCustomerInfoDialog extends Dialog {
     }
 
     private void getConsumerClasses() {
-        if (uploadId == null || uploadId.isEmpty()) {
+        boolean hasUploadId = uploadId != null && !uploadId.isEmpty();
+        boolean hasApplicationId = applicationId != null && !applicationId.isEmpty();
+        if (!hasUploadId && !hasApplicationId) {
             return;
         }
         JsonObject jsonObject = new JsonObject();
         jsonObject.addProperty("Type", "ConsumerClass");
-        try {
-            jsonObject.addProperty("UploadId", Integer.parseInt(uploadId));
-        } catch (Exception e) {
-            jsonObject.addProperty("UploadId", uploadId);
+        if (hasUploadId) {
+            try {
+                jsonObject.addProperty("UploadId", Integer.parseInt(uploadId));
+            } catch (Exception e) {
+                jsonObject.addProperty("UploadId", uploadId);
+            }
+        } else {
+            jsonObject.addProperty("application_id", applicationId);
+            jsonObject.addProperty("filename", fileName);
         }
 
         ApiInterface apiInterface = RetrofitClient.getClient(mainContext).create(ApiInterface.class);

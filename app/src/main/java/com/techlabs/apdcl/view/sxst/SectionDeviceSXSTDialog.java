@@ -63,6 +63,8 @@ public class SectionDeviceSXSTDialog extends Dialog {
     private final String nodeIdX;
     private final String nodeIdY;
     private final String uploadId;
+    private final String applicationId;
+    private final String fileName;
     private String voltage;
     private JsonObject sectionData = new JsonObject();
     private JsonObject sectionObject1 = new JsonObject();
@@ -83,6 +85,10 @@ public class SectionDeviceSXSTDialog extends Dialog {
     private int connectPhase;
 
     public SectionDeviceSXSTDialog(@NonNull Context context1, List<GeoPoint> newSectionGeoPointList, String networkId, String nodeId, String nodeIdX, String nodeIdY, String voltage, String uploadId) {
+        this(context1, newSectionGeoPointList, networkId, nodeId, nodeIdX, nodeIdY, voltage, uploadId, null, null);
+    }
+
+    public SectionDeviceSXSTDialog(@NonNull Context context1, List<GeoPoint> newSectionGeoPointList, String networkId, String nodeId, String nodeIdX, String nodeIdY, String voltage, String uploadId, String applicationId, String fileName) {
         super(context1);
         this.mainContext1 = context1;
         this.newSectionGeoPointList = newSectionGeoPointList;
@@ -92,6 +98,8 @@ public class SectionDeviceSXSTDialog extends Dialog {
         this.nodeIdY = nodeIdY;
         this.voltage = voltage;
         this.uploadId = uploadId;
+        this.applicationId = applicationId;
+        this.fileName = fileName;
 
         Args.sectionParameter.setValue(null);
         Args.transformerParameter.setValue(null);
@@ -291,6 +299,8 @@ public class SectionDeviceSXSTDialog extends Dialog {
         bundle.putString("Network", networkId);
         bundle.putString("voltage", voltage);
         bundle.putString("UploadId", uploadId);
+        bundle.putString("ApplicationId", applicationId);
+        bundle.putString("FileName", fileName);
         bundle.putParcelableArrayList("Coordinates", new ArrayList<>(newSectionGeoPointList));
         sectionFragment.setArguments(bundle);
         adapter = new FragmentAdapter((FragmentActivity) mainContext1);
@@ -394,7 +404,7 @@ public class SectionDeviceSXSTDialog extends Dialog {
                                 if (adapter.getItemCount() < 3 && !Objects.equals(adapter.getPageTitle(tabPosition), "Transformer")) {
                                     menuItem.setChecked(!menuItem.isChecked());
 
-                                    TransformerDialogFragment transformerDialogFragment = new TransformerDialogFragment(networkId, 0, voltage, uploadId);
+                                    TransformerDialogFragment transformerDialogFragment = new TransformerDialogFragment(networkId, 0, voltage, uploadId, applicationId, fileName);
                                     adapter.addFragment(transformerDialogFragment, "Transformer");
                                     binding.viewPager.setAdapter(adapter);
                                     viewPager.requestLayout();
@@ -405,7 +415,7 @@ public class SectionDeviceSXSTDialog extends Dialog {
                                 if (adapter.getItemCount() < 1) {
                                     menuItem.setChecked(!menuItem.isChecked());
 
-                                    TransformerDialogFragment transformerDialogFragment = new TransformerDialogFragment(networkId, -1, voltage, uploadId);
+                                    TransformerDialogFragment transformerDialogFragment = new TransformerDialogFragment(networkId, -1, voltage, uploadId, applicationId, fileName);
                                     adapter.addFragment(transformerDialogFragment, "Transformer");
                                     binding.viewPager.setAdapter(adapter);
                                     viewPager.requestLayout();
@@ -419,7 +429,7 @@ public class SectionDeviceSXSTDialog extends Dialog {
                             if (adapter.getTitleList().contains("Section")) {
                                 if (adapter.getItemCount() < 3 && !Objects.equals(adapter.getPageTitle(tabPosition), "Fuse")) {
                                     menuItem.setChecked(!menuItem.isChecked());
-                                    adapter.addFragment(new FuseDialogFragment(networkId, 0, voltage, uploadId), "Fuse");
+                                    adapter.addFragment(new FuseDialogFragment(networkId, 0, voltage, uploadId, applicationId, fileName), "Fuse");
                                     binding.viewPager.setAdapter(adapter);
                                     viewPager.requestLayout();
                                     adapter.notifyDataSetChanged();
@@ -428,7 +438,7 @@ public class SectionDeviceSXSTDialog extends Dialog {
                             } else {
                                 if (adapter.getItemCount() < 1) {
                                     menuItem.setChecked(!menuItem.isChecked());
-                                    adapter.addFragment(new FuseDialogFragment(networkId, -1, voltage, uploadId), "Fuse");
+                                    adapter.addFragment(new FuseDialogFragment(networkId, -1, voltage, uploadId, applicationId, fileName), "Fuse");
                                     binding.viewPager.setAdapter(adapter);
                                     viewPager.requestLayout();
                                     adapter.notifyDataSetChanged();
@@ -442,7 +452,7 @@ public class SectionDeviceSXSTDialog extends Dialog {
                             if (adapter.getTitleList().contains("Section")) {
                                 if (adapter.getItemCount() < 3 && !Objects.equals(adapter.getPageTitle(tabPosition), "Breaker")) {
                                     menuItem.setChecked(!menuItem.isChecked());
-                                    adapter.addFragment(new BreakerDialogFragment(networkId, 0, voltage, uploadId), "Breaker");
+                                    adapter.addFragment(new BreakerDialogFragment(networkId, 0, voltage, uploadId, applicationId, fileName), "Breaker");
                                     binding.viewPager.setAdapter(adapter);
                                     viewPager.requestLayout();
                                     adapter.notifyDataSetChanged();
@@ -451,7 +461,7 @@ public class SectionDeviceSXSTDialog extends Dialog {
                             } else {
                                 if (adapter.getItemCount() < 1) {
                                     menuItem.setChecked(!menuItem.isChecked());
-                                    adapter.addFragment(new BreakerDialogFragment(networkId, -1, voltage, uploadId), "Breaker");
+                                    adapter.addFragment(new BreakerDialogFragment(networkId, -1, voltage, uploadId, applicationId, fileName), "Breaker");
                                     binding.viewPager.setAdapter(adapter);
                                     viewPager.requestLayout();
                                     adapter.notifyDataSetChanged();
@@ -466,7 +476,7 @@ public class SectionDeviceSXSTDialog extends Dialog {
                             if (adapter.getTitleList().contains("Section")) {
                                 if (adapter.getItemCount() < 3 && !Objects.equals(adapter.getPageTitle(tabPosition), "Switch")) {
                                     menuItem.setChecked(!menuItem.isChecked());
-                                    adapter.addFragment(new SwitchDialogFragment(networkId, 0, voltage, uploadId), "Switch");
+                                    adapter.addFragment(new SwitchDialogFragment(networkId, 0, voltage, uploadId, applicationId, fileName), "Switch");
                                     binding.viewPager.setAdapter(adapter);
                                     viewPager.requestLayout();
                                     adapter.notifyDataSetChanged();
@@ -476,7 +486,7 @@ public class SectionDeviceSXSTDialog extends Dialog {
                             } else {
                                 if (adapter.getItemCount() < 1) {
                                     menuItem.setChecked(!menuItem.isChecked());
-                                    adapter.addFragment(new SwitchDialogFragment(networkId, -1, voltage, uploadId), "Switch");
+                                    adapter.addFragment(new SwitchDialogFragment(networkId, -1, voltage, uploadId, applicationId, fileName), "Switch");
                                     binding.viewPager.setAdapter(adapter);
                                     viewPager.requestLayout();
                                     adapter.notifyDataSetChanged();
@@ -494,7 +504,7 @@ public class SectionDeviceSXSTDialog extends Dialog {
                                 }
                                 if (adapter.getItemCount() < 3 && !Objects.equals(adapter.getPageTitle(tabPosition), "SpotLoad By Phase")) {
                                      menuItem.setChecked(!menuItem.isChecked());
-                                     adapter.addFragment(new SpotLoadDialogFragment("byPhase", phase, 0, uploadId), "SpotLoad By Phase");
+                                     adapter.addFragment(new SpotLoadDialogFragment("byPhase", phase, 0, uploadId, applicationId, fileName), "SpotLoad By Phase");
                                      binding.viewPager.setAdapter(adapter);
                                     viewPager.requestLayout();
                                     adapter.notifyDataSetChanged();
@@ -504,7 +514,7 @@ public class SectionDeviceSXSTDialog extends Dialog {
                             } else {
                                 if (adapter.getItemCount() < 1) {
                                     menuItem.setChecked(!menuItem.isChecked());
-                                    adapter.addFragment(new SpotLoadDialogFragment("byPhase", phase, 0, uploadId), "SpotLoad By Phase");
+                                    adapter.addFragment(new SpotLoadDialogFragment("byPhase", phase, 0, uploadId, applicationId, fileName), "SpotLoad By Phase");
                                     binding.viewPager.setAdapter(adapter);
                                     viewPager.requestLayout();
                                     adapter.notifyDataSetChanged();
@@ -523,7 +533,7 @@ public class SectionDeviceSXSTDialog extends Dialog {
                                     }
                                     if (adapter.getItemCount() < 3 && !Objects.equals(adapter.getPageTitle(tabPosition), "SpotLoad")) {
                                          menuItem.setChecked(!menuItem.isChecked());
-                                         adapter.addFragment(new SpotLoadDialogFragment("ThreePhase", phase, 0, uploadId), "SpotLoad Three Phase");
+                                         adapter.addFragment(new SpotLoadDialogFragment("ThreePhase", phase, 0, uploadId, applicationId, fileName), "SpotLoad Three Phase");
                                          binding.viewPager.setAdapter(adapter);
                                         viewPager.requestLayout();
                                         adapter.notifyDataSetChanged();
@@ -549,7 +559,7 @@ public class SectionDeviceSXSTDialog extends Dialog {
                                 } else {
                                     if (adapter.getItemCount() < 1) {
                                         menuItem.setChecked(!menuItem.isChecked());
-                                        adapter.addFragment(new SpotLoadDialogFragment("ThreePhase", phase, 0, uploadId), "SpotLoad Three Phase");
+                                        adapter.addFragment(new SpotLoadDialogFragment("ThreePhase", phase, 0, uploadId, applicationId, fileName), "SpotLoad Three Phase");
                                         binding.viewPager.setAdapter(adapter);
                                         viewPager.requestLayout();
                                         adapter.notifyDataSetChanged();
@@ -682,6 +692,9 @@ public class SectionDeviceSXSTDialog extends Dialog {
         jsonObject.addProperty("Type", type);
         if (!TextUtils.isEmpty(uploadId)) {
             jsonObject.addProperty("UploadId", uploadId);
+        } else if (!TextUtils.isEmpty(applicationId)) {
+            jsonObject.addProperty("application_id", applicationId);
+            jsonObject.addProperty("filename", fileName);
         }
         jsonObject.addProperty("NodeX", nodeIdX);
         jsonObject.addProperty("NodeY", nodeIdY);
@@ -1367,7 +1380,12 @@ public class SectionDeviceSXSTDialog extends Dialog {
             jsonObject1.add("Device", deviceArray);
             JsonArray jsonArray = new JsonArray();
             jsonArray.add(jsonObject1);
-            jsonObject.addProperty("id", uploadId);
+            if (!TextUtils.isEmpty(applicationId)) {
+                jsonObject.addProperty("application_id", applicationId);
+                jsonObject.addProperty("filename", fileName);
+            } else {
+                jsonObject.addProperty("id", uploadId);
+            }
             jsonObject.add("Data", jsonArray);
             if (addDevice != null) {
                 try {
