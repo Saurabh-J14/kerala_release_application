@@ -14,6 +14,7 @@ import com.techlabs.apdcl.models.Line.Overhead;
 import com.techlabs.apdcl.models.Line.Unbalanced;
 import com.techlabs.apdcl.models.LoginModel;
 import com.techlabs.apdcl.models.Logout;
+import com.techlabs.apdcl.models.OrumanetLoginModel;
 import com.techlabs.apdcl.models.PhaseStatus;
 import com.techlabs.apdcl.models.ProjectModel;
 import com.techlabs.apdcl.models.ReportNameModel;
@@ -317,7 +318,7 @@ public interface ApiInterface {
     @POST("SXST/export_feeders_new/")
     Call<CreateSXSTModel> createSXST(@Body JsonObject jsonObject);
 
-    @POST("SXST/SavedSXSTNetworkData/")
-    Call<JsonObject> networks(@Body JsonObject jsonObject);
+    @POST("AdminPanel/user/orumanet-landing/")
+    Call<OrumanetLoginModel> orumanetLogin(@Body JsonObject jsonObject);
 
 }

@@ -115,6 +115,7 @@ import com.techlabs.apdcl.models.CreateSXSTModel;
 import com.techlabs.apdcl.models.DType;
 import com.techlabs.apdcl.models.DeleteFeature;
 import com.techlabs.apdcl.models.FindDeviceModel;
+import com.techlabs.apdcl.models.OrumanetLoginModel;
 import com.techlabs.apdcl.models.SXSTStausModel;
 import com.techlabs.apdcl.models.Topology;
 import com.techlabs.apdcl.models.analysis.LoadAllocationModel;
@@ -1500,6 +1501,14 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
             binding.analysisToolsBtn.setVisibility(GONE);
             binding.SXSTToggleBtn.setVisibility(VISIBLE);
 
+            String feederId = intent.getStringExtra("feeder_id");
+            String dtrId = intent.getStringExtra("dtr_id");
+            String poleNo = intent.getStringExtra("pole_no");
+            String locationX = intent.getStringExtra("location_x");
+            String locationY = intent.getStringExtra("location_y");
+            String consumerDemand = intent.getStringExtra("consumer_demand");
+            applicationId = intent.getStringExtra("application_id");
+
             if (!TextUtils.isEmpty(intent.getStringExtra("WorkId")) && !TextUtils.isEmpty(intent.getStringExtra("FileName"))) {
                 applicationId = intent.getStringExtra("WorkId");
                 sxstFileName = intent.getStringExtra("FileName");
@@ -1512,16 +1521,8 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                         }
                     }).show();
                 }
-            } else {
-                String feederId = intent.getStringExtra("feeder_id");
-                String dtrId = intent.getStringExtra("dtr_id");
-                String poleNo = intent.getStringExtra("pole_no");
-                String locationX = intent.getStringExtra("location_x");
-                String locationY = intent.getStringExtra("location_y");
-                String consumerDemand = intent.getStringExtra("consumer_demand");
-                applicationId = intent.getStringExtra("application_id");
-
-                createSxStDialog = new CreateSxStDialog(this, applicationId, feederId, dtrId, poleNo, locationX, locationY, consumerDemand);
+            }else {
+                createSxStDialog = new CreateSxStDialog(MapActivity.this, applicationId, feederId, dtrId, poleNo, locationX, locationY, consumerDemand);
                 createSxStDialog.show();
             }
 
@@ -1636,6 +1637,41 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
         binding.map.getOverlays().add(evOverlay);
         binding.map.invalidate();
 
+    }
+
+    private void loginorumanet(String applicationId, String feederId, String dtrId, String poleNo, String locationX, String locationY, String consumerDemand) {
+        JsonObject jsonObject = new JsonObject();
+        jsonObject.addProperty("application_id", applicationId);
+        jsonObject.addProperty("feeder_id", feederId);
+        jsonObject.addProperty("dtr_id", dtrId);
+        jsonObject.addProperty("pole_no", poleNo);
+        jsonObject.addProperty("location_x", locationX);
+        jsonObject.addProperty("location_y", locationY);
+        jsonObject.addProperty("consumer_demand", consumerDemand);
+        ApiInterface apiInterface = RetrofitClient.getClient(MapActivity.this).create(ApiInterface.class);
+        Call<OrumanetLoginModel> call = apiInterface.orumanetLogin(jsonObject);
+        call.enqueue(new Callback<OrumanetLoginModel>() {
+            @Override
+            public void onResponse(@NonNull Call<OrumanetLoginModel> call, @NonNull Response<OrumanetLoginModel> response) {
+                if (response.code() == 200){
+                    OrumanetLoginModel orumanetLoginModel = response.body();
+                    assert orumanetLoginModel != null;
+                    if (orumanetLoginModel.getMsg().equalsIgnoreCase("ORUMANET data received successfully")){
+
+                    }else {
+                        Snackbar.make(binding.getRoot(), orumanetLoginModel.getMsg(), Snackbar.LENGTH_LONG).show();
+                    }
+                }else {
+                    Snackbar snack = Snackbar.make(binding.getRoot(), response.message() + " - " + response.code(), Snackbar.LENGTH_INDEFINITE);
+                    snack.show();
+                }
+            }
+
+            @Override
+            public void onFailure(@NonNull Call<OrumanetLoginModel> call, @NonNull Throwable t) {
+                Snackbar.make(binding.getRoot(), getString(R.string.error_msg), Snackbar.LENGTH_LONG).show();
+            }
+        });
     }
 
     private static int deviceIconRes(String sectionName) {
@@ -16272,7 +16308,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                     CreateSXSTModel createSXSTModel = response.body();
                     assert createSXSTModel != null;
                     if (createSXSTModel.getMessage().equalsIgnoreCase("Export task started.")) {
-                        getpullingData(createSXSTModel.getData().getTaskId());
+                        getpullingData(createSXSTModel.getData().getTaskId()+"/");
                     } else {
                         MessageExtractor.ExtractedInfo info = MessageExtractor.extractFileAndWorkId(createSXSTModel.getMessage());
                         if (info != null) {
