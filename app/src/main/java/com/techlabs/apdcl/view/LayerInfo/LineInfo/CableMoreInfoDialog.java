@@ -126,7 +126,7 @@ public class CableMoreInfoDialog extends Dialog implements SectionCallBack {
         addDevice = (AddDevice) mainContext;
         prefManager = new PrefManager(mainContext);
 
-        if (isSxstDevice) {
+        if (prefManager.getEditMode().equalsIgnoreCase("SXST")||prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
             binding = EditDeviceLayoutBinding.inflate(getLayoutInflater());
             setContentView(binding.getRoot());
             Objects.requireNonNull(getWindow()).setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
@@ -840,9 +840,14 @@ public class CableMoreInfoDialog extends Dialog implements SectionCallBack {
         jsonObject1.addProperty("DeviceNumber", sectionId);
         jsonObject1.addProperty("DeviceType", "40");
         jsonObject1.addProperty("UserType", "View");
-        if (prefManager.getEditMode().equalsIgnoreCase("SXST")) {
+        if (prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
             jsonObject1.addProperty("application_id", prefManager.getApplicationID());
             jsonObject1.addProperty("filename", prefManager.getFileName());
+        } else if (prefManager.getEditMode().equalsIgnoreCase("SXST")) {
+            jsonObject1.addProperty("type", "ssxt");
+            if (sxstId != null && !sxstId.isEmpty()) {
+                jsonObject1.addProperty("id", sxstId);
+            }
         } else {
             jsonObject1.addProperty("CYMDBNET", prefManager.getDBName());
         }
