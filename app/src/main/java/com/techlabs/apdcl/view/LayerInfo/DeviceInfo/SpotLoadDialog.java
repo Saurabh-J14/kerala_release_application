@@ -292,22 +292,20 @@ public class SpotLoadDialog extends Dialog {
         jsonObject.addProperty("DeviceNumber", deviceNumber);
         jsonObject.addProperty("DeviceType", deviceType);
         jsonObject.addProperty("UserType", prefManager.getUserType());
-        boolean isORM = isSxstDevice;
-        if (isSxstDevice) {
+        if (prefManager.getEditMode().equalsIgnoreCase("SXST")) {
             jsonObject.addProperty("type", "ssxt");
-            if (sxstId != null && !sxstId.isEmpty()) {
-                jsonObject.addProperty("id", sxstId);
-            }
-        } else if (applicationId != null && !applicationId.isEmpty()) {
-            isORM = true;
-            jsonObject.addProperty("type", "ssxt");
-            jsonObject.addProperty("application_id", applicationId);
-            jsonObject.addProperty("filename", fileName);
-        } else {
+            jsonObject.addProperty("application_id", prefManager.getApplicationID());
+            jsonObject.addProperty("filename", prefManager.getFileName());
+        }  else {
             jsonObject.addProperty("CYMDBNET", prefManager.getDBName());
         }
         ApiInterface apiInterface = RetrofitClient.getClient(mainContext).create(ApiInterface.class);
-        Call<SpotLoad> call = isORM ? apiInterface.getSXSTSpotLoadData(jsonObject) : apiInterface.getSpotLoadData(jsonObject);
+        Call<SpotLoad> call;
+        if (prefManager.getEditMode().equalsIgnoreCase("SXST")){
+            call = apiInterface.getSXSTSpotLoadData(jsonObject);
+        }else {
+            call = apiInterface.getSpotLoadData(jsonObject);
+        }
         call.enqueue(new Callback<SpotLoad>() {
             @SuppressLint({"SetTextI18n", "DefaultLocale"})
             @Override
@@ -638,8 +636,12 @@ public class SpotLoadDialog extends Dialog {
         binding.shimmerView.setVisibility(View.VISIBLE);
         binding.shimmerView.startShimmer();
         ApiInterface apiInterface = RetrofitClient.getClient(mainContext).create(ApiInterface.class);
-        Call<Cable> call = lineIsORM ? apiInterface.getSXSTCableData(requestObject) : apiInterface.getCableData(requestObject);
-        call.enqueue(new Callback<Cable>() {
+        Call<Cable> call;
+        if (prefManager.getEditMode().equalsIgnoreCase("SXST")){
+            call = apiInterface.getSXSTCableData(requestObject);
+        }else {
+            call = apiInterface.getCableData(requestObject);
+        }        call.enqueue(new Callback<Cable>() {
             @SuppressLint("SetTextI18n")
             @Override
             public void onResponse(@NonNull Call<Cable> call, @NonNull Response<Cable> response) {
@@ -835,7 +837,12 @@ public class SpotLoadDialog extends Dialog {
         binding.shimmerView.setVisibility(View.VISIBLE);
         binding.shimmerView.startShimmer();
         ApiInterface apiInterface = RetrofitClient.getClient(mainContext).create(ApiInterface.class);
-        Call<Overhead> call = lineIsORM ? apiInterface.getSXSTOverheadData(requestObject) : apiInterface.getOverheadData(requestObject);
+        Call<Overhead> call;
+        if (prefManager.getEditMode().equalsIgnoreCase("SXST")){
+            call = apiInterface.getSXSTOverheadData(requestObject);
+        }else {
+            call = apiInterface.getOverheadData(requestObject);
+        }
         call.enqueue(new Callback<Overhead>() {
             @SuppressLint("SetTextI18n")
             @Override

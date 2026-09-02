@@ -212,17 +212,14 @@ public class CustomerDetailsDialog extends Dialog {
     }
 
     private void getConsumerClasses() {
-        if (sxstId == null || sxstId.isEmpty()) {
-            return;
-        }
         JsonObject jsonObject = new JsonObject();
         jsonObject.addProperty("Type", "ConsumerClass");
-        try {
+        if (prefManager.getEditMode().equalsIgnoreCase("SXST")){
+            jsonObject.addProperty("application_id", prefManager.getApplicationID());
+            jsonObject.addProperty("filename", prefManager.getFileName());
+        }else {
             jsonObject.addProperty("UploadId", Integer.parseInt(sxstId));
-        } catch (Exception e) {
-            jsonObject.addProperty("UploadId", sxstId);
         }
-
         ApiInterface apiInterface = RetrofitClient.getClient(mainContext).create(ApiInterface.class);
         Call<JsonObject> call = apiInterface.getSXSTConsumerClass(jsonObject);
         call.enqueue(new Callback<JsonObject>() {

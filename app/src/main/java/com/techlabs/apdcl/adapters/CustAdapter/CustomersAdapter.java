@@ -286,10 +286,12 @@ public class CustomersAdapter extends RecyclerView.Adapter<CustomersAdapter.Pare
             if (removeIndex != -1) {
                 JsonObject jsonObject = new JsonObject();
                 jsonObject.addProperty("CustomerNumber", customerKey);
-                if (isSxstMode) {
+                if (prefManager.getEditMode().equalsIgnoreCase("SXST")) {
                     jsonObject.addProperty("DeviceNumber", deviceNumber);
                     jsonObject.addProperty("NetworkId", networkId);
-                    jsonObject.addProperty("id", sxstId);
+                    //jsonObject.addProperty("id", sxstId);
+                    jsonObject.addProperty("application_id", prefManager.getApplicationID());
+                    jsonObject.addProperty("filename", prefManager.getFileName());
                 } else {
                     jsonObject.addProperty("DeviceNumber", deviceNumber);
                     jsonObject.addProperty("NetworkId", networkId);
@@ -297,7 +299,12 @@ public class CustomersAdapter extends RecyclerView.Adapter<CustomersAdapter.Pare
                     jsonObject.addProperty("DeviceType", 20);
                 }
                 ApiInterface apiInterface = RetrofitClient.getClient(mainContext).create(ApiInterface.class);
-                Call call = isSxstMode ? apiInterface.deleteSXSTDevice(jsonObject) : apiInterface.DeleteFeatures(jsonObject);
+                Call call;
+                if (prefManager.getEditMode().equalsIgnoreCase("SXST")){
+                    call = apiInterface.deleteSXSTDevice(jsonObject);
+                }else {
+                    call = apiInterface.DeleteFeatures(jsonObject);
+                }
                 final int index = removeIndex;
                 call.enqueue(new Callback() {
                     @Override

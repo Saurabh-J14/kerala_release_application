@@ -7,9 +7,11 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.provider.Settings;
+import android.util.Log;
 import android.view.View;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.annotation.RequiresApi;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.app.ActivityCompat;
@@ -27,6 +29,7 @@ public class MainActivity extends AppCompatActivity {
     public static final int MULTIPLE_PERMISSIONS = 10;
     private String[] permissions;
     private String[] permissions1;
+    private Intent intent;
 
     @RequiresApi(api = Build.VERSION_CODES.TIRAMISU)
     @Override
@@ -35,53 +38,46 @@ public class MainActivity extends AppCompatActivity {
         binding = ActivityMainBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
 
-        permissions = new String[]{android.Manifest.permission.WRITE_EXTERNAL_STORAGE, android.Manifest.permission.READ_EXTERNAL_STORAGE, android.Manifest.permission.ACCESS_COARSE_LOCATION, android.Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.INTERNET};
-        permissions1 = new String[]{Manifest.permission.READ_MEDIA_IMAGES, Manifest.permission.READ_MEDIA_VIDEO, android.Manifest.permission.ACCESS_COARSE_LOCATION, android.Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.INTERNET};
+        intent = getIntent();
+        permissions = new String[]{
+                Manifest.permission.WRITE_EXTERNAL_STORAGE,
+                Manifest.permission.READ_EXTERNAL_STORAGE,
+                Manifest.permission.ACCESS_COARSE_LOCATION,
+                Manifest.permission.ACCESS_FINE_LOCATION,
+                Manifest.permission.INTERNET
+        };
+
+        permissions1 = new String[]{
+                Manifest.permission.READ_MEDIA_IMAGES,
+                Manifest.permission.READ_MEDIA_VIDEO,
+                Manifest.permission.ACCESS_COARSE_LOCATION,
+                Manifest.permission.ACCESS_FINE_LOCATION,
+                Manifest.permission.INTERNET
+        };
 
         binding.getStart.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
                 if (checkPermissions()) {
-                    PrefManager prefManager = new PrefManager(MainActivity.this);
-                    prefManager.setIsFirstTimeUser(true);
-                    startActivity(new Intent(MainActivity.this, SplashScreen.class));
-                    finish();
+                    proceedToNextScreen();
                 }
             }
         });
-
     }
 
     private boolean checkPermissions() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            int result;
-            List<String> listPermissionsNeeded = new ArrayList<>();
-            for (String p : permissions1) {
-                result = ContextCompat.checkSelfPermission(MainActivity.this, p);
-                if (result != PackageManager.PERMISSION_GRANTED) {
-                    listPermissionsNeeded.add(p);
-                }
-            }
-            if (!listPermissionsNeeded.isEmpty()) {
-                ActivityCompat.requestPermissions(this, listPermissionsNeeded.toArray(new String[listPermissionsNeeded.size()]), MULTIPLE_PERMISSIONS);
-                return false;
-            }
+        List<String> listPermissionsNeeded = new ArrayList<>();
+        String[] targetPermissions = (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) ? permissions1 : permissions;
 
-        } else {
-            int result;
-            List<String> listPermissionsNeeded = new ArrayList<>();
-            for (String p : permissions) {
-                result = ContextCompat.checkSelfPermission(MainActivity.this, p);
-                if (result != PackageManager.PERMISSION_GRANTED) {
-                    listPermissionsNeeded.add(p);
-                }
+        for (String p : targetPermissions) {
+            if (ContextCompat.checkSelfPermission(this, p) != PackageManager.PERMISSION_GRANTED) {
+                listPermissionsNeeded.add(p);
             }
+        }
 
-            if (!listPermissionsNeeded.isEmpty()) {
-                ActivityCompat.requestPermissions(this, listPermissionsNeeded.toArray(new String[listPermissionsNeeded.size()]), MULTIPLE_PERMISSIONS);
-                return false;
-            }
-
+        if (!listPermissionsNeeded.isEmpty()) {
+            ActivityCompat.requestPermissions(this, listPermissionsNeeded.toArray(new String[0]), MULTIPLE_PERMISSIONS);
+            return false;
         }
         return true;
     }
@@ -89,21 +85,75 @@ public class MainActivity extends AppCompatActivity {
     @Override
     public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions, @NonNull int[] grantResults) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+
         if (requestCode == MULTIPLE_PERMISSIONS) {
-            if ((grantResults.length > 0) && (grantResults[0] == PackageManager.PERMISSION_GRANTED)) {
-                PrefManager prefManager = new PrefManager(MainActivity.this);
-                prefManager.setIsFirstTimeUser(true);
-                startActivity(new Intent(MainActivity.this, SplashScreen.class));
-                finish();
+            boolean allGranted = true;
+
+            // Verify that EVERY requested permission was granted
+            if (grantResults.length > 0) {
+                for (int result : grantResults) {
+                    if (result != PackageManager.PERMISSION_GRANTED) {
+                        allGranted = false;
+                        break;
+                    }
+                }
             } else {
+                allGranted = false;
+            }
+
+            if (allGranted) {
+                proceedToNextScreen();
+            } else {
+                // If any permission is denied, route user to settings
                 Intent intent = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
                 Uri uri = Uri.fromParts("package", getPackageName(), null);
                 intent.setData(uri);
                 startActivityForResult(intent, 100);
             }
-        } else if (requestCode == 100) {
-            checkPermissions();
         }
     }
 
+    // Handle the return from the Settings screen here
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, @Nullable Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == 100) {
+            if (checkPermissions()) {
+                proceedToNextScreen();
+            }
+        }
+    }
+
+    // Centralized navigation to avoid code duplication
+    private void proceedToNextScreen() {
+        PrefManager prefManager = new PrefManager(MainActivity.this);
+        prefManager.setIsFirstTimeUser(true);
+        if (intent.getStringExtra("Type") != null){
+            Log.d("ROLE", "proceedToNextScreen: Passed Data from MainActivity class");
+            String feederId = intent.getStringExtra("feeder_id");
+            String dtrId = intent.getStringExtra("dtr_id");
+            String poleNo = intent.getStringExtra("pole_no");
+            String locationX = intent.getStringExtra("location_x");
+            String locationY = intent.getStringExtra("location_y");
+            String consumerDemand = intent.getStringExtra("consumer_demand");
+            String applicationId = intent.getStringExtra("application_id");
+            String type = intent.getStringExtra("Type");
+            Intent intent1 = new Intent(MainActivity.this, SplashScreen.class);
+            intent1.putExtra("feeder_id", feederId);
+            intent1.putExtra("dtr_id", dtrId);
+            intent1.putExtra("pole_no", poleNo);
+            intent1.putExtra("location_x", locationX);
+            intent1.putExtra("location_y", locationY);
+            intent1.putExtra("consumer_demand", consumerDemand);
+            intent1.putExtra("application_id", applicationId);
+            intent1.putExtra("Type", type);
+            startActivity(intent1);
+        }else {
+            Log.d("ROLE", "proceedToNextScreen: No Passed Data from MainActivity class");
+
+            startActivity(new Intent(MainActivity.this, SplashScreen.class));
+            finish();
+        }
+
+    }
 }

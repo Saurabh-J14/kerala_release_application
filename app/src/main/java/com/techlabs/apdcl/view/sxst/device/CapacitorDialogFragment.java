@@ -138,11 +138,12 @@ public class CapacitorDialogFragment extends Fragment {
         Bundle bundle = this.getArguments();
         if (bundle == null) bundle = new Bundle();
         JsonObject jsonObject = new JsonObject();
-        if (isExistingLine) {
+        if (prefManager.getEditMode().equalsIgnoreCase("SXST")) {
             jsonObject.addProperty("Type", "Equipment");
             jsonObject.addProperty("Subtype", shunt);
             jsonObject.addProperty("UserType", prefManager.getUserType());
-            jsonObject.addProperty("UploadId", bundle.getString("UploadId", uploadId));
+            jsonObject.addProperty("application_id", prefManager.getApplicationID());
+            jsonObject.addProperty("filename", prefManager.getFileName());
         } else {
             jsonObject.addProperty("Type", "Voltage");
             String getVoltage = voltage != null ? voltage.replaceAll("[^0-9.]", "") : "";

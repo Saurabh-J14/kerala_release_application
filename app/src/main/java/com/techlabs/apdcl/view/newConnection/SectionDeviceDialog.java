@@ -573,9 +573,19 @@ public class SectionDeviceDialog extends Dialog {
         jsonObject.addProperty("UserType", userType);
         jsonObject.addProperty("NodeX", nodeIdX);
         jsonObject.addProperty("NodeY", nodeIdY);
-        jsonObject.addProperty("CYMDBNET", dbName);
+        if (prefManager.getEditMode().equalsIgnoreCase("SXST")){
+            jsonObject.addProperty("application_id", prefManager.getApplicationID());
+            jsonObject.addProperty("filename", prefManager.getFileName());
+        }else {
+            jsonObject.addProperty("CYMDBNET", dbName);
+        }
         ApiInterface apiInterface = RetrofitClient.getClient(mainContext).create(ApiInterface.class);
-        Call<PhaseStatus> call = apiInterface.getPhaseStatus(jsonObject);
+        Call<PhaseStatus> call;
+        if (prefManager.getEditMode().equalsIgnoreCase("SXST")){
+            call = apiInterface.checkSXSTPhase(jsonObject);
+        }else {
+            call = apiInterface.getPhaseStatus(jsonObject);
+        }
         call.enqueue(new Callback<PhaseStatus>() {
             @SuppressLint("SetTextI18n")
             @Override
@@ -941,13 +951,13 @@ public class SectionDeviceDialog extends Dialog {
     }
 
     private void getSectionDeviceData() {
-        if (phase != null && networkId != null && nodeId != null && applicationId != null) {
+        if (phase != null && networkId != null && nodeId != null && prefManager.getApplicationID() != null) {
             sectionData.addProperty("Username", prefManager.getUserName());
             sectionData.addProperty("SectionId", sectionID);
             sectionData.addProperty("Phase", phase);
             sectionData.addProperty("NetworkId", networkId);
             sectionData.addProperty("FromNodeID", nodeId);
-            sectionData.addProperty("ApplicationID", applicationId);
+            sectionData.addProperty("ApplicationID", prefManager.getApplicationID());
             sectionData.addProperty("CYMDBNET", prefManager.getDBName());
 
             JsonArray latArray = new JsonArray();
@@ -1012,6 +1022,10 @@ public class SectionDeviceDialog extends Dialog {
             JsonArray jsonArray = new JsonArray();
             jsonArray.add(jsonObject1);
             jsonObject.add("Data", jsonArray);
+            if (prefManager.getEditMode().equalsIgnoreCase("SXST")){
+                jsonObject.addProperty("filename", prefManager.getFileName());
+                jsonObject.addProperty("application_id", prefManager.getApplicationID());
+            }
             if (addDevice != null) {
                 addDevice.addDevice("98", jsonObject);
                 dismiss();

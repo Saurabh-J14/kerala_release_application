@@ -140,10 +140,20 @@ public class SectionFragment extends Fragment {
         jsonObject.addProperty("Type", "Voltage");
         jsonObject.addProperty("Subtype", eqType);
         jsonObject.addProperty("UserType", prefManager.getUserType());
-        jsonObject.addProperty("CYMDBNET", prefManager.getDBName());
         jsonObject.addProperty("Voltage", bundle.getString("Voltage"));
+        if (prefManager.getEditMode().equalsIgnoreCase("SXST")){
+            jsonObject.addProperty("application_id", prefManager.getApplicationID());
+            jsonObject.addProperty("filename", prefManager.getFileName());
+        }else {
+            jsonObject.addProperty("CYMDBNET", prefManager.getDBName());
+        }
         ApiInterface apiInterface = RetrofitClient.getClient(requireContext()).create(ApiInterface.class);
-        Call<EquipmentModel> call = apiInterface.getEquipmentData(jsonObject);
+        Call<EquipmentModel> call;
+        if (prefManager.getEditMode().equalsIgnoreCase("SXST")){
+            call = apiInterface.getSXSTEquipment(jsonObject);
+        }else {
+           call = apiInterface.getEquipmentData(jsonObject);
+        }
         call.enqueue(new Callback<EquipmentModel>() {
             @SuppressLint("SetTextI18n")
             @Override

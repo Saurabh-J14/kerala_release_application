@@ -119,7 +119,12 @@ public class SourceEditFragment extends Fragment {
         jsonObject.addProperty("Type", "SourceVoltage");
         jsonObject.addProperty("Subtype", "Source");
         jsonObject.addProperty("UserType", "Survey");
-        jsonObject.addProperty("CYMDBNET", prefManager.getDBName());
+        if (prefManager.getEditMode().equalsIgnoreCase("SXST")){
+            jsonObject.addProperty("application_id", prefManager.getApplicationID());
+            jsonObject.addProperty("filename", prefManager.getFileName());
+        }else {
+            jsonObject.addProperty("CYMDBNET", prefManager.getDBName());
+        }
         Retrofit retrofit = RetrofitClient.getClient(requireContext());
         ApiInterface apiInterface = retrofit.create(ApiInterface.class);
         Call<VoltageModel> call = apiInterface.getSXSTVoltage(jsonObject);
@@ -174,7 +179,12 @@ public class SourceEditFragment extends Fragment {
         jsonObject.addProperty("Type", "Equipment");
         jsonObject.addProperty("Subtype", "Source");
         jsonObject.addProperty("UserType", "Survey");
-        jsonObject.addProperty("CYMDBNET", prefManager.getDBName());
+        if (prefManager.getEditMode().equalsIgnoreCase("SXST")){
+            jsonObject.addProperty("application_id", prefManager.getApplicationID());
+            jsonObject.addProperty("filename", prefManager.getFileName());
+        }else {
+            jsonObject.addProperty("CYMDBNET", prefManager.getDBName());
+        }
         Retrofit retrofit = RetrofitClient.getClient(requireContext());
         ApiInterface apiInterface = retrofit.create(ApiInterface.class);
         Call<DeviceIdModel> call = apiInterface.getSXSTDeviceId(jsonObject);

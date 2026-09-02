@@ -385,7 +385,6 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
     private final LinkedHashMap<String, PendingNodeUpdate> pendingNodeUpdates = new LinkedHashMap<>();
     private int activeCoordinateZone = 43;
     private boolean isEdit = false;
-    private Snackbar activeSnackbar;
     private FindDeviceModel findDeviceModel;
     private String Mode;
     private ApiPollingManager pollingManager;
@@ -1501,40 +1500,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
             binding.nscBtn.setVisibility(VISIBLE);
             binding.analysisToolsBtn.setVisibility(GONE);
             binding.SXSTToggleBtn.setVisibility(VISIBLE);
-
-            String feederId = intent.getStringExtra("feeder_id");
-            String dtrId = intent.getStringExtra("dtr_id");
-            String poleNo = intent.getStringExtra("pole_no");
-            String locationX = intent.getStringExtra("location_x");
-            String locationY = intent.getStringExtra("location_y");
-            String consumerDemand = intent.getStringExtra("consumer_demand");
-            applicationId = intent.getStringExtra("application_id");
-
-            if (!TextUtils.isEmpty(intent.getStringExtra("WorkId")) && !TextUtils.isEmpty(intent.getStringExtra("FileName"))) {
-                applicationId = intent.getStringExtra("WorkId");
-                sxstFileName = intent.getStringExtra("FileName");
-                isORM = true;
-                if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(MapActivity.this)) {
-                    getNetworks(intent.getStringExtra("WorkId"), intent.getStringExtra("FileName"), "Edit", "ssxt");
-                } else {
-                    Snackbar.make(binding.getRoot(), getString(R.string.no_internet_connection), Snackbar.LENGTH_INDEFINITE).setAction("Retry", v -> {
-                        if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(this)) {
-                            getNetworks(intent.getStringExtra("WorkId"), intent.getStringExtra("FileName"), "Edit", "ssxt");
-                        }
-                    }).show();
-                }
-            }else {
-                createSxStDialog = new CreateSxStDialog(MapActivity.this, applicationId, feederId, dtrId, poleNo, locationX, locationY, consumerDemand);
-                createSxStDialog.show();
-            }
-
-            binding.scenarioListBtn.setVisibility(VISIBLE);
-            binding.scenarioListBtn.setOnClickListener(v -> {
-                Intent scenarioListIntent = new Intent(MapActivity.this, SXSTListActivity.class);
-                scenarioListIntent.putExtra("ShowScenarioList", true);
-                startActivity(scenarioListIntent);
-            });
-            /*if (intent.getStringArrayListExtra("NetworkId") != null && !Objects.requireNonNull(intent.getStringArrayListExtra("NetworkId")).isEmpty()) {
+            if (intent.getStringArrayListExtra("NetworkId") != null && !Objects.requireNonNull(intent.getStringArrayListExtra("NetworkId")).isEmpty()) {
                 if (!intent.getStringArrayListExtra("NetworkId").get(0).trim().isEmpty()) {
                     if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(MapActivity.this)) {
                         getNetworkData(intent.getStringArrayListExtra("NetworkId").get(0).trim());
@@ -1548,8 +1514,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                         }).show();
                     }
                 }
-            }*/
-
+            }
         } else if ("SXST".equals(Mode)) {
             binding.nscBtn.setVisibility(GONE);
             binding.analysisToolsBtn.setVisibility(VISIBLE);
@@ -1567,6 +1532,41 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                         getNetworkDataSXST(intent.getStringExtra("ID"), prefManager.getUserType());
                     }
                 }).show();
+            }
+        } else if ("Create".equals(Mode) || "View".equals(Mode) || "Edit".equals(Mode)) {
+            String feederId = intent.getStringExtra("feeder_id");
+            String dtrId = intent.getStringExtra("dtr_id");
+            String poleNo = intent.getStringExtra("pole_no");
+            String locationX = intent.getStringExtra("location_x");
+            String locationY = intent.getStringExtra("location_y");
+            String consumerDemand = intent.getStringExtra("consumer_demand");
+            applicationId = intent.getStringExtra("application_id");
+            createSxStDialog = new CreateSxStDialog(MapActivity.this, applicationId, feederId, dtrId, poleNo, locationX, locationY, consumerDemand);
+            createSxStDialog.show();
+
+           /* binding.scenarioListBtn.setVisibility(VISIBLE);
+            binding.scenarioListBtn.setOnClickListener(v -> {
+                Intent scenarioListIntent = new Intent(MapActivity.this, SXSTListActivity.class);
+                scenarioListIntent.putExtra("ShowScenarioList", true);
+                startActivity(scenarioListIntent);
+            });*/
+
+        } else if ("Load".equalsIgnoreCase(Mode) || "LoadEdit".equalsIgnoreCase(Mode)) {
+            if (!TextUtils.isEmpty(intent.getStringExtra("WorkId")) && !TextUtils.isEmpty(intent.getStringExtra("FileName"))) {
+                applicationId = intent.getStringExtra("WorkId");
+                sxstFileName = intent.getStringExtra("FileName");
+                isORM = true;
+                if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(MapActivity.this)) {
+                    getNetworks(intent.getStringExtra("WorkId"), intent.getStringExtra("FileName"), "Edit", "ssxt");
+                } else {
+                    Snackbar.make(binding.getRoot(), getString(R.string.no_internet_connection), Snackbar.LENGTH_INDEFINITE).setAction("Retry", v -> {
+                        if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(this)) {
+                            getNetworks(intent.getStringExtra("WorkId"), intent.getStringExtra("FileName"), "Edit", "ssxt");
+                        }
+                    }).show();
+                }
+            } else {
+                Snackbar.make(binding.getRoot(), "Application ID and file name are required.", Snackbar.LENGTH_LONG).show();
             }
         } else {
             isSxstMode = false;
@@ -1655,15 +1655,15 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
         call.enqueue(new Callback<OrumanetLoginModel>() {
             @Override
             public void onResponse(@NonNull Call<OrumanetLoginModel> call, @NonNull Response<OrumanetLoginModel> response) {
-                if (response.code() == 200){
+                if (response.code() == 200) {
                     OrumanetLoginModel orumanetLoginModel = response.body();
                     assert orumanetLoginModel != null;
-                    if (orumanetLoginModel.getMsg().equalsIgnoreCase("ORUMANET data received successfully")){
+                    if (orumanetLoginModel.getMsg().equalsIgnoreCase("ORUMANET data received successfully")) {
 
-                    }else {
+                    } else {
                         Snackbar.make(binding.getRoot(), orumanetLoginModel.getMsg(), Snackbar.LENGTH_LONG).show();
                     }
-                }else {
+                } else {
                     Snackbar snack = Snackbar.make(binding.getRoot(), response.message() + " - " + response.code(), Snackbar.LENGTH_INDEFINITE);
                     snack.show();
                 }
@@ -1816,16 +1816,17 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
         jsonObject.addProperty("DeviceNumber", delSectionId);
         jsonObject.addProperty("DeviceType", "40");
         jsonObject.addProperty("UserType", prefManager.getUserType());
-        if (isSxstMode) {
-            jsonObject.addProperty("type", "ssxt");
-            jsonObject.addProperty("id", intent.getStringExtra("ID"));
+        if (prefManager.getEditMode().equalsIgnoreCase("SXST")) {
+            jsonObject.addProperty("application_id", prefManager.getApplicationID());
+            jsonObject.addProperty("filename", prefManager.getFileName());
         } else {
             jsonObject.addProperty("CYMDBNET", prefManager.getDBName());
         }
-        Retrofit retrofit = RetrofitClient.getClient(this);
+
+        Retrofit retrofit = RetrofitClient.getClient(MapActivity.this);
         ApiInterface apiInterface = retrofit.create(ApiInterface.class);
         Call<FindDeviceModel> call;
-        if (isSxstMode) {
+        if (prefManager.getEditMode().equalsIgnoreCase("SXST")) {
             call = apiInterface.getSXSTConnectedDevices(jsonObject);
         } else {
             call = apiInterface.FindDevice(jsonObject);
@@ -1906,10 +1907,8 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
         jsonObject.addProperty("DeviceType", Integer.parseInt(deviceType));
         jsonObject.addProperty("NodeId", "");
         jsonObject.addProperty("NetworkId", networkId.trim());
-        String id = intent.getStringExtra("ID");
-        if (id != null && !id.trim().isEmpty()) {
-            jsonObject.addProperty("id", Integer.parseInt(id.trim()));
-        }
+        jsonObject.addProperty("application_id", prefManager.getApplicationID());
+        jsonObject.addProperty("filename", prefManager.getFileName());
         Retrofit retrofit = RetrofitClient.getClient(this);
         ApiInterface apiInterface = retrofit.create(ApiInterface.class);
         Call<DeleteFeature> call;
@@ -3234,7 +3233,12 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
         progressBarLayout.setProcessText("Add New Section");
         progressBarLayout.setVisibility(VISIBLE);
         ApiInterface apiInterface = RetrofitClient.getClient(MapActivity.this).create(ApiInterface.class);
-        Call<JsonObject> call = (isSxstMode || isORM) ? apiInterface.getNetworkData("SXST/ssxt_NewConnectionData/", jsonObject) : apiInterface.getNetworkData("NewConnectionData/", jsonObject);
+        Call<JsonObject> call;
+        if (prefManager.getEditMode().equalsIgnoreCase("SXST")) {
+            call = apiInterface.getNetworkData("SXST/ssxt_NewConnectionData/", jsonObject);
+        } else {
+            call = apiInterface.getNetworkData("NewConnectionData/", jsonObject);
+        }
         call.enqueue(new Callback<JsonObject>() {
             @SuppressLint({"SetTextI18n", "SuspiciousIndentation"})
             @Override
@@ -3247,7 +3251,6 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                         JSONObject responseData1 = new JSONObject(responseData.toString());
                         String spotloadKey = responseData1.getJSONObject("output").has("Spotload") ? "Spotload" : "SpotLoad";
                         String capacitorKey = responseData1.getJSONObject("output").has("Shuntcapacitor") ? "Shuntcapacitor" : "shunt_capacitor2";
-
                         int coordinateZone = activeCoordinateZone;
                         try {
                             if (responseData1.has("output")) {
@@ -5051,14 +5054,14 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
             jsonObject.addProperty("Nodeid", nodeId);
             jsonObject.addProperty("Direction", "Upstream");
             jsonObject.addProperty("UserType", prefManager.getUserType());
-            if (isSxstMode) {
+            if (prefManager.getEditMode().equalsIgnoreCase("SXST")) {
                 jsonObject.addProperty("UploadId", intent.getStringExtra("ID"));
             } else {
                 jsonObject.addProperty("CYMDBNET", prefManager.getDBName());
             }
             ApiInterface apiInterface = RetrofitClient.getClient(MapActivity.this).create(ApiInterface.class);
             Call<Tracing> call;
-            if (isSxstMode) {
+            if (prefManager.getEditMode().equalsIgnoreCase("SXST")) {
                 call = apiInterface.getSXSTTracingData(jsonObject);
             } else {
                 call = apiInterface.getTracingData(jsonObject);
@@ -5108,14 +5111,14 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
             jsonObject.addProperty("Nodeid", nodeId);
             jsonObject.addProperty("Direction", "Downstream");
             jsonObject.addProperty("UserType", prefManager.getUserType());
-            if (isSxstMode) {
+            if (prefManager.getEditMode().equalsIgnoreCase("SXST")) {
                 jsonObject.addProperty("UploadId", intent.getStringExtra("ID"));
             } else {
                 jsonObject.addProperty("CYMDBNET", prefManager.getDBName());
             }
             ApiInterface apiInterface = RetrofitClient.getClient(MapActivity.this).create(ApiInterface.class);
             Call<Tracing> call;
-            if (isSxstMode) {
+            if (prefManager.getEditMode().equalsIgnoreCase("SXST")) {
                 call = apiInterface.getSXSTTracingData(jsonObject);
             } else {
                 call = apiInterface.getTracingData(jsonObject);
@@ -5159,7 +5162,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
         ArrayList<String> networkIds = intent.getStringArrayListExtra("NetworkId");
         String selectedNetworkId = (isSxstMode || isORM) ? networkId : (networkIds != null && !networkIds.isEmpty() ? networkIds.get(0).trim() : null);
 
-        if (selectedNetworkId != null && selectedNodeID != null && newSectionGeoPointList != null && nodeIdX != null && nodeIdY != null && !newSectionGeoPointList.isEmpty() && newSectionGeoPointList.size() > 1) {
+        if (networkId != null && selectedNodeID != null && newSectionGeoPointList != null && nodeIdX != null && nodeIdY != null && !newSectionGeoPointList.isEmpty() && newSectionGeoPointList.size() > 1) {
             String voltage = TextUtils.isEmpty(selectedNodeVoltage) ? "" : selectedNodeVoltage;
             if (TextUtils.isEmpty(voltage)) {
                 for (Polyline polyline : OhSectionId.values()) {
@@ -5191,7 +5194,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                 sxstSectionDialog.setCancelable(false);
                 sxstSectionDialog.show();
             } else {
-                sectionDialog = new SectionDeviceDialog(MapActivity.this, newSectionGeoPointList, selectedNetworkId, selectedNodeID, intent.getStringExtra("ApplicationID"), nodeIdX, nodeIdY, voltage);
+                sectionDialog = new SectionDeviceDialog(MapActivity.this, newSectionGeoPointList, networkId, selectedNodeID, prefManager.getApplicationID(), nodeIdX, nodeIdY, voltage);
                 sectionDialog.setCancelable(false);
                 sectionDialog.show();
             }
@@ -5494,14 +5497,22 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
             jsonObject.addProperty("DeviceType", deviceType);
             jsonObject.addProperty("UserType", userType);
             jsonObject.addProperty("CYMDBNET", prefManager.getDBName());
-            if (isSxstMode) {
+            if (prefManager.getEditMode().equalsIgnoreCase("SXST")) {
+                jsonObject.addProperty("application_id", prefManager.getApplicationID());
+                jsonObject.addProperty("filename", prefManager.getFileName());
+            } else {
                 jsonObject.addProperty("type", "ssxt");
                 if (currentSxstId != null && !currentSxstId.isEmpty()) {
                     jsonObject.addProperty("id", currentSxstId);
                 }
             }
             ApiInterface apiInterface = RetrofitClient.getClient(MapActivity.this).create(ApiInterface.class);
-            Call<ZoomToLayer> call = isSxstMode ? apiInterface.getSXSTNetworkZoomToLayer(jsonObject) : apiInterface.getNetworkZoomToLayer(jsonObject);
+            Call<ZoomToLayer> call;
+            if (prefManager.getEditMode().equalsIgnoreCase("SXST")) {
+                call = apiInterface.getSXSTNetworkZoomToLayer(jsonObject);
+            } else {
+                call = apiInterface.getNetworkZoomToLayer(jsonObject);
+            }
             call.enqueue(new Callback<ZoomToLayer>() {
                 @Override
                 public void onResponse(@NonNull Call<ZoomToLayer> call, @NonNull Response<ZoomToLayer> response) {
@@ -16143,17 +16154,6 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
         }
     }
 
-    public void startStudySession() {
-        View rootView = findViewById(android.R.id.content);
-        activeSnackbar = ResponseDataUtils.showCustomPillSnackbar(rootView, "Study Active");
-    }
-
-    public void stopStudySession() {
-        if (activeSnackbar != null && activeSnackbar.isShown()) {
-            activeSnackbar.dismiss();
-        }
-    }
-
     private class CreateSxStDialog extends Dialog {
         private CreateSxstLayoutBinding binding;
         private final String application_id;
@@ -16175,6 +16175,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
             this.consumer_demand = consumer_demand;
         }
 
+        @SuppressLint("SetTextI18n")
         @Override
         protected void onCreate(Bundle savedInstanceState) {
             super.onCreate(savedInstanceState);
@@ -16191,7 +16192,22 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
             binding.locationYEdt.setText(safeText(location_y));
             binding.demandEdt.setText(safeText(consumer_demand));
 
-            binding.cancelBtn.setOnClickListener(view -> dismiss());
+            if ("Create".equalsIgnoreCase(Mode)) {
+                binding.saveBtn.setText("Create");
+                binding.saveBtn.setVisibility(VISIBLE);
+                binding.viewBtn.setVisibility(GONE);
+                binding.cancelBtn.setVisibility(GONE);
+            } else if ("View".equalsIgnoreCase(Mode)) {
+                binding.viewBtn.setText("View");
+                binding.saveBtn.setVisibility(GONE);
+                binding.viewBtn.setVisibility(VISIBLE);
+                binding.cancelBtn.setVisibility(GONE);
+            } else if ("Edit".equalsIgnoreCase(Mode)) {
+                binding.viewBtn.setText("View");
+                binding.saveBtn.setVisibility(GONE);
+                binding.viewBtn.setVisibility(VISIBLE);
+                binding.cancelBtn.setVisibility(GONE);
+            }
 
             binding.saveBtn.setOnClickListener(v -> {
                 boolean isValid = true;
@@ -16247,13 +16263,13 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                     String fileName = binding.fileNameEdt.getText().toString().trim();
                     sxstFileName = fileName;
                     double demand = Double.parseDouble(binding.demandEdt.getText().toString().trim());
-                    if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(MapActivity.this)){
+                    if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(MapActivity.this)) {
                         CreateSXST(application_id, feederId, dtrId, poleNo, locationX, locationY, demand, fileName, binding.fileNameEdt);
-                    }else {
+                    } else {
                         Snackbar.make(binding.getRoot(), getString(R.string.no_internet_connection), Snackbar.LENGTH_INDEFINITE).setAction("Retry", new View.OnClickListener() {
                             @Override
                             public void onClick(View v) {
-                                if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(MapActivity.this)){
+                                if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(MapActivity.this)) {
                                     CreateSXST(application_id, feederId, dtrId, poleNo, locationX, locationY, demand, fileName, binding.fileNameEdt);
                                 }
                             }
@@ -16263,6 +16279,14 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                     focusView.requestFocus();
                 }
             });
+
+            binding.viewBtn.setOnClickListener(v -> {
+                Intent scenarioListIntent = new Intent(MapActivity.this, SXSTListActivity.class);
+                scenarioListIntent.putExtra("ShowScenarioList", true);
+                scenarioListIntent.putExtra("Mode", Mode);
+                startActivity(scenarioListIntent);
+            });
+
         }
 
         private void setupWindowAttributes() {
@@ -16301,6 +16325,11 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
         }
     }
 
+    private void createSXST() {
+
+
+    }
+
     private void CreateSXST(String applicationId, String feederID, String dtrId, String poleNo, double locationX, double locationY, double consumerDemand, String fileName, TextInputEditText fileNameEdt) {
         Log.d("CreateSXST: ", "ApiCalling...");
         createSxStDialog.dismiss();
@@ -16324,7 +16353,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                     CreateSXSTModel createSXSTModel = response.body();
                     assert createSXSTModel != null;
                     if (createSXSTModel.getMessage().equalsIgnoreCase("Export task started.")) {
-                        getpullingData(createSXSTModel.getData().getTaskId()+"/");
+                        getpullingData(createSXSTModel.getData().getTaskId() + "/");
                     } else {
                         MessageExtractor.ExtractedInfo info = MessageExtractor.extractFileAndWorkId(createSXSTModel.getMessage());
                         if (info != null) {
@@ -16398,6 +16427,9 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
 
     private void getNetworks(String workid, String filename, String edit, String ssxt) {
         Log.d("Networks", "Start: ");
+        prefManager.setEditMode("SXST");
+        prefManager.setApplicationID(workid);
+        prefManager.setFileName(filename);
         progressBarLayout.setProcessText("Reading Networks Data...");
         progressBarLayout.setVisibility(VISIBLE);
         JsonObject jsonObject = new JsonObject();

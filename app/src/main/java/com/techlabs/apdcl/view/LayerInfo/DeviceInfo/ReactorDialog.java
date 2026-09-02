@@ -397,7 +397,12 @@ public class ReactorDialog extends Dialog {
         binding.shimmerView.setVisibility(View.VISIBLE);
         binding.shimmerView.startShimmer();
         ApiInterface apiInterface = RetrofitClient.getClient(mainContext).create(ApiInterface.class);
-        Call<Cable> call = lineIsORM ? apiInterface.getSXSTCableData(requestObject) : apiInterface.getCableData(requestObject);
+        Call<Cable> call;
+        if (prefManager.getEditMode().equalsIgnoreCase("SXST")){
+            call = apiInterface.getSXSTCableData(requestObject);
+        }else {
+            call = apiInterface.getCableData(requestObject);
+        }
         call.enqueue(new Callback<Cable>() {
             @SuppressLint("SetTextI18n")
             @Override
@@ -535,8 +540,12 @@ public class ReactorDialog extends Dialog {
         binding.shimmerView.setVisibility(View.VISIBLE);
         binding.shimmerView.startShimmer();
         ApiInterface apiInterface = RetrofitClient.getClient(mainContext).create(ApiInterface.class);
-        Call<Overhead> call = lineIsORM ? apiInterface.getSXSTOverheadData(requestObject) : apiInterface.getOverheadData(requestObject);
-        call.enqueue(new Callback<Overhead>() {
+        Call<Overhead> call;
+        if (prefManager.getEditMode().equalsIgnoreCase("SXST")){
+            call = apiInterface.getSXSTOverheadData(requestObject);
+        }else {
+            call = apiInterface.getOverheadData(requestObject);
+        }        call.enqueue(new Callback<Overhead>() {
             @SuppressLint("SetTextI18n")
             @Override
             public void onResponse(@NonNull Call<Overhead> call, @NonNull Response<Overhead> response) {

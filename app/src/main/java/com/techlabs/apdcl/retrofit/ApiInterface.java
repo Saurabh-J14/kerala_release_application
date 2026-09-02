@@ -228,7 +228,7 @@ public interface ApiInterface {
     Call<SXSTListModel> getSXSTList();
 
     @POST("SXST/Scenario_List/")
-    Call<ScenarioListModel> getScenarioList();
+    Call<ScenarioListModel> getScenarioList(@Body JsonObject jsonObject);
 
     @POST("SXST/SSXT_LayermodelInfo/")
     Call<Breaker> getSXSTBreakerData(@Body JsonObject jsonObject);
@@ -245,15 +245,19 @@ public interface ApiInterface {
     @POST("SXST/SSXT_LayermodelInfo/")
     Call<Transformer> getSXSTTransformerData(@Body JsonObject jsonObject);
 
+    //Pending
     @POST("SXST/SSXT_LayermodelInfo/")
     Call<ShuntReactorModel> getSXSTReactorData(@Body JsonObject jsonObject);
 
+    //Pending
     @POST("SXST/SSXT_LayermodelInfo/")
     Call<Battery> getSXSTBatteryData(@Body JsonObject jsonObject);
 
+    //Pending
     @POST("SXST/SSXT_LayermodelInfo/")
     Call<Wind> getSXSTWindData(@Body JsonObject jsonObject);
 
+    //Pending
     @POST("SXST/SSXT_LayermodelInfo/")
     Call<PhotoVoltaic> getSXSTPhotoVoltaicData(@Body JsonObject jsonObject);
 
@@ -291,6 +295,7 @@ public interface ApiInterface {
     @POST("SXST/uploadSXST/")
     Call<ResponseBody> uploadSXSTFile(@Part MultipartBody.Part file);
 
+    //pending
     @POST("SXST/SXSTDeviceUpdate/")
     Call<UpdateDeviceModel> getSXSTDeviceUpdate(@Body JsonObject jsonObject);
 

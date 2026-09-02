@@ -305,7 +305,6 @@ public class TransformerDialog extends Dialog {
         binding.canclebtns.setOnClickListener(v -> dismiss());
     }
 
-
     private void getTransformerDetails() {
         binding.dtInfoLayout.setVisibility(View.GONE);
         binding.shimmerView.setVisibility(View.VISIBLE);
@@ -315,21 +314,20 @@ public class TransformerDialog extends Dialog {
         jsonObject.addProperty("DeviceType", deviceType);
         jsonObject.addProperty("UserType", prefManager.getUserType());
         boolean isORM = isSxstDevice;
-        if (isSxstDevice) {
+        if (prefManager.getEditMode().equalsIgnoreCase("SXST")) {
             jsonObject.addProperty("type", "ssxt");
-            if (sxstId != null && !sxstId.isEmpty()) {
-                jsonObject.addProperty("id", sxstId);
-            }
-        } else if (applicationId != null && !applicationId.isEmpty()) {
-            isORM = true;
-            jsonObject.addProperty("type", "ssxt");
-            jsonObject.addProperty("application_id", applicationId);
-            jsonObject.addProperty("filename", fileName);
+            jsonObject.addProperty("application_id", prefManager.getApplicationID());
+            jsonObject.addProperty("filename", prefManager.getFileName());
         } else {
             jsonObject.addProperty("CYMDBNET", prefManager.getDBName());
         }
         ApiInterface apiInterface = RetrofitClient.getClient(mainContext).create(ApiInterface.class);
-        Call<Transformer> call = isORM ? apiInterface.getSXSTTransformerData(jsonObject) : apiInterface.getTransformerData(jsonObject);
+        Call<Transformer> call;
+        if (prefManager.getEditMode().equalsIgnoreCase("SXST")){
+            call = apiInterface.getSXSTTransformerData(jsonObject);
+        }else {
+            call = apiInterface.getTransformerData(jsonObject);
+        }
         call.enqueue(new Callback<Transformer>() {
             @SuppressLint("SetTextI18n")
             @Override
@@ -454,12 +452,13 @@ public class TransformerDialog extends Dialog {
                                         final String finalPrimStr = primStr;
 
                                         JsonObject jsonObject = new JsonObject();
-                                        if (isSxstDevice) {
+                                        if (prefManager.getEditMode().equalsIgnoreCase("SXST")) {
                                             jsonObject.addProperty("Type", "Voltage");
                                             jsonObject.addProperty("Voltage", primStr);
                                             jsonObject.addProperty("Subtype", "Transformer");
                                             jsonObject.addProperty("UserType", prefManager.getUserType());
-                                            jsonObject.addProperty("UploadId", sxstId);
+                                            jsonObject.addProperty("application_id", prefManager.getApplicationID());
+                                            jsonObject.addProperty("filename", prefManager.getFileName());
                                         } else {
                                             jsonObject.addProperty("NetworkId", networkId);
                                             jsonObject.addProperty("Type", "Voltage");
@@ -469,7 +468,12 @@ public class TransformerDialog extends Dialog {
                                             jsonObject.addProperty("CYMDBNET", prefManager.getDBName());
                                         }
                                         ApiInterface apiInterface = RetrofitClient.getClient(mainContext).create(ApiInterface.class);
-                                        Call<EquipmentModel> equipmentCall = isSxstDevice ? apiInterface.getEquipmentDataSXST(jsonObject) : apiInterface.getEquipmentData(jsonObject);
+                                        Call<EquipmentModel> equipmentCall;
+                                        if (prefManager.getEditMode().equalsIgnoreCase("SXST")){
+                                            equipmentCall = apiInterface.getEquipmentDataSXST(jsonObject);
+                                        }else {
+                                            equipmentCall = apiInterface.getEquipmentData(jsonObject);
+                                        }
                                         equipmentCall.enqueue(new Callback<EquipmentModel>() {
                                             @Override
                                             public void onResponse(@NonNull Call<EquipmentModel> responseCall, @NonNull Response<EquipmentModel> response) {
@@ -658,7 +662,7 @@ public class TransformerDialog extends Dialog {
 
     private void getEquipment(String voltage, final java.util.List<String> accumulatedList) {
         JsonObject jsonObject = new JsonObject();
-        if (isSxstDevice) {
+        if (prefManager.getEditMode().equalsIgnoreCase("SXST")) {
             if (voltage != null && !voltage.isEmpty() && !voltage.equals("Undefined")) {
                 jsonObject.addProperty("Type", "Voltage");
                 jsonObject.addProperty("Voltage", voltage);
@@ -667,7 +671,8 @@ public class TransformerDialog extends Dialog {
             }
             jsonObject.addProperty("Subtype", "Transformer");
             jsonObject.addProperty("UserType", prefManager.getUserType());
-            jsonObject.addProperty("UploadId", sxstId);
+            jsonObject.addProperty("application_id", prefManager.getApplicationID());
+            jsonObject.addProperty("filename", prefManager.getFileName());
         } else {
             jsonObject.addProperty("NetworkId", networkId);
             jsonObject.addProperty("Type", "Voltage");
@@ -677,7 +682,12 @@ public class TransformerDialog extends Dialog {
             jsonObject.addProperty("CYMDBNET", prefManager.getDBName());
         }
         ApiInterface apiInterface = RetrofitClient.getClient(mainContext).create(ApiInterface.class);
-        Call<EquipmentModel> call = isSxstDevice ? apiInterface.getEquipmentDataSXST(jsonObject) : apiInterface.getEquipmentData(jsonObject);
+        Call<EquipmentModel> call;
+        if (prefManager.getEditMode().equalsIgnoreCase("SXST")){
+            call = apiInterface.getEquipmentDataSXST(jsonObject);
+        }else {
+            call = apiInterface.getEquipmentData(jsonObject);
+        }
         call.enqueue(new Callback<EquipmentModel>() {
             @SuppressLint("SetTextI18n")
             @Override
@@ -1025,8 +1035,12 @@ public class TransformerDialog extends Dialog {
         binding.shimmerView.setVisibility(View.VISIBLE);
         binding.shimmerView.startShimmer();
         ApiInterface apiInterface = RetrofitClient.getClient(mainContext).create(ApiInterface.class);
-        Call<Cable> call = lineIsORM ? apiInterface.getSXSTCableData(requestObject) : apiInterface.getCableData(requestObject);
-        call.enqueue(new Callback<Cable>() {
+        Call<Cable> call;
+        if (prefManager.getEditMode().equalsIgnoreCase("SXST")){
+            call = apiInterface.getSXSTCableData(requestObject);
+        }else {
+            call = apiInterface.getCableData(requestObject);
+        }        call.enqueue(new Callback<Cable>() {
             @SuppressLint("SetTextI18n")
             @Override
             public void onResponse(@NonNull Call<Cable> call, @NonNull Response<Cable> response) {
@@ -1208,7 +1222,12 @@ public class TransformerDialog extends Dialog {
         binding.shimmerView.setVisibility(View.VISIBLE);
         binding.shimmerView.startShimmer();
         ApiInterface apiInterface = RetrofitClient.getClient(mainContext).create(ApiInterface.class);
-        Call<Overhead> call = lineIsORM ? apiInterface.getSXSTOverheadData(requestObject) : apiInterface.getOverheadData(requestObject);
+        Call<Overhead> call;
+        if (prefManager.getEditMode().equalsIgnoreCase("SXST")){
+            call = apiInterface.getSXSTOverheadData(requestObject);
+        }else {
+            call = apiInterface.getOverheadData(requestObject);
+        }
         call.enqueue(new Callback<Overhead>() {
             @SuppressLint("SetTextI18n")
             @Override
