@@ -33,14 +33,8 @@ public class SourceDialog extends Dialog {
     private String nodeIdY;
     private String latitude;
     private String longitude;
-    private boolean isSxstDevice;
-    private String sxstId;
 
     public SourceDialog(@NonNull Context context, FragmentManager fragmentManager, Lifecycle lifecycle, String networkId, String nodeId, String nodeIdX, String nodeIdY, String latitude, String longitude) {
-        this(context, fragmentManager, lifecycle, networkId, nodeId, nodeIdX, nodeIdY, latitude, longitude, false, null);
-    }
-
-    public SourceDialog(@NonNull Context context, FragmentManager fragmentManager, Lifecycle lifecycle, String networkId, String nodeId, String nodeIdX, String nodeIdY, String latitude, String longitude, boolean isSxstDevice, String sxstId) {
         super(context);
         this.context = context;
         this.fragmentManager = fragmentManager;
@@ -51,8 +45,6 @@ public class SourceDialog extends Dialog {
         this.nodeIdY = nodeIdY;
         this.latitude = latitude;
         this.longitude = longitude;
-        this.isSxstDevice = isSxstDevice;
-        this.sxstId = sxstId;
     }
 
     @SuppressLint({"MissingInflatedId", "UseCompatLoadingForDrawables"})
@@ -75,6 +67,8 @@ public class SourceDialog extends Dialog {
         binding.tablayout.addTab(binding.tablayout.newTab().setText("Network"));
         binding.tablayout.addTab(binding.tablayout.newTab().setText("Source"));
 
+        boolean isSxstDevice = prefManager.getEditMode().equalsIgnoreCase("SXST") || prefManager.getEditMode().equalsIgnoreCase("NSC_SXST");
+        String sxstId = prefManager.getApplicationID();
         adapter = new SourceAdapter(fragmentManager, lifecycle, context, networkId, nodeId, nodeIdX, nodeIdY, latitude, longitude, isSxstDevice, sxstId);
         binding.viewPager.setAdapter(adapter);
 

@@ -48,6 +48,10 @@ public class SpotLoadDialogFragment extends Fragment {
     private String fileName;
     private List<CustomerData> currentCustomerList;
 
+    public SpotLoadDialogFragment(String phaseType, String phase, int location) {
+        this(phaseType, phase, location, null, null, null);
+    }
+
     public SpotLoadDialogFragment(String phaseType, String phase, int location, String uploadId) {
         this(phaseType, phase, location, uploadId, null, null);
     }

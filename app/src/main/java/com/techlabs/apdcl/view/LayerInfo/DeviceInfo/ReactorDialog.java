@@ -37,30 +37,17 @@ public class ReactorDialog extends Dialog {
     private String voltage;
     private String deviceNumber;
     private String deviceType;
-    private boolean isSxstDevice;
-    private String sxstId;
-    private String applicationId;
-    private String fileName;
-    private boolean lineIsORM;
     private ShuntreactordialogBinding binding;
     private JsonObject requestObject = new JsonObject();
     private PrefManager prefManager;
 
     public ReactorDialog(@NonNull Context context, String networkId, String voltage, String deviceNumber, String deviceType) {
-        this(context, networkId, voltage, deviceNumber, deviceType, false, null, null, null);
-    }
-
-    public ReactorDialog(@NonNull Context context, String networkId, String voltage, String deviceNumber, String deviceType, boolean isSxstDevice, String sxstId, String applicationId, String fileName) {
         super(context);
         this.mainContext = context;
         this.networkId = networkId;
         this.voltage = voltage;
         this.deviceNumber = deviceNumber;
         this.deviceType = deviceType;
-        this.isSxstDevice = isSxstDevice;
-        this.sxstId = sxstId;
-        this.applicationId = applicationId;
-        this.fileName = fileName;
     }
 
     @SuppressLint({"UseCompatLoadingForDrawables", "SetTextI18n"})
@@ -205,22 +192,23 @@ public class ReactorDialog extends Dialog {
         jsonObject.addProperty("DeviceNumber", deviceNumber);
         jsonObject.addProperty("DeviceType", deviceType);
         jsonObject.addProperty("UserType", prefManager.getUserType());
-        boolean isORM = isSxstDevice;
-        if (isSxstDevice) {
+        if (prefManager.getEditMode().equalsIgnoreCase("SXST")) {
             jsonObject.addProperty("type", "ssxt");
-            if (sxstId != null && !sxstId.isEmpty()) {
-                jsonObject.addProperty("id", sxstId);
-            }
-        } else if (applicationId != null && !applicationId.isEmpty()) {
-            isORM = true;
+            jsonObject.addProperty("id", prefManager.getApplicationID());
+        } else if (prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
             jsonObject.addProperty("type", "ssxt");
-            jsonObject.addProperty("application_id", applicationId);
-            jsonObject.addProperty("filename", fileName);
+            jsonObject.addProperty("application_id", prefManager.getApplicationID());
+            jsonObject.addProperty("filename", prefManager.getFileName());
         } else {
             jsonObject.addProperty("CYMDBNET", prefManager.getDBName());
         }
         ApiInterface apiInterface = RetrofitClient.getClient(mainContext).create(ApiInterface.class);
-        Call<ShuntReactorModel> call = isORM ? apiInterface.getSXSTReactorData(jsonObject) : apiInterface.getReactorData(jsonObject);
+        Call<ShuntReactorModel> call;
+        if (prefManager.getEditMode().equalsIgnoreCase("SXST")||prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")){
+            call = apiInterface.getSXSTReactorData(jsonObject);
+        } else {
+            call = apiInterface.getReactorData(jsonObject);
+        }
         call.enqueue(new Callback<ShuntReactorModel>() {
             @SuppressLint("SetTextI18n")
             @Override
@@ -261,17 +249,13 @@ public class ReactorDialog extends Dialog {
                         requestObject.addProperty("DeviceNumber", output.getLineDeviceNumber());
                         requestObject.addProperty("DeviceType", output.getDeviceTypeLine().toString());
                         requestObject.addProperty("UserType", prefManager.getUserType());
-                        lineIsORM = isSxstDevice;
-                        if (isSxstDevice) {
+                        if (prefManager.getEditMode().equalsIgnoreCase("SXST")) {
                             requestObject.addProperty("type", "ssxt");
-                            if (sxstId != null && !sxstId.isEmpty()) {
-                                requestObject.addProperty("id", sxstId);
-                            }
-                        } else if (applicationId != null && !applicationId.isEmpty()) {
-                            lineIsORM = true;
+                            requestObject.addProperty("id", prefManager.getApplicationID());
+                        } else if (prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
                             requestObject.addProperty("type", "ssxt");
-                            requestObject.addProperty("application_id", applicationId);
-                            requestObject.addProperty("filename", fileName);
+                            requestObject.addProperty("application_id", prefManager.getApplicationID());
+                            requestObject.addProperty("filename", prefManager.getFileName());
                         } else {
                             requestObject.addProperty("CYMDBNET", prefManager.getDBName());
                         }
@@ -398,7 +382,7 @@ public class ReactorDialog extends Dialog {
         binding.shimmerView.startShimmer();
         ApiInterface apiInterface = RetrofitClient.getClient(mainContext).create(ApiInterface.class);
         Call<Cable> call;
-        if (prefManager.getEditMode().equalsIgnoreCase("SXST")){
+        if (prefManager.getEditMode().equalsIgnoreCase("SXST")||prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")){
             call = apiInterface.getSXSTCableData(requestObject);
         }else {
             call = apiInterface.getCableData(requestObject);
@@ -541,11 +525,12 @@ public class ReactorDialog extends Dialog {
         binding.shimmerView.startShimmer();
         ApiInterface apiInterface = RetrofitClient.getClient(mainContext).create(ApiInterface.class);
         Call<Overhead> call;
-        if (prefManager.getEditMode().equalsIgnoreCase("SXST")){
+        if (prefManager.getEditMode().equalsIgnoreCase("SXST")||prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")){
             call = apiInterface.getSXSTOverheadData(requestObject);
         }else {
             call = apiInterface.getOverheadData(requestObject);
-        }        call.enqueue(new Callback<Overhead>() {
+        }
+        call.enqueue(new Callback<Overhead>() {
             @SuppressLint("SetTextI18n")
             @Override
             public void onResponse(@NonNull Call<Overhead> call, @NonNull Response<Overhead> response) {
@@ -666,7 +651,12 @@ public class ReactorDialog extends Dialog {
         binding.shimmerView.setVisibility(View.VISIBLE);
         binding.shimmerView.startShimmer();
         ApiInterface apiInterface = RetrofitClient.getClient(mainContext).create(ApiInterface.class);
-        Call<Unbalanced> call = apiInterface.getUnbalancedData(requestObject);
+        Call<Unbalanced> call;
+        if (prefManager.getEditMode().equalsIgnoreCase("SXST")||prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")){
+            call = apiInterface.getSXSTUnbalancedData(requestObject);
+        } else {
+            call = apiInterface.getUnbalancedData(requestObject);
+        }
         call.enqueue(new Callback<Unbalanced>() {
             @Override
             public void onResponse(@NonNull Call<Unbalanced> call, @NonNull Response<Unbalanced> response) {

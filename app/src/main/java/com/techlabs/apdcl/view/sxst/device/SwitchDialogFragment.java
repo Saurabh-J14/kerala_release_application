@@ -57,6 +57,10 @@ public class SwitchDialogFragment extends Fragment {
         this.isExistingLine = existingLine;
     }
 
+    public SwitchDialogFragment(String networkId, int location, String voltage) {
+        this(networkId, location, voltage, null, null, null);
+    }
+
     public SwitchDialogFragment(String networkId, int location, String voltage, String uploadId) {
         this(networkId, location, voltage, uploadId, null, null);
     }

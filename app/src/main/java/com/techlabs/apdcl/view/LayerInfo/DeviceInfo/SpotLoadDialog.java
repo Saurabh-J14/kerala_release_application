@@ -49,11 +49,6 @@ public class SpotLoadDialog extends Dialog {
     private String location;
     private String loadType;
     private String sectionId;
-    private boolean isSxstDevice;
-    private String sxstId;
-    private String applicationId;
-    private String fileName;
-    private boolean lineIsORM;
 
     private String fromNodeId;
     private JsonObject requestObject = new JsonObject();
@@ -62,16 +57,12 @@ public class SpotLoadDialog extends Dialog {
     private String[] unBalanceIdList;
     private String currentLineId;
 
-    public SpotLoadDialog(@NonNull Context context, String networkId, String deviceNumber, String deviceType, boolean isSxstDevice, String sxstId, String applicationId, String fileName) {
+    public SpotLoadDialog(@NonNull Context context, String networkId, String deviceNumber, String deviceType) {
         super(context);
         this.mainContext = context;
         this.networkId = networkId;
         this.deviceNumber = deviceNumber;
         this.deviceType = deviceType;
-        this.isSxstDevice = isSxstDevice;
-        this.sxstId = sxstId;
-        this.applicationId = applicationId;
-        this.fileName = fileName;
     }
 
     @SuppressLint({"ResourceType", "SetTextI18n", "UseCompatLoadingForDrawables"})
@@ -294,14 +285,17 @@ public class SpotLoadDialog extends Dialog {
         jsonObject.addProperty("UserType", prefManager.getUserType());
         if (prefManager.getEditMode().equalsIgnoreCase("SXST")) {
             jsonObject.addProperty("type", "ssxt");
+            jsonObject.addProperty("id", prefManager.getApplicationID());
+        } else if (prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
+            jsonObject.addProperty("type", "ssxt");
             jsonObject.addProperty("application_id", prefManager.getApplicationID());
             jsonObject.addProperty("filename", prefManager.getFileName());
-        }  else {
+        } else {
             jsonObject.addProperty("CYMDBNET", prefManager.getDBName());
         }
         ApiInterface apiInterface = RetrofitClient.getClient(mainContext).create(ApiInterface.class);
         Call<SpotLoad> call;
-        if (prefManager.getEditMode().equalsIgnoreCase("SXST")){
+        if (prefManager.getEditMode().equalsIgnoreCase("SXST")||prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")){
             call = apiInterface.getSXSTSpotLoadData(jsonObject);
         }else {
             call = apiInterface.getSpotLoadData(jsonObject);
@@ -350,17 +344,13 @@ public class SpotLoadDialog extends Dialog {
                                     requestObject.addProperty("DeviceType", spotLoad.getOutput().get(0).getDeviceTypeLine().toString());
                                 }
                                 requestObject.addProperty("UserType", prefManager.getUserType());
-                                lineIsORM = isSxstDevice;
-                                if (isSxstDevice) {
+                                if (prefManager.getEditMode().equalsIgnoreCase("SXST")) {
                                     requestObject.addProperty("type", "ssxt");
-                                    if (sxstId != null && !sxstId.isEmpty()) {
-                                        requestObject.addProperty("id", sxstId);
-                                    }
-                                } else if (applicationId != null && !applicationId.isEmpty()) {
-                                    lineIsORM = true;
+                                    requestObject.addProperty("id", prefManager.getApplicationID());
+                                } else if (prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
                                     requestObject.addProperty("type", "ssxt");
-                                    requestObject.addProperty("application_id", applicationId);
-                                    requestObject.addProperty("filename", fileName);
+                                    requestObject.addProperty("application_id", prefManager.getApplicationID());
+                                    requestObject.addProperty("filename", prefManager.getFileName());
                                 } else {
                                     requestObject.addProperty("CYMDBNET", prefManager.getDBName());
                                 }
@@ -637,11 +627,12 @@ public class SpotLoadDialog extends Dialog {
         binding.shimmerView.startShimmer();
         ApiInterface apiInterface = RetrofitClient.getClient(mainContext).create(ApiInterface.class);
         Call<Cable> call;
-        if (prefManager.getEditMode().equalsIgnoreCase("SXST")){
+        if (prefManager.getEditMode().equalsIgnoreCase("SXST")||prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")){
             call = apiInterface.getSXSTCableData(requestObject);
         }else {
             call = apiInterface.getCableData(requestObject);
-        }        call.enqueue(new Callback<Cable>() {
+        }
+        call.enqueue(new Callback<Cable>() {
             @SuppressLint("SetTextI18n")
             @Override
             public void onResponse(@NonNull Call<Cable> call, @NonNull Response<Cable> response) {
@@ -838,7 +829,7 @@ public class SpotLoadDialog extends Dialog {
         binding.shimmerView.startShimmer();
         ApiInterface apiInterface = RetrofitClient.getClient(mainContext).create(ApiInterface.class);
         Call<Overhead> call;
-        if (prefManager.getEditMode().equalsIgnoreCase("SXST")){
+        if (prefManager.getEditMode().equalsIgnoreCase("SXST")||prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")){
             call = apiInterface.getSXSTOverheadData(requestObject);
         }else {
             call = apiInterface.getOverheadData(requestObject);
@@ -1032,7 +1023,12 @@ public class SpotLoadDialog extends Dialog {
         binding.shimmerView.setVisibility(View.VISIBLE);
         binding.shimmerView.startShimmer();
         ApiInterface apiInterface = RetrofitClient.getClient(mainContext).create(ApiInterface.class);
-        Call<Unbalanced> call = apiInterface.getUnbalancedData(requestObject);
+        Call<Unbalanced> call;
+        if (prefManager.getEditMode().equalsIgnoreCase("SXST")||prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")){
+            call = apiInterface.getSXSTUnbalancedData(requestObject);
+        }else {
+            call = apiInterface.getUnbalancedData(requestObject);
+        }
         call.enqueue(new Callback<Unbalanced>() {
             @Override
             public void onResponse(Call<Unbalanced> call, Response<Unbalanced> response) {
