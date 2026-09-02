@@ -2089,24 +2089,14 @@ public class AddCustomerInfoDialog extends Dialog {
     }
 
     private void getConsumerClasses() {
-        boolean hasUploadId = uploadId != null && !uploadId.isEmpty();
-        boolean hasApplicationId = applicationId != null && !applicationId.isEmpty();
-        if (!hasUploadId && !hasApplicationId) {
-            return;
-        }
         JsonObject jsonObject = new JsonObject();
         jsonObject.addProperty("Type", "ConsumerClass");
-        if (hasUploadId) {
-            try {
-                jsonObject.addProperty("UploadId", Integer.parseInt(uploadId));
-            } catch (Exception e) {
-                jsonObject.addProperty("UploadId", uploadId);
-            }
-        } else {
-            jsonObject.addProperty("application_id", applicationId);
-            jsonObject.addProperty("filename", fileName);
+        if (prefManager.getEditMode().equalsIgnoreCase("SXST")){
+            jsonObject.addProperty("application_id", prefManager.getApplicationID());
+            jsonObject.addProperty("filename", prefManager.getFileName());
+        }else {
+            jsonObject.addProperty("UploadId", Integer.parseInt(uploadId));
         }
-
         ApiInterface apiInterface = RetrofitClient.getClient(mainContext).create(ApiInterface.class);
         Call<JsonObject> call = apiInterface.getSXSTConsumerClass(jsonObject);
         call.enqueue(new Callback<JsonObject>() {

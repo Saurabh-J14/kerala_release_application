@@ -177,17 +177,12 @@ public class BreakerDialogFragment extends Fragment {
         Bundle bundle = this.getArguments();
         if (bundle == null) bundle = new Bundle();
         JsonObject jsonObject = new JsonObject();
-        if (isExistingLine) {
+        if (prefManager.getEditMode().equalsIgnoreCase("SXST")) {
             jsonObject.addProperty("Type", "Equipment");
             jsonObject.addProperty("Subtype", breaker);
             jsonObject.addProperty("UserType", prefManager.getUserType());
-            String bundleUploadId = bundle.getString("UploadId", uploadId);
-            if (!TextUtils.isEmpty(bundleUploadId)) {
-                jsonObject.addProperty("UploadId", bundleUploadId);
-            } else if (!TextUtils.isEmpty(applicationId)) {
-                jsonObject.addProperty("application_id", applicationId);
-                jsonObject.addProperty("filename", fileName);
-            }
+            jsonObject.addProperty("application_id", prefManager.getApplicationID());
+            jsonObject.addProperty("filename", prefManager.getFileName());
         } else {
             jsonObject.addProperty("Type", "Voltage");
             String getVoltage = voltage != null ? voltage.replaceAll("[^0-9.]", "") : "";
@@ -197,9 +192,6 @@ public class BreakerDialogFragment extends Fragment {
             String bundleUploadId = bundle.getString("UploadId", uploadId);
             if (!TextUtils.isEmpty(bundleUploadId)) {
                 jsonObject.addProperty("UploadId", bundleUploadId);
-            } else if (!TextUtils.isEmpty(applicationId)) {
-                jsonObject.addProperty("application_id", applicationId);
-                jsonObject.addProperty("filename", fileName);
             }
         }
         Retrofit retrofit = RetrofitClient.getClient(requireContext());

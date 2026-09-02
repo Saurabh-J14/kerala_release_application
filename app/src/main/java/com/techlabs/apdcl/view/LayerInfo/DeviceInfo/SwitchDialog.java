@@ -326,22 +326,20 @@ public class SwitchDialog extends Dialog {
         jsonObject.addProperty("DeviceNumber", deviceNumber);
         jsonObject.addProperty("DeviceType", deviceType);
         jsonObject.addProperty("UserType", prefManager.getUserType());
-        boolean isORM = isSxstDevice;
-        if (isSxstDevice) {
+        if (prefManager.getEditMode().equalsIgnoreCase("SXST")) {
             jsonObject.addProperty("type", "ssxt");
-            if (sxstId != null && !sxstId.isEmpty()) {
-                jsonObject.addProperty("id", sxstId);
-            }
-        } else if (applicationId != null && !applicationId.isEmpty()) {
-            isORM = true;
-            jsonObject.addProperty("type", "ssxt");
-            jsonObject.addProperty("application_id", applicationId);
-            jsonObject.addProperty("filename", fileName);
+            jsonObject.addProperty("application_id", prefManager.getApplicationID());
+            jsonObject.addProperty("filename", prefManager.getFileName());
         } else {
             jsonObject.addProperty("CYMDBNET", dbName);
         }
         ApiInterface apiInterface = RetrofitClient.getClient(mainContext).create(ApiInterface.class);
-        Call<Switch> call = isORM ? apiInterface.getSXSTSwitchData(jsonObject) : apiInterface.getSwitchData(jsonObject);
+        Call<Switch> call;
+        if (prefManager.getEditMode().equalsIgnoreCase("SXST")){
+            call = apiInterface.getSXSTSwitchData(jsonObject);
+        }else {
+            call = apiInterface.getSwitchData(jsonObject);
+        }
         call.enqueue(new Callback<Switch>() {
             @SuppressLint("SetTextI18n")
             @Override
@@ -676,8 +674,12 @@ public class SwitchDialog extends Dialog {
         binding.shimmerView.setVisibility(View.VISIBLE);
         binding.shimmerView.startShimmer();
         ApiInterface apiInterface = RetrofitClient.getClient(mainContext).create(ApiInterface.class);
-        Call<Cable> call = lineIsORM ? apiInterface.getSXSTCableData(requestObject) : apiInterface.getCableData(requestObject);
-        call.enqueue(new Callback<Cable>() {
+        Call<Cable> call;
+        if (prefManager.getEditMode().equalsIgnoreCase("SXST")){
+            call = apiInterface.getSXSTCableData(requestObject);
+        }else {
+            call = apiInterface.getCableData(requestObject);
+        }        call.enqueue(new Callback<Cable>() {
             @SuppressLint("SetTextI18n")
             @Override
             public void onResponse(@NonNull Call<Cable> call, @NonNull Response<Cable> response) {
@@ -860,7 +862,12 @@ public class SwitchDialog extends Dialog {
         binding.shimmerView.setVisibility(View.VISIBLE);
         binding.shimmerView.startShimmer();
         ApiInterface apiInterface = RetrofitClient.getClient(mainContext).create(ApiInterface.class);
-        Call<Overhead> call = lineIsORM ? apiInterface.getSXSTOverheadData(requestObject) : apiInterface.getOverheadData(requestObject);
+        Call<Overhead> call;
+        if (prefManager.getEditMode().equalsIgnoreCase("SXST")){
+            call = apiInterface.getSXSTOverheadData(requestObject);
+        }else {
+            call = apiInterface.getOverheadData(requestObject);
+        }
         call.enqueue(new Callback<Overhead>() {
             @SuppressLint("SetTextI18n")
             @Override
@@ -1196,21 +1203,25 @@ public class SwitchDialog extends Dialog {
 
     private void getEquipment(String voltage) {
         JsonObject jsonObject = new JsonObject();
-        if (isSxstDevice) {
+        if (prefManager.getEditMode().equalsIgnoreCase("SXST")) {
             jsonObject.addProperty("Type", "Equipment");
-            jsonObject.addProperty("Subtype", "Switch");
+            jsonObject.addProperty("Subtype", "Fuse");
+            jsonObject.addProperty("UserType", prefManager.getUserType());
+            jsonObject.addProperty("application_id", prefManager.getApplicationID());
+            jsonObject.addProperty("filename", prefManager.getFileName());
+        } else {
+            jsonObject.addProperty("Type", "Equipment");
+            jsonObject.addProperty("Subtype", "Fuse");
             jsonObject.addProperty("UserType", prefManager.getUserType());
             jsonObject.addProperty("UploadId", sxstId);
-        } else {
-            jsonObject.addProperty("NetworkId", networkId);
-            jsonObject.addProperty("Type", "Voltage");
-            jsonObject.addProperty("Voltage", voltage);
-            jsonObject.addProperty("Subtype", "Switch");
-            jsonObject.addProperty("UserType", prefManager.getUserType());
-            jsonObject.addProperty("CYMDBNET", prefManager.getDBName());
         }
         ApiInterface apiInterface = RetrofitClient.getClient(mainContext).create(ApiInterface.class);
-        Call<EquipmentModel> call = isSxstDevice ? apiInterface.getEquipmentDataSXST(jsonObject) : apiInterface.getEquipmentData(jsonObject);
+        Call<EquipmentModel> call;
+        if (prefManager.getEditMode().equalsIgnoreCase("SXST")){
+            call = apiInterface.getEquipmentDataSXST(jsonObject);
+        }else {
+            call = apiInterface.getEquipmentData(jsonObject);
+        }
         call.enqueue(new Callback<EquipmentModel>() {
             @SuppressLint("SetTextI18n")
             @Override

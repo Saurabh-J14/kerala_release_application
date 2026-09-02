@@ -125,15 +125,20 @@ public class SpotLoadFragment extends Fragment {
         jsonObject.addProperty("DeviceNumber", deviceNumber);
         jsonObject.addProperty("DeviceType", deviceType);
         jsonObject.addProperty("UserType", prefManager.getUserType());
-        jsonObject.addProperty("CYMDBNET", prefManager.getDBName());
-        if (isSxstDevice) {
+        if (prefManager.getEditMode().equalsIgnoreCase("SXST")) {
             jsonObject.addProperty("type", "ssxt");
-            if (sxstId != null && !sxstId.isEmpty()) {
-                jsonObject.addProperty("id", sxstId);
-            }
+            jsonObject.addProperty("application_id", prefManager.getApplicationID());
+            jsonObject.addProperty("filename", prefManager.getFileName());
+        }else {
+            jsonObject.addProperty("CYMDBNET", prefManager.getDBName());
         }
         ApiInterface apiInterface = RetrofitClient.getClient(mainContext).create(ApiInterface.class);
-        Call<SpotLoad> call = isSxstDevice ? apiInterface.getSXSTSpotLoadData(jsonObject) : apiInterface.getSpotLoadData(jsonObject);
+        Call<SpotLoad> call;
+        if (prefManager.getEditMode().equalsIgnoreCase("SXST")){
+            call = apiInterface.getSXSTSpotLoadData(jsonObject);
+        }else {
+            call = apiInterface.getSpotLoadData(jsonObject);
+        }
         call.enqueue(new Callback<SpotLoad>() {
             @SuppressLint({"SetTextI18n", "DefaultLocale"})
             @Override

@@ -357,8 +357,12 @@ public class WindDeviceInfoDialog extends Dialog {
         binding.shimmerView.startShimmer();
 
         ApiInterface apiInterface = RetrofitClient.getClient(mainContext).create(ApiInterface.class);
-        Call<Cable> call = lineIsORM ? apiInterface.getSXSTCableData(requestObject) : apiInterface.getCableData(requestObject);
-        call.enqueue(new Callback<Cable>() {
+        Call<Cable> call;
+        if (prefManager.getEditMode().equalsIgnoreCase("SXST")){
+            call = apiInterface.getSXSTCableData(requestObject);
+        }else {
+            call = apiInterface.getCableData(requestObject);
+        }        call.enqueue(new Callback<Cable>() {
             @SuppressLint("SetTextI18n")
             @Override
             public void onResponse(@NonNull Call<Cable> call, @NonNull Response<Cable> response) {
@@ -471,7 +475,12 @@ public class WindDeviceInfoDialog extends Dialog {
         binding.shimmerView.startShimmer();
 
         ApiInterface apiInterface = RetrofitClient.getClient(mainContext).create(ApiInterface.class);
-        Call<Overhead> call = lineIsORM ? apiInterface.getSXSTOverheadData(requestObject) : apiInterface.getOverheadData(requestObject);
+        Call<Overhead> call;
+        if (prefManager.getEditMode().equalsIgnoreCase("SXST")){
+            call = apiInterface.getSXSTOverheadData(requestObject);
+        }else {
+            call = apiInterface.getOverheadData(requestObject);
+        }
         call.enqueue(new Callback<Overhead>() {
             @SuppressLint("SetTextI18n")
             @Override

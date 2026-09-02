@@ -845,18 +845,21 @@ public class OverHeadMoreInfoDialog extends Dialog implements SectionCallBack {
         jsonObject1.addProperty("DeviceNumber", sectionId);
         jsonObject1.addProperty("DeviceType", "40");
         jsonObject1.addProperty("UserType", "View");
-        if (isSxstDevice) {
-            jsonObject1.addProperty("type", "ssxt");
-            if (sxstId != null && !sxstId.isEmpty()) {
-                jsonObject1.addProperty("id", sxstId);
-            }
+        if (prefManager.getEditMode().equalsIgnoreCase("SXST")) {
+            jsonObject1.addProperty("application_id", prefManager.getApplicationID());
+            jsonObject1.addProperty("filename", prefManager.getFileName());
         } else {
             jsonObject1.addProperty("CYMDBNET", prefManager.getDBName());
         }
 
         Retrofit retrofit = RetrofitClient.getClient(mainContext);
         ApiInterface apiInterface = retrofit.create(ApiInterface.class);
-        Call<FindDeviceModel> call = isSxstDevice ? apiInterface.getSXSTConnectedDevices(jsonObject1) : apiInterface.FindDevice(jsonObject1);
+        Call<FindDeviceModel> call;
+        if (prefManager.getEditMode().equalsIgnoreCase("SXST")){
+            call = apiInterface.getSXSTConnectedDevices(jsonObject1);
+        }else {
+            call = apiInterface.FindDevice(jsonObject1);
+        }
         call.enqueue(new Callback<FindDeviceModel>() {
             @Override
             public void onResponse(@NonNull Call<FindDeviceModel> call, @NonNull Response<FindDeviceModel> response) {

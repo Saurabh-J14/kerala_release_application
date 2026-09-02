@@ -89,10 +89,20 @@ public class SwitchFragment extends Fragment {
         jsonObject.addProperty("Type", "Voltage");
         jsonObject.addProperty("Subtype", switched);
         jsonObject.addProperty("UserType", prefManager.getUserType());
-        jsonObject.addProperty("CYMDBNET", prefManager.getDBName());
         jsonObject.addProperty("Voltage", voltage.trim());
+        if (prefManager.getEditMode().equalsIgnoreCase("SXST")){
+            jsonObject.addProperty("application_id", prefManager.getApplicationID());
+            jsonObject.addProperty("filename", prefManager.getFileName());
+        }else {
+            jsonObject.addProperty("CYMDBNET", prefManager.getDBName());
+        }
         ApiInterface apiInterface = RetrofitClient.getClient(requireContext()).create(ApiInterface.class);
-        Call<EquipmentModel> call = apiInterface.getEquipmentID(jsonObject);
+        Call<EquipmentModel> call;
+        if (prefManager.getEditMode().equalsIgnoreCase("SXST")){
+            call = apiInterface.getSXSTEquipment(jsonObject);
+        }else {
+            call = apiInterface.getEquipmentData(jsonObject);
+        }
         call.enqueue(new Callback<EquipmentModel>() {
             @SuppressLint("SetTextI18n")
             @Override

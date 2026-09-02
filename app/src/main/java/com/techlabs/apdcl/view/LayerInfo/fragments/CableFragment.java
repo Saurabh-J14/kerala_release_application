@@ -258,23 +258,20 @@ public class CableFragment extends Fragment {
         jsonObject.addProperty("DeviceNumber", deviceNumber);
         jsonObject.addProperty("DeviceType", deviceType);
         jsonObject.addProperty("UserType", prefManager.getUserType());
-        boolean isORM = isSxstDevice;
-        if (isSxstDevice) {
+        if (prefManager.getEditMode().equalsIgnoreCase("SXST")) {
             jsonObject.addProperty("type", "ssxt");
-            if (sxstId != null && !sxstId.isEmpty()) {
-                jsonObject.addProperty("id", sxstId);
-            }
-        } else if (applicationId != null && !applicationId.isEmpty()) {
-            isORM = true;
-            jsonObject.addProperty("type", "ssxt");
-            jsonObject.addProperty("application_id", applicationId);
-            jsonObject.addProperty("filename", fileName);
+            jsonObject.addProperty("application_id", prefManager.getApplicationID());
+            jsonObject.addProperty("filename", prefManager.getFileName());
         } else {
             jsonObject.addProperty("CYMDBNET", prefManager.getDBName());
         }
         ApiInterface apiInterface = RetrofitClient.getClient(mainContext).create(ApiInterface.class);
-        Call<Cable> call = isORM ? apiInterface.getSXSTCableData(jsonObject) : apiInterface.getCableData(jsonObject);
-        call.enqueue(new Callback<Cable>() {
+        Call<Cable> call;
+        if (prefManager.getEditMode().equalsIgnoreCase("SXST")){
+            call = apiInterface.getSXSTCableData(jsonObject);
+        }else {
+            call = apiInterface.getCableData(jsonObject);
+        }        call.enqueue(new Callback<Cable>() {
             @SuppressLint("SetTextI18n")
             @Override
             public void onResponse(@NonNull Call<Cable> call, @NonNull Response<Cable> response) {
@@ -489,23 +486,25 @@ public class CableFragment extends Fragment {
         String apiSubtype = "Overhead".equals(subtype) ? "OverheadLine" : subtype;
         binding.eupID.setText(subtype.equals("Cable") ? "Cable ID" : "Line ID");
         JsonObject jsonObject = new JsonObject();
-        if (isSxstDevice) {
-            jsonObject.addProperty("NetworkId", networkId);
-            jsonObject.addProperty("Type", "Voltage");
-            jsonObject.addProperty("Subtype", apiSubtype);
-            jsonObject.addProperty("Voltage", voltage);
+        if (prefManager.getEditMode().equalsIgnoreCase("SXST")) {
+            jsonObject.addProperty("Type", "Equipment");
+            jsonObject.addProperty("Subtype", "Breaker");
+            jsonObject.addProperty("UserType", prefManager.getUserType());
+            jsonObject.addProperty("application_id", prefManager.getApplicationID());
+            jsonObject.addProperty("filename", prefManager.getFileName());
+        } else {
+            jsonObject.addProperty("Type", "Equipment");
+            jsonObject.addProperty("Subtype", "Breaker");
             jsonObject.addProperty("UserType", prefManager.getUserType());
             jsonObject.addProperty("UploadId", sxstId);
-        } else {
-            jsonObject.addProperty("NetworkId", networkId);
-            jsonObject.addProperty("Type", "Voltage");
-            jsonObject.addProperty("Voltage", voltage);
-            jsonObject.addProperty("Subtype", apiSubtype);
-            jsonObject.addProperty("UserType", prefManager.getUserType());
-            jsonObject.addProperty("CYMDBNET", prefManager.getDBName());
         }
         ApiInterface apiInterface = RetrofitClient.getClient(mainContext).create(ApiInterface.class);
-        Call<EquipmentModel> call = isSxstDevice ? apiInterface.getEquipmentDataSXST(jsonObject) : apiInterface.getEquipmentData(jsonObject);
+        Call<EquipmentModel> call;
+        if (prefManager.getEditMode().equalsIgnoreCase("SXST")){
+            call = apiInterface.getEquipmentDataSXST(jsonObject);
+        }else {
+            call = apiInterface.getEquipmentData(jsonObject);
+        }
         call.enqueue(new Callback<EquipmentModel>() {
             @SuppressLint("SetTextI18n")
             @Override

@@ -46,9 +46,32 @@ public class SplashScreen extends AppCompatActivity {
         boolean isFirstTimeUser = prefManager.getIsFirstTimeUser();
 
         if (!isFirstTimeUser) {
-            startActivity(new Intent(SplashScreen.this, MainActivity.class));
-            SplashScreen.this.finish();
-            finish();
+            if (intent.getStringExtra("Type") != null){
+                Intent intent1 = new Intent(SplashScreen.this, MainActivity.class);
+
+                String feederId = intent.getStringExtra("feeder_id");
+                String dtrId = intent.getStringExtra("dtr_id");
+                String poleNo = intent.getStringExtra("pole_no");
+                String locationX = intent.getStringExtra("location_x");
+                String locationY = intent.getStringExtra("location_y");
+                String consumerDemand = intent.getStringExtra("consumer_demand");
+                String applicationId = intent.getStringExtra("application_id");
+                String type = intent.getStringExtra("Type");
+                intent1.putExtra("feeder_id", feederId);
+                intent1.putExtra("dtr_id", dtrId);
+                intent1.putExtra("pole_no", poleNo);
+                intent1.putExtra("location_x", locationX);
+                intent1.putExtra("location_y", locationY);
+                intent1.putExtra("consumer_demand", consumerDemand);
+                intent1.putExtra("application_id", applicationId);
+                intent1.putExtra("Type", type);
+                startActivity(intent1);
+                finish();
+            }else {
+                startActivity(new Intent(SplashScreen.this, MainActivity.class));
+                SplashScreen.this.finish();
+                finish();
+            }
         } else {
             if (intent.getStringExtra("Type") != null) {
                 ScaleAnimation scaleAnimation = new ScaleAnimation(
@@ -70,14 +93,15 @@ public class SplashScreen extends AppCompatActivity {
                         String locationY = intent.getStringExtra("location_y");
                         String consumerDemand = intent.getStringExtra("consumer_demand");
                         String applicationId = intent.getStringExtra("application_id");
+                        String type = intent.getStringExtra("Type");
                         if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(SplashScreen.this)) {
-                            loginorumanet(applicationId, feederId, dtrId, poleNo, locationX, locationY, consumerDemand);
+                            loginorumanet(applicationId, feederId, dtrId, poleNo, locationX, locationY, consumerDemand, type);
                         } else {
                             Snackbar.make(binding.getRoot(), getString(R.string.no_internet_connection), Snackbar.LENGTH_INDEFINITE).setAction("Retry", new View.OnClickListener() {
                                 @Override
                                 public void onClick(View v) {
                                     if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(SplashScreen.this)) {
-                                        loginorumanet(applicationId, feederId, dtrId, poleNo, locationX, locationY, consumerDemand);
+                                        loginorumanet(applicationId, feederId, dtrId, poleNo, locationX, locationY, consumerDemand, type);
                                     }
                                 }
                             }).show();
@@ -124,7 +148,7 @@ public class SplashScreen extends AppCompatActivity {
         }
     }
 
-    private void loginorumanet(String applicationId, String feederId, String dtrId, String poleNo, String locationX, String locationY, String consumerDemand) {
+    private void loginorumanet(String applicationId, String feederId, String dtrId, String poleNo, String locationX, String locationY, String consumerDemand, String type) {
         JsonObject jsonObject = new JsonObject();
         jsonObject.addProperty("application_id", applicationId);
         jsonObject.addProperty("feeder_id", feederId);
@@ -158,7 +182,7 @@ public class SplashScreen extends AppCompatActivity {
                         intent.putExtra("location_y", "9.9312");
                         intent.putExtra("consumer_demand", "15.5");
                         intent.putExtra("application_id", "APP_ORU_9001");
-                        intent.putExtra("Type", "NSC");
+                        intent.putExtra("Type", type);
                         startActivity(intent);
                         finish();
                     } else {

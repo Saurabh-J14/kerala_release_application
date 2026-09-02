@@ -1013,23 +1013,25 @@ public class RecloserDialog extends Dialog {
 
     private void getEquipment(String voltage) {
         JsonObject jsonObject = new JsonObject();
-        if (isSxstDevice) {
-            jsonObject.addProperty("NetworkId", networkId);
-            jsonObject.addProperty("Type", "Voltage");
-            jsonObject.addProperty("Subtype", "Switch");
-            jsonObject.addProperty("Voltage", voltage);
+        if (prefManager.getEditMode().equalsIgnoreCase("SXST")) {
+            jsonObject.addProperty("Type", "Equipment");
+            jsonObject.addProperty("Subtype", "Fuse");
+            jsonObject.addProperty("UserType", prefManager.getUserType());
+            jsonObject.addProperty("application_id", prefManager.getApplicationID());
+            jsonObject.addProperty("filename", prefManager.getFileName());
+        } else {
+            jsonObject.addProperty("Type", "Equipment");
+            jsonObject.addProperty("Subtype", "Fuse");
             jsonObject.addProperty("UserType", prefManager.getUserType());
             jsonObject.addProperty("UploadId", sxstId);
-        } else {
-            jsonObject.addProperty("NetworkId", networkId);
-            jsonObject.addProperty("Type", "Voltage");
-            jsonObject.addProperty("Voltage", voltage);
-            jsonObject.addProperty("Subtype", "Switch");
-            jsonObject.addProperty("UserType", prefManager.getUserType());
-            jsonObject.addProperty("CYMDBNET", prefManager.getDBName());
         }
         ApiInterface apiInterface = RetrofitClient.getClient(mainContext).create(ApiInterface.class);
-        Call<EquipmentModel> call = isSxstDevice ? apiInterface.getEquipmentDataSXST(jsonObject) : apiInterface.getEquipmentData(jsonObject);
+        Call<EquipmentModel> call;
+        if (prefManager.getEditMode().equalsIgnoreCase("SXST")){
+            call = apiInterface.getEquipmentDataSXST(jsonObject);
+        }else {
+            call = apiInterface.getEquipmentData(jsonObject);
+        }
         call.enqueue(new Callback<EquipmentModel>() {
             @SuppressLint("SetTextI18n")
             @Override

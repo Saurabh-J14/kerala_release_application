@@ -18,6 +18,7 @@ import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 
 import com.airbnb.lottie.LottieAnimationView;
+import com.google.android.material.snackbar.Snackbar;
 import com.google.gson.JsonObject;
 import com.techlabs.apdcl.R;
 import com.techlabs.apdcl.Utils.PrefManager;
@@ -62,25 +63,15 @@ public class SourceNetworkFragment extends Fragment {
                 getNetworkInfo(bundle.getString("NodeId"));
             }
         } else {
-            final Dialog dialog = new Dialog(getActivity());
-            dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
-            dialog.setContentView(R.layout.no_internet_dialog);
-            dialog.getWindow().setBackgroundDrawable(getActivity().getDrawable(R.drawable.pop_background));
-            LottieAnimationView lottieAnimationView = dialog.findViewById(R.id.animation_view);
-            Button RetryBtn = dialog.findViewById(R.id.btnDialog);
-            lottieAnimationView.playAnimation();
-            RetryBtn.setOnClickListener(new View.OnClickListener() {
+            Snackbar.make(binding.getRoot(), getString(R.string.no_internet_connection), Snackbar.LENGTH_INDEFINITE).setAction("Retry", new View.OnClickListener() {
                 @Override
-                public void onClick(View view) {
+                public void onClick(View v) {
                     if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(getActivity())) {
+                        assert bundle != null;
                         getNetworkInfo(bundle.getString("NodeId"));
-                        dialog.dismiss();
                     }
                 }
-            });
-            dialog.setCanceledOnTouchOutside(false);
-            dialog.setCancelable(false);
-            dialog.show();
+            }).show();
         }
 
         if (bundle.getString("NetworkId") != null) {
@@ -98,12 +89,10 @@ public class SourceNetworkFragment extends Fragment {
         jsonObject.addProperty("UserType", prefManager.getUserType());
         jsonObject.addProperty("CYMDBNET", prefManager.getDBName());
         ApiInterface apiInterface = RetrofitClient.getClient(requireContext()).create(ApiInterface.class);
-
-        if (isSxstDevice) {
+        if (prefManager.getEditMode().equalsIgnoreCase("SXST")) {
             jsonObject.addProperty("type", "ssxt");
-            if (sxstId != null && !sxstId.isEmpty()) {
-                jsonObject.addProperty("id", sxstId);
-            }
+            jsonObject.addProperty("application_id", prefManager.getApplicationID());
+            jsonObject.addProperty("filename", prefManager.getFileName());
 
             Call<SXSTSourceModel> call = apiInterface.getSXSTSourceData(jsonObject);
             call.enqueue(new Callback<SXSTSourceModel>() {

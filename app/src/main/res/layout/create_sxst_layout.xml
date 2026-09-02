@@ -237,7 +237,20 @@
             </LinearLayout>
         </ScrollView>
 
-        <!-- PINNED BUTTONS -->
+       <!-- <com.google.android.material.button.MaterialButton
+            android:id="@+id/role_btn"
+            style="?attr/materialButtonStyle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="16dp"
+            android:layout_marginTop="8dp"
+            android:layout_marginBottom="16dp"
+            android:minHeight="56dp"
+            android:text="Save"
+            android:textAllCaps="false"
+            android:textSize="16sp"
+            app:cornerRadius="12dp" />-->
+
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -245,39 +258,65 @@
             android:orientation="horizontal"
             android:paddingHorizontal="16dp"
             android:paddingBottom="16dp"
-            android:paddingTop="8dp"
-            android:weightSum="2">
+            android:paddingTop="8dp">
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/cancel_btn"
                 style="@style/Widget.MaterialComponents.Button.TextButton"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginEnd="6dp"
+                android:layout_marginEnd="4dp"
                 android:layout_weight="1"
+                android:maxLines="1"
                 android:minHeight="48dp"
                 android:text="Cancel"
                 android:textAllCaps="false"
-                android:textColor="#6B7280"
-                android:textSize="15sp"
+                android:textColor="@color/white"
+                android:backgroundTint="@color/yellow"
+                android:textSize="13sp"
+                android:insetLeft="0dp"
+                android:insetRight="0dp"
+                android:paddingHorizontal="4dp"
+                app:cornerRadius="6dp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/view_btn"
+                style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="4dp"
+                android:layout_marginEnd="4dp"
+                android:layout_weight="1"
+                android:maxLines="1"
+                android:minHeight="48dp"
+                android:backgroundTint="@color/blue"
+                android:textColor="@color/white"
+                android:text="View"
+                android:textAllCaps="false"
+                android:textSize="13sp"
+                android:insetLeft="0dp"
+                android:insetRight="0dp"
+                android:paddingHorizontal="4dp"
                 app:cornerRadius="6dp" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/save_btn"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="6dp"
+                android:layout_marginStart="4dp"
                 android:layout_weight="1"
+                android:maxLines="1"
                 android:minHeight="48dp"
                 android:text="@string/create"
                 android:textAllCaps="false"
                 android:textColor="@android:color/white"
-                android:textSize="15sp"
+                android:textSize="13sp"
+                android:insetLeft="0dp"
+                android:insetRight="0dp"
+                android:paddingHorizontal="4dp"
                 app:backgroundTint="#4CAF50"
-                app:cornerRadius="6dp"
-                app:icon="@drawable/ic_check_circle"
-                app:iconGravity="textStart"
-                app:iconTint="@android:color/white" />
+                app:cornerRadius="6dp" />
         </LinearLayout>
+
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>

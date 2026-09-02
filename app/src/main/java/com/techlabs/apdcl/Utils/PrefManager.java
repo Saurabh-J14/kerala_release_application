@@ -39,6 +39,10 @@ public class PrefManager {
     private final String lastLogin = "lastLogin";
     private final String lastLogout = "lastLogout";
 
+    private final String applicationID = "lastLogout";
+
+    private final String fileName = "fileName";
+
    /* public PrefManager(Context context) {
         this.context = context;
         this.pref = PreferenceManager.getDefaultSharedPreferences(this.context);
@@ -263,6 +267,26 @@ public class PrefManager {
 
     public void setLastLogout(String b) {
         this.editor.putString(lastLogout, b);
+        this.editor.commit();
+    }
+
+    //dsjbwd
+
+    public String getApplicationID() {
+        return this.pref.getString(applicationID, "");
+    }
+
+    public void setApplicationID(String b) {
+        this.editor.putString(applicationID, b);
+        this.editor.commit();
+    }
+
+    public String getFileName() {
+        return this.pref.getString(fileName, "");
+    }
+
+    public void setFileName(String b) {
+        this.editor.putString(fileName, b);
         this.editor.commit();
     }
 

@@ -32,11 +32,13 @@ public class ScenarioListAdapter extends RecyclerView.Adapter<ScenarioListAdapte
     private final List<ScenarioListModel.Output> originalItems;
     private final Set<Integer> expandedPositions = new HashSet<>();
     private PrefManager prefManager;
+    private String Mode;
 
-    public ScenarioListAdapter(Context context, List<ScenarioListModel.Output> items) {
+    public ScenarioListAdapter(Context context, List<ScenarioListModel.Output> items, String Mode) {
         this.context = context;
         this.items = new ArrayList<>(items);
         this.originalItems = new ArrayList<>(items);
+        this.Mode = Mode;
     }
 
     @NonNull
@@ -80,17 +82,6 @@ public class ScenarioListAdapter extends RecyclerView.Adapter<ScenarioListAdapte
         return value == null || value.trim().isEmpty() ? "UNDEFINED" : value.trim();
     }
 
-    private int finaliseColor(String finalizeStatus) {
-        if (finalizeStatus == null) {
-            return Color.parseColor("#FFC107");
-        }
-        switch (finalizeStatus.trim().toLowerCase(Locale.US)) {
-            case "pending":
-            default:
-                return Color.parseColor("#FFC107");
-        }
-    }
-
     private int statusTextColor(String status) {
         if (status == null) {
             return Color.parseColor("#1D6FD8");
@@ -130,8 +121,6 @@ public class ScenarioListAdapter extends RecyclerView.Adapter<ScenarioListAdapte
             String taskStatus = item.getTaskStatus();
             binding.taskStatusTv.setText(safe(taskStatus));
             binding.taskStatusTv.setTextColor(statusTextColor(taskStatus));
-
-            binding.finaliseBtn.setBackgroundTintList(ColorStateList.valueOf(finaliseColor(item.getFinalizeStatus())));
 
             String taskUpdatedName = item.getTaskUpdatedName();
             if (taskUpdatedName != null && !taskUpdatedName.trim().isEmpty()) {
@@ -175,24 +164,29 @@ public class ScenarioListAdapter extends RecyclerView.Adapter<ScenarioListAdapte
                 notifyItemChanged(position);
             });
 
-            binding.viewBtn.setOnClickListener(v -> {
+            if (Mode.equalsIgnoreCase("Edit")){
+                binding.roleBtn.setText("Edit");
+            }else {
+                binding.roleBtn.setText("View");
+            }
+
+            binding.roleBtn.setOnClickListener(v -> {
                 if (item.getId() == null) {
                     return;
                 }
                 Intent intent = new Intent(context, MapActivity.class);
-                intent.putExtra("Type", "NSC");
+                if (Mode.equalsIgnoreCase("Edit")){
+                    intent.putExtra("Type", "LoadEdit");
+                }else {
+                    intent.putExtra("Type", "Load");
+                }
                 intent.putExtra("ID", String.valueOf(item.getId()));
                 intent.putExtra("WorkId", item.getApplicationId());
                 intent.putExtra("FileName", item.getFileName());
-                prefManager.setEditMode("NSC");
+                //prefManager.setEditMode("NSC");
                 context.startActivity(intent);
             });
 
-            binding.deleteBtn.setOnClickListener(v ->
-                    Snackbar.make(binding.getRoot(), "Delete is not available yet", Snackbar.LENGTH_SHORT).show());
-
-            binding.finaliseBtn.setOnClickListener(v ->
-                    Snackbar.make(binding.getRoot(), "Finalise is not available yet", Snackbar.LENGTH_SHORT).show());
         }
     }
 }

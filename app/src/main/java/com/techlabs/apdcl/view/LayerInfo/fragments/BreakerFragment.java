@@ -156,22 +156,20 @@ public class BreakerFragment extends Fragment {
         jsonObject.addProperty("DeviceNumber", deviceNumber);
         jsonObject.addProperty("DeviceType", deviceType);
         jsonObject.addProperty("UserType", prefManager.getUserType());
-        boolean isORM = isSxstDevice;
-        if (isSxstDevice) {
+        if (prefManager.getEditMode().equalsIgnoreCase("SXST")) {
             jsonObject.addProperty("type", "ssxt");
-            if (sxstId != null && !sxstId.isEmpty()) {
-                jsonObject.addProperty("id", sxstId);
-            }
-        } else if (applicationId != null && !applicationId.isEmpty()) {
-            isORM = true;
-            jsonObject.addProperty("type", "ssxt");
-            jsonObject.addProperty("application_id", applicationId);
-            jsonObject.addProperty("filename", fileName);
+            jsonObject.addProperty("application_id", prefManager.getApplicationID());
+            jsonObject.addProperty("filename", prefManager.getFileName());
         } else {
             jsonObject.addProperty("CYMDBNET", prefManager.getDBName());
         }
         ApiInterface apiInterface = RetrofitClient.getClient(mainContext).create(ApiInterface.class);
-        Call<Breaker> call = isORM ? apiInterface.getSXSTBreakerData(jsonObject) : apiInterface.getBreakerData(jsonObject);
+        Call<Breaker> call;
+        if (prefManager.getEditMode().equalsIgnoreCase("SXST")){
+            call = apiInterface.getSXSTBreakerData(jsonObject);
+        }else {
+            call = apiInterface.getBreakerData(jsonObject);
+        }
         call.enqueue(new Callback<Breaker>() {
             @SuppressLint("SetTextI18n")
             @Override
@@ -330,21 +328,33 @@ public class BreakerFragment extends Fragment {
 
     private void getEquipment(String voltage) {
         JsonObject jsonObject = new JsonObject();
-        if (isSxstDevice) {
+        if (prefManager.getEditMode().equalsIgnoreCase("SXST")) {
+            jsonObject.addProperty("Type", "Equipment");
+            jsonObject.addProperty("Subtype", "Breaker");
+            jsonObject.addProperty("UserType", prefManager.getUserType());
+            jsonObject.addProperty("application_id", prefManager.getApplicationID());
+            jsonObject.addProperty("filename", prefManager.getFileName());
+        } else {
+
             jsonObject.addProperty("Type", "Equipment");
             jsonObject.addProperty("Subtype", "Breaker");
             jsonObject.addProperty("UserType", prefManager.getUserType());
             jsonObject.addProperty("UploadId", sxstId);
-        } else {
-            jsonObject.addProperty("NetworkId", networkId);
+
+           /* jsonObject.addProperty("NetworkId", networkId);
             jsonObject.addProperty("Type", "Voltage");
             jsonObject.addProperty("Voltage", voltage);
             jsonObject.addProperty("Subtype", "Breaker");
             jsonObject.addProperty("UserType", prefManager.getUserType());
-            jsonObject.addProperty("CYMDBNET", prefManager.getDBName());
+            jsonObject.addProperty("CYMDBNET", prefManager.getDBName());*/
         }
         ApiInterface apiInterface = RetrofitClient.getClient(mainContext).create(ApiInterface.class);
-        Call<EquipmentModel> call = isSxstDevice ? apiInterface.getEquipmentDataSXST(jsonObject) : apiInterface.getEquipmentData(jsonObject);
+        Call<EquipmentModel> call;
+        if (prefManager.getEditMode().equalsIgnoreCase("SXST")){
+            call = apiInterface.getEquipmentDataSXST(jsonObject);
+        }else {
+           call =  apiInterface.getEquipmentData(jsonObject);
+        }
         call.enqueue(new Callback<EquipmentModel>() {
             @SuppressLint("SetTextI18n")
             @Override

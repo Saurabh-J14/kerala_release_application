@@ -690,11 +690,11 @@ public class SectionDeviceSXSTDialog extends Dialog {
     private void getPhaseStatus(String type, String nodeIdX, String nodeIdY) {
         JsonObject jsonObject = new JsonObject();
         jsonObject.addProperty("Type", type);
-        if (!TextUtils.isEmpty(uploadId)) {
+        if (prefManager.getEditMode().equalsIgnoreCase("SXST")){
+            jsonObject.addProperty("application_id", prefManager.getApplicationID());
+            jsonObject.addProperty("filename", prefManager.getFileName());
+        }else {
             jsonObject.addProperty("UploadId", uploadId);
-        } else if (!TextUtils.isEmpty(applicationId)) {
-            jsonObject.addProperty("application_id", applicationId);
-            jsonObject.addProperty("filename", fileName);
         }
         jsonObject.addProperty("NodeX", nodeIdX);
         jsonObject.addProperty("NodeY", nodeIdY);

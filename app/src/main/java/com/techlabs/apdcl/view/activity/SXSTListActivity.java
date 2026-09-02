@@ -28,6 +28,7 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
 
 import com.google.android.material.snackbar.Snackbar;
+import com.google.gson.JsonObject;
 import com.techlabs.apdcl.R;
 import com.techlabs.apdcl.Utils.FileUtil;
 import com.techlabs.apdcl.Utils.PrefManager;
@@ -69,6 +70,7 @@ public class SXSTListActivity extends AppCompatActivity implements SwipeRefreshL
     private ImageView btnCancel;
     private TextView txtFileName;
     private LinearLayout layoutUploading;
+    private Intent intent;
     @SuppressLint("SetTextI18n")
     private final ActivityResultLauncher<String> filePickerLauncher =
             registerForActivityResult(new ActivityResultContracts.GetContent(),
@@ -94,6 +96,8 @@ public class SXSTListActivity extends AppCompatActivity implements SwipeRefreshL
         super.onCreate(savedInstanceState);
         binding = ActivitySxstListBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
+
+        intent = getIntent();
 
         prefManager = new PrefManager(getApplicationContext());
         showScenarioList = getIntent().getBooleanExtra("ShowScenarioList", false);
@@ -210,9 +214,10 @@ public class SXSTListActivity extends AppCompatActivity implements SwipeRefreshL
         binding.emptyView.setVisibility(View.GONE);
         binding.shimmerViewContainer.setVisibility(View.VISIBLE);
         binding.shimmerViewContainer.startShimmer();
-
+        JsonObject jsonObject = new JsonObject();
+        jsonObject.addProperty("application_id", prefManager.getApplicationID());
         ApiInterface apiInterface = RetrofitClient.getClient(this).create(ApiInterface.class);
-        scenarioListCall = apiInterface.getScenarioList();
+        scenarioListCall = apiInterface.getScenarioList(jsonObject);
         scenarioListCall.enqueue(new Callback<ScenarioListModel>() {
             @Override
             public void onResponse(@NonNull Call<ScenarioListModel> call, @NonNull Response<ScenarioListModel> response) {
@@ -227,7 +232,7 @@ public class SXSTListActivity extends AppCompatActivity implements SwipeRefreshL
                     ScenarioListModel model = response.body();
                     List<ScenarioListModel.Output> data = model != null ? model.getOutput() : null;
                     if (data != null && !data.isEmpty()) {
-                        scenarioListAdapter = new ScenarioListAdapter(SXSTListActivity.this, data);
+                        scenarioListAdapter = new ScenarioListAdapter(SXSTListActivity.this, data, intent.getStringExtra("Mode"));
                         binding.recyclerView.setLayoutManager(new LinearLayoutManager(SXSTListActivity.this));
                         binding.recyclerView.setHasFixedSize(true);
                         binding.recyclerView.setAdapter(scenarioListAdapter);
