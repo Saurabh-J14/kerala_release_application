@@ -117,20 +117,6 @@
                 android:src="@drawable/nsc"
                 app:tint="@color/white" />
 
-            <ImageButton
-                android:id="@+id/scenarioListBtn"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:background="@drawable/round_fab_bg"
-                android:clipToOutline="true"
-                android:contentDescription="Saved Scenarios"
-                android:padding="6dp"
-                android:scaleType="centerInside"
-                android:src="@drawable/ic_sxst"
-                android:visibility="gone"
-                app:tint="@color/white" />
-
             <LinearLayout
                 android:id="@+id/nsc_container"
                 android:layout_width="wrap_content"

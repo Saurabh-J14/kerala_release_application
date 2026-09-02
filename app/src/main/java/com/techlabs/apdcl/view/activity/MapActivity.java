@@ -115,7 +115,6 @@ import com.techlabs.apdcl.models.CreateSXSTModel;
 import com.techlabs.apdcl.models.DType;
 import com.techlabs.apdcl.models.DeleteFeature;
 import com.techlabs.apdcl.models.FindDeviceModel;
-import com.techlabs.apdcl.models.OrumanetLoginModel;
 import com.techlabs.apdcl.models.SXSTStausModel;
 import com.techlabs.apdcl.models.Topology;
 import com.techlabs.apdcl.models.analysis.LoadAllocationModel;
@@ -356,8 +355,8 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
     private ArrayList<String> selectedFeeder = new ArrayList<>();
     private boolean isBounding = false;
     private boolean isTopology = false;
-    private boolean isSxstMode = false;
-    private boolean isORM = false;
+    //private boolean isSxstMode = false;
+    // private boolean isORM = false;
     private String currentSxstId;
     private String applicationId;
     private String sxstFileName;
@@ -1190,10 +1189,10 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
             popupMenu.setOnMenuItemClickListener(item -> {
                 switch (item.getItemId()) {
                     case R.id.analysis_loadflow:
-                        if (intent.getStringArrayListExtra("NetworkId") != null || isSxstMode) {
+                        if (intent.getStringArrayListExtra("NetworkId") != null || prefManager.getEditMode().equalsIgnoreCase("SXST")) {
                             loadFlow = new LoadFlow(MapActivity.this);
                             Bundle bundle = new Bundle();
-                            ArrayList<String> networkList = isSxstMode ? ResponseDataUtils.NetworkList : intent.getStringArrayListExtra("NetworkId");
+                            ArrayList<String> networkList = prefManager.getEditMode().equalsIgnoreCase("SXST") ? ResponseDataUtils.NetworkList : intent.getStringArrayListExtra("NetworkId");
                             bundle.putStringArrayList("Network", networkList);
                             loadFlow.setArguments(bundle);
                             loadFlow.show(getSupportFragmentManager(), loadFlow.getTag());
@@ -1202,10 +1201,10 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                         break;
 
                     case R.id.analysis_shortcircuit:
-                        if (intent.getStringArrayListExtra("NetworkId") != null || isSxstMode) {
+                        if (intent.getStringArrayListExtra("NetworkId") != null || prefManager.getEditMode().equalsIgnoreCase("SXST")) {
                             shortCircuit = new ShortCircuit(MapActivity.this);
                             Bundle bundle = new Bundle();
-                            ArrayList<String> networkList = isSxstMode ? ResponseDataUtils.NetworkList : intent.getStringArrayListExtra("NetworkId");
+                            ArrayList<String> networkList = prefManager.getEditMode().equalsIgnoreCase("SXST") ? ResponseDataUtils.NetworkList : intent.getStringArrayListExtra("NetworkId");
                             bundle.putStringArrayList("Network", networkList);
                             bundle.putString("Index", "0");
                             bundle.putString("NodeId", null);
@@ -1216,7 +1215,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                         break;
 
                     case R.id.analysis_loadAllocation:
-                        if (isSxstMode) {
+                        if (prefManager.getEditMode().equalsIgnoreCase("SXST")) {
                             Snackbar.make(findViewById(android.R.id.content), "Load Allocation is not available in SXST mode.", Snackbar.LENGTH_LONG).show();
                             return true;
                         }
@@ -1241,21 +1240,21 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
 
         binding.reportBtn.setOnClickListener(view -> {
             if (Config.isLoadFlow) {
-                if (intent.getStringArrayListExtra("NetworkId") != null || isSxstMode) {
+                if (intent.getStringArrayListExtra("NetworkId") != null || prefManager.getEditMode().equalsIgnoreCase("SXST")) {
                     Intent intent1 = new Intent(this, Reports.class);
-                    ArrayList<String> networkList = isSxstMode ? ResponseDataUtils.NetworkList : intent.getStringArrayListExtra("NetworkId");
+                    ArrayList<String> networkList = prefManager.getEditMode().equalsIgnoreCase("SXST") ? ResponseDataUtils.NetworkList : intent.getStringArrayListExtra("NetworkId");
                     intent1.putStringArrayListExtra("NetworkId", networkList);
                     intent1.putExtra("Type", "loadflow");
-                    intent1.putExtra("isSxstMode", isSxstMode);
+                    intent1.putExtra("isSxstMode", prefManager.getEditMode().equalsIgnoreCase("SXST"));
                     startActivityForResult(intent1, REQUEST_CODE_CHILD_ACTIVITY);
                 }
             } else if (Config.isShortCircuit) {
-                if (intent.getStringArrayListExtra("NetworkId") != null || isSxstMode) {
+                if (intent.getStringArrayListExtra("NetworkId") != null || prefManager.getEditMode().equalsIgnoreCase("SXST")) {
                     Intent intent1 = new Intent(this, Reports.class);
-                    ArrayList<String> networkList = isSxstMode ? ResponseDataUtils.NetworkList : intent.getStringArrayListExtra("NetworkId");
+                    ArrayList<String> networkList = prefManager.getEditMode().equalsIgnoreCase("SXST") ? ResponseDataUtils.NetworkList : intent.getStringArrayListExtra("NetworkId");
                     intent1.putStringArrayListExtra("NetworkId", networkList);
                     intent1.putExtra("Type", "shortcircuit");
-                    intent1.putExtra("isSxstMode", isSxstMode);
+                    intent1.putExtra("isSxstMode", prefManager.getEditMode().equalsIgnoreCase("SXST"));
                     startActivityForResult(intent1, REQUEST_CODE_CHILD_ACTIVITY);
                 }
             } else if (Config.isLoadAllocation) {
@@ -1499,7 +1498,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
         if ("NSC".equals(Mode)) {
             binding.nscBtn.setVisibility(VISIBLE);
             binding.analysisToolsBtn.setVisibility(GONE);
-            binding.SXSTToggleBtn.setVisibility(VISIBLE);
+            binding.SXSTToggleBtn.setVisibility(GONE);
             if (intent.getStringArrayListExtra("NetworkId") != null && !Objects.requireNonNull(intent.getStringArrayListExtra("NetworkId")).isEmpty()) {
                 if (!intent.getStringArrayListExtra("NetworkId").get(0).trim().isEmpty()) {
                     if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(MapActivity.this)) {
@@ -1519,9 +1518,6 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
             binding.nscBtn.setVisibility(GONE);
             binding.analysisToolsBtn.setVisibility(VISIBLE);
             binding.SXSTToggleBtn.setVisibility(VISIBLE);
-            binding.scenarioListBtn.setVisibility(GONE);
-
-            isSxstMode = true;
             currentSxstId = intent.getStringExtra("ID");
 
             if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(MapActivity.this)) {
@@ -1534,9 +1530,9 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                 }).show();
             }
         } else if ("Create".equals(Mode) || "View".equals(Mode) || "Edit".equals(Mode)) {
-            binding.deleteBtn.setVisibility(GONE);
-            binding.drawLine.setVisibility(GONE);
-            binding.nodeUpdate.setVisibility(GONE);
+            binding.nscBtn.setVisibility(VISIBLE);
+            binding.analysisToolsBtn.setVisibility(VISIBLE);
+            binding.SXSTToggleBtn.setVisibility(GONE);
             String feederId = intent.getStringExtra("feeder_id");
             String dtrId = intent.getStringExtra("dtr_id");
             String poleNo = intent.getStringExtra("pole_no");
@@ -1547,10 +1543,18 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
             createSxStDialog = new CreateSxStDialog(MapActivity.this, applicationId, feederId, dtrId, poleNo, locationX, locationY, consumerDemand);
             createSxStDialog.show();
         } else if ("Load".equalsIgnoreCase(Mode) || "LoadEdit".equalsIgnoreCase(Mode)) {
+            if ("View".equalsIgnoreCase(Mode)) {
+                binding.nscBtn.setVisibility(GONE);
+                binding.analysisToolsBtn.setVisibility(VISIBLE);
+                binding.SXSTToggleBtn.setVisibility(GONE);
+            } else {
+                binding.nscBtn.setVisibility(VISIBLE);
+                binding.analysisToolsBtn.setVisibility(VISIBLE);
+                binding.SXSTToggleBtn.setVisibility(GONE);
+            }
             if (!TextUtils.isEmpty(intent.getStringExtra("WorkId")) && !TextUtils.isEmpty(intent.getStringExtra("FileName"))) {
                 applicationId = intent.getStringExtra("WorkId");
                 sxstFileName = intent.getStringExtra("FileName");
-                isORM = true;
                 if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(MapActivity.this)) {
                     getNetworks(intent.getStringExtra("WorkId"), intent.getStringExtra("FileName"), "Edit", "ssxt");
                 } else {
@@ -1564,7 +1568,6 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                 Snackbar.make(binding.getRoot(), "Application ID and file name are required.", Snackbar.LENGTH_LONG).show();
             }
         } else {
-            isSxstMode = false;
             currentSxstId = null;
             binding.nscBtn.setVisibility(GONE);
             binding.analysisToolsBtn.setVisibility(VISIBLE);
@@ -1634,41 +1637,6 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
         binding.map.getOverlays().add(evOverlay);
         binding.map.invalidate();
 
-    }
-
-    private void loginorumanet(String applicationId, String feederId, String dtrId, String poleNo, String locationX, String locationY, String consumerDemand) {
-        JsonObject jsonObject = new JsonObject();
-        jsonObject.addProperty("application_id", applicationId);
-        jsonObject.addProperty("feeder_id", feederId);
-        jsonObject.addProperty("dtr_id", dtrId);
-        jsonObject.addProperty("pole_no", poleNo);
-        jsonObject.addProperty("location_x", locationX);
-        jsonObject.addProperty("location_y", locationY);
-        jsonObject.addProperty("consumer_demand", consumerDemand);
-        ApiInterface apiInterface = RetrofitClient.getClient(MapActivity.this).create(ApiInterface.class);
-        Call<OrumanetLoginModel> call = apiInterface.orumanetLogin(jsonObject);
-        call.enqueue(new Callback<OrumanetLoginModel>() {
-            @Override
-            public void onResponse(@NonNull Call<OrumanetLoginModel> call, @NonNull Response<OrumanetLoginModel> response) {
-                if (response.code() == 200) {
-                    OrumanetLoginModel orumanetLoginModel = response.body();
-                    assert orumanetLoginModel != null;
-                    if (orumanetLoginModel.getMsg().equalsIgnoreCase("ORUMANET data received successfully")) {
-
-                    } else {
-                        Snackbar.make(binding.getRoot(), orumanetLoginModel.getMsg(), Snackbar.LENGTH_LONG).show();
-                    }
-                } else {
-                    Snackbar snack = Snackbar.make(binding.getRoot(), response.message() + " - " + response.code(), Snackbar.LENGTH_INDEFINITE);
-                    snack.show();
-                }
-            }
-
-            @Override
-            public void onFailure(@NonNull Call<OrumanetLoginModel> call, @NonNull Throwable t) {
-                Snackbar.make(binding.getRoot(), getString(R.string.error_msg), Snackbar.LENGTH_LONG).show();
-            }
-        });
     }
 
     private static int deviceIconRes(String sectionName) {
@@ -1835,7 +1803,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                         //progressBarLayout.setVisibility(GONE);
                         findDeviceModel = response.body();
                         assert findDeviceModel != null;
-                        if (isSxstMode) {
+                        if (prefManager.getEditMode().equalsIgnoreCase("SXST") || prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
                             DeleteSXSTDevices(DelSectionId, DelDeviceNumber, deviceType, networkId);
                         } else {
                             DeleteSection(DelSectionId, DelDeviceNumber, deviceType, networkId);
@@ -3167,7 +3135,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
     @Override
     public boolean longPressHelper(GeoPoint p) {
         if (isEdit) {
-            if (isSxstMode) {
+            if ("Create".equalsIgnoreCase(Mode) || "Edit".equalsIgnoreCase(Mode) || prefManager.getEditMode().equalsIgnoreCase("SXST")) {
                 if (!coordinateList.isEmpty() && !newSectionGeoPointList.isEmpty() && selectedNodeID != null && nodeIdX != null && nodeIdY != null) {
                     if (!newSectionGeoPointList.contains(p)) {
                         coordinateList.add(p);
@@ -3180,8 +3148,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                 }
                 return true;
             }
-
-            if (isORM) {
+           /* if (isORM) {
                 if (!coordinateList.isEmpty() && !newSectionGeoPointList.isEmpty() && selectedNodeID != null && nodeIdX != null && nodeIdY != null) {
                     if (!newSectionGeoPointList.contains(p)) {
                         coordinateList.add(p);
@@ -3205,8 +3172,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                     snack.show();
                 }
                 return true;
-            }
-
+            }*/
         } else {
             Snackbar.make(binding.getRoot(), "Please enable editing to use this feature.", Snackbar.LENGTH_SHORT).show();
             return true;
@@ -4759,8 +4725,8 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
 
     @SuppressLint("SetTextI18n")
     private void ShortCircuitAnalysis(JsonObject jsonObject) {
-        jsonObject.addProperty("SCtype", isSxstMode ? "SXST" : "Database");
-        if (isSxstMode) {
+        jsonObject.addProperty("SCtype", prefManager.getEditMode().equalsIgnoreCase("SXST") || prefManager.getEditMode().equalsIgnoreCase("NSC_SXST") ? "SXST" : "Database");
+        if (prefManager.getEditMode().equalsIgnoreCase("SXST") || prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
             jsonObject.remove("CYMDBNET");
             String idVal = getIntent() != null ? getIntent().getStringExtra("id") : null;
             if (idVal == null && getIntent() != null) idVal = getIntent().getStringExtra("ID");
@@ -4774,7 +4740,6 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
         }
         progressBarLayout.setProcessText("Short Circuit Analysis Run...");
         progressBarLayout.setVisibility(VISIBLE);
-
         new Thread(new Runnable() {
             @Override
             public void run() {
@@ -5160,8 +5125,8 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
     }
 
     private void showDrawSectionDialog() {
-        ArrayList<String> networkIds = intent.getStringArrayListExtra("NetworkId");
-        String selectedNetworkId = (isSxstMode || isORM) ? networkId : (networkIds != null && !networkIds.isEmpty() ? networkIds.get(0).trim() : null);
+        /*ArrayList<String> networkIds = intent.getStringArrayListExtra("NetworkId");
+        String selectedNetworkId = (isSxstMode || isORM) ? networkId : (networkIds != null && !networkIds.isEmpty() ? networkIds.get(0).trim() : null);*/
 
         if (networkId != null && selectedNodeID != null && newSectionGeoPointList != null && nodeIdX != null && nodeIdY != null && !newSectionGeoPointList.isEmpty() && newSectionGeoPointList.size() > 1) {
             String voltage = TextUtils.isEmpty(selectedNodeVoltage) ? "" : selectedNodeVoltage;
@@ -5190,11 +5155,11 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
             if (voltage != null) {
                 voltage = voltage.replaceAll("[^0-9.]", "");
             }
-            if (isSxstMode || isORM) {
-                SectionDeviceSXSTDialog sxstSectionDialog = new SectionDeviceSXSTDialog(MapActivity.this, newSectionGeoPointList, selectedNetworkId, selectedNodeID, nodeIdX, nodeIdY, voltage, currentSxstId, applicationId, sxstFileName);
+            if (prefManager.getEditMode().equalsIgnoreCase("SXST")) {
+                SectionDeviceSXSTDialog sxstSectionDialog = new SectionDeviceSXSTDialog(MapActivity.this, newSectionGeoPointList, networkId, selectedNodeID, nodeIdX, nodeIdY, voltage, currentSxstId, applicationId, sxstFileName);
                 sxstSectionDialog.setCancelable(false);
                 sxstSectionDialog.show();
-            } else {
+            } else if ("Create".equalsIgnoreCase(Mode) || "Edit".equalsIgnoreCase(Mode)) {
                 sectionDialog = new SectionDeviceDialog(MapActivity.this, newSectionGeoPointList, networkId, selectedNodeID, prefManager.getApplicationID(), nodeIdX, nodeIdY, voltage);
                 sectionDialog.setCancelable(false);
                 sectionDialog.show();
@@ -11828,13 +11793,13 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
             if ("1".equals(newDeviceType)) {
                 movedPolyline.getPaint().setStrokeJoin(Paint.Join.ROUND);
                 movedPolyline.getOutlinePaint().setPathEffect(new DashPathEffect(new float[]{10, 20}, Path.Direction.CW.ordinal()));
-                CableMoreInfoDialog dialog = new CableMoreInfoDialog(MapActivity.this, networkId, voltage, newDeviceNumber, "1", isSxstMode, currentSxstId, applicationId, sxstFileName);
+                CableMoreInfoDialog dialog = new CableMoreInfoDialog(MapActivity.this, networkId, voltage, newDeviceNumber, "1", prefManager.getEditMode().equalsIgnoreCase("SXST") || prefManager.getEditMode().equalsIgnoreCase("NSC_SXST"), currentSxstId, applicationId, sxstFileName);
                 dialog.show();
 
             } else if ("2".equals(newDeviceType)) {
                 movedPolyline.getPaint().setStrokeJoin(Paint.Join.ROUND);
                 movedPolyline.getOutlinePaint().setPathEffect(null);
-                OverHeadMoreInfoDialog dialog = new OverHeadMoreInfoDialog(MapActivity.this, networkId, voltage, newDeviceNumber, "2", isSxstMode, currentSxstId, applicationId, sxstFileName);
+                OverHeadMoreInfoDialog dialog = new OverHeadMoreInfoDialog(MapActivity.this, networkId, voltage, newDeviceNumber, "2", prefManager.getEditMode().equalsIgnoreCase("SXST") || prefManager.getEditMode().equalsIgnoreCase("NSC_SXST"), currentSxstId, applicationId, sxstFileName);
                 dialog.show();
 
             } else if ("23".equals(newDeviceType)) {
@@ -11843,7 +11808,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                 movedPolyline.getOutlinePaint().setPathEffect(null);
                 movedPolyline.setColor(Color.BLACK);
                 movedPolyline.setWidth(3.5f);
-                UnbalanceMoreInfoDialog dialog = new UnbalanceMoreInfoDialog(MapActivity.this, networkId, voltage, newDeviceNumber, "23", isSxstMode, currentSxstId, applicationId, sxstFileName);
+                UnbalanceMoreInfoDialog dialog = new UnbalanceMoreInfoDialog(MapActivity.this, networkId, voltage, newDeviceNumber, "23", prefManager.getEditMode().equalsIgnoreCase("SXST") || prefManager.getEditMode().equalsIgnoreCase("NSC_SXST"), currentSxstId, applicationId, sxstFileName);
                 dialog.show();
             }
 
@@ -12424,7 +12389,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                     networkId = kmlPlacemark.getExtendedData("NetworkId");
                     nodeId = kmlPlacemark.getExtendedData("ToNodeId");
 
-                    if (Mode.equalsIgnoreCase("NSC") || Mode.equalsIgnoreCase("SXST")) {
+                    if ("Edit".equalsIgnoreCase(Mode) || "Create".equalsIgnoreCase(Mode) || prefManager.getEditMode().equalsIgnoreCase("SXST")) {
                         DelSectionId = kmlPlacemark.getExtendedData("SectionId");
                         DelDeviceNumber = kmlPlacemark.getExtendedData("DeviceNumber");
                         deviceType = kmlPlacemark.getExtendedData("DeviceType");
@@ -12451,14 +12416,14 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                         JsonObject jsonObject = new JsonObject();
                         jsonObject.addProperty("DeviceNumber", kmlPlacemark.getExtendedData("DeviceNumber"));
                         jsonObject.addProperty("DeviceType", kmlPlacemark.getExtendedData("DeviceType"));
-                        CableMoreInfoDialog cableMoreInfoDialog = new CableMoreInfoDialog(MapActivity.this, kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("Voltage"), kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("DeviceType"), isSxstMode, currentSxstId, applicationId, sxstFileName);
+                        CableMoreInfoDialog cableMoreInfoDialog = new CableMoreInfoDialog(MapActivity.this, kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("Voltage"), kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("DeviceType"));
                         cableMoreInfoDialog.show();
                         if (isTracing) {
                             ReSetColor();
                         }
                     } else {
                         highlightSection(polyline, "1");
-                        CableMoreInfoDialog cableMoreInfoDialog = new CableMoreInfoDialog(MapActivity.this, kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("Voltage"), kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("DeviceType"), isSxstMode, currentSxstId, applicationId, sxstFileName);
+                        CableMoreInfoDialog cableMoreInfoDialog = new CableMoreInfoDialog(MapActivity.this, kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("Voltage"), kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("DeviceType"));
                         cableMoreInfoDialog.show();
                         if (isTracing) {
                             ReSetColor();
@@ -12509,7 +12474,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                         networkId = kmlPlacemark.getExtendedData("NetworkId");
                         nodeId = kmlPlacemark.getExtendedData("ToNodeId");
 
-                        if (Mode.equalsIgnoreCase("NSC") || Mode.equalsIgnoreCase("SXST")) {
+                        if ("Edit".equalsIgnoreCase(Mode) || "Create".equalsIgnoreCase(Mode) || prefManager.getEditMode().equalsIgnoreCase("SXST")) {
                             DelSectionId = kmlPlacemark.getExtendedData("SectionId");
                             DelDeviceNumber = kmlPlacemark.getExtendedData("DeviceNumber");
                             deviceType = kmlPlacemark.getExtendedData("DeviceType");
@@ -12533,14 +12498,14 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                             }
                         } else if (Config.isLoadAllocation) {
                             highlightSection(polyline, "2");
-                            OverHeadMoreInfoDialog overHeadMoreInfoDialog = new OverHeadMoreInfoDialog(MapActivity.this, kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("Voltage"), kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("DeviceType"), isSxstMode, currentSxstId, applicationId, sxstFileName);
+                            OverHeadMoreInfoDialog overHeadMoreInfoDialog = new OverHeadMoreInfoDialog(MapActivity.this, kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("Voltage"), kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("DeviceType"));
                             overHeadMoreInfoDialog.show();
                             if (isTracing) {
                                 ReSetColor();
                             }
                         } else {
                             highlightSection(polyline, "2");
-                            OverHeadMoreInfoDialog overHeadMoreInfoDialog = new OverHeadMoreInfoDialog(MapActivity.this, kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("Voltage"), kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("DeviceType"), isSxstMode, currentSxstId, applicationId, sxstFileName);
+                            OverHeadMoreInfoDialog overHeadMoreInfoDialog = new OverHeadMoreInfoDialog(MapActivity.this, kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("Voltage"), kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("DeviceType"));
                             overHeadMoreInfoDialog.show();
                             if (isTracing) {
                                 ReSetColor();
@@ -12592,7 +12557,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                     networkId = kmlPlacemark.getExtendedData("NetworkId");
                     nodeId = kmlPlacemark.getExtendedData("ToNodeId");
 
-                    if (Mode.equalsIgnoreCase("NSC") || Mode.equalsIgnoreCase("SXST")) {
+                    if ("Edit".equalsIgnoreCase(Mode) || "Create".equalsIgnoreCase(Mode) || prefManager.getEditMode().equalsIgnoreCase("SXST")) {
                         DelSectionId = kmlPlacemark.getExtendedData("SectionId");
                         DelDeviceNumber = kmlPlacemark.getExtendedData("DeviceNumber");
                         deviceType = kmlPlacemark.getExtendedData("DeviceType");
@@ -12616,14 +12581,14 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                         }
                     } else if (Config.isLoadAllocation) {
                         highlightSection(polyline1, "24");
-                        UnbalanceMoreInfoDialog unbalanceMoreInfoDialog = new UnbalanceMoreInfoDialog(MapActivity.this, kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("Voltage"), kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("DeviceType"), isSxstMode, currentSxstId, applicationId, sxstFileName);
+                        UnbalanceMoreInfoDialog unbalanceMoreInfoDialog = new UnbalanceMoreInfoDialog(MapActivity.this, kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("Voltage"), kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("DeviceType"));
                         unbalanceMoreInfoDialog.show();
                         if (isTracing) {
                             ReSetColor();
                         }
                     } else {
                         highlightSection(polyline1, "24");
-                        UnbalanceMoreInfoDialog unbalanceMoreInfoDialog = new UnbalanceMoreInfoDialog(MapActivity.this, kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("Voltage"), kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("DeviceType"), isSxstMode, currentSxstId, applicationId, sxstFileName);
+                        UnbalanceMoreInfoDialog unbalanceMoreInfoDialog = new UnbalanceMoreInfoDialog(MapActivity.this, kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("Voltage"), kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("DeviceType"));
                         unbalanceMoreInfoDialog.show();
                         if (isTracing) {
                             ReSetColor();
@@ -12669,7 +12634,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                     nodeId = kmlPlacemark.getExtendedData("ToNodeId");
 
 
-                    if (Mode.equalsIgnoreCase("NSC") || Mode.equalsIgnoreCase("SXST")) {
+                    if (Mode.equalsIgnoreCase("Create") || Mode.equalsIgnoreCase("Edit") || prefManager.getEditMode().equalsIgnoreCase("SXST")) {
                         DelSectionId = kmlPlacemark.getExtendedData("SectionId");
                         DelDeviceNumber = kmlPlacemark.getExtendedData("DeviceNumber");
                         deviceType = kmlPlacemark.getExtendedData("DeviceType");
@@ -12683,15 +12648,15 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                             devType.equalsIgnoreCase("Overhead_Line") || devType.equals("2") || devType.equalsIgnoreCase("Cable") ||
                             devType.equals("24") || devType.equalsIgnoreCase("Unbalanced Line") || devType.equalsIgnoreCase("UnbalancedLine") || devType.equalsIgnoreCase("Unbalanced"))) {
                         DelSectionId = null;
-                        if (DelSection != null) DelSection.clear();
+                        DelSection.clear();
                         DelDeviceNumber = kmlPlacemark.getExtendedData("DeviceNumber");
                         DelSectionId = null;
                         sectionType = null;
-                        if (DelSection != null) DelSection.clear();
+                        DelSection.clear();
                     } else {
                         DelSectionId = kmlPlacemark.getExtendedData("SectionId");
                         DelDeviceNumber = null;
-                        if (DelDevice != null) DelDevice.clear();
+                        DelDevice.clear();
                     }
 
                     if (devType.equals("8") || devType.equalsIgnoreCase("Breaker")) {
@@ -12700,7 +12665,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                         if (marker == null) {
                             marker = breakerSectionId.get(kmlPlacemark.getExtendedData("SectionId"));
                         }
-                        if (marker != null && ("NSC".equalsIgnoreCase(prefManager.getEditMode()) || isSxstMode)) {
+                        if (marker != null && ("Edit".equalsIgnoreCase(Mode) || "Create".equalsIgnoreCase(Mode) || prefManager.getEditMode().equalsIgnoreCase("SXST"))) {
                             DelDevice.put(kmlPlacemark.getExtendedData("DeviceNumber"), marker);
                         }
                         String localVoltage = voltageVal;
@@ -12727,7 +12692,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                                     highlightDevice(marker, "8", kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("Location"));
                                 }
                             }
-                            BreakerDialog breakerDialog = new BreakerDialog(MapActivity.this, kmlPlacemark.getExtendedData("NetworkId"), localVoltage, kmlPlacemark.getExtendedData("DeviceNumber"), "8", isSxstMode, currentSxstId, applicationId, sxstFileName);
+                            BreakerDialog breakerDialog = new BreakerDialog(MapActivity.this, kmlPlacemark.getExtendedData("NetworkId"), localVoltage, kmlPlacemark.getExtendedData("DeviceNumber"), "8");
                             breakerDialog.setOnDismissListener(dialogInterface -> {
                                 if (!isTracing) {
                                     ReSetColor();
@@ -12741,7 +12706,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                         if (marker == null) {
                             marker = twoWindingTransformerSectionId.get(kmlPlacemark.getExtendedData("SectionId"));
                         }
-                        if (marker != null && ("NSC".equalsIgnoreCase(prefManager.getEditMode()) || isSxstMode)) {
+                        if (marker != null && ("Edit".equalsIgnoreCase(Mode) || "Create".equalsIgnoreCase(Mode) || prefManager.getEditMode().equalsIgnoreCase("SXST"))) {
                             DelDevice.put(kmlPlacemark.getExtendedData("DeviceNumber"), marker);
                         }
                         String localVoltage = voltageVal;
@@ -12768,7 +12733,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                                     highlightDevice(marker, "5", kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("Location"));
                                 }
                             }
-                            TransformerDialog transformerDialog = new TransformerDialog(MapActivity.this, kmlPlacemark.getExtendedData("NetworkId"), localVoltage, kmlPlacemark.getExtendedData("DeviceNumber"), "5", isSxstMode, currentSxstId, applicationId, sxstFileName);
+                            TransformerDialog transformerDialog = new TransformerDialog(MapActivity.this, kmlPlacemark.getExtendedData("NetworkId"), localVoltage, kmlPlacemark.getExtendedData("DeviceNumber"), "5");
                             transformerDialog.setOnDismissListener(dialogInterface -> {
                                 if (!isTracing) {
                                     ReSetColor();
@@ -12782,7 +12747,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                         if (marker == null) {
                             marker = switchSectionId.get(kmlPlacemark.getExtendedData("SectionId"));
                         }
-                        if (marker != null && ("NSC".equalsIgnoreCase(prefManager.getEditMode()) || isSxstMode)) {
+                        if (marker != null && ("Edit".equalsIgnoreCase(Mode) || "Create".equalsIgnoreCase(Mode) || prefManager.getEditMode().equalsIgnoreCase("SXST"))) {
                             DelDevice.put(kmlPlacemark.getExtendedData("DeviceNumber"), marker);
                         }
                         String localVoltage = voltageVal;
@@ -12809,7 +12774,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                                     highlightDevice(marker, "13", kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("Location"));
                                 }
                             }
-                            SwitchDialog switchDialog = new SwitchDialog(MapActivity.this, kmlPlacemark.getExtendedData("NetworkId"), localVoltage, kmlPlacemark.getExtendedData("DeviceNumber"), "13", isSxstMode, currentSxstId, applicationId, sxstFileName);
+                            SwitchDialog switchDialog = new SwitchDialog(MapActivity.this, kmlPlacemark.getExtendedData("NetworkId"), localVoltage, kmlPlacemark.getExtendedData("DeviceNumber"), "13");
                             switchDialog.setOnDismissListener(dialogInterface -> {
                                 if (!isTracing) {
                                     ReSetColor();
@@ -12823,7 +12788,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                         if (marker == null) {
                             marker = fuseSectionId.get(kmlPlacemark.getExtendedData("SectionId"));
                         }
-                        if (marker != null && ("NSC".equalsIgnoreCase(prefManager.getEditMode()) || isSxstMode)) {
+                        if (marker != null && ("Edit".equalsIgnoreCase(Mode) || "Create".equalsIgnoreCase(Mode) || prefManager.getEditMode().equalsIgnoreCase("SXST"))) {
                             DelDevice.put(kmlPlacemark.getExtendedData("DeviceNumber"), marker);
                         }
                         String localVoltage = voltageVal;
@@ -12850,7 +12815,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                                     highlightDevice(marker, "14", kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("Location"));
                                 }
                             }
-                            FuseDialog fuseDialog = new FuseDialog(MapActivity.this, kmlPlacemark.getExtendedData("NetworkId"), localVoltage, kmlPlacemark.getExtendedData("DeviceNumber"), "14", isSxstMode, currentSxstId, applicationId, sxstFileName);
+                            FuseDialog fuseDialog = new FuseDialog(MapActivity.this, kmlPlacemark.getExtendedData("NetworkId"), localVoltage, kmlPlacemark.getExtendedData("DeviceNumber"), "14");
                             fuseDialog.setOnDismissListener(dialogInterface -> {
                                 if (!isTracing) {
                                     ReSetColor();
@@ -12864,7 +12829,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                         if (marker == null) {
                             marker = shuntCapacitorSectionId.get(kmlPlacemark.getExtendedData("SectionId"));
                         }
-                        if (marker != null && ("NSC".equalsIgnoreCase(prefManager.getEditMode()) || isSxstMode)) {
+                        if (marker != null && ("Edit".equalsIgnoreCase(Mode) || "Create".equalsIgnoreCase(Mode) || prefManager.getEditMode().equalsIgnoreCase("SXST"))) {
                             DelDevice.put(kmlPlacemark.getExtendedData("DeviceNumber"), marker);
                         }
                         String localVoltage = voltageVal;
@@ -12905,7 +12870,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                         if (marker == null) {
                             marker = spotloadSectionId.get(kmlPlacemark.getExtendedData("SectionId"));
                         }
-                        if (marker != null && ("NSC".equalsIgnoreCase(prefManager.getEditMode()) || isSxstMode)) {
+                        if (marker != null && ("Edit".equalsIgnoreCase(Mode) || "Create".equalsIgnoreCase(Mode) || prefManager.getEditMode().equalsIgnoreCase("SXST"))) {
                             DelDevice.put(kmlPlacemark.getExtendedData("DeviceNumber"), marker);
                         }
                         if (Config.isLoadFlow) {
@@ -12927,7 +12892,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                                     highlightDevice(marker, "20", kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("Location"));
                                 }
                             }
-                            SpotLoadDialog spotLoadDialog = new SpotLoadDialog(MapActivity.this, kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("DeviceNumber"), "20", isSxstMode, currentSxstId, applicationId, sxstFileName);
+                            SpotLoadDialog spotLoadDialog = new SpotLoadDialog(MapActivity.this, kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("DeviceNumber"), "20");
                             spotLoadDialog.setOnDismissListener(dialogInterface -> {
                                 if (!isTracing) {
                                     ReSetColor();
@@ -12941,7 +12906,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                         if (marker == null) {
                             marker = reclosureSectionId.get(kmlPlacemark.getExtendedData("SectionId"));
                         }
-                        if (marker != null && ("NSC".equalsIgnoreCase(prefManager.getEditMode()) || isSxstMode)) {
+                        if (marker != null && ("Edit".equalsIgnoreCase(Mode) || "Create".equalsIgnoreCase(Mode) || prefManager.getEditMode().equalsIgnoreCase("SXST"))) {
                             DelDevice.put(kmlPlacemark.getExtendedData("DeviceNumber"), marker);
                         }
                         if (Config.isLoadFlow) {
@@ -12963,7 +12928,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                                     highlightDevice(marker, "10", kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("Location"));
                                 }
                             }
-                            RecloserDialog recloserDialog = new RecloserDialog(MapActivity.this, kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("DeviceNumber"), "10", isSxstMode, currentSxstId);
+                            RecloserDialog recloserDialog = new RecloserDialog(MapActivity.this, kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("DeviceNumber"), "10");
                             recloserDialog.setOnDismissListener(dialogInterface -> {
                                 if (!isTracing) {
                                     ReSetColor();
@@ -12977,7 +12942,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                         if (marker == null) {
                             marker = reactorSectionId.get(kmlPlacemark.getExtendedData("SectionId"));
                         }
-                        if (marker != null && ("NSC".equalsIgnoreCase(prefManager.getEditMode()) || isSxstMode)) {
+                        if (marker != null && ("Edit".equalsIgnoreCase(Mode) || "Create".equalsIgnoreCase(Mode) || prefManager.getEditMode().equalsIgnoreCase("SXST"))) {
                             DelDevice.put(kmlPlacemark.getExtendedData("DeviceNumber"), marker);
                         }
                         String localVoltage = voltageVal;
@@ -13004,7 +12969,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                                     highlightDevice(marker, "18", kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("Location"));
                                 }
                             }
-                            ReactorDialog reactorDialog = new ReactorDialog(MapActivity.this, kmlPlacemark.getExtendedData("NetworkId"), localVoltage, kmlPlacemark.getExtendedData("DeviceNumber"), "18", isSxstMode, currentSxstId, applicationId, sxstFileName);
+                            ReactorDialog reactorDialog = new ReactorDialog(MapActivity.this, kmlPlacemark.getExtendedData("NetworkId"), localVoltage, kmlPlacemark.getExtendedData("DeviceNumber"), "18");
                             reactorDialog.setOnDismissListener(dialogInterface -> {
                                 if (!isTracing) {
                                     ReSetColor();
@@ -13018,7 +12983,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                         if (marker == null) {
                             marker = WindSectionId.get(kmlPlacemark.getExtendedData("SectionId"));
                         }
-                        if (marker != null && ("NSC".equalsIgnoreCase(prefManager.getEditMode()) || isSxstMode)) {
+                        if (marker != null && ("Edit".equalsIgnoreCase(Mode) || "Create".equalsIgnoreCase(Mode) || prefManager.getEditMode().equalsIgnoreCase("SXST"))) {
                             DelDevice.put(kmlPlacemark.getExtendedData("DeviceNumber"), marker);
                         }
                         String localVoltage = voltageVal;
@@ -13045,7 +13010,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                                     highlightDevice(marker, "41", kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("Location"));
                                 }
                             }
-                            WindDeviceInfoDialog windDeviceInfoDialog = new WindDeviceInfoDialog(MapActivity.this, kmlPlacemark.getExtendedData("NetworkId"), localVoltage, kmlPlacemark.getExtendedData("DeviceNumber"), "41", isSxstMode, currentSxstId, applicationId, sxstFileName);
+                            WindDeviceInfoDialog windDeviceInfoDialog = new WindDeviceInfoDialog(MapActivity.this, kmlPlacemark.getExtendedData("NetworkId"), localVoltage, kmlPlacemark.getExtendedData("DeviceNumber"), "41");
                             windDeviceInfoDialog.setOnDismissListener(dialogInterface -> {
                                 if (!isTracing) {
                                     ReSetColor();
@@ -13059,7 +13024,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                         if (marker == null) {
                             marker = batterySectionId.get(kmlPlacemark.getExtendedData("SectionId"));
                         }
-                        if (marker != null && ("NSC".equalsIgnoreCase(prefManager.getEditMode()) || isSxstMode)) {
+                        if (marker != null && ("Edit".equalsIgnoreCase(Mode) || "Create".equalsIgnoreCase(Mode) || prefManager.getEditMode().equalsIgnoreCase("SXST"))) {
                             DelDevice.put(kmlPlacemark.getExtendedData("DeviceNumber"), marker);
                         }
                         if (Config.isLoadFlow) {
@@ -13081,7 +13046,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                                     highlightDevice(marker, "80", kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("Location"));
                                 }
                             }
-                            BatteryDeviceInfoDialog batteryDeviceInfoDialog = new BatteryDeviceInfoDialog(MapActivity.this, kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("DeviceNumber"), "80", isSxstMode, currentSxstId, applicationId, sxstFileName);
+                            BatteryDeviceInfoDialog batteryDeviceInfoDialog = new BatteryDeviceInfoDialog(MapActivity.this, kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("DeviceNumber"), "80");
                             batteryDeviceInfoDialog.setOnDismissListener(dialogInterface -> {
                                 if (!isTracing) {
                                     ReSetColor();
@@ -13095,7 +13060,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                         if (marker == null) {
                             marker = photoVolticSystemSectionId.get(kmlPlacemark.getExtendedData("SectionId"));
                         }
-                        if (marker != null && ("NSC".equalsIgnoreCase(prefManager.getEditMode()) || isSxstMode)) {
+                        if (marker != null && ("Edit".equalsIgnoreCase(Mode) || "Create".equalsIgnoreCase(Mode) || prefManager.getEditMode().equalsIgnoreCase("SXST"))) {
                             DelDevice.put(kmlPlacemark.getExtendedData("DeviceNumber"), marker);
                         }
                         if (Config.isLoadFlow) {
@@ -13117,7 +13082,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                                     highlightDevice(marker, "45", kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("Location"));
                                 }
                             }
-                            PhotoVoltaicSystemDialog photoVoltaicSystemDialog = new PhotoVoltaicSystemDialog(MapActivity.this, kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("DeviceNumber"), "45", isSxstMode, currentSxstId, applicationId, sxstFileName);
+                            PhotoVoltaicSystemDialog photoVoltaicSystemDialog = new PhotoVoltaicSystemDialog(MapActivity.this, kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("DeviceNumber"), "45");
                             photoVoltaicSystemDialog.setOnDismissListener(dialogInterface -> {
                                 if (!isTracing) {
                                     ReSetColor();
@@ -13127,7 +13092,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                         }
                     } else if (devType.equals("1") || devType.equalsIgnoreCase("Overhead") || devType.equalsIgnoreCase("Overhead Line") || devType.equalsIgnoreCase("OverheadLine")) {
                         // Overhead Line
-                        if ("NSC".equalsIgnoreCase(prefManager.getEditMode()) || isSxstMode) {
+                        if ("Edit".equalsIgnoreCase(Mode) || "Create".equalsIgnoreCase(Mode) || prefManager.getEditMode().equalsIgnoreCase("SXST")) {
                             DelSectionId = kmlPlacemark.getExtendedData("SectionId");
                             DelDeviceNumber = null;
                             if (DelDevice != null) DelDevice.clear();
@@ -13149,7 +13114,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                             if (!isTracing) {
                                 highlightSection(polyline1, "2");
                             }
-                            OverHeadMoreInfoDialog overHeadMoreInfoDialog = new OverHeadMoreInfoDialog(MapActivity.this, kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("Voltage"), kmlPlacemark.getExtendedData("DeviceNumber"), "2", isSxstMode, currentSxstId, applicationId, sxstFileName);
+                            OverHeadMoreInfoDialog overHeadMoreInfoDialog = new OverHeadMoreInfoDialog(MapActivity.this, kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("Voltage"), kmlPlacemark.getExtendedData("DeviceNumber"), "2");
                             overHeadMoreInfoDialog.setOnDismissListener(dialogInterface -> {
                                 if (!isTracing) {
                                     ReSetColor();
@@ -13159,7 +13124,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                         }
                     } else if (devType.equals("2") || devType.equalsIgnoreCase("Cable")) {
                         // Cable
-                        if ("NSC".equalsIgnoreCase(prefManager.getEditMode()) || isSxstMode) {
+                        if ("Edit".equalsIgnoreCase(Mode) || "Create".equalsIgnoreCase(Mode) || prefManager.getEditMode().equalsIgnoreCase("SXST")) {
                             DelSectionId = kmlPlacemark.getExtendedData("SectionId");
                             DelDeviceNumber = null;
                             if (DelDevice != null) DelDevice.clear();
@@ -13181,7 +13146,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                             if (!isTracing) {
                                 highlightSection(polyline1, "1");
                             }
-                            CableMoreInfoDialog cableMoreInfoDialog = new CableMoreInfoDialog(MapActivity.this, kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("Voltage"), kmlPlacemark.getExtendedData("DeviceNumber"), "1", isSxstMode, currentSxstId, applicationId, sxstFileName);
+                            CableMoreInfoDialog cableMoreInfoDialog = new CableMoreInfoDialog(MapActivity.this, kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("Voltage"), kmlPlacemark.getExtendedData("DeviceNumber"), "1");
                             cableMoreInfoDialog.setOnDismissListener(dialogInterface -> {
                                 if (!isTracing) {
                                     ReSetColor();
@@ -13191,7 +13156,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                         }
                     } else if (devType.equals("24") || devType.equalsIgnoreCase("Unbalanced Line") || devType.equalsIgnoreCase("UnbalancedLine") || devType.equalsIgnoreCase("Unbalanced")) {
                         // Unbalanced Line
-                        if ("NSC".equalsIgnoreCase(prefManager.getEditMode()) || isSxstMode) {
+                        if ("Edit".equalsIgnoreCase(Mode) || "Create".equalsIgnoreCase(Mode) || prefManager.getEditMode().equalsIgnoreCase("SXST")) {
                             DelSectionId = kmlPlacemark.getExtendedData("SectionId");
                             DelDeviceNumber = null;
                             if (DelDevice != null) DelDevice.clear();
@@ -13213,7 +13178,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                             if (!isTracing) {
                                 highlightSection(polyline1, "23");
                             }
-                            UnbalanceMoreInfoDialog unbalanceMoreInfoDialog = new UnbalanceMoreInfoDialog(MapActivity.this, kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("Voltage"), kmlPlacemark.getExtendedData("DeviceNumber"), "24", isSxstMode, currentSxstId, applicationId, sxstFileName);
+                            UnbalanceMoreInfoDialog unbalanceMoreInfoDialog = new UnbalanceMoreInfoDialog(MapActivity.this, kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("Voltage"), kmlPlacemark.getExtendedData("DeviceNumber"), "24");
                             unbalanceMoreInfoDialog.setOnDismissListener(dialogInterface -> {
                                 if (!isTracing) {
                                     ReSetColor();
@@ -13427,7 +13392,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                 );
                 marker.setOnMarkerClickListener((marker1, mapView) -> {
 
-                    if (Mode.equalsIgnoreCase("NSC") || Mode.equalsIgnoreCase("SXST")) {
+                    if ("Edit".equalsIgnoreCase(Mode) || "Create".equalsIgnoreCase(Mode) || prefManager.getEditMode().equalsIgnoreCase("SXST")) {
                         DelSectionId = kmlPlacemark.getExtendedData("SectionId");
                         DelDeviceNumber = kmlPlacemark.getExtendedData("DeviceNumber");
                         deviceType = kmlPlacemark.getExtendedData("DeviceType");
@@ -13453,14 +13418,14 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                         }
                     } else if (Config.isLoadAllocation) {
                         highlightDevice(marker1, "10", kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("Location"));
-                        RecloserDialog recloserDialog = new RecloserDialog(MapActivity.this, kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("DeviceType"), isSxstMode, currentSxstId);
+                        RecloserDialog recloserDialog = new RecloserDialog(MapActivity.this, kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("DeviceType"));
                         recloserDialog.show();
                         if (isTracing) {
                             ReSetColor();
                         }
                     } else {
                         highlightDevice(marker1, "10", kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("Location"));
-                        RecloserDialog recloserDialog = new RecloserDialog(MapActivity.this, kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("DeviceType"), isSxstMode, currentSxstId);
+                        RecloserDialog recloserDialog = new RecloserDialog(MapActivity.this, kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("DeviceType"));
                         recloserDialog.show();
                         if (isTracing) {
                             ReSetColor();
@@ -13602,7 +13567,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                     networkId = kmlPlacemark.getExtendedData("NetworkId");
                     nodeId = toNodeId;
 
-                    if (Mode.equalsIgnoreCase("NSC") || Mode.equalsIgnoreCase("SXST")) {
+                    if ("Edit".equalsIgnoreCase(Mode) || "Create".equalsIgnoreCase(Mode) || prefManager.getEditMode().equalsIgnoreCase("SXST")) {
                         DelSectionId = kmlPlacemark.getExtendedData("SectionId");
                         DelDeviceNumber = kmlPlacemark.getExtendedData("DeviceNumber");
                         deviceType = kmlPlacemark.getExtendedData("DeviceType");
@@ -13626,7 +13591,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                         }
                     } else {
                         highlightDevice(marker1, "8", kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("Location"));
-                        BreakerDialog breakerDialog = new BreakerDialog(MapActivity.this, kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("Voltage"), kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("DeviceType"), isSxstMode, currentSxstId, applicationId, sxstFileName);
+                        BreakerDialog breakerDialog = new BreakerDialog(MapActivity.this, kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("Voltage"), kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("DeviceType"));
                         breakerDialog.show();
                         if (isTracing) {
                             ReSetColor();
@@ -13757,7 +13722,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                     networkId = kmlPlacemark.getExtendedData("NetworkId");
                     nodeId = toNodeId;
 
-                    if (Mode.equalsIgnoreCase("NSC") || Mode.equalsIgnoreCase("SXST")) {
+                    if ("Edit".equalsIgnoreCase(Mode) || "Create".equalsIgnoreCase(Mode) || prefManager.getEditMode().equalsIgnoreCase("SXST")) {
                         DelSectionId = kmlPlacemark.getExtendedData("SectionId");
                         DelDeviceNumber = kmlPlacemark.getExtendedData("DeviceNumber");
                         deviceType = kmlPlacemark.getExtendedData("DeviceType");
@@ -13781,7 +13746,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                         }
                     } else {
                         highlightDevice(marker1, "5", kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("Location"));
-                        TransformerDialog transformerDialog = new TransformerDialog(MapActivity.this, kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("Voltage"), kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("DeviceType"), isSxstMode, currentSxstId, applicationId, sxstFileName);
+                        TransformerDialog transformerDialog = new TransformerDialog(MapActivity.this, kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("Voltage"), kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("DeviceType"));
                         transformerDialog.show();
                         if (isTracing) {
                             ReSetColor();
@@ -13926,7 +13891,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                     networkId = kmlPlacemark.getExtendedData("NetworkId");
                     nodeId = toNodeId;
 
-                    if (Mode.equalsIgnoreCase("NSC") || Mode.equalsIgnoreCase("SXST")) {
+                    if ("Edit".equalsIgnoreCase(Mode) || "Create".equalsIgnoreCase(Mode) || prefManager.getEditMode().equalsIgnoreCase("SXST")) {
                         DelSectionId = kmlPlacemark.getExtendedData("SectionId");
                         DelDeviceNumber = kmlPlacemark.getExtendedData("DeviceNumber");
                         deviceType = kmlPlacemark.getExtendedData("DeviceType");
@@ -13950,14 +13915,14 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                         }
                     } else if (Config.isLoadAllocation) {
                         highlightDevice(marker1, "14", kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("Location"));
-                        FuseDialog fuseDialog = new FuseDialog(MapActivity.this, kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("Voltage"), kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("DeviceType"), isSxstMode, currentSxstId, applicationId, sxstFileName);
+                        FuseDialog fuseDialog = new FuseDialog(MapActivity.this, kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("Voltage"), kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("DeviceType"));
                         fuseDialog.show();
                         if (isTracing) {
                             ReSetColor();
                         }
                     } else {
                         highlightDevice(marker1, "14", kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("Location"));
-                        FuseDialog fuseDialog = new FuseDialog(MapActivity.this, kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("Voltage"), kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("DeviceType"), isSxstMode, currentSxstId, applicationId, sxstFileName);
+                        FuseDialog fuseDialog = new FuseDialog(MapActivity.this, kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("Voltage"), kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("DeviceType"));
                         fuseDialog.show();
                         if (isTracing) {
                             ReSetColor();
@@ -14101,7 +14066,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                     networkId = kmlPlacemark.getExtendedData("NetworkId");
                     nodeId = toNodeId;
 
-                    if (Mode.equalsIgnoreCase("NSC") || Mode.equalsIgnoreCase("SXST")) {
+                    if ("Edit".equalsIgnoreCase(Mode) || "Create".equalsIgnoreCase(Mode) || prefManager.getEditMode().equalsIgnoreCase("SXST")) {
                         DelSectionId = kmlPlacemark.getExtendedData("SectionId");
                         DelDeviceNumber = kmlPlacemark.getExtendedData("DeviceNumber");
                         deviceType = kmlPlacemark.getExtendedData("DeviceType");
@@ -14125,7 +14090,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                         }
                     } else if (Config.isLoadAllocation) {
                         highlightDevice(marker1, "13", kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("Location"));
-                        SwitchDialog switchDialog = new SwitchDialog(MapActivity.this, kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("Voltage"), kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("DeviceType"), isSxstMode, currentSxstId, applicationId, sxstFileName);
+                        SwitchDialog switchDialog = new SwitchDialog(MapActivity.this, kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("Voltage"), kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("DeviceType"));
                         switchDialog.show();
 
                         if (isTracing) {
@@ -14133,7 +14098,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                         }
                     } else {
                         highlightDevice(marker1, "13", kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("Location"));
-                        SwitchDialog switchDialog = new SwitchDialog(MapActivity.this, kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("Voltage"), kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("DeviceType"), isSxstMode, currentSxstId, applicationId, sxstFileName);
+                        SwitchDialog switchDialog = new SwitchDialog(MapActivity.this, kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("Voltage"), kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("DeviceType"));
                         switchDialog.show();
                         if (isTracing) {
                             ReSetColor();
@@ -14264,7 +14229,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                                 fromXValue + "|" + fromYValue + "|" + toXValue + "|" + toYValue
                 );
                 marker.setOnMarkerClickListener((marker1, mapView) -> {
-                    if (Mode.equalsIgnoreCase("NSC") || Mode.equalsIgnoreCase("SXST")) {
+                    if ("Edit".equalsIgnoreCase(Mode) || "Create".equalsIgnoreCase(Mode) || prefManager.getEditMode().equalsIgnoreCase("SXST")) {
                         DelSectionId = kmlPlacemark.getExtendedData("SectionId");
                         DelDeviceNumber = kmlPlacemark.getExtendedData("DeviceNumber");
                         deviceType = kmlPlacemark.getExtendedData("DeviceType");
@@ -14448,7 +14413,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                     networkId = kmlPlacemark.getExtendedData("NetworkId");
                     nodeId = toNodeId;
 
-                    if (Mode.equalsIgnoreCase("NSC") || Mode.equalsIgnoreCase("SXST")) {
+                    if ("Edit".equalsIgnoreCase(Mode) || "Create".equalsIgnoreCase(Mode) || prefManager.getEditMode().equalsIgnoreCase("SXST")) {
                         DelSectionId = kmlPlacemark.getExtendedData("SectionId");
                         DelDeviceNumber = kmlPlacemark.getExtendedData("DeviceNumber");
                         deviceType = kmlPlacemark.getExtendedData("DeviceType");
@@ -14472,14 +14437,14 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                         }
                     } else if (Config.isLoadAllocation) {
                         highlightDevice(marker1, "20", kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("Location"));
-                        SpotLoadDialog spotLoadDialog = new SpotLoadDialog(MapActivity.this, kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("DeviceType"), isSxstMode, currentSxstId, applicationId, sxstFileName);
+                        SpotLoadDialog spotLoadDialog = new SpotLoadDialog(MapActivity.this, kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("DeviceType"));
                         spotLoadDialog.show();
                         if (isTracing) {
                             ReSetColor();
                         }
                     } else {
                         highlightDevice(marker1, "20", kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("Location"));
-                        SpotLoadDialog spotLoadDialog = new SpotLoadDialog(MapActivity.this, kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("DeviceType"), isSxstMode, currentSxstId, applicationId, sxstFileName);
+                        SpotLoadDialog spotLoadDialog = new SpotLoadDialog(MapActivity.this, kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("DeviceType"));
                         spotLoadDialog.show();
                         if (isTracing) {
                             ReSetColor();
@@ -14560,7 +14525,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                 marker.setIcon(new BitmapDrawable(mapView.getContext().getResources(), addPaddingToBitmap(customizedBitmap, 60, 0)));
 
                 marker.setOnMarkerClickListener((marker1, mapView1) -> {
-                    SourceDialog sourceDialog = new SourceDialog(MapActivity.this, getSupportFragmentManager(), getLifecycle(), kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("NodeId"), kmlPlacemark.getExtendedData("UTMX"), kmlPlacemark.getExtendedData("UTMY"), kmlPlacemark.getExtendedData("fromX"), kmlPlacemark.getExtendedData("fromy"), isSxstMode, currentSxstId);
+                    SourceDialog sourceDialog = new SourceDialog(MapActivity.this, getSupportFragmentManager(), getLifecycle(), kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("NodeId"), kmlPlacemark.getExtendedData("UTMX"), kmlPlacemark.getExtendedData("UTMY"), kmlPlacemark.getExtendedData("fromX"), kmlPlacemark.getExtendedData("fromy"));
                     sourceDialog.show();
                     return true;
                 });
@@ -14659,7 +14624,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                     networkId = kmlPlacemark.getExtendedData("NetworkId");
                     nodeId = toNodeId;
 
-                    if (Mode.equalsIgnoreCase("NSC") || Mode.equalsIgnoreCase("SXST")) {
+                    if ("Edit".equalsIgnoreCase(Mode) || "Create".equalsIgnoreCase(Mode) || prefManager.getEditMode().equalsIgnoreCase("SXST")) {
                         DelSectionId = kmlPlacemark.getExtendedData("SectionId");
                         DelDeviceNumber = kmlPlacemark.getExtendedData("DeviceNumber");
                         deviceType = kmlPlacemark.getExtendedData("DeviceType");
@@ -14683,14 +14648,14 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                         }
                     } else if (Config.isLoadAllocation) {
                         highlightDevice(marker, "45", kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("Location"));
-                        PhotoVoltaicSystemDialog photoVoltaicSystemDialog = new PhotoVoltaicSystemDialog(MapActivity.this, kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("DeviceType"), isSxstMode, currentSxstId, applicationId, sxstFileName);
+                        PhotoVoltaicSystemDialog photoVoltaicSystemDialog = new PhotoVoltaicSystemDialog(MapActivity.this, kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("DeviceType"));
                         photoVoltaicSystemDialog.show();
                         if (isTracing) {
                             ReSetColor();
                         }
                     } else {
                         highlightDevice(marker, "45", kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("Location"));
-                        PhotoVoltaicSystemDialog photoVoltaicSystemDialog = new PhotoVoltaicSystemDialog(MapActivity.this, kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("DeviceType"), isSxstMode, currentSxstId, applicationId, sxstFileName);
+                        PhotoVoltaicSystemDialog photoVoltaicSystemDialog = new PhotoVoltaicSystemDialog(MapActivity.this, kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("DeviceType"));
                         photoVoltaicSystemDialog.show();
                         if (isTracing) {
                             ReSetColor();
@@ -14794,7 +14759,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                     networkId = kmlPlacemark.getExtendedData("NetworkId");
                     nodeId = toNodeId;
 
-                    if (Mode.equalsIgnoreCase("NSC") || Mode.equalsIgnoreCase("SXST")) {
+                    if ("Edit".equalsIgnoreCase(Mode) || "Create".equalsIgnoreCase(Mode) || prefManager.getEditMode().equalsIgnoreCase("SXST")) {
                         DelSectionId = kmlPlacemark.getExtendedData("SectionId");
                         DelDeviceNumber = kmlPlacemark.getExtendedData("DeviceNumber");
                         deviceType = kmlPlacemark.getExtendedData("DeviceType");
@@ -14818,14 +14783,14 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                         }
                     } else if (Config.isLoadAllocation) {
                         highlightDevice(marker, "80", kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("Location"));
-                        BatteryDeviceInfoDialog batteryDeviceInfoDialog = new BatteryDeviceInfoDialog(MapActivity.this, kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("DeviceType"), isSxstMode, currentSxstId, applicationId, sxstFileName);
+                        BatteryDeviceInfoDialog batteryDeviceInfoDialog = new BatteryDeviceInfoDialog(MapActivity.this, kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("DeviceType"));
                         batteryDeviceInfoDialog.show();
                         if (isTracing) {
                             ReSetColor();
                         }
                     } else {
                         highlightDevice(marker, "80", kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("Location"));
-                        BatteryDeviceInfoDialog batteryDeviceInfoDialog = new BatteryDeviceInfoDialog(MapActivity.this, kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("DeviceType"), isSxstMode, currentSxstId, applicationId, sxstFileName);
+                        BatteryDeviceInfoDialog batteryDeviceInfoDialog = new BatteryDeviceInfoDialog(MapActivity.this, kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("DeviceType"));
                         batteryDeviceInfoDialog.show();
                         if (isTracing) {
                             ReSetColor();
@@ -14928,7 +14893,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                     networkId = kmlPlacemark.getExtendedData("NetworkId");
                     nodeId = toNodeId;
 
-                    if (Mode.equalsIgnoreCase("NSC") || Mode.equalsIgnoreCase("SXST")) {
+                    if ("Edit".equalsIgnoreCase(Mode) || "Create".equalsIgnoreCase(Mode) || prefManager.getEditMode().equalsIgnoreCase("SXST")) {
                         DelSectionId = kmlPlacemark.getExtendedData("SectionId");
                         DelDeviceNumber = kmlPlacemark.getExtendedData("DeviceNumber");
                         deviceType = kmlPlacemark.getExtendedData("DeviceType");
@@ -14952,14 +14917,14 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                         }
                     } else if (Config.isLoadAllocation) {
                         highlightDevice(marker, "41", kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("Location"));
-                        WindDeviceInfoDialog dialog = new WindDeviceInfoDialog(MapActivity.this, kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("Voltage"), kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("DeviceType"), isSxstMode, currentSxstId, applicationId, sxstFileName);
+                        WindDeviceInfoDialog dialog = new WindDeviceInfoDialog(MapActivity.this, kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("Voltage"), kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("DeviceType"));
                         dialog.show();
                         if (isTracing) {
                             ReSetColor();
                         }
                     } else {
                         highlightDevice(marker, "41", kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("Location"));
-                        WindDeviceInfoDialog dialog = new WindDeviceInfoDialog(MapActivity.this, kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("Voltage"), kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("DeviceType"), isSxstMode, currentSxstId, applicationId, sxstFileName);
+                        WindDeviceInfoDialog dialog = new WindDeviceInfoDialog(MapActivity.this, kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("Voltage"), kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("DeviceType"));
                         dialog.show();
                         if (isTracing) {
                             ReSetColor();
@@ -15063,7 +15028,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                     networkId = kmlPlacemark.getExtendedData("NetworkId");
                     nodeId = toNodeId;
 
-                    if (Mode.equalsIgnoreCase("NSC") || Mode.equalsIgnoreCase("SXST")) {
+                    if ("Edit".equalsIgnoreCase(Mode) || "Create".equalsIgnoreCase(Mode) || prefManager.getEditMode().equalsIgnoreCase("SXST")) {
                         DelSectionId = kmlPlacemark.getExtendedData("SectionId");
                         DelDeviceNumber = kmlPlacemark.getExtendedData("DeviceNumber");
                         deviceType = kmlPlacemark.getExtendedData("DeviceType");
@@ -15087,14 +15052,14 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                         }
                     } else if (Config.isLoadAllocation) {
                         highlightDevice(marker1, "18", kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("Location"));
-                        ReactorDialog dialog = new ReactorDialog(MapActivity.this, kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("Voltage"), kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("DeviceType"), isSxstMode, currentSxstId, applicationId, sxstFileName);
+                        ReactorDialog dialog = new ReactorDialog(MapActivity.this, kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("Voltage"), kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("DeviceType"));
                         dialog.show();
                         if (isTracing) {
                             ReSetColor();
                         }
                     } else {
                         highlightDevice(marker1, "18", kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("Location"));
-                        ReactorDialog dialog = new ReactorDialog(MapActivity.this, kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("Voltage"), kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("DeviceType"), isSxstMode, currentSxstId, applicationId, sxstFileName);
+                        ReactorDialog dialog = new ReactorDialog(MapActivity.this, kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("Voltage"), kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("DeviceType"));
                         dialog.show();
                         if (isTracing) {
                             ReSetColor();
@@ -15135,7 +15100,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                 Bitmap bitmap = drawableToBitmap(drawable);
                 marker.setIcon(new BitmapDrawable(mapView.getContext().getResources(), bitmap));
 
-                if (("NSC".equalsIgnoreCase(prefManager.getEditMode())) || isSxstMode) {
+                if ("Edit".equalsIgnoreCase(Mode) || "Create".equalsIgnoreCase(Mode) || prefManager.getEditMode().equalsIgnoreCase("SXST")) {
                     marker.setDraggable(true);
                 }
 
@@ -15151,7 +15116,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                     if (toNodeId != null && toNodeId.trim().isEmpty()) {
                         toNodeId = null;
                     }
-                    if (isSxstMode || isORM) {
+                    if (prefManager.getEditMode().equalsIgnoreCase("Edit") || prefManager.getEditMode().equalsIgnoreCase("Create")) {
                         selectedNodeID = kmlPlacemark.getExtendedData("NodeId");
                         nodeIdX = kmlPlacemark.getExtendedData("X");
                         if (nodeIdX == null || nodeIdX.trim().isEmpty()) {
@@ -15532,7 +15497,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                             sectionData.addProperty("FromNodeID", parts[0]);
                             sectionData.addProperty("ToNodeID", newNodeId);
                         }
-                        if (!isSxstMode) {
+                        if (!prefManager.getEditMode().equalsIgnoreCase("SXST") || !prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
                             sectionData.addProperty("CYMDBNET", prefManager.getDBName());
                         }
                         sectionData.add("X", xArray);
@@ -15610,7 +15575,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                             sectionData.addProperty("FromNodeID", fromNodeId);
                             sectionData.addProperty("ToNodeID", newNodeId);
                         }
-                        if (!isSxstMode) {
+                        if (!prefManager.getEditMode().equalsIgnoreCase("SXST") || !prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
                             sectionData.addProperty("CYMDBNET", prefManager.getDBName());
                         }
                         sectionData.add("X", xArray);
@@ -15660,14 +15625,20 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
             if (triggerApi && dataArray.size() > 0) {
                 JsonObject root = new JsonObject();
                 root.add("Data", dataArray);
-                if (isSxstMode) {
+                if (prefManager.getEditMode().equalsIgnoreCase("SXST") || prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
                     root.addProperty("id", currentSxstId);
                 }
                 progressBarLayout.setProcessText("Updating Connected Node...");
                 progressBarLayout.setVisibility(VISIBLE);
                 Retrofit retrofit = RetrofitClient.getClient(MapActivity.this);
                 ApiInterface apiInterface = retrofit.create(ApiInterface.class);
-                Call<JsonObject> call = apiInterface.getNetworkData(isSxstMode ? "SXST/ssxt_NewConnectionData/" : "NewConnectionData/", root);
+                Call<JsonObject> call;
+                if (prefManager.getEditMode().equalsIgnoreCase("SXST") || prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
+                    call = apiInterface.getNetworkData("SXST/ssxt_NewConnectionData/", root);
+                } else {
+                    call = apiInterface.getNetworkData("NewConnectionData/", root);
+                }
+
                 call.enqueue(new Callback<JsonObject>() {
                     @Override
                     public void onResponse(@NonNull Call<JsonObject> call, @NonNull Response<JsonObject> response) {
@@ -15998,7 +15969,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                         sectionData.addProperty("FromNodeID", fromNodeId);
                         sectionData.addProperty("ToNodeID", newNodeId);
                     }
-                    if (!isSxstMode) {
+                    if (!prefManager.getEditMode().equalsIgnoreCase("SXST") || !prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
                         sectionData.addProperty("CYMDBNET", prefManager.getDBName());
                     }
                     sectionData.add("X", xArray);
@@ -16041,7 +16012,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                 sectionData.addProperty("NetworkId", Objects.toString(nodePlacemark.getExtendedData("NetworkId"), ""));
                 sectionData.addProperty("FromNodeID", Objects.toString(nodePlacemark.getExtendedData("FromNodeId"), nodeId));
                 sectionData.addProperty("ToNodeID", Objects.toString(nodePlacemark.getExtendedData("ToNodeId"), nodeId));
-                if (!isSxstMode) {
+                if (!prefManager.getEditMode().equalsIgnoreCase("SXST") || !prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
                     sectionData.addProperty("CYMDBNET", prefManager.getDBName());
                 }
                 JsonArray xArray = new JsonArray();
@@ -16073,14 +16044,19 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
             if (triggerApi && dataArray.size() > 0) {
                 JsonObject root = new JsonObject();
                 root.add("Data", dataArray);
-                if (isSxstMode) {
+                if (prefManager.getEditMode().equalsIgnoreCase("SXST") || prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
                     root.addProperty("id", currentSxstId);
                 }
                 progressBarLayout.setProcessText("Updating Connected Node...");
                 progressBarLayout.setVisibility(VISIBLE);
                 Retrofit retrofit = RetrofitClient.getClient(MapActivity.this);
                 ApiInterface apiInterface = retrofit.create(ApiInterface.class);
-                Call<JsonObject> call = apiInterface.getNetworkData(isSxstMode ? "SXST/ssxt_NewConnectionData/" : "NewConnectionData/", root);
+                Call<JsonObject> call;
+                if (prefManager.getEditMode().equalsIgnoreCase("SXST") || prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
+                    call = apiInterface.getNetworkData("SXST/ssxt_NewConnectionData/", root);
+                } else {
+                    call = apiInterface.getNetworkData("NewConnectionData/", root);
+                }
                 call.enqueue(new Callback<JsonObject>() {
                     @Override
                     public void onResponse(@NonNull Call<JsonObject> call, @NonNull Response<JsonObject> response) {
@@ -16130,7 +16106,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
             binding.btnConventional.setOnClickListener(v -> {
                 shortCircuit = new ShortCircuit(MapActivity.this);
                 Bundle bundle = new Bundle();
-                ArrayList<String> networkList = isSxstMode ? ResponseDataUtils.NetworkList : intent.getStringArrayListExtra("NetworkId");
+                ArrayList<String> networkList = prefManager.getEditMode().equalsIgnoreCase("SXST") || prefManager.getEditMode().equalsIgnoreCase("NSC_SXST") ? ResponseDataUtils.NetworkList : intent.getStringArrayListExtra("NetworkId");
                 bundle.putStringArrayList("Network", networkList);
                 bundle.putString("Index", "1");
                 bundle.putString("NodeId", nodeID);
@@ -16197,17 +16173,17 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                 binding.saveBtn.setText("Create");
                 binding.saveBtn.setVisibility(VISIBLE);
                 binding.viewBtn.setVisibility(GONE);
-                binding.cancelBtn.setVisibility(GONE);
+                binding.editBtn.setVisibility(GONE);
             } else if ("View".equalsIgnoreCase(Mode)) {
                 binding.viewBtn.setText("View");
-                binding.saveBtn.setVisibility(GONE);
                 binding.viewBtn.setVisibility(VISIBLE);
-                binding.cancelBtn.setVisibility(GONE);
+                binding.saveBtn.setVisibility(GONE);
+                binding.editBtn.setVisibility(GONE);
             } else if ("Edit".equalsIgnoreCase(Mode)) {
-                binding.viewBtn.setText("View");
+                binding.editBtn.setText("Edit");
+                binding.editBtn.setVisibility(VISIBLE);
                 binding.saveBtn.setVisibility(GONE);
-                binding.viewBtn.setVisibility(VISIBLE);
-                binding.cancelBtn.setVisibility(GONE);
+                binding.viewBtn.setVisibility(GONE);
             }
 
             binding.saveBtn.setOnClickListener(v -> {
@@ -16288,6 +16264,13 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                 startActivity(scenarioListIntent);
             });
 
+            binding.editBtn.setOnClickListener(v -> {
+                Intent scenarioListIntent = new Intent(MapActivity.this, SXSTListActivity.class);
+                scenarioListIntent.putExtra("ShowScenarioList", true);
+                scenarioListIntent.putExtra("Mode", Mode);
+                startActivity(scenarioListIntent);
+            });
+
         }
 
         private void setupWindowAttributes() {
@@ -16326,13 +16309,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
         }
     }
 
-    private void createSXST() {
-
-
-    }
-
     private void CreateSXST(String applicationId, String feederID, String dtrId, String poleNo, double locationX, double locationY, double consumerDemand, String fileName, TextInputEditText fileNameEdt) {
-        Log.d("CreateSXST: ", "ApiCalling...");
         createSxStDialog.dismiss();
         progressBarLayout.setProcessText("Create SXST File...");
         progressBarLayout.setVisibility(VISIBLE);

@@ -261,7 +261,7 @@
             android:paddingTop="8dp">
 
             <com.google.android.material.button.MaterialButton
-                android:id="@+id/cancel_btn"
+                android:id="@+id/edit_btn"
                 style="@style/Widget.MaterialComponents.Button.TextButton"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
@@ -269,7 +269,7 @@
                 android:layout_weight="1"
                 android:maxLines="1"
                 android:minHeight="48dp"
-                android:text="Cancel"
+                android:text="Edit"
                 android:textAllCaps="false"
                 android:textColor="@color/white"
                 android:backgroundTint="@color/yellow"
