@@ -62,10 +62,6 @@ public class OverheadFragment extends Fragment {
     private String[] overHeadIdList;
     private String currentLineId;
     private String currentDeviceType;
-    private boolean isSxstDevice;
-    private String sxstId;
-    private String applicationId;
-    private String fileName;
 
     private ProgressBarLayout progressBarLayout;
 
@@ -78,10 +74,6 @@ public class OverheadFragment extends Fragment {
         this.deviceNumber = deviceNumber;
         this.deviceType = deviceType;
         this.currentDeviceType = deviceType;
-        this.isSxstDevice = isSxstDevice;
-        this.sxstId = sxstId;
-        this.applicationId = applicationId;
-        this.fileName = fileName;
     }
 
     @Override
@@ -105,7 +97,7 @@ public class OverheadFragment extends Fragment {
         binding.cableBtn.setText("OverHead");
         binding.nodeBtn.setBackground(mainContext.getDrawable(R.drawable.background_layout));
         binding.nodeBtn.setTextColor(mainContext.getColor(R.color.white));
-        if (isSxstDevice) {
+        if (prefManager.getEditMode().equalsIgnoreCase("SXST")||prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
             binding.headerLayout.setVisibility(View.GONE);
             binding.sectionIdEdt.setVisibility(View.GONE);
             View parentSectionId = (View) binding.sectionIdEdt.getParent();
@@ -175,7 +167,7 @@ public class OverheadFragment extends Fragment {
 
         if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(mainContext)) {
             getOverheadInfo();
-            if (("NSC".equalsIgnoreCase(prefManager.getEditMode())) || isSxstDevice) {
+            if (("NSC".equalsIgnoreCase(prefManager.getEditMode())) || prefManager.getEditMode().equalsIgnoreCase("SXST")||prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
                 getEquipment("Overhead", voltage);
             }
         } else {
@@ -218,7 +210,7 @@ public class OverheadFragment extends Fragment {
             binding.nodeBtn.setTextColor(mainContext.getColor(R.color.black));
         });
 
-        if (("NSC".equalsIgnoreCase(prefManager.getEditMode())) || isSxstDevice) {
+        if (("NSC".equalsIgnoreCase(prefManager.getEditMode())) || prefManager.getEditMode().equalsIgnoreCase("SXST")||prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
             binding.aChkBox.setClickable(true);
             binding.bChkBox.setClickable(true);
             binding.cChkBox.setClickable(true);
@@ -255,7 +247,7 @@ public class OverheadFragment extends Fragment {
                 deviceType = selectedType.equals("Overhead") ? "2" : "23";
             }
             currentLineId = null;
-            if (("NSC".equalsIgnoreCase(prefManager.getEditMode())) || isSxstDevice) {
+            if (("NSC".equalsIgnoreCase(prefManager.getEditMode())) || prefManager.getEditMode().equalsIgnoreCase("SXST")||prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
                 getEquipment(selectedType, voltage);
             }
         });
@@ -269,18 +261,21 @@ public class OverheadFragment extends Fragment {
         jsonObject.addProperty("DeviceNumber", deviceNumber);
         jsonObject.addProperty("DeviceType", deviceType);
         jsonObject.addProperty("UserType", prefManager.getUserType());
-        if (prefManager.getEditMode().equalsIgnoreCase("SXST")) {
+        if (prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
             jsonObject.addProperty("type", "ssxt");
             jsonObject.addProperty("application_id", prefManager.getApplicationID());
             jsonObject.addProperty("filename", prefManager.getFileName());
-        }  else {
+        } else if (prefManager.getEditMode().equalsIgnoreCase("SXST")) {
+            jsonObject.addProperty("type", "ssxt");
+            jsonObject.addProperty("id", prefManager.getApplicationID());
+        } else {
             jsonObject.addProperty("CYMDBNET", prefManager.getDBName());
         }
         ApiInterface apiInterface = RetrofitClient.getClient(mainContext).create(ApiInterface.class);
         Call<Overhead> call;
-        if (prefManager.getEditMode().equalsIgnoreCase("SXST")){
+        if (prefManager.getEditMode().equalsIgnoreCase("SXST")||prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")){
             call = apiInterface.getSXSTOverheadData(jsonObject);
-        }else {
+        } else {
             call = apiInterface.getOverheadData(jsonObject);
         }
         call.enqueue(new Callback<Overhead>() {
@@ -470,21 +465,30 @@ public class OverheadFragment extends Fragment {
         String apiSubtype = "Overhead".equals(subtype) ? "OverheadLine" : subtype;
         binding.idTv.setText("Cable".equals(subtype) ? "Cable Id" : "Line Id");
         JsonObject jsonObject = new JsonObject();
-        if (prefManager.getEditMode().equalsIgnoreCase("SXST")) {
-            jsonObject.addProperty("Type", "Equipment");
-            jsonObject.addProperty("Subtype", "Breaker");
+        if (prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
+            jsonObject.addProperty("Type", "Voltage");
+            jsonObject.addProperty("Subtype", apiSubtype);
             jsonObject.addProperty("UserType", prefManager.getUserType());
             jsonObject.addProperty("application_id", prefManager.getApplicationID());
             jsonObject.addProperty("filename", prefManager.getFileName());
-        } else {
-            jsonObject.addProperty("Type", "Equipment");
-            jsonObject.addProperty("Subtype", "Breaker");
+        } else if (prefManager.getEditMode().equalsIgnoreCase("SXST")) {
+            jsonObject.addProperty("NetworkId", networkId);
+            jsonObject.addProperty("Type", "Voltage");
+            jsonObject.addProperty("Subtype", apiSubtype);
+            jsonObject.addProperty("Voltage", voltage);
             jsonObject.addProperty("UserType", prefManager.getUserType());
-            jsonObject.addProperty("UploadId", sxstId);
+            jsonObject.addProperty("UploadId", prefManager.getApplicationID());
+        } else {
+            jsonObject.addProperty("NetworkId", networkId);
+            jsonObject.addProperty("Type", "Voltage");
+            jsonObject.addProperty("Voltage", voltage);
+            jsonObject.addProperty("Subtype", apiSubtype);
+            jsonObject.addProperty("UserType", prefManager.getUserType());
+            jsonObject.addProperty("CYMDBNET", prefManager.getDBName());
         }
         ApiInterface apiInterface = RetrofitClient.getClient(mainContext).create(ApiInterface.class);
         Call<EquipmentModel> call;
-        if (prefManager.getEditMode().equalsIgnoreCase("SXST")){
+        if (prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")||prefManager.getEditMode().equalsIgnoreCase("SXST")){
             call = apiInterface.getEquipmentDataSXST(jsonObject);
         }else {
             call = apiInterface.getEquipmentData(jsonObject);
@@ -625,7 +629,7 @@ public class OverheadFragment extends Fragment {
             final String finalLengthValue = lengthValue;
             final String finalId = id;
             if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(mainContext)) {
-                if ("NSC".equalsIgnoreCase(prefManager.getEditMode()) || isSxstDevice) {
+                if ("NSC".equalsIgnoreCase(prefManager.getEditMode()) || prefManager.getEditMode().equalsIgnoreCase("SXST")||prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
                     if (isTypeChanged) {
                         updateLineType(finalId, finalNewDeviceType, deviceNumber, cymdbnet, statusCode, binding.sectionIdEdt.getText().toString(), "1", "1", finalLengthValue);
                     } else {
@@ -676,13 +680,21 @@ public class OverheadFragment extends Fragment {
         dataArray.add(deviceObject);
         JsonObject obj = new JsonObject();
         obj.add("Data", dataArray);
-        if (isSxstDevice) {
-            obj.addProperty("id", sxstId);
+        if (prefManager.getEditMode().equalsIgnoreCase("SXST")) {
+            obj.addProperty("id", prefManager.getApplicationID());
+        } else if (prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
+            obj.addProperty("application_id", prefManager.getApplicationID());
+            obj.addProperty("filename", prefManager.getFileName());
         } else {
             deviceObject.addProperty("CYMDBNET", cymdbnet);
         }
         ApiInterface apiInterface = RetrofitClient.getClient(mainContext).create(ApiInterface.class);
-        Call<UpdateDeviceModel> call = isSxstDevice ? apiInterface.getSXSTDeviceUpdate(obj) : apiInterface.deviceUpdate(obj);
+        Call<UpdateDeviceModel> call;
+        if (prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")||prefManager.getEditMode().equalsIgnoreCase("SXST")){
+            call = apiInterface.getSXSTDeviceUpdate(obj);
+        } else {
+            call = apiInterface.deviceUpdate(obj);
+        }
         call.enqueue(new Callback<UpdateDeviceModel>() {
             @Override
             public void onResponse(@NonNull Call<UpdateDeviceModel> call, @NonNull Response<UpdateDeviceModel> response) {
@@ -747,7 +759,7 @@ public class OverheadFragment extends Fragment {
         jsonObject1.addProperty("DeviceNumber", deviceNumber);
         jsonObject1.addProperty("DeviceType", deviceType);
 
-        if (isSxstDevice) {
+        if (prefManager.getEditMode().equalsIgnoreCase("SXST")||prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
             jsonObject1.addProperty("EquipmentID", eqp);
             jsonObject1.addProperty("Status", status);
             jsonObject1.addProperty("ClosedPhase", phase);
@@ -775,18 +787,21 @@ public class OverheadFragment extends Fragment {
         JsonObject jsonObject2 = new JsonObject();
         jsonObject2.add("Data", jsonArray1);
 
-        if (isSxstDevice) {
-            try {
-                jsonObject2.addProperty("id", Integer.parseInt(sxstId));
-            } catch (Exception e) {
-                jsonObject2.addProperty("id", sxstId);
-            }
+        if (prefManager.getEditMode().equalsIgnoreCase("SXST")) {
+            jsonObject2.addProperty("id", prefManager.getApplicationID());
+        } else if (prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
+            jsonObject2.addProperty("application_id", prefManager.getApplicationID());
+            jsonObject2.addProperty("filename", prefManager.getFileName());
         }
 
         Retrofit retrofit = RetrofitClient.getClient(mainContext);
         ApiInterface apiInterface = retrofit.create(ApiInterface.class);
-        Call<UpdateDeviceModel> call = isSxstDevice ? apiInterface.getSXSTDeviceUpdate(jsonObject2) : apiInterface.deviceUpdate(jsonObject2);
-        call.enqueue(new Callback<UpdateDeviceModel>() {
+        Call<UpdateDeviceModel> call;
+        if (prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")||prefManager.getEditMode().equalsIgnoreCase("SXST")){
+            call = apiInterface.getSXSTDeviceUpdate(jsonObject2);
+        } else {
+            call = apiInterface.deviceUpdate(jsonObject2);
+        }        call.enqueue(new Callback<UpdateDeviceModel>() {
             @Override
             public void onResponse(@NonNull Call<UpdateDeviceModel> call, @NonNull Response<UpdateDeviceModel> response) {
                 progressBarLayout.setVisibility(View.GONE);

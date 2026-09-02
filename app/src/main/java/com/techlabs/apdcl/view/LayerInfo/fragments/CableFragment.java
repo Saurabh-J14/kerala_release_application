@@ -62,12 +62,8 @@ public class CableFragment extends Fragment {
     private String[] cableIdList;
     private String currentLineId;
     private String currentDeviceType;
-    private boolean isSxstDevice;
-    private String sxstId;
-    private String applicationId;
-    private String fileName;
     private ProgressBarLayout progressBarLayout;
-    public CableFragment(Context context, CableMoreInfoDialog dialog, String networkId, String voltage, String deviceNumber, String deviceType, boolean isSxstDevice, String sxstId, String applicationId, String fileName) {
+    public CableFragment(Context context, CableMoreInfoDialog dialog, String networkId, String voltage, String deviceNumber, String deviceType) {
         this.mainContext = context;
         this.dialog = dialog;
         this.sectionCallBack = dialog;
@@ -76,10 +72,6 @@ public class CableFragment extends Fragment {
         this.deviceNumber = deviceNumber;
         this.deviceType = deviceType;
         this.currentDeviceType = deviceType;
-        this.isSxstDevice = isSxstDevice;
-        this.sxstId = sxstId;
-        this.applicationId = applicationId;
-        this.fileName = fileName;
     }
 
     @Override
@@ -103,7 +95,7 @@ public class CableFragment extends Fragment {
         progressBarLayout.startAnimation(200);
         progressBarLayout.setVisibility(View.GONE);
 
-        if (prefManager.getEditMode().equalsIgnoreCase("SXST")) {
+        if (prefManager.getEditMode().equalsIgnoreCase("SXST")||prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
             binding.headerLayout.setVisibility(View.GONE);
             binding.sectionIdEdt.setVisibility(View.GONE);
             View parentSectionId = (View) binding.sectionIdEdt.getParent();
@@ -195,7 +187,7 @@ public class CableFragment extends Fragment {
             binding.nodeBtn.setTextColor(mainContext.getColor(R.color.black));
         });
 
-        if (("NSC".equalsIgnoreCase(prefManager.getEditMode())) || prefManager.getEditMode().equalsIgnoreCase("SXST")) {
+        if (("NSC".equalsIgnoreCase(prefManager.getEditMode())) || prefManager.getEditMode().equalsIgnoreCase("SXST")|| prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
             binding.SpinnerTvType.setEnabled(true);
             binding.statusSpinnersBar.setEnabled(true);
             binding.cableIdSpinnerBar.setEnabled(true);
@@ -267,9 +259,7 @@ public class CableFragment extends Fragment {
             jsonObject.addProperty("filename", prefManager.getFileName());
         } else if (prefManager.getEditMode().equalsIgnoreCase("SXST")) {
             jsonObject.addProperty("type", "ssxt");
-            if (sxstId != null && !sxstId.isEmpty()) {
-                jsonObject.addProperty("id", sxstId);
-            }
+            jsonObject.addProperty("id", prefManager.getApplicationID());
         } else {
             jsonObject.addProperty("CYMDBNET", prefManager.getDBName());
         }
@@ -496,7 +486,7 @@ public class CableFragment extends Fragment {
         JsonObject jsonObject = new JsonObject();
         if (prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
             jsonObject.addProperty("Type", "Equipment");
-            jsonObject.addProperty("Subtype", "Cable");
+            jsonObject.addProperty("Subtype", apiSubtype);
             jsonObject.addProperty("UserType", prefManager.getUserType());
             jsonObject.addProperty("application_id", prefManager.getApplicationID());
             jsonObject.addProperty("filename", prefManager.getFileName());
@@ -506,12 +496,14 @@ public class CableFragment extends Fragment {
             jsonObject.addProperty("Subtype", apiSubtype);
             jsonObject.addProperty("Voltage", voltage);
             jsonObject.addProperty("UserType", prefManager.getUserType());
-            jsonObject.addProperty("UploadId", sxstId);
+            jsonObject.addProperty("UploadId", prefManager.getApplicationID());
         } else {
-            jsonObject.addProperty("Type", "Equipment");
-            jsonObject.addProperty("Subtype", "Cable");
+            jsonObject.addProperty("NetworkId", networkId);
+            jsonObject.addProperty("Type", "Voltage");
+            jsonObject.addProperty("Voltage", voltage);
+            jsonObject.addProperty("Subtype", apiSubtype);
             jsonObject.addProperty("UserType", prefManager.getUserType());
-            jsonObject.addProperty("UploadId", sxstId);
+            jsonObject.addProperty("CYMDBNET", prefManager.getDBName());
         }
         ApiInterface apiInterface = RetrofitClient.getClient(mainContext).create(ApiInterface.class);
         Call<EquipmentModel> call;
@@ -668,7 +660,7 @@ public class CableFragment extends Fragment {
                 lottieAnimationView.playAnimation();
                 retryBtn.setOnClickListener(view1 -> {
                     if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(mainContext)) {
-                        if ("NSC".equalsIgnoreCase(prefManager.getEditMode())) {
+                        if ("NSC".equalsIgnoreCase(prefManager.getEditMode()) || prefManager.getEditMode().equalsIgnoreCase("SXST")||prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
                             updateDevice(networkId, deviceType, deviceNumber, finalId, statusCode, cymdbnet);
                         }
                         netErrorDialog.dismiss();
@@ -699,7 +691,7 @@ public class CableFragment extends Fragment {
         JsonObject obj = new JsonObject();
         obj.add("Data", dataArray);
         if (prefManager.getEditMode().equalsIgnoreCase("SXST")) {
-            obj.addProperty("id", sxstId);
+            obj.addProperty("id", prefManager.getApplicationID());
         } else if (prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
             obj.addProperty("application_id", prefManager.getApplicationID());
             obj.addProperty("filename", prefManager.getFileName());
@@ -806,11 +798,7 @@ public class CableFragment extends Fragment {
         jsonObject2.add("Data", jsonArray1);
 
         if (prefManager.getEditMode().equalsIgnoreCase("SXST")) {
-            try {
-                jsonObject2.addProperty("id", Integer.parseInt(sxstId));
-            } catch (Exception e) {
-                jsonObject2.addProperty("id", sxstId);
-            }
+            jsonObject2.addProperty("id", prefManager.getApplicationID());
         } else if (prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
             jsonObject2.addProperty("application_id", prefManager.getApplicationID());
             jsonObject2.addProperty("filename", prefManager.getFileName());

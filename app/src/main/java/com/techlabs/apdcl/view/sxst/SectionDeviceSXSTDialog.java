@@ -404,7 +404,7 @@ public class SectionDeviceSXSTDialog extends Dialog {
                                 if (adapter.getItemCount() < 3 && !Objects.equals(adapter.getPageTitle(tabPosition), "Transformer")) {
                                     menuItem.setChecked(!menuItem.isChecked());
 
-                                    TransformerDialogFragment transformerDialogFragment = new TransformerDialogFragment(networkId, 0, voltage, uploadId, applicationId, fileName);
+                                    TransformerDialogFragment transformerDialogFragment = new TransformerDialogFragment(networkId, 0, voltage);
                                     adapter.addFragment(transformerDialogFragment, "Transformer");
                                     binding.viewPager.setAdapter(adapter);
                                     viewPager.requestLayout();
@@ -415,7 +415,7 @@ public class SectionDeviceSXSTDialog extends Dialog {
                                 if (adapter.getItemCount() < 1) {
                                     menuItem.setChecked(!menuItem.isChecked());
 
-                                    TransformerDialogFragment transformerDialogFragment = new TransformerDialogFragment(networkId, -1, voltage, uploadId, applicationId, fileName);
+                                    TransformerDialogFragment transformerDialogFragment = new TransformerDialogFragment(networkId, -1, voltage);
                                     adapter.addFragment(transformerDialogFragment, "Transformer");
                                     binding.viewPager.setAdapter(adapter);
                                     viewPager.requestLayout();
