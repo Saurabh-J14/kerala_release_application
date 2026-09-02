@@ -103,7 +103,7 @@ public class CableFragment extends Fragment {
         progressBarLayout.startAnimation(200);
         progressBarLayout.setVisibility(View.GONE);
 
-        if (isSxstDevice) {
+        if (prefManager.getEditMode().equalsIgnoreCase("SXST")) {
             binding.headerLayout.setVisibility(View.GONE);
             binding.sectionIdEdt.setVisibility(View.GONE);
             View parentSectionId = (View) binding.sectionIdEdt.getParent();
@@ -151,7 +151,7 @@ public class CableFragment extends Fragment {
 
         if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(mainContext)) {
             getCableInfo();
-            if (("NSC".equalsIgnoreCase(prefManager.getEditMode())) || isSxstDevice) {
+            if (("NSC".equalsIgnoreCase(prefManager.getEditMode())) || prefManager.getEditMode().equalsIgnoreCase("NSC_SXST") || prefManager.getEditMode().equalsIgnoreCase("SXST")) {
                 getEquipment("Cable", voltage);
             }
         } else {
@@ -166,6 +166,9 @@ public class CableFragment extends Fragment {
                 @Override
                 public void onClick(View view) {
                     getCableInfo();
+                    if (("NSC".equalsIgnoreCase(prefManager.getEditMode())) || prefManager.getEditMode().equalsIgnoreCase("NSC_SXST") || prefManager.getEditMode().equalsIgnoreCase("SXST")) {
+                        getEquipment("Cable", voltage);
+                    }
                     errorDialog.dismiss();
                 }
             });
@@ -192,7 +195,7 @@ public class CableFragment extends Fragment {
             binding.nodeBtn.setTextColor(mainContext.getColor(R.color.black));
         });
 
-        if (("NSC".equalsIgnoreCase(prefManager.getEditMode())) || isSxstDevice) {
+        if (("NSC".equalsIgnoreCase(prefManager.getEditMode())) || prefManager.getEditMode().equalsIgnoreCase("SXST")) {
             binding.SpinnerTvType.setEnabled(true);
             binding.statusSpinnersBar.setEnabled(true);
             binding.cableIdSpinnerBar.setEnabled(true);
@@ -244,7 +247,7 @@ public class CableFragment extends Fragment {
                 deviceType = selectedType.equals("Overhead") ? "2" : "23";
             }
             currentLineId = null;
-            if (("NSC".equalsIgnoreCase(prefManager.getEditMode())) || isSxstDevice) {
+            if (("NSC".equalsIgnoreCase(prefManager.getEditMode())) || prefManager.getEditMode().equalsIgnoreCase("NSC_SXST") || prefManager.getEditMode().equalsIgnoreCase("SXST")) {
                 getEquipment(selectedType, voltage);
             }
         });
@@ -258,18 +261,23 @@ public class CableFragment extends Fragment {
         jsonObject.addProperty("DeviceNumber", deviceNumber);
         jsonObject.addProperty("DeviceType", deviceType);
         jsonObject.addProperty("UserType", prefManager.getUserType());
-        if (prefManager.getEditMode().equalsIgnoreCase("SXST")) {
+        if (prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
             jsonObject.addProperty("type", "ssxt");
             jsonObject.addProperty("application_id", prefManager.getApplicationID());
             jsonObject.addProperty("filename", prefManager.getFileName());
+        } else if (prefManager.getEditMode().equalsIgnoreCase("SXST")) {
+            jsonObject.addProperty("type", "ssxt");
+            if (sxstId != null && !sxstId.isEmpty()) {
+                jsonObject.addProperty("id", sxstId);
+            }
         } else {
             jsonObject.addProperty("CYMDBNET", prefManager.getDBName());
         }
         ApiInterface apiInterface = RetrofitClient.getClient(mainContext).create(ApiInterface.class);
         Call<Cable> call;
-        if (prefManager.getEditMode().equalsIgnoreCase("SXST")){
+        if (prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")||prefManager.getEditMode().equalsIgnoreCase("SXST")){
             call = apiInterface.getSXSTCableData(jsonObject);
-        }else {
+        } else {
             call = apiInterface.getCableData(jsonObject);
         }        call.enqueue(new Callback<Cable>() {
             @SuppressLint("SetTextI18n")
@@ -486,23 +494,30 @@ public class CableFragment extends Fragment {
         String apiSubtype = "Overhead".equals(subtype) ? "OverheadLine" : subtype;
         binding.eupID.setText(subtype.equals("Cable") ? "Cable ID" : "Line ID");
         JsonObject jsonObject = new JsonObject();
-        if (prefManager.getEditMode().equalsIgnoreCase("SXST")) {
+        if (prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
             jsonObject.addProperty("Type", "Equipment");
-            jsonObject.addProperty("Subtype", "Breaker");
+            jsonObject.addProperty("Subtype", "Cable");
             jsonObject.addProperty("UserType", prefManager.getUserType());
             jsonObject.addProperty("application_id", prefManager.getApplicationID());
             jsonObject.addProperty("filename", prefManager.getFileName());
+        } else if (prefManager.getEditMode().equalsIgnoreCase("SXST")) {
+            jsonObject.addProperty("NetworkId", networkId);
+            jsonObject.addProperty("Type", "Voltage");
+            jsonObject.addProperty("Subtype", apiSubtype);
+            jsonObject.addProperty("Voltage", voltage);
+            jsonObject.addProperty("UserType", prefManager.getUserType());
+            jsonObject.addProperty("UploadId", sxstId);
         } else {
             jsonObject.addProperty("Type", "Equipment");
-            jsonObject.addProperty("Subtype", "Breaker");
+            jsonObject.addProperty("Subtype", "Cable");
             jsonObject.addProperty("UserType", prefManager.getUserType());
             jsonObject.addProperty("UploadId", sxstId);
         }
         ApiInterface apiInterface = RetrofitClient.getClient(mainContext).create(ApiInterface.class);
         Call<EquipmentModel> call;
-        if (prefManager.getEditMode().equalsIgnoreCase("SXST")){
+        if (prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")||prefManager.getEditMode().equalsIgnoreCase("SXST")){
             call = apiInterface.getEquipmentDataSXST(jsonObject);
-        }else {
+        } else {
             call = apiInterface.getEquipmentData(jsonObject);
         }
         call.enqueue(new Callback<EquipmentModel>() {
@@ -636,7 +651,7 @@ public class CableFragment extends Fragment {
 
             final String finalId = id;
             if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(mainContext)) {
-                if ("NSC".equalsIgnoreCase(prefManager.getEditMode()) || isSxstDevice) {
+                if ("NSC".equalsIgnoreCase(prefManager.getEditMode()) || prefManager.getEditMode().equalsIgnoreCase("SXST")|| prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
                     if (isTypeChanged) {
                         updateLineType(finalId, newDeviceType, deviceNumber, cymdbnet, statusCode, binding.sectionIdEdt.getText().toString(), phase, "1", lengthValue);
                     } else {
@@ -683,13 +698,21 @@ public class CableFragment extends Fragment {
         dataArray.add(deviceObject);
         JsonObject obj = new JsonObject();
         obj.add("Data", dataArray);
-        if (isSxstDevice) {
+        if (prefManager.getEditMode().equalsIgnoreCase("SXST")) {
             obj.addProperty("id", sxstId);
+        } else if (prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
+            obj.addProperty("application_id", prefManager.getApplicationID());
+            obj.addProperty("filename", prefManager.getFileName());
         } else {
             deviceObject.addProperty("CYMDBNET", cymdbnet);
         }
         ApiInterface apiInterface = RetrofitClient.getClient(mainContext).create(ApiInterface.class);
-        Call<UpdateDeviceModel> call = isSxstDevice ? apiInterface.getSXSTDeviceUpdate(obj) : apiInterface.deviceUpdate(obj);
+        Call<UpdateDeviceModel> call;
+        if (prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")||prefManager.getEditMode().equalsIgnoreCase("SXST")){
+            call = apiInterface.getSXSTDeviceUpdate(obj);
+        } else {
+            call = apiInterface.deviceUpdate(obj);
+        }
         call.enqueue(new Callback<UpdateDeviceModel>() {
             @Override
             public void onResponse(@NonNull Call<UpdateDeviceModel> call, @NonNull Response<UpdateDeviceModel> response) {
@@ -754,7 +777,7 @@ public class CableFragment extends Fragment {
         jsonObject1.addProperty("DeviceNumber", deviceNumber);
         jsonObject1.addProperty("DeviceType", deviceType);
 
-        if (isSxstDevice) {
+        if (prefManager.getEditMode().equalsIgnoreCase("SXST")||prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
             jsonObject1.addProperty("EquipmentID", eqp);
             jsonObject1.addProperty("Status", status);
             jsonObject1.addProperty("ClosedPhase", phase);
@@ -782,17 +805,25 @@ public class CableFragment extends Fragment {
         JsonObject jsonObject2 = new JsonObject();
         jsonObject2.add("Data", jsonArray1);
 
-        if (isSxstDevice) {
+        if (prefManager.getEditMode().equalsIgnoreCase("SXST")) {
             try {
                 jsonObject2.addProperty("id", Integer.parseInt(sxstId));
             } catch (Exception e) {
                 jsonObject2.addProperty("id", sxstId);
             }
+        } else if (prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
+            jsonObject2.addProperty("application_id", prefManager.getApplicationID());
+            jsonObject2.addProperty("filename", prefManager.getFileName());
         }
 
         Retrofit retrofit = RetrofitClient.getClient(mainContext);
         ApiInterface apiInterface = retrofit.create(ApiInterface.class);
-        Call<UpdateDeviceModel> call = isSxstDevice ? apiInterface.getSXSTDeviceUpdate(jsonObject2) : apiInterface.deviceUpdate(jsonObject2);
+        Call<UpdateDeviceModel> call;
+        if (prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")||prefManager.getEditMode().equalsIgnoreCase("SXST")){
+            call = apiInterface.getSXSTDeviceUpdate(jsonObject2);
+        } else {
+            call = apiInterface.deviceUpdate(jsonObject2);
+        }
         call.enqueue(new Callback<UpdateDeviceModel>() {
             @Override
             public void onResponse(@NonNull Call<UpdateDeviceModel> call, @NonNull Response<UpdateDeviceModel> response) {
