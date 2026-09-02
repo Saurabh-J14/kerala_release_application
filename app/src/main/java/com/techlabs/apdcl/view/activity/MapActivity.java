@@ -1534,6 +1534,9 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                 }).show();
             }
         } else if ("Create".equals(Mode) || "View".equals(Mode) || "Edit".equals(Mode)) {
+            binding.deleteBtn.setVisibility(GONE);
+            binding.drawLine.setVisibility(GONE);
+            binding.nodeUpdate.setVisibility(GONE);
             String feederId = intent.getStringExtra("feeder_id");
             String dtrId = intent.getStringExtra("dtr_id");
             String poleNo = intent.getStringExtra("pole_no");
@@ -1543,14 +1546,6 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
             applicationId = intent.getStringExtra("application_id");
             createSxStDialog = new CreateSxStDialog(MapActivity.this, applicationId, feederId, dtrId, poleNo, locationX, locationY, consumerDemand);
             createSxStDialog.show();
-
-           /* binding.scenarioListBtn.setVisibility(VISIBLE);
-            binding.scenarioListBtn.setOnClickListener(v -> {
-                Intent scenarioListIntent = new Intent(MapActivity.this, SXSTListActivity.class);
-                scenarioListIntent.putExtra("ShowScenarioList", true);
-                startActivity(scenarioListIntent);
-            });*/
-
         } else if ("Load".equalsIgnoreCase(Mode) || "LoadEdit".equalsIgnoreCase(Mode)) {
             if (!TextUtils.isEmpty(intent.getStringExtra("WorkId")) && !TextUtils.isEmpty(intent.getStringExtra("FileName"))) {
                 applicationId = intent.getStringExtra("WorkId");
@@ -5056,12 +5051,15 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
             jsonObject.addProperty("UserType", prefManager.getUserType());
             if (prefManager.getEditMode().equalsIgnoreCase("SXST")) {
                 jsonObject.addProperty("UploadId", intent.getStringExtra("ID"));
+            } else if (prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
+                jsonObject.addProperty("application_id", prefManager.getApplicationID());
+                jsonObject.addProperty("filename", prefManager.getFileName());
             } else {
                 jsonObject.addProperty("CYMDBNET", prefManager.getDBName());
             }
             ApiInterface apiInterface = RetrofitClient.getClient(MapActivity.this).create(ApiInterface.class);
             Call<Tracing> call;
-            if (prefManager.getEditMode().equalsIgnoreCase("SXST")) {
+            if (prefManager.getEditMode().equalsIgnoreCase("SXST") || prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
                 call = apiInterface.getSXSTTracingData(jsonObject);
             } else {
                 call = apiInterface.getTracingData(jsonObject);
@@ -5096,7 +5094,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                 }
             });
         } else {
-            Snackbar snack = Snackbar.make(findViewById(android.R.id.content), "Please select any network!", Snackbar.LENGTH_LONG);
+            Snackbar snack = Snackbar.make(findViewById(android.R.id.content), "Please select any network!", Snackbar.LENGTH_SHORT);
             snack.show();
         }
     }
@@ -5113,6 +5111,9 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
             jsonObject.addProperty("UserType", prefManager.getUserType());
             if (prefManager.getEditMode().equalsIgnoreCase("SXST")) {
                 jsonObject.addProperty("UploadId", intent.getStringExtra("ID"));
+            } else if (prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
+                jsonObject.addProperty("application_id", prefManager.getApplicationID());
+                jsonObject.addProperty("filename", prefManager.getFileName());
             } else {
                 jsonObject.addProperty("CYMDBNET", prefManager.getDBName());
             }
