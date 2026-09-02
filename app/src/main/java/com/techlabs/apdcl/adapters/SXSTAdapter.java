@@ -224,7 +224,8 @@ public class SXSTAdapter extends RecyclerView.Adapter<SXSTAdapter.ViewHolder> {
                 intent.putExtra("Type", "SXST");
                 intent.putExtra("ID", item.getId());
                 intent.putExtra("FilePath", item.getFilePath());
-                prefManager.setEditMode("NSC_SXST");
+                prefManager.setEditMode("SXST");
+                prefManager.setApplicationID(item.getId());
                 context.startActivity(intent);
             });
 
