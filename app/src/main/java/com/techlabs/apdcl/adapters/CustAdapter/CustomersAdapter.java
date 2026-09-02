@@ -49,8 +49,6 @@ public class CustomersAdapter extends RecyclerView.Adapter<CustomersAdapter.Pare
     private final Map<String, CustomerCommonData> customerCommonDataMap;
     private final Map<String, List<DisplayItem>> customerChildMap;
     private final Map<String, Boolean> selectedCustomerMap;
-    private final boolean isSxstMode;
-    private final String sxstId;
     private OnCustomer onCustomers;
 
     private static class CustomerCommonData {
@@ -83,14 +81,12 @@ public class CustomersAdapter extends RecyclerView.Adapter<CustomersAdapter.Pare
         }
     }
 
-    public CustomersAdapter(Context mainContext, List<SpotLoad.Output.CustomerData> customerDataList, String deviceNumber, String networkId, boolean isSxstMode, String sxstId) {
+    public CustomersAdapter(Context mainContext, List<SpotLoad.Output.CustomerData> customerDataList, String deviceNumber, String networkId) {
         this.mainContext = mainContext;
         this.prefManager = new PrefManager(mainContext);
         this.deviceNumber = deviceNumber;
         this.networkId = networkId;
         this.customerDataList = customerDataList;
-        this.isSxstMode = isSxstMode;
-        this.sxstId = sxstId;
         this.customerCommonDataMap = new HashMap<>();
         this.customerChildMap = new HashMap<>();
         this.selectedCustomerMap = new HashMap<>();
@@ -140,7 +136,7 @@ public class CustomersAdapter extends RecyclerView.Adapter<CustomersAdapter.Pare
     @Override
     public void onBindViewHolder(@NonNull ParentViewHolder holder, int position) {
         SpotLoad.Output.CustomerData customer = customerDataList.get(position);
-        holder.bindView(customer, isSxstMode, prefManager);
+        holder.bindView(customer, prefManager.getEditMode().equalsIgnoreCase("SXST"), prefManager);
     }
 
     @Override
@@ -289,7 +285,8 @@ public class CustomersAdapter extends RecyclerView.Adapter<CustomersAdapter.Pare
                 if (prefManager.getEditMode().equalsIgnoreCase("SXST")) {
                     jsonObject.addProperty("DeviceNumber", deviceNumber);
                     jsonObject.addProperty("NetworkId", networkId);
-                    //jsonObject.addProperty("id", sxstId);
+                    jsonObject.addProperty("id", prefManager.getApplicationID());
+                } else if (prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
                     jsonObject.addProperty("application_id", prefManager.getApplicationID());
                     jsonObject.addProperty("filename", prefManager.getFileName());
                 } else {
@@ -300,7 +297,7 @@ public class CustomersAdapter extends RecyclerView.Adapter<CustomersAdapter.Pare
                 }
                 ApiInterface apiInterface = RetrofitClient.getClient(mainContext).create(ApiInterface.class);
                 Call call;
-                if (prefManager.getEditMode().equalsIgnoreCase("SXST")){
+                if (prefManager.getEditMode().equalsIgnoreCase("SXST") || prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")){
                     call = apiInterface.deleteSXSTDevice(jsonObject);
                 }else {
                     call = apiInterface.DeleteFeatures(jsonObject);

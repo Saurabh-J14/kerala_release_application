@@ -41,8 +41,6 @@ public class SpotLoadFragment extends Fragment {
     private String voltage;
     private String deviceNumber;
     private String deviceType;
-    private boolean isSxstDevice;
-    private String sxstId;
     private Dialog dialog;
     private List<SpotLoad.Output.CustomerData> customerData = new ArrayList<>();
     private String location;
@@ -50,15 +48,13 @@ public class SpotLoadFragment extends Fragment {
     private String sectionId;
     private String fromNodeId;
 
-    public SpotLoadFragment(Context context, Dialog dialog, String networkId, String voltage, String deviceNumber, String deviceType, boolean isSxstDevice, String sxstId) {
+    public SpotLoadFragment(Context context, Dialog dialog, String networkId, String voltage, String deviceNumber, String deviceType) {
         this.mainContext = context;
         this.dialog = dialog;
         this.networkId = networkId;
         this.voltage = voltage;
         this.deviceNumber = deviceNumber;
         this.deviceType = "SpotLoad".equalsIgnoreCase(deviceType) ? "20" :deviceType;
-        this.isSxstDevice = isSxstDevice;
-        this.sxstId = sxstId;
     }
 
     @Override
@@ -95,7 +91,7 @@ public class SpotLoadFragment extends Fragment {
                         phase = ((UnbalanceMoreInfoDialog) dialog).getPhaseString();
                     }
 
-                    CustomerDetailsDialog customerDetailsDialog = new CustomerDetailsDialog(mainContext, customerData, deviceNumber, location, loadType, sectionId, fromNodeId, networkId, phase, isSxstDevice, sxstId);
+                    CustomerDetailsDialog customerDetailsDialog = new CustomerDetailsDialog(mainContext, customerData, deviceNumber, location, loadType, sectionId, fromNodeId, networkId, phase);
                     customerDetailsDialog.setOnDismissListener(new DialogInterface.OnDismissListener() {
                         @Override
                         public void onDismiss(DialogInterface dialog) {
@@ -127,14 +123,17 @@ public class SpotLoadFragment extends Fragment {
         jsonObject.addProperty("UserType", prefManager.getUserType());
         if (prefManager.getEditMode().equalsIgnoreCase("SXST")) {
             jsonObject.addProperty("type", "ssxt");
+            jsonObject.addProperty("id", prefManager.getApplicationID());
+        } else if (prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
+            jsonObject.addProperty("type", "ssxt");
             jsonObject.addProperty("application_id", prefManager.getApplicationID());
             jsonObject.addProperty("filename", prefManager.getFileName());
-        }else {
+        } else {
             jsonObject.addProperty("CYMDBNET", prefManager.getDBName());
         }
         ApiInterface apiInterface = RetrofitClient.getClient(mainContext).create(ApiInterface.class);
         Call<SpotLoad> call;
-        if (prefManager.getEditMode().equalsIgnoreCase("SXST")){
+        if (prefManager.getEditMode().equalsIgnoreCase("SXST")||prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")){
             call = apiInterface.getSXSTSpotLoadData(jsonObject);
         }else {
             call = apiInterface.getSpotLoadData(jsonObject);

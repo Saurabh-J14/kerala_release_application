@@ -39,9 +39,6 @@ public class TransformerDialogFragment extends Fragment {
     private final String[] locations = {"At FromNode", "At ToNode", "At Middle"};
     private final String[] status = {"Connected", "DisConnected"};
     private final String networkId;
-    private final String uploadId;
-    private final String applicationId;
-    private final String fileName;
     private FragmentTransformerDialogBinding binding;
     private PrefManager prefManager;
     private int location;
@@ -52,20 +49,10 @@ public class TransformerDialogFragment extends Fragment {
         this.isExistingLine = existingLine;
     }
 
-    public TransformerDialogFragment(String networkId, int location, String voltage, String uploadId) {
-        this(networkId, location, voltage, uploadId, null, null);
-    }
-
-    public TransformerDialogFragment(String networkId, int location, String voltage, String uploadId, String applicationId, String fileName) {
+    public TransformerDialogFragment(String networkId, int location, String voltage) {
         this.networkId = networkId;
         this.location = location;
         this.voltage = voltage;
-        this.uploadId = uploadId;
-        this.applicationId = applicationId;
-        this.fileName = fileName;
-        Bundle args = new Bundle();
-        args.putString("UploadId", uploadId);
-        setArguments(args);
     }
 
     @Override
@@ -171,7 +158,7 @@ public class TransformerDialogFragment extends Fragment {
             jsonObject.addProperty("Voltage", getVoltage);
             jsonObject.addProperty("Subtype", transformer);
             jsonObject.addProperty("UserType", prefManager.getUserType());
-            String bundleUploadId = bundle.getString("UploadId", uploadId);
+            String bundleUploadId = bundle.getString("UploadId", prefManager.getApplicationID());
             if (!TextUtils.isEmpty(bundleUploadId)) {
                 jsonObject.addProperty("UploadId", bundleUploadId);
             }
