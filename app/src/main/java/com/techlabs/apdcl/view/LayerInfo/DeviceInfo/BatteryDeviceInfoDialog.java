@@ -40,25 +40,17 @@ public class BatteryDeviceInfoDialog extends Dialog {
     private String voltage;
     private String deviceNumber;
     private String deviceType;
-    private boolean isSxstDevice;
-    private String sxstId;
-    private String applicationId;
-    private String fileName;
     private BatteryDeviceInfoDialogBinding binding;
     private PrefManager prefManager;
     private JsonObject requestObject = new JsonObject();
 
 
-    public BatteryDeviceInfoDialog(@NonNull Context context, String networkId, String deviceNumber, String deviceType, boolean isSxstDevice, String sxstId, String applicationId, String fileName) {
+    public BatteryDeviceInfoDialog(@NonNull Context context, String networkId, String deviceNumber, String deviceType) {
         super(context);
         this.mainContext = context;
         this.networkId = networkId;
         this.deviceNumber = deviceNumber;
         this.deviceType = deviceType;
-        this.isSxstDevice = isSxstDevice;
-        this.sxstId = sxstId;
-        this.applicationId = applicationId;
-        this.fileName = fileName;
     }
 
     @SuppressLint({"SetTextI18n", "UseCompatLoadingForDrawables"})
@@ -171,29 +163,30 @@ public class BatteryDeviceInfoDialog extends Dialog {
         if (resolvedDbName == null) {
             resolvedDbName = "";
         }
-        if (isSxstDevice && !resolvedDbName.isEmpty()) {
+        if (!"NSC".equalsIgnoreCase(prefManager.getEditMode()) && !resolvedDbName.isEmpty()) {
             prefManager.setDBName(resolvedDbName);
         }
         final String dbName = resolvedDbName;
         jsonObject.addProperty("DeviceNumber", deviceNumber);
         jsonObject.addProperty("DeviceType", deviceType);
         jsonObject.addProperty("UserType", prefManager.getUserType());
-        boolean isORM = isSxstDevice;
-        if (isSxstDevice) {
+        if (prefManager.getEditMode().equalsIgnoreCase("SXST")) {
             jsonObject.addProperty("type", "ssxt");
-            if (sxstId != null && !sxstId.isEmpty()) {
-                jsonObject.addProperty("id", sxstId);
-            }
-        } else if (applicationId != null && !applicationId.isEmpty()) {
-            isORM = true;
+            jsonObject.addProperty("id", prefManager.getApplicationID());
+        } else if (prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
             jsonObject.addProperty("type", "ssxt");
-            jsonObject.addProperty("application_id", applicationId);
-            jsonObject.addProperty("filename", fileName);
+            jsonObject.addProperty("application_id", prefManager.getApplicationID());
+            jsonObject.addProperty("filename", prefManager.getFileName());
         } else {
             jsonObject.addProperty("CYMDBNET", dbName);
         }
         ApiInterface apiInterface = RetrofitClient.getClient(mainContext).create(ApiInterface.class);
-        Call<Battery> call = isORM ? apiInterface.getSXSTBatteryData(jsonObject) : apiInterface.getBatteryData(jsonObject);
+        Call<Battery> call;
+        if (prefManager.getEditMode().equalsIgnoreCase("SXST")||prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")){
+            call = apiInterface.getSXSTBatteryData(jsonObject);
+        } else {
+            call = apiInterface.getBatteryData(jsonObject);
+        }
         call.enqueue(new Callback<Battery>() {
             @Override
             public void onResponse(@NonNull Call<Battery> call, @NonNull Response<Battery> response) {
@@ -225,7 +218,16 @@ public class BatteryDeviceInfoDialog extends Dialog {
                         requestObject.addProperty("DeviceNumber", output.getLineDeviceNumber());
                         requestObject.addProperty("DeviceType", output.getDeviceTypeLine().toString());
                         requestObject.addProperty("UserType", prefManager.getUserType());
-                        requestObject.addProperty("CYMDBNET", dbName);
+                        if (prefManager.getEditMode().equalsIgnoreCase("SXST")) {
+                            requestObject.addProperty("type", "ssxt");
+                            requestObject.addProperty("id", prefManager.getApplicationID());
+                        } else if (prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
+                            requestObject.addProperty("type", "ssxt");
+                            requestObject.addProperty("application_id", prefManager.getApplicationID());
+                            requestObject.addProperty("filename", prefManager.getFileName());
+                        } else {
+                            requestObject.addProperty("CYMDBNET", dbName);
+                        }
                     }
 
                     if (output.getSectionId() != null && !output.getSectionId().isEmpty() && !output.getSectionId().equals("null")) {
@@ -365,7 +367,12 @@ public class BatteryDeviceInfoDialog extends Dialog {
         binding.shimmerView.setVisibility(View.VISIBLE);
         binding.shimmerView.startShimmer();
         ApiInterface apiInterface = RetrofitClient.getClient(mainContext).create(ApiInterface.class);
-        Call<Cable> call = apiInterface.getCableData(requestObject);
+        Call<Cable> call;
+        if (prefManager.getEditMode().equalsIgnoreCase("SXST")||prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")){
+            call = apiInterface.getSXSTCableData(requestObject);
+        } else {
+            call = apiInterface.getCableData(requestObject);
+        }
         call.enqueue(new Callback<Cable>() {
             @SuppressLint("SetTextI18n")
             @Override
@@ -537,7 +544,12 @@ public class BatteryDeviceInfoDialog extends Dialog {
         binding.shimmerView.setVisibility(View.VISIBLE);
         binding.shimmerView.startShimmer();
         ApiInterface apiInterface = RetrofitClient.getClient(mainContext).create(ApiInterface.class);
-        Call<Overhead> call = apiInterface.getOverheadData(requestObject);
+        Call<Overhead> call;
+        if (prefManager.getEditMode().equalsIgnoreCase("SXST")||prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")){
+            call = apiInterface.getSXSTOverheadData(requestObject);
+        } else {
+            call = apiInterface.getOverheadData(requestObject);
+        }
         call.enqueue(new Callback<Overhead>() {
             @SuppressLint("SetTextI18n")
             @Override
@@ -702,7 +714,12 @@ public class BatteryDeviceInfoDialog extends Dialog {
         binding.shimmerView.setVisibility(View.VISIBLE);
         binding.shimmerView.startShimmer();
         ApiInterface apiInterface = RetrofitClient.getClient(mainContext).create(ApiInterface.class);
-        Call<Unbalanced> call = apiInterface.getUnbalancedData(requestObject);
+        Call<Unbalanced> call;
+        if (prefManager.getEditMode().equalsIgnoreCase("SXST")||prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")){
+            call = apiInterface.getSXSTUnbalancedData(requestObject);
+        } else {
+            call = apiInterface.getUnbalancedData(requestObject);
+        }
         call.enqueue(new Callback<Unbalanced>() {
             @Override
             public void onResponse(Call<Unbalanced> call, Response<Unbalanced> response) {

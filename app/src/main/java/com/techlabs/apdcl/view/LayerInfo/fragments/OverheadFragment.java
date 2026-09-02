@@ -65,7 +65,7 @@ public class OverheadFragment extends Fragment {
 
     private ProgressBarLayout progressBarLayout;
 
-    public OverheadFragment(Context context, OverHeadMoreInfoDialog dialog, String networkId, String voltage, String deviceNumber, String deviceType, boolean isSxstDevice, String sxstId, String applicationId, String fileName) {
+    public OverheadFragment(Context context, OverHeadMoreInfoDialog dialog, String networkId, String voltage, String deviceNumber, String deviceType) {
         this.mainContext = context;
         this.dialog = dialog;
         this.sectionCallBack = dialog;

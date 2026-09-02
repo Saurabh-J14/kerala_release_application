@@ -249,7 +249,16 @@ public class ShuntCapacitorDialog extends Dialog {
                                 requestObject.addProperty("DeviceNumber", shuntCapacitor.getOutput().getLineDeviceNumber());
                                 requestObject.addProperty("DeviceType", shuntCapacitor.getOutput().getDeviceTypeLine().toString());
                                 requestObject.addProperty("UserType", prefManager.getUserType());
-                                requestObject.addProperty("CYMDBNET", prefManager.getDBName());
+                                if (prefManager.getEditMode().equalsIgnoreCase("SXST")) {
+                                    requestObject.addProperty("type", "ssxt");
+                                    requestObject.addProperty("id", prefManager.getApplicationID());
+                                } else if (prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
+                                    requestObject.addProperty("type", "ssxt");
+                                    requestObject.addProperty("application_id", prefManager.getApplicationID());
+                                    requestObject.addProperty("filename", prefManager.getFileName());
+                                } else {
+                                    requestObject.addProperty("CYMDBNET", prefManager.getDBName());
+                                }
                             }
 
                             if (!shuntCapacitor.getOutput().getSectionId().isEmpty() && !shuntCapacitor.getOutput().getSectionId().equals("null") && shuntCapacitor.getOutput().getSectionId() != null) {
@@ -416,7 +425,12 @@ public class ShuntCapacitorDialog extends Dialog {
         binding.shimmerView.setVisibility(View.VISIBLE);
         binding.shimmerView.startShimmer();
         ApiInterface apiInterface = RetrofitClient.getClient(mainContext).create(ApiInterface.class);
-        Call<Cable> call = apiInterface.getCableData(requestObject);
+        Call<Cable> call;
+        if (prefManager.getEditMode().equalsIgnoreCase("SXST")||prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")){
+            call = apiInterface.getSXSTCableData(requestObject);
+        } else {
+            call = apiInterface.getCableData(requestObject);
+        }
         call.enqueue(new Callback<Cable>() {
             @SuppressLint("SetTextI18n")
             @Override
@@ -597,7 +611,12 @@ public class ShuntCapacitorDialog extends Dialog {
         binding.shimmerView.setVisibility(View.VISIBLE);
         binding.shimmerView.startShimmer();
         ApiInterface apiInterface = RetrofitClient.getClient(mainContext).create(ApiInterface.class);
-        Call<Overhead> call = apiInterface.getOverheadData(requestObject);
+        Call<Overhead> call;
+        if (prefManager.getEditMode().equalsIgnoreCase("SXST")||prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")){
+            call = apiInterface.getSXSTOverheadData(requestObject);
+        } else {
+            call = apiInterface.getOverheadData(requestObject);
+        }
         call.enqueue(new Callback<Overhead>() {
             @SuppressLint("SetTextI18n")
             @Override
@@ -765,7 +784,12 @@ public class ShuntCapacitorDialog extends Dialog {
         binding.shimmerView.setVisibility(View.VISIBLE);
         binding.shimmerView.startShimmer();
         ApiInterface apiInterface = RetrofitClient.getClient(mainContext).create(ApiInterface.class);
-        Call<Unbalanced> call = apiInterface.getUnbalancedData(requestObject);
+        Call<Unbalanced> call;
+        if (prefManager.getEditMode().equalsIgnoreCase("SXST")||prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")){
+            call = apiInterface.getSXSTUnbalancedData(requestObject);
+        } else {
+            call = apiInterface.getUnbalancedData(requestObject);
+        }
         call.enqueue(new Callback<Unbalanced>() {
             @Override
             public void onResponse(Call<Unbalanced> call, Response<Unbalanced> response) {

@@ -55,8 +55,9 @@ public class FuseDialogFragment extends Fragment {
         this.isExistingLine = existingLine;
     }
 
-    public FuseDialogFragment(String networkId, int location, String voltage, String uploadId) {
-        this(networkId, location, voltage, uploadId, null, null);
+
+    public FuseDialogFragment(String networkId, int location, String voltage) {
+        this(networkId, location, voltage, null, null, null);
     }
 
     public FuseDialogFragment(String networkId, int location, String voltage, String uploadId, String applicationId, String fileName) {

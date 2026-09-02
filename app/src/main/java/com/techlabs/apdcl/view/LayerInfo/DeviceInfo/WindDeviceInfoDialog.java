@@ -38,26 +38,17 @@ public class WindDeviceInfoDialog extends Dialog {
     private String voltage;
     private String deviceNumber;
     private String deviceType;
-    private boolean isSxstDevice;
-    private String sxstId;
-    private String applicationId;
-    private String fileName;
-    private boolean lineIsORM;
     private WindDeviceDialogBinding binding;
     private PrefManager prefManager;
     private JsonObject requestObject = new JsonObject();
 
-    public WindDeviceInfoDialog(@NonNull Context context, String networkId, String voltage, String deviceNumber, String deviceType, boolean isSxstDevice, String sxstId, String applicationId, String fileName) {
+    public WindDeviceInfoDialog(@NonNull Context context, String networkId, String voltage, String deviceNumber, String deviceType) {
         super(context);
         this.mainContext = context;
         this.networkId = networkId;
         this.voltage = voltage;
         this.deviceNumber = deviceNumber;
         this.deviceType = deviceType;
-        this.isSxstDevice = isSxstDevice;
-        this.sxstId = sxstId;
-        this.applicationId = applicationId;
-        this.fileName = fileName;
     }
 
     @Override
@@ -185,22 +176,23 @@ public class WindDeviceInfoDialog extends Dialog {
         jsonObject.addProperty("DeviceNumber", deviceNumber);
         jsonObject.addProperty("DeviceType", deviceType);
         jsonObject.addProperty("UserType", prefManager.getUserType());
-        boolean isORM = isSxstDevice;
-        if (isSxstDevice) {
+        if (prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
             jsonObject.addProperty("type", "ssxt");
-            if (sxstId != null && !sxstId.isEmpty()) {
-                jsonObject.addProperty("id", sxstId);
-            }
-        } else if (applicationId != null && !applicationId.isEmpty()) {
-            isORM = true;
+            jsonObject.addProperty("application_id", prefManager.getApplicationID());
+            jsonObject.addProperty("filename", prefManager.getFileName());
+        } else if (prefManager.getEditMode().equalsIgnoreCase("SXST")) {
             jsonObject.addProperty("type", "ssxt");
-            jsonObject.addProperty("application_id", applicationId);
-            jsonObject.addProperty("filename", fileName);
+            jsonObject.addProperty("id", prefManager.getApplicationID());
         } else {
             jsonObject.addProperty("CYMDBNET", prefManager.getDBName());
         }
         ApiInterface apiInterface = RetrofitClient.getClient(mainContext).create(ApiInterface.class);
-        Call<Wind> call = isORM ? apiInterface.getSXSTWindData(jsonObject) : apiInterface.getWindData(jsonObject);
+        Call<Wind> call;
+        if (prefManager.getEditMode().equalsIgnoreCase("SXST")||prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")){
+            call = apiInterface.getSXSTWindData(jsonObject);
+        } else {
+            call = apiInterface.getWindData(jsonObject);
+        }
         call.enqueue(new Callback<Wind>() {
             @Override
             public void onResponse(@NonNull Call<Wind> call, @NonNull Response<Wind> response) {
@@ -233,17 +225,13 @@ public class WindDeviceInfoDialog extends Dialog {
                         requestObject.addProperty("DeviceNumber", output.getLineDeviceNumber());
                         requestObject.addProperty("DeviceType", output.getDeviceTypeLine().toString());
                         requestObject.addProperty("UserType", prefManager.getUserType());
-                        lineIsORM = isSxstDevice;
-                        if (isSxstDevice) {
+                        if (prefManager.getEditMode().equalsIgnoreCase("SXST")) {
                             requestObject.addProperty("type", "ssxt");
-                            if (sxstId != null && !sxstId.isEmpty()) {
-                                requestObject.addProperty("id", sxstId);
-                            }
-                        } else if (applicationId != null && !applicationId.isEmpty()) {
-                            lineIsORM = true;
+                            requestObject.addProperty("id", prefManager.getApplicationID());
+                        } else if (prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
                             requestObject.addProperty("type", "ssxt");
-                            requestObject.addProperty("application_id", applicationId);
-                            requestObject.addProperty("filename", fileName);
+                            requestObject.addProperty("application_id", prefManager.getApplicationID());
+                            requestObject.addProperty("filename", prefManager.getFileName());
                         } else {
                             requestObject.addProperty("CYMDBNET", prefManager.getDBName());
                         }
@@ -358,11 +346,12 @@ public class WindDeviceInfoDialog extends Dialog {
 
         ApiInterface apiInterface = RetrofitClient.getClient(mainContext).create(ApiInterface.class);
         Call<Cable> call;
-        if (prefManager.getEditMode().equalsIgnoreCase("SXST")){
+        if (prefManager.getEditMode().equalsIgnoreCase("SXST")||prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")){
             call = apiInterface.getSXSTCableData(requestObject);
-        }else {
+        } else {
             call = apiInterface.getCableData(requestObject);
-        }        call.enqueue(new Callback<Cable>() {
+        }
+        call.enqueue(new Callback<Cable>() {
             @SuppressLint("SetTextI18n")
             @Override
             public void onResponse(@NonNull Call<Cable> call, @NonNull Response<Cable> response) {
@@ -476,9 +465,9 @@ public class WindDeviceInfoDialog extends Dialog {
 
         ApiInterface apiInterface = RetrofitClient.getClient(mainContext).create(ApiInterface.class);
         Call<Overhead> call;
-        if (prefManager.getEditMode().equalsIgnoreCase("SXST")){
+        if (prefManager.getEditMode().equalsIgnoreCase("SXST")||prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")){
             call = apiInterface.getSXSTOverheadData(requestObject);
-        }else {
+        } else {
             call = apiInterface.getOverheadData(requestObject);
         }
         call.enqueue(new Callback<Overhead>() {

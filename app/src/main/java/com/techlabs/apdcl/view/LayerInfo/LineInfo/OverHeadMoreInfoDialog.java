@@ -93,7 +93,7 @@ public class OverHeadMoreInfoDialog extends Dialog implements SectionCallBack {
     private String fromX = "0";
     private String fromY = "0";
 
-    public OverHeadMoreInfoDialog(@NonNull Context context, String networkId, String voltage, String deviceNumber, String deviceType, boolean isSxstDevice, String sxstId, String applicationId, String fileName) {
+    public OverHeadMoreInfoDialog(@NonNull Context context, String networkId, String voltage, String deviceNumber, String deviceType) {
         super(context);
         this.mainContext = context;
         this.networkId = networkId;

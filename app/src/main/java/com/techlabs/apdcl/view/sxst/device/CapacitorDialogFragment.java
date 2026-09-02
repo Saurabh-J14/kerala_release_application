@@ -48,6 +48,10 @@ public class CapacitorDialogFragment extends Fragment {
 
     public void setExistingLine(boolean existingLine) {this.isExistingLine = existingLine;}
 
+    public CapacitorDialogFragment(String networkId, int location, String voltage) {
+        this(networkId, location, voltage, null);
+    }
+
     public CapacitorDialogFragment(String networkId, int location, String voltage, String uploadId) {
         this.networkId = networkId;
         this.location = location;

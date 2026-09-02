@@ -54,6 +54,10 @@ public class BreakerDialogFragment extends Fragment {
         this.isExistingLine = existingLine;
     }
 
+    public BreakerDialogFragment(String networkId, int location, String voltage) {
+        this(networkId, location, voltage, null, null, null);
+    }
+
     public BreakerDialogFragment(String networkId, int location, String voltage, String uploadId) {
         this(networkId, location, voltage, uploadId, null, null);
     }
