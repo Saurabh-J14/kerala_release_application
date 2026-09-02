@@ -16427,7 +16427,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
 
     private void getNetworks(String workid, String filename, String edit, String ssxt) {
         Log.d("Networks", "Start: ");
-        prefManager.setEditMode("SXST");
+        prefManager.setEditMode("NSC_SXST");
         prefManager.setApplicationID(workid);
         prefManager.setFileName(filename);
         progressBarLayout.setProcessText("Reading Networks Data...");

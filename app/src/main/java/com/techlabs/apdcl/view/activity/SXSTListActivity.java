@@ -179,6 +179,7 @@ public class SXSTListActivity extends AppCompatActivity implements SwipeRefreshL
                         binding.recyclerView.setHasFixedSize(true);
                         binding.recyclerView.setAdapter(adapter);
                         binding.recyclerView.setVisibility(View.VISIBLE);
+                        prefManager.setEditMode("SXST");
                         updateEmptyState(false);
                     } else {
                         updateEmptyState(true);

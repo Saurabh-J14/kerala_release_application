@@ -167,7 +167,7 @@ public class BreakerFragment extends Fragment {
         Call<Breaker> call;
         if (prefManager.getEditMode().equalsIgnoreCase("SXST")){
             call = apiInterface.getSXSTBreakerData(jsonObject);
-        }else {
+        } else {
             call = apiInterface.getBreakerData(jsonObject);
         }
         call.enqueue(new Callback<Breaker>() {

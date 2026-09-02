@@ -39,7 +39,7 @@ public class PrefManager {
     private final String lastLogin = "lastLogin";
     private final String lastLogout = "lastLogout";
 
-    private final String applicationID = "lastLogout";
+    private final String applicationID = "applicationID";
 
     private final String fileName = "fileName";
 
