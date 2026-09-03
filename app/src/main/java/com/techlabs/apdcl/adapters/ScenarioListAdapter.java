@@ -175,10 +175,10 @@ public class ScenarioListAdapter extends RecyclerView.Adapter<ScenarioListAdapte
                     return;
                 }
                 Intent intent = new Intent(context, MapActivity.class);
-                if (Mode.equalsIgnoreCase("Edit")){
-                    intent.putExtra("Type", "LoadEdit");
-                }else {
+                if (Mode.equalsIgnoreCase("View")){
                     intent.putExtra("Type", "Load");
+                }else {
+                    intent.putExtra("Type", "LoadEdit");
                 }
                 intent.putExtra("ID", String.valueOf(item.getId()));
                 intent.putExtra("WorkId", item.getApplicationId());
