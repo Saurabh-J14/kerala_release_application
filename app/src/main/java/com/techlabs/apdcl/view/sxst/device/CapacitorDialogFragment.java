@@ -41,7 +41,6 @@ public class CapacitorDialogFragment extends Fragment {
     private final String networkId;
     private final int location;
     private String voltage;
-    private String uploadId;
     private boolean isExistingLine = false;
     private FragmentCapacitorDialogBinding binding;
     private PrefManager prefManager;
@@ -49,17 +48,9 @@ public class CapacitorDialogFragment extends Fragment {
     public void setExistingLine(boolean existingLine) {this.isExistingLine = existingLine;}
 
     public CapacitorDialogFragment(String networkId, int location, String voltage) {
-        this(networkId, location, voltage, null);
-    }
-
-    public CapacitorDialogFragment(String networkId, int location, String voltage, String uploadId) {
         this.networkId = networkId;
         this.location = location;
         this.voltage = voltage;
-        this.uploadId = uploadId;
-        Bundle args = new Bundle();
-        args.putString("UploadId", uploadId);
-        setArguments(args);
     }
 
     @Override
@@ -139,10 +130,8 @@ public class CapacitorDialogFragment extends Fragment {
     }
 
     private void getCapacitorEquipment(String shunt, String voltage) {
-        Bundle bundle = this.getArguments();
-        if (bundle == null) bundle = new Bundle();
         JsonObject jsonObject = new JsonObject();
-        if (prefManager.getEditMode().equalsIgnoreCase("SXST")) {
+        if (prefManager.getEditMode().equalsIgnoreCase("SXST") || prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
             jsonObject.addProperty("Type", "Equipment");
             jsonObject.addProperty("Subtype", shunt);
             jsonObject.addProperty("UserType", prefManager.getUserType());
@@ -154,7 +143,7 @@ public class CapacitorDialogFragment extends Fragment {
             jsonObject.addProperty("Voltage", getVoltage);
             jsonObject.addProperty("Subtype", shunt);
             jsonObject.addProperty("UserType", prefManager.getUserType());
-            jsonObject.addProperty("UploadId", bundle.getString("UploadId", uploadId));
+            jsonObject.addProperty("UploadId", prefManager.getApplicationID());
         }
         Retrofit retrofit = RetrofitClient.getClient(requireContext());
         ApiInterface apiInterface = retrofit.create(ApiInterface.class);

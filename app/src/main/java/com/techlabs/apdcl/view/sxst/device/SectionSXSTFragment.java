@@ -183,11 +183,11 @@ public class SectionSXSTFragment extends Fragment {
             jsonObject.addProperty("Subtype", eqType);
         }
         jsonObject.addProperty("UserType", prefManager.getUserType());
-        if (prefManager.getEditMode().equalsIgnoreCase("SXST")){
+        if (prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")){
             jsonObject.addProperty("application_id", prefManager.getApplicationID());
             jsonObject.addProperty("filename", prefManager.getFileName());
-        }else {
-            jsonObject.addProperty("UploadId", bundle.getString("UploadId"));
+        } else if (prefManager.getEditMode().equalsIgnoreCase("SXST")) {
+            jsonObject.addProperty("UploadId",  prefManager.getApplicationID());
         }
         Retrofit retrofit = RetrofitClient.getClient(requireContext());
         ApiInterface apiInterface = retrofit.create(ApiInterface.class);

@@ -42,9 +42,6 @@ public class FuseDialogFragment extends Fragment {
     private final String[] states = {"Closed", "Open"};
     private final String networkId;
     private final int location;
-    private final String uploadId;
-    private final String applicationId;
-    private final String fileName;
 
     private FragmentFuseDialogBinding binding;
     private PrefManager prefManager;
@@ -55,21 +52,10 @@ public class FuseDialogFragment extends Fragment {
         this.isExistingLine = existingLine;
     }
 
-
     public FuseDialogFragment(String networkId, int location, String voltage) {
-        this(networkId, location, voltage, null, null, null);
-    }
-
-    public FuseDialogFragment(String networkId, int location, String voltage, String uploadId, String applicationId, String fileName) {
         this.networkId = networkId;
         this.location = location;
         this.voltage = voltage;
-        this.uploadId = uploadId;
-        this.applicationId = applicationId;
-        this.fileName = fileName;
-        Bundle args = new Bundle();
-        args.putString("UploadId", uploadId);
-        setArguments(args);
     }
 
     @Override
@@ -177,10 +163,8 @@ public class FuseDialogFragment extends Fragment {
     }
 
     private void getFuseEquipment(String fuse, String voltage) {
-        Bundle bundle = this.getArguments();
-        if (bundle == null) bundle = new Bundle();
         JsonObject jsonObject = new JsonObject();
-        if (prefManager.getEditMode().equalsIgnoreCase("SXST")) {
+        if (prefManager.getEditMode().equalsIgnoreCase("SXST") || prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
             jsonObject.addProperty("Type", "Equipment");
             jsonObject.addProperty("Subtype", fuse);
             jsonObject.addProperty("UserType", prefManager.getUserType());
@@ -192,10 +176,7 @@ public class FuseDialogFragment extends Fragment {
             jsonObject.addProperty("Voltage", getVoltage);
             jsonObject.addProperty("Subtype", fuse);
             jsonObject.addProperty("UserType", prefManager.getUserType());
-            String bundleUploadId = bundle.getString("UploadId", uploadId);
-            if (!TextUtils.isEmpty(bundleUploadId)) {
-                jsonObject.addProperty("UploadId", bundleUploadId);
-            }
+            jsonObject.addProperty("UploadId", prefManager.getApplicationID());
         }
         Retrofit retrofit = RetrofitClient.getClient(requireContext());
         ApiInterface apiInterface = retrofit.create(ApiInterface.class);
