@@ -101,6 +101,14 @@ public class SectionDeviceDialog extends Dialog {
         return applicationId;
     }
 
+    private String getToNodeId() {
+        if (newSectionGeoPointList != null && !newSectionGeoPointList.isEmpty()) {
+            GeoPoint lastPoint = newSectionGeoPointList.get(newSectionGeoPointList.size() - 1);
+            UTM utmPoint = UTM.latLonToUTM(lastPoint.getLatitude(), lastPoint.getLongitude());
+            return utmPoint.easting + "_" + utmPoint.northing;
+        }
+        return "";
+    }
     @SuppressLint({"UseCompatLoadingForDrawables", "NotifyDataSetChanged", "SetTextI18n"})
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -810,6 +818,31 @@ public class SectionDeviceDialog extends Dialog {
                         sectionObject1.addProperty("EquipmentID", bundle.getString("CableID"));
                         sectionData.addProperty("DeviceNumber", bundle.getString("DeviceNumber"));
                         sectionData.addProperty("DeviceType", bundle.getString("DeviceType"));
+
+                        if (prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
+                            String deviceTypeCode = bundle.getString("DeviceType");
+                            String deviceTypeLabel;
+                            String equipmentKey;
+                            if ("1".equals(deviceTypeCode)) {
+                                deviceTypeLabel = "Cable";
+                                equipmentKey = "CableID";
+                            } else if ("23".equals(deviceTypeCode)) {
+                                deviceTypeLabel = "UnbalanceOverhead";
+                                equipmentKey = "LineID";
+                            } else {
+                                deviceTypeLabel = "OverheadLine";
+                                equipmentKey = "LineID";
+                            }
+                            sectionObject1.addProperty("DeviceType", deviceTypeLabel);
+                            sectionObject1.addProperty(equipmentKey, bundle.getString("CableID"));
+                            sectionObject1.addProperty("Length", ResponseDataUtils.calculateTotalDistance(newSectionGeoPointList));
+                            sectionObject1.addProperty("ConnectionStatus", "0".equals(bundle.getString("Status")) ? "Connected" : "Disconnected");
+                            sectionObject1.addProperty("Phase", phase);
+                            sectionObject1.addProperty("task_name", "");
+                            sectionObject1.addProperty("old_task", "");
+                            sectionObject1.add("Structure", new JsonArray());
+                        }
+
                         devicesArrays.add(sectionObject1);
                         sendData();
                     } else {
@@ -840,6 +873,11 @@ public class SectionDeviceDialog extends Dialog {
                         }
                         transformerObject.addProperty("Status", bundle.getString("Status"));
                         transformerObject.addProperty("EquipmentID", bundle.getString("EquipmentID"));
+                        if (prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
+                            transformerObject.addProperty("task_name", "");
+                            transformerObject.addProperty("old_task", "");
+                            transformerObject.add("Structure", new JsonArray());
+                        }
                         devicesArrays.add(transformerObject);
                         sendData();
                     } else {
@@ -871,6 +909,11 @@ public class SectionDeviceDialog extends Dialog {
                         }
                         fuseObject.addProperty("Status", bundle.getString("Status"));
                         fuseObject.addProperty("EquipmentID", bundle.getString("EquipmentID"));
+                        if (prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
+                            fuseObject.addProperty("task_name", "");
+                            fuseObject.addProperty("old_task", "");
+                            fuseObject.add("Structure", new JsonArray());
+                        }
                         devicesArrays.add(fuseObject);
                         sendData();
                     } else {
@@ -902,6 +945,11 @@ public class SectionDeviceDialog extends Dialog {
                         }
                         switchObject.addProperty("Status", bundle.getString("Status"));
                         switchObject.addProperty("EquipmentID", bundle.getString("EquipmentID"));
+                        if (prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
+                            switchObject.addProperty("task_name", "");
+                            switchObject.addProperty("old_task", "");
+                            switchObject.add("Structure", new JsonArray());
+                        }
                         devicesArrays.add(switchObject);
                         sendData();
                     } else {
@@ -948,6 +996,11 @@ public class SectionDeviceDialog extends Dialog {
 
                             }
                             spotLoadObject.add("CustomerData", jsonArray1);
+                            if (prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
+                                spotLoadObject.addProperty("task_name", "");
+                                spotLoadObject.addProperty("old_task", "");
+                                spotLoadObject.add("Structure", new JsonArray());
+                            }
                             devicesArrays.add(spotLoadObject);
                             sendData();
                             ListDataManager.clearData();
@@ -1034,15 +1087,39 @@ public class SectionDeviceDialog extends Dialog {
     private void sendData() {
         if (adapter.getItemCount() == devicesArrays.size()) {
             JsonObject jsonObject = new JsonObject();
-            JsonObject jsonObject1 = new JsonObject();
-            jsonObject1.add("Section", sectionData);
-            jsonObject1.add("Device", devicesArrays);
-            JsonArray jsonArray = new JsonArray();
-            jsonArray.add(jsonObject1);
-            jsonObject.add("Data", jsonArray);
-            if (prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")){
-                jsonObject.addProperty("filename", prefManager.getFileName());
+            if (prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
+                JsonObject nscSxstSection = new JsonObject();
+                nscSxstSection.addProperty("Username", prefManager.getUserName());
+                nscSxstSection.addProperty("NetworkId", networkId);
+                nscSxstSection.addProperty("SectionId", sectionID);
+                nscSxstSection.addProperty("FromNodeID", nodeId);
+                nscSxstSection.addProperty("ToNodeID", getToNodeId());
+                nscSxstSection.addProperty("Phase", phase);
+                if (sectionData.has("X")) {
+                    nscSxstSection.add("X", sectionData.getAsJsonArray("X"));
+                }
+                if (sectionData.has("Y")) {
+                    nscSxstSection.add("Y", sectionData.getAsJsonArray("Y"));
+                }
+
+                JsonObject jsonObject1 = new JsonObject();
+                jsonObject1.add("Section", nscSxstSection);
+                jsonObject1.add("Device", devicesArrays);
+                JsonArray jsonArray = new JsonArray();
+                jsonArray.add(jsonObject1);
+
                 jsonObject.addProperty("application_id", prefManager.getApplicationID());
+                jsonObject.addProperty("filename", prefManager.getFileName());
+                jsonObject.addProperty("user_id", prefManager.getUserName());
+                jsonObject.addProperty("finalize_status", "Pending");
+                jsonObject.add("Data", jsonArray);
+            } else {
+                JsonObject jsonObject1 = new JsonObject();
+                jsonObject1.add("Section", sectionData);
+                jsonObject1.add("Device", devicesArrays);
+                JsonArray jsonArray = new JsonArray();
+                jsonArray.add(jsonObject1);
+                jsonObject.add("Data", jsonArray);
             }
             if (addDevice != null) {
                 addDevice.addDevice("98", jsonObject);
