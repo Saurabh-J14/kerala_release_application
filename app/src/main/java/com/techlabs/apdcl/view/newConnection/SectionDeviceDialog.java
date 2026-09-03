@@ -573,10 +573,12 @@ public class SectionDeviceDialog extends Dialog {
         jsonObject.addProperty("UserType", userType);
         jsonObject.addProperty("NodeX", nodeIdX);
         jsonObject.addProperty("NodeY", nodeIdY);
-        if (prefManager.getEditMode().equalsIgnoreCase("SXST")){
+        if (prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")){
             jsonObject.addProperty("application_id", prefManager.getApplicationID());
             jsonObject.addProperty("filename", prefManager.getFileName());
-        }else {
+        } else if (prefManager.getEditMode().equalsIgnoreCase("SXST")) {
+            jsonObject.addProperty("id", prefManager.getApplicationID());
+        } else {
             jsonObject.addProperty("CYMDBNET", dbName);
         }
         ApiInterface apiInterface = RetrofitClient.getClient(mainContext).create(ApiInterface.class);

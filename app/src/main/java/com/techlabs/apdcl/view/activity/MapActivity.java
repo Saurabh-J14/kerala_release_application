@@ -3135,7 +3135,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
     @Override
     public boolean longPressHelper(GeoPoint p) {
         if (isEdit) {
-            if ("Create".equalsIgnoreCase(Mode) || "Edit".equalsIgnoreCase(Mode) || prefManager.getEditMode().equalsIgnoreCase("SXST")) {
+            if ("Create".equalsIgnoreCase(Mode) || "LoadEdit".equalsIgnoreCase(Mode) || prefManager.getEditMode().equalsIgnoreCase("SXST")) {
                 if (!coordinateList.isEmpty() && !newSectionGeoPointList.isEmpty() && selectedNodeID != null && nodeIdX != null && nodeIdY != null) {
                     if (!newSectionGeoPointList.contains(p)) {
                         coordinateList.add(p);
@@ -5159,7 +5159,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                 SectionDeviceSXSTDialog sxstSectionDialog = new SectionDeviceSXSTDialog(MapActivity.this, newSectionGeoPointList, networkId, selectedNodeID, nodeIdX, nodeIdY, voltage, currentSxstId, applicationId, sxstFileName);
                 sxstSectionDialog.setCancelable(false);
                 sxstSectionDialog.show();
-            } else if ("Create".equalsIgnoreCase(Mode) || "Edit".equalsIgnoreCase(Mode)) {
+            } else if ("Create".equalsIgnoreCase(Mode) || "LoadEdit".equalsIgnoreCase(Mode)) {
                 sectionDialog = new SectionDeviceDialog(MapActivity.this, newSectionGeoPointList, networkId, selectedNodeID, prefManager.getApplicationID(), nodeIdX, nodeIdY, voltage);
                 sectionDialog.setCancelable(false);
                 sectionDialog.show();
@@ -12332,29 +12332,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
         }
     }
 
-    private abstract class BaseKmlStyler implements KmlFeature.Styler {
-        @Override
-        public void onLineString(Polyline polyline, KmlPlacemark kmlPlacemark, KmlLineString kmlLineString) {
-        }
-
-        @Override
-        public void onPoint(Marker marker, KmlPlacemark kmlPlacemark, KmlPoint kmlPoint) {
-        }
-
-        @Override
-        public void onPolygon(Polygon polygon, KmlPlacemark kmlPlacemark, KmlPolygon kmlPolygon) {
-        }
-
-        @Override
-        public void onTrack(Polyline polyline, KmlPlacemark kmlPlacemark, KmlTrack kmlTrack) {
-        }
-
-        @Override
-        public void onFeature(Overlay overlay, KmlFeature kmlFeature) {
-        }
-    }
-
-    public class MyKmlStyler extends BaseKmlStyler {
+    public class MyKmlStyler extends ResponseDataUtils.BaseKmlStyler {
 
         private final int mColor;
         private final MapView mapView;
@@ -12389,7 +12367,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                     networkId = kmlPlacemark.getExtendedData("NetworkId");
                     nodeId = kmlPlacemark.getExtendedData("ToNodeId");
 
-                    if ("Edit".equalsIgnoreCase(Mode) || "Create".equalsIgnoreCase(Mode) || prefManager.getEditMode().equalsIgnoreCase("SXST")) {
+                    if ("LoadEdit".equalsIgnoreCase(Mode) || "Create".equalsIgnoreCase(Mode) || prefManager.getEditMode().equalsIgnoreCase("SXST")) {
                         DelSectionId = kmlPlacemark.getExtendedData("SectionId");
                         DelDeviceNumber = kmlPlacemark.getExtendedData("DeviceNumber");
                         deviceType = kmlPlacemark.getExtendedData("DeviceType");
@@ -12438,10 +12416,9 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
             }
         }
 
-
     }
 
-    public class OverHeadKmlStyler extends BaseKmlStyler {
+    public class OverHeadKmlStyler extends ResponseDataUtils.BaseKmlStyler {
 
         private final int mColor;
         private final MapView mapView;
@@ -12474,7 +12451,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                         networkId = kmlPlacemark.getExtendedData("NetworkId");
                         nodeId = kmlPlacemark.getExtendedData("ToNodeId");
 
-                        if ("Edit".equalsIgnoreCase(Mode) || "Create".equalsIgnoreCase(Mode) || prefManager.getEditMode().equalsIgnoreCase("SXST")) {
+                        if ("LoadEdit".equalsIgnoreCase(Mode) || "Create".equalsIgnoreCase(Mode) || prefManager.getEditMode().equalsIgnoreCase("SXST")) {
                             DelSectionId = kmlPlacemark.getExtendedData("SectionId");
                             DelDeviceNumber = kmlPlacemark.getExtendedData("DeviceNumber");
                             deviceType = kmlPlacemark.getExtendedData("DeviceType");
@@ -12523,7 +12500,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
 
     }
 
-    public class UnbalanceKmlStyler extends BaseKmlStyler {
+    public class UnbalanceKmlStyler extends ResponseDataUtils.BaseKmlStyler {
 
         private final int mColor;
         private final MapView mapView;
@@ -12557,7 +12534,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                     networkId = kmlPlacemark.getExtendedData("NetworkId");
                     nodeId = kmlPlacemark.getExtendedData("ToNodeId");
 
-                    if ("Edit".equalsIgnoreCase(Mode) || "Create".equalsIgnoreCase(Mode) || prefManager.getEditMode().equalsIgnoreCase("SXST")) {
+                    if ("LoadEdit".equalsIgnoreCase(Mode) || "Create".equalsIgnoreCase(Mode) || prefManager.getEditMode().equalsIgnoreCase("SXST")) {
                         DelSectionId = kmlPlacemark.getExtendedData("SectionId");
                         DelDeviceNumber = kmlPlacemark.getExtendedData("DeviceNumber");
                         deviceType = kmlPlacemark.getExtendedData("DeviceType");
@@ -12605,7 +12582,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
 
     }
 
-    public class SectionNodeKmlStyler extends BaseKmlStyler {
+    public class SectionNodeKmlStyler extends ResponseDataUtils.BaseKmlStyler {
 
         private final int mColor;
         private final MapView mapView;
@@ -12634,7 +12611,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                     nodeId = kmlPlacemark.getExtendedData("ToNodeId");
 
 
-                    if (Mode.equalsIgnoreCase("Create") || Mode.equalsIgnoreCase("Edit") || prefManager.getEditMode().equalsIgnoreCase("SXST")) {
+                    if (Mode.equalsIgnoreCase("Create") || Mode.equalsIgnoreCase("LoadEdit") || prefManager.getEditMode().equalsIgnoreCase("SXST")) {
                         DelSectionId = kmlPlacemark.getExtendedData("SectionId");
                         DelDeviceNumber = kmlPlacemark.getExtendedData("DeviceNumber");
                         deviceType = kmlPlacemark.getExtendedData("DeviceType");
@@ -13195,10 +13172,9 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
             });
         }
 
-
     }
 
-    public class BussKmlStyler extends BaseKmlStyler {
+    public class BussKmlStyler extends ResponseDataUtils.BaseKmlStyler {
 
         private final int mColor;
         private final MapView mapView;
@@ -13221,7 +13197,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
 
     }
 
-    public class SubStationKmlStyler extends BaseKmlStyler {
+    public class SubStationKmlStyler extends ResponseDataUtils.BaseKmlStyler {
 
         private final int mColor;
         private final MapView mapView;
@@ -13231,7 +13207,6 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
             this.mapView = mapView;
         }
 
-
         @Override
         public void onPolygon(Polygon polygon, KmlPlacemark kmlPlacemark, KmlPolygon kmlPolygon) {
 
@@ -13239,10 +13214,9 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
 
         }
 
-
     }
 
-    public class SectionLizerKmlStyler extends BaseKmlStyler {
+    public class SectionLizerKmlStyler extends ResponseDataUtils.BaseKmlStyler {
 
         private final int mColor;
         private final MapView mapView;
@@ -13283,7 +13257,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                     @Override
                     public boolean onMarkerClick(Marker marker, MapView mapView) {
 
-                        if (Mode.equalsIgnoreCase("NSC") || Mode.equalsIgnoreCase("SXST")) {
+                        if ("LoadEdit".equalsIgnoreCase(Mode) || "Create".equalsIgnoreCase(Mode) || prefManager.getEditMode().equalsIgnoreCase("SXST")) {
                             DelSectionId = kmlPlacemark.getExtendedData("SectionId");
                             DelDeviceNumber = kmlPlacemark.getExtendedData("DeviceNumber");
                             deviceType = kmlPlacemark.getExtendedData("DeviceType");
@@ -13309,7 +13283,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
 
     }
 
-    public class ReclouserKmlStyler extends BaseKmlStyler {
+    public class ReclouserKmlStyler extends ResponseDataUtils.BaseKmlStyler {
 
         private final int mColor;
         private final MapView mapView;
@@ -13392,7 +13366,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                 );
                 marker.setOnMarkerClickListener((marker1, mapView) -> {
 
-                    if ("Edit".equalsIgnoreCase(Mode) || "Create".equalsIgnoreCase(Mode) || prefManager.getEditMode().equalsIgnoreCase("SXST")) {
+                    if ("LoadEdit".equalsIgnoreCase(Mode) || "Create".equalsIgnoreCase(Mode) || prefManager.getEditMode().equalsIgnoreCase("SXST")) {
                         DelSectionId = kmlPlacemark.getExtendedData("SectionId");
                         DelDeviceNumber = kmlPlacemark.getExtendedData("DeviceNumber");
                         deviceType = kmlPlacemark.getExtendedData("DeviceType");
@@ -13479,7 +13453,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
 
     }
 
-    public class BreakerKmlStyler extends BaseKmlStyler {
+    public class BreakerKmlStyler extends ResponseDataUtils.BaseKmlStyler {
 
         private final int mColor;
         private final MapView mapView;
@@ -13567,7 +13541,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                     networkId = kmlPlacemark.getExtendedData("NetworkId");
                     nodeId = toNodeId;
 
-                    if ("Edit".equalsIgnoreCase(Mode) || "Create".equalsIgnoreCase(Mode) || prefManager.getEditMode().equalsIgnoreCase("SXST")) {
+                    if ("LoadEdit".equalsIgnoreCase(Mode) || "Create".equalsIgnoreCase(Mode) || prefManager.getEditMode().equalsIgnoreCase("SXST")) {
                         DelSectionId = kmlPlacemark.getExtendedData("SectionId");
                         DelDeviceNumber = kmlPlacemark.getExtendedData("DeviceNumber");
                         deviceType = kmlPlacemark.getExtendedData("DeviceType");
@@ -13640,7 +13614,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
 
     }
 
-    public class TransferKmlStyler extends BaseKmlStyler {
+    public class TransferKmlStyler extends ResponseDataUtils.BaseKmlStyler {
 
         private final int mColor;
         private final MapView mapView;
@@ -13722,7 +13696,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                     networkId = kmlPlacemark.getExtendedData("NetworkId");
                     nodeId = toNodeId;
 
-                    if ("Edit".equalsIgnoreCase(Mode) || "Create".equalsIgnoreCase(Mode) || prefManager.getEditMode().equalsIgnoreCase("SXST")) {
+                    if ("LoadEdit".equalsIgnoreCase(Mode) || "Create".equalsIgnoreCase(Mode) || prefManager.getEditMode().equalsIgnoreCase("SXST")) {
                         DelSectionId = kmlPlacemark.getExtendedData("SectionId");
                         DelDeviceNumber = kmlPlacemark.getExtendedData("DeviceNumber");
                         deviceType = kmlPlacemark.getExtendedData("DeviceType");
@@ -13797,7 +13771,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
 
     }
 
-    public class FuseKmlStyler extends BaseKmlStyler {
+    public class FuseKmlStyler extends ResponseDataUtils.BaseKmlStyler {
 
         private final int mColor;
         private final MapView mapView;
@@ -13891,7 +13865,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                     networkId = kmlPlacemark.getExtendedData("NetworkId");
                     nodeId = toNodeId;
 
-                    if ("Edit".equalsIgnoreCase(Mode) || "Create".equalsIgnoreCase(Mode) || prefManager.getEditMode().equalsIgnoreCase("SXST")) {
+                    if ("LoadEdit".equalsIgnoreCase(Mode) || "Create".equalsIgnoreCase(Mode) || prefManager.getEditMode().equalsIgnoreCase("SXST")) {
                         DelSectionId = kmlPlacemark.getExtendedData("SectionId");
                         DelDeviceNumber = kmlPlacemark.getExtendedData("DeviceNumber");
                         deviceType = kmlPlacemark.getExtendedData("DeviceType");
@@ -13966,7 +13940,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
 
     }
 
-    public class SwitchKmlStyler extends BaseKmlStyler {
+    public class SwitchKmlStyler extends ResponseDataUtils.BaseKmlStyler {
 
         private final int mColor;
         private final MapView mapView;
@@ -14066,7 +14040,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                     networkId = kmlPlacemark.getExtendedData("NetworkId");
                     nodeId = toNodeId;
 
-                    if ("Edit".equalsIgnoreCase(Mode) || "Create".equalsIgnoreCase(Mode) || prefManager.getEditMode().equalsIgnoreCase("SXST")) {
+                    if ("LoadEdit".equalsIgnoreCase(Mode) || "Create".equalsIgnoreCase(Mode) || prefManager.getEditMode().equalsIgnoreCase("SXST")) {
                         DelSectionId = kmlPlacemark.getExtendedData("SectionId");
                         DelDeviceNumber = kmlPlacemark.getExtendedData("DeviceNumber");
                         deviceType = kmlPlacemark.getExtendedData("DeviceType");
@@ -14148,7 +14122,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
 
     }
 
-    public class ShuntCapacitorKmlStyler extends BaseKmlStyler {
+    public class ShuntCapacitorKmlStyler extends ResponseDataUtils.BaseKmlStyler {
 
         private final int mColor;
         private final MapView mapView;
@@ -14229,7 +14203,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                                 fromXValue + "|" + fromYValue + "|" + toXValue + "|" + toYValue
                 );
                 marker.setOnMarkerClickListener((marker1, mapView) -> {
-                    if ("Edit".equalsIgnoreCase(Mode) || "Create".equalsIgnoreCase(Mode) || prefManager.getEditMode().equalsIgnoreCase("SXST")) {
+                    if ("LoadEdit".equalsIgnoreCase(Mode) || "Create".equalsIgnoreCase(Mode) || prefManager.getEditMode().equalsIgnoreCase("SXST")) {
                         DelSectionId = kmlPlacemark.getExtendedData("SectionId");
                         DelDeviceNumber = kmlPlacemark.getExtendedData("DeviceNumber");
                         deviceType = kmlPlacemark.getExtendedData("DeviceType");
@@ -14309,7 +14283,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
 
     }
 
-    public class SpotLoadKmlStyler extends BaseKmlStyler {
+    public class SpotLoadKmlStyler extends ResponseDataUtils.BaseKmlStyler {
 
         private final int mColor;
         private final MapView mapView;
@@ -14496,7 +14470,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
 
     }
 
-    public class SourceKmlStyler extends BaseKmlStyler {
+    public class SourceKmlStyler extends ResponseDataUtils.BaseKmlStyler {
 
         private final int mColor;
         private final MapView mapView;
@@ -14535,10 +14509,9 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
             }
         }
 
-
     }
 
-    public class PhotoVoltaicKmlStyler extends BaseKmlStyler {
+    public class PhotoVoltaicKmlStyler extends ResponseDataUtils.BaseKmlStyler {
 
         private final int mColor;
         private final MapView mapView;
@@ -14624,7 +14597,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                     networkId = kmlPlacemark.getExtendedData("NetworkId");
                     nodeId = toNodeId;
 
-                    if ("Edit".equalsIgnoreCase(Mode) || "Create".equalsIgnoreCase(Mode) || prefManager.getEditMode().equalsIgnoreCase("SXST")) {
+                    if ("LoadEdit".equalsIgnoreCase(Mode) || "Create".equalsIgnoreCase(Mode) || prefManager.getEditMode().equalsIgnoreCase("SXST")) {
                         DelSectionId = kmlPlacemark.getExtendedData("SectionId");
                         DelDeviceNumber = kmlPlacemark.getExtendedData("DeviceNumber");
                         deviceType = kmlPlacemark.getExtendedData("DeviceType");
@@ -14672,7 +14645,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
 
     }
 
-    public class BatteryKmlStyler extends BaseKmlStyler {
+    public class BatteryKmlStyler extends ResponseDataUtils.BaseKmlStyler {
 
         private final int mColor;
         private final MapView mapView;
@@ -14759,7 +14732,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                     networkId = kmlPlacemark.getExtendedData("NetworkId");
                     nodeId = toNodeId;
 
-                    if ("Edit".equalsIgnoreCase(Mode) || "Create".equalsIgnoreCase(Mode) || prefManager.getEditMode().equalsIgnoreCase("SXST")) {
+                    if ("LoadEdit".equalsIgnoreCase(Mode) || "Create".equalsIgnoreCase(Mode) || prefManager.getEditMode().equalsIgnoreCase("SXST")) {
                         DelSectionId = kmlPlacemark.getExtendedData("SectionId");
                         DelDeviceNumber = kmlPlacemark.getExtendedData("DeviceNumber");
                         deviceType = kmlPlacemark.getExtendedData("DeviceType");
@@ -14807,7 +14780,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
 
     }
 
-    public class WindKmlStyler extends BaseKmlStyler {
+    public class WindKmlStyler extends ResponseDataUtils.BaseKmlStyler {
 
         private final int mColor;
         private final MapView mapView;
@@ -14893,7 +14866,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                     networkId = kmlPlacemark.getExtendedData("NetworkId");
                     nodeId = toNodeId;
 
-                    if ("Edit".equalsIgnoreCase(Mode) || "Create".equalsIgnoreCase(Mode) || prefManager.getEditMode().equalsIgnoreCase("SXST")) {
+                    if ("LoadEdit".equalsIgnoreCase(Mode) || "Create".equalsIgnoreCase(Mode) || prefManager.getEditMode().equalsIgnoreCase("SXST")) {
                         DelSectionId = kmlPlacemark.getExtendedData("SectionId");
                         DelDeviceNumber = kmlPlacemark.getExtendedData("DeviceNumber");
                         deviceType = kmlPlacemark.getExtendedData("DeviceType");
@@ -14941,7 +14914,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
 
     }
 
-    public class ReactorKmlStyler extends BaseKmlStyler {
+    public class ReactorKmlStyler extends ResponseDataUtils.BaseKmlStyler {
 
         private final int mColor;
         private final MapView mapView;
@@ -15028,7 +15001,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                     networkId = kmlPlacemark.getExtendedData("NetworkId");
                     nodeId = toNodeId;
 
-                    if ("Edit".equalsIgnoreCase(Mode) || "Create".equalsIgnoreCase(Mode) || prefManager.getEditMode().equalsIgnoreCase("SXST")) {
+                    if ("LoadEdit".equalsIgnoreCase(Mode) || "Create".equalsIgnoreCase(Mode) || prefManager.getEditMode().equalsIgnoreCase("SXST")) {
                         DelSectionId = kmlPlacemark.getExtendedData("SectionId");
                         DelDeviceNumber = kmlPlacemark.getExtendedData("DeviceNumber");
                         deviceType = kmlPlacemark.getExtendedData("DeviceType");
@@ -15076,13 +15049,11 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
 
     }
 
-    public class NodeKmlStyler extends BaseKmlStyler {
+    public class NodeKmlStyler extends ResponseDataUtils.BaseKmlStyler {
         private final int mColor;
         private final MapView mapView;
         private final Map<String, Polyline> polylineMap;
 
-
-        @SuppressWarnings("unchecked")
         public NodeKmlStyler(int mColor, MapView mapView, Map<String, Polyline> polylineMap) {
             this.mColor = mColor;
             this.mapView = mapView;
@@ -15100,7 +15071,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                 Bitmap bitmap = drawableToBitmap(drawable);
                 marker.setIcon(new BitmapDrawable(mapView.getContext().getResources(), bitmap));
 
-                if ("Edit".equalsIgnoreCase(Mode) || "Create".equalsIgnoreCase(Mode) || prefManager.getEditMode().equalsIgnoreCase("SXST")) {
+                if ("LoadEdit".equalsIgnoreCase(Mode) || "Create".equalsIgnoreCase(Mode) || prefManager.getEditMode().equalsIgnoreCase("SXST")) {
                     marker.setDraggable(true);
                 }
 
@@ -15373,7 +15344,6 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
             }
         }
 
-        @SuppressWarnings("unchecked")
         void updateConnectedDevices(String nodeId, GeoPoint newPosition, boolean triggerApi) {
             JsonArray dataArray = new JsonArray();
             LinkedHashMap<String, JsonObject> sectionGroupMap = new LinkedHashMap<>();
@@ -15662,7 +15632,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
 
     }
 
-    public class InterMediateNode extends BaseKmlStyler {
+    public class InterMediateNode extends ResponseDataUtils.BaseKmlStyler {
         private final int mColor;
         private final MapView mapView;
         private final Map<String, Polyline> polylineMap;
