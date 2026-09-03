@@ -3213,22 +3213,18 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                         String spotloadKey = responseData1.getJSONObject("output").has("Spotload") ? "Spotload" : "SpotLoad";
                         String capacitorKey = responseData1.getJSONObject("output").has("Shuntcapacitor") ? "Shuntcapacitor" : "shunt_capacitor2";
                         int coordinateZone = activeCoordinateZone;
-                        try {
-                            if (responseData1.has("output")) {
-                                JSONObject outObj = responseData1.getJSONObject("output");
-                                String coordinateSystem = "";
-                                if (outObj.has("CoordinateSystem")) {
-                                    coordinateSystem = outObj.optString("CoordinateSystem", "");
-                                }
-                                if (coordinateSystem != null && coordinateSystem.matches(".*\\d+.*")) {
-                                    String digits = coordinateSystem.replaceAll("\\D+", "");
-                                    if (digits.length() >= 2) {
-                                        coordinateZone = Integer.parseInt(digits.substring(digits.length() - 2));
-                                    }
+                        if (responseData1.has("output")) {
+                            JSONObject outObj = responseData1.getJSONObject("output");
+                            String coordinateSystem = "";
+                            if (outObj.has("CoordinateSystem")) {
+                                coordinateSystem = outObj.optString("CoordinateSystem", "");
+                            }
+                            if (coordinateSystem != null && coordinateSystem.matches(".*\\d+.*")) {
+                                String digits = coordinateSystem.replaceAll("\\D+", "");
+                                if (digits.length() >= 2) {
+                                    coordinateZone = Integer.parseInt(digits.substring(digits.length() - 2));
                                 }
                             }
-                        } catch (Exception e) {
-                            e.printStackTrace();
                         }
                         activeCoordinateZone = coordinateZone;
 
@@ -3890,12 +3886,24 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
         progressBarLayout.setProcessText("Load-Flow Analysis Run...");
         progressBarLayout.setVisibility(VISIBLE);
         JsonObject jsonObject = new JsonObject();
-        JsonArray jsonArray = new Gson().toJsonTree(networkId).getAsJsonArray();
-        jsonObject.add("NetworkId", jsonArray);
-        jsonObject.addProperty("Username", userName);
+        if (prefManager.getEditMode().equalsIgnoreCase("SXST") || prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")){
+            JsonArray jsonArray = new Gson().toJsonTree(ResponseDataUtils.NetworkList).getAsJsonArray();
+            jsonObject.add("NetworkId", jsonArray);
+        }else {
+            JsonArray jsonArray = new Gson().toJsonTree(networkId).getAsJsonArray();
+            jsonObject.add("NetworkId", jsonArray);
+        }
+
+        jsonObject.addProperty("user_id", userName);
         jsonObject.addProperty("State", state);
-        jsonObject.addProperty("CustomerNo", nearstConsumerNo);
-        jsonObject.addProperty("CYMDBNET", prefManager.getDBName());
+        if (prefManager.getEditMode().equalsIgnoreCase("NSC_SXST") || prefManager.getEditMode().equalsIgnoreCase("SXST")){
+            jsonObject.addProperty("Loadflowtype", "SXST");
+            jsonObject.addProperty("CustomerNo", "000338037457");
+            jsonObject.addProperty("application_id", prefManager.getApplicationID());
+            jsonObject.addProperty("filename", prefManager.getFileName());
+        }else {
+            jsonObject.addProperty("CYMDBNET", prefManager.getDBName());
+        }
         ApiInterface apiInterface = RetrofitClient.getClient(MapActivity.this).create(ApiInterface.class);
         Call<LoadFlowEdtModel> call = apiInterface.LoadFlowEdt(jsonObject);
         call.enqueue(new Callback<LoadFlowEdtModel>() {
