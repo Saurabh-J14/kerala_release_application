@@ -3195,7 +3195,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
         progressBarLayout.setVisibility(VISIBLE);
         ApiInterface apiInterface = RetrofitClient.getClient(MapActivity.this).create(ApiInterface.class);
         Call<JsonObject> call;
-        if (prefManager.getEditMode().equalsIgnoreCase("SXST")) {
+        if (prefManager.getEditMode().equalsIgnoreCase("SXST") || prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
             call = apiInterface.getNetworkData("SXST/ssxt_NewConnectionData/", jsonObject);
         } else {
             call = apiInterface.getNetworkData("NewConnectionData/", jsonObject);
@@ -16144,16 +16144,19 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                 binding.saveBtn.setVisibility(VISIBLE);
                 binding.viewBtn.setVisibility(GONE);
                 binding.editBtn.setVisibility(GONE);
+                binding.fileNameLayout.setVisibility(VISIBLE);
             } else if ("View".equalsIgnoreCase(Mode)) {
                 binding.viewBtn.setText("View");
                 binding.viewBtn.setVisibility(VISIBLE);
                 binding.saveBtn.setVisibility(GONE);
                 binding.editBtn.setVisibility(GONE);
+                binding.fileNameLayout.setVisibility(GONE);
             } else if ("Edit".equalsIgnoreCase(Mode)) {
                 binding.editBtn.setText("Edit");
                 binding.editBtn.setVisibility(VISIBLE);
                 binding.saveBtn.setVisibility(GONE);
                 binding.viewBtn.setVisibility(GONE);
+                binding.fileNameLayout.setVisibility(GONE);
             }
 
             binding.saveBtn.setOnClickListener(v -> {
