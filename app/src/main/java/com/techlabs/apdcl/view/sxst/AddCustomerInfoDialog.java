@@ -49,24 +49,13 @@ public class AddCustomerInfoDialog extends Dialog {
     private int a = 1;
     private PrefManager prefManager;
     private AppDatabase appDatabase;
-    private String uploadId;
-    private String applicationId;
-    private String fileName;
 
-
-    public AddCustomerInfoDialog(@NonNull Context context, String phaseType, String phase, String loadType, String uploadId) {
-        this(context, phaseType, phase, loadType, uploadId, null, null);
-    }
-
-    public AddCustomerInfoDialog(@NonNull Context context, String phaseType, String phase, String loadType, String uploadId, String applicationId, String fileName) {
+    public AddCustomerInfoDialog(@NonNull Context context, String phaseType, String phase, String loadType) {
         super(context);
         this.mainContext = context;
         this.phaseType = phaseType;
         this.phaseValue = phase;
         this.loadType = loadType;
-        this.uploadId = uploadId;
-        this.applicationId = applicationId;
-        this.fileName = fileName;
     }
 
     @SuppressLint("SetTextI18n")
@@ -2091,11 +2080,11 @@ public class AddCustomerInfoDialog extends Dialog {
     private void getConsumerClasses() {
         JsonObject jsonObject = new JsonObject();
         jsonObject.addProperty("Type", "ConsumerClass");
-        if (prefManager.getEditMode().equalsIgnoreCase("SXST")){
+        if (prefManager.getEditMode().equalsIgnoreCase("SXST") || prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")){
             jsonObject.addProperty("application_id", prefManager.getApplicationID());
             jsonObject.addProperty("filename", prefManager.getFileName());
         }else {
-            jsonObject.addProperty("UploadId", Integer.parseInt(uploadId));
+            jsonObject.addProperty("UploadId", prefManager.getApplicationID());
         }
         ApiInterface apiInterface = RetrofitClient.getClient(mainContext).create(ApiInterface.class);
         Call<JsonObject> call = apiInterface.getSXSTConsumerClass(jsonObject);

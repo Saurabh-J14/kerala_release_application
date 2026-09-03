@@ -93,6 +93,14 @@ public class SectionDeviceDialog extends Dialog {
         this.equipVoltage = equipVoltage;
     }
 
+    private String getSectionIdSuffix() {
+        if (prefManager != null && prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
+            String appId = prefManager.getApplicationID();
+            return !TextUtils.isEmpty(appId) ? appId : applicationId;
+        }
+        return applicationId;
+    }
+
     @SuppressLint({"UseCompatLoadingForDrawables", "NotifyDataSetChanged", "SetTextI18n"})
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -109,23 +117,31 @@ public class SectionDeviceDialog extends Dialog {
             @Override
             public void onChanged(String selectedType) {
                 if (binding != null) {
+                    String idSuffix = getSectionIdSuffix();
                     switch (selectedType) {
                         case "Cable":
-                            binding.sectionIdEdt.setText("CA_" + applicationId);
+                            binding.sectionIdEdt.setText("CA_" + idSuffix);
                             break;
                         case "Overhead":
-                            binding.sectionIdEdt.setText("OH_" + applicationId);
+                            binding.sectionIdEdt.setText("OH_" + idSuffix);
                             break;
                         case "UnbalanceOverhead":
-                            binding.sectionIdEdt.setText("UO_" + applicationId);
+                            binding.sectionIdEdt.setText("UO_" + idSuffix);
                             break;
                         default:
-                            binding.sectionIdEdt.setText("SEC_" + applicationId);
+                            binding.sectionIdEdt.setText("SEC_" + idSuffix);
                             break;
                     }
                 }
             }
         });
+
+        if (prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
+            binding.idWorkTask.setVisibility(View.VISIBLE);
+            binding.idWorkTask.setText(prefManager.getApplicationID());
+        } else {
+            binding.idWorkTask.setVisibility(View.GONE);
+        }
         if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(mainContext)) {
             getPhaseStatus("ConnectedPhase", prefManager.getUserType(), nodeIdX, nodeIdY, prefManager.getDBName());
         } else {
@@ -511,7 +527,7 @@ public class SectionDeviceDialog extends Dialog {
             }
             resetValidationFlagsForTitle(title);
             if ("Section".equals(title)) {
-                binding.sectionIdEdt.setText("SEC_" + applicationId);
+                binding.sectionIdEdt.setText("SEC_" + getSectionIdSuffix());
             }
 
         });
@@ -583,7 +599,7 @@ public class SectionDeviceDialog extends Dialog {
         }
         ApiInterface apiInterface = RetrofitClient.getClient(mainContext).create(ApiInterface.class);
         Call<PhaseStatus> call;
-        if (prefManager.getEditMode().equalsIgnoreCase("SXST")){
+        if (prefManager.getEditMode().equalsIgnoreCase("SXST") || prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")){
             call = apiInterface.checkSXSTPhase(jsonObject);
         }else {
             call = apiInterface.getPhaseStatus(jsonObject);
@@ -1024,7 +1040,7 @@ public class SectionDeviceDialog extends Dialog {
             JsonArray jsonArray = new JsonArray();
             jsonArray.add(jsonObject1);
             jsonObject.add("Data", jsonArray);
-            if (prefManager.getEditMode().equalsIgnoreCase("SXST")){
+            if (prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")){
                 jsonObject.addProperty("filename", prefManager.getFileName());
                 jsonObject.addProperty("application_id", prefManager.getApplicationID());
             }

@@ -43,26 +43,12 @@ public class SpotLoadDialogFragment extends Fragment {
     private String loadType;
     private AppDatabase appDatabase;
 
-    private String uploadId;
-    private String applicationId;
-    private String fileName;
     private List<CustomerData> currentCustomerList;
 
     public SpotLoadDialogFragment(String phaseType, String phase, int location) {
-        this(phaseType, phase, location, null, null, null);
-    }
-
-    public SpotLoadDialogFragment(String phaseType, String phase, int location, String uploadId) {
-        this(phaseType, phase, location, uploadId, null, null);
-    }
-
-    public SpotLoadDialogFragment(String phaseType, String phase, int location, String uploadId, String applicationId, String fileName) {
         this.phaseType = phaseType;
         this.phase = phase;
         this.location = location;
-        this.uploadId = uploadId;
-        this.applicationId = applicationId;
-        this.fileName = fileName;
     }
 
     @Override
@@ -142,7 +128,7 @@ public class SpotLoadDialogFragment extends Fragment {
         binding.customDetails.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                addCustomerInfoDialog = new AddCustomerInfoDialog(requireActivity(), phaseType, phase, loadType, uploadId, applicationId, fileName);
+                addCustomerInfoDialog = new AddCustomerInfoDialog(requireActivity(), phaseType, phase, loadType);
                 addCustomerInfoDialog.setCancelable(false);
                 addCustomerInfoDialog.setOnDismissListener(dialog -> {
                     getCustomerData();

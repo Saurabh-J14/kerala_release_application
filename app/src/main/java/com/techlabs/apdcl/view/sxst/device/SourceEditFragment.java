@@ -119,10 +119,12 @@ public class SourceEditFragment extends Fragment {
         jsonObject.addProperty("Type", "SourceVoltage");
         jsonObject.addProperty("Subtype", "Source");
         jsonObject.addProperty("UserType", "Survey");
-        if (prefManager.getEditMode().equalsIgnoreCase("SXST")){
+        if (prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")){
             jsonObject.addProperty("application_id", prefManager.getApplicationID());
             jsonObject.addProperty("filename", prefManager.getFileName());
-        }else {
+        } else if (prefManager.getEditMode().equalsIgnoreCase("SXST")) {
+            jsonObject.addProperty("id", prefManager.getFileName());
+        } else {
             jsonObject.addProperty("CYMDBNET", prefManager.getDBName());
         }
         Retrofit retrofit = RetrofitClient.getClient(requireContext());
@@ -179,10 +181,12 @@ public class SourceEditFragment extends Fragment {
         jsonObject.addProperty("Type", "Equipment");
         jsonObject.addProperty("Subtype", "Source");
         jsonObject.addProperty("UserType", "Survey");
-        if (prefManager.getEditMode().equalsIgnoreCase("SXST")){
+        if (prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")){
             jsonObject.addProperty("application_id", prefManager.getApplicationID());
             jsonObject.addProperty("filename", prefManager.getFileName());
-        }else {
+        } else if (prefManager.getEditMode().equalsIgnoreCase("SXST")) {
+            jsonObject.addProperty("id", prefManager.getFileName());
+        } else {
             jsonObject.addProperty("CYMDBNET", prefManager.getDBName());
         }
         Retrofit retrofit = RetrofitClient.getClient(requireContext());

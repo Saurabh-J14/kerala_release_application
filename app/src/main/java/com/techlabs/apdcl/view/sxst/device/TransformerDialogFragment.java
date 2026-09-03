@@ -143,10 +143,8 @@ public class TransformerDialogFragment extends Fragment {
     }
 
     private void getTransformerEquipment(String transformer, String voltage) {
-        Bundle bundle = this.getArguments();
-        if (bundle == null) bundle = new Bundle();
         JsonObject jsonObject = new JsonObject();
-        if (prefManager.getEditMode().equalsIgnoreCase("SXST")) {
+        if (prefManager.getEditMode().equalsIgnoreCase("SXST") || prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
             jsonObject.addProperty("Type", "Equipment");
             jsonObject.addProperty("Subtype", transformer);
             jsonObject.addProperty("UserType", prefManager.getUserType());
@@ -158,10 +156,7 @@ public class TransformerDialogFragment extends Fragment {
             jsonObject.addProperty("Voltage", getVoltage);
             jsonObject.addProperty("Subtype", transformer);
             jsonObject.addProperty("UserType", prefManager.getUserType());
-            String bundleUploadId = bundle.getString("UploadId", prefManager.getApplicationID());
-            if (!TextUtils.isEmpty(bundleUploadId)) {
-                jsonObject.addProperty("UploadId", bundleUploadId);
-            }
+            jsonObject.addProperty("UploadId", prefManager.getApplicationID());
         }
         Retrofit retrofit = RetrofitClient.getClient(requireContext());
         ApiInterface apiInterface = retrofit.create(ApiInterface.class);
