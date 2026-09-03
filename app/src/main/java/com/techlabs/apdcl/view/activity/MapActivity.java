@@ -5125,9 +5125,6 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
     }
 
     private void showDrawSectionDialog() {
-        /*ArrayList<String> networkIds = intent.getStringArrayListExtra("NetworkId");
-        String selectedNetworkId = (isSxstMode || isORM) ? networkId : (networkIds != null && !networkIds.isEmpty() ? networkIds.get(0).trim() : null);*/
-
         if (networkId != null && selectedNodeID != null && newSectionGeoPointList != null && nodeIdX != null && nodeIdY != null && !newSectionGeoPointList.isEmpty() && newSectionGeoPointList.size() > 1) {
             String voltage = TextUtils.isEmpty(selectedNodeVoltage) ? "" : selectedNodeVoltage;
             if (TextUtils.isEmpty(voltage)) {
@@ -5156,7 +5153,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                 voltage = voltage.replaceAll("[^0-9.]", "");
             }
             if (prefManager.getEditMode().equalsIgnoreCase("SXST")) {
-                SectionDeviceSXSTDialog sxstSectionDialog = new SectionDeviceSXSTDialog(MapActivity.this, newSectionGeoPointList, networkId, selectedNodeID, nodeIdX, nodeIdY, voltage, currentSxstId, applicationId, sxstFileName);
+                SectionDeviceSXSTDialog sxstSectionDialog = new SectionDeviceSXSTDialog(MapActivity.this, newSectionGeoPointList, networkId, selectedNodeID, nodeIdX, nodeIdY, voltage);
                 sxstSectionDialog.setCancelable(false);
                 sxstSectionDialog.show();
             } else if ("Create".equalsIgnoreCase(Mode) || "LoadEdit".equalsIgnoreCase(Mode)) {
