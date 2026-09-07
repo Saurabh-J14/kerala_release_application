@@ -290,6 +290,15 @@ public class PrefManager {
         this.editor.commit();
     }
 
+    public int getScenarioCount(String applicationId) {
+        return this.pref.getInt("ScenarioCount_" + applicationId, 0);
+    }
+
+    public void setScenarioCount(String applicationId, int count) {
+        this.editor.putInt("ScenarioCount_" + applicationId, count);
+        this.editor.commit();
+    }
+
     public List<String> getConsumerClasses() {
         String json = pref.getString("KEY_CONSUMER_CLASSES", null);
         if (json == null) {

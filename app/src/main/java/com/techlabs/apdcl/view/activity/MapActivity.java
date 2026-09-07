@@ -1325,12 +1325,6 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
             popupMenu.setOnMenuItemClickListener(item -> {
                 switch (item.getItemId()) {
 
-                    case R.id.feasibility_before:
-                        if (Mode.equalsIgnoreCase("View") || Mode.equalsIgnoreCase("LoadEdit") || Mode.equalsIgnoreCase("Create")) {
-                            LoadFlowEdt(intent.getStringArrayListExtra("NetworkId"), prefManager.getUserType(), "before", intent.getStringExtra("NearstConsumerNo"));
-                        }
-                        return true;
-
                     case R.id.feasibility_after:
                         if (!isEnabled) {
                             Snackbar.make(binding.getRoot(), "First Load Before Load-Flow", Snackbar.LENGTH_SHORT).show();
@@ -1555,11 +1549,11 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                 applicationId = intent.getStringExtra("WorkId");
                 sxstFileName = intent.getStringExtra("FileName");
                 if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(MapActivity.this)) {
-                    getNetworks(intent.getStringExtra("WorkId"), intent.getStringExtra("FileName"), "Edit", "ssxt");
+                    getNetworks(intent.getStringExtra("WorkId"), intent.getStringExtra("FileName"), prefManager.getUserType(), "sxst");
                 } else {
                     Snackbar.make(binding.getRoot(), getString(R.string.no_internet_connection), Snackbar.LENGTH_INDEFINITE).setAction("Retry", v -> {
                         if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(this)) {
-                            getNetworks(intent.getStringExtra("WorkId"), intent.getStringExtra("FileName"), "Edit", "ssxt");
+                            getNetworks(intent.getStringExtra("WorkId"), intent.getStringExtra("FileName"), prefManager.getUserType(), "sxst");
                         }
                     }).show();
                 }
@@ -3913,7 +3907,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                     try {
                         progressBarLayout.setVisibility(GONE);
                         LoadFlowEditModel loadFlowEditModel = response.body();
-                        pullFesibilityData(loadFlowEditModel.getData().getTaskId() + "/");
+                        pullFeasibilityData(loadFlowEditModel.getData().getTaskId() + "/");
                     } catch (Exception e) {
                         Log.e("Exception", String.valueOf(e.getLocalizedMessage()));
                     }
@@ -3959,18 +3953,83 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
 
     }
 
-    private void pullFesibilityData(String taskId) {
-        progressBarLayout.setProcessText("Check Fesilibility...");
+    @SuppressLint("ClickableViewAccessibility")
+    private void pullFeasibilityData(String taskId) {
+        progressBarLayout.setProcessText("Check Feasibility...");
         progressBarLayout.setVisibility(VISIBLE);
         Call<LoadFlowFesibilityModel> call = apiService.fesibility(taskId);
         pollingManager.startPolling(call, new PollingCallback<LoadFlowFesibilityModel>() {
             @Override
-            public void onDataReceived(LoadFlowFesibilityModel flowFesibilityModel) {
-                if (flowFesibilityModel == null) return;
-                String currentState = flowFesibilityModel.getState();
+            public void onDataReceived(LoadFlowFesibilityModel flowFeasibilityModel) {
+                if (flowFeasibilityModel == null) return;
+                String currentState = flowFeasibilityModel.getState();
                 if ("SUCCESS".equalsIgnoreCase(currentState)) {
+                    LoadFlowFesibilityModel.Result result = flowFeasibilityModel.getResult();
+                    LoadFlowFesibilityModel.Result.Data data = result != null ? result.getData() : null;
+                    if (data != null) {
+                        runOnUiThread(() -> {
+                            FeasibilityBinding feasibilityBinding = FeasibilityBinding.inflate(LayoutInflater.from(MapActivity.this));
+                            feasibilityBinding.dtId.setText(data.getDtgisid() != null ? data.getDtgisid() : "");
+                            feasibilityBinding.applicationId.setText(prefManager.getApplicationID() != null ? prefManager.getApplicationID() : "");
+                            feasibilityBinding.nodeId.setText(data.getNodeID() != null ? data.getNodeID() : "");
+                            feasibilityBinding.feasibility.setText(data.getStatus() != null ? data.getStatus() : "");
+                            feasibilityBinding.vr.setText(data.getVr() != null ? data.getVr() : "");
+                            feasibilityBinding.dtLoading.setText(data.getDTLoading() != null ? data.getDTLoading() : "");
 
+                            AlertDialog.Builder builder = new AlertDialog.Builder(MapActivity.this);
+                            builder.setView(feasibilityBinding.getRoot());
+                            builder.setCancelable(true);
 
+                            final AlertDialog dialog = builder.create();
+                            feasibilityDialog = dialog;
+                            feasibilityBinding.closeBtn.setOnClickListener(v -> dialog.dismiss());
+
+                            if (dialog.getWindow() != null) {
+                                dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+                                dialog.getWindow().clearFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND);
+                                dialog.getWindow().addFlags(WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL);
+                                dialog.getWindow().setDimAmount(0f);
+                            }
+
+                            feasibilityBinding.getRoot().setOnTouchListener(new View.OnTouchListener() {
+                                private float initialX, initialY;
+                                private float initialTouchX, initialTouchY;
+
+                                @Override
+                                public boolean onTouch(View v, MotionEvent event) {
+                                    WindowManager.LayoutParams params = dialog.getWindow().getAttributes();
+
+                                    switch (event.getAction()) {
+                                        case MotionEvent.ACTION_DOWN:
+                                            initialX = params.x;
+                                            initialY = params.y;
+                                            initialTouchX = event.getRawX();
+                                            initialTouchY = event.getRawY();
+                                            return true;
+
+                                        case MotionEvent.ACTION_MOVE:
+                                            params.x = (int) (initialX + (event.getRawX() - initialTouchX));
+                                            params.y = (int) (initialY + (event.getRawY() - initialTouchY));
+                                            dialog.getWindow().setAttributes(params);
+                                            return true;
+
+                                        default:
+                                            return false;
+                                    }
+                                }
+                            });
+
+                            dialog.setCanceledOnTouchOutside(false);
+
+                            dialog.setOnDismissListener(d -> {
+                                isFeasibilityDialogRequested = false;
+                                feasibilityDialog = null;
+                                MapActivity.this.binding.feasibilityBtn.setColorFilter(getColor(R.color.blue));
+                            });
+
+                            dialog.show();
+                        });
+                    }
                 } else {
                     Log.d("onDataReceived: ", currentState != null ? currentState : "UNKNOWN");
                 }
@@ -4052,6 +4111,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
 
                 final AlertDialog dialog = builder.create();
                 feasibilityDialog = dialog;
+                binding.closeBtn.setOnClickListener(v -> dialog.dismiss());
 
                 if (dialog.getWindow() != null) {
                     dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
@@ -16166,6 +16226,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                 binding.viewBtn.setVisibility(GONE);
                 binding.editBtn.setVisibility(GONE);
                 binding.fileNameLayout.setVisibility(VISIBLE);
+                binding.fileNameEdt.setText(generateFileName(application_id));
             } else if ("View".equalsIgnoreCase(Mode)) {
                 binding.viewBtn.setText("View");
                 binding.viewBtn.setVisibility(VISIBLE);
@@ -16298,8 +16359,33 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
             return "unDefined";
         }
 
+        private String generateFileName(String applicationId) {
+            String chars = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789";
+            java.util.Random random = new java.util.Random();
+            StringBuilder sb = new StringBuilder(4);
+            for (int i = 0; i < 4; i++) {
+                sb.append(chars.charAt(random.nextInt(chars.length())));
+            }
+            int nextScenarioNumber = prefManager.getScenarioCount(applicationId) + 1;
+            return safeText(applicationId) + "_" + sb + "_Scenario" + nextScenarioNumber;
+        }
+
         public CreateSxstLayoutBinding getBinding() {
             return binding;
+        }
+    }
+
+    private void persistScenarioCount(String applicationId, String fileName) {
+        if (fileName == null) return;
+        java.util.regex.Matcher matcher = java.util.regex.Pattern.compile("_Scenario(\\d+)$").matcher(fileName);
+        if (matcher.find()) {
+            try {
+                int scenarioNumber = Integer.parseInt(matcher.group(1));
+                if (scenarioNumber > prefManager.getScenarioCount(applicationId)) {
+                    prefManager.setScenarioCount(applicationId, scenarioNumber);
+                }
+            } catch (NumberFormatException ignored) {
+            }
         }
     }
 
@@ -16322,6 +16408,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
             public void onResponse(@NonNull Call<CreateSXSTModel> call, @NonNull Response<CreateSXSTModel> response) {
                 if (response.code() == 200) {
                     Log.d("CreateSXST: ", "Sucess...");
+                    persistScenarioCount(applicationId, fileName);
                     CreateSXSTModel createSXSTModel = response.body();
                     assert createSXSTModel != null;
                     if (createSXSTModel.getMessage().equalsIgnoreCase("Export task started.")) {
@@ -16329,7 +16416,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                     } else {
                         MessageExtractor.ExtractedInfo info = MessageExtractor.extractFileAndWorkId(createSXSTModel.getMessage());
                         if (info != null) {
-                            getNetworks(info.workId, info.fileName, "Edit", "ssxt");
+                            getNetworks(info.workId, info.fileName, prefManager.getUserType(), "sxst");
                         } else {
                             Log.e("ExtractedData", "Could not find file name and work ID in the message.");
                         }
@@ -16364,7 +16451,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                 String currentState = sxstStausModel.getState();
                 if ("SUCCESS".equalsIgnoreCase(currentState)) {
                     Log.d("PollingData", "SUCCESS: ");
-                    getNetworks(sxstStausModel.getResult().getWorkid(), sxstStausModel.getResult().getFilename(), "Edit", "ssxt");
+                    getNetworks(sxstStausModel.getResult().getWorkid(), sxstStausModel.getResult().getFilename(), prefManager.getUserType(), "sxst");
                 } else {
                     Log.d("onDataReceived: ", currentState != null ? currentState : "UNKNOWN");
                 }
@@ -16391,7 +16478,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
         });
     }
 
-    private void getNetworks(String workid, String filename, String edit, String ssxt) {
+    private void getNetworks(String workid, String filename, String edit, String sxst) {
         Log.d("Networks", "Start: ");
         prefManager.setEditMode("NSC_SXST");
         prefManager.setApplicationID(workid);
@@ -16402,7 +16489,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
         jsonObject.addProperty("workid", workid);
         jsonObject.addProperty("filename", filename);
         jsonObject.addProperty("UserType", edit);
-        jsonObject.addProperty("type", ssxt);
+        jsonObject.addProperty("type", sxst);
         ApiInterface apiInterface = RetrofitClient.getClient(MapActivity.this).create(ApiInterface.class);
         Call<JsonObject> call = apiInterface.getNetworkData("SXST/SavedSXSTNetworkData/", jsonObject);
         call.enqueue(new Callback<JsonObject>() {
@@ -16415,6 +16502,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                         assert jsonObject1 != null;
                         JSONObject jsonObject2 = new JSONObject(jsonObject1.toString());
                         new AddGeoJsonData(binding.map, jsonObject2).execute();
+                        LoadFlowEdt(intent.getStringArrayListExtra("NetworkId"), prefManager.getUserType(), "before", intent.getStringExtra("NearstConsumerNo"));
                     } catch (Exception e) {
                         e.getLocalizedMessage();
                     }
