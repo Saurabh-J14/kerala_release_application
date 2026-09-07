@@ -12,6 +12,7 @@ import com.techlabs.apdcl.models.FindDeviceModel;
 import com.techlabs.apdcl.models.Line.Cable;
 import com.techlabs.apdcl.models.Line.Overhead;
 import com.techlabs.apdcl.models.Line.Unbalanced;
+import com.techlabs.apdcl.models.LoadFlowEditModel;
 import com.techlabs.apdcl.models.LoginModel;
 import com.techlabs.apdcl.models.Logout;
 import com.techlabs.apdcl.models.OrumanetLoginModel;
@@ -25,7 +26,7 @@ import com.techlabs.apdcl.models.VoltageModel;
 import com.techlabs.apdcl.models.analysis.AnalysisInformationModel;
 import com.techlabs.apdcl.models.analysis.FaultFlowDetailedModel;
 import com.techlabs.apdcl.models.analysis.LoadAllocationModel;
-import com.techlabs.apdcl.models.analysis.LoadFlowEdtModel;
+import com.techlabs.apdcl.models.analysis.LoadFlowFesibilityModel;
 import com.techlabs.apdcl.models.analysis.ShortCircuitAnalysisModel;
 import com.techlabs.apdcl.models.analysis.ShortCircuitBoxModel;
 import com.techlabs.apdcl.models.analysis.ShortCircuitDetailedModel;
@@ -174,7 +175,7 @@ public interface ApiInterface {
     Call<LoadFlowBoxData> getLoadFlowBoxData(@Body JsonObject jsonObject);
 
     @POST("loadflowedit/")
-    Call<LoadFlowEdtModel> LoadFlowEdt(@Body JsonObject jsonObject);
+    Call<LoadFlowEditModel> LoadFlowEdt(@Body JsonObject jsonObject);
 
     @POST("report/")
     Call<TransformerReport> getTransformerReport(@Body JsonObject jsonObject);
@@ -325,5 +326,8 @@ public interface ApiInterface {
 
     @POST("AdminPanel/user/orumanet-landing/")
     Call<OrumanetLoginModel> orumanetLogin(@Body JsonObject jsonObject);
+
+    @GET("status/{userId}")
+    Call<LoadFlowFesibilityModel> fesibility(@Path("userId") String taskId);
 
 }
