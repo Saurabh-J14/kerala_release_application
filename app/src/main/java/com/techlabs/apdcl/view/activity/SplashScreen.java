@@ -168,12 +168,9 @@ public class SplashScreen extends AppCompatActivity {
                     if (orumanetLoginModel.getMsg().equalsIgnoreCase("ORUMANET data received successfully")) {
                         prefManager.setUserName(orumanetLoginModel.getEmployee().getEmployeeName());
                         prefManager.setUserType(orumanetLoginModel.getEmployee().getEmployeeCode());
-                        //prefManager.setOriginalUserType(loginModel.getUsertype());
                         prefManager.setAccessToken(orumanetLoginModel.getAccess());
                         prefManager.setName(orumanetLoginModel.getEmployee().getEmployeeName());
                         prefManager.setEmail(orumanetLoginModel.getEmployee().getMail());
-                        //prefManager.setLastLogin(loginModel.getLoginTime());
-                        //prefManager.setLastLogout(loginModel.getLogoutTime());
                         Intent intent = new Intent(SplashScreen.this, MapActivity.class);
                         intent.putExtra("feeder_id", "017/284003/209_");
                         intent.putExtra("dtr_id", "DTR_01");

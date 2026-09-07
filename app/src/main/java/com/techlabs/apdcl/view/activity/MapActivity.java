@@ -115,10 +115,11 @@ import com.techlabs.apdcl.models.CreateSXSTModel;
 import com.techlabs.apdcl.models.DType;
 import com.techlabs.apdcl.models.DeleteFeature;
 import com.techlabs.apdcl.models.FindDeviceModel;
+import com.techlabs.apdcl.models.LoadFlowEditModel;
 import com.techlabs.apdcl.models.SXSTStausModel;
 import com.techlabs.apdcl.models.Topology;
 import com.techlabs.apdcl.models.analysis.LoadAllocationModel;
-import com.techlabs.apdcl.models.analysis.LoadFlowEdtModel;
+import com.techlabs.apdcl.models.analysis.LoadFlowFesibilityModel;
 import com.techlabs.apdcl.models.analysis.LoadFlowModel;
 import com.techlabs.apdcl.models.analysis.ShortCircuitModel;
 import com.techlabs.apdcl.models.dashboard.DatabaseModel;
@@ -161,7 +162,6 @@ import org.osmdroid.bonuspack.kml.KmlLineString;
 import org.osmdroid.bonuspack.kml.KmlPlacemark;
 import org.osmdroid.bonuspack.kml.KmlPoint;
 import org.osmdroid.bonuspack.kml.KmlPolygon;
-import org.osmdroid.bonuspack.kml.KmlTrack;
 import org.osmdroid.config.Configuration;
 import org.osmdroid.events.MapEventsReceiver;
 import org.osmdroid.events.MapListener;
@@ -175,7 +175,6 @@ import org.osmdroid.views.Projection;
 import org.osmdroid.views.overlay.FolderOverlay;
 import org.osmdroid.views.overlay.MapEventsOverlay;
 import org.osmdroid.views.overlay.Marker;
-import org.osmdroid.views.overlay.Overlay;
 import org.osmdroid.views.overlay.Polygon;
 import org.osmdroid.views.overlay.Polyline;
 
@@ -1327,8 +1326,8 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                 switch (item.getItemId()) {
 
                     case R.id.feasibility_before:
-                        if (Mode.equalsIgnoreCase("NSC")) {
-                            LoadFlowEdt(intent.getStringArrayListExtra("NetworkId"), prefManager.getUserName(), "before", intent.getStringExtra("NearstConsumerNo"));
+                        if (Mode.equalsIgnoreCase("View") || Mode.equalsIgnoreCase("LoadEdit") || Mode.equalsIgnoreCase("Create")) {
+                            LoadFlowEdt(intent.getStringArrayListExtra("NetworkId"), prefManager.getUserType(), "before", intent.getStringExtra("NearstConsumerNo"));
                         }
                         return true;
 
@@ -1337,8 +1336,8 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                             Snackbar.make(binding.getRoot(), "First Load Before Load-Flow", Snackbar.LENGTH_SHORT).show();
                             return true;
                         }
-                        if (Mode.equalsIgnoreCase("NSC")) {
-                            LoadFlowEdt(intent.getStringArrayListExtra("NetworkId"), prefManager.getUserName(), "After", intent.getStringExtra("NearstConsumerNo"));
+                        if (Mode.equalsIgnoreCase("View") || Mode.equalsIgnoreCase("LoadEdit") || Mode.equalsIgnoreCase("Create")) {
+                            LoadFlowEdt(intent.getStringArrayListExtra("NetworkId"), prefManager.getUserType(), "After", intent.getStringExtra("NearstConsumerNo"));
                         }
                         return true;
 
@@ -3886,58 +3885,35 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
         progressBarLayout.setProcessText("Load-Flow Analysis Run...");
         progressBarLayout.setVisibility(VISIBLE);
         JsonObject jsonObject = new JsonObject();
-        if (prefManager.getEditMode().equalsIgnoreCase("SXST") || prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")){
+        if (prefManager.getEditMode().equalsIgnoreCase("SXST") || prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
             JsonArray jsonArray = new Gson().toJsonTree(ResponseDataUtils.NetworkList).getAsJsonArray();
             jsonObject.add("NetworkId", jsonArray);
-        }else {
+        } else {
             JsonArray jsonArray = new Gson().toJsonTree(networkId).getAsJsonArray();
             jsonObject.add("NetworkId", jsonArray);
         }
 
         jsonObject.addProperty("user_id", userName);
         jsonObject.addProperty("State", state);
-        if (prefManager.getEditMode().equalsIgnoreCase("NSC_SXST") || prefManager.getEditMode().equalsIgnoreCase("SXST")){
+        if (prefManager.getEditMode().equalsIgnoreCase("NSC_SXST") || prefManager.getEditMode().equalsIgnoreCase("SXST")) {
             jsonObject.addProperty("Loadflowtype", "SXST");
             jsonObject.addProperty("CustomerNo", "000338037457");
             jsonObject.addProperty("application_id", prefManager.getApplicationID());
             jsonObject.addProperty("filename", prefManager.getFileName());
-        }else {
+        } else {
             jsonObject.addProperty("CYMDBNET", prefManager.getDBName());
         }
         ApiInterface apiInterface = RetrofitClient.getClient(MapActivity.this).create(ApiInterface.class);
-        Call<LoadFlowEdtModel> call = apiInterface.LoadFlowEdt(jsonObject);
-        call.enqueue(new Callback<LoadFlowEdtModel>() {
+        Call<LoadFlowEditModel> call = apiInterface.LoadFlowEdt(jsonObject);
+        call.enqueue(new Callback<LoadFlowEditModel>() {
             @SuppressLint("SetTextI18n")
             @Override
-            public void onResponse(@NonNull Call<LoadFlowEdtModel> call, @NonNull Response<LoadFlowEdtModel> response) {
+            public void onResponse(@NonNull Call<LoadFlowEditModel> call, @NonNull Response<LoadFlowEditModel> response) {
                 if (response.code() == 200) {
                     try {
                         progressBarLayout.setVisibility(GONE);
-                        ArrayList<String> networkIDs = intent.getStringArrayListExtra("NetworkId");
-                        if (state.equalsIgnoreCase("After")) {
-                            if (networkIDs != null && !networkIDs.isEmpty()) {
-                                showFeasibilityDialog(MapActivity.this, networkIDs, new DialogInterface.OnDismissListener() {
-                                    @Override
-                                    public void onDismiss(DialogInterface dialog) {
-
-                                    }
-                                });
-                            } else {
-                                Toast.makeText(MapActivity.this, "No Network ID found!", Toast.LENGTH_SHORT).show();
-                            }
-                        } else if (state.equalsIgnoreCase("Before")) {
-                            Args.setLoadFlowBeforeValidate(true);
-                            if (networkIDs != null && !networkIDs.isEmpty()) {
-                                showFeasibilityDialog(MapActivity.this, networkIDs, new DialogInterface.OnDismissListener() {
-                                    @Override
-                                    public void onDismiss(DialogInterface dialog) {
-
-                                    }
-                                });
-                            } else {
-                                Toast.makeText(MapActivity.this, "No Network ID found!", Toast.LENGTH_SHORT).show();
-                            }
-                        }
+                        LoadFlowEditModel loadFlowEditModel = response.body();
+                        pullFesibilityData(loadFlowEditModel.getData().getTaskId() + "/");
                     } catch (Exception e) {
                         Log.e("Exception", String.valueOf(e.getLocalizedMessage()));
                     }
@@ -3962,7 +3938,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
             }
 
             @Override
-            public void onFailure(@NonNull Call<LoadFlowEdtModel> call, @NonNull Throwable t) {
+            public void onFailure(@NonNull Call<LoadFlowEditModel> call, @NonNull Throwable t) {
                 progressBarLayout.setVisibility(GONE);
                 @SuppressLint("InflateParams") View layout = LayoutInflater.from(MapActivity.this).inflate(R.layout.toast_layout, null);
                 TextView Ok = layout.findViewById(R.id.okBtn);
@@ -3981,6 +3957,47 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
             }
         });
 
+    }
+
+    private void pullFesibilityData(String taskId) {
+        progressBarLayout.setProcessText("Check Fesilibility...");
+        progressBarLayout.setVisibility(VISIBLE);
+        Call<LoadFlowFesibilityModel> call = apiService.fesibility(taskId);
+        pollingManager.startPolling(call, new PollingCallback<LoadFlowFesibilityModel>() {
+            @Override
+            public void onDataReceived(LoadFlowFesibilityModel flowFesibilityModel) {
+                if (flowFesibilityModel == null) return;
+                String currentState = flowFesibilityModel.getState();
+                if ("SUCCESS".equalsIgnoreCase(currentState)) {
+
+
+
+                } else {
+                    Log.d("onDataReceived: ", currentState != null ? currentState : "UNKNOWN");
+                }
+            }
+
+            @Override
+            public boolean isPollingFinished(LoadFlowFesibilityModel flowFesibilityModel) {
+                if (flowFesibilityModel == null || flowFesibilityModel.getState() == null)
+                    return false;
+                return flowFesibilityModel.getState().equalsIgnoreCase("SUCCESS") ||
+                        flowFesibilityModel.getState().equalsIgnoreCase("FAILED");
+            }
+
+            @Override
+            public void onError(String errorMessage) {
+                Snackbar.make(binding.getRoot(), "Error: " + errorMessage, Snackbar.LENGTH_SHORT).show();
+            }
+
+            @Override
+            public void onPollingStopped() {
+                progressBarLayout.setVisibility(GONE);
+                Snackbar.make(binding.getRoot(), "Data Sync Completed", Snackbar.LENGTH_SHORT).show();
+
+            }
+
+        });
     }
 
     @SuppressLint("ClickableViewAccessibility")
@@ -16297,7 +16314,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
         jsonObject.add("feeder_list", jsonArray);
         jsonObject.addProperty("application_id", applicationId);
         jsonObject.addProperty("filename", fileName);
-        jsonObject.addProperty("user_id", "905");
+        jsonObject.addProperty("user_id", prefManager.getUserType());
         Retrofit retrofit = RetrofitClient.getClient(MapActivity.this);
         ApiInterface apiInterface = retrofit.create(ApiInterface.class);
         Call<CreateSXSTModel> call = apiInterface.createSXST(jsonObject);
@@ -16314,12 +16331,6 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                         MessageExtractor.ExtractedInfo info = MessageExtractor.extractFileAndWorkId(createSXSTModel.getMessage());
                         if (info != null) {
                             getNetworks(info.workId, info.fileName, "Edit", "ssxt");
-                            // Print to Android Logcat
-                            Log.d("ExtractedData", "File Name: " + info.fileName);
-                            Log.d("ExtractedData", "Work ID: " + info.workId);
-
-                            // You can now use info.fileName and info.workId to show a Toast,
-                            // update a TextView, or trigger another API call.
                         } else {
                             Log.e("ExtractedData", "Could not find file name and work ID in the message.");
                         }
