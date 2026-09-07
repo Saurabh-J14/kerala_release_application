@@ -152,12 +152,10 @@ public class SXSTListActivity extends AppCompatActivity implements SwipeRefreshL
         if (sxstCall != null && !sxstCall.isCanceled()) {
             sxstCall.cancel();
         }
-
         binding.recyclerView.setVisibility(View.GONE);
         binding.emptyView.setVisibility(View.GONE);
         binding.shimmerViewContainer.setVisibility(View.VISIBLE);
         binding.shimmerViewContainer.startShimmer();
-
         ApiInterface apiInterface = RetrofitClient.getClient(this).create(ApiInterface.class);
         sxstCall = apiInterface.getSXSTList();
         sxstCall.enqueue(new Callback<SXSTListModel>() {
