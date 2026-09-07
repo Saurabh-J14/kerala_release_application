@@ -405,6 +405,8 @@
     <string name="vr">%VR</string>
     <string name="dt_loading">DT Loading</string>
     <string name="afters">After</string>
+    <string name="feasibility_analysis">Feasibility</string>
+    <string name="load_flow_result">Load Flow Result</string>
     <string name="recloser">Recloser</string>
     <string name="search">Search</string>
 

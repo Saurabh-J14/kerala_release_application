@@ -69,7 +69,7 @@
     <color name="nav_header_start">#183883</color>
     <color name="nav_header_end">#2C5BB8</color>
     <color name="nav_field_surface">#F4F6FA</color>
-    <color name="nav_child_surface">#F8FAFD</color>
+    <color name="nav_child_surface">#c3c7c5</color>
     <color name="nav_badge_surface">#EAF0FB</color>
     <color name="nav_divider">#E6EBF3</color>
     <color name="nav_text_muted">#7A889D</color>

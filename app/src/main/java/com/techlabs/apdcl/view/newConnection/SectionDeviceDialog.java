@@ -128,16 +128,16 @@ public class SectionDeviceDialog extends Dialog {
                     String idSuffix = getSectionIdSuffix();
                     switch (selectedType) {
                         case "Cable":
-                            binding.sectionIdEdt.setText("CA_" + idSuffix);
+                            binding.sectionIdEdt.setText("CA_" + applicationId);
                             break;
                         case "Overhead":
-                            binding.sectionIdEdt.setText("OH_" + idSuffix);
+                            binding.sectionIdEdt.setText("OH_" + applicationId);
                             break;
                         case "UnbalanceOverhead":
-                            binding.sectionIdEdt.setText("UO_" + idSuffix);
+                            binding.sectionIdEdt.setText("UO_" + applicationId);
                             break;
                         default:
-                            binding.sectionIdEdt.setText("SEC_" + idSuffix);
+                            binding.sectionIdEdt.setText("SEC_" + applicationId);
                             break;
                     }
                 }
@@ -535,7 +535,7 @@ public class SectionDeviceDialog extends Dialog {
             }
             resetValidationFlagsForTitle(title);
             if ("Section".equals(title)) {
-                binding.sectionIdEdt.setText("SEC_" + getSectionIdSuffix());
+                binding.sectionIdEdt.setText("SEC_" + applicationId);
             }
 
         });
@@ -812,7 +812,6 @@ public class SectionDeviceDialog extends Dialog {
                     if (!sectionData.isEmpty()) {
                         sectionObject1.addProperty("DeviceNumber", bundle.getString("DeviceNumber"));
                         sectionObject1.addProperty("DeviceType", bundle.getString("DeviceType"));
-                        sectionObject1.addProperty("SectionID", bundle.getString("DeviceNumber"));
                         sectionObject1.addProperty("Location", "0");
                         sectionObject1.addProperty("Status", bundle.getString("Status"));
                         sectionObject1.addProperty("EquipmentID", bundle.getString("CableID"));
@@ -1110,7 +1109,7 @@ public class SectionDeviceDialog extends Dialog {
 
                 jsonObject.addProperty("application_id", prefManager.getApplicationID());
                 jsonObject.addProperty("filename", prefManager.getFileName());
-                jsonObject.addProperty("user_id", prefManager.getUserName());
+                jsonObject.addProperty("user_id", prefManager.getUserType());
                 jsonObject.addProperty("finalize_status", "Pending");
                 jsonObject.add("Data", jsonArray);
             } else {
