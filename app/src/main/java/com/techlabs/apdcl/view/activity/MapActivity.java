@@ -1188,7 +1188,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
             popupMenu.setOnMenuItemClickListener(item -> {
                 switch (item.getItemId()) {
                     case R.id.analysis_loadflow:
-                        if (intent.getStringArrayListExtra("NetworkId") != null || prefManager.getEditMode().equalsIgnoreCase("SXST")) {
+                        if (intent.getStringArrayListExtra("NetworkId") != null || prefManager.getEditMode().equalsIgnoreCase("SXST") || prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
                             loadFlow = new LoadFlow(MapActivity.this);
                             Bundle bundle = new Bundle();
                             ArrayList<String> networkList = prefManager.getEditMode().equalsIgnoreCase("SXST") ? ResponseDataUtils.NetworkList : intent.getStringArrayListExtra("NetworkId");
@@ -1200,7 +1200,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                         break;
 
                     case R.id.analysis_shortcircuit:
-                        if (intent.getStringArrayListExtra("NetworkId") != null || prefManager.getEditMode().equalsIgnoreCase("SXST")) {
+                        if (intent.getStringArrayListExtra("NetworkId") != null || prefManager.getEditMode().equalsIgnoreCase("SXST") || prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
                             shortCircuit = new ShortCircuit(MapActivity.this);
                             Bundle bundle = new Bundle();
                             ArrayList<String> networkList = prefManager.getEditMode().equalsIgnoreCase("SXST") ? ResponseDataUtils.NetworkList : intent.getStringArrayListExtra("NetworkId");
@@ -1214,7 +1214,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                         break;
 
                     case R.id.analysis_loadAllocation:
-                        if (prefManager.getEditMode().equalsIgnoreCase("SXST")) {
+                        if (prefManager.getEditMode().equalsIgnoreCase("SXST") || prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
                             Snackbar.make(findViewById(android.R.id.content), "Load Allocation is not available in SXST mode.", Snackbar.LENGTH_LONG).show();
                             return true;
                         }
@@ -3969,7 +3969,6 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                 if (flowFesibilityModel == null) return;
                 String currentState = flowFesibilityModel.getState();
                 if ("SUCCESS".equalsIgnoreCase(currentState)) {
-
 
 
                 } else {
