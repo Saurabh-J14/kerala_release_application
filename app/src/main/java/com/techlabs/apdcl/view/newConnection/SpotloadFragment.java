@@ -57,9 +57,7 @@ public class SpotloadFragment extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
 
-        if (applicationID != null) {
-            binding.spNumberEdt.setText("SP_" + applicationID);
-        }
+            binding.spNumberEdt.setText("SP_");
 
         if (phaseType.equals("byPhase")) {
             binding.singlePhaseCheckedLayout.setVisibility(View.VISIBLE);

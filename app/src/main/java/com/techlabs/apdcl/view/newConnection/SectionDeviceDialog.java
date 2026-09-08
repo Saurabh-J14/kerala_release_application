@@ -93,14 +93,6 @@ public class SectionDeviceDialog extends Dialog {
         this.equipVoltage = equipVoltage;
     }
 
-    private String getSectionIdSuffix() {
-        if (prefManager != null && prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
-            String appId = prefManager.getApplicationID();
-            return !TextUtils.isEmpty(appId) ? appId : applicationId;
-        }
-        return applicationId;
-    }
-
     private String getToNodeId() {
         if (newSectionGeoPointList != null && !newSectionGeoPointList.isEmpty()) {
             GeoPoint lastPoint = newSectionGeoPointList.get(newSectionGeoPointList.size() - 1);
@@ -125,19 +117,18 @@ public class SectionDeviceDialog extends Dialog {
             @Override
             public void onChanged(String selectedType) {
                 if (binding != null) {
-                    String idSuffix = getSectionIdSuffix();
                     switch (selectedType) {
                         case "Cable":
-                            binding.sectionIdEdt.setText("CA_" + applicationId);
+                            binding.sectionIdEdt.setText("CA_");
                             break;
                         case "Overhead":
-                            binding.sectionIdEdt.setText("OH_" + applicationId);
+                            binding.sectionIdEdt.setText("OH_");
                             break;
                         case "UnbalanceOverhead":
-                            binding.sectionIdEdt.setText("UO_" + applicationId);
+                            binding.sectionIdEdt.setText("UO_");
                             break;
                         default:
-                            binding.sectionIdEdt.setText("SEC_" + applicationId);
+                            binding.sectionIdEdt.setText("SEC_");
                             break;
                     }
                 }
@@ -275,6 +266,20 @@ public class SectionDeviceDialog extends Dialog {
             MenuItem shuntCapacitorMenuItem = popupMenu.getMenu().findItem(R.id.shunt_capacitor_menu);
             if (shuntCapacitorMenuItem != null) {
                 shuntCapacitorMenuItem.setVisible(false);
+            }
+
+            boolean beforeLoad = Args.getLoadFlowBeforeValidate().getValue() != null && Args.getLoadFlowBeforeValidate().getValue();
+            MenuItem dt = popupMenu.getMenu().findItem(R.id.transformer_menu);
+            if (dt != null) {
+                dt.setVisible(!beforeLoad);
+            }
+            MenuItem sw = popupMenu.getMenu().findItem(R.id.switching_protective_device_menu);
+            if (sw != null) {
+                sw.setVisible(!beforeLoad);
+            }
+            MenuItem load = popupMenu.getMenu().findItem(R.id.spotLoad_menu);
+            if (load != null) {
+                load.setVisible(beforeLoad);
             }
 
             if (!adapter.getTitleList().contains("Section") && adapter.getItemCount() == 1) {
@@ -535,7 +540,7 @@ public class SectionDeviceDialog extends Dialog {
             }
             resetValidationFlagsForTitle(title);
             if ("Section".equals(title)) {
-                binding.sectionIdEdt.setText("SEC_" + applicationId);
+                binding.sectionIdEdt.setText("SEC_");
             }
 
         });

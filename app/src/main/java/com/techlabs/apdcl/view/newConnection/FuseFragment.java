@@ -60,9 +60,8 @@ public class FuseFragment extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
 
-        if (applicationId != null) {
-            binding.deviceNumberEdt.setText("FU_" + applicationId);
-        }
+        binding.deviceNumberEdt.setText("FU_");
+
         ArrayAdapter<String> statusAdapters = new ArrayAdapter<>(requireActivity(), R.layout.custom_spinner, status);
         binding.statusSpinnerBar.setAdapter(statusAdapters);
 

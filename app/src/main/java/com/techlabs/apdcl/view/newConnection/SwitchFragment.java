@@ -60,9 +60,7 @@ public class SwitchFragment extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
 
-        if (applicationId != null) {
-            binding.deviceNumberEdt.setText("SW_" + applicationId);
-        }
+        binding.deviceNumberEdt.setText("SW_" + applicationId);
         ArrayAdapter<String> statusAdapters = new ArrayAdapter<>(requireActivity(), R.layout.custom_spinner, status);
         binding.statusSpinnerBar.setAdapter(statusAdapters);
 

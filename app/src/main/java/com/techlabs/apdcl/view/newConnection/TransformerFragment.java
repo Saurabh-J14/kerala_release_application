@@ -60,9 +60,7 @@ public class TransformerFragment extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
 
-        if (applicationId != null) {
-            binding.deviceNumberEdt.setText("DT_" + applicationId);
-        }
+        binding.deviceNumberEdt.setText("DT_");
         ArrayAdapter<String> statusAdapters = new ArrayAdapter<>(requireActivity(), R.layout.custom_spinner, status);
         binding.statusSpinnerBar.setAdapter(statusAdapters);
         binding.phaseShiftSpinnerBar.setAdapter(statusAdapters);

@@ -474,6 +474,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
         Mode = intent.getStringExtra("Type");
         rvAdapter = new SelectedFeedersAdapter(this, ResponseDataUtils.NetworkList);
         checkedFeederIds.addAll(rvAdapter.getSelectedItems());
+        if(prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")){binding.feasibilityBtn.setVisibility(GONE);}
 
         binding.mapLayer.setOnClickListener(v -> {
             PopupMenu popupMenu = new PopupMenu(this, v);
@@ -3907,7 +3908,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                     try {
                         progressBarLayout.setVisibility(GONE);
                         LoadFlowEditModel loadFlowEditModel = response.body();
-                        pullFeasibilityData(loadFlowEditModel.getData().getTaskId() + "/");
+                        pullFeasibilityData(loadFlowEditModel.getData().getTaskId() + "/", state);
                     } catch (Exception e) {
                         Log.e("Exception", String.valueOf(e.getLocalizedMessage()));
                     }
@@ -3954,8 +3955,8 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
     }
 
     @SuppressLint("ClickableViewAccessibility")
-    private void pullFeasibilityData(String taskId) {
-        progressBarLayout.setProcessText("Check Feasibility...");
+    private void pullFeasibilityData(String taskId, String state) {
+        progressBarLayout.setProcessText("Before LoadFlow Running...");
         progressBarLayout.setVisibility(VISIBLE);
         Call<LoadFlowFesibilityModel> call = apiService.fesibility(taskId);
         pollingManager.startPolling(call, new PollingCallback<LoadFlowFesibilityModel>() {
@@ -3964,6 +3965,9 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                 if (flowFeasibilityModel == null) return;
                 String currentState = flowFeasibilityModel.getState();
                 if ("SUCCESS".equalsIgnoreCase(currentState)) {
+                    if ("before".equalsIgnoreCase(state)) {
+                        Args.setLoadFlowBeforeValidate(true);
+                    }
                     LoadFlowFesibilityModel.Result result = flowFeasibilityModel.getResult();
                     LoadFlowFesibilityModel.Result.Data data = result != null ? result.getData() : null;
                     if (data != null) {
@@ -3972,7 +3976,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                             feasibilityBinding.dtId.setText(data.getDtgisid() != null ? data.getDtgisid() : "");
                             feasibilityBinding.applicationId.setText(prefManager.getApplicationID() != null ? prefManager.getApplicationID() : "");
                             feasibilityBinding.nodeId.setText(data.getNodeID() != null ? data.getNodeID() : "");
-                            feasibilityBinding.feasibility.setText(data.getStatus() != null ? data.getStatus() : "");
+//                            feasibilityBinding.feasibility.setText(data.getStatus() != null ? data.getStatus() : "");
                             feasibilityBinding.vr.setText(data.getVr() != null ? data.getVr() : "");
                             feasibilityBinding.dtLoading.setText(data.getDTLoading() != null ? data.getDTLoading() : "");
 
@@ -8403,10 +8407,16 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
     private class AddGeoJsonData extends AsyncTask<Void, Void, FolderOverlay> {
         private final MapView mMapView;
         private final JSONObject jsonObject;
+        private final Runnable onComplete;
 
         public AddGeoJsonData(MapView mMapView, JSONObject jsonObject) {
+            this(mMapView, jsonObject, null);
+        }
+
+        public AddGeoJsonData(MapView mMapView, JSONObject jsonObject, Runnable onComplete) {
             this.mMapView = mMapView;
             this.jsonObject = jsonObject;
+            this.onComplete = onComplete;
         }
 
         @Override
@@ -9354,7 +9364,9 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                 Log.d("Exception", String.valueOf(e.getLocalizedMessage()));
             }
 
-
+            if (onComplete != null) {
+                onComplete.run();
+            }
         }
 
     }
@@ -16501,8 +16513,9 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                         JsonObject jsonObject1 = response.body();
                         assert jsonObject1 != null;
                         JSONObject jsonObject2 = new JSONObject(jsonObject1.toString());
-                        new AddGeoJsonData(binding.map, jsonObject2).execute();
-                        LoadFlowEdt(intent.getStringArrayListExtra("NetworkId"), prefManager.getUserType(), "before", intent.getStringExtra("NearstConsumerNo"));
+                        new AddGeoJsonData(binding.map, jsonObject2, () ->
+                                LoadFlowEdt(intent.getStringArrayListExtra("NetworkId"), prefManager.getUserType(), "before", intent.getStringExtra("NearstConsumerNo"))
+                        ).execute();
                     } catch (Exception e) {
                         e.getLocalizedMessage();
                     }

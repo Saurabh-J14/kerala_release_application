@@ -82,18 +82,16 @@ public class SectionFragment extends Fragment {
             public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
                 String type = binding.typeSpinnerBar.getSelectedItem().toString();
                 Args.setNSCSelectedType(type);
-                if (bundle.getString("applicationId") != null) {
-                    switch (type) {
-                        case "Cable":
-                            binding.deviceNumbersEdt.setText("CA_" + bundle.getString("applicationId"));
-                            break;
-                        case "Overhead":
-                            binding.deviceNumbersEdt.setText("OH_" + bundle.getString("applicationId"));
-                            break;
-                        case "UnbalanceOverhead":
-                            binding.deviceNumbersEdt.setText("UO_" + bundle.getString("applicationId"));
-                            break;
-                    }
+                switch (type) {
+                    case "Cable":
+                        binding.deviceNumbersEdt.setText("CA_");
+                        break;
+                    case "Overhead":
+                        binding.deviceNumbersEdt.setText("OH_");
+                        break;
+                    case "UnbalanceOverhead":
+                        binding.deviceNumbersEdt.setText("UO_");
+                        break;
                 }
                 if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(requireActivity())) {
                     getEquipment(binding.typeSpinnerBar.getSelectedItem().toString());
