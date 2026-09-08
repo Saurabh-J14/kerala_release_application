@@ -33,12 +33,16 @@ public class ScenarioListAdapter extends RecyclerView.Adapter<ScenarioListAdapte
     private final Set<Integer> expandedPositions = new HashSet<>();
     private PrefManager prefManager;
     private String Mode;
+    private String X;
+    private String Y;
 
-    public ScenarioListAdapter(Context context, List<ScenarioListModel.Output> items, String Mode) {
+    public ScenarioListAdapter(Context context, List<ScenarioListModel.Output> items, String Mode,String X, String Y) {
         this.context = context;
         this.items = new ArrayList<>(items);
         this.originalItems = new ArrayList<>(items);
         this.Mode = Mode;
+        this.X = X;
+        this.Y = Y;
     }
 
     @NonNull
@@ -183,6 +187,8 @@ public class ScenarioListAdapter extends RecyclerView.Adapter<ScenarioListAdapte
                 intent.putExtra("ID", String.valueOf(item.getId()));
                 intent.putExtra("WorkId", item.getApplicationId());
                 intent.putExtra("FileName", item.getFileName());
+                intent.putExtra("location_x", X);
+                intent.putExtra("location_y", Y);
                 //prefManager.setEditMode("NSC");
                 context.startActivity(intent);
             });

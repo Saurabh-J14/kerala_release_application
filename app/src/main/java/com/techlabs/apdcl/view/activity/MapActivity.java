@@ -388,6 +388,8 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
     private ApiPollingManager pollingManager;
     private ApiInterface apiService;
     private CreateSxStDialog createSxStDialog;
+    private  String locationX;
+    private String locationY;
 
     @SuppressLint({"ClickableViewAccessibility", "MissingInflatedId", "WrongViewCast", "NonConstantResourceId", "UseCompatLoadingForDrawables", "NotifyDataSetChanged", "SetTextI18n"})
     @Override
@@ -1530,8 +1532,8 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
             String feederId = intent.getStringExtra("feeder_id");
             String dtrId = intent.getStringExtra("dtr_id");
             String poleNo = intent.getStringExtra("pole_no");
-            String locationX = intent.getStringExtra("location_x");
-            String locationY = intent.getStringExtra("location_y");
+           locationX = intent.getStringExtra("location_x");
+           locationY = intent.getStringExtra("location_y");
             String consumerDemand = intent.getStringExtra("consumer_demand");
             applicationId = intent.getStringExtra("application_id");
             createSxStDialog = new CreateSxStDialog(MapActivity.this, applicationId, feederId, dtrId, poleNo, locationX, locationY, consumerDemand);
@@ -1549,6 +1551,8 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
             if (!TextUtils.isEmpty(intent.getStringExtra("WorkId")) && !TextUtils.isEmpty(intent.getStringExtra("FileName"))) {
                 applicationId = intent.getStringExtra("WorkId");
                 sxstFileName = intent.getStringExtra("FileName");
+                locationX = intent.getStringExtra("location_x");
+                locationY = intent.getStringExtra("location_y");
                 if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(MapActivity.this)) {
                     getNetworks(intent.getStringExtra("WorkId"), intent.getStringExtra("FileName"), prefManager.getUserType(), "sxst");
                 } else {
@@ -8448,6 +8452,14 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                                                 ResponseDataUtils.NetworkList.add(netId);
                                             }
                                         }
+                                        if (sourcePoint == null && props != null && props.has("fromX") && props.has("fromy")) {
+                                            double srcX = props.optDouble("fromX", Double.NaN);
+                                            double srcY = props.optDouble("fromy", Double.NaN);
+                                            if (!Double.isNaN(srcX) && !Double.isNaN(srcY)) {
+                                                GeoPoint srcLatLon = UTMConversion.convert(srcX, srcY);
+                                                sourcePoint = new GeoPoint(srcLatLon.getLatitude(), srcLatLon.getLongitude());
+                                            }
+                                        }
                                     }
                                 }
                                 if (!ResponseDataUtils.NetworkList.isEmpty()) {
@@ -9337,6 +9349,15 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                         mMapView.zoomToBoundingBox(boundingBox.increaseByScale(1.3f), true);
                         isBounding = true;
                         mMapView.invalidate();
+                    } else if (sourcePoint != null) {
+                        final GeoPoint zoomTarget = sourcePoint;
+                        mMapView.post(() -> {
+                            mMapView.getController().setZoom(18.0);
+                            mMapView.getController().animateTo(zoomTarget, 18.0, 0L);
+                            mMapView.getController().setCenter(zoomTarget);
+                            mMapView.invalidate();
+                        });
+                        isBounding = true;
                     }
                 } else {
                     binding.map.invalidate();
@@ -9354,19 +9375,26 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                     }
                 }
 
-                if (!Mode.equals("NSC")) {
-                    if (intent.getStringExtra("NearstConsumerNo") != null && !Objects.requireNonNull(intent.getStringExtra("NearstConsumerNo")).isEmpty() && intent.getStringExtra("DeviceType") != null && !Objects.requireNonNull(intent.getStringExtra("DeviceType")).isEmpty()) {
+                if (prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
+                    GeoPoint geoPoint = new GeoPoint(Double.parseDouble(locationX), Double.parseDouble(locationY));
+                    Log.d("Pole coodrinats","coodrinats" + geoPoint);
+                    binding.map.getController().animateTo(geoPoint, 27.0, 0L);
+                    binding.map.getController().setCenter(geoPoint);
+                    binding.map.invalidate();
+                    /*if (intent.getStringExtra("NearstConsumerNo") != null && !Objects.requireNonNull(intent.getStringExtra("NearstConsumerNo")).isEmpty() && intent.getStringExtra("DeviceType") != null && !Objects.requireNonNull(intent.getStringExtra("DeviceType")).isEmpty()) {
                         getDevices(intent.getStringExtra("NearstConsumerNo"), Objects.requireNonNull(intent.getStringExtra("DeviceType")), prefManager.getUserType());
-                    }
+                    }*/
+                }
+
+                if (onComplete != null) {
+                    onComplete.run();
                 }
 
             } catch (Exception e) {
                 Log.d("Exception", String.valueOf(e.getLocalizedMessage()));
             }
 
-            if (onComplete != null) {
-                onComplete.run();
-            }
+
         }
 
     }
@@ -16335,6 +16363,8 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                 Intent scenarioListIntent = new Intent(MapActivity.this, SXSTListActivity.class);
                 scenarioListIntent.putExtra("ShowScenarioList", true);
                 scenarioListIntent.putExtra("Mode", Mode);
+                scenarioListIntent.putExtra("location_x", locationX);
+                scenarioListIntent.putExtra("location_y", locationY);
                 startActivity(scenarioListIntent);
             });
 

@@ -93,6 +93,12 @@ public class SplashScreen extends AppCompatActivity {
                         String locationY = intent.getStringExtra("location_y");
                         String consumerDemand = intent.getStringExtra("consumer_demand");
                         String applicationId = intent.getStringExtra("application_id");
+                        /*String ApplicationDate = intent.getStringExtra("ApplicationDate");
+                        String ConnectionID = intent.getStringExtra("ConnectionID");
+                        String EmployeeCode = intent.getStringExtra("EmployeeCode");
+                        String ConnectedLoad = intent.getStringExtra("ConnectedLoad");
+                        String SectionCode = intent.getStringExtra("SectionCode");
+                        String consumerID = intent.getStringExtra("consumerID");*/
                         String type = intent.getStringExtra("Type");
                         if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(SplashScreen.this)) {
                             loginorumanet(applicationId, feederId, dtrId, poleNo, locationX, locationY, consumerDemand, type);
@@ -172,13 +178,19 @@ public class SplashScreen extends AppCompatActivity {
                         prefManager.setName(orumanetLoginModel.getEmployee().getEmployeeName());
                         prefManager.setEmail(orumanetLoginModel.getEmployee().getMail());
                         Intent intent = new Intent(SplashScreen.this, MapActivity.class);
-                        intent.putExtra("feeder_id", "017/284003/209_");
-                        intent.putExtra("dtr_id", "DTR_01");
-                        intent.putExtra("pole_no", "P-104");
-                        intent.putExtra("location_x", "76.2711");
-                        intent.putExtra("location_y", "9.9312");
-                        intent.putExtra("consumer_demand", "15.5");
-                        intent.putExtra("application_id", "APP_ORU_9001");
+                        intent.putExtra("feeder_id", feederId);
+                        intent.putExtra("dtr_id", dtrId);
+                        intent.putExtra("pole_no", poleNo);
+                        intent.putExtra("location_x", locationX);
+                        intent.putExtra("location_y", locationY);
+                        intent.putExtra("consumer_demand", consumerDemand);
+                        intent.putExtra("application_id", applicationId);
+/*                        intent.putExtra("ApplicationDate", "APP_ORU_9001");
+                        intent.putExtra("ConnectionID", "APP_ORU_9001");
+                        intent.putExtra("EmployeeCode", "905");
+                        intent.putExtra("ConnectedLoad ", "12.2");
+                        intent.putExtra("SectionCode ", "CA_34612");
+                        intent.putExtra("consumerID", "000338037457");*/
                         intent.putExtra("Type", type);
                         startActivity(intent);
                         finish();
