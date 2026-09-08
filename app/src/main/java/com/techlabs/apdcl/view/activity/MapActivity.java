@@ -9330,38 +9330,43 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                     }
                 }*/
 
-                if (!isBounding) {
-                    if (CableKml != null) {
-                        BoundingBox boundingBox = CableKml.mKmlRoot.getBoundingBox();
-                        mMapView.zoomToBoundingBox(boundingBox, true);
-                        mMapView.getBoundingBox().getCenter();
-                        mMapView.getController().setZoom(7.0);
-                        mMapView.getController().setCenter(boundingBox.getCenter());
-                        mMapView.zoomToBoundingBox(boundingBox.increaseByScale(1.3f), true);
-                        isBounding = true;
-                        mMapView.invalidate();
-                    } else if (overheadKml != null) {
-                        BoundingBox boundingBox = overheadKml.mKmlRoot.getBoundingBox();
-                        mMapView.zoomToBoundingBox(boundingBox, true);
-                        mMapView.getBoundingBox().getCenter();
-                        mMapView.getController().setZoom(7.0);
-                        mMapView.getController().setCenter(boundingBox.getCenter());
-                        mMapView.zoomToBoundingBox(boundingBox.increaseByScale(1.3f), true);
-                        isBounding = true;
-                        mMapView.invalidate();
-                    } else if (sourcePoint != null) {
-                        final GeoPoint zoomTarget = sourcePoint;
-                        mMapView.post(() -> {
-                            mMapView.getController().setZoom(18.0);
-                            mMapView.getController().animateTo(zoomTarget, 18.0, 0L);
-                            mMapView.getController().setCenter(zoomTarget);
+                if (prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")){
+                    locateNearstPole(locationX, locationY);
+                }else {
+                    if (!isBounding) {
+                        if (CableKml != null) {
+                            BoundingBox boundingBox = CableKml.mKmlRoot.getBoundingBox();
+                            mMapView.zoomToBoundingBox(boundingBox, true);
+                            mMapView.getBoundingBox().getCenter();
+                            mMapView.getController().setZoom(7.0);
+                            mMapView.getController().setCenter(boundingBox.getCenter());
+                            mMapView.zoomToBoundingBox(boundingBox.increaseByScale(1.3f), true);
+                            isBounding = true;
                             mMapView.invalidate();
-                        });
-                        isBounding = true;
+                        } else if (overheadKml != null) {
+                            BoundingBox boundingBox = overheadKml.mKmlRoot.getBoundingBox();
+                            mMapView.zoomToBoundingBox(boundingBox, true);
+                            mMapView.getBoundingBox().getCenter();
+                            mMapView.getController().setZoom(7.0);
+                            mMapView.getController().setCenter(boundingBox.getCenter());
+                            mMapView.zoomToBoundingBox(boundingBox.increaseByScale(1.3f), true);
+                            isBounding = true;
+                            mMapView.invalidate();
+                        } else if (sourcePoint != null) {
+                            final GeoPoint zoomTarget = sourcePoint;
+                            mMapView.post(() -> {
+                                mMapView.getController().setZoom(18.0);
+                                mMapView.getController().animateTo(zoomTarget, 18.0, 0L);
+                                mMapView.getController().setCenter(zoomTarget);
+                                mMapView.invalidate();
+                            });
+                            isBounding = true;
+                        }
+                    } else {
+                        binding.map.invalidate();
                     }
-                } else {
-                    binding.map.invalidate();
                 }
+
 
                 /*if (!selectedFeeder.isEmpty()) {
                     getNetworkData(selectedFeeder.get(0));
@@ -9375,15 +9380,10 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                     }
                 }
 
-                if (prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
-                    GeoPoint geoPoint = new GeoPoint(Double.parseDouble(locationX), Double.parseDouble(locationY));
-                    Log.d("Pole coodrinats","coodrinats" + geoPoint);
-                    binding.map.getController().animateTo(geoPoint, 27.0, 0L);
-                    binding.map.getController().setCenter(geoPoint);
-                    binding.map.invalidate();
-                    /*if (intent.getStringExtra("NearstConsumerNo") != null && !Objects.requireNonNull(intent.getStringExtra("NearstConsumerNo")).isEmpty() && intent.getStringExtra("DeviceType") != null && !Objects.requireNonNull(intent.getStringExtra("DeviceType")).isEmpty()) {
+                if (!Mode.equals("NSC")) {
+                    if (intent.getStringExtra("NearstConsumerNo") != null && !Objects.requireNonNull(intent.getStringExtra("NearstConsumerNo")).isEmpty() && intent.getStringExtra("DeviceType") != null && !Objects.requireNonNull(intent.getStringExtra("DeviceType")).isEmpty()) {
                         getDevices(intent.getStringExtra("NearstConsumerNo"), Objects.requireNonNull(intent.getStringExtra("DeviceType")), prefManager.getUserType());
-                    }*/
+                    }
                 }
 
                 if (onComplete != null) {
@@ -9397,6 +9397,20 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
 
         }
 
+    }
+
+    private void locateNearstPole(String latitudeStr, String longitudeStr) {
+        try {
+            double lat = Double.parseDouble(latitudeStr);
+            double lon = Double.parseDouble(longitudeStr);
+            GeoPoint geoPoint = new GeoPoint(lat, lon);
+            binding.map.getController().setZoom(27.0);
+            binding.map.getController().animateTo(geoPoint);
+        } catch (NumberFormatException e) {
+            Log.e("LocatePole", "Invalid coordinates: " + latitudeStr + ", " + longitudeStr);
+        } catch (Exception e) {
+            Log.e("LocatePole", "Error locating pole: " + e.getMessage());
+        }
     }
 
     @SuppressLint("StaticFieldLeak")
