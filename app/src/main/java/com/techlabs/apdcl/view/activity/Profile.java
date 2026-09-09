@@ -18,6 +18,7 @@ import com.google.gson.JsonObject;
 import com.techlabs.apdcl.R;
 import com.techlabs.apdcl.Utils.PrefManager;
 import com.techlabs.apdcl.Utils.ResponseDataUtils;
+import com.techlabs.apdcl.Utils.sso.KSEBSsoManager;
 import com.techlabs.apdcl.databinding.ActivityProfileBinding;
 import com.techlabs.apdcl.models.Logout;
 import com.techlabs.apdcl.retrofit.ApiInterface;
@@ -95,6 +96,21 @@ public class Profile extends AppCompatActivity {
     }
 
     private void logout() {
+        KSEBSsoManager ksebSsoManager = new KSEBSsoManager(this);
+        if (ksebSsoManager.loadAuthState() != null) {
+            ksebSsoManager.logout(new KSEBSsoManager.LogoutCallback() {
+                @Override
+                public void onSuccess() {
+                    Log.d("KSEBSsoManager", "KSEB SSO session ended");
+                }
+
+                @Override
+                public void onFailure(@NonNull String message) {
+                    Log.e("KSEBSsoManager", "Failed to end KSEB SSO session: " + message);
+                }
+            });
+        }
+
         JsonObject jsonObject = new JsonObject();
         jsonObject.addProperty("token", prefManager.getAccessToken());
         Retrofit retrofit = RetrofitClient.getClient(this);

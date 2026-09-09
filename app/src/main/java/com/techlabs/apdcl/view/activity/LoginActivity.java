@@ -10,6 +10,8 @@ import android.util.Log;
 import android.view.View;
 import android.view.inputmethod.InputMethodManager;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 
@@ -19,11 +21,15 @@ import com.google.gson.JsonObject;
 import com.techlabs.apdcl.R;
 import com.techlabs.apdcl.Utils.PrefManager;
 import com.techlabs.apdcl.Utils.ResponseDataUtils;
+import com.techlabs.apdcl.Utils.sso.KSEBSsoManager;
 import com.techlabs.apdcl.databinding.ActivityLoginBinding;
 import com.techlabs.apdcl.models.LoginModel;
 import com.techlabs.apdcl.retrofit.ApiInterface;
 import com.techlabs.apdcl.retrofit.RetrofitClient;
 
+import net.openid.appauth.AuthState;
+
+import org.json.JSONObject;
 
 import retrofit2.Call;
 import retrofit2.Callback;
@@ -33,6 +39,9 @@ public class LoginActivity extends AppCompatActivity {
     private PrefManager prefManager;
     private ActivityLoginBinding binding;
     private boolean isPasswordVisible = false;
+    private KSEBSsoManager KSEBSsoManager;
+    private final ActivityResultLauncher<Intent> KSEBSsoLauncher =
+            registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), this::onKSEBSsoResult);
 
     @SuppressLint("ClickableViewAccessibility")
     @Override
@@ -41,6 +50,7 @@ public class LoginActivity extends AppCompatActivity {
         binding = ActivityLoginBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
         prefManager = new PrefManager(LoginActivity.this);
+        KSEBSsoManager = new KSEBSsoManager(this);
 
         Glide.with(LoginActivity.this).load(R.raw.electric_tower).into(binding.imageView);
 
@@ -53,20 +63,73 @@ public class LoginActivity extends AppCompatActivity {
             CheckDetails();
         });
 
-        binding.imgVisible.setOnClickListener(v -> togglePasswordVisibility());
+        binding.imgVisible.setOnClickListener(v -> {
+            if (isPasswordVisible) {
+                binding.passwordEdtTxt.setTransformationMethod(PasswordTransformationMethod.getInstance());
+                binding.imgVisible.setImageResource(R.drawable.ic_visibility_off);
+            } else {
+                binding.passwordEdtTxt.setTransformationMethod(HideReturnsTransformationMethod.getInstance());
+                binding.imgVisible.setImageResource(R.drawable.ic_visibility);
+            }
+            isPasswordVisible = !isPasswordVisible;
+            binding.passwordEdtTxt.setSelection(binding.passwordEdtTxt.getText().length());
+        });
 
+        binding.ksebSsoBtn.setOnClickListener(v -> {
+            if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(LoginActivity.this)) {
+                KSEBSsoLauncher.launch(KSEBSsoManager.buildAuthIntent());
+            } else {
+                Snackbar.make(binding.getRoot(), getString(R.string.no_internet_connection), Snackbar.LENGTH_LONG).show();
+            }
+        });
+  }
+
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        if (KSEBSsoManager != null) {
+            KSEBSsoManager.dispose();
+        }
     }
 
-    private void togglePasswordVisibility() {
-        if (isPasswordVisible) {
-            binding.passwordEdtTxt.setTransformationMethod(PasswordTransformationMethod.getInstance());
-            binding.imgVisible.setImageResource(R.drawable.ic_visibility_off);
-        } else {
-            binding.passwordEdtTxt.setTransformationMethod(HideReturnsTransformationMethod.getInstance());
-            binding.imgVisible.setImageResource(R.drawable.ic_visibility);
+
+    private void onKSEBSsoResult(androidx.activity.result.ActivityResult result) {
+        Intent data = result.getData();
+        if (data == null) {
+            Snackbar.make(binding.getRoot(), "KSEB SSO login cancelled", Snackbar.LENGTH_LONG).show();
+            return;
         }
-        isPasswordVisible = !isPasswordVisible;
-        binding.passwordEdtTxt.setSelection(binding.passwordEdtTxt.getText().length());
+        KSEBSsoManager.handleAuthResponse(data, new KSEBSsoManager.Callback() {
+            @Override
+            public void onSuccess(@NonNull AuthState authState, @androidx.annotation.Nullable JSONObject idTokenClaims) {
+                String accessToken = authState.getAccessToken();
+                prefManager.setAccessToken(accessToken);
+                KSEBSsoManager.fetchUserInfo(accessToken, new KSEBSsoManager.UserInfoCallback() {
+                    @Override
+                    public void onSuccess(@NonNull JSONObject userInfo) {
+                        String employeeCode = userInfo.optString("preferred_username", "");
+                        String name = userInfo.optString("name", "");
+                        prefManager.setIsUserLogin(true);
+                        prefManager.setUserName(employeeCode);
+                        prefManager.setUserType(employeeCode);
+                        prefManager.setOriginalUserType(employeeCode);
+                        prefManager.setName(name);
+                        startActivity(new Intent(LoginActivity.this, SplashScreen.class));
+                        finish();
+                    }
+
+                    @Override
+                    public void onFailure(@NonNull String message) {
+                        Snackbar.make(binding.getRoot(), "Failed to fetch KSEB user info: " + message, Snackbar.LENGTH_LONG).show();
+                    }
+                });
+            }
+
+            @Override
+            public void onFailure(@NonNull String message) {
+                Snackbar.make(binding.getRoot(), "KSEB SSO login failed: " + message, Snackbar.LENGTH_LONG).show();
+            }
+        });
     }
 
     private void CheckDetails() {

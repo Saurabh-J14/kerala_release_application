@@ -151,6 +151,61 @@ public class LoadFlowFesibilityModel {
             @SerializedName("Status")
             @Expose
             private String status;
+            @SerializedName("Before_Percentage_VR")
+            @Expose
+            private String beforePercentageVR;
+            @SerializedName("After_Percentage_VR")
+            @Expose
+            private String afterPercentageVR;
+            @SerializedName("Before_DTLoading")
+            @Expose
+            private String beforeDTLoading;
+            @SerializedName("After_DTLoading")
+            @Expose
+            private String afterDTLoading;
+            @SerializedName("Feasibility")
+            @Expose
+            private String feasibility;
+
+            public String getBeforePercentageVR() {
+                return beforePercentageVR;
+            }
+
+            public void setBeforePercentageVR(String beforePercentageVR) {
+                this.beforePercentageVR = beforePercentageVR;
+            }
+
+            public String getAfterPercentageVR() {
+                return afterPercentageVR;
+            }
+
+            public void setAfterPercentageVR(String afterPercentageVR) {
+                this.afterPercentageVR = afterPercentageVR;
+            }
+
+            public String getBeforeDTLoading() {
+                return beforeDTLoading;
+            }
+
+            public void setBeforeDTLoading(String beforeDTLoading) {
+                this.beforeDTLoading = beforeDTLoading;
+            }
+
+            public String getAfterDTLoading() {
+                return afterDTLoading;
+            }
+
+            public void setAfterDTLoading(String afterDTLoading) {
+                this.afterDTLoading = afterDTLoading;
+            }
+
+            public String getFeasibility() {
+                return feasibility;
+            }
+
+            public void setFeasibility(String feasibility) {
+                this.feasibility = feasibility;
+            }
 
             public List<Overload> getOverload() {
                 return overload;
