@@ -43,6 +43,9 @@ public class PrefManager {
 
     private final String fileName = "fileName";
 
+    private final String KsebSsoAuthState = "ksebSsoAuthState";
+    private final String KsebAccessTokenClaims = "ksebAccessTokenClaims";
+
    /* public PrefManager(Context context) {
         this.context = context;
         this.pref = PreferenceManager.getDefaultSharedPreferences(this.context);
@@ -109,9 +112,27 @@ public class PrefManager {
         return this.pref.getString(AccessToken, "");
     }
 
+    public void setKsebSsoAuthState(String b) {
+        this.editor.putString(KsebSsoAuthState, b);
+        this.editor.commit();
+    }
+
+    public String getKsebSsoAuthState() {
+        return this.pref.getString(KsebSsoAuthState, "");
+    }
+
+    public void setKsebAccessTokenClaims(String b) {
+        this.editor.putString(KsebAccessTokenClaims, b);
+        this.editor.commit();
+    }
+
+    public String getKsebAccessTokenClaims() {
+        return this.pref.getString(KsebAccessTokenClaims, "");
+    }
+
     public void clearSharedPreferences(Context context){
-                editor.clear();
-                editor.apply();
+        editor.clear();
+        editor.apply();
     }
 
    /* public void setType(String b) {

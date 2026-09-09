@@ -145,6 +145,34 @@
                 app:cornerRadius="12dp"
                 app:layout_constraintTop_toBottomOf="@+id/passLine" />
 
+            <TextView
+                android:id="@+id/orDividerTv"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:text="OR"
+                android:textColor="#9E9E9E"
+                android:textSize="12sp"
+                android:textStyle="bold"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@+id/loginBtn" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/ksebSsoBtn"
+                style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                android:layout_width="match_parent"
+                android:layout_height="56dp"
+                android:layout_marginTop="12dp"
+                android:letterSpacing="0.05"
+                android:text="Login with KSEB SSO"
+                android:textColor="#0A4C88"
+                android:textSize="16sp"
+                android:textStyle="bold"
+                app:cornerRadius="12dp"
+                app:strokeColor="#0A4C88"
+                app:layout_constraintTop_toBottomOf="@+id/orDividerTv" />
+
         </androidx.constraintlayout.widget.ConstraintLayout>
     </com.google.android.material.card.MaterialCardView>
 

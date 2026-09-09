@@ -3969,7 +3969,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                 if (flowFeasibilityModel == null) return;
                 String currentState = flowFeasibilityModel.getState();
                 if ("SUCCESS".equalsIgnoreCase(currentState)) {
-                    if ("before".equalsIgnoreCase(state)) {
+                    if ("Before".equalsIgnoreCase(state)) {
                         Args.setLoadFlowBeforeValidate(true);
                     }
                     LoadFlowFesibilityModel.Result result = flowFeasibilityModel.getResult();
@@ -3980,9 +3980,11 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                             feasibilityBinding.dtId.setText(data.getDtgisid() != null ? data.getDtgisid() : "");
                             feasibilityBinding.applicationId.setText(prefManager.getApplicationID() != null ? prefManager.getApplicationID() : "");
                             feasibilityBinding.nodeId.setText(data.getNodeID() != null ? data.getNodeID() : "");
-//                            feasibilityBinding.feasibility.setText(data.getStatus() != null ? data.getStatus() : "");
-                            feasibilityBinding.vr.setText(data.getVr() != null ? data.getVr() : "");
-                            feasibilityBinding.dtLoading.setText(data.getDTLoading() != null ? data.getDTLoading() : "");
+                            feasibilityBinding.feasibility.setText(data.getFeasibility() != null ? data.getFeasibility() : "");
+                            feasibilityBinding.vr.setText(data.getBeforePercentageVR() != null ? data.getBeforePercentageVR() : "");
+                            feasibilityBinding.vrR.setText(data.getAfterPercentageVR() != null ? data.getAfterPercentageVR() : "");
+                            feasibilityBinding.dtLoading.setText(data.getBeforeDTLoading() != null ? data.getBeforeDTLoading() : "");
+                            feasibilityBinding.dtAloading.setText(data.getAfterDTLoading() != null ? data.getAfterDTLoading() : "");
 
                             AlertDialog.Builder builder = new AlertDialog.Builder(MapActivity.this);
                             builder.setView(feasibilityBinding.getRoot());
@@ -16468,7 +16470,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                     CreateSXSTModel createSXSTModel = response.body();
                     assert createSXSTModel != null;
                     if (createSXSTModel.getMessage().equalsIgnoreCase("Export task started.")) {
-                        getpullingData(createSXSTModel.getData().getTaskId() + "/");
+                        getPullingData(createSXSTModel.getData().getTaskId() + "/");
                     } else {
                         MessageExtractor.ExtractedInfo info = MessageExtractor.extractFileAndWorkId(createSXSTModel.getMessage());
                         if (info != null) {
@@ -16495,7 +16497,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
         });
     }
 
-    private void getpullingData(String taskId) {
+    private void getPullingData(String taskId) {
         Log.d("PollingData", "getpullingData: ");
         progressBarLayout.setProcessText("Creating SXST File...");
         progressBarLayout.setVisibility(VISIBLE);
@@ -16558,7 +16560,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                         assert jsonObject1 != null;
                         JSONObject jsonObject2 = new JSONObject(jsonObject1.toString());
                         new AddGeoJsonData(binding.map, jsonObject2, () ->
-                                LoadFlowEdt(intent.getStringArrayListExtra("NetworkId"), prefManager.getUserType(), "before", intent.getStringExtra("NearstConsumerNo"))
+                                LoadFlowEdt(intent.getStringArrayListExtra("NetworkId"), prefManager.getUserType(), "Before", intent.getStringExtra("NearstConsumerNo"))
                         ).execute();
                     } catch (Exception e) {
                         e.getLocalizedMessage();

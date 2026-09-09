@@ -11,7 +11,10 @@ import android.view.WindowManager;
 import android.view.animation.Animation;
 import android.view.animation.ScaleAnimation;
 
+import android.util.Log;
+
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.google.android.material.snackbar.Snackbar;
@@ -19,10 +22,15 @@ import com.google.gson.JsonObject;
 import com.techlabs.apdcl.R;
 import com.techlabs.apdcl.Utils.PrefManager;
 import com.techlabs.apdcl.Utils.ResponseDataUtils;
+import com.techlabs.apdcl.Utils.sso.KSEBSsoManager;
 import com.techlabs.apdcl.databinding.ActivitySplashScreenBinding;
 import com.techlabs.apdcl.models.OrumanetLoginModel;
 import com.techlabs.apdcl.retrofit.ApiInterface;
 import com.techlabs.apdcl.retrofit.RetrofitClient;
+
+import net.openid.appauth.AuthState;
+
+import org.json.JSONObject;
 
 import retrofit2.Call;
 import retrofit2.Callback;
@@ -101,13 +109,13 @@ public class SplashScreen extends AppCompatActivity {
                         String consumerID = intent.getStringExtra("consumerID");*/
                         String type = intent.getStringExtra("Type");
                         if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(SplashScreen.this)) {
-                            loginorumanet(applicationId, feederId, dtrId, poleNo, locationX, locationY, consumerDemand, type);
+                            loginOrumanet(applicationId, feederId, dtrId, poleNo, locationX, locationY, consumerDemand, type);
                         } else {
                             Snackbar.make(binding.getRoot(), getString(R.string.no_internet_connection), Snackbar.LENGTH_INDEFINITE).setAction("Retry", new View.OnClickListener() {
                                 @Override
                                 public void onClick(View v) {
                                     if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(SplashScreen.this)) {
-                                        loginorumanet(applicationId, feederId, dtrId, poleNo, locationX, locationY, consumerDemand, type);
+                                        loginOrumanet(applicationId, feederId, dtrId, poleNo, locationX, locationY, consumerDemand, type);
                                     }
                                 }
                             }).show();
@@ -140,11 +148,36 @@ public class SplashScreen extends AppCompatActivity {
                     scaleAnimation.setDuration(2000);
                     scaleAnimation.setFillAfter(true);
                     binding.imgMainLogo.startAnimation(scaleAnimation);
-                    new Handler(Looper.getMainLooper()).postDelayed(new Runnable() {
+                    /*new Handler(Looper.getMainLooper()).postDelayed(new Runnable() {
                         @Override
                         public void run() {
                             startActivity(new Intent(SplashScreen.this, DropDownActivity.class));
                             finish();
+                        }
+                    }, 2000);*/
+                    new Handler(Looper.getMainLooper()).postDelayed(new Runnable() {
+                        @Override
+                        public void run() {
+                            KSEBSsoManager ksebSsoManager = new KSEBSsoManager(SplashScreen.this);
+                            if (ksebSsoManager.loadAuthState() != null) {
+                                ksebSsoManager.refreshToken(new KSEBSsoManager.Callback() {
+                                    @Override
+                                    public void onSuccess(@NonNull AuthState authState, @Nullable JSONObject idTokenClaims) {
+                                        startActivity(new Intent(SplashScreen.this, DropDownActivity.class));
+                                        finish();
+                                    }
+
+                                    @Override
+                                    public void onFailure(@NonNull String message) {
+                                        Log.e("SplashScreen", "KSEB SSO token refresh failed: " + message);
+                                        startActivity(new Intent(SplashScreen.this, DropDownActivity.class));
+                                        finish();
+                                    }
+                                });
+                            } else {
+                                startActivity(new Intent(SplashScreen.this, DropDownActivity.class));
+                                finish();
+                            }
                         }
                     }, 2000);
 
@@ -154,7 +187,7 @@ public class SplashScreen extends AppCompatActivity {
         }
     }
 
-    private void loginorumanet(String applicationId, String feederId, String dtrId, String poleNo, String locationX, String locationY, String consumerDemand, String type) {
+    private void loginOrumanet(String applicationId, String feederId, String dtrId, String poleNo, String locationX, String locationY, String consumerDemand, String type) {
         JsonObject jsonObject = new JsonObject();
         jsonObject.addProperty("application_id", applicationId);
         jsonObject.addProperty("feeder_id", feederId);
