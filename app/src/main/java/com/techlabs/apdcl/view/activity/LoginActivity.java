@@ -28,6 +28,7 @@ import com.techlabs.apdcl.retrofit.ApiInterface;
 import com.techlabs.apdcl.retrofit.RetrofitClient;
 
 import net.openid.appauth.AuthState;
+import net.openid.appauth.AuthorizationRequest;
 
 import org.json.JSONObject;
 
@@ -77,7 +78,11 @@ public class LoginActivity extends AppCompatActivity {
 
         binding.ksebSsoBtn.setOnClickListener(v -> {
             if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(LoginActivity.this)) {
-                KSEBSsoLauncher.launch(KSEBSsoManager.buildAuthIntent());
+                AuthorizationRequest request = KSEBSsoManager.buildAuthRequest();
+                Intent ssoIntent = new Intent(LoginActivity.this, KSEBSsoWebViewActivity.class);
+                ssoIntent.putExtra(KSEBSsoWebViewActivity.EXTRA_AUTH_URL, request.toUri().toString());
+                ssoIntent.putExtra(KSEBSsoWebViewActivity.EXTRA_REQUEST_JSON, request.jsonSerializeString());
+                KSEBSsoLauncher.launch(ssoIntent);
             } else {
                 Snackbar.make(binding.getRoot(), getString(R.string.no_internet_connection), Snackbar.LENGTH_LONG).show();
             }
@@ -99,7 +104,15 @@ public class LoginActivity extends AppCompatActivity {
             Snackbar.make(binding.getRoot(), "KSEB SSO login cancelled", Snackbar.LENGTH_LONG).show();
             return;
         }
-        KSEBSsoManager.handleAuthResponse(data, new KSEBSsoManager.Callback() {
+        String requestJson = data.getStringExtra(KSEBSsoWebViewActivity.EXTRA_REQUEST_JSON);
+        String code = data.getStringExtra(KSEBSsoWebViewActivity.EXTRA_CODE);
+        String state = data.getStringExtra(KSEBSsoWebViewActivity.EXTRA_STATE);
+        String error = data.getStringExtra(KSEBSsoWebViewActivity.EXTRA_ERROR);
+        if (requestJson == null) {
+            Snackbar.make(binding.getRoot(), "KSEB SSO login cancelled", Snackbar.LENGTH_LONG).show();
+            return;
+        }
+        KSEBSsoManager.handleWebViewRedirect(requestJson, code, state, error, new KSEBSsoManager.Callback() {
             @Override
             public void onSuccess(@NonNull AuthState authState, @androidx.annotation.Nullable JSONObject idTokenClaims) {
                 String accessToken = authState.getAccessToken();

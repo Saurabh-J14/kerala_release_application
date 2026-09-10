@@ -1,7 +1,6 @@
 package com.techlabs.apdcl.Utils.sso;
 
 import android.app.Activity;
-import android.content.Intent;
 import android.net.Uri;
 import android.os.Handler;
 import android.os.Looper;
@@ -75,29 +74,58 @@ public class KSEBSsoManager {
         );
     }
 
-    public Intent buildAuthIntent() {
-        AuthorizationRequest request = new AuthorizationRequest.Builder(
+    /**
+     * pkce-client8's redirect_uri is a plain http:// URL on our own backend, not a custom
+     * app scheme, so it can't be caught via an Android deep-link intent-filter. The login page
+     * is instead loaded in-app (see KSEBSsoWebViewActivity), which watches page navigations and
+     * intercepts the redirect before it ever loads.
+     */
+    public AuthorizationRequest buildAuthRequest() {
+        return new AuthorizationRequest.Builder(
                 serviceConfig(),
                 KSEBSsoConfig.CLIENT_ID,
                 ResponseTypeValues.CODE,
                 Uri.parse(KSEBSsoConfig.REDIRECT_URI))
                 .setScope(KSEBSsoConfig.SCOPE)
                 .build();
-        return authService.getAuthorizationRequestIntent(request);
     }
 
-    public void handleAuthResponse(@NonNull Intent data, @NonNull Callback callback) {
-        AuthorizationResponse response = AuthorizationResponse.fromIntent(data);
-        AuthorizationException error = AuthorizationException.fromIntent(data);
+    /**
+     * Call once the WebView has intercepted a navigation to KSEBSsoConfig.REDIRECT_URI.
+     * @param requestJson the serialized AuthorizationRequest from buildAuthRequest() (round-tripped
+     *                     through the WebView activity so the PKCE code_verifier survives)
+     * @param code the "code" query param from the intercepted redirect URL, or null
+     * @param state the "state" query param from the intercepted redirect URL, or null
+     * @param errorCode the "error" query param from the intercepted redirect URL, or null
+     */
+    public void handleWebViewRedirect(@NonNull String requestJson, @Nullable String code, @Nullable String state,
+                                       @Nullable String errorCode, @NonNull Callback callback) {
+        if (errorCode != null) {
+            callback.onFailure(errorCode);
+            return;
+        }
+        if (code == null || code.trim().isEmpty()) {
+            callback.onFailure("No authorization code received");
+            return;
+        }
 
-        if (error != null) {
-            callback.onFailure(error.error != null ? error.error : String.valueOf(error.getMessage()));
+        AuthorizationRequest request;
+        try {
+            request = AuthorizationRequest.jsonDeserialize(requestJson);
+        } catch (JSONException e) {
+            callback.onFailure("Failed to restore authorization request");
             return;
         }
-        if (response == null) {
-            callback.onFailure("No authorization response received");
+
+        if (request.getState() != null && !request.getState().equals(state)) {
+            callback.onFailure("State mismatch - possible CSRF, aborting login");
             return;
         }
+
+        AuthorizationResponse response = new AuthorizationResponse.Builder(request)
+                .setAuthorizationCode(code)
+                .setState(state)
+                .build();
 
         AuthState authState = new AuthState(response, null);
 

@@ -16,10 +16,10 @@ android {
         versionName "2.5"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
 
-        // KSEB SSO (AppAuth) redirect scheme: in.kseb.ritu.samagra:/oauth2redirect
-        // This is KSEB's own sample-app scheme, the only one currently registered for
-        // client "pkce-client3" — using com.techlabs.apdcl:/oauth2redirect returned
-        // "invalid url" since KSEB hasn't registered it yet. Switch back once they do.
+        // pkce-client8's redirect_uri is a plain http:// URL (see KSEBSsoConfig.REDIRECT_URI),
+        // caught by KSEBSsoWebViewActivity's in-app WebView instead of a deep-link intent-filter.
+        // AppAuth's manifest merge still requires this placeholder to resolve even though the
+        // custom-scheme RedirectUriReceiverActivity it declares is unused by our login flow.
         manifestPlaceholders = [appAuthRedirectScheme: "in.kseb.ritu.samagra"]
     }
 
