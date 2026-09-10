@@ -96,6 +96,15 @@
     <string name="xy">XY</string>
     <string name="length">Length</string>
     <string name="setting_configuration">Setting Configuration</string>
+    <string name="work_task">Work &amp; Task</string>
+    <string name="work_details_and_tasks">Work Details &amp; Tasks</string>
+    <string name="select_task">Select Task</string>
+    <string name="add_new_task">Add new task</string>
+    <string name="replace_existing_task">Replace existing task</string>
+    <string name="work_id">Application ID</string>
+    <string name="action_mode">Action Mode</string>
+    <string name="task_label">Task</string>
+    <string name="enter_task_name">Enter task name</string>
     <string name="cable_id">Cable ID</string>
     <string name="nb_cables_phase">Nb Cables/Phase</string>
     <string name="operating_condition">Operating Condition</string>

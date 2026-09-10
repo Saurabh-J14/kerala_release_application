@@ -55,6 +55,7 @@ import com.techlabs.apdcl.models.report.OverLoadTransformerReport;
 import com.techlabs.apdcl.models.report.TransformerReport;
 import com.techlabs.apdcl.models.sxst.SXSTListModel;
 import com.techlabs.apdcl.models.sxst.ScenarioListModel;
+import com.techlabs.apdcl.models.sxst.TaskListModel;
 import com.techlabs.apdcl.models.trace.Tracing;
 import com.techlabs.apdcl.models.zoom.ZoomToLayer;
 
@@ -228,7 +229,9 @@ public interface ApiInterface {
     @GET("SXST/SXSTList/")
     Call<SXSTListModel> getSXSTList();
 
-    @POST("SXST/Scenario_List/")
+/*    @POST("SXST/Scenario_List/")
+    Call<ScenarioListModel> getScenarioList(@Body JsonObject jsonObject);*/
+    @POST("SXST/Samagratask_ourmanet_List/")
     Call<ScenarioListModel> getScenarioList(@Body JsonObject jsonObject);
 
     @POST("SXST/SSXT_LayermodelInfo/")
@@ -324,6 +327,8 @@ public interface ApiInterface {
     @POST("SXST/export_feeders_new/")
     Call<CreateSXSTModel> createSXST(@Body JsonObject jsonObject);
 
+    @POST("AdminPanel/user/task-structure-master/")
+    Call<TaskListModel> getTaskList(@Body JsonObject jsonObject);
     @POST("AdminPanel/user/orumanet-landing/")
     Call<OrumanetLoginModel> orumanetLogin(@Body JsonObject jsonObject);
 

@@ -213,7 +213,7 @@
                     android:textStyle="bold" />
 
                 <TextView
-                    android:id="@+id/workIdTv"
+                    android:id="@+id/appIdTv"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
@@ -239,7 +239,7 @@
                 <TextView
                     android:layout_width="88dp"
                     android:layout_height="wrap_content"
-                    android:text="Task ID :"
+                    android:text="Device ID :"
                     android:textColor="@color/black"
                     android:textSize="12sp"
                     android:textStyle="bold" />
@@ -508,7 +508,7 @@
                 <TextView
                     android:layout_width="88dp"
                     android:layout_height="wrap_content"
-                    android:text="File URL :"
+                    android:text="Device No :"
                     android:textColor="@color/black"
                     android:textSize="12sp"
                     android:textStyle="bold" />

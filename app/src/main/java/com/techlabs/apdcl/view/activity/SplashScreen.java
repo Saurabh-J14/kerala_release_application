@@ -101,6 +101,7 @@ public class SplashScreen extends AppCompatActivity {
                         String locationY = intent.getStringExtra("location_y");
                         String consumerDemand = intent.getStringExtra("consumer_demand");
                         String applicationId = intent.getStringExtra("application_id");
+                        String consumerID = intent.getStringExtra("consumerID");
                         /*String ApplicationDate = intent.getStringExtra("ApplicationDate");
                         String ConnectionID = intent.getStringExtra("ConnectionID");
                         String EmployeeCode = intent.getStringExtra("EmployeeCode");
@@ -109,13 +110,13 @@ public class SplashScreen extends AppCompatActivity {
                         String consumerID = intent.getStringExtra("consumerID");*/
                         String type = intent.getStringExtra("Type");
                         if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(SplashScreen.this)) {
-                            loginOrumanet(applicationId, feederId, dtrId, poleNo, locationX, locationY, consumerDemand, type);
+                            loginOrumanet(applicationId, feederId, dtrId, poleNo, locationX, locationY, consumerDemand, type,consumerID);
                         } else {
                             Snackbar.make(binding.getRoot(), getString(R.string.no_internet_connection), Snackbar.LENGTH_INDEFINITE).setAction("Retry", new View.OnClickListener() {
                                 @Override
                                 public void onClick(View v) {
                                     if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(SplashScreen.this)) {
-                                        loginOrumanet(applicationId, feederId, dtrId, poleNo, locationX, locationY, consumerDemand, type);
+                                        loginOrumanet(applicationId, feederId, dtrId, poleNo, locationX, locationY, consumerDemand, type,consumerID);
                                     }
                                 }
                             }).show();
@@ -187,7 +188,7 @@ public class SplashScreen extends AppCompatActivity {
         }
     }
 
-    private void loginOrumanet(String applicationId, String feederId, String dtrId, String poleNo, String locationX, String locationY, String consumerDemand, String type) {
+    private void loginOrumanet(String applicationId, String feederId, String dtrId, String poleNo, String locationX, String locationY, String consumerDemand, String type,String consumerID) {
         JsonObject jsonObject = new JsonObject();
         jsonObject.addProperty("application_id", applicationId);
         jsonObject.addProperty("feeder_id", feederId);
@@ -196,6 +197,7 @@ public class SplashScreen extends AppCompatActivity {
         jsonObject.addProperty("location_x", locationX);
         jsonObject.addProperty("location_y", locationY);
         jsonObject.addProperty("consumer_demand", consumerDemand);
+        jsonObject.addProperty("consumerID", consumerID);
         ApiInterface apiInterface = RetrofitClient.getClient(SplashScreen.this).create(ApiInterface.class);
         Call<OrumanetLoginModel> call = apiInterface.orumanetLogin(jsonObject);
         call.enqueue(new Callback<OrumanetLoginModel>() {
@@ -218,12 +220,7 @@ public class SplashScreen extends AppCompatActivity {
                         intent.putExtra("location_y", locationY);
                         intent.putExtra("consumer_demand", consumerDemand);
                         intent.putExtra("application_id", applicationId);
-/*                        intent.putExtra("ApplicationDate", "APP_ORU_9001");
-                        intent.putExtra("ConnectionID", "APP_ORU_9001");
-                        intent.putExtra("EmployeeCode", "905");
-                        intent.putExtra("ConnectedLoad ", "12.2");
-                        intent.putExtra("SectionCode ", "CA_34612");
-                        intent.putExtra("consumerID", "000338037457");*/
+                        intent.putExtra("consumerID", consumerID);
                         intent.putExtra("Type", type);
                         startActivity(intent);
                         finish();

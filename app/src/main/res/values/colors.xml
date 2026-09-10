@@ -18,6 +18,7 @@
     <color name="log">#E9E8E8</color>
     <color name="green">#14C61B</color>
     <color name="bgBackSideColor">#f4f0ff</color>
+    <color name="task_dialog_close_orange">#E8720C</color>
     <color name="bg">#cdcdcd</color>
 
     <color name="breaker_color">#F0C2C2</color>

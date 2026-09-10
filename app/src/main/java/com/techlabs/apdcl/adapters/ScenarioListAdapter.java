@@ -3,7 +3,6 @@ package com.techlabs.apdcl.adapters;
 import android.annotation.SuppressLint;
 import android.content.Context;
 import android.content.Intent;
-import android.content.res.ColorStateList;
 import android.graphics.Color;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -12,7 +11,6 @@ import android.view.ViewGroup;
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.google.android.material.snackbar.Snackbar;
 import com.techlabs.apdcl.R;
 import com.techlabs.apdcl.Utils.PrefManager;
 import com.techlabs.apdcl.databinding.ItemScenarioListBinding;
@@ -21,6 +19,8 @@ import com.techlabs.apdcl.view.activity.MapActivity;
 
 import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
@@ -28,21 +28,73 @@ import java.util.Set;
 public class ScenarioListAdapter extends RecyclerView.Adapter<ScenarioListAdapter.ViewHolder> {
 
     private final Context context;
-    private final List<ScenarioListModel.Output> items;
-    private final List<ScenarioListModel.Output> originalItems;
+    private final List<ScenarioListModel.Scenario> items;
+    private final List<ScenarioListModel.Scenario> originalItems;
     private final Set<Integer> expandedPositions = new HashSet<>();
     private PrefManager prefManager;
-    private String Mode;
-    private String X;
-    private String Y;
+    private final String Mode;
+    private final String X;
+    private final String Y;
+    private final String applicationId;
+    private final ScenarioListModel.Orumanet orumanet;
 
-    public ScenarioListAdapter(Context context, List<ScenarioListModel.Output> items, String Mode,String X, String Y) {
+    public ScenarioListAdapter(Context context, ScenarioListModel.Output output, String Mode, String X, String Y) {
         this.context = context;
-        this.items = new ArrayList<>(items);
-        this.originalItems = new ArrayList<>(items);
+        List<ScenarioListModel.Scenario> scenarioList = output.getScenario() != null ? output.getScenario() : new ArrayList<>();
+        List<ScenarioListModel.Scenario> deduped = dedupeAndMergeByFilename(scenarioList);
+        this.items = new ArrayList<>(deduped);
+        this.originalItems = new ArrayList<>(deduped);
         this.Mode = Mode;
         this.X = X;
         this.Y = Y;
+        String responseApplicationId = output.getApplicationId();
+        this.applicationId = (responseApplicationId != null && !responseApplicationId.trim().isEmpty())
+                ? responseApplicationId
+                : new PrefManager(context).getApplicationID();
+        this.orumanet = (output.getOrumanet() != null && !output.getOrumanet().isEmpty()) ? output.getOrumanet().get(0) : null;
+    }
+
+    private static List<ScenarioListModel.Scenario> dedupeAndMergeByFilename(List<ScenarioListModel.Scenario> source) {
+        LinkedHashMap<String, List<ScenarioListModel.Scenario>> grouped = new LinkedHashMap<>();
+        for (ScenarioListModel.Scenario scenario : source) {
+            String filename = scenario.getFilename();
+            if (filename == null) continue;
+            grouped.computeIfAbsent(filename, key -> new ArrayList<>()).add(scenario);
+        }
+
+        List<ScenarioListModel.Scenario> result = new ArrayList<>();
+        for (List<ScenarioListModel.Scenario> group : grouped.values()) {
+            List<ScenarioListModel.Scenario> usedEntries = new ArrayList<>();
+            for (ScenarioListModel.Scenario scenario : group) {
+                if ("used".equalsIgnoreCase(scenario.getTaskStatus())) {
+                    usedEntries.add(scenario);
+                }
+            }
+
+            if (usedEntries.isEmpty()) {
+                result.add(group.get(0));
+                continue;
+            }
+
+            ScenarioListModel.Scenario merged = usedEntries.get(0);
+            LinkedHashSet<String> mergedDeviceNumbers = new LinkedHashSet<>();
+            String taskUpdatedName = null;
+            for (ScenarioListModel.Scenario used : usedEntries) {
+                if (used.getDeviceNumbers() != null) {
+                    mergedDeviceNumbers.addAll(used.getDeviceNumbers());
+                }
+                String candidateName = used.getTaskUpdatedName();
+                if (taskUpdatedName == null && candidateName != null && !candidateName.trim().isEmpty()
+                        && !candidateName.trim().equalsIgnoreCase(used.getFilename())) {
+                    taskUpdatedName = candidateName.trim();
+                }
+            }
+            merged.setTaskUpdatedName(taskUpdatedName != null ? taskUpdatedName : usedEntries.get(0).getTaskUpdatedName());
+            merged.setDeviceNumber(String.join(", ", mergedDeviceNumbers));
+            merged.setDeviceNumbers(new ArrayList<>(mergedDeviceNumbers));
+            result.add(merged);
+        }
+        return result;
     }
 
     @NonNull
@@ -70,10 +122,10 @@ public class ScenarioListAdapter extends RecyclerView.Adapter<ScenarioListAdapte
             items.addAll(originalItems);
         } else {
             String lower = query.trim().toLowerCase(Locale.US);
-            for (ScenarioListModel.Output item : originalItems) {
-                String fileName = safe(item.getFileName()).toLowerCase(Locale.US);
-                String applicationId = safe(item.getApplicationId()).toLowerCase(Locale.US);
-                if (fileName.contains(lower) || applicationId.contains(lower)) {
+            for (ScenarioListModel.Scenario item : originalItems) {
+                String fileName = safe(item.getFilename()).toLowerCase(Locale.US);
+                String taskUpdatedName = safe(item.getTaskUpdatedName()).toLowerCase(Locale.US);
+                if (fileName.contains(lower) || taskUpdatedName.contains(lower)) {
                     items.add(item);
                 }
             }
@@ -109,18 +161,18 @@ public class ScenarioListAdapter extends RecyclerView.Adapter<ScenarioListAdapte
         }
 
         @SuppressLint("SetTextI18n")
-        void bind(ScenarioListModel.Output item, boolean expanded, int position) {
-            binding.fileNameTv.setText("File Name : " + safe(item.getFileName()));
-            binding.applicationIdTv.setText(safe(item.getApplicationId()));
-            binding.taskNameTv.setText(safe(item.getTaskName()));
-            binding.feederIdTv.setText(safe(item.getFeederId()));
-            binding.workIdTv.setText(safe(item.getWorkId()));
-            binding.taskIdTv.setText(safe(item.getTaskId()));
+        void bind(ScenarioListModel.Scenario item, boolean expanded, int position) {
+            binding.fileNameTv.setText("File Name : " + safe(item.getFilename()));
+            binding.applicationIdTv.setText(safe(applicationId));
+            binding.taskNameTv.setText(safe(item.getTaskUpdatedName()));
+            binding.feederIdTv.setText(orumanet != null ? safe(orumanet.getFeederId()) : "UNDEFINED");
+            binding.appIdTv.setText(safe(applicationId));
+            binding.taskIdTv.setText(safe(item.getDeviceId()));
             binding.finalizeStatusTv.setText(safe(item.getFinalizeStatus()));
             binding.finalizeStatusTv.setTextColor(statusTextColor(item.getFinalizeStatus()));
-            binding.dtrIdTv.setText(safe(item.getDtrId()));
-            binding.poleNoTv.setText(safe(item.getPoleNo()));
-            binding.fileUrlTv.setText(safe(item.getFileUrl()));
+            binding.dtrIdTv.setText(orumanet != null ? safe(orumanet.getDtrId()) : "UNDEFINED");
+            binding.poleNoTv.setText(orumanet != null ? safe(orumanet.getPoleNo()) : "UNDEFINED");
+            binding.fileUrlTv.setText(safe(item.getDeviceNumber()));
 
             String taskStatus = item.getTaskStatus();
             binding.taskStatusTv.setText(safe(taskStatus));
@@ -134,27 +186,21 @@ public class ScenarioListAdapter extends RecyclerView.Adapter<ScenarioListAdapte
                 binding.taskUpdatedNameRow.setVisibility(View.GONE);
             }
 
-            String consumerDemand = item.getConsumerDemand();
-            if (consumerDemand != null && !consumerDemand.trim().isEmpty()) {
+            if (orumanet != null && orumanet.getConsumerDemand() != null) {
                 binding.consumerDemandRow.setVisibility(View.VISIBLE);
-                binding.consumerDemandTv.setText(consumerDemand.trim());
+                binding.consumerDemandTv.setText(String.valueOf(orumanet.getConsumerDemand()));
             } else {
                 binding.consumerDemandRow.setVisibility(View.GONE);
             }
 
-            if (item.getOrumanet() != null) {
+            if (orumanet != null && orumanet.getLocationX() != null && orumanet.getLocationY() != null) {
                 binding.locationRow.setVisibility(View.VISIBLE);
-                binding.locationTv.setText("X: " + safe(item.getOrumanet().getLocationX()) + " , Y: " + safe(item.getOrumanet().getLocationY()));
+                binding.locationTv.setText("X: " + orumanet.getLocationX() + " , Y: " + orumanet.getLocationY());
             } else {
                 binding.locationRow.setVisibility(View.GONE);
             }
 
-            if (item.getSamagra() != null) {
-                binding.empCodeRow.setVisibility(View.VISIBLE);
-                binding.empCodeTv.setText(safe(item.getSamagra().getEmpCode()));
-            } else {
-                binding.empCodeRow.setVisibility(View.GONE);
-            }
+            binding.empCodeRow.setVisibility(View.GONE);
 
             binding.detailsContainer.setVisibility(expanded ? View.VISIBLE : View.GONE);
             binding.expandIcon.setImageResource(expanded ? R.drawable.down_arrow : R.drawable.right_arrow);
@@ -168,28 +214,26 @@ public class ScenarioListAdapter extends RecyclerView.Adapter<ScenarioListAdapte
                 notifyItemChanged(position);
             });
 
-            if (Mode.equalsIgnoreCase("Edit")){
+            if (Mode.equalsIgnoreCase("Edit")) {
                 binding.roleBtn.setText("Edit");
-            }else {
+            } else {
                 binding.roleBtn.setText("View");
             }
 
             binding.roleBtn.setOnClickListener(v -> {
-                if (item.getId() == null) {
+                if (item.getFilename() == null || item.getFilename().trim().isEmpty()) {
                     return;
                 }
                 Intent intent = new Intent(context, MapActivity.class);
-                if (Mode.equalsIgnoreCase("View")){
+                if (Mode.equalsIgnoreCase("View")) {
                     intent.putExtra("Type", "Load");
-                }else {
+                } else {
                     intent.putExtra("Type", "LoadEdit");
                 }
-                intent.putExtra("ID", String.valueOf(item.getId()));
-                intent.putExtra("WorkId", item.getApplicationId());
-                intent.putExtra("FileName", item.getFileName());
+                intent.putExtra("WorkId", applicationId);
+                intent.putExtra("FileName", item.getFilename());
                 intent.putExtra("location_x", X);
                 intent.putExtra("location_y", Y);
-                //prefManager.setEditMode("NSC");
                 context.startActivity(intent);
             });
 
