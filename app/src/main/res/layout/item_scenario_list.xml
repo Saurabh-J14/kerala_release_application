@@ -37,9 +37,18 @@
                 android:orientation="horizontal">
 
                 <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="File Name :"
+                    android:textColor="@color/black"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+
+                <TextView
                     android:id="@+id/fileNameTv"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
+                    android:layout_marginStart="6dp"
                     android:layout_weight="1"
                     android:ellipsize="end"
                     android:maxLines="1"
@@ -61,7 +70,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="1dp"
                 android:layout_marginTop="10dp"
-                android:background="#EAF0FA" />
+                android:background="#C8CBCB" />
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -88,6 +97,12 @@
             </LinearLayout>
 
         </LinearLayout>
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:layout_marginTop="10dp"
+            android:background="#C8CBCB" />
 
         <LinearLayout
             android:id="@+id/detailsContainer"
@@ -156,7 +171,7 @@
                 android:layout_marginTop="10dp"
                 android:gravity="center"
                 android:text="No tasks assigned yet"
-                android:textColor="@color/nav_text_muted"
+                android:textColor="#A0A0A0"
                 android:textSize="12sp"
                 android:visibility="gone" />
 

@@ -5,25 +5,42 @@ import android.app.AlertDialog;
 import android.content.Context;
 import android.content.Intent;
 import android.graphics.Color;
+import android.graphics.Typeface;
 import android.graphics.drawable.ColorDrawable;
+import android.os.Handler;
+import android.os.Looper;
+import android.text.Editable;
+import android.text.TextWatcher;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.animation.Animation;
+import android.view.animation.OvershootInterpolator;
+import android.view.animation.ScaleAnimation;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.google.android.material.snackbar.Snackbar;
+import com.google.gson.JsonArray;
+import com.google.gson.JsonObject;
 import com.techlabs.apdcl.R;
 import com.techlabs.apdcl.Utils.PrefManager;
+import com.techlabs.apdcl.databinding.DialogStructureListBinding;
+import com.techlabs.apdcl.databinding.DialogSuccessPopupBinding;
 import com.techlabs.apdcl.databinding.DialogTaskDevicesBinding;
 import com.techlabs.apdcl.databinding.ItemScenarioListBinding;
 import com.techlabs.apdcl.databinding.ItemTaskUsageRowBinding;
+import com.techlabs.apdcl.models.sxst.SaveStructureModel;
 import com.techlabs.apdcl.models.sxst.ScenarioListModel;
+import com.techlabs.apdcl.models.sxst.StructureListModel;
+import com.techlabs.apdcl.retrofit.ApiInterface;
+import com.techlabs.apdcl.retrofit.RetrofitClient;
 import com.techlabs.apdcl.view.activity.MapActivity;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
@@ -31,6 +48,11 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+
+import androidx.recyclerview.widget.LinearLayoutManager;
+import retrofit2.Call;
+import retrofit2.Callback;
+import retrofit2.Response;
 
 public class ScenarioListAdapter extends RecyclerView.Adapter<ScenarioListAdapter.ViewHolder> {
 
@@ -74,6 +96,7 @@ public class ScenarioListAdapter extends RecyclerView.Adapter<ScenarioListAdapte
 
         List<ScenarioListModel.Scenario> scenarioList = output.getScenario() != null ? output.getScenario() : new ArrayList<>();
         List<ScenarioRow> rows = buildScenarioRows(scenarioList);
+        rows.sort(Comparator.comparingInt(row -> "used".equalsIgnoreCase(row.status) ? 0 : 1));
         this.items = new ArrayList<>(rows);
         this.originalItems = new ArrayList<>(rows);
 
@@ -114,9 +137,6 @@ public class ScenarioListAdapter extends RecyclerView.Adapter<ScenarioListAdapte
         for (Map.Entry<String, LinkedHashSet<String>> taskEntry : devicesByTaskName.entrySet()) {
             tasks.add(new TaskUsage(taskEntry.getKey(), new ArrayList<>(taskEntry.getValue())));
         }
-
-        // finalize_status stays "Pending" until a separate finalize workflow runs, so it can't be used
-        // to reflect whether a task has been added yet - task_status is the one that actually changes.
         String status;
         if (anyUsed) {
             status = "used";
@@ -161,15 +181,7 @@ public class ScenarioListAdapter extends RecyclerView.Adapter<ScenarioListAdapte
         } else {
             String lower = query.trim().toLowerCase(Locale.US);
             for (ScenarioRow item : originalItems) {
-                boolean matchesFilename = safe(item.filename).toLowerCase(Locale.US).contains(lower);
-                boolean matchesTaskName = false;
-                for (TaskUsage task : item.tasks) {
-                    if (safe(task.taskName).toLowerCase(Locale.US).contains(lower)) {
-                        matchesTaskName = true;
-                        break;
-                    }
-                }
-                if (matchesFilename || matchesTaskName) {
+                if (safe(item.filename).toLowerCase(Locale.US).contains(lower)) {
                     items.add(item);
                 }
             }
@@ -211,7 +223,7 @@ public class ScenarioListAdapter extends RecyclerView.Adapter<ScenarioListAdapte
 
         @SuppressLint("SetTextI18n")
         void bind(ScenarioRow item, boolean expanded, int position) {
-            binding.fileNameTv.setText("File Name : " + safe(item.filename));
+            binding.fileNameTv.setText(safe(item.filename));
             binding.taskStatusTv.setText(capitalize(safe(item.status)));
             binding.taskStatusTv.setTextColor(statusTextColor(item.status));
 
@@ -269,12 +281,11 @@ public class ScenarioListAdapter extends RecyclerView.Adapter<ScenarioListAdapte
                 rowBinding.usageBadgeTv.setText(context.getString(R.string.task_usage_count, task.deviceNumbers.size()));
                 rowBinding.usageBadgeTv.setOnClickListener(v -> showDeviceListDialog(task));
 
-                rowBinding.structureBtn.setOnClickListener(v ->
-                        Toast.makeText(context,  " - Structure", Toast.LENGTH_SHORT).show());
+                rowBinding.structureBtn.setOnClickListener(v -> getStructureList(task.taskName));
                 rowBinding.materialBtn.setOnClickListener(v ->
-                        Toast.makeText(context,  " - Material", Toast.LENGTH_SHORT).show());
+                        Snackbar.make(binding.getRoot(),  " - Material", Snackbar.LENGTH_SHORT).show());
                 rowBinding.labourBtn.setOnClickListener(v ->
-                        Toast.makeText(context, " - Labour", Toast.LENGTH_SHORT).show());
+                        Snackbar.make(binding.getRoot(), " - Labour", Snackbar.LENGTH_SHORT).show());
 
                 binding.taskRowsContainer.addView(rowBinding.getRoot());
             }
@@ -295,7 +306,8 @@ public class ScenarioListAdapter extends RecyclerView.Adapter<ScenarioListAdapte
                     TextView deviceTv = new TextView(context);
                     deviceTv.setText("• " + device);
                     deviceTv.setTextColor(Color.parseColor("#1F2733"));
-                    deviceTv.setTextSize(13);
+                    deviceTv.setTextSize(12);
+                    deviceTv.setTypeface(deviceTv.getTypeface(), Typeface.BOLD);
                     deviceTv.setPadding(0, 8, 0, 8);
                     dialogBinding.deviceListContainer.addView(deviceTv);
                 }
@@ -307,10 +319,140 @@ public class ScenarioListAdapter extends RecyclerView.Adapter<ScenarioListAdapte
                     .create();
             if (dialog.getWindow() != null) {
                 dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
-                dialog.getWindow().setElevation(0f);
             }
             dialogBinding.closeTaskDevicesIcon.setOnClickListener(v -> dialog.dismiss());
             dialog.show();
         }
+
+        private void getStructureList(String taskName) {
+            JsonObject jsonObject = new JsonObject();
+            jsonObject.addProperty("type", "structure");
+            jsonObject.addProperty("task_id", prefManager.getStructureTaskId());
+            ApiInterface apiInterface = RetrofitClient.getClient(context).create(ApiInterface.class);
+            apiInterface.getStructureList(jsonObject).enqueue(new Callback<StructureListModel>() {
+                @Override
+                public void onResponse(@NonNull Call<StructureListModel> call, @NonNull Response<StructureListModel> response) {
+                    if (response.code() != 200 || response.body() == null || response.body().getOutput() == null) {
+                        Snackbar.make(binding.getRoot(), context.getString(R.string.error_msg), Snackbar.LENGTH_SHORT).show();
+                        return;
+                    }
+                    structureDialog(taskName, response.body().getOutput());
+                }
+
+                @Override
+                public void onFailure(@NonNull Call<StructureListModel> call, @NonNull Throwable t) {
+                    Snackbar.make(binding.getRoot(), context.getString(R.string.error_msg), Snackbar.LENGTH_SHORT).show();
+                }
+            });
+        }
+        @SuppressLint("SetTextI18n")
+        private void structureDialog(String taskName, List<StructureListModel.Structure> structures) {
+            DialogStructureListBinding dialogBinding = DialogStructureListBinding.inflate(LayoutInflater.from(context));
+            dialogBinding.structureDialogTaskNameTv.setText(taskName);
+            dialogBinding.structureCountTv.setText(structures.size() + " structures found");
+            dialogBinding.structureSelectedCountTv.setText("0 selected");
+            dialogBinding.noStructuresTv.setVisibility(structures.isEmpty() ? View.VISIBLE : View.GONE);
+
+             Runnable onSelectionChanged = () -> {
+                int selectedCount = 0;
+                for (StructureListModel.Structure s : structures) {
+                    if (s.isSelected()) selectedCount++;
+                }
+                dialogBinding.structureSelectedCountTv.setText(selectedCount + " selected");
+            };
+            StructureListAdapter structureAdapter = new StructureListAdapter(context, structures, onSelectionChanged);
+            dialogBinding.structureRecyclerView.setLayoutManager(new LinearLayoutManager(context));
+            dialogBinding.structureRecyclerView.setAdapter(structureAdapter);
+
+            dialogBinding.structureSearchEdt.addTextChangedListener(new TextWatcher() {
+                @Override
+                public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+                }
+
+                @Override
+                public void onTextChanged(CharSequence s, int start, int before, int count) {
+                }
+
+                @Override
+                public void afterTextChanged(Editable s) {
+                    structureAdapter.filter(s.toString());
+                }
+            });
+
+            AlertDialog dialog = new AlertDialog.Builder(context)
+                    .setView(dialogBinding.getRoot())
+                    .setCancelable(true)
+                    .create();
+            if (dialog.getWindow() != null) {
+                dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+            }
+            dialogBinding.closeStructureDialogIcon.setOnClickListener(v -> dialog.dismiss());
+            dialogBinding.cancelStructureBtn.setOnClickListener(v -> dialog.dismiss());
+            dialogBinding.okStructureBtn.setOnClickListener(v -> saveStructures(structureAdapter.getSelectedStructures(), dialog));
+            dialog.show();
+        }
+
+        private void saveStructures(List<StructureListModel.Structure> selectedStructures, AlertDialog dialog) {
+            if (selectedStructures.isEmpty()) {
+                Snackbar.make(binding.getRoot(), "Select at least one structure", Snackbar.LENGTH_SHORT).show();
+                return;
+            }
+
+            JsonObject jsonObject = new JsonObject();
+            jsonObject.addProperty("taskid", prefManager.getStructureTaskId());
+            JsonArray structuresArray = new JsonArray();
+            for (StructureListModel.Structure s : selectedStructures) {
+                JsonObject structureJson = new JsonObject();
+                structureJson.addProperty("structure_name", s.getStructureName());
+                structureJson.addProperty("structure_code", Integer.parseInt(s.getStructureCode()));
+                structureJson.addProperty("structure_quantity", s.getQty());
+                structureJson.addProperty("structure_unit", s.getStructureUom());
+                structuresArray.add(structureJson);
+            }
+            jsonObject.add("structures", structuresArray);
+
+            ApiInterface apiInterface = RetrofitClient.getClient(context).create(ApiInterface.class);
+            apiInterface.saveStructure(jsonObject).enqueue(new Callback<SaveStructureModel>() {
+                @Override
+                public void onResponse(@NonNull Call<SaveStructureModel> call, @NonNull Response<SaveStructureModel> response) {
+                    if (response.code() == 200 && response.body() != null && Boolean.TRUE.equals(response.body().getSuccess())) {
+                        dialog.dismiss();
+                        showSuccessPopup(response.body().getMessage());
+                    } else {
+                        Snackbar.make(binding.getRoot(), context.getString(R.string.error_msg), Snackbar.LENGTH_SHORT).show();
+                    }
+                }
+
+                @Override
+                public void onFailure(@NonNull Call<SaveStructureModel> call, @NonNull Throwable t) {
+                    Snackbar.make(binding.getRoot(), context.getString(R.string.error_msg), Snackbar.LENGTH_SHORT).show();
+                }
+            });
+        }
+
+        private void showSuccessPopup(String message) {
+            DialogSuccessPopupBinding popupBinding = DialogSuccessPopupBinding.inflate(LayoutInflater.from(context));
+            popupBinding.successMessageTv.setText(message != null ? message : "Saved successfully");
+
+            AlertDialog dialog = new AlertDialog.Builder(context)
+                    .setView(popupBinding.getRoot())
+                    .setCancelable(true)
+                    .create();
+            if (dialog.getWindow() != null) {
+                dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+            }
+            dialog.show();
+
+            ScaleAnimation scaleAnimation = new ScaleAnimation(
+                    0f, 1f, 0f, 1f,
+                    Animation.RELATIVE_TO_SELF, 0.5f,
+                    Animation.RELATIVE_TO_SELF, 0.5f);
+            scaleAnimation.setDuration(300);
+            scaleAnimation.setInterpolator(new OvershootInterpolator());
+            popupBinding.successIcon.startAnimation(scaleAnimation);
+
+            new Handler(Looper.getMainLooper()).postDelayed(dialog::dismiss, 1800);
+        }
+
     }
 }

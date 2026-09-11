@@ -49,6 +49,7 @@ public class SectionFragment extends Fragment {
     private final String[] statusList = {"Connected", "Disconnected"};
     private String[] cableIdList;
     private PrefManager prefManager;
+    private List<TaskListModel.Task> fetchedTasks = new ArrayList<>();
 
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container,
@@ -246,6 +247,7 @@ public class SectionFragment extends Fragment {
         AlertDialog dialog = builder.create();
         if (dialog.getWindow() != null) {
             dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+            dialog.getWindow().setElevation(0f);
         }
 
         String currentType = Args.getNSCSelectedType().getValue();
@@ -264,6 +266,12 @@ public class SectionFragment extends Fragment {
                 return;
             }
             Args.setNSCSelectedTaskName(selectedTask);
+            for (TaskListModel.Task task : fetchedTasks) {
+                if (task.getTaskName() != null && task.getTaskName().equalsIgnoreCase(selectedTask)) {
+                    prefManager.setStructureTaskId(task.getTaskId());
+                    break;
+                }
+            }
             dialog.dismiss();
         });
 
@@ -288,7 +296,8 @@ public class SectionFragment extends Fragment {
 
                 List<String> taskNames = new ArrayList<>();
                 if (response.code() == 200 && response.body() != null && response.body().getOutput() != null) {
-                    for (TaskListModel.Task task : response.body().getOutput()) {
+                    fetchedTasks = response.body().getOutput();
+                    for (TaskListModel.Task task : fetchedTasks) {
                         if (task.getTaskName() != null) {
                             taskNames.add(task.getTaskName());
                         }

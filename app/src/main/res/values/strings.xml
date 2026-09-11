@@ -7,6 +7,7 @@
     <string name="retry">Retry</string>
     <string name="cancel">Cancel</string>
     <string name="error">Error!</string>
+    <string name="success">Success</string>
     <string name="error_msg">There is a technical issue. Please try again later.</string>
     <string name="need_to_access">We need to access</string>
     <string name="get_started">Let\'s Get Started</string>
