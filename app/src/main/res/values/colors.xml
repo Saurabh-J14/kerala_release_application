@@ -21,6 +21,10 @@
     <color name="task_dialog_close_orange">#E8720C</color>
     <color name="bg">#cdcdcd</color>
 
+    <color name="task_update_material">#167A4C</color>
+    <color name="task_update_labour">#6B4423</color>
+    <color name="usage_pill_bg">#1F2733</color>
+
     <color name="breaker_color">#F0C2C2</color>
     <color name="Sectionaliazar_color">#EB6666</color>
     <color name="transfer_color">#101010</color>

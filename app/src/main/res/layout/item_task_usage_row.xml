@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:paddingVertical="10dp">
+
+    <LinearLayout
+        android:id="@+id/taskUpdateRow"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        android:orientation="horizontal"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="parent">
+
+        <ImageButton
+            android:id="@+id/structureBtn"
+            android:layout_width="30dp"
+            android:layout_height="30dp"
+            android:layout_marginEnd="6dp"
+            android:background="@drawable/bg_circle_filled"
+            android:backgroundTint="@color/blue"
+            android:contentDescription="@string/task_update_structure"
+            android:padding="6dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_task_structure"
+            app:tint="@color/white" />
+
+        <ImageButton
+            android:id="@+id/materialBtn"
+            android:layout_width="30dp"
+            android:layout_height="30dp"
+            android:layout_marginEnd="6dp"
+            android:background="@drawable/bg_circle_filled"
+            android:backgroundTint="@color/task_update_material"
+            android:contentDescription="@string/task_update_material"
+            android:padding="6dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_task_material"
+            app:tint="@color/white" />
+
+        <ImageButton
+            android:id="@+id/labourBtn"
+            android:layout_width="30dp"
+            android:layout_height="30dp"
+            android:background="@drawable/bg_circle_filled"
+            android:backgroundTint="@color/task_update_labour"
+            android:contentDescription="@string/task_update_labour"
+            android:padding="6dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_task_labour"
+            app:tint="@color/white" />
+
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/usageBadgeTv"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:background="@drawable/bg_usage_pill"
+        android:gravity="center"
+        android:minWidth="56dp"
+        android:paddingHorizontal="8dp"
+        android:paddingVertical="6dp"
+        android:textColor="@color/white"
+        android:textSize="10sp"
+        android:textStyle="bold"
+        android:layout_marginEnd="4dp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toStartOf="@id/taskUpdateRow"
+        app:layout_constraintTop_toTopOf="parent"
+        tools:ignore="SmallSp" />
+
+    <TextView
+        android:id="@+id/taskNameRowTv"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginEnd="8dp"
+        android:maxLines="3"
+        android:ellipsize="end"
+        android:textColor="@color/black"
+        android:textSize="12sp"
+        android:textStyle="bold"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toStartOf="@id/usageBadgeTv"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+</androidx.constraintlayout.widget.ConstraintLayout>

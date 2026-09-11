@@ -105,6 +105,10 @@
     <string name="action_mode">Action Mode</string>
     <string name="task_label">Task</string>
     <string name="enter_task_name">Enter task name</string>
+    <string name="task_update_structure">Structure</string>
+    <string name="task_update_material">Material</string>
+    <string name="task_update_labour">Labour</string>
+    <string name="task_usage_count">Show(%1$d)</string>
     <string name="cable_id">Cable ID</string>
     <string name="nb_cables_phase">Nb Cables/Phase</string>
     <string name="operating_condition">Operating Condition</string>

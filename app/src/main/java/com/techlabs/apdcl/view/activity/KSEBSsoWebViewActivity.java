@@ -16,7 +16,7 @@ import com.techlabs.apdcl.databinding.ActivityKsebSsoWebviewBinding;
 
 /**
  * pkce-client8's redirect_uri (KSEBSsoConfig.REDIRECT_URI) is a plain http:// URL on our own
- * backend rather than a custom app scheme, so Android can't catch it via a deep-link
+// * backend rather than a custom app scheme, so Android can't catch it via a deep-link
  * intent-filter. Instead we load the Keycloak login page here and intercept the navigation
  * to that redirect URL ourselves before it ever loads, pulling "code"/"state"/"error" off it.
  */
