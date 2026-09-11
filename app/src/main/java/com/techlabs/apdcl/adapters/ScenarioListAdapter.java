@@ -447,7 +447,7 @@ public class ScenarioListAdapter extends RecyclerView.Adapter<ScenarioListAdapte
                     0f, 1f, 0f, 1f,
                     Animation.RELATIVE_TO_SELF, 0.5f,
                     Animation.RELATIVE_TO_SELF, 0.5f);
-            scaleAnimation.setDuration(300);
+            scaleAnimation.setDuration(500);
             scaleAnimation.setInterpolator(new OvershootInterpolator());
             popupBinding.successIcon.startAnimation(scaleAnimation);
 
