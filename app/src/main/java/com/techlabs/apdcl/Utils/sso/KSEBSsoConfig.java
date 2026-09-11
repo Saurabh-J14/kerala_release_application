@@ -10,9 +10,9 @@ public class KSEBSsoConfig {
     public static final String LOGOUT_ENDPOINT = REALM_BASE_URL + "/protocol/openid-connect/logout";
     public static final String USERINFO_ENDPOINT = REALM_BASE_URL + "/protocol/openid-connect/userinfo";
 
-    public static final String CLIENT_ID = "pkce-client3";
-    public static final String REDIRECT_URI = "in.kseb.ritu.samagra:/oauth2redirect";
-    public static final String SCOPE = "openid offline_access erp_work";
+    public static final String CLIENT_ID = "pkce-client8";
+    public static final String REDIRECT_URI = "http://10.0.28.214:3100/ssocallback";
+    public static final String SCOPE = "openid offline_access gis";
 
     private KSEBSsoConfig() {
     }

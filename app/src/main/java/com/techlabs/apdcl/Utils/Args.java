@@ -278,6 +278,10 @@ public class Args {
 
     public static void setNSCSelectedType(String type) {nscSelectedType.setValue(type);}
     public static LiveData<String> getNSCSelectedType() {return nscSelectedType;}
+
+    private static final MutableLiveData<String> nscSelectedTaskName = new MutableLiveData<>();
+    public static void setNSCSelectedTaskName(String taskName) {nscSelectedTaskName.setValue(taskName);}
+    public static LiveData<String> getNSCSelectedTaskName() {return nscSelectedTaskName;}
     public static LiveData<String> getSectionTypeSelection() {
         return sectionTypeSelection;
     }

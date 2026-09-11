@@ -43,6 +43,8 @@ public class PrefManager {
 
     private final String fileName = "fileName";
 
+    private final String structureTaskId = "structureTaskId";
+
     private final String KsebSsoAuthState = "ksebSsoAuthState";
     private final String KsebAccessTokenClaims = "ksebAccessTokenClaims";
 
@@ -308,6 +310,15 @@ public class PrefManager {
 
     public void setFileName(String b) {
         this.editor.putString(fileName, b);
+        this.editor.commit();
+    }
+
+    public String getStructureTaskId() {
+        return this.pref.getString(structureTaskId, "");
+    }
+
+    public void setStructureTaskId(String b) {
+        this.editor.putString(structureTaskId, b);
         this.editor.commit();
     }
 

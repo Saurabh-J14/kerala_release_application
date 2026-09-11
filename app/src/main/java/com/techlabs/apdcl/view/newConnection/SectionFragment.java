@@ -1,6 +1,8 @@
 package com.techlabs.apdcl.view.newConnection;
 
 import android.annotation.SuppressLint;
+import android.graphics.Color;
+import android.graphics.drawable.ColorDrawable;
 import android.os.Bundle;
 import android.text.Html;
 import android.text.TextUtils;
@@ -16,6 +18,7 @@ import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.Fragment;
 
 import com.google.android.material.snackbar.Snackbar;
@@ -24,10 +27,15 @@ import com.techlabs.apdcl.R;
 import com.techlabs.apdcl.Utils.Args;
 import com.techlabs.apdcl.Utils.PrefManager;
 import com.techlabs.apdcl.Utils.ResponseDataUtils;
+import com.techlabs.apdcl.databinding.DialogSelectTaskBinding;
 import com.techlabs.apdcl.databinding.FragmentSection2Binding;
 import com.techlabs.apdcl.models.EquipmentModel;
+import com.techlabs.apdcl.models.sxst.TaskListModel;
 import com.techlabs.apdcl.retrofit.ApiInterface;
 import com.techlabs.apdcl.retrofit.RetrofitClient;
+
+import java.util.ArrayList;
+import java.util.List;
 
 import retrofit2.Call;
 import retrofit2.Callback;
@@ -41,6 +49,7 @@ public class SectionFragment extends Fragment {
     private final String[] statusList = {"Connected", "Disconnected"};
     private String[] cableIdList;
     private PrefManager prefManager;
+    private List<TaskListModel.Task> fetchedTasks = new ArrayList<>();
 
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container,
@@ -54,6 +63,9 @@ public class SectionFragment extends Fragment {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
+        binding.workTaskTv.setText(prefManager.getApplicationID());
+        binding.addTaskBtn.setOnClickListener(v -> showTaskDialog());
+
         ArrayAdapter<String> typeAdapters = new ArrayAdapter<>(requireActivity(), R.layout.custom_spinner, typeList);
         binding.typeSpinnerBar.setAdapter(typeAdapters);
 
@@ -221,6 +233,96 @@ public class SectionFragment extends Fragment {
                 toast.setDuration(Toast.LENGTH_LONG);
                 toast.setView(layout);
                 toast.show();
+            }
+        });
+    }
+
+    @SuppressLint("SetTextI18n")
+    private void showTaskDialog() {
+        DialogSelectTaskBinding taskBinding = DialogSelectTaskBinding.inflate(LayoutInflater.from(requireContext()));
+
+        AlertDialog.Builder builder = new AlertDialog.Builder(requireContext());
+        builder.setView(taskBinding.getRoot());
+        builder.setCancelable(true);
+        AlertDialog dialog = builder.create();
+        if (dialog.getWindow() != null) {
+            dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+            dialog.getWindow().setElevation(0f);
+        }
+
+        String currentType = Args.getNSCSelectedType().getValue();
+        taskBinding.taskDialogTitleTv.setText(getString(R.string.work_details_and_tasks) + " — "
+                + (currentType != null ? currentType : ""));
+        taskBinding.appIdTv.setText(prefManager.getApplicationID());
+
+        taskBinding.closeTaskDialogIcon.setOnClickListener(v -> dialog.dismiss());
+        taskBinding.closeTaskDialogBtn.setOnClickListener(v -> dialog.dismiss());
+
+        taskBinding.okTaskBtn.setOnClickListener(v -> {
+            String selectedTask = taskBinding.newTaskNameEdt.getText() != null
+                    ? taskBinding.newTaskNameEdt.getText().toString().trim() : "";
+            if (selectedTask.isEmpty()) {
+                taskBinding.newTaskNameEdt.setError(Html.fromHtml("<font color='red'>Please Select Task</font>"));
+                return;
+            }
+            Args.setNSCSelectedTaskName(selectedTask);
+            for (TaskListModel.Task task : fetchedTasks) {
+                if (task.getTaskName() != null && task.getTaskName().equalsIgnoreCase(selectedTask)) {
+                    prefManager.setStructureTaskId(task.getTaskId());
+                    break;
+                }
+            }
+            dialog.dismiss();
+        });
+
+        taskBinding.taskShimmerLayout.startShimmer();
+
+        fetchTaskList(taskBinding);
+
+        dialog.show();
+    }
+
+    private void fetchTaskList(DialogSelectTaskBinding taskBinding) {
+        JsonObject jsonObject = new JsonObject();
+        jsonObject.addProperty("type", "task");
+        ApiInterface apiInterface = RetrofitClient.getClient(requireContext()).create(ApiInterface.class);
+        apiInterface.getTaskList(jsonObject).enqueue(new Callback<TaskListModel>() {
+            @Override
+            public void onResponse(@NonNull Call<TaskListModel> call, @NonNull Response<TaskListModel> response) {
+                if (binding == null) return;
+                taskBinding.taskShimmerLayout.stopShimmer();
+                taskBinding.taskShimmerLayout.setVisibility(View.GONE);
+                taskBinding.taskContentLayout.setVisibility(View.VISIBLE);
+
+                List<String> taskNames = new ArrayList<>();
+                if (response.code() == 200 && response.body() != null && response.body().getOutput() != null) {
+                    fetchedTasks = response.body().getOutput();
+                    for (TaskListModel.Task task : fetchedTasks) {
+                        if (task.getTaskName() != null) {
+                            taskNames.add(task.getTaskName());
+                        }
+                    }
+                }
+
+                ArrayAdapter<String> taskAdapter = new ArrayAdapter<>(requireContext(), R.layout.custom_spinner, taskNames);
+                taskBinding.newTaskNameEdt.setAdapter(taskAdapter);
+                taskBinding.newTaskNameEdt.setThreshold(0);
+                int maxDropDownHeightPx = (int) (280 * getResources().getDisplayMetrics().density);
+                taskBinding.newTaskNameEdt.setDropDownHeight(maxDropDownHeightPx);
+                taskBinding.newTaskNameEdt.setOnClickListener(v -> taskBinding.newTaskNameEdt.showDropDown());
+
+                if (!taskNames.isEmpty()) {
+                    taskBinding.newTaskNameEdt.setText(taskNames.get(0), false);
+                }
+            }
+
+            @Override
+            public void onFailure(@NonNull Call<TaskListModel> call, @NonNull Throwable t) {
+                if (binding == null) return;
+                taskBinding.taskShimmerLayout.stopShimmer();
+                taskBinding.taskShimmerLayout.setVisibility(View.GONE);
+                taskBinding.taskContentLayout.setVisibility(View.VISIBLE);
+                Snackbar.make(taskBinding.getRoot(), getString(R.string.error_msg), Snackbar.LENGTH_LONG).show();
             }
         });
     }

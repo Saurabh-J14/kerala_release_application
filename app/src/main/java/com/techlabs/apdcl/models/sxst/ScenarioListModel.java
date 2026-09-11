@@ -9,21 +9,25 @@ public class ScenarioListModel {
 
     @SerializedName("output")
     @Expose
-    private List<Output> output;
+    private Output output;
 
     @SerializedName("TotalRecords")
     @Expose
     private Integer totalRecords;
 
+    @SerializedName("TotalScenario")
+    @Expose
+    private Integer totalScenario;
+
     @SerializedName("status")
     @Expose
     private Integer status;
 
-    public List<Output> getOutput() {
+    public Output getOutput() {
         return output;
     }
 
-    public void setOutput(List<Output> output) {
+    public void setOutput(Output output) {
         this.output = output;
     }
 
@@ -33,6 +37,14 @@ public class ScenarioListModel {
 
     public void setTotalRecords(Integer totalRecords) {
         this.totalRecords = totalRecords;
+    }
+
+    public Integer getTotalScenario() {
+        return totalScenario;
+    }
+
+    public void setTotalScenario(Integer totalScenario) {
+        this.totalScenario = totalScenario;
     }
 
     public Integer getStatus() {
@@ -45,6 +57,49 @@ public class ScenarioListModel {
 
     public static class Output {
 
+        @SerializedName("type")
+        @Expose
+        private String type;
+
+        @SerializedName("application_id")
+        @Expose
+        private String applicationId;
+
+        @SerializedName("filename")
+        @Expose
+        private String filename;
+
+        @SerializedName("orumanet")
+        @Expose
+        private List<Orumanet> orumanet;
+
+        @SerializedName("scenario")
+        @Expose
+        private List<Scenario> scenario;
+
+        public String getType() {
+            return type;
+        }
+
+        public String getApplicationId() {
+            return applicationId;
+        }
+
+        public String getFilename() {
+            return filename;
+        }
+
+        public List<Orumanet> getOrumanet() {
+            return orumanet;
+        }
+
+        public List<Scenario> getScenario() {
+            return scenario;
+        }
+    }
+
+    public static class Orumanet {
+
         @SerializedName("id")
         @Expose
         private Integer id;
@@ -52,137 +107,6 @@ public class ScenarioListModel {
         @SerializedName("application_id")
         @Expose
         private String applicationId;
-
-        @SerializedName("work_id")
-        @Expose
-        private String workId;
-
-        @SerializedName("file_name")
-        @Expose
-        private String fileName;
-
-        @SerializedName("type")
-        @Expose
-        private String type;
-
-        @SerializedName("task_id")
-        @Expose
-        private String taskId;
-
-        @SerializedName("task_name")
-        @Expose
-        private String taskName;
-
-        @SerializedName("task_updated_name")
-        @Expose
-        private String taskUpdatedName;
-
-        @SerializedName("task_status")
-        @Expose
-        private String taskStatus;
-
-        @SerializedName("finalize_status")
-        @Expose
-        private String finalizeStatus;
-
-        @SerializedName("feeder_id")
-        @Expose
-        private String feederId;
-
-        @SerializedName("dtr_id")
-        @Expose
-        private String dtrId;
-
-        @SerializedName("pole_no")
-        @Expose
-        private String poleNo;
-
-        @SerializedName("consumer_demand")
-        @Expose
-        private String consumerDemand;
-
-        @SerializedName("file_url")
-        @Expose
-        private String fileUrl;
-
-        @SerializedName("orumanet")
-        @Expose
-        private Orumanet orumanet;
-
-        @SerializedName("samagra")
-        @Expose
-        private Samagra samagra;
-
-        public Integer getId() {
-            return id;
-        }
-
-        public String getApplicationId() {
-            return applicationId;
-        }
-
-        public String getWorkId() {
-            return workId;
-        }
-
-        public String getFileName() {
-            return fileName;
-        }
-
-        public String getType() {
-            return type;
-        }
-
-        public String getTaskId() {
-            return taskId;
-        }
-
-        public String getTaskName() {
-            return taskName;
-        }
-
-        public String getTaskUpdatedName() {
-            return taskUpdatedName;
-        }
-
-        public String getTaskStatus() {
-            return taskStatus;
-        }
-
-        public String getFinalizeStatus() {
-            return finalizeStatus;
-        }
-
-        public String getFeederId() {
-            return feederId;
-        }
-
-        public String getDtrId() {
-            return dtrId;
-        }
-
-        public String getPoleNo() {
-            return poleNo;
-        }
-
-        public String getConsumerDemand() {
-            return consumerDemand;
-        }
-
-        public String getFileUrl() {
-            return fileUrl;
-        }
-
-        public Orumanet getOrumanet() {
-            return orumanet;
-        }
-
-        public Samagra getSamagra() {
-            return samagra;
-        }
-    }
-
-    public static class Orumanet {
 
         @SerializedName("feeder_id")
         @Expose
@@ -198,15 +122,23 @@ public class ScenarioListModel {
 
         @SerializedName("location_x")
         @Expose
-        private String locationX;
+        private Double locationX;
 
         @SerializedName("location_y")
         @Expose
-        private String locationY;
+        private Double locationY;
 
         @SerializedName("consumer_demand")
         @Expose
-        private String consumerDemand;
+        private Double consumerDemand;
+
+        public Integer getId() {
+            return id;
+        }
+
+        public String getApplicationId() {
+            return applicationId;
+        }
 
         public String getFeederId() {
             return feederId;
@@ -220,43 +152,95 @@ public class ScenarioListModel {
             return poleNo;
         }
 
-        public String getLocationX() {
+        public Double getLocationX() {
             return locationX;
         }
 
-        public String getLocationY() {
+        public Double getLocationY() {
             return locationY;
         }
 
-        public String getConsumerDemand() {
+        public Double getConsumerDemand() {
             return consumerDemand;
         }
     }
 
-    public static class Samagra {
+    public static class Scenario {
 
-        @SerializedName("feeder_id")
+        @SerializedName("filename")
         @Expose
-        private String feederId;
+        private String filename;
 
-        @SerializedName("dtr_id")
+        @SerializedName("task_updated_name")
         @Expose
-        private String dtrId;
+        private String taskUpdatedName;
 
-        @SerializedName("emp_code")
+        @SerializedName("task_status")
         @Expose
-        private String empCode;
+        private String taskStatus;
 
-        public String getFeederId() {
-            return feederId;
+        @SerializedName("finalize_status")
+        @Expose
+        private String finalizeStatus;
+
+        @SerializedName("devicenumber")
+        @Expose
+        private String deviceNumberDisplay;
+
+        @SerializedName("device_number")
+        @Expose
+        private String deviceNumber;
+
+        @SerializedName("device_id")
+        @Expose
+        private String deviceId;
+
+        @SerializedName("device_numbers")
+        @Expose
+        private List<String> deviceNumbers;
+
+        public String getFilename() {
+            return filename;
         }
 
-        public String getDtrId() {
-            return dtrId;
+        public String getTaskUpdatedName() {
+            return taskUpdatedName;
         }
 
-        public String getEmpCode() {
-            return empCode;
+        public String getTaskStatus() {
+            return taskStatus;
+        }
+
+        public String getFinalizeStatus() {
+            return finalizeStatus;
+        }
+
+        public String getDeviceNumberDisplay() {
+            return deviceNumberDisplay;
+        }
+
+        public String getDeviceNumber() {
+            return deviceNumber;
+        }
+
+        public String getDeviceId() {
+            return deviceId;
+        }
+
+        public void setTaskUpdatedName(String taskUpdatedName) {
+            this.taskUpdatedName = taskUpdatedName;
+        }
+
+        public void setDeviceNumber(String deviceNumber) {
+            this.deviceNumber = deviceNumber;
+        }
+
+        public void setDeviceNumbers(List<String> deviceNumbers) {
+            this.deviceNumbers = deviceNumbers;
+        }
+
+        public List<String> getDeviceNumbers() {
+            return deviceNumbers;
         }
     }
 }

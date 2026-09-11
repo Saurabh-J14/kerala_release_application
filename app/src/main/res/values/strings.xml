@@ -7,6 +7,7 @@
     <string name="retry">Retry</string>
     <string name="cancel">Cancel</string>
     <string name="error">Error!</string>
+    <string name="success">Success</string>
     <string name="error_msg">There is a technical issue. Please try again later.</string>
     <string name="need_to_access">We need to access</string>
     <string name="get_started">Let\'s Get Started</string>
@@ -96,6 +97,19 @@
     <string name="xy">XY</string>
     <string name="length">Length</string>
     <string name="setting_configuration">Setting Configuration</string>
+    <string name="work_task">Work &amp; Task</string>
+    <string name="work_details_and_tasks">Work Details &amp; Tasks</string>
+    <string name="select_task">Select Task</string>
+    <string name="add_new_task">Add new task</string>
+    <string name="replace_existing_task">Replace existing task</string>
+    <string name="work_id">Application ID</string>
+    <string name="action_mode">Action Mode</string>
+    <string name="task_label">Task</string>
+    <string name="enter_task_name">Enter task name</string>
+    <string name="task_update_structure">Structure</string>
+    <string name="task_update_material">Material</string>
+    <string name="task_update_labour">Labour</string>
+    <string name="task_usage_count">Show(%1$d)</string>
     <string name="cable_id">Cable ID</string>
     <string name="nb_cables_phase">Nb Cables/Phase</string>
     <string name="operating_condition">Operating Condition</string>

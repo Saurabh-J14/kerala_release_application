@@ -229,9 +229,10 @@ public class SXSTListActivity extends AppCompatActivity implements SwipeRefreshL
                 binding.refreshLayout.setRefreshing(false);
                 if (response.code() == 200) {
                     ScenarioListModel model = response.body();
-                    List<ScenarioListModel.Output> data = model != null ? model.getOutput() : null;
-                    if (data != null && !data.isEmpty()) {
-                        scenarioListAdapter = new ScenarioListAdapter(SXSTListActivity.this, data, intent.getStringExtra("Mode"),intent.getStringExtra("location_x"),intent.getStringExtra("location_y"));
+                    ScenarioListModel.Output output = model != null ? model.getOutput() : null;
+                    List<ScenarioListModel.Scenario> data = output != null ? output.getScenario() : null;
+                    if (output != null && data != null && !data.isEmpty()) {
+                        scenarioListAdapter = new ScenarioListAdapter(SXSTListActivity.this, output, intent.getStringExtra("Mode"),intent.getStringExtra("location_x"),intent.getStringExtra("location_y"));
                         binding.recyclerView.setLayoutManager(new LinearLayoutManager(SXSTListActivity.this));
                         binding.recyclerView.setHasFixedSize(true);
                         binding.recyclerView.setAdapter(scenarioListAdapter);

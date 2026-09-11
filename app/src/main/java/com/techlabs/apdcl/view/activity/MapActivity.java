@@ -385,6 +385,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
     private boolean isEdit = false;
     private FindDeviceModel findDeviceModel;
     private String Mode;
+    private String consumerID;
     private ApiPollingManager pollingManager;
     private ApiInterface apiService;
     private CreateSxStDialog createSxStDialog;
@@ -474,6 +475,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
         intent = getIntent();
 
         Mode = intent.getStringExtra("Type");
+        consumerID = intent.getStringExtra("consumerID");
         rvAdapter = new SelectedFeedersAdapter(this, ResponseDataUtils.NetworkList);
         checkedFeederIds.addAll(rvAdapter.getSelectedItems());
         if(prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")){binding.feasibilityBtn.setVisibility(GONE);}
@@ -1329,11 +1331,11 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                 switch (item.getItemId()) {
 
                     case R.id.feasibility_after:
-                        if (!isEnabled) {
+                        if (!Boolean.TRUE.equals(Args.getLoadFlowBeforeValidate().getValue()) || isEnabled) {
                             Snackbar.make(binding.getRoot(), "First Load Before Load-Flow", Snackbar.LENGTH_SHORT).show();
                             return true;
                         }
-                        if (Mode.equalsIgnoreCase("View") || Mode.equalsIgnoreCase("LoadEdit") || Mode.equalsIgnoreCase("Create")) {
+                        if (Mode.equalsIgnoreCase("View") || Mode.equalsIgnoreCase("LoadEdit") || Mode.equalsIgnoreCase("Create") || prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
                             LoadFlowEdt(intent.getStringArrayListExtra("NetworkId"), prefManager.getUserType(), "After", intent.getStringExtra("NearstConsumerNo"));
                         }
                         return true;
@@ -1532,11 +1534,12 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
             String feederId = intent.getStringExtra("feeder_id");
             String dtrId = intent.getStringExtra("dtr_id");
             String poleNo = intent.getStringExtra("pole_no");
+            String consumerID = intent.getStringExtra("consumerID");
            locationX = intent.getStringExtra("location_x");
            locationY = intent.getStringExtra("location_y");
             String consumerDemand = intent.getStringExtra("consumer_demand");
             applicationId = intent.getStringExtra("application_id");
-            createSxStDialog = new CreateSxStDialog(MapActivity.this, applicationId, feederId, dtrId, poleNo, locationX, locationY, consumerDemand);
+            createSxStDialog = new CreateSxStDialog(MapActivity.this, applicationId, feederId, dtrId, poleNo, locationX, locationY, consumerDemand,consumerID);
             createSxStDialog.show();
         } else if ("Load".equalsIgnoreCase(Mode) || "LoadEdit".equalsIgnoreCase(Mode)) {
             if ("View".equalsIgnoreCase(Mode)) {
@@ -1553,6 +1556,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                 sxstFileName = intent.getStringExtra("FileName");
                 locationX = intent.getStringExtra("location_x");
                 locationY = intent.getStringExtra("location_y");
+                String consumerID = intent.getStringExtra("consumerID");
                 if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(MapActivity.this)) {
                     getNetworks(intent.getStringExtra("WorkId"), intent.getStringExtra("FileName"), prefManager.getUserType(), "sxst");
                 } else {
@@ -3896,7 +3900,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
         jsonObject.addProperty("State", state);
         if (prefManager.getEditMode().equalsIgnoreCase("NSC_SXST") || prefManager.getEditMode().equalsIgnoreCase("SXST")) {
             jsonObject.addProperty("Loadflowtype", "SXST");
-            jsonObject.addProperty("CustomerNo", "000338037457");
+            jsonObject.addProperty("CustomerNo", "000337877311");
             jsonObject.addProperty("application_id", prefManager.getApplicationID());
             jsonObject.addProperty("filename", prefManager.getFileName());
         } else {
@@ -3960,7 +3964,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
 
     @SuppressLint("ClickableViewAccessibility")
     private void pullFeasibilityData(String taskId, String state) {
-        progressBarLayout.setProcessText("Before LoadFlow Running...");
+        progressBarLayout.setProcessText(state + " LoadFlow Running...");
         progressBarLayout.setVisibility(VISIBLE);
         Call<LoadFlowFesibilityModel> call = apiService.fesibility(taskId);
         pollingManager.startPolling(call, new PollingCallback<LoadFlowFesibilityModel>() {
@@ -3969,11 +3973,18 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                 if (flowFeasibilityModel == null) return;
                 String currentState = flowFeasibilityModel.getState();
                 if ("SUCCESS".equalsIgnoreCase(currentState)) {
-                    if ("Before".equalsIgnoreCase(state)) {
+                    /*if ("Before".equalsIgnoreCase(state)) {
                         Args.setLoadFlowBeforeValidate(true);
-                    }
+                    }*/
                     LoadFlowFesibilityModel.Result result = flowFeasibilityModel.getResult();
                     LoadFlowFesibilityModel.Result.Data data = result != null ? result.getData() : null;
+
+                    if ("Before".equalsIgnoreCase(state)) {
+                        Args.setLoadFlowBeforeValidate(true);
+                        runOnUiThread(() -> progressBarLayout.setVisibility(GONE));
+                        return;
+                    }
+
                     if (data != null) {
                         runOnUiThread(() -> {
                             FeasibilityBinding feasibilityBinding = FeasibilityBinding.inflate(LayoutInflater.from(MapActivity.this));
@@ -16247,8 +16258,9 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
         private final String location_x;
         private final String location_y;
         private final String consumer_demand;
+        private final String consumerID;
 
-        public CreateSxStDialog(@NonNull Context context, String application_id, String feederID, String dtr_id, String pole_no, String location_x, String location_y, String consumer_demand) {
+        public CreateSxStDialog(@NonNull Context context, String application_id, String feederID, String dtr_id, String pole_no, String location_x, String location_y, String consumer_demand, String consumerID) {
             super(context);
             this.application_id = application_id;
             this.feederID = feederID;
@@ -16257,6 +16269,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
             this.location_x = location_x;
             this.location_y = location_y;
             this.consumer_demand = consumer_demand;
+            this.consumerID = consumerID;
         }
 
         @SuppressLint("SetTextI18n")
@@ -16372,6 +16385,9 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                 Intent scenarioListIntent = new Intent(MapActivity.this, SXSTListActivity.class);
                 scenarioListIntent.putExtra("ShowScenarioList", true);
                 scenarioListIntent.putExtra("Mode", Mode);
+                scenarioListIntent.putExtra("application_id", applicationId);
+                scenarioListIntent.putExtra("location_x", locationX);
+                scenarioListIntent.putExtra("location_y", locationY);
                 startActivity(scenarioListIntent);
             });
 
@@ -16379,6 +16395,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                 Intent scenarioListIntent = new Intent(MapActivity.this, SXSTListActivity.class);
                 scenarioListIntent.putExtra("ShowScenarioList", true);
                 scenarioListIntent.putExtra("Mode", Mode);
+                scenarioListIntent.putExtra("application_id", applicationId);
                 scenarioListIntent.putExtra("location_x", locationX);
                 scenarioListIntent.putExtra("location_y", locationY);
                 startActivity(scenarioListIntent);
@@ -16425,7 +16442,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                 sb.append(chars.charAt(random.nextInt(chars.length())));
             }
             int nextScenarioNumber = prefManager.getScenarioCount(applicationId) + 1;
-            return safeText(applicationId) + "_" + sb + "_Scenario" + nextScenarioNumber;
+            return safeText(applicationId) + "_" + sb + "_Scenario" + nextScenarioNumber +".sxst";
         }
 
         public CreateSxstLayoutBinding getBinding() {

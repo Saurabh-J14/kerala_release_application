@@ -16,10 +16,6 @@ android {
         versionName "2.5"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
 
-        // KSEB SSO (AppAuth) redirect scheme: in.kseb.ritu.samagra:/oauth2redirect
-        // This is KSEB's own sample-app scheme, the only one currently registered for
-        // client "pkce-client3" — using com.techlabs.apdcl:/oauth2redirect returned
-        // "invalid url" since KSEB hasn't registered it yet. Switch back once they do.
         manifestPlaceholders = [appAuthRedirectScheme: "in.kseb.ritu.samagra"]
     }
 

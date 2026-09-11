@@ -372,7 +372,7 @@ public class SectionDeviceDialog extends Dialog {
 
                         case R.id.byPhase:
                             if (Args.getLoadFlowBeforeValidate().getValue() == null || !Args.getLoadFlowBeforeValidate().getValue()) {
-                                Snackbar.make(binding.getRoot(), "First run Before loadflow", Snackbar.LENGTH_SHORT).show();
+                                Snackbar.make(binding.getRoot(), "First run Before LoadFlow", Snackbar.LENGTH_SHORT).show();
                                 return true;
                             }
                             if (adapter.getTitleList().contains("Section")) {
@@ -430,7 +430,7 @@ public class SectionDeviceDialog extends Dialog {
 
                         case R.id.threePhase:
                             if (Args.getLoadFlowBeforeValidate().getValue() == null || !Args.getLoadFlowBeforeValidate().getValue()) {
-                                Snackbar.make(binding.getRoot(), "First run Before loadflow", Snackbar.LENGTH_SHORT).show();
+                                Snackbar.make(binding.getRoot(), "First run Before LoadFlow", Snackbar.LENGTH_SHORT).show();
                                 return true;
                             }
                             if (adapter.getTitleList().contains("Section")) {
@@ -842,7 +842,7 @@ public class SectionDeviceDialog extends Dialog {
                             sectionObject1.addProperty("Length", ResponseDataUtils.calculateTotalDistance(newSectionGeoPointList));
                             sectionObject1.addProperty("ConnectionStatus", "0".equals(bundle.getString("Status")) ? "Connected" : "Disconnected");
                             sectionObject1.addProperty("Phase", phase);
-                            sectionObject1.addProperty("task_name", "");
+                            sectionObject1.addProperty("task_name", Args.getNSCSelectedTaskName().getValue());
                             sectionObject1.addProperty("old_task", "");
                             sectionObject1.add("Structure", new JsonArray());
                         }
