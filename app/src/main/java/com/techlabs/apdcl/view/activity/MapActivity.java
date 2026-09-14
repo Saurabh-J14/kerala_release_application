@@ -3465,18 +3465,15 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                                     geometry.put("coordinates", new JSONArray().put(latLon.getLongitude()).put(latLon.getLatitude()));
                                 }
                             }
-                            if (SpotloadKml != null) {
-                                SpotloadKml.parseGeoJSON(responseData1.getJSONObject("output").getJSONObject(spotloadKey).toString());
-                                KmlFeature.Styler styler = new SpotLoadKmlStyler(Color.BLUE, binding.map);
-                                FolderOverlay folderOverlay = (FolderOverlay) SpotloadKml.mKmlRoot.buildOverlay(binding.map, null, styler, SpotloadKml);
-                                SpotLoadOverLay.add(folderOverlay);
-                            } else {
-                                SpotloadKml = new KmlDocument();
-                                SpotloadKml.parseGeoJSON(responseData1.getJSONObject("output").getJSONObject(spotloadKey).toString());
-                                KmlFeature.Styler styler = new SpotLoadKmlStyler(Color.BLUE, binding.map);
-                                SpotLoadOverLay = (FolderOverlay) SpotloadKml.mKmlRoot.buildOverlay(binding.map, null, styler, SpotloadKml);
-                                binding.map.getOverlays().add(SpotLoadOverLay);
+                            if (SpotLoadOverLay != null && binding.map.getOverlays().contains(SpotLoadOverLay)) {
+                                binding.map.getOverlays().remove(SpotLoadOverLay);
                             }
+                            spotLoadList.clear();
+                            SpotloadKml = new KmlDocument();
+                            SpotloadKml.parseGeoJSON(responseData1.getJSONObject("output").getJSONObject(spotloadKey).toString());
+                            KmlFeature.Styler styler = new SpotLoadKmlStyler(Color.BLUE, binding.map);
+                            SpotLoadOverLay = (FolderOverlay) SpotloadKml.mKmlRoot.buildOverlay(binding.map, null, styler, SpotloadKml);
+                            binding.map.getOverlays().add(SpotLoadOverLay);
 
                             boolean isSpotload = false;
 
@@ -5565,7 +5562,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
             jsonObject.addProperty("DeviceType", deviceType);
             jsonObject.addProperty("UserType", userType);
             jsonObject.addProperty("CYMDBNET", prefManager.getDBName());
-            if (prefManager.getEditMode().equalsIgnoreCase("SXST")) {
+            if (prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
                 jsonObject.addProperty("application_id", prefManager.getApplicationID());
                 jsonObject.addProperty("filename", prefManager.getFileName());
             } else {
@@ -5576,7 +5573,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
             }
             ApiInterface apiInterface = RetrofitClient.getClient(MapActivity.this).create(ApiInterface.class);
             Call<ZoomToLayer> call;
-            if (prefManager.getEditMode().equalsIgnoreCase("SXST")) {
+            if (prefManager.getEditMode().equalsIgnoreCase("SXST") || prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
                 call = apiInterface.getSXSTNetworkZoomToLayer(jsonObject);
             } else {
                 call = apiInterface.getNetworkZoomToLayer(jsonObject);
@@ -9053,27 +9050,29 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
 
                         String spotloadKey = object.has("Spotload") ? "Spotload" : "SpotLoad";
                         if (object.has(spotloadKey) && !object.getJSONObject(spotloadKey).getJSONArray("features").toString().equals("[]")) {
-                            if (SpotloadKml != null) {
-                                SpotloadKml.parseGeoJSON(object.getJSONObject(spotloadKey).toString());
-                                KmlFeature.Styler styler = new SpotLoadKmlStyler(Color.BLUE, binding.map);
-                                FolderOverlay folderOverlay = (FolderOverlay) SpotloadKml.mKmlRoot.buildOverlay(binding.map, null, styler, SpotloadKml);
-                                SpotLoadOverLay.add(folderOverlay);
+                            if (SpotLoadOverLay != null && binding.map.getOverlays().contains(SpotLoadOverLay)) {
+                                binding.map.getOverlays().remove(SpotLoadOverLay);
+                            }
+                            spotLoadList.clear();
+                            SpotloadKml = new KmlDocument();
+                            SpotloadKml.parseGeoJSON(object.getJSONObject(spotloadKey).toString());
+                            KmlFeature.Styler styler = new SpotLoadKmlStyler(Color.BLUE, binding.map);
+                            SpotLoadOverLay = (FolderOverlay) SpotloadKml.mKmlRoot.buildOverlay(binding.map, null, styler, SpotloadKml);
+                            binding.map.getOverlays().add(SpotLoadOverLay);
 
-                                for (int i = 0; i < sideBarDeviceNumberList.size(); i++) {
-                                    if (sideBarDeviceNumberList.get(i).getName().contains("Spotload")) {
-                                        for (int j = 0; j < object.getJSONObject(spotloadKey).getJSONArray("features").length(); j++) {
-                                            DType type = new DType(object.getJSONObject(spotloadKey).getJSONArray("features").getJSONObject(j).getJSONObject("properties").getString("DeviceNumber"), Integer.parseInt(object.getJSONObject(spotloadKey).getJSONArray("features").getJSONObject(j).getJSONObject("properties").getString("DeviceType")));
-                                            sideBarDeviceNumberList.get(i).getDeviceList().add(type);
-                                            sideBarDeviceNumberList.get(i).setName("SpotLoad" + " " + "(" + sideBarDeviceNumberList.get(i).getDeviceList().size() + ")");
-                                        }
+                            boolean spotloadContinentExists = false;
+                            for (int i = 0; i < sideBarDeviceNumberList.size(); i++) {
+                                if (sideBarDeviceNumberList.get(i).getName().contains("Spotload") || sideBarDeviceNumberList.get(i).getName().contains("SpotLoad")) {
+                                    for (int j = 0; j < object.getJSONObject(spotloadKey).getJSONArray("features").length(); j++) {
+                                        DType type = new DType(object.getJSONObject(spotloadKey).getJSONArray("features").getJSONObject(j).getJSONObject("properties").getString("DeviceNumber"), Integer.parseInt(object.getJSONObject(spotloadKey).getJSONArray("features").getJSONObject(j).getJSONObject("properties").getString("DeviceType")));
+                                        sideBarDeviceNumberList.get(i).getDeviceList().add(type);
+                                        sideBarDeviceNumberList.get(i).setName("SpotLoad" + " " + "(" + sideBarDeviceNumberList.get(i).getDeviceList().size() + ")");
                                     }
+                                    spotloadContinentExists = true;
                                 }
-                            } else {
-                                SpotloadKml = new KmlDocument();
-                                SpotloadKml.parseGeoJSON(object.getJSONObject(spotloadKey).toString());
-                                KmlFeature.Styler styler = new SpotLoadKmlStyler(Color.BLUE, binding.map);
-                                SpotLoadOverLay = (FolderOverlay) SpotloadKml.mKmlRoot.buildOverlay(binding.map, null, styler, SpotloadKml);
+                            }
 
+                            if (!spotloadContinentExists) {
                                 ArrayList<DType> list = new ArrayList<>();
                                 DType type;
                                 for (int i = 0; i < object.getJSONObject(spotloadKey).getJSONArray("features").length(); i++) {

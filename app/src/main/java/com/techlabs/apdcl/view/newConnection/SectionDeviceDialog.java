@@ -980,11 +980,7 @@ public class SectionDeviceDialog extends Dialog {
                         if (!sectionData.isEmpty()) {
                             spotLoadObject.addProperty("DeviceNumber", bundle.getString("DeviceNumber"));
                             spotLoadObject.addProperty("DeviceType", bundle.getString("DeviceType"));
-                            if (sectionObject1.isEmpty()) {
-                                spotLoadObject.addProperty("Location", "0");
-                            } else {
-                                spotLoadObject.addProperty("Location", bundle.getString("Location"));
-                            }
+                            spotLoadObject.addProperty("Location", bundle.getString("Location"));
                             spotLoadObject.addProperty("PhaseType", bundle.getString("PhaseType"));
                             spotLoadObject.addProperty("LoadValueType", bundle.getString("LoadValueType", "2"));
                             JsonArray jsonArray1 = new JsonArray();

@@ -64,6 +64,27 @@
                     android:src="@drawable/right_arrow"
                     app:tint="@color/blue" />
 
+                <ImageButton
+                    android:id="@+id/deleteBtn"
+                    android:layout_width="26dp"
+                    android:layout_height="26dp"
+                    android:layout_marginStart="10dp"
+                    android:background="@drawable/bg_circle_filled"
+                    android:backgroundTint="@color/red"
+                    android:contentDescription="@string/delete"
+                    android:padding="5dp"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/ic_delete"
+                    app:tint="@color/white" />
+
+                <ProgressBar
+                    android:id="@+id/deleteProgress"
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:layout_marginStart="10dp"
+                    android:indeterminateTint="@color/red"
+                    android:visibility="gone" />
+
             </LinearLayout>
 
             <View

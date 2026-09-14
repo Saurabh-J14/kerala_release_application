@@ -32,6 +32,7 @@ import com.techlabs.apdcl.databinding.DialogSuccessPopupBinding;
 import com.techlabs.apdcl.databinding.DialogTaskDevicesBinding;
 import com.techlabs.apdcl.databinding.ItemScenarioListBinding;
 import com.techlabs.apdcl.databinding.ItemTaskUsageRowBinding;
+import com.techlabs.apdcl.models.DeleteSXSTModel;
 import com.techlabs.apdcl.models.sxst.SaveStructureModel;
 import com.techlabs.apdcl.models.sxst.ScenarioListModel;
 import com.techlabs.apdcl.models.sxst.StructureListModel;
@@ -212,6 +213,43 @@ public class ScenarioListAdapter extends RecyclerView.Adapter<ScenarioListAdapte
                 return Color.parseColor("#1D6FD8");
         }
     }
+    private void DeleteScenarioList(ScenarioRow item, ItemScenarioListBinding binding) {
+        binding.deleteBtn.setVisibility(View.GONE);
+        binding.deleteProgress.setVisibility(View.VISIBLE);
+
+        JsonObject jsonObject = new JsonObject();
+        jsonObject.addProperty("application_id", applicationId);
+        jsonObject.addProperty("filename", item.filename);
+        ApiInterface apiInterface = RetrofitClient.getClient(context).create(ApiInterface.class);
+        apiInterface.deleteSXST(jsonObject).enqueue(new Callback<DeleteSXSTModel>() {
+            @Override
+            public void onResponse(@NonNull Call<DeleteSXSTModel> call, @NonNull Response<DeleteSXSTModel> response) {
+                binding.deleteProgress.setVisibility(View.GONE);
+                binding.deleteBtn.setVisibility(View.VISIBLE);
+                DeleteSXSTModel deleteSXSTModel = response.body();
+
+                if (response.isSuccessful() && deleteSXSTModel != null && "200".equals(deleteSXSTModel.getStatus())) {
+                    int position = items.indexOf(item);
+                    if (position != -1) {
+                        items.remove(position);
+                        notifyItemRemoved(position);
+                    }
+                    originalItems.remove(item);
+                    Snackbar.make(binding.getRoot(), "SXST Deleted Successfully", Snackbar.LENGTH_SHORT).show();
+                } else {
+                    String message = deleteSXSTModel != null && !isEmpty(deleteSXSTModel.getOutput()) ? deleteSXSTModel.getOutput().trim() : "Delete failed";
+                    Snackbar.make(binding.getRoot(), message, Snackbar.LENGTH_SHORT).show();
+                }
+            }
+
+            @Override
+            public void onFailure(@NonNull Call<DeleteSXSTModel> call, @NonNull Throwable t) {
+                binding.deleteProgress.setVisibility(View.GONE);
+                binding.deleteBtn.setVisibility(View.VISIBLE);
+                Snackbar.make(binding.getRoot(), context.getString(R.string.error_msg), Snackbar.LENGTH_SHORT).show();
+            }
+        });
+    }
 
     class ViewHolder extends RecyclerView.ViewHolder {
         private final ItemScenarioListBinding binding;
@@ -263,6 +301,10 @@ public class ScenarioListAdapter extends RecyclerView.Adapter<ScenarioListAdapte
                 intent.putExtra("location_y", Y);
                 context.startActivity(intent);
             });
+
+            binding.deleteProgress.setVisibility(View.GONE);
+            binding.deleteBtn.setVisibility(View.VISIBLE);
+            binding.deleteBtn.setOnClickListener(v -> DeleteScenarioList(item, binding));
         }
 
         private void bindTaskRows(List<TaskUsage> tasks) {
