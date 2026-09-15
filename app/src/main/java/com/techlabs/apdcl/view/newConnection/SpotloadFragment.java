@@ -25,6 +25,7 @@ import com.techlabs.apdcl.DataBase.Room.AppDatabase;
 import com.techlabs.apdcl.DataBase.Room.CustomerData;
 import com.techlabs.apdcl.R;
 import com.techlabs.apdcl.Utils.Args;
+import com.techlabs.apdcl.Utils.PrefManager;
 import com.techlabs.apdcl.databinding.FragmentSpotloadBinding;
 
 import java.util.List;
@@ -66,6 +67,10 @@ public class SpotloadFragment extends Fragment {
 
         binding.spNumberEdt.setText("SP_");
         appDatabase = AppDatabase.getInstance(mainContext);
+
+        PrefManager prefManager = new PrefManager(mainContext);
+        binding.workTaskTv.setText(prefManager.getApplicationID());
+        binding.addTaskBtn.setOnClickListener(v -> TaskDialogHelper.showTaskDialog(requireContext(), prefManager, "SpotLoad"));
 
         if (phaseType.equals("byPhase")) {
             binding.singlePhaseCheckedLayout.setVisibility(View.VISIBLE);

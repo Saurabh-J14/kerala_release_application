@@ -61,6 +61,8 @@ public class FuseFragment extends Fragment {
         super.onViewCreated(view, savedInstanceState);
 
         binding.deviceNumberEdt.setText("FU_");
+        binding.workTaskTv.setText(prefManager.getApplicationID());
+        binding.addTaskBtn.setOnClickListener(v -> TaskDialogHelper.showTaskDialog(requireContext(), prefManager, "Fuse"));
 
         ArrayAdapter<String> statusAdapters = new ArrayAdapter<>(requireActivity(), R.layout.custom_spinner, status);
         binding.statusSpinnerBar.setAdapter(statusAdapters);

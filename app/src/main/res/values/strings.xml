@@ -9,6 +9,10 @@
     <string name="error">Error!</string>
     <string name="success">Success</string>
     <string name="delete">Delete</string>
+    <string name="finalize">Finalize</string>
+    <string name="do_you_want_augmentation">Do you want Augmentation!</string>
+    <string name="yes">Augmentation</string>
+    <string name="no">Finalize</string>
     <string name="error_msg">There is a technical issue. Please try again later.</string>
     <string name="need_to_access">We need to access</string>
     <string name="get_started">Let\'s Get Started</string>

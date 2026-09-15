@@ -61,6 +61,9 @@ public class TransformerFragment extends Fragment {
         super.onViewCreated(view, savedInstanceState);
 
         binding.deviceNumberEdt.setText("DT_");
+        binding.workTaskTv.setText(prefManager.getApplicationID());
+        binding.addTaskBtn.setOnClickListener(v -> TaskDialogHelper.showTaskDialog(requireContext(), prefManager, "Transformer"));
+
         ArrayAdapter<String> statusAdapters = new ArrayAdapter<>(requireActivity(), R.layout.custom_spinner, status);
         binding.statusSpinnerBar.setAdapter(statusAdapters);
         binding.phaseShiftSpinnerBar.setAdapter(statusAdapters);

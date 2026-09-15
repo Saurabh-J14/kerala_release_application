@@ -5,7 +5,7 @@ import com.google.gson.annotations.SerializedName;
 
 import java.util.List;
 
-public class ScenarioListModel {
+public class SamagraListModel {
 
     @SerializedName("output")
     @Expose

@@ -45,6 +45,8 @@ public class PrefManager {
 
     private final String structureTaskId = "structureTaskId";
 
+    private final String isAugmentationSXST = "isAugmentationSXST";
+
     private final String KsebSsoAuthState = "ksebSsoAuthState";
     private final String KsebAccessTokenClaims = "ksebAccessTokenClaims";
 
@@ -319,6 +321,15 @@ public class PrefManager {
 
     public void setStructureTaskId(String b) {
         this.editor.putString(structureTaskId, b);
+        this.editor.commit();
+    }
+
+    public boolean getIsAugmentationSXST() {
+        return this.pref.getBoolean(isAugmentationSXST, false);
+    }
+
+    public void setIsAugmentationSXST(boolean b) {
+        this.editor.putBoolean(isAugmentationSXST, b);
         this.editor.commit();
     }
 
