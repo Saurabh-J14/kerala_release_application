@@ -57,12 +57,43 @@
                     android:textStyle="bold" />
 
                 <ImageView
+                    android:id="@+id/finalizeIconIv"
+                    android:layout_width="18dp"
+                    android:layout_height="18dp"
+                    android:layout_marginStart="6dp"
+                    android:contentDescription="@string/finalize"
+                    android:src="@drawable/ic_check_circle"
+                    android:visibility="gone"
+                    app:tint="@color/green" />
+
+                <ImageView
                     android:id="@+id/expandIcon"
                     android:layout_width="18dp"
                     android:layout_height="18dp"
                     android:layout_marginStart="8dp"
                     android:src="@drawable/right_arrow"
                     app:tint="@color/blue" />
+
+                <ImageButton
+                    android:id="@+id/deleteBtn"
+                    android:layout_width="26dp"
+                    android:layout_height="26dp"
+                    android:layout_marginStart="10dp"
+                    android:background="@drawable/bg_circle_filled"
+                    android:backgroundTint="@color/red"
+                    android:contentDescription="@string/delete"
+                    android:padding="5dp"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/ic_delete"
+                    app:tint="@color/white" />
+
+                <ProgressBar
+                    android:id="@+id/deleteProgress"
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:layout_marginStart="10dp"
+                    android:indeterminateTint="@color/red"
+                    android:visibility="gone" />
 
             </LinearLayout>
 

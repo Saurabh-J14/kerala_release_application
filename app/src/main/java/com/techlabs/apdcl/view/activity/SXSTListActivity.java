@@ -28,16 +28,19 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
 
 import com.google.android.material.snackbar.Snackbar;
+import com.google.android.material.tabs.TabLayout;
 import com.google.gson.JsonObject;
 import com.techlabs.apdcl.R;
 import com.techlabs.apdcl.Utils.FileUtil;
 import com.techlabs.apdcl.Utils.PrefManager;
 import com.techlabs.apdcl.Utils.ResponseDataUtils;
 import com.techlabs.apdcl.adapters.SXSTAdapter;
-import com.techlabs.apdcl.adapters.ScenarioListAdapter;
+import com.techlabs.apdcl.adapters.SamagraListAdapter;
+import com.techlabs.apdcl.adapters.OurmanetListAdapter;
 import com.techlabs.apdcl.databinding.ActivitySxstListBinding;
 import com.techlabs.apdcl.models.sxst.SXSTListModel;
-import com.techlabs.apdcl.models.sxst.ScenarioListModel;
+import com.techlabs.apdcl.models.sxst.SamagraListModel;
+import com.techlabs.apdcl.models.sxst.OurmanetNetworkListModel;
 import com.techlabs.apdcl.retrofit.ApiInterface;
 import com.techlabs.apdcl.retrofit.RetrofitClient;
 
@@ -59,9 +62,12 @@ public class SXSTListActivity extends AppCompatActivity implements SwipeRefreshL
     private PrefManager prefManager;
     private SXSTAdapter adapter;
     private Call<SXSTListModel> sxstCall;
-    private ScenarioListAdapter scenarioListAdapter;
-    private Call<ScenarioListModel> scenarioListCall;
-    private boolean showScenarioList;
+    private SamagraListAdapter samagraListAdapter;
+    private Call<SamagraListModel> samagraListCall;
+    private OurmanetListAdapter ourmanetListAdapter;
+    private Call<OurmanetNetworkListModel> ourmanetListCall;
+    private boolean showSamagraList;
+    private int scenarioTabIndex;
     private Snackbar activeSnackbar;
     private Uri selectedFileUri;
     private AlertDialog uploadDialog;
@@ -100,13 +106,37 @@ public class SXSTListActivity extends AppCompatActivity implements SwipeRefreshL
         intent = getIntent();
 
         prefManager = new PrefManager(getApplicationContext());
-        showScenarioList = getIntent().getBooleanExtra("ShowScenarioList", false);
+        showSamagraList = getIntent().getBooleanExtra("ShowScenarioList", false);
 
         setSupportActionBar(binding.toolbar);
         binding.toolbar.setNavigationIcon(null);
-        binding.toolbar.setTitle(showScenarioList ? "New Connection List " : "SXST Load");
-        if (showScenarioList) {
+        binding.toolbar.setTitle(showSamagraList ? "Ourmanet/Samagra List " : "SXST Load");
+        if (showSamagraList) {
             binding.emptyView.setText("No saved scenarios found");
+            binding.scenarioTabLayout.setVisibility(View.VISIBLE);
+            binding.scenarioTabLayout.addTab(binding.scenarioTabLayout.newTab().setText("Samagra List"));
+            binding.scenarioTabLayout.addTab(binding.scenarioTabLayout.newTab().setText("Ourmanet List"));
+            binding.scenarioTabLayout.addOnTabSelectedListener(new TabLayout.OnTabSelectedListener() {
+                @Override
+                public void onTabSelected(TabLayout.Tab tab) {
+                    scenarioTabIndex = tab.getPosition();
+                    if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(SXSTListActivity.this)) {
+                        fetchList();
+                    } else {
+                        showError(getString(R.string.no_internet_connection));
+                    }
+                }
+
+                @Override
+                public void onTabUnselected(TabLayout.Tab tab) {
+                }
+
+                @Override
+                public void onTabReselected(TabLayout.Tab tab) {
+                }
+            });
+        } else {
+            binding.scenarioTabLayout.setVisibility(View.GONE);
         }
         binding.refreshLayout.setOnRefreshListener(this);
         binding.refreshLayout.setColorSchemeColors(ContextCompat.getColor(this, R.color.blue));
@@ -120,10 +150,15 @@ public class SXSTListActivity extends AppCompatActivity implements SwipeRefreshL
 
             @Override
             public boolean onQueryTextChange(String newText) {
-                if (showScenarioList) {
-                    if (scenarioListAdapter != null) {
-                        scenarioListAdapter.filter(newText);
-                        updateEmptyState(scenarioListAdapter.getItemCount() == 0);
+                if (showSamagraList) {
+                    if (scenarioTabIndex == 0) {
+                        if (samagraListAdapter != null) {
+                            samagraListAdapter.filter(newText);
+                            updateEmptyState(samagraListAdapter.getItemCount() == 0);
+                        }
+                    } else if (ourmanetListAdapter != null) {
+                        ourmanetListAdapter.filter(newText);
+                        updateEmptyState(ourmanetListAdapter.getItemCount() == 0);
                     }
                 } else if (adapter != null) {
                     adapter.filter(newText);
@@ -141,8 +176,12 @@ public class SXSTListActivity extends AppCompatActivity implements SwipeRefreshL
     }
 
     private void fetchList() {
-        if (showScenarioList) {
-            getScenarioList();
+        if (showSamagraList) {
+            if (scenarioTabIndex == 0) {
+                getSamagraList();
+            } else {
+                getOurmanetList();
+            }
         } else {
             getSXSTList();
         }
@@ -203,9 +242,9 @@ public class SXSTListActivity extends AppCompatActivity implements SwipeRefreshL
         });
     }
 
-    private void getScenarioList() {
-        if (scenarioListCall != null && !scenarioListCall.isCanceled()) {
-            scenarioListCall.cancel();
+    private void getSamagraList() {
+        if (samagraListCall != null && !samagraListCall.isCanceled()) {
+            samagraListCall.cancel();
         }
 
         binding.recyclerView.setVisibility(View.GONE);
@@ -216,10 +255,10 @@ public class SXSTListActivity extends AppCompatActivity implements SwipeRefreshL
         jsonObject.addProperty("application_id", prefManager.getApplicationID());
         jsonObject.addProperty("orumanet", true);
         ApiInterface apiInterface = RetrofitClient.getClient(this).create(ApiInterface.class);
-        scenarioListCall = apiInterface.getScenarioList(jsonObject);
-        scenarioListCall.enqueue(new Callback<ScenarioListModel>() {
+        samagraListCall = apiInterface.getSamagraList(jsonObject);
+        samagraListCall.enqueue(new Callback<SamagraListModel>() {
             @Override
-            public void onResponse(@NonNull Call<ScenarioListModel> call, @NonNull Response<ScenarioListModel> response) {
+            public void onResponse(@NonNull Call<SamagraListModel> call, @NonNull Response<SamagraListModel> response) {
                 if (isFinishing() || binding == null) {
                     return;
                 }
@@ -228,14 +267,78 @@ public class SXSTListActivity extends AppCompatActivity implements SwipeRefreshL
                 binding.shimmerViewContainer.setVisibility(View.GONE);
                 binding.refreshLayout.setRefreshing(false);
                 if (response.code() == 200) {
-                    ScenarioListModel model = response.body();
-                    ScenarioListModel.Output output = model != null ? model.getOutput() : null;
-                    List<ScenarioListModel.Scenario> data = output != null ? output.getScenario() : null;
+                    SamagraListModel model = response.body();
+                    SamagraListModel.Output output = model != null ? model.getOutput() : null;
+                    List<SamagraListModel.Scenario> data = output != null ? output.getScenario() : null;
                     if (output != null && data != null && !data.isEmpty()) {
-                        scenarioListAdapter = new ScenarioListAdapter(SXSTListActivity.this, output, intent.getStringExtra("Mode"),intent.getStringExtra("location_x"),intent.getStringExtra("location_y"));
+                        String highlightFilename = intent.getStringExtra("HighlightFileName");
+                        samagraListAdapter = new SamagraListAdapter(SXSTListActivity.this, output, intent.getStringExtra("Mode"),intent.getStringExtra("location_x"),intent.getStringExtra("location_y"), highlightFilename);
                         binding.recyclerView.setLayoutManager(new LinearLayoutManager(SXSTListActivity.this));
                         binding.recyclerView.setHasFixedSize(true);
-                        binding.recyclerView.setAdapter(scenarioListAdapter);
+                        binding.recyclerView.setAdapter(samagraListAdapter);
+                        binding.recyclerView.setVisibility(View.VISIBLE);
+                        updateEmptyState(false);
+                        int highlightPosition = samagraListAdapter.getPositionForFilename(highlightFilename);
+                        if (highlightPosition != -1) {
+                            binding.recyclerView.scrollToPosition(highlightPosition);
+                        }
+                    } else {
+                        updateEmptyState(true);
+                    }
+                } else if (response.code() == 401) {
+                    prefManager.setIsUserLogin(false);
+                    startActivity(new Intent(SXSTListActivity.this, LoginActivity.class));
+                    finish();
+                } else {
+                    showError(response.message() + " - " + response.code());
+                }
+            }
+
+            @Override
+            public void onFailure(@NonNull Call<SamagraListModel> call, @NonNull Throwable t) {
+                if (isFinishing() || binding == null || call.isCanceled()) {
+                    return;
+                }
+                binding.shimmerViewContainer.stopShimmer();
+                binding.shimmerViewContainer.setVisibility(View.GONE);
+                binding.refreshLayout.setRefreshing(false);
+                showError(getString(R.string.error_msg));
+            }
+        });
+    }
+
+    private void getOurmanetList() {
+        if (ourmanetListCall != null && !ourmanetListCall.isCanceled()) {
+            ourmanetListCall.cancel();
+        }
+
+        binding.recyclerView.setVisibility(View.GONE);
+        binding.emptyView.setVisibility(View.GONE);
+        binding.shimmerViewContainer.setVisibility(View.VISIBLE);
+        binding.shimmerViewContainer.startShimmer();
+
+        JsonObject jsonObject = new JsonObject();
+        jsonObject.addProperty("orumanet", true);
+        ApiInterface apiInterface = RetrofitClient.getClient(this).create(ApiInterface.class);
+        ourmanetListCall = apiInterface.getScenarioList(jsonObject);
+        ourmanetListCall.enqueue(new Callback<OurmanetNetworkListModel>() {
+            @Override
+            public void onResponse(@NonNull Call<OurmanetNetworkListModel> call, @NonNull Response<OurmanetNetworkListModel> response) {
+                if (isFinishing() || binding == null) {
+                    return;
+                }
+
+                binding.shimmerViewContainer.stopShimmer();
+                binding.shimmerViewContainer.setVisibility(View.GONE);
+                binding.refreshLayout.setRefreshing(false);
+                if (response.code() == 200) {
+                    OurmanetNetworkListModel model = response.body();
+                    List<OurmanetNetworkListModel.Item> data = model != null ? model.getOutput() : null;
+                    if (data != null && !data.isEmpty()) {
+                        ourmanetListAdapter = new OurmanetListAdapter(SXSTListActivity.this, data, intent.getStringExtra("Mode"), intent.getStringExtra("location_x"), intent.getStringExtra("location_y"));
+                        binding.recyclerView.setLayoutManager(new LinearLayoutManager(SXSTListActivity.this));
+                        binding.recyclerView.setHasFixedSize(true);
+                        binding.recyclerView.setAdapter(ourmanetListAdapter);
                         binding.recyclerView.setVisibility(View.VISIBLE);
                         updateEmptyState(false);
                     } else {
@@ -251,7 +354,7 @@ public class SXSTListActivity extends AppCompatActivity implements SwipeRefreshL
             }
 
             @Override
-            public void onFailure(@NonNull Call<ScenarioListModel> call, @NonNull Throwable t) {
+            public void onFailure(@NonNull Call<OurmanetNetworkListModel> call, @NonNull Throwable t) {
                 if (isFinishing() || binding == null || call.isCanceled()) {
                     return;
                 }
@@ -295,7 +398,7 @@ public class SXSTListActivity extends AppCompatActivity implements SwipeRefreshL
 
         MenuItem uploadItem = menu.findItem(R.id.menu_upload);
 
-        if (showScenarioList) {
+        if (showSamagraList) {
             uploadItem.setVisible(false);
             return true;
         }
@@ -331,8 +434,12 @@ public class SXSTListActivity extends AppCompatActivity implements SwipeRefreshL
             sxstCall.cancel();
         }
 
-        if (scenarioListCall != null && !scenarioListCall.isCanceled()) {
-            scenarioListCall.cancel();
+        if (samagraListCall != null && !samagraListCall.isCanceled()) {
+            samagraListCall.cancel();
+        }
+
+        if (ourmanetListCall != null && !ourmanetListCall.isCanceled()) {
+            ourmanetListCall.cancel();
         }
 
         if (activeSnackbar != null && activeSnackbar.isShown()) {
@@ -355,7 +462,8 @@ public class SXSTListActivity extends AppCompatActivity implements SwipeRefreshL
         }
 
         adapter = null;
-        scenarioListAdapter = null;
+        samagraListAdapter = null;
+        ourmanetListAdapter = null;
     }
 
     private void showUploadDialog() {

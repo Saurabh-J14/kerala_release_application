@@ -43,6 +43,8 @@ import com.techlabs.apdcl.databinding.SectionDialogLayoutBinding;
 import com.techlabs.apdcl.models.PhaseStatus;
 import com.techlabs.apdcl.retrofit.ApiInterface;
 import com.techlabs.apdcl.retrofit.RetrofitClient;
+import com.techlabs.apdcl.view.sxst.device.BreakerDialogFragment;
+import com.techlabs.apdcl.view.sxst.device.CapacitorDialogFragment;
 
 import org.osmdroid.util.GeoPoint;
 
@@ -71,6 +73,8 @@ public class SectionDeviceDialog extends Dialog {
     private final JsonObject transformerObject = new JsonObject();
     private final JsonObject fuseObject = new JsonObject();
     private final JsonObject switchObject = new JsonObject();
+    private final JsonObject breakerObject = new JsonObject();
+    private final JsonObject capacitorObject = new JsonObject();
     private final JsonObject spotLoadObject = new JsonObject();
     private String sectionID;
     private final String applicationId;
@@ -164,6 +168,10 @@ public class SectionDeviceDialog extends Dialog {
                     Args.setNSCIsFuseValidate(true);
                 } else if (Objects.equals(adapter.getPageTitle(i), "Switch")) {
                     Args.setNSCIsSwitchValidate(true);
+                } else if (Objects.equals(adapter.getPageTitle(i), "Breaker")) {
+                    Args.setISBreakerValidate(true);
+                } else if (Objects.equals(adapter.getPageTitle(i), "Capacitor")) {
+                    Args.setIsCapacitorValidate(true);
                 } else if (Objects.equals(adapter.getPageTitle(i), "SpotLoad By Phase")) {
                     Args.setNSCIsSpotloadValidate(true);
                 } else if (Objects.equals(adapter.getPageTitle(i), "SpotLoad Three Phase")) {
@@ -259,27 +267,27 @@ public class SectionDeviceDialog extends Dialog {
             popupMenu.getMenuInflater().inflate(R.menu.add_device_menu, popupMenu.getMenu());
             popupMenu.setForceShowIcon(true);
 
-            MenuItem breakerMenuItem = popupMenu.getMenu().findItem(R.id.breaker_menu);
-            if (breakerMenuItem != null) {
-                breakerMenuItem.setVisible(false);
-            }
-            MenuItem shuntCapacitorMenuItem = popupMenu.getMenu().findItem(R.id.shunt_capacitor_menu);
-            if (shuntCapacitorMenuItem != null) {
-                shuntCapacitorMenuItem.setVisible(false);
-            }
-
+            boolean isAugmentationFlow = prefManager.getIsAugmentationSXST();
             boolean beforeLoad = Args.getLoadFlowBeforeValidate().getValue() != null && Args.getLoadFlowBeforeValidate().getValue();
             MenuItem dt = popupMenu.getMenu().findItem(R.id.transformer_menu);
             if (dt != null) {
-                dt.setVisible(!beforeLoad);
+                dt.setVisible(isAugmentationFlow || !beforeLoad);
             }
             MenuItem sw = popupMenu.getMenu().findItem(R.id.switching_protective_device_menu);
             if (sw != null) {
-                sw.setVisible(!beforeLoad);
+                sw.setVisible(isAugmentationFlow || !beforeLoad);
+            }
+            MenuItem breakerMenuItem = popupMenu.getMenu().findItem(R.id.breaker_menu);
+            if (breakerMenuItem != null) {
+                breakerMenuItem.setVisible(isAugmentationFlow || !beforeLoad);
+            }
+            MenuItem shuntCapacitorMenuItem = popupMenu.getMenu().findItem(R.id.shunt_capacitor_menu);
+            if (shuntCapacitorMenuItem != null) {
+                shuntCapacitorMenuItem.setVisible(isAugmentationFlow || !beforeLoad);
             }
             MenuItem load = popupMenu.getMenu().findItem(R.id.spotLoad_menu);
             if (load != null) {
-                load.setVisible(beforeLoad);
+                load.setVisible(isAugmentationFlow || beforeLoad);
             }
 
             if (!adapter.getTitleList().contains("Section") && adapter.getItemCount() == 1) {
@@ -366,6 +374,52 @@ public class SectionDeviceDialog extends Dialog {
                                     viewPager.requestLayout();
                                     adapter.notifyDataSetChanged();
                                     Args.setNSCIsSwitchValidate(true);
+                                }
+                            }
+                            return true;
+
+                        case R.id.breaker_menu:
+                            if (adapter.getTitleList().contains("Section")) {
+                                if (adapter.getItemCount() < 2 && !Objects.equals(adapter.getPageTitle(tabPosition), "Breaker")) {
+                                    menuItem.setChecked(!menuItem.isChecked());
+                                    adapter.addFragment(new BreakerDialogFragment(networkId, 0, equipVoltage != null ? equipVoltage : ""), "Breaker");
+                                    binding.viewPager.setAdapter(adapter);
+                                    viewPager.requestLayout();
+                                    adapter.notifyDataSetChanged();
+                                    Args.setISBreakerValidate(true);
+
+                                }
+                            } else {
+                                if (adapter.getItemCount() < 2) {
+                                    menuItem.setChecked(!menuItem.isChecked());
+                                    adapter.addFragment(new BreakerDialogFragment(networkId, -1, equipVoltage != null ? equipVoltage : ""), "Breaker");
+                                    binding.viewPager.setAdapter(adapter);
+                                    viewPager.requestLayout();
+                                    adapter.notifyDataSetChanged();
+                                    Args.setISBreakerValidate(true);
+                                }
+                            }
+                            return true;
+
+                        case R.id.shunt_capacitor_menu:
+                            if (adapter.getTitleList().contains("Section")) {
+                                if (adapter.getItemCount() < 2 && !Objects.equals(adapter.getPageTitle(tabPosition), "Capacitor")) {
+                                    menuItem.setChecked(!menuItem.isChecked());
+                                    adapter.addFragment(new CapacitorDialogFragment(networkId, 0, equipVoltage != null ? equipVoltage : ""), "Capacitor");
+                                    binding.viewPager.setAdapter(adapter);
+                                    viewPager.requestLayout();
+                                    adapter.notifyDataSetChanged();
+                                    Args.setIsCapacitorValidate(true);
+
+                                }
+                            } else {
+                                if (adapter.getItemCount() < 2) {
+                                    menuItem.setChecked(!menuItem.isChecked());
+                                    adapter.addFragment(new CapacitorDialogFragment(networkId, -1, equipVoltage != null ? equipVoltage : ""), "Capacitor");
+                                    binding.viewPager.setAdapter(adapter);
+                                    viewPager.requestLayout();
+                                    adapter.notifyDataSetChanged();
+                                    Args.setIsCapacitorValidate(true);
                                 }
                             }
                             return true;
@@ -558,6 +612,14 @@ public class SectionDeviceDialog extends Dialog {
 
             case "Switch":
                 Args.setIsSwitchValidate(false);
+                break;
+
+            case "Breaker":
+                Args.setISBreakerValidate(false);
+                break;
+
+            case "Capacitor":
+                Args.setIsCapacitorValidate(false);
                 break;
 
             case "SpotLoad By Phase":
@@ -797,6 +859,12 @@ public class SectionDeviceDialog extends Dialog {
                 } else if (Objects.equals(adapter.getPageTitle(i), "Switch")) {
                     getSwitchData();
 
+                } else if (Objects.equals(adapter.getPageTitle(i), "Breaker")) {
+                    getBreakerData();
+
+                } else if (Objects.equals(adapter.getPageTitle(i), "Capacitor")) {
+                    getCapacitorData();
+
                 } else if (Objects.equals(adapter.getPageTitle(i), "SpotLoad By Phase")) {
                     getSpotLoadData();
 
@@ -971,6 +1039,82 @@ public class SectionDeviceDialog extends Dialog {
         });
     }
 
+    private void getBreakerData() {
+        Args.getBreakerParameter().observe((LifecycleOwner) mainContext, bundle -> {
+            if (bundle != null && bundle.getString("DeviceNumber") != null && bundle.getString("DeviceType") != null && bundle.getString("Location") != null && bundle.getString("Status") != null && bundle.getString("EquipmentId") != null && breakerObject.isEmpty()) {
+                try {
+                    if (!sectionData.isEmpty()) {
+                        breakerObject.addProperty("DeviceNumber", bundle.getString("DeviceNumber"));
+                        breakerObject.addProperty("DeviceType", bundle.getString("DeviceType"));
+                        if (sectionObject1.isEmpty()) {
+                            breakerObject.addProperty("Location", "0");
+                        } else {
+                            breakerObject.addProperty("Location", bundle.getString("Location"));
+                        }
+                        breakerObject.addProperty("ConnectionStatus", bundle.getString("ConnectionStatus"));
+                        breakerObject.addProperty("Status", bundle.getString("Status"));
+                        breakerObject.addProperty("NormalStatus", bundle.getString("NormalStatus"));
+                        breakerObject.addProperty("ClosedPhase", bundle.getString("ClosedPhase"));
+                        breakerObject.addProperty("EquipmentId", bundle.getString("EquipmentId"));
+                        if (prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
+                            breakerObject.addProperty("task_name", "");
+                            breakerObject.addProperty("old_task", "");
+                            breakerObject.add("Structure", new JsonArray());
+                        }
+                        devicesArrays.add(breakerObject);
+                        sendData();
+                    } else {
+                        getSectionDeviceData();
+                    }
+                } catch (Exception e) {
+                    Log.d("Exception", String.valueOf(e.getLocalizedMessage()));
+                }
+            } else {
+                if (binding != null) {
+                    Snackbar.make(binding.getRoot(), "All filed are required!", Snackbar.LENGTH_LONG).show();
+                }
+            }
+
+        });
+    }
+
+    private void getCapacitorData() {
+        Args.getCapacitorParameter().observe((LifecycleOwner) mainContext, bundle -> {
+            if (bundle != null && bundle.getString("DeviceNumber") != null && bundle.getString("DeviceType") != null && bundle.getString("Location") != null && bundle.getString("Status") != null && bundle.getString("EquipmentId") != null && capacitorObject.isEmpty()) {
+                try {
+                    if (!sectionData.isEmpty()) {
+                        capacitorObject.addProperty("DeviceNumber", bundle.getString("DeviceNumber"));
+                        capacitorObject.addProperty("DeviceType", bundle.getString("DeviceType"));
+                        if (sectionObject1.isEmpty()) {
+                            capacitorObject.addProperty("Location", "0");
+                        } else {
+                            capacitorObject.addProperty("Location", bundle.getString("Location"));
+                        }
+                        capacitorObject.addProperty("ConnectionStatus", bundle.getString("ConnectionStatus"));
+                        capacitorObject.addProperty("Status", bundle.getString("Status"));
+                        capacitorObject.addProperty("EquipmentId", bundle.getString("EquipmentId"));
+                        if (prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
+                            capacitorObject.addProperty("task_name", "");
+                            capacitorObject.addProperty("old_task", "");
+                            capacitorObject.add("Structure", new JsonArray());
+                        }
+                        devicesArrays.add(capacitorObject);
+                        sendData();
+                    } else {
+                        getSectionDeviceData();
+                    }
+                } catch (Exception e) {
+                    Log.d("Exception", String.valueOf(e.getLocalizedMessage()));
+                }
+            } else {
+                if (binding != null) {
+                    Snackbar.make(binding.getRoot(), "All filed are required!", Snackbar.LENGTH_LONG).show();
+                }
+            }
+
+        });
+    }
+
     private void getSpotLoadData() {
         Args.getNSCSpotloadParameter().observe((LifecycleOwner) mainContext, new Observer<Bundle>() {
             @Override
@@ -980,11 +1124,7 @@ public class SectionDeviceDialog extends Dialog {
                         if (!sectionData.isEmpty()) {
                             spotLoadObject.addProperty("DeviceNumber", bundle.getString("DeviceNumber"));
                             spotLoadObject.addProperty("DeviceType", bundle.getString("DeviceType"));
-                            if (sectionObject1.isEmpty()) {
-                                spotLoadObject.addProperty("Location", "0");
-                            } else {
-                                spotLoadObject.addProperty("Location", bundle.getString("Location"));
-                            }
+                            spotLoadObject.addProperty("Location", bundle.getString("Location"));
                             spotLoadObject.addProperty("PhaseType", bundle.getString("PhaseType"));
                             spotLoadObject.addProperty("LoadValueType", bundle.getString("LoadValueType", "2"));
                             JsonArray jsonArray1 = new JsonArray();
@@ -1068,6 +1208,14 @@ public class SectionDeviceDialog extends Dialog {
 
                     case "Switch":
                         getSwitchData();
+                        break;
+
+                    case "Breaker":
+                        getBreakerData();
+                        break;
+
+                    case "Capacitor":
+                        getCapacitorData();
                         break;
 
                     case "SpotLoad By Phase":

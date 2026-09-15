@@ -32,8 +32,9 @@ import com.techlabs.apdcl.databinding.DialogSuccessPopupBinding;
 import com.techlabs.apdcl.databinding.DialogTaskDevicesBinding;
 import com.techlabs.apdcl.databinding.ItemScenarioListBinding;
 import com.techlabs.apdcl.databinding.ItemTaskUsageRowBinding;
+import com.techlabs.apdcl.models.DeleteSXSTModel;
 import com.techlabs.apdcl.models.sxst.SaveStructureModel;
-import com.techlabs.apdcl.models.sxst.ScenarioListModel;
+import com.techlabs.apdcl.models.sxst.SamagraListModel;
 import com.techlabs.apdcl.models.sxst.StructureListModel;
 import com.techlabs.apdcl.retrofit.ApiInterface;
 import com.techlabs.apdcl.retrofit.RetrofitClient;
@@ -54,7 +55,7 @@ import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
 
-public class ScenarioListAdapter extends RecyclerView.Adapter<ScenarioListAdapter.ViewHolder> {
+public class SamagraListAdapter extends RecyclerView.Adapter<SamagraListAdapter.ViewHolder> {
 
     private final Context context;
     private final List<ScenarioRow> items;
@@ -65,6 +66,7 @@ public class ScenarioListAdapter extends RecyclerView.Adapter<ScenarioListAdapte
     private final String X;
     private final String Y;
     private final String applicationId;
+    private final String highlightFilename;
 
     private static class ScenarioRow {
         final String filename;
@@ -88,13 +90,14 @@ public class ScenarioListAdapter extends RecyclerView.Adapter<ScenarioListAdapte
         }
     }
 
-    public ScenarioListAdapter(Context context, ScenarioListModel.Output output, String Mode, String X, String Y) {
+    public SamagraListAdapter(Context context, SamagraListModel.Output output, String Mode, String X, String Y, String highlightFilename) {
         this.context = context;
         this.Mode = Mode;
         this.X = X;
         this.Y = Y;
+        this.highlightFilename = highlightFilename;
 
-        List<ScenarioListModel.Scenario> scenarioList = output.getScenario() != null ? output.getScenario() : new ArrayList<>();
+        List<SamagraListModel.Scenario> scenarioList = output.getScenario() != null ? output.getScenario() : new ArrayList<>();
         List<ScenarioRow> rows = buildScenarioRows(scenarioList);
         rows.sort(Comparator.comparingInt(row -> "used".equalsIgnoreCase(row.status) ? 0 : 1));
         this.items = new ArrayList<>(rows);
@@ -103,25 +106,35 @@ public class ScenarioListAdapter extends RecyclerView.Adapter<ScenarioListAdapte
         this.applicationId = isEmpty(output.getApplicationId()) ? new PrefManager(context).getApplicationID() : output.getApplicationId();
     }
 
-    private static List<ScenarioRow> buildScenarioRows(List<ScenarioListModel.Scenario> source) {
-        LinkedHashMap<String, List<ScenarioListModel.Scenario>> rowsByFilename = new LinkedHashMap<>();
-        for (ScenarioListModel.Scenario scenario : source) {
+    public int getPositionForFilename(String filename) {
+        if (isEmpty(filename)) return -1;
+        for (int i = 0; i < items.size(); i++) {
+            if (filename.equalsIgnoreCase(items.get(i).filename)) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
+    private static List<ScenarioRow> buildScenarioRows(List<SamagraListModel.Scenario> source) {
+        LinkedHashMap<String, List<SamagraListModel.Scenario>> rowsByFilename = new LinkedHashMap<>();
+        for (SamagraListModel.Scenario scenario : source) {
             String filename = scenario.getFilename();
             if (filename == null) continue;
             rowsByFilename.computeIfAbsent(filename, key -> new ArrayList<>()).add(scenario);
         }
 
         List<ScenarioRow> result = new ArrayList<>();
-        for (Map.Entry<String, List<ScenarioListModel.Scenario>> entry : rowsByFilename.entrySet()) {
+        for (Map.Entry<String, List<SamagraListModel.Scenario>> entry : rowsByFilename.entrySet()) {
             result.add(buildScenarioRow(entry.getKey(), entry.getValue()));
         }
         return result;
     }
 
-    private static ScenarioRow buildScenarioRow(String filename, List<ScenarioListModel.Scenario> group) {
+    private static ScenarioRow buildScenarioRow(String filename, List<SamagraListModel.Scenario> group) {
         boolean anyUsed = false;
         LinkedHashMap<String, LinkedHashSet<String>> devicesByTaskName = new LinkedHashMap<>();
-        for (ScenarioListModel.Scenario scenario : group) {
+        for (SamagraListModel.Scenario scenario : group) {
             if (!"used".equalsIgnoreCase(scenario.getTaskStatus())) continue;
             anyUsed = true;
             String taskName = isRealTaskName(scenario.getTaskUpdatedName(), filename)
@@ -212,6 +225,52 @@ public class ScenarioListAdapter extends RecyclerView.Adapter<ScenarioListAdapte
                 return Color.parseColor("#1D6FD8");
         }
     }
+    private void confirmDelete(ScenarioRow item, ItemScenarioListBinding binding) {
+        new AlertDialog.Builder(context)
+                .setTitle("Delete")
+                .setMessage("Do you want to delete " + item.filename + "?")
+                .setPositiveButton("Yes", (d, w) -> DeleteScenarioList(item, binding))
+                .setNegativeButton("No", (d, w) -> d.dismiss())
+                .show();
+    }
+
+    private void DeleteScenarioList(ScenarioRow item, ItemScenarioListBinding binding) {
+        binding.deleteBtn.setVisibility(View.GONE);
+        binding.deleteProgress.setVisibility(View.VISIBLE);
+
+        JsonObject jsonObject = new JsonObject();
+        jsonObject.addProperty("application_id", applicationId);
+        jsonObject.addProperty("filename", item.filename);
+        ApiInterface apiInterface = RetrofitClient.getClient(context).create(ApiInterface.class);
+        apiInterface.deleteSXST(jsonObject).enqueue(new Callback<DeleteSXSTModel>() {
+            @Override
+            public void onResponse(@NonNull Call<DeleteSXSTModel> call, @NonNull Response<DeleteSXSTModel> response) {
+                binding.deleteProgress.setVisibility(View.GONE);
+                binding.deleteBtn.setVisibility(View.VISIBLE);
+                DeleteSXSTModel deleteSXSTModel = response.body();
+
+                if (response.isSuccessful() && deleteSXSTModel != null && "200".equals(deleteSXSTModel.getStatus())) {
+                    int position = items.indexOf(item);
+                    if (position != -1) {
+                        items.remove(position);
+                        notifyItemRemoved(position);
+                    }
+                    originalItems.remove(item);
+                    Snackbar.make(binding.getRoot(), "SXST Deleted Successfully", Snackbar.LENGTH_SHORT).show();
+                } else {
+                    String message = deleteSXSTModel != null && !isEmpty(deleteSXSTModel.getOutput()) ? deleteSXSTModel.getOutput().trim() : "Delete failed";
+                    Snackbar.make(binding.getRoot(), message, Snackbar.LENGTH_SHORT).show();
+                }
+            }
+
+            @Override
+            public void onFailure(@NonNull Call<DeleteSXSTModel> call, @NonNull Throwable t) {
+                binding.deleteProgress.setVisibility(View.GONE);
+                binding.deleteBtn.setVisibility(View.VISIBLE);
+                Snackbar.make(binding.getRoot(), context.getString(R.string.error_msg), Snackbar.LENGTH_SHORT).show();
+            }
+        });
+    }
 
     class ViewHolder extends RecyclerView.ViewHolder {
         private final ItemScenarioListBinding binding;
@@ -227,6 +286,10 @@ public class ScenarioListAdapter extends RecyclerView.Adapter<ScenarioListAdapte
             binding.taskStatusTv.setText(capitalize(safe(item.status)));
             binding.taskStatusTv.setTextColor(statusTextColor(item.status));
 
+            boolean isHighlighted = !isEmpty(highlightFilename) && highlightFilename.equalsIgnoreCase(item.filename);
+            binding.finalizeIconIv.setVisibility(isHighlighted ? View.VISIBLE : View.GONE);
+            binding.getRoot().setStrokeColor(context.getResources().getColor(isHighlighted ? R.color.green : R.color.nav_divider));
+
             binding.detailsContainer.setVisibility(expanded ? View.VISIBLE : View.GONE);
             binding.expandIcon.setImageResource(expanded ? R.drawable.down_arrow : R.drawable.right_arrow);
 
@@ -241,7 +304,7 @@ public class ScenarioListAdapter extends RecyclerView.Adapter<ScenarioListAdapte
                 notifyItemChanged(position);
             });
 
-            if (Mode.equalsIgnoreCase("Edit")) {
+            if (Mode != null && Mode.equalsIgnoreCase("Edit")) {
                 binding.roleBtn.setText("Edit");
             } else {
                 binding.roleBtn.setText("View");
@@ -252,7 +315,7 @@ public class ScenarioListAdapter extends RecyclerView.Adapter<ScenarioListAdapte
                     return;
                 }
                 Intent intent = new Intent(context, MapActivity.class);
-                if (Mode.equalsIgnoreCase("View")) {
+                if (Mode != null && Mode.equalsIgnoreCase("View")) {
                     intent.putExtra("Type", "Load");
                 } else {
                     intent.putExtra("Type", "LoadEdit");
@@ -263,6 +326,10 @@ public class ScenarioListAdapter extends RecyclerView.Adapter<ScenarioListAdapte
                 intent.putExtra("location_y", Y);
                 context.startActivity(intent);
             });
+
+            binding.deleteProgress.setVisibility(View.GONE);
+            binding.deleteBtn.setVisibility(View.VISIBLE);
+            binding.deleteBtn.setOnClickListener(v -> confirmDelete(item, binding));
         }
 
         private void bindTaskRows(List<TaskUsage> tasks) {

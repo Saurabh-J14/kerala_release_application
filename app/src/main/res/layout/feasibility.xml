@@ -50,8 +50,8 @@
                     android:layout_height="22dp"
                     android:padding="2dp"
                     android:src="@drawable/close"
-                    android:tint="@color/white"
-                    android:contentDescription="@string/close" />
+                    android:contentDescription="@string/close"
+                    app:tint="@color/white" />
 
             </LinearLayout>
 
@@ -341,6 +341,55 @@
                         android:textSize="12sp"/>
 
                 </LinearLayout>
+
+            </LinearLayout>
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:paddingHorizontal="14dp"
+                android:text="@string/do_you_want_augmentation"
+                android:textColor="@color/black"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:layout_marginBottom="14dp"
+                android:orientation="horizontal"
+                android:paddingHorizontal="14dp">
+
+                <TextView
+                    android:id="@+id/finalizeBtn"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="8dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_outlined_box"
+                    android:gravity="center"
+                    android:paddingVertical="10dp"
+                    android:text="@string/no"
+                    android:textAllCaps="false"
+                    android:textColor="@color/black"
+                    android:textSize="14sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/augmentationYesBtn"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:background="@drawable/custom_btn_blue"
+                    android:gravity="center"
+                    android:paddingVertical="10dp"
+                    android:text="@string/yes"
+                    android:textAllCaps="false"
+                    android:textColor="@color/white"
+                    android:textSize="14sp"
+                    android:textStyle="bold" />
 
             </LinearLayout>
 

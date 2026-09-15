@@ -55,7 +55,8 @@ import com.techlabs.apdcl.models.report.OverLoadTransformerReport;
 import com.techlabs.apdcl.models.report.TransformerReport;
 import com.techlabs.apdcl.models.sxst.SXSTListModel;
 import com.techlabs.apdcl.models.sxst.SaveStructureModel;
-import com.techlabs.apdcl.models.sxst.ScenarioListModel;
+import com.techlabs.apdcl.models.sxst.SamagraListModel;
+import com.techlabs.apdcl.models.sxst.OurmanetNetworkListModel;
 import com.techlabs.apdcl.models.sxst.StructureListModel;
 import com.techlabs.apdcl.models.sxst.TaskListModel;
 import com.techlabs.apdcl.models.trace.Tracing;
@@ -231,10 +232,10 @@ public interface ApiInterface {
     @GET("SXST/SXSTList/")
     Call<SXSTListModel> getSXSTList();
 
-/*    @POST("SXST/Scenario_List/")
-    Call<ScenarioListModel> getScenarioList(@Body JsonObject jsonObject);*/
+    @POST("SXST/Scenario_List/")
+    Call<OurmanetNetworkListModel> getScenarioList(@Body JsonObject jsonObject);
     @POST("SXST/Samagratask_ourmanet_List/")
-    Call<ScenarioListModel> getScenarioList(@Body JsonObject jsonObject);
+    Call<SamagraListModel> getSamagraList(@Body JsonObject jsonObject);
 
     @POST("SXST/SSXT_LayermodelInfo/")
     Call<Breaker> getSXSTBreakerData(@Body JsonObject jsonObject);

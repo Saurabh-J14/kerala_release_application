@@ -386,6 +386,10 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
     private FindDeviceModel findDeviceModel;
     private String Mode;
     private String consumerID;
+    private String feederId;
+    private String dtrId;
+    private String poleNo;
+    private String consumerDemand;
     private ApiPollingManager pollingManager;
     private ApiInterface apiService;
     private CreateSxStDialog createSxStDialog;
@@ -1531,14 +1535,15 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
             binding.nscBtn.setVisibility(VISIBLE);
             binding.analysisToolsBtn.setVisibility(VISIBLE);
             binding.SXSTToggleBtn.setVisibility(GONE);
-            String feederId = intent.getStringExtra("feeder_id");
-            String dtrId = intent.getStringExtra("dtr_id");
-            String poleNo = intent.getStringExtra("pole_no");
+            feederId = intent.getStringExtra("feeder_id");
+            dtrId = intent.getStringExtra("dtr_id");
+            poleNo = intent.getStringExtra("pole_no");
             String consumerID = intent.getStringExtra("consumerID");
            locationX = intent.getStringExtra("location_x");
            locationY = intent.getStringExtra("location_y");
-            String consumerDemand = intent.getStringExtra("consumer_demand");
+            consumerDemand = intent.getStringExtra("consumer_demand");
             applicationId = intent.getStringExtra("application_id");
+            prefManager.setIsAugmentationSXST(false);
             createSxStDialog = new CreateSxStDialog(MapActivity.this, applicationId, feederId, dtrId, poleNo, locationX, locationY, consumerDemand,consumerID);
             createSxStDialog.show();
         } else if ("Load".equalsIgnoreCase(Mode) || "LoadEdit".equalsIgnoreCase(Mode)) {
@@ -1629,6 +1634,17 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                 }
                 Config.isLoadFlow = false;
                 Config.isShortCircuit = false;
+
+                if (prefManager.getIsAugmentationSXST()) {
+                    Intent scenarioListIntent = new Intent(MapActivity.this, SXSTListActivity.class);
+                    scenarioListIntent.putExtra("ShowScenarioList", true);
+                    scenarioListIntent.putExtra("Mode", Mode);
+                    scenarioListIntent.putExtra("application_id", applicationId);
+                    scenarioListIntent.putExtra("location_x", locationX);
+                    scenarioListIntent.putExtra("location_y", locationY);
+                    startActivity(scenarioListIntent);
+                    prefManager.setIsAugmentationSXST(false);
+                }
 
                 this.setEnabled(false);
                 getOnBackPressedDispatcher().onBackPressed();
@@ -3465,18 +3481,15 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                                     geometry.put("coordinates", new JSONArray().put(latLon.getLongitude()).put(latLon.getLatitude()));
                                 }
                             }
-                            if (SpotloadKml != null) {
-                                SpotloadKml.parseGeoJSON(responseData1.getJSONObject("output").getJSONObject(spotloadKey).toString());
-                                KmlFeature.Styler styler = new SpotLoadKmlStyler(Color.BLUE, binding.map);
-                                FolderOverlay folderOverlay = (FolderOverlay) SpotloadKml.mKmlRoot.buildOverlay(binding.map, null, styler, SpotloadKml);
-                                SpotLoadOverLay.add(folderOverlay);
-                            } else {
-                                SpotloadKml = new KmlDocument();
-                                SpotloadKml.parseGeoJSON(responseData1.getJSONObject("output").getJSONObject(spotloadKey).toString());
-                                KmlFeature.Styler styler = new SpotLoadKmlStyler(Color.BLUE, binding.map);
-                                SpotLoadOverLay = (FolderOverlay) SpotloadKml.mKmlRoot.buildOverlay(binding.map, null, styler, SpotloadKml);
-                                binding.map.getOverlays().add(SpotLoadOverLay);
+                            if (SpotLoadOverLay != null && binding.map.getOverlays().contains(SpotLoadOverLay)) {
+                                binding.map.getOverlays().remove(SpotLoadOverLay);
                             }
+                            spotLoadList.clear();
+                            SpotloadKml = new KmlDocument();
+                            SpotloadKml.parseGeoJSON(responseData1.getJSONObject("output").getJSONObject(spotloadKey).toString());
+                            KmlFeature.Styler styler = new SpotLoadKmlStyler(Color.BLUE, binding.map);
+                            SpotLoadOverLay = (FolderOverlay) SpotloadKml.mKmlRoot.buildOverlay(binding.map, null, styler, SpotloadKml);
+                            binding.map.getOverlays().add(SpotLoadOverLay);
 
                             boolean isSpotload = false;
 
@@ -4004,6 +4017,26 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                             final AlertDialog dialog = builder.create();
                             feasibilityDialog = dialog;
                             feasibilityBinding.closeBtn.setOnClickListener(v -> dialog.dismiss());
+
+                            feasibilityBinding.augmentationYesBtn.setOnClickListener(v -> {
+                                dialog.dismiss();
+                                prefManager.setIsAugmentationSXST(true);
+                                createSxStDialog = new CreateSxStDialog(MapActivity.this, applicationId, feederId, dtrId, poleNo, locationX, locationY, consumerDemand, consumerID, true);
+                                createSxStDialog.show();
+                            });
+
+                            feasibilityBinding.finalizeBtn.setOnClickListener(v -> {
+                                dialog.dismiss();
+                                prefManager.setIsAugmentationSXST(false);
+                                Intent scenarioListIntent = new Intent(MapActivity.this, SXSTListActivity.class);
+                                scenarioListIntent.putExtra("ShowScenarioList", true);
+                                scenarioListIntent.putExtra("Mode", Mode);
+                                scenarioListIntent.putExtra("application_id", applicationId);
+                                scenarioListIntent.putExtra("location_x", locationX);
+                                scenarioListIntent.putExtra("location_y", locationY);
+                                scenarioListIntent.putExtra("HighlightFileName", prefManager.getFileName());
+                                startActivity(scenarioListIntent);
+                            });
 
                             if (dialog.getWindow() != null) {
                                 dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
@@ -5565,7 +5598,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
             jsonObject.addProperty("DeviceType", deviceType);
             jsonObject.addProperty("UserType", userType);
             jsonObject.addProperty("CYMDBNET", prefManager.getDBName());
-            if (prefManager.getEditMode().equalsIgnoreCase("SXST")) {
+            if (prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
                 jsonObject.addProperty("application_id", prefManager.getApplicationID());
                 jsonObject.addProperty("filename", prefManager.getFileName());
             } else {
@@ -5576,7 +5609,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
             }
             ApiInterface apiInterface = RetrofitClient.getClient(MapActivity.this).create(ApiInterface.class);
             Call<ZoomToLayer> call;
-            if (prefManager.getEditMode().equalsIgnoreCase("SXST")) {
+            if (prefManager.getEditMode().equalsIgnoreCase("SXST") || prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
                 call = apiInterface.getSXSTNetworkZoomToLayer(jsonObject);
             } else {
                 call = apiInterface.getNetworkZoomToLayer(jsonObject);
@@ -9053,27 +9086,29 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
 
                         String spotloadKey = object.has("Spotload") ? "Spotload" : "SpotLoad";
                         if (object.has(spotloadKey) && !object.getJSONObject(spotloadKey).getJSONArray("features").toString().equals("[]")) {
-                            if (SpotloadKml != null) {
-                                SpotloadKml.parseGeoJSON(object.getJSONObject(spotloadKey).toString());
-                                KmlFeature.Styler styler = new SpotLoadKmlStyler(Color.BLUE, binding.map);
-                                FolderOverlay folderOverlay = (FolderOverlay) SpotloadKml.mKmlRoot.buildOverlay(binding.map, null, styler, SpotloadKml);
-                                SpotLoadOverLay.add(folderOverlay);
+                            if (SpotLoadOverLay != null && binding.map.getOverlays().contains(SpotLoadOverLay)) {
+                                binding.map.getOverlays().remove(SpotLoadOverLay);
+                            }
+                            spotLoadList.clear();
+                            SpotloadKml = new KmlDocument();
+                            SpotloadKml.parseGeoJSON(object.getJSONObject(spotloadKey).toString());
+                            KmlFeature.Styler styler = new SpotLoadKmlStyler(Color.BLUE, binding.map);
+                            SpotLoadOverLay = (FolderOverlay) SpotloadKml.mKmlRoot.buildOverlay(binding.map, null, styler, SpotloadKml);
+                            binding.map.getOverlays().add(SpotLoadOverLay);
 
-                                for (int i = 0; i < sideBarDeviceNumberList.size(); i++) {
-                                    if (sideBarDeviceNumberList.get(i).getName().contains("Spotload")) {
-                                        for (int j = 0; j < object.getJSONObject(spotloadKey).getJSONArray("features").length(); j++) {
-                                            DType type = new DType(object.getJSONObject(spotloadKey).getJSONArray("features").getJSONObject(j).getJSONObject("properties").getString("DeviceNumber"), Integer.parseInt(object.getJSONObject(spotloadKey).getJSONArray("features").getJSONObject(j).getJSONObject("properties").getString("DeviceType")));
-                                            sideBarDeviceNumberList.get(i).getDeviceList().add(type);
-                                            sideBarDeviceNumberList.get(i).setName("SpotLoad" + " " + "(" + sideBarDeviceNumberList.get(i).getDeviceList().size() + ")");
-                                        }
+                            boolean spotloadContinentExists = false;
+                            for (int i = 0; i < sideBarDeviceNumberList.size(); i++) {
+                                if (sideBarDeviceNumberList.get(i).getName().contains("Spotload") || sideBarDeviceNumberList.get(i).getName().contains("SpotLoad")) {
+                                    for (int j = 0; j < object.getJSONObject(spotloadKey).getJSONArray("features").length(); j++) {
+                                        DType type = new DType(object.getJSONObject(spotloadKey).getJSONArray("features").getJSONObject(j).getJSONObject("properties").getString("DeviceNumber"), Integer.parseInt(object.getJSONObject(spotloadKey).getJSONArray("features").getJSONObject(j).getJSONObject("properties").getString("DeviceType")));
+                                        sideBarDeviceNumberList.get(i).getDeviceList().add(type);
+                                        sideBarDeviceNumberList.get(i).setName("SpotLoad" + " " + "(" + sideBarDeviceNumberList.get(i).getDeviceList().size() + ")");
                                     }
+                                    spotloadContinentExists = true;
                                 }
-                            } else {
-                                SpotloadKml = new KmlDocument();
-                                SpotloadKml.parseGeoJSON(object.getJSONObject(spotloadKey).toString());
-                                KmlFeature.Styler styler = new SpotLoadKmlStyler(Color.BLUE, binding.map);
-                                SpotLoadOverLay = (FolderOverlay) SpotloadKml.mKmlRoot.buildOverlay(binding.map, null, styler, SpotloadKml);
+                            }
 
+                            if (!spotloadContinentExists) {
                                 ArrayList<DType> list = new ArrayList<>();
                                 DType type;
                                 for (int i = 0; i < object.getJSONObject(spotloadKey).getJSONArray("features").length(); i++) {
@@ -16259,8 +16294,13 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
         private final String location_y;
         private final String consumer_demand;
         private final String consumerID;
+        private final boolean forceCreate;
 
         public CreateSxStDialog(@NonNull Context context, String application_id, String feederID, String dtr_id, String pole_no, String location_x, String location_y, String consumer_demand, String consumerID) {
+            this(context, application_id, feederID, dtr_id, pole_no, location_x, location_y, consumer_demand, consumerID, false);
+        }
+
+        public CreateSxStDialog(@NonNull Context context, String application_id, String feederID, String dtr_id, String pole_no, String location_x, String location_y, String consumer_demand, String consumerID, boolean forceCreate) {
             super(context);
             this.application_id = application_id;
             this.feederID = feederID;
@@ -16270,6 +16310,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
             this.location_y = location_y;
             this.consumer_demand = consumer_demand;
             this.consumerID = consumerID;
+            this.forceCreate = forceCreate;
         }
 
         @SuppressLint("SetTextI18n")
@@ -16289,7 +16330,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
             binding.locationYEdt.setText(safeText(location_y));
             binding.demandEdt.setText(safeText(consumer_demand));
 
-            if ("Create".equalsIgnoreCase(Mode)) {
+            if (forceCreate || "Create".equalsIgnoreCase(Mode)) {
                 binding.saveBtn.setText("Create");
                 binding.saveBtn.setVisibility(VISIBLE);
                 binding.viewBtn.setVisibility(GONE);
@@ -16435,14 +16476,14 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
         }
 
         private String generateFileName(String applicationId) {
-            String chars = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789";
+            String chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
             java.util.Random random = new java.util.Random();
             StringBuilder sb = new StringBuilder(4);
             for (int i = 0; i < 4; i++) {
                 sb.append(chars.charAt(random.nextInt(chars.length())));
             }
             int nextScenarioNumber = prefManager.getScenarioCount(applicationId) + 1;
-            return safeText(applicationId) + "_" + sb + "_Scenario" + nextScenarioNumber +".sxst";
+            return sb + "_Scenario" + nextScenarioNumber + ".sxst";
         }
 
         public CreateSxstLayoutBinding getBinding() {
@@ -16582,12 +16623,20 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                     } catch (Exception e) {
                         e.getLocalizedMessage();
                     }
+                } else {
+                    progressBarLayout.setVisibility(GONE);
+                    if (response.code() == 404) {
+                        Snackbar.make(binding.getRoot(), "File not Found", Snackbar.LENGTH_SHORT).show();
+                    } else {
+                        Snackbar.make(binding.getRoot(), response.message() + " - " + response.code(), Snackbar.LENGTH_SHORT).show();
+                    }
                 }
             }
 
             @Override
             public void onFailure(@NonNull Call<JsonObject> call, @NonNull Throwable t) {
                 progressBarLayout.setVisibility(GONE);
+                Snackbar.make(binding.getRoot(), getString(R.string.error_msg), Snackbar.LENGTH_SHORT).show();
             }
         });
     }

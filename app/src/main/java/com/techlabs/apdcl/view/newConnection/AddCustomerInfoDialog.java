@@ -5,6 +5,8 @@ import static com.google.firebase.remoteconfig.FirebaseRemoteConfig.TAG;
 import android.annotation.SuppressLint;
 import android.app.Dialog;
 import android.content.Context;
+import android.graphics.Color;
+import android.graphics.drawable.ColorDrawable;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -37,7 +39,7 @@ public class AddCustomerInfoDialog extends Dialog {
 
     private final String phaseValue;
     private final String phaseType;
-    private final String applicationID;
+    private final String loadType;
     private final List<View> viewList = new ArrayList<>();
     private final Context mainContext;
     private AddCustomerLayoutBinding binding;
@@ -46,12 +48,12 @@ public class AddCustomerInfoDialog extends Dialog {
     private PrefManager prefManager;
     private AppDatabase appDatabase;
 
-    public AddCustomerInfoDialog(@NonNull Context context, String phaseType, String phase, String applicationID) {
+    public AddCustomerInfoDialog(@NonNull Context context, String phaseType, String phase, String loadType) {
         super(context);
         this.mainContext = context;
         this.phaseType = phaseType;
         this.phaseValue = phase;
-        this.applicationID = applicationID;
+        this.loadType = loadType;
     }
 
     @Override
@@ -59,6 +61,9 @@ public class AddCustomerInfoDialog extends Dialog {
         super.onCreate(savedInstanceState);
         binding = AddCustomerLayoutBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
+        if (getWindow() != null) {
+            getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+        }
         layoutInflater = getLayoutInflater();
         prefManager = new PrefManager(mainContext);
         appDatabase = AppDatabase.getInstance(mainContext);
@@ -66,6 +71,19 @@ public class AddCustomerInfoDialog extends Dialog {
         @SuppressLint("InflateParams")
         View child = layoutInflater.inflate(R.layout.add_header_title_layout, null);
         binding.dynamicLayout.addView(child);
+
+        TextView actualKva = child.findViewById(R.id.AKva);
+        TextView actualPf = child.findViewById(R.id.APf);
+        if ("1".equalsIgnoreCase(loadType)) {
+            actualKva.setText("Actual kVa");
+            actualPf.setText("Actual PF");
+        } else if ("0".equalsIgnoreCase(loadType)) {
+            actualKva.setText("Actual kW");
+            actualPf.setText("Actual kVar");
+        } else {
+            actualKva.setText("Actual kW");
+            actualPf.setText("Actual PF");
+        }
 
         final int random = new Random().nextInt(61) + 20;
         ListDataManager.clearData();
@@ -85,7 +103,7 @@ public class AddCustomerInfoDialog extends Dialog {
                     }
                 });
             } catch (Exception e) {
-                Log.e(TAG, "Database Error for applicationID: " + applicationID, e);
+                Log.e(TAG, "Database Error for loadType: " + loadType, e);
             }
         });
 

@@ -15,14 +15,14 @@
         <View
             android:layout_width="match_parent"
             android:layout_height="2dp"
-            android:layout_marginTop="3dp"
-            android:layout_marginBottom="3dp"
+            android:layout_marginTop="4dp"
+            android:layout_marginBottom="4dp"
             android:background="#F67C7C" />
 
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:paddingLeft="5sp"
+            android:paddingStart="6dp"
             android:text="@string/spot_load"
             android:textColor="@color/red"
             android:textSize="12sp"
@@ -31,21 +31,22 @@
         <View
             android:layout_width="match_parent"
             android:layout_height="1dp"
-            android:layout_marginTop="3dp"
-            android:layout_marginBottom="3dp"
+            android:layout_marginTop="4dp"
+            android:layout_marginBottom="4dp"
             android:background="#cdcdcd" />
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:gravity="center_vertical"
             android:orientation="horizontal"
             android:weightSum="2.0">
 
             <TextView
-                android:layout_width="match_parent"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1.50"
-                android:padding="5sp"
+                android:padding="6dp"
                 android:text="@string/number"
                 android:textColor="@color/black"
                 android:textSize="12sp"
@@ -53,7 +54,7 @@
 
             <EditText
                 android:id="@+id/spNumberEdt"
-                android:layout_width="match_parent"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="0.5"
                 android:background="@drawable/edt_txt_background"
@@ -62,9 +63,8 @@
                 android:focusable="false"
                 android:focusableInTouchMode="false"
                 android:inputType="numberDecimal"
-                android:paddingLeft="5sp"
-                android:paddingTop="5dp"
-                android:paddingBottom="5dp"
+                android:paddingHorizontal="6dp"
+                android:paddingVertical="6dp"
                 android:text="SP_"
                 android:textColor="@color/black"
                 android:textSize="14sp"
@@ -75,21 +75,22 @@
         <View
             android:layout_width="match_parent"
             android:layout_height="1dp"
-            android:layout_marginTop="3dp"
-            android:layout_marginBottom="3dp"
+            android:layout_marginTop="4dp"
+            android:layout_marginBottom="4dp"
             android:background="#cdcdcd" />
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:gravity="center_vertical"
             android:orientation="horizontal"
             android:weightSum="2.0">
 
             <TextView
-                android:layout_width="match_parent"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1.50"
-                android:padding="5sp"
+                android:padding="6dp"
                 android:text="@string/status"
                 android:textColor="@color/black"
                 android:textSize="12sp"
@@ -98,12 +99,13 @@
             <Spinner
                 android:id="@+id/statusSpinnerBar"
                 style="@style/tag_spinner_style"
-                android:layout_width="match_parent"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_centerVertical="true"
                 android:layout_weight="0.5"
+                android:background="@drawable/bg_outlined_box"
                 android:gravity="center_vertical"
-                android:paddingTop="5sp"
+                android:paddingHorizontal="6dp"
+                android:paddingVertical="4dp"
                 android:prompt="@string/defaults"
                 android:spinnerMode="dropdown" />
 
@@ -112,21 +114,22 @@
         <View
             android:layout_width="match_parent"
             android:layout_height="1dp"
-            android:layout_marginTop="3dp"
-            android:layout_marginBottom="3dp"
+            android:layout_marginTop="4dp"
+            android:layout_marginBottom="4dp"
             android:background="#cdcdcd" />
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:gravity="center_vertical"
             android:orientation="horizontal"
             android:weightSum="2.0">
 
             <TextView
-                android:layout_width="match_parent"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1.50"
-                android:padding="5sp"
+                android:padding="6dp"
                 android:text="@string/location"
                 android:textColor="@color/black"
                 android:textSize="12sp"
@@ -135,12 +138,13 @@
             <Spinner
                 android:id="@+id/locationSpinnerBar"
                 style="@style/tag_spinner_style"
-                android:layout_width="match_parent"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_centerVertical="true"
                 android:layout_weight="0.5"
+                android:background="@drawable/bg_outlined_box"
                 android:gravity="center_vertical"
-                android:paddingTop="5sp"
+                android:paddingHorizontal="6dp"
+                android:paddingVertical="4dp"
                 android:prompt="@string/defaults"
                 android:spinnerMode="dropdown" />
 
@@ -149,21 +153,22 @@
         <View
             android:layout_width="match_parent"
             android:layout_height="1dp"
-            android:layout_marginTop="3dp"
-            android:layout_marginBottom="3dp"
+            android:layout_marginTop="4dp"
+            android:layout_marginBottom="4dp"
             android:background="#cdcdcd" />
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:gravity="center_vertical"
             android:orientation="horizontal"
             android:weightSum="2.0">
 
             <TextView
-                android:layout_width="match_parent"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1.50"
-                android:padding="5sp"
+                android:padding="6dp"
                 android:text="@string/format"
                 android:textColor="@color/black"
                 android:textSize="12sp"
@@ -172,13 +177,14 @@
             <Spinner
                 android:id="@+id/formatSpinnerBar"
                 style="@style/tag_spinner_style"
-                android:layout_width="match_parent"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_centerVertical="true"
                 android:layout_weight="0.5"
+                android:background="@drawable/bg_outlined_box"
                 android:entries="@array/format"
                 android:gravity="center_vertical"
-                android:paddingTop="5sp"
+                android:paddingHorizontal="6dp"
+                android:paddingVertical="4dp"
                 android:prompt="@string/defaults"
                 android:spinnerMode="dropdown" />
 
@@ -207,7 +213,7 @@
                 android:visibility="visible">
 
                 <LinearLayout
-                    android:layout_width="fill_parent"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content">
 
                     <TextView
@@ -215,7 +221,7 @@
                         android:layout_height="wrap_content"
                         android:layout_weight="1.2"
                         android:gravity="center"
-                        android:padding="5dp"
+                        android:padding="6dp"
                         android:text=""
                         android:textColor="@color/black"
                         android:textStyle="bold" />
@@ -225,7 +231,7 @@
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
                         android:gravity="center"
-                        android:padding="5dp"
+                        android:padding="6dp"
                         android:text="@string/a"
                         android:textColor="@color/red"
                         android:textStyle="bold" />
@@ -235,7 +241,7 @@
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
                         android:gravity="center"
-                        android:padding="5dp"
+                        android:padding="6dp"
                         android:text="@string/b"
                         android:textColor="@color/red"
                         android:textStyle="bold" />
@@ -245,7 +251,7 @@
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
                         android:gravity="center"
-                        android:padding="5dp"
+                        android:padding="6dp"
                         android:text="@string/c"
                         android:textColor="@color/red"
                         android:textStyle="bold" />
@@ -255,7 +261,7 @@
                         android:layout_height="wrap_content"
                         android:layout_weight="1.2"
                         android:gravity="center"
-                        android:padding="5dp"
+                        android:padding="6dp"
                         android:text="@string/total"
                         android:textColor="@color/blue"
                         android:textStyle="bold" />
@@ -265,12 +271,12 @@
                 <View
                     android:layout_width="match_parent"
                     android:layout_height="1dp"
-                    android:layout_marginTop="3dp"
-                    android:layout_marginBottom="3dp"
+                    android:layout_marginTop="4dp"
+                    android:layout_marginBottom="4dp"
                     android:background="#cdcdcd" />
 
                 <LinearLayout
-                    android:layout_width="fill_parent"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content">
 
                     <TextView
@@ -278,7 +284,7 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1.5"
-                        android:padding="5dp"
+                        android:padding="6dp"
                         android:text="Real Power"
                         android:textColor="@color/black"
                         android:textSize="8sp"
@@ -292,7 +298,7 @@
                         android:background="@drawable/edt_txt_background"
                         android:enabled="false"
                         android:gravity="center"
-                        android:padding="5dp"
+                        android:padding="6dp"
                         android:text="0.0"
                         android:textColor="#cdcdcd"
                         android:textSize="8sp"
@@ -306,7 +312,7 @@
                         android:background="@drawable/edt_txt_background"
                         android:enabled="false"
                         android:gravity="center"
-                        android:padding="5dp"
+                        android:padding="6dp"
                         android:text="0.0"
                         android:textColor="#cdcdcd"
                         android:textSize="8sp"
@@ -320,7 +326,7 @@
                         android:background="@drawable/edt_txt_background"
                         android:enabled="false"
                         android:gravity="center"
-                        android:padding="5dp"
+                        android:padding="6dp"
                         android:text="0.0"
                         android:textColor="#cdcdcd"
                         android:textSize="8sp"
@@ -334,7 +340,7 @@
                         android:background="@drawable/edt_txt_background"
                         android:enabled="false"
                         android:gravity="center"
-                        android:padding="5dp"
+                        android:padding="6dp"
                         android:text="0.0"
                         android:textSize="8sp"
                         android:textStyle="bold" />
@@ -344,7 +350,7 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="0.5"
-                        android:paddingStart="5sp"
+                        android:paddingStart="6dp"
                         android:text="@string/kva"
                         android:textColor="@color/black"
                         android:textSize="7sp" />
@@ -354,12 +360,12 @@
                 <View
                     android:layout_width="match_parent"
                     android:layout_height="1dp"
-                    android:layout_marginTop="3dp"
-                    android:layout_marginBottom="3dp"
+                    android:layout_marginTop="4dp"
+                    android:layout_marginBottom="4dp"
                     android:background="#cdcdcd" />
 
                 <LinearLayout
-                    android:layout_width="fill_parent"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content">
 
                     <TextView
@@ -367,7 +373,7 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1.5"
-                        android:padding="5dp"
+                        android:padding="6dp"
                         android:text="@string/power_factor"
                         android:textColor="@color/black"
                         android:textSize="8sp"
@@ -381,7 +387,7 @@
                         android:background="@drawable/edt_txt_background"
                         android:enabled="false"
                         android:gravity="center"
-                        android:padding="5dp"
+                        android:padding="6dp"
                         android:text="0.0"
                         android:textColor="#cdcdcd"
                         android:textSize="8sp"
@@ -395,7 +401,7 @@
                         android:background="@drawable/edt_txt_background"
                         android:enabled="false"
                         android:gravity="center"
-                        android:padding="5dp"
+                        android:padding="6dp"
                         android:text="0.0"
                         android:textColor="#cdcdcd"
                         android:textSize="8sp"
@@ -409,7 +415,7 @@
                         android:background="@drawable/edt_txt_background"
                         android:enabled="false"
                         android:gravity="center"
-                        android:padding="5dp"
+                        android:padding="6dp"
                         android:text="0.0"
                         android:textColor="#cdcdcd"
                         android:textSize="8sp"
@@ -423,7 +429,7 @@
                         android:background="@drawable/edt_txt_background"
                         android:enabled="false"
                         android:gravity="center"
-                        android:padding="5dp"
+                        android:padding="6dp"
                         android:text="0.0"
                         android:textSize="8sp"
                         android:textStyle="bold" />
@@ -433,7 +439,7 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="0.5"
-                        android:paddingStart="5sp"
+                        android:paddingStart="6dp"
                         android:text="@string/kva"
                         android:textColor="@color/black"
                         android:textSize="7sp" />
@@ -532,12 +538,12 @@
                 <View
                     android:layout_width="match_parent"
                     android:layout_height="1dp"
-                    android:layout_marginTop="3dp"
-                    android:layout_marginBottom="3dp"
+                    android:layout_marginTop="4dp"
+                    android:layout_marginBottom="4dp"
                     android:background="#cdcdcd" />
 
                 <LinearLayout
-                    android:layout_width="fill_parent"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content">
 
                     <TextView
@@ -545,7 +551,7 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1.5"
-                        android:padding="5dp"
+                        android:padding="6dp"
                         android:text="@string/connected_capacity"
                         android:textColor="@color/black"
                         android:textSize="8sp"
@@ -559,7 +565,7 @@
                         android:background="@drawable/edt_txt_background"
                         android:enabled="false"
                         android:gravity="center"
-                        android:padding="5dp"
+                        android:padding="6dp"
                         android:text="0.0"
                         android:textColor="#cdcdcd"
                         android:textSize="8sp"
@@ -573,7 +579,7 @@
                         android:background="@drawable/edt_txt_background"
                         android:enabled="false"
                         android:gravity="center"
-                        android:padding="5dp"
+                        android:padding="6dp"
                         android:text="0.0"
                         android:textColor="#cdcdcd"
                         android:textSize="8sp"
@@ -587,7 +593,7 @@
                         android:background="@drawable/edt_txt_background"
                         android:enabled="false"
                         android:gravity="center"
-                        android:padding="5dp"
+                        android:padding="6dp"
                         android:text="0.0"
                         android:textColor="#cdcdcd"
                         android:textSize="8sp"
@@ -601,7 +607,7 @@
                         android:background="@drawable/edt_txt_background"
                         android:enabled="false"
                         android:gravity="center"
-                        android:padding="5dp"
+                        android:padding="6dp"
                         android:text="0.0"
                         android:textSize="8sp"
                         android:textStyle="bold" />
@@ -611,7 +617,7 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="0.5"
-                        android:paddingStart="5sp"
+                        android:paddingStart="6dp"
                         android:text="@string/kva"
                         android:textColor="@color/black"
                         android:textSize="7sp" />
@@ -621,12 +627,12 @@
                 <View
                     android:layout_width="match_parent"
                     android:layout_height="1dp"
-                    android:layout_marginTop="3dp"
-                    android:layout_marginBottom="3dp"
+                    android:layout_marginTop="4dp"
+                    android:layout_marginBottom="4dp"
                     android:background="#cdcdcd" />
 
                 <LinearLayout
-                    android:layout_width="fill_parent"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content">
 
                     <TextView
@@ -634,7 +640,7 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1.5"
-                        android:padding="5dp"
+                        android:padding="6dp"
                         android:text="Customers"
                         android:textColor="@color/black"
                         android:textSize="8sp"
@@ -648,7 +654,7 @@
                         android:background="@drawable/edt_txt_background"
                         android:enabled="false"
                         android:gravity="center"
-                        android:padding="5dp"
+                        android:padding="6dp"
                         android:text="00"
                         android:textColor="#cdcdcd"
                         android:textSize="8sp"
@@ -662,7 +668,7 @@
                         android:background="@drawable/edt_txt_background"
                         android:enabled="false"
                         android:gravity="center"
-                        android:padding="5dp"
+                        android:padding="6dp"
                         android:text="00"
                         android:textColor="#cdcdcd"
                         android:textSize="8sp"
@@ -676,7 +682,7 @@
                         android:background="@drawable/edt_txt_background"
                         android:enabled="false"
                         android:gravity="center"
-                        android:padding="5dp"
+                        android:padding="6dp"
                         android:text="00"
                         android:textColor="#cdcdcd"
                         android:textSize="8sp"
@@ -690,7 +696,7 @@
                         android:background="@drawable/edt_txt_background"
                         android:enabled="false"
                         android:gravity="center"
-                        android:padding="5dp"
+                        android:padding="6dp"
                         android:text="00"
                         android:textSize="8sp"
                         android:textStyle="bold" />
@@ -700,7 +706,7 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="0.5"
-                        android:paddingStart="5sp"
+                        android:paddingStart="6dp"
                         android:text="@string/kva"
                         android:textColor="@color/black"
                         android:textSize="7sp" />
@@ -710,8 +716,8 @@
                 <View
                     android:layout_width="match_parent"
                     android:layout_height="1dp"
-                    android:layout_marginTop="3dp"
-                    android:layout_marginBottom="3dp"
+                    android:layout_marginTop="4dp"
+                    android:layout_marginBottom="4dp"
                     android:background="#cdcdcd" />
 
             </LinearLayout>
@@ -731,21 +737,21 @@
 
                     <TextView
                         android:visibility="invisible"
-                        android:layout_width="match_parent"
+                        android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="5dp"
+                        android:layout_marginStart="6dp"
                         android:layout_weight="1.10"
-                        android:padding="5sp"
+                        android:padding="6dp"
                         android:text="@string/format"
                         android:textColor="@color/black"
                         android:textSize="12sp"
                         android:textStyle="bold" />
 
                     <TextView
-                        android:layout_width="match_parent"
+                        android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1.0"
-                        android:padding="5sp"
+                        android:padding="6dp"
                         android:text="@string/a_b_c"
                         android:textColor="@color/red"
                         android:textSize="12sp"
@@ -756,8 +762,8 @@
                 <View
                     android:layout_width="match_parent"
                     android:layout_height="1dp"
-                    android:layout_marginTop="3dp"
-                    android:layout_marginBottom="3dp"
+                    android:layout_marginTop="4dp"
+                    android:layout_marginBottom="4dp"
                     android:background="#cdcdcd" />
 
                 <LinearLayout
@@ -768,10 +774,10 @@
 
                     <TextView
                         android:id="@+id/threePhaseRealPowerTv"
-                        android:layout_width="match_parent"
+                        android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="0.8"
-                        android:padding="5sp"
+                        android:padding="6dp"
                         android:text="Real Power"
                         android:textColor="@color/black"
                         android:textSize="12sp"
@@ -779,13 +785,13 @@
 
                     <EditText
                         android:id="@+id/threePhaseRealPowerTvEdt"
-                        android:layout_width="match_parent"
+                        android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1.0"
                         android:background="@drawable/edt_txt_background"
                         android:enabled="false"
                         android:inputType="numberDecimal"
-                        android:padding="5sp"
+                        android:padding="6dp"
                         android:text="00"
                         android:textColor="#cdcdcd"
                         android:textSize="12sp"
@@ -793,11 +799,11 @@
 
                     <TextView
                         android:id="@+id/threePhaseRealPowerExtension"
-                        android:layout_width="match_parent"
+                        android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1.2"
-                        android:padding="5sp"
-                        android:paddingLeft="5sp"
+                        android:paddingStart="6dp"
+                        android:paddingVertical="6dp"
                         android:text="@string/kw"
                         android:textSize="12sp" />
 
@@ -806,8 +812,8 @@
                 <View
                     android:layout_width="match_parent"
                     android:layout_height="1dp"
-                    android:layout_marginTop="3dp"
-                    android:layout_marginBottom="3dp"
+                    android:layout_marginTop="4dp"
+                    android:layout_marginBottom="4dp"
                     android:background="#cdcdcd" />
 
                 <LinearLayout
@@ -818,10 +824,10 @@
 
                     <TextView
                         android:id="@+id/threePhasePowerFactorTv"
-                        android:layout_width="match_parent"
+                        android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="0.8"
-                        android:padding="5sp"
+                        android:padding="6dp"
                         android:text="@string/power_factor"
                         android:textColor="@color/black"
                         android:textSize="12sp"
@@ -829,13 +835,13 @@
 
                     <EditText
                         android:id="@+id/threePhasePowerFactorEdt"
-                        android:layout_width="match_parent"
+                        android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1.0"
                         android:background="@drawable/edt_txt_background"
                         android:enabled="false"
                         android:inputType="numberDecimal"
-                        android:padding="5sp"
+                        android:padding="6dp"
                         android:text="00"
                         android:textColor="#cdcdcd"
                         android:textSize="12sp"
@@ -843,11 +849,11 @@
 
                     <TextView
                         android:id="@+id/threePhasePowerFactorExtension"
-                        android:layout_width="match_parent"
+                        android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1.2"
-                        android:padding="5sp"
-                        android:paddingLeft="5sp"
+                        android:paddingStart="6dp"
+                        android:paddingVertical="6dp"
                         android:text="%"
                         android:textSize="12sp" />
 
@@ -906,8 +912,8 @@
                 <View
                     android:layout_width="match_parent"
                     android:layout_height="1dp"
-                    android:layout_marginTop="3dp"
-                    android:layout_marginBottom="3dp"
+                    android:layout_marginTop="4dp"
+                    android:layout_marginBottom="4dp"
                     android:background="#cdcdcd" />
 
                 <LinearLayout
@@ -918,10 +924,10 @@
 
                     <TextView
                         android:id="@+id/threePhaseConnectCapacityTv"
-                        android:layout_width="match_parent"
+                        android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="0.8"
-                        android:padding="5sp"
+                        android:padding="6dp"
                         android:text="@string/connected_capacity"
                         android:textColor="@color/black"
                         android:textSize="12sp"
@@ -929,13 +935,13 @@
 
                     <EditText
                         android:id="@+id/spConnectedCapacityEdt"
-                        android:layout_width="match_parent"
+                        android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1.0"
                         android:background="@drawable/edt_txt_background"
                         android:enabled="false"
                         android:inputType="numberDecimal"
-                        android:padding="5sp"
+                        android:padding="6dp"
                         android:text="00"
                         android:textColor="#cdcdcd"
                         android:textSize="12sp"
@@ -943,11 +949,11 @@
 
                     <TextView
                         android:id="@+id/threePhaseConnectCapacityExtension"
-                        android:layout_width="match_parent"
+                        android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1.2"
-                        android:padding="5sp"
-                        android:paddingLeft="5sp"
+                        android:paddingStart="6dp"
+                        android:paddingVertical="6dp"
                         android:text="@string/kva"
                         android:textSize="12sp" />
 
@@ -956,8 +962,8 @@
                 <View
                     android:layout_width="match_parent"
                     android:layout_height="1dp"
-                    android:layout_marginTop="3dp"
-                    android:layout_marginBottom="3dp"
+                    android:layout_marginTop="4dp"
+                    android:layout_marginBottom="4dp"
                     android:background="#cdcdcd" />
 
                 <LinearLayout
@@ -967,10 +973,10 @@
                     android:weightSum="3.0">
 
                     <TextView
-                        android:layout_width="match_parent"
+                        android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="0.8"
-                        android:padding="5sp"
+                        android:padding="6dp"
                         android:text="@string/customers"
                         android:textColor="@color/black"
                         android:textSize="12sp"
@@ -978,24 +984,23 @@
 
                     <EditText
                         android:id="@+id/spCustomersEdt"
-                        android:layout_width="match_parent"
+                        android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1.0"
                         android:background="@drawable/edt_txt_background"
                         android:enabled="false"
                         android:inputType="numberDecimal"
-                        android:padding="5sp"
+                        android:padding="6dp"
                         android:text="00"
                         android:textColor="#cdcdcd"
                         android:textSize="12sp"
                         android:textStyle="bold" />
 
                     <TextView
-                        android:layout_width="match_parent"
+                        android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1.2"
-                        android:padding="5sp"
-                        android:paddingLeft="5sp"
+                        android:padding="6dp"
                         android:text=""
                         android:textSize="12sp" />
 
@@ -1008,34 +1013,33 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:gravity="center_vertical"
             android:orientation="horizontal">
 
             <TextView
                 android:id="@+id/custDetail"
-                android:layout_width="match_parent"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginLeft="2sp"
-                android:layout_marginTop="5dp"
+                android:layout_marginStart="4dp"
+                android:layout_marginTop="6dp"
                 android:layout_weight="0.50"
                 android:gravity="center"
-                android:paddingTop="5sp"
-                android:paddingBottom="5sp"
+                android:paddingVertical="6dp"
                 android:text=""
                 android:textSize="16sp"
                 android:textStyle="normal" />
 
             <TextView
                 android:id="@+id/customDetails"
-                android:layout_width="match_parent"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginLeft="2sp"
-                android:layout_marginTop="5dp"
-                android:layout_marginEnd="10dp"
+                android:layout_marginStart="4dp"
+                android:layout_marginTop="6dp"
+                android:layout_marginEnd="12dp"
                 android:layout_weight="0.80"
                 android:background="@drawable/custom_btn_blue"
                 android:gravity="center"
-                android:paddingTop="10sp"
-                android:paddingBottom="10sp"
+                android:paddingVertical="10dp"
                 android:text="Cust.Details"
                 android:textColor="@color/white"
                 android:textSize="15sp"
