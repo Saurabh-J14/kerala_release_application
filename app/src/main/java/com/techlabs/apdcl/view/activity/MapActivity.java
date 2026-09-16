@@ -4005,6 +4005,10 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                             feasibilityBinding.applicationId.setText(prefManager.getApplicationID() != null ? prefManager.getApplicationID() : "");
                             feasibilityBinding.nodeId.setText(data.getNodeID() != null ? data.getNodeID() : "");
                             feasibilityBinding.feasibility.setText(data.getFeasibility() != null ? data.getFeasibility() : "");
+                            boolean isFeasibilityYes = "Yes".equalsIgnoreCase(data.getFeasibility());
+                            feasibilityBinding.augmentationYesBtn.setEnabled(!"Yes".equalsIgnoreCase(data.getFeasibility()));
+                            feasibilityBinding.augmentationYesBtn.setAlpha("Yes".equalsIgnoreCase(data.getFeasibility()) ? 0.5f : 1f);
+                            feasibilityBinding.augmentationYesBtn.getBackground().mutate().setTint("Yes".equalsIgnoreCase(data.getFeasibility()) ? Color.parseColor("#B0B0B0") : getColor(R.color.blue));
                             feasibilityBinding.vr.setText(data.getBeforePercentageVR() != null ? data.getBeforePercentageVR() : "");
                             feasibilityBinding.vrR.setText(data.getAfterPercentageVR() != null ? data.getAfterPercentageVR() : "");
                             feasibilityBinding.dtLoading.setText(data.getBeforeDTLoading() != null ? data.getBeforeDTLoading() : "");
@@ -4020,6 +4024,9 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
 
                             feasibilityBinding.augmentationYesBtn.setOnClickListener(v -> {
                                 dialog.dismiss();
+                                binding.map.getOverlays().clear();
+                                binding.map.invalidate();
+                                ResponseDataUtils.NetworkList.clear();
                                 prefManager.setIsAugmentationSXST(true);
                                 createSxStDialog = new CreateSxStDialog(MapActivity.this, applicationId, feederId, dtrId, poleNo, locationX, locationY, consumerDemand, consumerID, true);
                                 createSxStDialog.show();

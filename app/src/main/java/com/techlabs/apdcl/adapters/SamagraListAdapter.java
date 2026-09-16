@@ -33,6 +33,7 @@ import com.techlabs.apdcl.databinding.DialogTaskDevicesBinding;
 import com.techlabs.apdcl.databinding.ItemScenarioListBinding;
 import com.techlabs.apdcl.databinding.ItemTaskUsageRowBinding;
 import com.techlabs.apdcl.models.DeleteSXSTModel;
+import com.techlabs.apdcl.models.sxst.FinalizeSXSTModel;
 import com.techlabs.apdcl.models.sxst.SaveStructureModel;
 import com.techlabs.apdcl.models.sxst.SamagraListModel;
 import com.techlabs.apdcl.models.sxst.StructureListModel;
@@ -67,19 +68,25 @@ public class SamagraListAdapter extends RecyclerView.Adapter<SamagraListAdapter.
     private final String Y;
     private final String applicationId;
     private final String highlightFilename;
+    private final SamagraListModel.Orumanet orumanet;
 
     private static class ScenarioRow {
         final String filename;
         final String status;
+        final String taskUpdatedName;
+        final String finalizeStatus;
         final List<TaskUsage> tasks;
 
-        ScenarioRow(String filename, String status, List<TaskUsage> tasks) {
+        ScenarioRow(String filename, String status, String taskUpdatedName, String finalizeStatus, List<TaskUsage> tasks) {
             this.filename = filename;
             this.status = status;
+            this.taskUpdatedName = taskUpdatedName;
+            this.finalizeStatus = finalizeStatus;
             this.tasks = tasks;
         }
     }
 
+    // Kept for the task-usage breakdown feature (hidden for now, not deleted — see bindTaskRows).
     private static class TaskUsage {
         final String taskName;
         final List<String> deviceNumbers;
@@ -104,6 +111,9 @@ public class SamagraListAdapter extends RecyclerView.Adapter<SamagraListAdapter.
         this.originalItems = new ArrayList<>(rows);
 
         this.applicationId = isEmpty(output.getApplicationId()) ? new PrefManager(context).getApplicationID() : output.getApplicationId();
+
+        List<SamagraListModel.Orumanet> orumanetList = output.getOrumanet();
+        this.orumanet = (orumanetList != null && !orumanetList.isEmpty()) ? orumanetList.get(0) : null;
     }
 
     public int getPositionForFilename(String filename) {
@@ -132,11 +142,19 @@ public class SamagraListAdapter extends RecyclerView.Adapter<SamagraListAdapter.
     }
 
     private static ScenarioRow buildScenarioRow(String filename, List<SamagraListModel.Scenario> group) {
-        boolean anyUsed = false;
+        SamagraListModel.Scenario used = null;
+        for (SamagraListModel.Scenario scenario : group) {
+            if ("used".equalsIgnoreCase(scenario.getTaskStatus())) {
+                used = scenario;
+                break;
+            }
+        }
+        SamagraListModel.Scenario primary = used != null ? used : group.get(0);
+        String status = used != null ? "used" : (isEmpty(primary.getFinalizeStatus()) ? "Pending" : primary.getFinalizeStatus().trim());
+
         LinkedHashMap<String, LinkedHashSet<String>> devicesByTaskName = new LinkedHashMap<>();
         for (SamagraListModel.Scenario scenario : group) {
             if (!"used".equalsIgnoreCase(scenario.getTaskStatus())) continue;
-            anyUsed = true;
             String taskName = isRealTaskName(scenario.getTaskUpdatedName(), filename)
                     ? scenario.getTaskUpdatedName().trim()
                     : "Unnamed Task";
@@ -145,19 +163,12 @@ public class SamagraListAdapter extends RecyclerView.Adapter<SamagraListAdapter.
                 devices.addAll(scenario.getDeviceNumbers());
             }
         }
-
         List<TaskUsage> tasks = new ArrayList<>();
         for (Map.Entry<String, LinkedHashSet<String>> taskEntry : devicesByTaskName.entrySet()) {
             tasks.add(new TaskUsage(taskEntry.getKey(), new ArrayList<>(taskEntry.getValue())));
         }
-        String status;
-        if (anyUsed) {
-            status = "used";
-        } else {
-            String finalizeStatus = group.get(0).getFinalizeStatus();
-            status = isEmpty(finalizeStatus) ? "Pending" : finalizeStatus.trim();
-        }
-        return new ScenarioRow(filename, status, tasks);
+
+        return new ScenarioRow(filename, status, primary.getTaskUpdatedName(), primary.getFinalizeStatus(), tasks);
     }
 
     private static boolean isRealTaskName(String taskName, String filename) {
@@ -285,6 +296,8 @@ public class SamagraListAdapter extends RecyclerView.Adapter<SamagraListAdapter.
             binding.fileNameTv.setText(safe(item.filename));
             binding.taskStatusTv.setText(capitalize(safe(item.status)));
             binding.taskStatusTv.setTextColor(statusTextColor(item.status));
+            binding.taskUpdatedNameTv.setText(item.taskUpdatedName);
+            binding.finalizeStatusTv.setText(item.finalizeStatus);
 
             boolean isHighlighted = !isEmpty(highlightFilename) && highlightFilename.equalsIgnoreCase(item.filename);
             binding.finalizeIconIv.setVisibility(isHighlighted ? View.VISIBLE : View.GONE);
@@ -293,7 +306,17 @@ public class SamagraListAdapter extends RecyclerView.Adapter<SamagraListAdapter.
             binding.detailsContainer.setVisibility(expanded ? View.VISIBLE : View.GONE);
             binding.expandIcon.setImageResource(expanded ? R.drawable.down_arrow : R.drawable.right_arrow);
 
-            if (expanded) {bindTaskRows(item.tasks);}
+            if (expanded && orumanet != null) {
+                binding.detailApplicationIdTv.setText(applicationId);
+                binding.detailFeederIdTv.setText(orumanet.getFeederId());
+                binding.detailPoleNoTv.setText(orumanet.getPoleNo());
+                binding.detailLocationXTv.setText(String.valueOf(orumanet.getLocationX()));
+                binding.detailLocationYTv.setText(String.valueOf(orumanet.getLocationY()));
+                binding.detailConsumerDemandTv.setText(String.valueOf(orumanet.getConsumerDemand()));
+                binding.detailDtrIdTv.setText(orumanet.getDtrId());
+            }
+
+//            if (expanded) {bindTaskRows(item.tasks);}
 
             binding.foldedLayout.setOnClickListener(v -> {
                 if (expandedPositions.contains(position)) {
@@ -304,13 +327,19 @@ public class SamagraListAdapter extends RecyclerView.Adapter<SamagraListAdapter.
                 notifyItemChanged(position);
             });
 
-            if (Mode != null && Mode.equalsIgnoreCase("Edit")) {
+            if (isHighlighted) {
+                binding.roleBtn.setText("Finalize");
+            } else if (Mode != null && Mode.equalsIgnoreCase("Edit")) {
                 binding.roleBtn.setText("Edit");
             } else {
                 binding.roleBtn.setText("View");
             }
 
             binding.roleBtn.setOnClickListener(v -> {
+                if (isHighlighted) {
+                    finalizeSXST(item);
+                    return;
+                }
                 if (item.filename == null || item.filename.trim().isEmpty()) {
                     return;
                 }
@@ -492,6 +521,32 @@ public class SamagraListAdapter extends RecyclerView.Adapter<SamagraListAdapter.
 
                 @Override
                 public void onFailure(@NonNull Call<SaveStructureModel> call, @NonNull Throwable t) {
+                    Snackbar.make(binding.getRoot(), context.getString(R.string.error_msg), Snackbar.LENGTH_SHORT).show();
+                }
+            });
+        }
+
+        private void finalizeSXST(ScenarioRow item) {
+            JsonObject jsonObject = new JsonObject();
+            jsonObject.addProperty("application_id", applicationId);
+            jsonObject.addProperty("filename", item.filename);
+            jsonObject.addProperty("finalize_status", "Done");
+            jsonObject.addProperty("network_id", orumanet != null ? orumanet.getFeederId() : "");
+            jsonObject.addProperty("user_id", prefManager.getUserType());
+            ApiInterface apiInterface = RetrofitClient.getClient(context).create(ApiInterface.class);
+            apiInterface.finalizeSXST(jsonObject).enqueue(new Callback<FinalizeSXSTModel>() {
+                @Override
+                public void onResponse(@NonNull Call<FinalizeSXSTModel> call, @NonNull Response<FinalizeSXSTModel> response) {
+                    if (response.code() == 200 && response.body() != null && response.body().getOutput() != null
+                            && Boolean.TRUE.equals(response.body().getOutput().getSuccess())) {
+                        showSuccessPopup("Finalize status updated to 'Done'");
+                    } else {
+                        Snackbar.make(binding.getRoot(), response.message() + " - " + response.code(), Snackbar.LENGTH_SHORT).show();
+                    }
+                }
+
+                @Override
+                public void onFailure(@NonNull Call<FinalizeSXSTModel> call, @NonNull Throwable t) {
                     Snackbar.make(binding.getRoot(), context.getString(R.string.error_msg), Snackbar.LENGTH_SHORT).show();
                 }
             });

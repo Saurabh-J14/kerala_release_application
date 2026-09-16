@@ -9,17 +9,21 @@ public class OurmanetNetworkListModel {
 
     @SerializedName("output")
     @Expose
-    private List<Item> output;
+    private Output output;
 
     @SerializedName("TotalRecords")
     @Expose
     private Integer totalRecords;
 
+    @SerializedName("TotalScenario")
+    @Expose
+    private Integer totalScenario;
+
     @SerializedName("status")
     @Expose
     private Integer status;
 
-    public List<Item> getOutput() {
+    public Output getOutput() {
         return output;
     }
 
@@ -27,11 +31,58 @@ public class OurmanetNetworkListModel {
         return totalRecords;
     }
 
+    public Integer getTotalScenario() {
+        return totalScenario;
+    }
+
     public Integer getStatus() {
         return status;
     }
 
-    public static class Item {
+    public static class Output {
+
+        @SerializedName("type")
+        @Expose
+        private String type;
+
+        @SerializedName("application_id")
+        @Expose
+        private String applicationId;
+
+        @SerializedName("filename")
+        @Expose
+        private String filename;
+
+        @SerializedName("orumanet")
+        @Expose
+        private List<Orumanet> orumanet;
+
+        @SerializedName("scenario")
+        @Expose
+        private List<Scenario> scenario;
+
+        public String getType() {
+            return type;
+        }
+
+        public String getApplicationId() {
+            return applicationId;
+        }
+
+        public String getFilename() {
+            return filename;
+        }
+
+        public List<Orumanet> getOrumanet() {
+            return orumanet;
+        }
+
+        public List<Scenario> getScenario() {
+            return scenario;
+        }
+    }
+
+    public static class Orumanet {
 
         @SerializedName("id")
         @Expose
@@ -40,113 +91,6 @@ public class OurmanetNetworkListModel {
         @SerializedName("application_id")
         @Expose
         private String applicationId;
-
-        @SerializedName("work_id")
-        @Expose
-        private String workId;
-
-        @SerializedName("file_name")
-        @Expose
-        private String fileName;
-
-        @SerializedName("task_id")
-        @Expose
-        private String taskId;
-
-        @SerializedName("task_updated_name")
-        @Expose
-        private String taskUpdatedName;
-
-        @SerializedName("task_status")
-        @Expose
-        private String taskStatus;
-
-        @SerializedName("finalize_status")
-        @Expose
-        private String finalizeStatus;
-
-        @SerializedName("feeder_id")
-        @Expose
-        private String feederId;
-
-        @SerializedName("dtr_id")
-        @Expose
-        private String dtrId;
-
-        @SerializedName("pole_no")
-        @Expose
-        private String poleNo;
-
-        @SerializedName("consumer_demand")
-        @Expose
-        private String consumerDemand;
-
-        @SerializedName("file_url")
-        @Expose
-        private String fileUrl;
-
-        @SerializedName("orumanet")
-        @Expose
-        private Orumanet orumanet;
-
-        public Integer getId() {
-            return id;
-        }
-
-        public String getApplicationId() {
-            return applicationId;
-        }
-
-        public String getWorkId() {
-            return workId;
-        }
-
-        public String getFileName() {
-            return fileName;
-        }
-
-        public String getTaskId() {
-            return taskId;
-        }
-
-        public String getTaskUpdatedName() {
-            return taskUpdatedName;
-        }
-
-        public String getTaskStatus() {
-            return taskStatus;
-        }
-
-        public String getFinalizeStatus() {
-            return finalizeStatus;
-        }
-
-        public String getFeederId() {
-            return feederId;
-        }
-
-        public String getDtrId() {
-            return dtrId;
-        }
-
-        public String getPoleNo() {
-            return poleNo;
-        }
-
-        public String getConsumerDemand() {
-            return consumerDemand;
-        }
-
-        public String getFileUrl() {
-            return fileUrl;
-        }
-
-        public Orumanet getOrumanet() {
-            return orumanet;
-        }
-    }
-
-    public static class Orumanet {
 
         @SerializedName("feeder_id")
         @Expose
@@ -162,15 +106,23 @@ public class OurmanetNetworkListModel {
 
         @SerializedName("location_x")
         @Expose
-        private String locationX;
+        private Double locationX;
 
         @SerializedName("location_y")
         @Expose
-        private String locationY;
+        private Double locationY;
 
         @SerializedName("consumer_demand")
         @Expose
-        private String consumerDemand;
+        private Double consumerDemand;
+
+        public Integer getId() {
+            return id;
+        }
+
+        public String getApplicationId() {
+            return applicationId;
+        }
 
         public String getFeederId() {
             return feederId;
@@ -184,16 +136,75 @@ public class OurmanetNetworkListModel {
             return poleNo;
         }
 
-        public String getLocationX() {
+        public Double getLocationX() {
             return locationX;
         }
 
-        public String getLocationY() {
+        public Double getLocationY() {
             return locationY;
         }
 
-        public String getConsumerDemand() {
+        public Double getConsumerDemand() {
             return consumerDemand;
+        }
+    }
+
+    public static class Scenario {
+
+        @SerializedName("application_id")
+        @Expose
+        private String applicationId;
+
+        @SerializedName("filename")
+        @Expose
+        private String filename;
+
+        @SerializedName("task_updated_name")
+        @Expose
+        private String taskUpdatedName;
+
+        @SerializedName("task_status")
+        @Expose
+        private String taskStatus;
+
+        @SerializedName("task_type")
+        @Expose
+        private String taskType;
+
+        @SerializedName("finalize_status")
+        @Expose
+        private String finalizeStatus;
+
+        @SerializedName("device_numbers")
+        @Expose
+        private List<String> deviceNumbers;
+
+        public String getApplicationId() {
+            return applicationId;
+        }
+
+        public String getFilename() {
+            return filename;
+        }
+
+        public String getTaskUpdatedName() {
+            return taskUpdatedName;
+        }
+
+        public String getTaskStatus() {
+            return taskStatus;
+        }
+
+        public String getTaskType() {
+            return taskType;
+        }
+
+        public String getFinalizeStatus() {
+            return finalizeStatus;
+        }
+
+        public List<String> getDeviceNumbers() {
+            return deviceNumbers;
         }
     }
 }
