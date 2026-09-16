@@ -1544,8 +1544,19 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
             consumerDemand = intent.getStringExtra("consumer_demand");
             applicationId = intent.getStringExtra("application_id");
             prefManager.setIsAugmentationSXST(false);
-            createSxStDialog = new CreateSxStDialog(MapActivity.this, applicationId, feederId, dtrId, poleNo, locationX, locationY, consumerDemand,consumerID);
-            createSxStDialog.show();
+
+            if ("View".equals(Mode) || "Edit".equals(Mode)) {
+                Intent scenarioListIntent = new Intent(MapActivity.this, SXSTListActivity.class);
+                scenarioListIntent.putExtra("ShowScenarioList", true);
+                scenarioListIntent.putExtra("Mode", Mode);
+                scenarioListIntent.putExtra("application_id", applicationId);
+                scenarioListIntent.putExtra("location_x", locationX);
+                scenarioListIntent.putExtra("location_y", locationY);
+                startActivity(scenarioListIntent);
+            } else {
+                createSxStDialog = new CreateSxStDialog(MapActivity.this, applicationId, feederId, dtrId, poleNo, locationX, locationY, consumerDemand,consumerID);
+                createSxStDialog.show();
+            }
         } else if ("Load".equalsIgnoreCase(Mode) || "LoadEdit".equalsIgnoreCase(Mode)) {
             if ("Load".equalsIgnoreCase(Mode)) {
                 binding.nscBtn.setVisibility(GONE);
@@ -16429,7 +16440,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                 }
             });
 
-            binding.viewBtn.setOnClickListener(v -> {
+/*            binding.viewBtn.setOnClickListener(v -> {
                 Intent scenarioListIntent = new Intent(MapActivity.this, SXSTListActivity.class);
                 scenarioListIntent.putExtra("ShowScenarioList", true);
                 scenarioListIntent.putExtra("Mode", Mode);
@@ -16447,7 +16458,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                 scenarioListIntent.putExtra("location_x", locationX);
                 scenarioListIntent.putExtra("location_y", locationY);
                 startActivity(scenarioListIntent);
-            });
+            });*/
 
         }
 

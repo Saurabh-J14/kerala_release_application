@@ -419,12 +419,13 @@
 
         </LinearLayout>
 
-        <!-- Task-usage breakdown — hidden for now, kept for a future re-enable (see bindTaskRows in SamagraListAdapter). -->
+        <!-- Task-usage breakdown — shown only when Mode=="Edit", see bindTaskRows in SamagraListAdapter. -->
         <LinearLayout
+            android:id="@+id/taskRowsSectionContainer"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:visibility="gone">
+            android:visibility="visible">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -438,28 +439,18 @@
                 <TextView
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_weight="45"
+                    android:layout_weight="150"
                     android:text="Task Name"
                     android:textColor="@color/blue"
                     android:textSize="11sp"
                     android:textStyle="bold" />
 
                 <TextView
-                    android:layout_width="0dp"
+                    android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_weight="25"
+                    android:layout_weight="10"
                     android:gravity="center"
                     android:text="Usage"
-                    android:textColor="@color/blue"
-                    android:textSize="11sp"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="30"
-                    android:gravity="center"
-                    android:text="Task Update"
                     android:textColor="@color/blue"
                     android:textSize="11sp"
                     android:textStyle="bold" />

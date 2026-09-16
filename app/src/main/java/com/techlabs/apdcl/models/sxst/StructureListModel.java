@@ -10,9 +10,12 @@ public class StructureListModel {
     @SerializedName("success")
     @Expose
     private Boolean success;
-    @SerializedName("output")
+    @SerializedName("Output")
     @Expose
     private List<Structure> output;
+    @SerializedName("structures")
+    @Expose
+    private List<Structure> structures;
     @SerializedName("TotalRecords")
     @Expose
     private Integer totalRecords;
@@ -34,6 +37,14 @@ public class StructureListModel {
 
     public void setOutput(List<Structure> output) {
         this.output = output;
+    }
+
+    public List<Structure> getStructures() {
+        return structures;
+    }
+
+    public void setStructures(List<Structure> structures) {
+        this.structures = structures;
     }
 
     public Integer getTotalRecords() {
@@ -69,12 +80,24 @@ public class StructureListModel {
         @SerializedName("task_uom")
         @Expose
         private String taskUom;
+        @SerializedName("devicenumber")
+        @Expose
+        private String deviceNumber;
+        @SerializedName("filename")
+        @Expose
+        private String filename;
         @SerializedName("structure_code")
         @Expose
         private String structureCode;
         @SerializedName("structure_name")
         @Expose
         private String structureName;
+        @SerializedName("structure_quantity")
+        @Expose
+        private Double structureQuantity;
+        @SerializedName("structure_unit")
+        @Expose
+        private String structureUnit;
         @SerializedName("structure_uom")
         @Expose
         private String structureUom;
@@ -122,6 +145,22 @@ public class StructureListModel {
             this.taskUom = taskUom;
         }
 
+        public String getDeviceNumber() {
+            return deviceNumber;
+        }
+
+        public void setDeviceNumber(String deviceNumber) {
+            this.deviceNumber = deviceNumber;
+        }
+
+        public String getFilename() {
+            return filename;
+        }
+
+        public void setFilename(String filename) {
+            this.filename = filename;
+        }
+
         public String getStructureCode() {
             return structureCode;
         }
@@ -136,6 +175,22 @@ public class StructureListModel {
 
         public void setStructureName(String structureName) {
             this.structureName = structureName;
+        }
+
+        public Double getStructureQuantity() {
+            return structureQuantity;
+        }
+
+        public void setStructureQuantity(Double structureQuantity) {
+            this.structureQuantity = structureQuantity;
+        }
+
+        public String getStructureUnit() {
+            return structureUnit;
+        }
+
+        public void setStructureUnit(String structureUnit) {
+            this.structureUnit = structureUnit;
         }
 
         public String getStructureUom() {
