@@ -59,13 +59,20 @@ public class FuseDialog extends Dialog {
     private String[] statusList = {"Connected", "Disconnected"};
     private String[] locationList = {"At From Node", "At To Node", "At Middle Node"};
 
+    private final boolean readOnly;
+
     public FuseDialog(@NonNull Context context, String networkId, String voltage, String deviceNumber, String deviceType) {
+        this(context, networkId, voltage, deviceNumber, deviceType, false);
+    }
+
+    public FuseDialog(@NonNull Context context, String networkId, String voltage, String deviceNumber, String deviceType, boolean readOnly) {
         super(context);
         this.mainContext = context;
         this.networkId = networkId;
         this.voltage = voltage;
         this.deviceNumber = deviceNumber;
         this.deviceType = deviceType;
+        this.readOnly = readOnly;
     }
 
     @SuppressLint({"UseCompatLoadingForDrawables", "SetTextI18n"})
@@ -91,7 +98,7 @@ public class FuseDialog extends Dialog {
         binding.editFuseLayout.setVisibility(View.GONE);
         binding.headerTitle.setText("Fuse");
 
-        if (("NSC".equalsIgnoreCase(prefManager.getEditMode())) || prefManager.getEditMode().equalsIgnoreCase("SXST")|| prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
+        if (!readOnly && (("NSC".equalsIgnoreCase(prefManager.getEditMode())) || prefManager.getEditMode().equalsIgnoreCase("SXST")|| prefManager.getEditMode().equalsIgnoreCase("NSC_SXST"))) {
             binding.editFuseLayout.setVisibility(View.VISIBLE);
             binding.aChkBox.setClickable(true);
             binding.bChkBox.setClickable(true);
@@ -173,7 +180,7 @@ public class FuseDialog extends Dialog {
             binding.nodeBtn.setBackground(getContext().getDrawable(R.drawable.background_layout));
             binding.nodeBtn.setTextColor(getContext().getColor(R.color.white));
             binding.breakerInfoLayout.setVisibility(View.VISIBLE);
-            if (("NSC".equalsIgnoreCase(prefManager.getEditMode())) || prefManager.getEditMode().equalsIgnoreCase("SXST")|| prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
+            if (!readOnly && (("NSC".equalsIgnoreCase(prefManager.getEditMode())) || prefManager.getEditMode().equalsIgnoreCase("SXST")|| prefManager.getEditMode().equalsIgnoreCase("NSC_SXST"))) {
                 binding.editFuseLayout.setVisibility(View.VISIBLE);
             } else {
                 binding.editFuseLayout.setVisibility(View.GONE);

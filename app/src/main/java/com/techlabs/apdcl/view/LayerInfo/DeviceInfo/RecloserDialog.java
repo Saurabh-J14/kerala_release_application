@@ -59,12 +59,15 @@ public class RecloserDialog extends Dialog {
     private String[] statusList = {"Connected", "Disconnected"};
     private String[] locationList = {"At From Node", "At To Node", "At Middle Node"};
 
-    public RecloserDialog(@NonNull Context context, String networkId, String deviceNumber, String deviceType) {
+    private final boolean readOnly;
+
+    public RecloserDialog(@NonNull Context context, String networkId, String deviceNumber, String deviceType,boolean readOnly) {
         super(context);
         this.mainContext = context;
         this.networkId = networkId;
         this.deviceNumber = deviceNumber;
         this.deviceType = deviceType;
+        this.readOnly = readOnly;
     }
 
     @SuppressLint({"MissingInflatedId", "UseCompatLoadingForDrawables", "SetTextI18n"})
@@ -91,7 +94,7 @@ public class RecloserDialog extends Dialog {
         binding.headerTitle.setText("Recloser");
         binding.infoTitleTv.setText("Recloser");
 
-        if (("NSC".equalsIgnoreCase(prefManager.getEditMode())) || prefManager.getEditMode().equalsIgnoreCase("SXST")|| prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
+        if (!readOnly && (("NSC".equalsIgnoreCase(prefManager.getEditMode())) || prefManager.getEditMode().equalsIgnoreCase("SXST")|| prefManager.getEditMode().equalsIgnoreCase("NSC_SXST"))) {
             binding.editSwitchLayout.setVisibility(View.VISIBLE);
             binding.aChkBox.setClickable(true);
             binding.bChkBox.setClickable(true);
@@ -173,7 +176,7 @@ public class RecloserDialog extends Dialog {
             binding.nodeBtn.setBackground(getContext().getDrawable(R.drawable.background_layout));
             binding.nodeBtn.setTextColor(getContext().getColor(R.color.white));
             binding.switchInfoLayout.setVisibility(View.VISIBLE);
-            if (("NSC".equalsIgnoreCase(prefManager.getEditMode())) || prefManager.getEditMode().equalsIgnoreCase("SXST")||prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
+            if (!readOnly && (("NSC".equalsIgnoreCase(prefManager.getEditMode())) || prefManager.getEditMode().equalsIgnoreCase("SXST")||prefManager.getEditMode().equalsIgnoreCase("NSC_SXST"))) {
                 binding.editSwitchLayout.setVisibility(View.VISIBLE);
             } else {
                 binding.editSwitchLayout.setVisibility(View.GONE);
@@ -1218,7 +1221,7 @@ public class RecloserDialog extends Dialog {
 
             final String finalId = id;
             if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(mainContext)) {
-                if ("NSC".equalsIgnoreCase(prefManager.getEditMode()) || prefManager.getEditMode().equalsIgnoreCase("SXST")||prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
+                if (!readOnly && ("NSC".equalsIgnoreCase(prefManager.getEditMode()) || prefManager.getEditMode().equalsIgnoreCase("SXST")||prefManager.getEditMode().equalsIgnoreCase("NSC_SXST"))) {
                     updateDevice(networkId, deviceType, deviceNumber, finalId, statusCode, cymdbnet);
                 }
             } else {
@@ -1231,7 +1234,7 @@ public class RecloserDialog extends Dialog {
                 lottieAnimationView.playAnimation();
                 retryBtn.setOnClickListener(view -> {
                     if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(mainContext)) {
-                        if ("NSC".equalsIgnoreCase(prefManager.getEditMode()) || prefManager.getEditMode().equalsIgnoreCase("SXST")||prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
+                        if (!readOnly && ("NSC".equalsIgnoreCase(prefManager.getEditMode()) || prefManager.getEditMode().equalsIgnoreCase("SXST")||prefManager.getEditMode().equalsIgnoreCase("NSC_SXST"))) {
                             updateDevice(networkId, deviceType, deviceNumber, finalId, statusCode, cymdbnet);
                         }
                         dialog.dismiss();

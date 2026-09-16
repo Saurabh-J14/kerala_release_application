@@ -58,14 +58,16 @@ public class BreakerDialog extends Dialog {
     private String[] breakerIdList = new String[0];
     private String[] statusList = {"Connected", "Disconnected"};
     private String[] locationList = {"At From Node", "At To Node", "At Middle Node"};
+    private final boolean readOnly;
 
-    public BreakerDialog(@NonNull Context context, String networkId, String voltage, String deviceNumber, String deviceType) {
+    public BreakerDialog(@NonNull Context context, String networkId, String voltage, String deviceNumber, String deviceType,boolean readOnly) {
         super(context);
         this.mainContext = context;
         this.networkId = networkId;
         this.voltage = voltage;
         this.deviceNumber = deviceNumber;
         this.deviceType = deviceType;
+        this.readOnly = readOnly;
     }
 
     @SuppressLint({"UseCompatLoadingForDrawables", "SetTextI18n"})
@@ -88,7 +90,7 @@ public class BreakerDialog extends Dialog {
         binding.nodeBtn.setTextColor(getContext().getColor(R.color.white));
         binding.breakerInfoLayout.setVisibility(View.VISIBLE);
 
-        if (("NSC".equalsIgnoreCase(prefManager.getEditMode())) || prefManager.getEditMode().equalsIgnoreCase("SXST")|| prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
+        if (!readOnly && (("NSC".equalsIgnoreCase(prefManager.getEditMode())) || prefManager.getEditMode().equalsIgnoreCase("SXST")|| prefManager.getEditMode().equalsIgnoreCase("NSC_SXST"))) {
             binding.editBreakerLayout.setVisibility(View.VISIBLE);
             binding.aChkBox.setClickable(true);
             binding.bChkBox.setClickable(true);
@@ -150,7 +152,7 @@ public class BreakerDialog extends Dialog {
             binding.nodeBtn.setBackground(getContext().getDrawable(R.drawable.background_layout));
             binding.nodeBtn.setTextColor(getContext().getColor(R.color.white));
             binding.breakerInfoLayout.setVisibility(View.VISIBLE);
-            if ("NSC".equalsIgnoreCase(prefManager.getEditMode()) || prefManager.getEditMode().equalsIgnoreCase("SXST")||prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
+            if (!readOnly && ("NSC".equalsIgnoreCase(prefManager.getEditMode()) || prefManager.getEditMode().equalsIgnoreCase("SXST")||prefManager.getEditMode().equalsIgnoreCase("NSC_SXST"))) {
                 binding.editBreakerLayout.setVisibility(View.VISIBLE);
             } else {
                 binding.editBreakerLayout.setVisibility(View.GONE);

@@ -57,12 +57,15 @@ public class SpotLoadDialog extends Dialog {
     private String[] unBalanceIdList;
     private String currentLineId;
 
-    public SpotLoadDialog(@NonNull Context context, String networkId, String deviceNumber, String deviceType) {
+    private final boolean readOnly;
+
+    public SpotLoadDialog(@NonNull Context context, String networkId, String deviceNumber, String deviceType,boolean readOnly) {
         super(context);
         this.mainContext = context;
         this.networkId = networkId;
         this.deviceNumber = deviceNumber;
         this.deviceType = deviceType;
+        this.readOnly = readOnly;
     }
 
     @SuppressLint({"ResourceType", "SetTextI18n", "UseCompatLoadingForDrawables"})
@@ -259,7 +262,7 @@ public class SpotLoadDialog extends Dialog {
         binding.customDetails.setOnClickListener(v -> {
             if (!binding.spNumberTv.getText().toString().trim().isEmpty()) {
                 if (customerData != null && !customerData.isEmpty()) {
-                    CustomerDetailsDialog customerDetailsDialog = new CustomerDetailsDialog(mainContext,  customerData, deviceNumber, location, loadType, sectionId, fromNodeId, networkId, phase);
+                    CustomerDetailsDialog customerDetailsDialog = new CustomerDetailsDialog(mainContext,  customerData, deviceNumber, location, loadType, sectionId, fromNodeId, networkId, phase, readOnly);
                     customerDetailsDialog.setOnDismissListener(new DialogInterface.OnDismissListener() {
                         @Override
                         public void onDismiss(DialogInterface dialog) {

@@ -62,13 +62,16 @@ public class TransformerDialog extends Dialog {
     private String currentLineId;
     private String[] unBalanceIdList;
 
-    public TransformerDialog(@NonNull Context context, String networkId, String voltage, String deviceNumber, String deviceType) {
+    private final boolean readOnly;
+
+    public TransformerDialog(@NonNull Context context, String networkId, String voltage, String deviceNumber, String deviceType,boolean readOnly) {
         super(context);
         this.mainContext = context;
         this.networkId = networkId;
         this.voltage = voltage;
         this.deviceNumber = deviceNumber;
         this.deviceType = deviceType;
+        this.readOnly = readOnly;
     }
 
     @SuppressLint({"SetTextI18n", "UseCompatLoadingForDrawables", "ClickableViewAccessibility"})
@@ -258,7 +261,7 @@ public class TransformerDialog extends Dialog {
             }
         });
 
-        if (("NSC".equalsIgnoreCase(prefManager.getEditMode())) || prefManager.getEditMode().equalsIgnoreCase("SXST")|| prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
+        if (!readOnly && (("NSC".equalsIgnoreCase(prefManager.getEditMode())) || prefManager.getEditMode().equalsIgnoreCase("SXST")|| prefManager.getEditMode().equalsIgnoreCase("NSC_SXST"))) {
             binding.editTransformerLayout.setVisibility(View.VISIBLE);
             binding.aChkBox.setClickable(true);
             binding.bChkBox.setClickable(true);
@@ -859,7 +862,7 @@ public class TransformerDialog extends Dialog {
             }
 
             if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(mainContext)) {
-                if ("NSC".equalsIgnoreCase(prefManager.getEditMode()) || prefManager.getEditMode().equalsIgnoreCase("SXST")||prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
+                if (!readOnly && ("NSC".equalsIgnoreCase(prefManager.getEditMode()) || prefManager.getEditMode().equalsIgnoreCase("SXST")||prefManager.getEditMode().equalsIgnoreCase("NSC_SXST"))) {
                     updateDevice(networkId, deviceType, deviceNumber, id, statusCode, cymdbnet);
                 }
             } else {
@@ -872,7 +875,7 @@ public class TransformerDialog extends Dialog {
                 lottieAnimationView.playAnimation();
                 retryBtn.setOnClickListener(view -> {
                     if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(mainContext)) {
-                        if ("NSC".equalsIgnoreCase(prefManager.getEditMode()) || prefManager.getEditMode().equalsIgnoreCase("SXST")||prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
+                        if (!readOnly && ("NSC".equalsIgnoreCase(prefManager.getEditMode()) || prefManager.getEditMode().equalsIgnoreCase("SXST")||prefManager.getEditMode().equalsIgnoreCase("NSC_SXST"))) {
                             updateDevice(networkId, deviceType, deviceNumber, id, statusCode, cymdbnet);
                         }
                         dialog.dismiss();

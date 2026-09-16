@@ -94,7 +94,9 @@ public class UnbalanceMoreInfoDialog extends Dialog implements SectionCallBack {
     private String fromX = "0";
     private String fromY = "0";
 
-    public UnbalanceMoreInfoDialog(@NonNull Context context, String networkId, String voltage, String deviceNumber, String deviceType) {
+    private boolean readOnly;
+
+    public UnbalanceMoreInfoDialog(@NonNull Context context, String networkId, String voltage, String deviceNumber, String deviceType,boolean readOnly) {
         super(context);
         this.mainContext = context;
         this.networkId = networkId;
@@ -102,6 +104,7 @@ public class UnbalanceMoreInfoDialog extends Dialog implements SectionCallBack {
         this.deviceNumber = deviceNumber;
         this.deviceType = deviceType;
         this.currentDeviceType = deviceType;
+        this.readOnly = readOnly;
         Args.transformerParameter.setValue(null);
         Args.breakerParameter.setValue(null);
         Args.switchParameter.setValue(null);
@@ -117,7 +120,7 @@ public class UnbalanceMoreInfoDialog extends Dialog implements SectionCallBack {
         addDevice = (AddDevice) mainContext;
         prefManager = new PrefManager(mainContext);
 
-        if (prefManager.getEditMode().equalsIgnoreCase("SXST")||prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
+        if (!readOnly && (prefManager.getEditMode().equalsIgnoreCase("SXST")||prefManager.getEditMode().equalsIgnoreCase("NSC_SXST"))) {
             binding = EditDeviceLayoutBinding.inflate(getLayoutInflater());
             setContentView(binding.getRoot());
             Objects.requireNonNull(getWindow()).setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
@@ -133,7 +136,7 @@ public class UnbalanceMoreInfoDialog extends Dialog implements SectionCallBack {
             binding.sectionIdEdt.setText(deviceNumber);
             binding.sectionIdEdt.setEnabled(false);
 
-            UnbalanceFragment unbalanceFragment = new UnbalanceFragment(mainContext, this, networkId, voltage, deviceNumber, deviceType);
+            UnbalanceFragment unbalanceFragment = new UnbalanceFragment(mainContext, this, networkId, voltage, deviceNumber, deviceType, readOnly);
             adapter.addFragment(unbalanceFragment, "Unbalance");
             insertedDevices.put("Unbalance", 23);
             viewPager.setAdapter(adapter);
@@ -370,7 +373,7 @@ public class UnbalanceMoreInfoDialog extends Dialog implements SectionCallBack {
             View MainLayoutBackGround = getWindow().getDecorView().getRootView();
             MainLayoutBackGround.setBackground(getContext().getDrawable(R.drawable.pop_background));
 
-            UnbalanceFragment unbalanceFragment = new UnbalanceFragment(mainContext, this, networkId, voltage, deviceNumber, deviceType);
+            UnbalanceFragment unbalanceFragment = new UnbalanceFragment(mainContext, this, networkId, voltage, deviceNumber, deviceType, readOnly);
             View fragmentView = unbalanceFragment.onCreateView(getLayoutInflater(), null, null);
             setContentView(fragmentView);
             unbalanceFragment.onViewCreated(fragmentView, null);

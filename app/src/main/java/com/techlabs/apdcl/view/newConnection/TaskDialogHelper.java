@@ -42,7 +42,6 @@ public class TaskDialogHelper {
                 .create();
         if (dialog.getWindow() != null) {
             dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
-            dialog.getWindow().setElevation(0f);
         }
 
         taskBinding.taskDialogTitleTv.setText(context.getString(R.string.select_task) + "-" + deviceTypeLabel);

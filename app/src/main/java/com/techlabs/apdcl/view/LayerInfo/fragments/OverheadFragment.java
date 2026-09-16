@@ -64,8 +64,9 @@ public class OverheadFragment extends Fragment {
     private String currentDeviceType;
 
     private ProgressBarLayout progressBarLayout;
+    private boolean readOnly;
 
-    public OverheadFragment(Context context, OverHeadMoreInfoDialog dialog, String networkId, String voltage, String deviceNumber, String deviceType) {
+    public OverheadFragment(Context context, OverHeadMoreInfoDialog dialog, String networkId, String voltage, String deviceNumber, String deviceType, boolean readOnly) {
         this.mainContext = context;
         this.dialog = dialog;
         this.sectionCallBack = dialog;
@@ -74,6 +75,7 @@ public class OverheadFragment extends Fragment {
         this.deviceNumber = deviceNumber;
         this.deviceType = deviceType;
         this.currentDeviceType = deviceType;
+        this.readOnly = readOnly;
     }
 
     @Override
@@ -97,7 +99,7 @@ public class OverheadFragment extends Fragment {
         binding.cableBtn.setText("OverHead");
         binding.nodeBtn.setBackground(mainContext.getDrawable(R.drawable.background_layout));
         binding.nodeBtn.setTextColor(mainContext.getColor(R.color.white));
-        if (prefManager.getEditMode().equalsIgnoreCase("SXST")||prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
+        if (!readOnly && (prefManager.getEditMode().equalsIgnoreCase("SXST")||prefManager.getEditMode().equalsIgnoreCase("NSC_SXST"))) {
             binding.headerLayout.setVisibility(View.GONE);
             binding.sectionIdEdt.setVisibility(View.GONE);
             View parentSectionId = (View) binding.sectionIdEdt.getParent();
