@@ -6,56 +6,6 @@
     android:layout_height="wrap_content"
     android:paddingVertical="10dp">
 
-    <LinearLayout
-        android:id="@+id/taskUpdateRow"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:gravity="center"
-        android:orientation="horizontal"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toTopOf="parent">
-
-        <ImageButton
-            android:id="@+id/structureBtn"
-            android:layout_width="30dp"
-            android:layout_height="30dp"
-            android:layout_marginEnd="6dp"
-            android:background="@drawable/bg_circle_filled"
-            android:backgroundTint="@color/blue"
-            android:contentDescription="@string/task_update_structure"
-            android:padding="6dp"
-            android:scaleType="fitCenter"
-            android:src="@drawable/ic_task_structure"
-            app:tint="@color/white" />
-
-        <ImageButton
-            android:id="@+id/materialBtn"
-            android:layout_width="30dp"
-            android:layout_height="30dp"
-            android:layout_marginEnd="6dp"
-            android:background="@drawable/bg_circle_filled"
-            android:backgroundTint="@color/task_update_material"
-            android:contentDescription="@string/task_update_material"
-            android:padding="6dp"
-            android:scaleType="fitCenter"
-            android:src="@drawable/ic_task_material"
-            app:tint="@color/white" />
-
-        <ImageButton
-            android:id="@+id/labourBtn"
-            android:layout_width="30dp"
-            android:layout_height="30dp"
-            android:background="@drawable/bg_circle_filled"
-            android:backgroundTint="@color/task_update_labour"
-            android:contentDescription="@string/task_update_labour"
-            android:padding="6dp"
-            android:scaleType="fitCenter"
-            android:src="@drawable/ic_task_labour"
-            app:tint="@color/white" />
-
-    </LinearLayout>
-
     <TextView
         android:id="@+id/usageBadgeTv"
         android:layout_width="wrap_content"
@@ -68,9 +18,9 @@
         android:textColor="@color/white"
         android:textSize="10sp"
         android:textStyle="bold"
-        android:layout_marginEnd="4dp"
+        android:layout_marginEnd="10dp"
         app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toStartOf="@id/taskUpdateRow"
+        app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toTopOf="parent"
         tools:ignore="SmallSp" />
 

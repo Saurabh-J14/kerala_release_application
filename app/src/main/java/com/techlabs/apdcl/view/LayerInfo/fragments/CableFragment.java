@@ -63,7 +63,8 @@ public class CableFragment extends Fragment {
     private String currentLineId;
     private String currentDeviceType;
     private ProgressBarLayout progressBarLayout;
-    public CableFragment(Context context, CableMoreInfoDialog dialog, String networkId, String voltage, String deviceNumber, String deviceType) {
+    private boolean readOnly;
+    public CableFragment(Context context, CableMoreInfoDialog dialog, String networkId, String voltage, String deviceNumber, String deviceType,boolean readOnly) {
         this.mainContext = context;
         this.dialog = dialog;
         this.sectionCallBack = dialog;
@@ -72,6 +73,7 @@ public class CableFragment extends Fragment {
         this.deviceNumber = deviceNumber;
         this.deviceType = deviceType;
         this.currentDeviceType = deviceType;
+        this.readOnly = readOnly;
     }
 
     @Override
@@ -86,6 +88,7 @@ public class CableFragment extends Fragment {
         super.onViewCreated(view, savedInstanceState);
         prefManager = new PrefManager(mainContext);
 
+        binding.headerTitle.setText("Cable");
         binding.btnLayout.setBackground(mainContext.getDrawable(R.drawable.background_layout));
         binding.nodeBtn.setBackground(mainContext.getDrawable(R.drawable.background_layout));
         binding.nodeBtn.setTextColor(mainContext.getColor(R.color.white));
@@ -95,7 +98,7 @@ public class CableFragment extends Fragment {
         progressBarLayout.startAnimation(200);
         progressBarLayout.setVisibility(View.GONE);
 
-        if (prefManager.getEditMode().equalsIgnoreCase("SXST")||prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
+        if (!readOnly && (prefManager.getEditMode().equalsIgnoreCase("SXST")||prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) ){
             binding.headerLayout.setVisibility(View.GONE);
             binding.sectionIdEdt.setVisibility(View.GONE);
             View parentSectionId = (View) binding.sectionIdEdt.getParent();

@@ -10,9 +10,12 @@ public class TaskListModel {
     @SerializedName("success")
     @Expose
     private Boolean success;
-    @SerializedName("output")
+    @SerializedName("Output")
     @Expose
     private List<Task> output;
+    @SerializedName("structures")
+    @Expose
+    private List<Task> structures;
     @SerializedName("TotalRecords")
     @Expose
     private Integer totalRecords;
@@ -34,6 +37,14 @@ public class TaskListModel {
 
     public void setOutput(List<Task> output) {
         this.output = output;
+    }
+
+    public List<Task> getStructures() {
+        return structures;
+    }
+
+    public void setStructures(List<Task> structures) {
+        this.structures = structures;
     }
 
     public Integer getTotalRecords() {

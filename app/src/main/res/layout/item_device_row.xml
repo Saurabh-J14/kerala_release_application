@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@color/nav_field_surface"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingHorizontal="10dp"
+    android:paddingVertical="8dp"
+    android:layout_marginBottom="6dp">
+
+    <TextView
+        android:id="@+id/deviceNameTv"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:maxWidth="110dp"
+        android:ellipsize="end"
+        android:maxLines="1"
+        android:textColor="#1F2733"
+        android:textSize="12sp"
+        android:textStyle="bold" />
+
+    <ImageButton
+        android:id="@+id/structureBtn"
+        android:layout_width="26dp"
+        android:layout_height="26dp"
+        android:layout_marginStart="6dp"
+        android:background="@drawable/bg_circle_filled"
+        android:backgroundTint="@color/blue"
+        android:contentDescription="@string/task_update_structure"
+        android:elevation="4dp"
+        android:padding="5dp"
+        android:scaleType="fitCenter"
+        android:src="@drawable/ic_task_structure"
+        app:tint="@color/white" />
+
+    <ImageButton
+        android:id="@+id/materialBtn"
+        android:layout_width="26dp"
+        android:layout_height="26dp"
+        android:layout_marginStart="6dp"
+        android:background="@drawable/bg_circle_filled"
+        android:backgroundTint="@color/task_update_material"
+        android:contentDescription="@string/task_update_material"
+        android:elevation="4dp"
+        android:padding="5dp"
+        android:scaleType="fitCenter"
+        android:src="@drawable/ic_task_material"
+        app:tint="@color/white" />
+
+    <ImageButton
+        android:id="@+id/labourBtn"
+        android:layout_width="26dp"
+        android:layout_height="26dp"
+        android:layout_marginStart="6dp"
+        android:background="@drawable/bg_circle_filled"
+        android:backgroundTint="@color/task_update_labour"
+        android:contentDescription="@string/task_update_labour"
+        android:elevation="4dp"
+        android:padding="5dp"
+        android:scaleType="fitCenter"
+        android:src="@drawable/ic_task_labour"
+        app:tint="@color/white" />
+
+</LinearLayout>

@@ -54,6 +54,8 @@ import com.techlabs.apdcl.models.report.OverLoadLineAndCablesReport;
 import com.techlabs.apdcl.models.report.OverLoadTransformerReport;
 import com.techlabs.apdcl.models.report.TransformerReport;
 import com.techlabs.apdcl.models.sxst.SXSTListModel;
+import com.techlabs.apdcl.models.sxst.FinalizeSXSTModel;
+import com.techlabs.apdcl.models.sxst.GetTaskStructureModel;
 import com.techlabs.apdcl.models.sxst.SaveStructureModel;
 import com.techlabs.apdcl.models.sxst.SamagraListModel;
 import com.techlabs.apdcl.models.sxst.OurmanetNetworkListModel;
@@ -232,7 +234,7 @@ public interface ApiInterface {
     @GET("SXST/SXSTList/")
     Call<SXSTListModel> getSXSTList();
 
-    @POST("SXST/Scenario_List/")
+    @POST("SXST/Samagratask_ourmanet_List/")
     Call<OurmanetNetworkListModel> getScenarioList(@Body JsonObject jsonObject);
     @POST("SXST/Samagratask_ourmanet_List/")
     Call<SamagraListModel> getSamagraList(@Body JsonObject jsonObject);
@@ -309,6 +311,9 @@ public interface ApiInterface {
     @POST("SXST/SXSTDelete/")
     Call<DeleteSXSTModel> deleteSXST(@Body JsonObject jsonObject);
 
+    @POST("SXST/sxst_finalize/")
+    Call<FinalizeSXSTModel> finalizeSXST(@Body JsonObject jsonObject);
+
     @GET("status/{taskId}")
     Call<JsonObject> getLoadFlowStatus(@Path("taskId") String taskId);
 
@@ -336,6 +341,8 @@ public interface ApiInterface {
     Call<StructureListModel> getStructureList(@Body JsonObject jsonObject);
     @POST("SXST/save_structure/")
     Call<SaveStructureModel> saveStructure(@Body JsonObject jsonObject);
+    @GET("SXST/get_task_structure/")
+    Call<GetTaskStructureModel> getTaskStructure(@Query("task_id") String taskId, @Query("devicenumber") String deviceNumber, @Query("filename") String filename);
     @POST("AdminPanel/user/orumanet-landing/")
     Call<OrumanetLoginModel> orumanetLogin(@Body JsonObject jsonObject);
 

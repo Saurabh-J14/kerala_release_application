@@ -56,7 +56,9 @@ public class CustomerDetailsDialog extends Dialog {
     private String phase;
     private String fromNodeId;
 
-    public CustomerDetailsDialog(@NonNull Context context,  List<SpotLoad.Output.CustomerData> customerData, String deviceNumber, String location, String loadType, String sectionId, String fromNodeId, String networkId, String phase) {
+    private final boolean readOnly;
+
+    public CustomerDetailsDialog(@NonNull Context context,  List<SpotLoad.Output.CustomerData> customerData, String deviceNumber, String location, String loadType, String sectionId, String fromNodeId, String networkId, String phase,boolean readOnly) {
         super(context);
         this.mainContext = context;
         this.customerData = customerData;
@@ -67,6 +69,7 @@ public class CustomerDetailsDialog extends Dialog {
         this.fromNodeId = fromNodeId;
         this.networkId = networkId;
         this.phase = phase;
+        this.readOnly = readOnly;
     }
 
     @SuppressLint("UseCompatLoadingForDrawables")
@@ -77,13 +80,13 @@ public class CustomerDetailsDialog extends Dialog {
         setContentView(binding.getRoot());
         prefManager = new PrefManager(mainContext);
 
-        if ("NSC".equalsIgnoreCase(prefManager.getEditMode()) || prefManager.getEditMode().equalsIgnoreCase("SXST") || prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")){
+        if (!readOnly && ("NSC".equalsIgnoreCase(prefManager.getEditMode()) || prefManager.getEditMode().equalsIgnoreCase("SXST") || prefManager.getEditMode().equalsIgnoreCase("NSC_SXST"))){
             binding.editLayout.setVisibility(VISIBLE);
         } else {
             binding.editLayout.setVisibility(GONE);
         }
 
-        if ("NSC".equalsIgnoreCase(prefManager.getEditMode()) || prefManager.getEditMode().equalsIgnoreCase("SXST") || prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")){
+        if (!readOnly && ("NSC".equalsIgnoreCase(prefManager.getEditMode()) || prefManager.getEditMode().equalsIgnoreCase("SXST") || prefManager.getEditMode().equalsIgnoreCase("NSC_SXST"))){
             binding.addRemoveView.setVisibility(VISIBLE);
         }else {
             binding.addRemoveView.setVisibility(GONE);

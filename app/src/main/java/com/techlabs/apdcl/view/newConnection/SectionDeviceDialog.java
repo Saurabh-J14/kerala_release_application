@@ -946,7 +946,7 @@ public class SectionDeviceDialog extends Dialog {
                         transformerObject.addProperty("Status", bundle.getString("Status"));
                         transformerObject.addProperty("EquipmentID", bundle.getString("EquipmentID"));
                         if (prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
-                            transformerObject.addProperty("task_name", "");
+                            transformerObject.addProperty("task_name", Args.getNSCSelectedTaskName().getValue());
                             transformerObject.addProperty("old_task", "");
                             transformerObject.add("Structure", new JsonArray());
                         }
@@ -982,7 +982,7 @@ public class SectionDeviceDialog extends Dialog {
                         fuseObject.addProperty("Status", bundle.getString("Status"));
                         fuseObject.addProperty("EquipmentID", bundle.getString("EquipmentID"));
                         if (prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
-                            fuseObject.addProperty("task_name", "");
+                            fuseObject.addProperty("task_name", Args.getNSCSelectedTaskName().getValue());
                             fuseObject.addProperty("old_task", "");
                             fuseObject.add("Structure", new JsonArray());
                         }
@@ -1018,7 +1018,7 @@ public class SectionDeviceDialog extends Dialog {
                         switchObject.addProperty("Status", bundle.getString("Status"));
                         switchObject.addProperty("EquipmentID", bundle.getString("EquipmentID"));
                         if (prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
-                            switchObject.addProperty("task_name", "");
+                            switchObject.addProperty("task_name", Args.getNSCSelectedTaskName().getValue());
                             switchObject.addProperty("old_task", "");
                             switchObject.add("Structure", new JsonArray());
                         }
@@ -1057,7 +1057,7 @@ public class SectionDeviceDialog extends Dialog {
                         breakerObject.addProperty("ClosedPhase", bundle.getString("ClosedPhase"));
                         breakerObject.addProperty("EquipmentId", bundle.getString("EquipmentId"));
                         if (prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
-                            breakerObject.addProperty("task_name", "");
+                            breakerObject.addProperty("task_name", Args.getNSCSelectedTaskName().getValue());
                             breakerObject.addProperty("old_task", "");
                             breakerObject.add("Structure", new JsonArray());
                         }
@@ -1094,7 +1094,7 @@ public class SectionDeviceDialog extends Dialog {
                         capacitorObject.addProperty("Status", bundle.getString("Status"));
                         capacitorObject.addProperty("EquipmentId", bundle.getString("EquipmentId"));
                         if (prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
-                            capacitorObject.addProperty("task_name", "");
+                            capacitorObject.addProperty("task_name", Args.getNSCSelectedTaskName().getValue());
                             capacitorObject.addProperty("old_task", "");
                             capacitorObject.add("Structure", new JsonArray());
                         }
@@ -1141,7 +1141,7 @@ public class SectionDeviceDialog extends Dialog {
                             }
                             spotLoadObject.add("CustomerData", jsonArray1);
                             if (prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
-                                spotLoadObject.addProperty("task_name", "");
+                                spotLoadObject.addProperty("task_name", Args.getNSCSelectedTaskName().getValue());
                                 spotLoadObject.addProperty("old_task", "");
                                 spotLoadObject.add("Structure", new JsonArray());
                             }

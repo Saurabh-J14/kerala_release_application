@@ -91,7 +91,7 @@ public class SpotLoadFragment extends Fragment {
                         phase = ((UnbalanceMoreInfoDialog) dialog).getPhaseString();
                     }
 
-                    CustomerDetailsDialog customerDetailsDialog = new CustomerDetailsDialog(mainContext, customerData, deviceNumber, location, loadType, sectionId, fromNodeId, networkId, phase);
+                    CustomerDetailsDialog customerDetailsDialog = new CustomerDetailsDialog(mainContext, customerData, deviceNumber, location, loadType, sectionId, fromNodeId, networkId, phase,false);
                     customerDetailsDialog.setOnDismissListener(new DialogInterface.OnDismissListener() {
                         @Override
                         public void onDismiss(DialogInterface dialog) {

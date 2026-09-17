@@ -30,9 +30,12 @@ import com.techlabs.apdcl.Utils.PrefManager;
 import com.techlabs.apdcl.databinding.DialogStructureListBinding;
 import com.techlabs.apdcl.databinding.DialogSuccessPopupBinding;
 import com.techlabs.apdcl.databinding.DialogTaskDevicesBinding;
+import com.techlabs.apdcl.databinding.ItemDeviceRowBinding;
 import com.techlabs.apdcl.databinding.ItemScenarioListBinding;
 import com.techlabs.apdcl.databinding.ItemTaskUsageRowBinding;
 import com.techlabs.apdcl.models.DeleteSXSTModel;
+import com.techlabs.apdcl.models.sxst.FinalizeSXSTModel;
+import com.techlabs.apdcl.models.sxst.GetTaskStructureModel;
 import com.techlabs.apdcl.models.sxst.SaveStructureModel;
 import com.techlabs.apdcl.models.sxst.SamagraListModel;
 import com.techlabs.apdcl.models.sxst.StructureListModel;
@@ -67,15 +70,21 @@ public class SamagraListAdapter extends RecyclerView.Adapter<SamagraListAdapter.
     private final String Y;
     private final String applicationId;
     private final String highlightFilename;
+    private final SamagraListModel.Orumanet orumanet;
+    private Runnable onFinalizeSuccess;
 
     private static class ScenarioRow {
         final String filename;
         final String status;
+        final String taskUpdatedName;
+        final String finalizeStatus;
         final List<TaskUsage> tasks;
 
-        ScenarioRow(String filename, String status, List<TaskUsage> tasks) {
+        ScenarioRow(String filename, String status, String taskUpdatedName, String finalizeStatus, List<TaskUsage> tasks) {
             this.filename = filename;
             this.status = status;
+            this.taskUpdatedName = taskUpdatedName;
+            this.finalizeStatus = finalizeStatus;
             this.tasks = tasks;
         }
     }
@@ -104,6 +113,13 @@ public class SamagraListAdapter extends RecyclerView.Adapter<SamagraListAdapter.
         this.originalItems = new ArrayList<>(rows);
 
         this.applicationId = isEmpty(output.getApplicationId()) ? new PrefManager(context).getApplicationID() : output.getApplicationId();
+
+        List<SamagraListModel.Orumanet> orumanetList = output.getOrumanet();
+        this.orumanet = (orumanetList != null && !orumanetList.isEmpty()) ? orumanetList.get(0) : null;
+    }
+
+    public void setOnFinalizeSuccess(Runnable onFinalizeSuccess) {
+        this.onFinalizeSuccess = onFinalizeSuccess;
     }
 
     public int getPositionForFilename(String filename) {
@@ -132,11 +148,19 @@ public class SamagraListAdapter extends RecyclerView.Adapter<SamagraListAdapter.
     }
 
     private static ScenarioRow buildScenarioRow(String filename, List<SamagraListModel.Scenario> group) {
-        boolean anyUsed = false;
+        SamagraListModel.Scenario used = null;
+        for (SamagraListModel.Scenario scenario : group) {
+            if ("used".equalsIgnoreCase(scenario.getTaskStatus())) {
+                used = scenario;
+                break;
+            }
+        }
+        SamagraListModel.Scenario primary = used != null ? used : group.get(0);
+        String status = used != null ? "used" : (isEmpty(primary.getFinalizeStatus()) ? "Pending" : primary.getFinalizeStatus().trim());
+
         LinkedHashMap<String, LinkedHashSet<String>> devicesByTaskName = new LinkedHashMap<>();
         for (SamagraListModel.Scenario scenario : group) {
             if (!"used".equalsIgnoreCase(scenario.getTaskStatus())) continue;
-            anyUsed = true;
             String taskName = isRealTaskName(scenario.getTaskUpdatedName(), filename)
                     ? scenario.getTaskUpdatedName().trim()
                     : "Unnamed Task";
@@ -145,19 +169,12 @@ public class SamagraListAdapter extends RecyclerView.Adapter<SamagraListAdapter.
                 devices.addAll(scenario.getDeviceNumbers());
             }
         }
-
         List<TaskUsage> tasks = new ArrayList<>();
         for (Map.Entry<String, LinkedHashSet<String>> taskEntry : devicesByTaskName.entrySet()) {
             tasks.add(new TaskUsage(taskEntry.getKey(), new ArrayList<>(taskEntry.getValue())));
         }
-        String status;
-        if (anyUsed) {
-            status = "used";
-        } else {
-            String finalizeStatus = group.get(0).getFinalizeStatus();
-            status = isEmpty(finalizeStatus) ? "Pending" : finalizeStatus.trim();
-        }
-        return new ScenarioRow(filename, status, tasks);
+
+        return new ScenarioRow(filename, status, primary.getTaskUpdatedName(), primary.getFinalizeStatus(), tasks);
     }
 
     private static boolean isRealTaskName(String taskName, String filename) {
@@ -285,15 +302,30 @@ public class SamagraListAdapter extends RecyclerView.Adapter<SamagraListAdapter.
             binding.fileNameTv.setText(safe(item.filename));
             binding.taskStatusTv.setText(capitalize(safe(item.status)));
             binding.taskStatusTv.setTextColor(statusTextColor(item.status));
+            binding.taskUpdatedNameTv.setText(item.taskUpdatedName);
+            binding.finalizeStatusTv.setText(item.finalizeStatus);
 
             boolean isHighlighted = !isEmpty(highlightFilename) && highlightFilename.equalsIgnoreCase(item.filename);
-            binding.finalizeIconIv.setVisibility(isHighlighted ? View.VISIBLE : View.GONE);
             binding.getRoot().setStrokeColor(context.getResources().getColor(isHighlighted ? R.color.green : R.color.nav_divider));
 
-            binding.detailsContainer.setVisibility(expanded ? View.VISIBLE : View.GONE);
+            boolean isEditMode = Mode != null && Mode.equalsIgnoreCase("Edit");
+            binding.taskRowsSectionContainer.setVisibility(expanded && isEditMode ? View.VISIBLE : View.GONE);
+            binding.detailsContainer.setVisibility(expanded && !isEditMode ? View.VISIBLE : View.GONE);
             binding.expandIcon.setImageResource(expanded ? R.drawable.down_arrow : R.drawable.right_arrow);
 
-            if (expanded) {bindTaskRows(item.tasks);}
+            if (expanded && Mode != null && Mode.equalsIgnoreCase("View") && orumanet != null) {
+                binding.detailApplicationIdTv.setText(applicationId);
+                binding.detailFeederIdTv.setText(orumanet.getFeederId());
+                binding.detailPoleNoTv.setText(orumanet.getPoleNo());
+                binding.detailLocationXTv.setText(String.valueOf(orumanet.getLocationX()));
+                binding.detailLocationYTv.setText(String.valueOf(orumanet.getLocationY()));
+                binding.detailConsumerDemandTv.setText(String.valueOf(orumanet.getConsumerDemand()));
+                binding.detailDtrIdTv.setText(orumanet.getDtrId());
+            }
+
+            if (expanded && Mode != null && Mode.equalsIgnoreCase("Edit")) {
+                bindTaskRows(item.tasks, item.filename);
+            }
 
             binding.foldedLayout.setOnClickListener(v -> {
                 if (expandedPositions.contains(position)) {
@@ -304,13 +336,19 @@ public class SamagraListAdapter extends RecyclerView.Adapter<SamagraListAdapter.
                 notifyItemChanged(position);
             });
 
-            if (Mode != null && Mode.equalsIgnoreCase("Edit")) {
+            if (isHighlighted) {
+                binding.roleBtn.setText("Finalize");
+            } else if (Mode != null && Mode.equalsIgnoreCase("Edit")) {
                 binding.roleBtn.setText("Edit");
             } else {
                 binding.roleBtn.setText("View");
             }
 
             binding.roleBtn.setOnClickListener(v -> {
+                if (isHighlighted) {
+                    finalizeSXST(item);
+                    return;
+                }
                 if (item.filename == null || item.filename.trim().isEmpty()) {
                     return;
                 }
@@ -324,6 +362,13 @@ public class SamagraListAdapter extends RecyclerView.Adapter<SamagraListAdapter.
                 intent.putExtra("FileName", item.filename);
                 intent.putExtra("location_x", X);
                 intent.putExtra("location_y", Y);
+                if (orumanet != null) {
+                    intent.putExtra("application_id", orumanet.getApplicationId());
+                    intent.putExtra("feeder_id", orumanet.getFeederId());
+                    intent.putExtra("dtr_id", orumanet.getDtrId());
+                    intent.putExtra("pole_no", orumanet.getPoleNo());
+                    intent.putExtra("consumer_demand", String.valueOf(orumanet.getConsumerDemand()));
+                }
                 context.startActivity(intent);
             });
 
@@ -332,7 +377,7 @@ public class SamagraListAdapter extends RecyclerView.Adapter<SamagraListAdapter.
             binding.deleteBtn.setOnClickListener(v -> confirmDelete(item, binding));
         }
 
-        private void bindTaskRows(List<TaskUsage> tasks) {
+        private void bindTaskRows(List<TaskUsage> tasks, String filename) {
             binding.taskRowsContainer.removeAllViews();
 
             if (tasks.isEmpty()) {
@@ -346,19 +391,13 @@ public class SamagraListAdapter extends RecyclerView.Adapter<SamagraListAdapter.
                 ItemTaskUsageRowBinding rowBinding = ItemTaskUsageRowBinding.inflate(inflater, binding.taskRowsContainer, false);
                 rowBinding.taskNameRowTv.setText(task.taskName);
                 rowBinding.usageBadgeTv.setText(context.getString(R.string.task_usage_count, task.deviceNumbers.size()));
-                rowBinding.usageBadgeTv.setOnClickListener(v -> showDeviceListDialog(task));
-
-                rowBinding.structureBtn.setOnClickListener(v -> getStructureList(task.taskName));
-                rowBinding.materialBtn.setOnClickListener(v ->
-                        Snackbar.make(binding.getRoot(),  " - Material", Snackbar.LENGTH_SHORT).show());
-                rowBinding.labourBtn.setOnClickListener(v ->
-                        Snackbar.make(binding.getRoot(), " - Labour", Snackbar.LENGTH_SHORT).show());
+                rowBinding.usageBadgeTv.setOnClickListener(v -> showDeviceListDialog(task, filename));
 
                 binding.taskRowsContainer.addView(rowBinding.getRoot());
             }
         }
 
-        private void showDeviceListDialog(TaskUsage task) {
+        private void showDeviceListDialog(TaskUsage task, String filename) {
             DialogTaskDevicesBinding dialogBinding = DialogTaskDevicesBinding.inflate(LayoutInflater.from(context));
             dialogBinding.taskDevicesTitleTv.setText(task.taskName);
 
@@ -369,14 +408,16 @@ public class SamagraListAdapter extends RecyclerView.Adapter<SamagraListAdapter.
                 emptyTv.setTextSize(12);
                 dialogBinding.deviceListContainer.addView(emptyTv);
             } else {
+                LayoutInflater inflater = LayoutInflater.from(context);
                 for (String device : task.deviceNumbers) {
-                    TextView deviceTv = new TextView(context);
-                    deviceTv.setText("• " + device);
-                    deviceTv.setTextColor(Color.parseColor("#1F2733"));
-                    deviceTv.setTextSize(12);
-                    deviceTv.setTypeface(deviceTv.getTypeface(), Typeface.BOLD);
-                    deviceTv.setPadding(0, 8, 0, 8);
-                    dialogBinding.deviceListContainer.addView(deviceTv);
+                    ItemDeviceRowBinding deviceRowBinding = ItemDeviceRowBinding.inflate(inflater, dialogBinding.deviceListContainer, false);
+                    deviceRowBinding.deviceNameTv.setText(device);
+                    deviceRowBinding.structureBtn.setOnClickListener(v -> getStructureList(task.taskName, deviceRowBinding, filename));
+                    deviceRowBinding.materialBtn.setOnClickListener(v ->
+                            Snackbar.make(dialogBinding.getRoot(), device + " - Material", Snackbar.LENGTH_SHORT).show());
+                    deviceRowBinding.labourBtn.setOnClickListener(v ->
+                            Snackbar.make(dialogBinding.getRoot(), device + " - Labour", Snackbar.LENGTH_SHORT).show());
+                    dialogBinding.deviceListContainer.addView(deviceRowBinding.getRoot());
                 }
             }
 
@@ -391,7 +432,7 @@ public class SamagraListAdapter extends RecyclerView.Adapter<SamagraListAdapter.
             dialog.show();
         }
 
-        private void getStructureList(String taskName) {
+        private void getStructureList(String taskName, ItemDeviceRowBinding deviceRowBinding, String filename) {
             JsonObject jsonObject = new JsonObject();
             jsonObject.addProperty("type", "structure");
             jsonObject.addProperty("task_id", prefManager.getStructureTaskId());
@@ -403,7 +444,7 @@ public class SamagraListAdapter extends RecyclerView.Adapter<SamagraListAdapter.
                         Snackbar.make(binding.getRoot(), context.getString(R.string.error_msg), Snackbar.LENGTH_SHORT).show();
                         return;
                     }
-                    structureDialog(taskName, response.body().getOutput());
+                    structureDialog(taskName, response.body().getOutput(), deviceRowBinding, filename);
                 }
 
                 @Override
@@ -413,7 +454,7 @@ public class SamagraListAdapter extends RecyclerView.Adapter<SamagraListAdapter.
             });
         }
         @SuppressLint("SetTextI18n")
-        private void structureDialog(String taskName, List<StructureListModel.Structure> structures) {
+        private void structureDialog(String taskName, List<StructureListModel.Structure> structures, ItemDeviceRowBinding deviceRowBinding, String filename) {
             DialogStructureListBinding dialogBinding = DialogStructureListBinding.inflate(LayoutInflater.from(context));
             dialogBinding.structureDialogTaskNameTv.setText(taskName);
             dialogBinding.structureCountTv.setText(structures.size() + " structures found");
@@ -446,6 +487,11 @@ public class SamagraListAdapter extends RecyclerView.Adapter<SamagraListAdapter.
                 }
             });
 
+            dialogBinding.structureSearchEdt.setOnClickListener(v -> {
+                boolean isOpen = dialogBinding.structureDropdownContainer.getVisibility() == View.VISIBLE;
+                dialogBinding.structureDropdownContainer.setVisibility(isOpen ? View.GONE : View.VISIBLE);
+            });
+
             AlertDialog dialog = new AlertDialog.Builder(context)
                     .setView(dialogBinding.getRoot())
                     .setCancelable(true)
@@ -455,18 +501,23 @@ public class SamagraListAdapter extends RecyclerView.Adapter<SamagraListAdapter.
             }
             dialogBinding.closeStructureDialogIcon.setOnClickListener(v -> dialog.dismiss());
             dialogBinding.cancelStructureBtn.setOnClickListener(v -> dialog.dismiss());
-            dialogBinding.okStructureBtn.setOnClickListener(v -> saveStructures(structureAdapter.getSelectedStructures(), dialog));
+            dialogBinding.okStructureBtn.setOnClickListener(v -> saveStructures(structureAdapter.getSelectedStructures(), dialog, deviceRowBinding, filename));
             dialog.show();
+
+            loadSavedStructures(dialogBinding, deviceRowBinding.deviceNameTv.getText().toString(), filename);
         }
 
-        private void saveStructures(List<StructureListModel.Structure> selectedStructures, AlertDialog dialog) {
+        private void saveStructures(List<StructureListModel.Structure> selectedStructures, AlertDialog dialog, ItemDeviceRowBinding deviceRowBinding, String filename) {
             if (selectedStructures.isEmpty()) {
                 Snackbar.make(binding.getRoot(), "Select at least one structure", Snackbar.LENGTH_SHORT).show();
                 return;
             }
 
+            String device = deviceRowBinding.deviceNameTv.getText().toString();
             JsonObject jsonObject = new JsonObject();
             jsonObject.addProperty("taskid", prefManager.getStructureTaskId());
+            jsonObject.addProperty("devicenumber", device);
+            jsonObject.addProperty("filename", filename);
             JsonArray structuresArray = new JsonArray();
             for (StructureListModel.Structure s : selectedStructures) {
                 JsonObject structureJson = new JsonObject();
@@ -492,6 +543,58 @@ public class SamagraListAdapter extends RecyclerView.Adapter<SamagraListAdapter.
 
                 @Override
                 public void onFailure(@NonNull Call<SaveStructureModel> call, @NonNull Throwable t) {
+                    Snackbar.make(binding.getRoot(), context.getString(R.string.error_msg), Snackbar.LENGTH_SHORT).show();
+                }
+            });
+        }
+
+        @SuppressLint("SetTextI18n")
+        private void loadSavedStructures(DialogStructureListBinding dialogBinding, String device, String filename) {
+            ApiInterface apiInterface = RetrofitClient.getClient(context).create(ApiInterface.class);
+            apiInterface.getTaskStructure(prefManager.getStructureTaskId(), device, filename).enqueue(new Callback<GetTaskStructureModel>() {
+                @Override
+                public void onResponse(@NonNull Call<GetTaskStructureModel> call, @NonNull Response<GetTaskStructureModel> response) {
+                    if (response.code() != 200 || response.body() == null || response.body().getData() == null || response.body().getData().isEmpty()) {
+                        return;
+                    }
+                    dialogBinding.savedStructuresBadgeTv.setText(String.valueOf(response.body().getTotalRecords()));
+                    dialogBinding.savedStructuresRecyclerView.setLayoutManager(new LinearLayoutManager(context));
+                    dialogBinding.savedStructuresRecyclerView.setAdapter(new SavedStructureAdapter(response.body().getData()));
+                    dialogBinding.savedStructuresSection.setVisibility(View.VISIBLE);
+                }
+
+                @Override
+                public void onFailure(@NonNull Call<GetTaskStructureModel> call, @NonNull Throwable t) {
+                }
+            });
+        }
+
+        private void finalizeSXST(ScenarioRow item) {
+            JsonObject jsonObject = new JsonObject();
+            jsonObject.addProperty("application_id", applicationId);
+            jsonObject.addProperty("filename", item.filename);
+            jsonObject.addProperty("finalize_status", "Done");
+            jsonObject.addProperty("network_id", orumanet != null ? orumanet.getFeederId() : "");
+            jsonObject.addProperty("user_id", prefManager.getUserType());
+            ApiInterface apiInterface = RetrofitClient.getClient(context).create(ApiInterface.class);
+            apiInterface.finalizeSXST(jsonObject).enqueue(new Callback<FinalizeSXSTModel>() {
+                @Override
+                public void onResponse(@NonNull Call<FinalizeSXSTModel> call, @NonNull Response<FinalizeSXSTModel> response) {
+                    if (response.code() == 200 && response.body() != null && response.body().getOutput() != null
+                            && Boolean.TRUE.equals(response.body().getOutput().getSuccess())) {
+                        showSuccessPopup("Finalize status updated to 'Done'");
+                        if (onFinalizeSuccess != null) {
+                            onFinalizeSuccess.run();
+                        }
+                    } else if (response.code() == 400 && response.body() != null && response.body().getOutput() != null) {
+                        Snackbar.make(binding.getRoot(), "You have already finalized for this Work id", Snackbar.LENGTH_SHORT).show();
+                    } else {
+                        Snackbar.make(binding.getRoot(), response.message() + " - " + response.code(), Snackbar.LENGTH_SHORT).show();
+                    }
+                }
+
+                @Override
+                public void onFailure(@NonNull Call<FinalizeSXSTModel> call, @NonNull Throwable t) {
                     Snackbar.make(binding.getRoot(), context.getString(R.string.error_msg), Snackbar.LENGTH_SHORT).show();
                 }
             });

@@ -65,8 +65,9 @@ public class UnbalanceFragment extends Fragment {
     private String currentDeviceType;
 
     private ProgressBarLayout progressBarLayout;
+    private boolean readOnly;
 
-    public UnbalanceFragment(Context context, UnbalanceMoreInfoDialog dialog, String networkId, String voltage, String deviceNumber, String deviceType) {
+    public UnbalanceFragment(Context context, UnbalanceMoreInfoDialog dialog, String networkId, String voltage, String deviceNumber, String deviceType, boolean readOnly) {
         this.mainContext = context;
         this.dialog = dialog;
         this.sectionCallBack = dialog;
@@ -75,6 +76,7 @@ public class UnbalanceFragment extends Fragment {
         this.deviceNumber = deviceNumber;
         this.deviceType = deviceType;
         this.currentDeviceType = deviceType;
+        this.readOnly = readOnly;
     }
 
     @Override
@@ -98,7 +100,7 @@ public class UnbalanceFragment extends Fragment {
         binding.unbalanceInfoLayout.setVisibility(View.VISIBLE);
         binding.nodeInfoLayout.setVisibility(View.GONE);
 
-        if (prefManager.getEditMode().equalsIgnoreCase("SXST")||prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
+        if (!readOnly && (prefManager.getEditMode().equalsIgnoreCase("SXST")||prefManager.getEditMode().equalsIgnoreCase("NSC_SXST"))) {
             binding.headerLayout.setVisibility(View.GONE);
             binding.sectionTv.setVisibility(View.GONE);
             binding.phase.setVisibility(View.GONE);
