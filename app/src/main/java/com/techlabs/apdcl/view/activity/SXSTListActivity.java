@@ -9,8 +9,10 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.provider.OpenableColumns;
 import android.util.Log;
+import android.view.GestureDetector;
 import android.view.Menu;
 import android.view.MenuItem;
+import android.view.MotionEvent;
 import android.view.View;
 import android.widget.Button;
 import android.widget.ImageView;
@@ -25,6 +27,7 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.SearchView;
 import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
 
 import com.google.android.material.snackbar.Snackbar;
@@ -107,9 +110,7 @@ public class SXSTListActivity extends AppCompatActivity implements SwipeRefreshL
 
         prefManager = new PrefManager(getApplicationContext());
         showSamagraList = getIntent().getBooleanExtra("ShowScenarioList", false);
-        boolean isEditOrView = "Edit".equalsIgnoreCase(getIntent().getStringExtra("Mode"))
-                || "View".equalsIgnoreCase(getIntent().getStringExtra("Mode"));
-        showOurmanetList = !isEditOrView;
+        showOurmanetList = false;
 
         setSupportActionBar(binding.toolbar);
         binding.toolbar.setNavigationIcon(null);
@@ -117,7 +118,7 @@ public class SXSTListActivity extends AppCompatActivity implements SwipeRefreshL
         if (showSamagraList) {
             binding.emptyView.setText("No saved scenarios found");
         }
-        if (showSamagraList && isEditOrView) {
+        if (showSamagraList) {
             binding.scenarioTabLayout.setVisibility(View.VISIBLE);
             binding.scenarioTabLayout.addTab(binding.scenarioTabLayout.newTab().setText("Samagra List"));
             binding.scenarioTabLayout.addTab(binding.scenarioTabLayout.newTab().setText("Orumanet List"));
@@ -137,6 +138,7 @@ public class SXSTListActivity extends AppCompatActivity implements SwipeRefreshL
                 public void onTabReselected(TabLayout.Tab tab) {
                 }
             });
+            setupTabSwipeGesture();
         } else {
             binding.scenarioTabLayout.setVisibility(View.GONE);
         }
@@ -175,6 +177,38 @@ public class SXSTListActivity extends AppCompatActivity implements SwipeRefreshL
         } else {
             showError(getString(R.string.no_internet_connection));
         }
+    }
+
+    private void setupTabSwipeGesture() {
+        GestureDetector gestureDetector = new GestureDetector(this, new GestureDetector.SimpleOnGestureListener() {
+            @Override
+            public boolean onFling(MotionEvent e1, MotionEvent e2, float velocityX, float velocityY) {
+                if (e1 == null) return false;
+                float diffX = e2.getX() - e1.getX();
+                float diffY = e2.getY() - e1.getY();
+                if (Math.abs(diffX) > Math.abs(diffY) && Math.abs(diffX) > 80 && Math.abs(velocityX) > 200) {
+                    int currentTab = binding.scenarioTabLayout.getSelectedTabPosition();
+                    int tabCount = binding.scenarioTabLayout.getTabCount();
+                    int targetTab = diffX < 0 ? currentTab + 1 : currentTab - 1;
+                    if (targetTab >= 0 && targetTab < tabCount) {
+                        TabLayout.Tab tab = binding.scenarioTabLayout.getTabAt(targetTab);
+                        if (tab != null) {
+                            tab.select();
+                            return true;
+                        }
+                    }
+                }
+                return false;
+            }
+        });
+
+        binding.recyclerView.addOnItemTouchListener(new RecyclerView.SimpleOnItemTouchListener() {
+            @Override
+            public boolean onInterceptTouchEvent(@NonNull RecyclerView rv, @NonNull MotionEvent e) {
+                gestureDetector.onTouchEvent(e);
+                return false;
+            }
+        });
     }
 
     private void fetchList() {
@@ -275,6 +309,7 @@ public class SXSTListActivity extends AppCompatActivity implements SwipeRefreshL
                     if (output != null && data != null && !data.isEmpty()) {
                         String highlightFilename = intent.getStringExtra("HighlightFileName");
                         samagraListAdapter = new SamagraListAdapter(SXSTListActivity.this, output, intent.getStringExtra("Mode"),intent.getStringExtra("location_x"),intent.getStringExtra("location_y"), highlightFilename);
+                        samagraListAdapter.setOnFinalizeSuccess(SXSTListActivity.this::fetchList);
                         binding.recyclerView.setLayoutManager(new LinearLayoutManager(SXSTListActivity.this));
                         binding.recyclerView.setHasFixedSize(true);
                         binding.recyclerView.setAdapter(samagraListAdapter);

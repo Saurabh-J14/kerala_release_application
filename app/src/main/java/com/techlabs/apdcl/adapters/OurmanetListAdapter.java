@@ -188,6 +188,13 @@ public class OurmanetListAdapter extends RecyclerView.Adapter<OurmanetListAdapte
                 intent.putExtra("FileName", item.getFilename());
                 intent.putExtra("location_x", X);
                 intent.putExtra("location_y", Y);
+                if (orumanet != null) {
+                    intent.putExtra("application_id", orumanet.getApplicationId());
+                    intent.putExtra("feeder_id", orumanet.getFeederId());
+                    intent.putExtra("dtr_id", orumanet.getDtrId());
+                    intent.putExtra("pole_no", orumanet.getPoleNo());
+                    intent.putExtra("consumer_demand", String.valueOf(orumanet.getConsumerDemand()));
+                }
                 context.startActivity(intent);
             });
 

@@ -71,6 +71,7 @@ public class SamagraListAdapter extends RecyclerView.Adapter<SamagraListAdapter.
     private final String applicationId;
     private final String highlightFilename;
     private final SamagraListModel.Orumanet orumanet;
+    private Runnable onFinalizeSuccess;
 
     private static class ScenarioRow {
         final String filename;
@@ -115,6 +116,10 @@ public class SamagraListAdapter extends RecyclerView.Adapter<SamagraListAdapter.
 
         List<SamagraListModel.Orumanet> orumanetList = output.getOrumanet();
         this.orumanet = (orumanetList != null && !orumanetList.isEmpty()) ? orumanetList.get(0) : null;
+    }
+
+    public void setOnFinalizeSuccess(Runnable onFinalizeSuccess) {
+        this.onFinalizeSuccess = onFinalizeSuccess;
     }
 
     public int getPositionForFilename(String filename) {
@@ -301,7 +306,6 @@ public class SamagraListAdapter extends RecyclerView.Adapter<SamagraListAdapter.
             binding.finalizeStatusTv.setText(item.finalizeStatus);
 
             boolean isHighlighted = !isEmpty(highlightFilename) && highlightFilename.equalsIgnoreCase(item.filename);
-            binding.finalizeIconIv.setVisibility(isHighlighted ? View.VISIBLE : View.GONE);
             binding.getRoot().setStrokeColor(context.getResources().getColor(isHighlighted ? R.color.green : R.color.nav_divider));
 
             boolean isEditMode = Mode != null && Mode.equalsIgnoreCase("Edit");
@@ -358,6 +362,13 @@ public class SamagraListAdapter extends RecyclerView.Adapter<SamagraListAdapter.
                 intent.putExtra("FileName", item.filename);
                 intent.putExtra("location_x", X);
                 intent.putExtra("location_y", Y);
+                if (orumanet != null) {
+                    intent.putExtra("application_id", orumanet.getApplicationId());
+                    intent.putExtra("feeder_id", orumanet.getFeederId());
+                    intent.putExtra("dtr_id", orumanet.getDtrId());
+                    intent.putExtra("pole_no", orumanet.getPoleNo());
+                    intent.putExtra("consumer_demand", String.valueOf(orumanet.getConsumerDemand()));
+                }
                 context.startActivity(intent);
             });
 
@@ -572,6 +583,11 @@ public class SamagraListAdapter extends RecyclerView.Adapter<SamagraListAdapter.
                     if (response.code() == 200 && response.body() != null && response.body().getOutput() != null
                             && Boolean.TRUE.equals(response.body().getOutput().getSuccess())) {
                         showSuccessPopup("Finalize status updated to 'Done'");
+                        if (onFinalizeSuccess != null) {
+                            onFinalizeSuccess.run();
+                        }
+                    } else if (response.code() == 400 && response.body() != null && response.body().getOutput() != null) {
+                        Snackbar.make(binding.getRoot(), "You have already finalized for this Work id", Snackbar.LENGTH_SHORT).show();
                     } else {
                         Snackbar.make(binding.getRoot(), response.message() + " - " + response.code(), Snackbar.LENGTH_SHORT).show();
                     }

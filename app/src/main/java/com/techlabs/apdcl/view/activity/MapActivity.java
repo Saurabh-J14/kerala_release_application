@@ -1538,9 +1538,9 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
             feederId = intent.getStringExtra("feeder_id");
             dtrId = intent.getStringExtra("dtr_id");
             poleNo = intent.getStringExtra("pole_no");
-            String consumerID = intent.getStringExtra("consumerID");
-           locationX = intent.getStringExtra("location_x");
-           locationY = intent.getStringExtra("location_y");
+            consumerID = intent.getStringExtra("consumerID");
+            locationX = intent.getStringExtra("location_x");
+            locationY = intent.getStringExtra("location_y");
             consumerDemand = intent.getStringExtra("consumer_demand");
             applicationId = intent.getStringExtra("application_id");
             prefManager.setIsAugmentationSXST(false);
@@ -4021,9 +4021,9 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                             feasibilityBinding.nodeId.setText(data.getNodeID() != null ? data.getNodeID() : "");
                             feasibilityBinding.feasibility.setText(data.getFeasibility() != null ? data.getFeasibility() : "");
                             boolean isFeasibilityYes = "Yes".equalsIgnoreCase(data.getFeasibility());
-                            /*feasibilityBinding.augmentationYesBtn.setEnabled(!"Yes".equalsIgnoreCase(data.getFeasibility()));
+                            feasibilityBinding.augmentationYesBtn.setEnabled(!"Yes".equalsIgnoreCase(data.getFeasibility()));
                             feasibilityBinding.augmentationYesBtn.setAlpha("Yes".equalsIgnoreCase(data.getFeasibility()) ? 0.5f : 1f);
-                            feasibilityBinding.augmentationYesBtn.getBackground().mutate().setTint("Yes".equalsIgnoreCase(data.getFeasibility()) ? Color.parseColor("#B0B0B0") : getColor(R.color.blue));*/
+                            feasibilityBinding.augmentationYesBtn.getBackground().mutate().setTint("Yes".equalsIgnoreCase(data.getFeasibility()) ? Color.parseColor("#B0B0B0") : getColor(R.color.blue));
                             feasibilityBinding.vr.setText(data.getBeforePercentageVR() != null ? data.getBeforePercentageVR() : "");
                             feasibilityBinding.vrR.setText(data.getAfterPercentageVR() != null ? data.getAfterPercentageVR() : "");
                             feasibilityBinding.dtLoading.setText(data.getBeforeDTLoading() != null ? data.getBeforeDTLoading() : "");
@@ -4040,6 +4040,9 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                             feasibilityBinding.augmentationYesBtn.setOnClickListener(v -> {
                                 dialog.dismiss();
                                 binding.map.getOverlays().clear();
+                                binding.map.getOverlays().add(new MapEventsOverlay(MapActivity.this, MapActivity.this));
+                                /*binding.map.setTileSource(binding.map.getTileProvider().getTileSource());
+                                binding.map.getTileProvider().clearTileCache();*/
                                 binding.map.invalidate();
                                 ResponseDataUtils.NetworkList.clear();
                                 resetMapOverlayState();
@@ -4053,7 +4056,8 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                                 prefManager.setIsAugmentationSXST(false);
                                 Intent scenarioListIntent = new Intent(MapActivity.this, SXSTListActivity.class);
                                 scenarioListIntent.putExtra("ShowScenarioList", true);
-                                scenarioListIntent.putExtra("Mode", Mode);
+                                String scenarioListMode = "Load".equalsIgnoreCase(Mode) ? "View" : ("LoadEdit".equalsIgnoreCase(Mode) ? "Edit" : Mode);
+                                scenarioListIntent.putExtra("Mode", scenarioListMode);
                                 scenarioListIntent.putExtra("application_id", applicationId);
                                 scenarioListIntent.putExtra("location_x", locationX);
                                 scenarioListIntent.putExtra("location_y", locationY);
@@ -16637,6 +16641,9 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                 if ("SUCCESS".equalsIgnoreCase(currentState)) {
                     Log.d("PollingData", "SUCCESS: ");
                     getNetworks(sxstStausModel.getResult().getWorkid(), sxstStausModel.getResult().getFilename(), prefManager.getUserType(), "sxst");
+                } else if ("FAILED".equalsIgnoreCase(currentState)) {
+                    progressBarLayout.setVisibility(GONE);
+                    Snackbar.make(binding.getRoot(), "SXST creation failed", Snackbar.LENGTH_SHORT).show();
                 } else {
                     Log.d("onDataReceived: ", currentState != null ? currentState : "UNKNOWN");
                 }
@@ -16651,12 +16658,13 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
 
             @Override
             public void onError(String errorMessage) {
+                progressBarLayout.setVisibility(GONE);
                 Snackbar.make(binding.getRoot(), "Error: " + errorMessage, Snackbar.LENGTH_SHORT).show();
             }
 
             @Override
             public void onPollingStopped() {
-                Snackbar.make(binding.getRoot(), "Data Sync Completed", Snackbar.LENGTH_SHORT).show();
+                progressBarLayout.setVisibility(GONE);
 
             }
 
