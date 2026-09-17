@@ -309,7 +309,7 @@ public class SamagraListAdapter extends RecyclerView.Adapter<SamagraListAdapter.
             binding.detailsContainer.setVisibility(expanded && !isEditMode ? View.VISIBLE : View.GONE);
             binding.expandIcon.setImageResource(expanded ? R.drawable.down_arrow : R.drawable.right_arrow);
 
-            if (expanded && Mode != null && Mode.equalsIgnoreCase("Edit") && orumanet != null) {
+            if (expanded && Mode != null && Mode.equalsIgnoreCase("View") && orumanet != null) {
                 binding.detailApplicationIdTv.setText(applicationId);
                 binding.detailFeederIdTv.setText(orumanet.getFeederId());
                 binding.detailPoleNoTv.setText(orumanet.getPoleNo());

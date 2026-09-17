@@ -1554,7 +1554,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                 scenarioListIntent.putExtra("location_y", locationY);
                 startActivity(scenarioListIntent);
             } else {
-                createSxStDialog = new CreateSxStDialog(MapActivity.this, applicationId, feederId, dtrId, poleNo, locationX, locationY, consumerDemand,consumerID);
+                createSxStDialog = new CreateSxStDialog(MapActivity.this, applicationId, feederId, dtrId, poleNo, locationX, locationY, consumerDemand,consumerID,false);
                 createSxStDialog.show();
             }
         } else if ("Load".equalsIgnoreCase(Mode) || "LoadEdit".equalsIgnoreCase(Mode)) {
@@ -1570,9 +1570,13 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
             if (!TextUtils.isEmpty(intent.getStringExtra("WorkId")) && !TextUtils.isEmpty(intent.getStringExtra("FileName"))) {
                 applicationId = intent.getStringExtra("WorkId");
                 sxstFileName = intent.getStringExtra("FileName");
+                feederId = intent.getStringExtra("feeder_id");
+                dtrId = intent.getStringExtra("dtr_id");
+                poleNo = intent.getStringExtra("pole_no");
                 locationX = intent.getStringExtra("location_x");
                 locationY = intent.getStringExtra("location_y");
-                String consumerID = intent.getStringExtra("consumerID");
+                consumerDemand = intent.getStringExtra("consumer_demand");
+                consumerID = intent.getStringExtra("consumerID");
                 if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(MapActivity.this)) {
                     getNetworks(intent.getStringExtra("WorkId"), intent.getStringExtra("FileName"), prefManager.getUserType(), "sxst");
                 } else {
@@ -4017,9 +4021,9 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                             feasibilityBinding.nodeId.setText(data.getNodeID() != null ? data.getNodeID() : "");
                             feasibilityBinding.feasibility.setText(data.getFeasibility() != null ? data.getFeasibility() : "");
                             boolean isFeasibilityYes = "Yes".equalsIgnoreCase(data.getFeasibility());
-                            feasibilityBinding.augmentationYesBtn.setEnabled(!"Yes".equalsIgnoreCase(data.getFeasibility()));
+                            /*feasibilityBinding.augmentationYesBtn.setEnabled(!"Yes".equalsIgnoreCase(data.getFeasibility()));
                             feasibilityBinding.augmentationYesBtn.setAlpha("Yes".equalsIgnoreCase(data.getFeasibility()) ? 0.5f : 1f);
-                            feasibilityBinding.augmentationYesBtn.getBackground().mutate().setTint("Yes".equalsIgnoreCase(data.getFeasibility()) ? Color.parseColor("#B0B0B0") : getColor(R.color.blue));
+                            feasibilityBinding.augmentationYesBtn.getBackground().mutate().setTint("Yes".equalsIgnoreCase(data.getFeasibility()) ? Color.parseColor("#B0B0B0") : getColor(R.color.blue));*/
                             feasibilityBinding.vr.setText(data.getBeforePercentageVR() != null ? data.getBeforePercentageVR() : "");
                             feasibilityBinding.vrR.setText(data.getAfterPercentageVR() != null ? data.getAfterPercentageVR() : "");
                             feasibilityBinding.dtLoading.setText(data.getBeforeDTLoading() != null ? data.getBeforeDTLoading() : "");
@@ -4038,6 +4042,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                                 binding.map.getOverlays().clear();
                                 binding.map.invalidate();
                                 ResponseDataUtils.NetworkList.clear();
+                                resetMapOverlayState();
                                 prefManager.setIsAugmentationSXST(true);
                                 createSxStDialog = new CreateSxStDialog(MapActivity.this, applicationId, feederId, dtrId, poleNo, locationX, locationY, consumerDemand, consumerID, true);
                                 createSxStDialog.show();
@@ -4234,6 +4239,52 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                 dialog.show();
             });
         }).start();
+    }
+
+    private void resetMapOverlayState() {
+        CableKml = null;
+        cableOverlay = null;
+        overheadKml = null;
+        overheadOverlay = null;
+        unBalancedKml = null;
+        unBalancedOverLay = null;
+        sectionKml = null;
+        sectionOverLay = null;
+        bussKml = null;
+        bussOverLay = null;
+        sectionalizerKml = null;
+        sectionalizerOverlay = null;
+        BreakerKml = null;
+        CircuitBreakerOverLay = null;
+        SwitchKml = null;
+        SwitchOverLay = null;
+        FuseKml = null;
+        FuseOverLay = null;
+        TwoWindingTransformerKml = null;
+        TwoWindingTransferOverLay = null;
+        ShuntCapacitorKml = null;
+        ShuntCapacitorOverLay = null;
+        SpotloadKml = null;
+        SpotLoadOverLay = null;
+        RecloserKml = null;
+        ReclosureOverLay = null;
+        PhotoVoltaicKml = null;
+        PhotoVoltaicOverLay = null;
+        BatteryKml = null;
+        BatteryOverLay = null;
+        WindKml = null;
+        WindOverLay = null;
+        ReactorKml = null;
+        ReactorOverLay = null;
+        NodeKml = null;
+        nodeOverLay = null;
+        intermediateNodeKml = null;
+        intermediateNodeOverLay = null;
+        sourceKml = null;
+        SourceOverLay = null;
+        sourcePoint = null;
+        isBounding = false;
+        isTopology = false;
     }
 
     private void AddDevices() {
@@ -16314,9 +16365,9 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
         private final String consumerID;
         private final boolean forceCreate;
 
-        public CreateSxStDialog(@NonNull Context context, String application_id, String feederID, String dtr_id, String pole_no, String location_x, String location_y, String consumer_demand, String consumerID) {
-            this(context, application_id, feederID, dtr_id, pole_no, location_x, location_y, consumer_demand, consumerID, false);
-        }
+//        public CreateSxStDialog(@NonNull Context context, String application_id, String feederID, String dtr_id, String pole_no, String location_x, String location_y, String consumer_demand, String consumerID) {
+//            this(context, application_id, feederID, dtr_id, pole_no, location_x, location_y, consumer_demand, consumerID, false);
+//        }
 
         public CreateSxStDialog(@NonNull Context context, String application_id, String feederID, String dtr_id, String pole_no, String location_x, String location_y, String consumer_demand, String consumerID, boolean forceCreate) {
             super(context);
@@ -16490,7 +16541,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
             if (text != null && !text.trim().isEmpty()) {
                 return text;
             }
-            return "unDefined";
+            return "Undefined";
         }
 
         private String generateFileName(String applicationId) {

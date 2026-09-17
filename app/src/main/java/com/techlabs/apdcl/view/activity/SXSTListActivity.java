@@ -28,6 +28,7 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
 
 import com.google.android.material.snackbar.Snackbar;
+import com.google.android.material.tabs.TabLayout;
 import com.google.gson.JsonObject;
 import com.techlabs.apdcl.R;
 import com.techlabs.apdcl.Utils.FileUtil;
@@ -106,15 +107,38 @@ public class SXSTListActivity extends AppCompatActivity implements SwipeRefreshL
 
         prefManager = new PrefManager(getApplicationContext());
         showSamagraList = getIntent().getBooleanExtra("ShowScenarioList", false);
-        showOurmanetList = !"Edit".equalsIgnoreCase(getIntent().getStringExtra("Mode"))
-                && !"View".equalsIgnoreCase(getIntent().getStringExtra("Mode"));
+        boolean isEditOrView = "Edit".equalsIgnoreCase(getIntent().getStringExtra("Mode"))
+                || "View".equalsIgnoreCase(getIntent().getStringExtra("Mode"));
+        showOurmanetList = !isEditOrView;
 
         setSupportActionBar(binding.toolbar);
         binding.toolbar.setNavigationIcon(null);
-        binding.toolbar.setTitle(showSamagraList ? (showOurmanetList ? "Ourmanet List " : "Samagra List ") : "SXST Load");
-        binding.scenarioTabLayout.setVisibility(View.GONE);
+        binding.toolbar.setTitle(showSamagraList ? (showOurmanetList ? "Orumanet List " : "Samagra List ") : "SXST Load");
         if (showSamagraList) {
             binding.emptyView.setText("No saved scenarios found");
+        }
+        if (showSamagraList && isEditOrView) {
+            binding.scenarioTabLayout.setVisibility(View.VISIBLE);
+            binding.scenarioTabLayout.addTab(binding.scenarioTabLayout.newTab().setText("Samagra List"));
+            binding.scenarioTabLayout.addTab(binding.scenarioTabLayout.newTab().setText("Orumanet List"));
+            binding.scenarioTabLayout.addOnTabSelectedListener(new TabLayout.OnTabSelectedListener() {
+                @Override
+                public void onTabSelected(TabLayout.Tab tab) {
+                    showOurmanetList = tab.getPosition() == 1;
+                    binding.toolbar.setTitle(showOurmanetList ? "Orumanet List " : "Samagra List ");
+                    fetchList();
+                }
+
+                @Override
+                public void onTabUnselected(TabLayout.Tab tab) {
+                }
+
+                @Override
+                public void onTabReselected(TabLayout.Tab tab) {
+                }
+            });
+        } else {
+            binding.scenarioTabLayout.setVisibility(View.GONE);
         }
         binding.refreshLayout.setOnRefreshListener(this);
         binding.refreshLayout.setColorSchemeColors(ContextCompat.getColor(this, R.color.blue));
@@ -369,6 +393,13 @@ public class SXSTListActivity extends AppCompatActivity implements SwipeRefreshL
     @Override
     public void onRefresh() {
         fetchList();
+    }
+
+    @SuppressLint("GestureBackNavigation")
+    @Override
+    public void onBackPressed() {
+        super.onBackPressed();
+        finishAffinity();
     }
 
     @Override

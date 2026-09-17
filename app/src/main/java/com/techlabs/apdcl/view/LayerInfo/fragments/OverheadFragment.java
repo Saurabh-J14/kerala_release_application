@@ -93,6 +93,7 @@ public class OverheadFragment extends Fragment {
         progressBarLayout.startAnimation(200);
         progressBarLayout.setVisibility(View.GONE);
 
+        binding.headerTitle.setText("Overhead");
         binding.cableInfoLayout.setVisibility(View.GONE);
         binding.overheadInfoLayout.setVisibility(View.VISIBLE);
         binding.btnLayout.setBackground(mainContext.getDrawable(R.drawable.background_layout));

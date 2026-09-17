@@ -14,6 +14,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.google.android.material.snackbar.Snackbar;
 import com.google.gson.JsonObject;
 import com.techlabs.apdcl.R;
+import com.techlabs.apdcl.Utils.PrefManager;
 import com.techlabs.apdcl.databinding.ItemScenarioNetworkRowBinding;
 import com.techlabs.apdcl.models.DeleteSXSTModel;
 import com.techlabs.apdcl.models.sxst.OurmanetNetworkListModel;
@@ -38,6 +39,8 @@ public class OurmanetListAdapter extends RecyclerView.Adapter<OurmanetListAdapte
     private final String X;
     private final String Y;
     private final String applicationId;
+    private final OurmanetNetworkListModel.Orumanet orumanet;
+    private final PrefManager prefManager;
 
     private final List<OurmanetNetworkListModel.Scenario> scenarioItems;
     private final List<OurmanetNetworkListModel.Scenario> originalScenarioItems;
@@ -49,6 +52,8 @@ public class OurmanetListAdapter extends RecyclerView.Adapter<OurmanetListAdapte
         this.X = X;
         this.Y = Y;
         this.applicationId = output != null ? output.getApplicationId() : null;
+        this.orumanet = output != null && output.getOrumanet() != null && !output.getOrumanet().isEmpty() ? output.getOrumanet().get(0) : null;
+        this.prefManager = new PrefManager(context);
 
         this.scenarioItems = output != null && output.getScenario() != null ? new ArrayList<>(output.getScenario()) : new ArrayList<>();
         this.originalScenarioItems = new ArrayList<>(scenarioItems);
@@ -151,7 +156,15 @@ public class OurmanetListAdapter extends RecyclerView.Adapter<OurmanetListAdapte
             binding.expandIcon.setImageResource(expanded ? R.drawable.down_arrow : R.drawable.right_arrow);
 
             if (expanded) {
-                binding.scenarioTaskTypeTv.setText(item.getTaskType());
+                if (orumanet != null) {
+                    binding.scenarioApplicationIdTv.setText(orumanet.getApplicationId());
+                    binding.scenarioFeederIdTv.setText(orumanet.getFeederId());
+                    binding.scenarioDtrIdTv.setText(orumanet.getDtrId());
+                    binding.scenarioPoleNoTv.setText(orumanet.getPoleNo());
+                    binding.scenarioLocationXTv.setText(String.valueOf(orumanet.getLocationX()));
+                    binding.scenarioLocationYTv.setText(String.valueOf(orumanet.getLocationY()));
+                    binding.scenarioConsumerDemandTv.setText(String.valueOf(orumanet.getConsumerDemand()));
+                }
             }
 
             binding.foldedLayout.setOnClickListener(v -> {
@@ -171,7 +184,7 @@ public class OurmanetListAdapter extends RecyclerView.Adapter<OurmanetListAdapte
                 }
                 Intent intent = new Intent(context, MapActivity.class);
                 intent.putExtra("Type", Mode != null && Mode.equalsIgnoreCase("View") ? "Load" : "LoadEdit");
-                intent.putExtra("WorkId", applicationId);
+                intent.putExtra("WorkId", prefManager.getApplicationID());
                 intent.putExtra("FileName", item.getFilename());
                 intent.putExtra("location_x", X);
                 intent.putExtra("location_y", Y);
