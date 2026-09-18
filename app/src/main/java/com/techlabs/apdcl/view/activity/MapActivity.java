@@ -124,6 +124,7 @@ import com.techlabs.apdcl.models.analysis.LoadFlowModel;
 import com.techlabs.apdcl.models.analysis.ShortCircuitModel;
 import com.techlabs.apdcl.models.dashboard.DatabaseModel;
 import com.techlabs.apdcl.models.del.DeleteModel;
+import com.techlabs.apdcl.models.sxst.EqpModIfViewModel;
 import com.techlabs.apdcl.models.nsc.NewConnectionModel;
 import com.techlabs.apdcl.models.trace.Tracing;
 import com.techlabs.apdcl.models.zoom.ZoomToLayer;
@@ -16698,6 +16699,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                             if (!"Load".equalsIgnoreCase(Mode)) {
                                 LoadFlowEdt(intent.getStringArrayListExtra("NetworkId"), prefManager.getUserType(), "Before", intent.getStringExtra("NearstConsumerNo"));
                             }
+                            getEqpModIfView(workid, filename);
                         }).execute();
                     } catch (Exception e) {
                         e.getLocalizedMessage();
@@ -16720,4 +16722,84 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
         });
     }
 
+    private void getEqpModIfView(String workid, String filename) {
+        JsonObject jsonObject = new JsonObject();
+        jsonObject.addProperty("id", workid);
+        jsonObject.addProperty("filename", filename);
+        ApiInterface apiInterface = RetrofitClient.getClient(MapActivity.this).create(ApiInterface.class);
+        apiInterface.getEqpModIfView(jsonObject).enqueue(new Callback<EqpModIfViewModel>() {
+            @Override
+            public void onResponse(@NonNull Call<EqpModIfViewModel> call, @NonNull Response<EqpModIfViewModel> response) {
+                if (response.code() != 200 || response.body() == null) {
+                    return;
+                }
+                recolorSections(response.body());
+            }
+
+            @Override
+            public void onFailure(@NonNull Call<EqpModIfViewModel> call, @NonNull Throwable t) {
+                Log.d("EqpModifView", "Failed: " + t.getLocalizedMessage());
+            }
+        });
+    }
+
+    private void recolorSections(EqpModIfViewModel model) {
+        if (model.getResults() == null || model.getResults().getModifications() == null) {
+            return;
+        }
+        int violet = Color.parseColor("#a600f1");
+        for (EqpModIfViewModel.Modification modification : model.getResults().getModifications()) {
+            if (modification.getTransactions() == null) {
+                continue;
+            }
+            for (EqpModIfViewModel.Transaction transaction : modification.getTransactions()) {
+                for (String id : new String[]{transaction.getSectionId(), transaction.getDeviceNumber()}) {
+                    if (id == null || id.trim().isEmpty()) {
+                        continue;
+                    }
+                    Polyline cableLine = cableSectionId.get(id);
+                    if (cableLine != null) {
+                        cableLine.setColor(violet);
+                    }
+                    Polyline overheadLine = OhSectionId.get(id);
+                    if (overheadLine != null) {
+                        overheadLine.setColor(violet);
+                    }
+                    Marker breakerMarker = breakerSectionId.get(id);
+                    if (breakerMarker != null) {
+                        @SuppressLint("UseCompatLoadingForDrawables") Drawable breakerDrawable = getResources().getDrawable(R.drawable.breaker);
+                        Bitmap breakerBitmap = drawableToBitmap(breakerDrawable);
+                        breakerMarker.setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBgTransparentBitmapColor(breakerBitmap, violet), 0, 95)));
+                    }
+                    Marker transformerMarker = twoWindingTransformerSectionId.get(id);
+                    if (transformerMarker != null) {
+                        @SuppressLint("UseCompatLoadingForDrawables") Drawable transformerDrawable = getResources().getDrawable(R.drawable.transformer);
+                        Bitmap transformerBitmap = drawableToBitmap(transformerDrawable);
+                        transformerMarker.setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBgTransparentBitmapColor(transformerBitmap, violet), 0, 93)));
+                    }
+                    Marker fuseMarker = fuseSectionId.get(id);
+                    if (fuseMarker != null) {
+                        Bitmap fuseBitmap = OTFToBitmapConverter.convertOTFToBitmap(MapActivity.this, "L", 90f, violet);
+                        fuseMarker.setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBgTransparentBitmapColor(fuseBitmap, violet), 0, 0)));
+                    }
+                    Marker switchMarker = switchSectionId.get(id);
+                    if (switchMarker != null) {
+                        Bitmap switchBitmap = OTFToBitmapConverter.convertOTFToBitmap(MapActivity.this, "D", 70f, violet);
+                        Bitmap switchPadded = Bitmap.createBitmap(switchBitmap.getWidth(), switchBitmap.getHeight() + 12, switchBitmap.getConfig());
+                        Canvas switchCanvas = new Canvas(switchPadded);
+                        switchCanvas.drawBitmap(switchBitmap, 0, 0, null);
+                        switchMarker.setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBgTransparentBitmapColor(switchPadded, violet), 0, 0)));
+                    }
+                    Marker spotloadMarker = spotloadSectionId.get(id);
+                    if (spotloadMarker != null) {
+                        Bitmap paddedBitmap = Bitmap.createBitmap(BitmapImg.Spotload().getWidth(), BitmapImg.Spotload().getHeight() + 10, Bitmap.Config.ARGB_8888);
+                        Canvas canvas1 = new Canvas(paddedBitmap);
+                        canvas1.drawBitmap(BitmapImg.Spotload(), 0, 10, null);
+                        spotloadMarker.setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBgTransparentBitmapColor(paddedBitmap, violet), 0, 0)));
+                    }
+                }
+            }
+        }
+        binding.map.invalidate();
+    }
 }
