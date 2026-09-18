@@ -586,10 +586,8 @@ public class SamagraListAdapter extends RecyclerView.Adapter<SamagraListAdapter.
                         if (onFinalizeSuccess != null) {
                             onFinalizeSuccess.run();
                         }
-                    } else if (response.code() == 400 && response.body() != null && response.body().getOutput() != null) {
+                    }  else {
                         Snackbar.make(binding.getRoot(), "You have already finalized for this Work id", Snackbar.LENGTH_SHORT).show();
-                    } else {
-                        Snackbar.make(binding.getRoot(), response.message() + " - " + response.code(), Snackbar.LENGTH_SHORT).show();
                     }
                 }
 

@@ -3929,7 +3929,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
         jsonObject.addProperty("State", state);
         if (prefManager.getEditMode().equalsIgnoreCase("NSC_SXST") || prefManager.getEditMode().equalsIgnoreCase("SXST")) {
             jsonObject.addProperty("Loadflowtype", "SXST");
-            jsonObject.addProperty("CustomerNo", "000337877311");
+            jsonObject.addProperty("CustomerNo", "000336203678");
             jsonObject.addProperty("application_id", prefManager.getApplicationID());
             jsonObject.addProperty("filename", prefManager.getFileName());
         } else {
