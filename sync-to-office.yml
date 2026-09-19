@@ -1,0 +1,186 @@
+# .github/workflows/push-to-target-repo.yml
+#
+# Personal repo (A) ki `main` branch ko office repo (B) par push karta hai.
+# Aapka personal GitHub account office repo par collaborator hona chahiye.
+#
+#   A (source)  = ye repo, jahan ye file rakhi hai
+#   B (target)  = https://github.com/ttplweb/Bihar_Android   (private, office)
+#
+# ── SETUP (ek baar) ────────────────────────────────────────────────────────
+# 1. APNE personal account se PAT banao -> https://github.com/settings/tokens
+#
+#    Classic token (recommended, org repo par sabse seedha chalta hai):
+#        scopes: "repo"  AUR  "workflow"
+#        ("workflow" isliye zaroori hai kyunki is push me .github/workflows/
+#         ki file bhi jaa rahi hai. Iske bina GitHub push reject kar dega.)
+#
+#    Ya Fine-grained token:
+#        Resource owner: ttplweb  ->  repo: Bihar_Android
+#        Repository permissions -> Contents: Read and write
+#                                  Workflows: Read and write
+#        NOTE: ttplweb org ne fine-grained tokens allow kiye hone chahiye,
+#              warna repo list me Bihar_Android dikhega hi nahi.
+#
+# 2. Agar ttplweb org me SAML SSO on hai:
+#        token banane ke baad token ke saamne "Configure SSO" -> "Authorize"
+#        dabana ZAROORI hai. Warna repo 404 dikhayega (permission denied nahi).
+#
+# 3. IS repo (A) me secret add karo:
+#        Settings -> Secrets and variables -> Actions -> New repository secret
+#        Name : TARGET_REPO_PAT
+#        Value: <upar wala token>
+# ───────────────────────────────────────────────────────────────────────────
+
+name: Push to office repo
+
+on:
+  push:
+    branches:
+      - main               # A ki main par push hote hi sync
+  workflow_dispatch:       # Actions tab se manual run
+    inputs:
+      force:
+        description: "Force push kare? (B ke commits overwrite honge - soch kar)"
+        type: boolean
+        default: false
+
+env:
+  TARGET_REPO: ttplweb/Kerala_Power_Android
+  TARGET_BRANCH: main
+
+concurrency:
+  group: push-to-office-repo
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    name: Sync main -> ttplweb/Kerala_Power_Android
+    runs-on: ubuntu-latest
+
+    # SAFETY: ye file B par bhi chali jayegi. Wahan ye job kabhi na chale,
+    # warna office repo apne aap ko push karne ki koshish karega.
+    if: github.repository != 'ttplweb/Bihar_Android'
+
+    steps:
+      - name: Preflight - secret mil raha hai ya nahi
+        env:
+          TARGET_PAT: ${{ secrets.TARGET_REPO_PAT }}
+        run: |
+          echo "Workflow is repo me chal raha hai : ${{ github.repository }}"
+          echo "Event                            : ${{ github.event_name }}"
+          echo ""
+
+          if [ -z "${TARGET_PAT:-}" ]; then
+            echo "::error::Secret TARGET_REPO_PAT khaali hai ya exist nahi karta."
+            echo ""
+            echo "Ye check karo (upar likhe repo ke andar):"
+            echo "  1. Settings -> Secrets and variables -> Actions"
+            echo "     -> 'Secrets' TAB me hona chahiye, 'Variables' tab me NAHI"
+            echo "  2. 'Repository secrets' list me naam bilkul TARGET_REPO_PAT ho"
+            echo "     (TARGET_PAT ya PAT_TOKEN nahi - poora naam match hona chahiye)"
+            echo "  3. Secret usi repo me ho jo upar 'is repo me chal raha hai' me likha hai"
+            echo "     (office repo B me daalne se kaam nahi hoga)"
+            echo "  4. 'Environment secrets' me daala ho to hata kar"
+            echo "     'Repository secrets' me daalo"
+            echo "  5. Secret add karne se PEHLE ki run dobara mat dekho -"
+            echo "     Actions -> Run workflow se nayi run chalao"
+            exit 1
+          fi
+
+          echo "Secret mil gaya. Length: ${#TARGET_PAT} characters"
+          echo "(classic PAT ~40, fine-grained ~93 hota hai - agar bahut chhota"
+          echo " hai to shayad galat cheez paste ho gayi)"
+
+      - name: Checkout source repo (poori history)
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0            # shallow clone se push reject ho jaata hai
+          persist-credentials: false
+
+      - name: Git identity
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+      - name: Target repo se connect karo
+        env:
+          TARGET_PAT: ${{ secrets.TARGET_REPO_PAT }}
+        run: |
+          set -euo pipefail
+
+          if [ -z "${TARGET_PAT:-}" ]; then
+            echo "::error::Secret TARGET_REPO_PAT set nahi hai."
+            echo "Settings -> Secrets and variables -> Actions me add karo."
+            exit 1
+          fi
+
+          git remote add target "https://x-access-token:${TARGET_PAT}@github.com/${TARGET_REPO}.git"
+
+          # Token sach me B tak pahunch raha hai ya nahi - pehle hi check
+          if ! git ls-remote target >/dev/null 2>&1; then
+            echo "::error::${TARGET_REPO} tak pahunch nahi paaye."
+            echo "Wajah inme se koi ek hoti hai:"
+            echo "  1. Token expire ho gaya"
+            echo "  2. Token me 'repo' scope nahi hai"
+            echo "  3. ttplweb me SAML SSO on hai aur token SSO-authorized nahi hai"
+            echo "  4. Aapka collaborator access hat gaya"
+            exit 1
+          fi
+
+          echo "Target repo reachable."
+
+      - name: History check (fast-forward possible hai?)
+        id: check
+        env:
+          FORCE: ${{ github.event.inputs.force }}
+        run: |
+          set -euo pipefail
+
+          TARGET_SHA=$(git ls-remote target "refs/heads/${TARGET_BRANCH}" | cut -f1)
+
+          if [ -z "${TARGET_SHA}" ]; then
+            echo "Branch '${TARGET_BRANCH}' target par abhi nahi hai - nayi ban jayegi."
+            echo "mode=create" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          git fetch --no-tags target "refs/heads/${TARGET_BRANCH}" || true
+
+          if git merge-base --is-ancestor "${TARGET_SHA}" HEAD 2>/dev/null; then
+            echo "Fast-forward possible. Safe push."
+            echo "mode=ff" >> "$GITHUB_OUTPUT"
+          elif [ "${FORCE:-false}" = "true" ]; then
+            echo "::warning::Histories diverge kar rahi hain, par force=true diya gaya hai."
+            echo "mode=force" >> "$GITHUB_OUTPUT"
+          else
+            echo "::error::Push safely nahi ho sakta."
+            echo ""
+            echo "  Target  ${TARGET_BRANCH} = ${TARGET_SHA}"
+            echo "  Source  HEAD             = $(git rev-parse HEAD)"
+            echo ""
+            echo "Target par aise commits hain jo aapke repo me nahi hain"
+            echo "(ya dono repos ki history bilkul alag hai)."
+            echo ""
+            echo "Options:"
+            echo "  a) Pehle target ke changes apne repo me merge karo, phir push"
+            echo "  b) Actions -> Run workflow -> force = true  (B ke commits MIT jayenge)"
+            exit 1
+          fi
+
+      - name: Push karo
+        run: |
+          set -euo pipefail
+
+          echo "Pushing $(git rev-parse --short HEAD) -> ${TARGET_REPO}@${TARGET_BRANCH}"
+
+          if [ "${{ steps.check.outputs.mode }}" = "force" ]; then
+            git push --force-with-lease target "HEAD:refs/heads/${TARGET_BRANCH}"
+          else
+            git push target "HEAD:refs/heads/${TARGET_BRANCH}"
+          fi
+
+          echo "Done -> https://github.com/${TARGET_REPO}/tree/${TARGET_BRANCH}"
+
+      - name: Cleanup
+        if: always()
+        run: git remote remove target || true
