@@ -1555,8 +1555,22 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                 scenarioListIntent.putExtra("location_y", locationY);
                 startActivity(scenarioListIntent);
             } else {
-                createSxStDialog = new CreateSxStDialog(MapActivity.this, applicationId, feederId, dtrId, poleNo, locationX, locationY, consumerDemand,consumerID,false);
-                createSxStDialog.show();
+                /*createSxStDialog = new CreateSxStDialog(MapActivity.this, applicationId, feederId, dtrId, poleNo, locationX, locationY, consumerDemand,consumerID,false);
+                createSxStDialog.show();*/
+                if (!TextUtils.isEmpty(locationX) && !TextUtils.isEmpty(locationY)) {
+                    GeoPoint createLocation = new GeoPoint(Double.parseDouble(locationX), Double.parseDouble(locationY));
+                    binding.map.post(() -> {
+                        binding.map.getController().setZoom(19.5);
+                        binding.map.getController().setCenter(createLocation);
+                        binding.map.getController().animateTo(createLocation);
+                        binding.map.invalidate();
+                    });
+                }
+                binding.createSxstBtn.setVisibility(VISIBLE);
+                binding.createSxstBtn.setOnClickListener(v -> {
+                    createSxStDialog = new CreateSxStDialog(MapActivity.this, applicationId, feederId, dtrId, poleNo, locationX, locationY, consumerDemand, consumerID, false);
+                    createSxStDialog.show();
+                });
             }
         } else if ("Load".equalsIgnoreCase(Mode) || "LoadEdit".equalsIgnoreCase(Mode)) {
             if ("Load".equalsIgnoreCase(Mode)) {
@@ -3855,6 +3869,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
 
                         clearVertexNode();
                         binding.map.invalidate();
+                        getEqpModIfView(prefManager.getApplicationID(), prefManager.getFileName());
 
                     } catch (Exception e) {
                         Log.d("Exception", e.getLocalizedMessage());
@@ -4057,8 +4072,9 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                                 prefManager.setIsAugmentationSXST(false);
                                 Intent scenarioListIntent = new Intent(MapActivity.this, SXSTListActivity.class);
                                 scenarioListIntent.putExtra("ShowScenarioList", true);
-                                String scenarioListMode = "Load".equalsIgnoreCase(Mode) ? "View" : ("LoadEdit".equalsIgnoreCase(Mode) ? "Edit" : Mode);
-                                scenarioListIntent.putExtra("Mode", scenarioListMode);
+                                /*String scenarioListMode = "Load".equalsIgnoreCase(Mode) ? "View" : ("LoadEdit".equalsIgnoreCase(Mode) ? "Edit" : Mode);
+                                scenarioListIntent.putExtra("Mode", scenarioListMode);*/
+                                scenarioListIntent.putExtra("Mode", "Edit");
                                 scenarioListIntent.putExtra("application_id", applicationId);
                                 scenarioListIntent.putExtra("location_x", locationX);
                                 scenarioListIntent.putExtra("location_y", locationY);

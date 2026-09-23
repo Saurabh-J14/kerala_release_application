@@ -661,7 +661,7 @@ public class TransformerDialog extends Dialog {
     private void getEquipment(String voltage, final java.util.List<String> accumulatedList) {
         JsonObject jsonObject = new JsonObject();
         if (prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
-            if (voltage != null && !voltage.isEmpty() && !voltage.equals("Undefined")) {
+            if (voltage != null && !voltage.isEmpty() && !voltage.equals("Undefined") && !voltage.equals("None")) {
                 jsonObject.addProperty("Type", "Voltage");
                 jsonObject.addProperty("Voltage", voltage);
             } else {
@@ -672,7 +672,7 @@ public class TransformerDialog extends Dialog {
             jsonObject.addProperty("application_id", prefManager.getApplicationID());
             jsonObject.addProperty("filename", prefManager.getFileName());
         } else if (prefManager.getEditMode().equalsIgnoreCase("SXST")) {
-            if (voltage != null && !voltage.isEmpty() && !voltage.equals("Undefined")) {
+            if (voltage != null && !voltage.isEmpty() && !voltage.equals("Undefined") && !voltage.equals("None")) {
                 jsonObject.addProperty("Type", "Voltage");
                 jsonObject.addProperty("Voltage", voltage);
             } else {
@@ -683,8 +683,12 @@ public class TransformerDialog extends Dialog {
             jsonObject.addProperty("UploadId", prefManager.getApplicationID());
         } else {
             jsonObject.addProperty("NetworkId", networkId);
-            jsonObject.addProperty("Type", "Voltage");
-            jsonObject.addProperty("Voltage", voltage);
+            if (voltage != null && !voltage.isEmpty() && !voltage.equals("Undefined") && !voltage.equals("None")) {
+                jsonObject.addProperty("Type", "Voltage");
+                jsonObject.addProperty("Voltage", voltage);
+            } else {
+                jsonObject.addProperty("Type", "Equipment");
+            }
             jsonObject.addProperty("Subtype", "Transformer");
             jsonObject.addProperty("UserType", prefManager.getUserType());
             jsonObject.addProperty("CYMDBNET", prefManager.getDBName());

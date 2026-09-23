@@ -745,7 +745,8 @@ public class UnbalanceMoreInfoDialog extends Dialog implements SectionCallBack {
                 jsonObject1.add("Device", deviceArray);
                 JsonArray jsonArray = new JsonArray();
                 jsonArray.add(jsonObject1);
-                jsonObject.addProperty("id", prefManager.getApplicationID());
+                jsonObject.addProperty("application_id", prefManager.getApplicationID());
+                jsonObject.addProperty("filename", prefManager.getFileName());
                 jsonObject.add("Data", jsonArray);
 
                 addDevice.addDevice("98", jsonObject);

@@ -17,6 +17,7 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import com.bumptech.glide.Glide;
 import com.google.android.material.snackbar.Snackbar;
+import com.google.gson.Gson;
 import com.google.gson.JsonObject;
 import com.techlabs.apdcl.R;
 import com.techlabs.apdcl.Utils.PrefManager;
@@ -32,15 +33,27 @@ import net.openid.appauth.AuthorizationRequest;
 
 import org.json.JSONObject;
 
+import java.io.IOException;
+
+import okhttp3.MediaType;
+import okhttp3.OkHttpClient;
+import okhttp3.Request;
+import okhttp3.RequestBody;
+import okhttp3.ResponseBody;
 import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
 
 public class LoginActivity extends AppCompatActivity {
+
+    private static final String KSEB_SSO_LOGIN_NEW_URL = "https://hris.kseb.in/ipdstest/api/ipds/gis/AdminPanel/user/loginNew/";
+    private static final String GIS_API_KEY = "a57a53b49a258aa97021735f9b9540709004fd0ae0a583a12f24590d17c78691d4249be46dd20dae";
+
     private PrefManager prefManager;
     private ActivityLoginBinding binding;
     private boolean isPasswordVisible = false;
     private KSEBSsoManager KSEBSsoManager;
+    private final OkHttpClient ksebGatewayHttpClient = new OkHttpClient();
     private final ActivityResultLauncher<Intent> KSEBSsoLauncher =
             registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), this::onKSEBSsoResult);
 
@@ -87,7 +100,7 @@ public class LoginActivity extends AppCompatActivity {
                 Snackbar.make(binding.getRoot(), getString(R.string.no_internet_connection), Snackbar.LENGTH_LONG).show();
             }
         });
-  }
+    }
 
     @Override
     protected void onDestroy() {
@@ -115,32 +128,67 @@ public class LoginActivity extends AppCompatActivity {
         KSEBSsoManager.handleWebViewRedirect(requestJson, code, state, error, new KSEBSsoManager.Callback() {
             @Override
             public void onSuccess(@NonNull AuthState authState, @androidx.annotation.Nullable JSONObject idTokenClaims) {
-                String accessToken = authState.getAccessToken();
-                prefManager.setAccessToken(accessToken);
-                KSEBSsoManager.fetchUserInfo(accessToken, new KSEBSsoManager.UserInfoCallback() {
-                    @Override
-                    public void onSuccess(@NonNull JSONObject userInfo) {
-                        String employeeCode = userInfo.optString("preferred_username", "");
-                        String name = userInfo.optString("name", "");
-                        prefManager.setIsUserLogin(true);
-                        prefManager.setUserName(employeeCode);
-                        prefManager.setUserType(employeeCode);
-                        prefManager.setOriginalUserType(employeeCode);
-                        prefManager.setName(name);
-                        startActivity(new Intent(LoginActivity.this, SplashScreen.class));
-                        finish();
-                    }
-
-                    @Override
-                    public void onFailure(@NonNull String message) {
-                        Snackbar.make(binding.getRoot(), "Failed to fetch KSEB user info: " + message, Snackbar.LENGTH_LONG).show();
-                    }
-                });
+                prefManager.setKsebSsoAccessToken(authState.getAccessToken());
+                callKsebSsoLoginNew();
             }
 
             @Override
             public void onFailure(@NonNull String message) {
                 Snackbar.make(binding.getRoot(), "KSEB SSO login failed: " + message, Snackbar.LENGTH_LONG).show();
+            }
+        });
+    }
+
+    private void callKsebSsoLoginNew() {
+        JsonObject jsonObject = new JsonObject();
+        jsonObject.addProperty("user_id", "905");
+        jsonObject.addProperty("password", "ttpl@123");
+
+        RequestBody body = RequestBody.create(MediaType.parse("application/json; charset=utf-8"), jsonObject.toString());
+        Request request = new Request.Builder()
+                .url(KSEB_SSO_LOGIN_NEW_URL)
+                .post(body)
+                .addHeader("Content-Type", "application/json")
+                .addHeader("x-api-key", GIS_API_KEY)
+                .addHeader("Authorization", "Bearer " + prefManager.getKsebSsoAccessToken())
+                .build();
+
+        ksebGatewayHttpClient.newCall(request).enqueue(new okhttp3.Callback() {
+            @Override
+            public void onFailure(@NonNull okhttp3.Call call, @NonNull IOException e) {
+                runOnUiThread(() -> Snackbar.make(binding.getRoot(), getString(R.string.error_msg), Snackbar.LENGTH_LONG).show());
+            }
+
+            @Override
+            public void onResponse(@NonNull okhttp3.Call call, @NonNull okhttp3.Response response) {
+                try (ResponseBody responseBody = response.body()) {
+                    String bodyStr = responseBody != null ? responseBody.string() : "";
+                    if (!response.isSuccessful()) {
+                        int code = response.code();
+                        runOnUiThread(() -> Snackbar.make(binding.getRoot(), response.message() + " - " + code, Snackbar.LENGTH_LONG).show());
+                        return;
+                    }
+                    LoginModel loginModel = new Gson().fromJson(bodyStr, LoginModel.class);
+                    runOnUiThread(() -> {
+                        if (loginModel != null && loginModel.getMsg() != null && !loginModel.getUsername().isEmpty() && !loginModel.getUsername().contains("Logged in successfully")) {
+                            prefManager.setIsUserLogin(true);
+                            prefManager.setUserName(loginModel.getUsername());
+                            prefManager.setUserType(loginModel.getUsertype());
+                            prefManager.setOriginalUserType(loginModel.getUsertype());
+                            prefManager.setAccessToken(loginModel.getAccess());
+                            prefManager.setName(loginModel.getName());
+                            prefManager.setEmail(loginModel.getEmail());
+                            prefManager.setLastLogin(loginModel.getLoginTime());
+                            prefManager.setLastLogout(loginModel.getLogoutTime());
+                            startActivity(new Intent(LoginActivity.this, SplashScreen.class));
+                            finish();
+                        } else {
+                            Snackbar.make(binding.getRoot(), getString(R.string.error_msg), Snackbar.LENGTH_SHORT).show();
+                        }
+                    });
+                } catch (Exception e) {
+                    Log.d("Exception", String.valueOf(e.getLocalizedMessage()));
+                }
             }
         });
     }

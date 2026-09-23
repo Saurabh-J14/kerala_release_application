@@ -46,7 +46,7 @@ public class Transformer {
         private Integer componentMask;
         @SerializedName("PhaseType")
         @Expose
-        private Integer phaseType;
+        private Object phaseType;
         @SerializedName("WindingType")
         @Expose
         private String windingType;
@@ -305,11 +305,11 @@ public class Transformer {
             this.componentMask = componentMask;
         }
 
-        public Integer getPhaseType() {
+        public Object getPhaseType() {
             return phaseType;
         }
 
-        public void setPhaseType(Integer phaseType) {
+        public void setPhaseType(Object phaseType) {
             this.phaseType = phaseType;
         }
 
