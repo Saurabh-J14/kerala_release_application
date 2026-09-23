@@ -49,6 +49,7 @@ public class PrefManager {
 
     private final String KsebSsoAuthState = "ksebSsoAuthState";
     private final String KsebAccessTokenClaims = "ksebAccessTokenClaims";
+    private final String KsebSsoAccessToken = "ksebSsoAccessToken";
 
    /* public PrefManager(Context context) {
         this.context = context;
@@ -132,6 +133,15 @@ public class PrefManager {
 
     public String getKsebAccessTokenClaims() {
         return this.pref.getString(KsebAccessTokenClaims, "");
+    }
+
+    public void setKsebSsoAccessToken(String b) {
+        this.editor.putString(KsebSsoAccessToken, b);
+        this.editor.commit();
+    }
+
+    public String getKsebSsoAccessToken() {
+        return this.pref.getString(KsebSsoAccessToken, "");
     }
 
     public void clearSharedPreferences(Context context){

@@ -5,7 +5,6 @@ import android.app.AlertDialog;
 import android.content.Context;
 import android.content.Intent;
 import android.graphics.Color;
-import android.graphics.Typeface;
 import android.graphics.drawable.ColorDrawable;
 import android.os.Handler;
 import android.os.Looper;
@@ -20,12 +19,14 @@ import android.view.animation.ScaleAnimation;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.snackbar.Snackbar;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.techlabs.apdcl.R;
+import com.techlabs.apdcl.Utils.ConfirmDialog;
 import com.techlabs.apdcl.Utils.PrefManager;
 import com.techlabs.apdcl.databinding.DialogStructureListBinding;
 import com.techlabs.apdcl.databinding.DialogSuccessPopupBinding;
@@ -242,15 +243,28 @@ public class SamagraListAdapter extends RecyclerView.Adapter<SamagraListAdapter.
                 return Color.parseColor("#1D6FD8");
         }
     }
-    private void confirmDelete(ScenarioRow item, ItemScenarioListBinding binding) {
-        new AlertDialog.Builder(context)
-                .setTitle("Delete")
-                .setMessage("Do you want to delete " + item.filename + "?")
-                .setPositiveButton("Yes", (d, w) -> DeleteScenarioList(item, binding))
-                .setNegativeButton("No", (d, w) -> d.dismiss())
-                .show();
-    }
+    private void setToggleState(ItemScenarioListBinding binding, boolean isOn, boolean animate) {
+        binding.finalizeToggle.setBackgroundResource(isOn ? R.drawable.bg_toggle_track_on : R.drawable.bg_toggle_track_off);
+        binding.finalizeToggleThumb.setBackgroundResource(isOn ? R.drawable.bg_toggle_thumb_on : R.drawable.bg_toggle_thumb_off);
+        binding.finalizeToggleIcon.setImageResource(isOn ? R.drawable.ic_toggle_check : R.drawable.ic_toggle_exclaim);
 
+        float density = context.getResources().getDisplayMetrics().density;
+        float thumbOnTranslationX = (55 - 18 - 5 - 5) * density;
+        float thumbTargetX = isOn ? thumbOnTranslationX : 0f;
+
+        float iconOnTranslationX = -(55 - 15 - 4 - 4) * density;
+        float iconTargetX = isOn ? iconOnTranslationX : 0f;
+
+        if (animate) {
+            binding.finalizeToggleThumb.animate().translationX(thumbTargetX).setDuration(180).start();
+            binding.finalizeToggleIcon.animate().translationX(iconTargetX).setDuration(180).start();
+        } else {
+            binding.finalizeToggleThumb.animate().cancel();
+            binding.finalizeToggleThumb.setTranslationX(thumbTargetX);
+            binding.finalizeToggleIcon.animate().cancel();
+            binding.finalizeToggleIcon.setTranslationX(iconTargetX);
+        }
+    }
     private void DeleteScenarioList(ScenarioRow item, ItemScenarioListBinding binding) {
         binding.deleteBtn.setVisibility(View.GONE);
         binding.deleteProgress.setVisibility(View.VISIBLE);
@@ -336,17 +350,56 @@ public class SamagraListAdapter extends RecyclerView.Adapter<SamagraListAdapter.
                 notifyItemChanged(position);
             });
 
+            boolean isViewOnly;
             if (isHighlighted) {
                 binding.roleBtn.setText("Finalize");
+                isViewOnly = false;
             } else if (Mode != null && Mode.equalsIgnoreCase("Edit")) {
                 binding.roleBtn.setText("Edit");
+                isViewOnly = false;
             } else {
                 binding.roleBtn.setText("View");
+                isViewOnly = true;
+            }
+
+            if (isViewOnly) {
+                binding.finalizeToggle.setVisibility(View.GONE);
+            } else {
+                binding.finalizeToggle.setVisibility(View.VISIBLE);
+                boolean[] currentState = {"Done".equalsIgnoreCase(item.finalizeStatus)};
+                setToggleState(binding, currentState[0], false);
+                binding.finalizeToggle.setOnClickListener(v -> {
+                    boolean newState = !currentState[0];
+                    if (newState) {
+                        boolean ifFinalized = false;
+                        for (ScenarioRow row : items) {
+                            if (!row.filename.equalsIgnoreCase(item.filename) && "Done".equalsIgnoreCase(row.finalizeStatus)) {
+                                ifFinalized = true;
+                                break;
+                            }
+                        }
+                        if (ifFinalized) {
+                            Snackbar.make(binding.getRoot(), "You have already finalized for this application id", Snackbar.LENGTH_SHORT).show();
+                            return;
+                        }
+                    }
+                    ConfirmDialog.show(context, "Finalize Scenario", "Are you sure you want to finalize " + item.filename + "?", () -> {
+                        Runnable onApiSuccess = () -> {
+                            currentState[0] = newState;
+                            setToggleState(binding, currentState[0], true);
+                        };
+                        if (newState) {
+                            finalizeSXST(item, onApiSuccess);
+                        } else {
+                            unFinalizeSXST(item, onApiSuccess);
+                        }
+                    });
+                });
             }
 
             binding.roleBtn.setOnClickListener(v -> {
                 if (isHighlighted) {
-                    finalizeSXST(item);
+                    finalizeSXST(item, null);
                     return;
                 }
                 if (item.filename == null || item.filename.trim().isEmpty()) {
@@ -373,8 +426,10 @@ public class SamagraListAdapter extends RecyclerView.Adapter<SamagraListAdapter.
             });
 
             binding.deleteProgress.setVisibility(View.GONE);
-            binding.deleteBtn.setVisibility(View.VISIBLE);
-            binding.deleteBtn.setOnClickListener(v -> confirmDelete(item, binding));
+            binding.deleteBtn.setVisibility(isViewOnly ? View.GONE : View.VISIBLE);
+            binding.deleteBtn.setOnClickListener(v ->
+                    ConfirmDialog.show(context, "Delete Scenario", "Do you want to delete " + item.filename + "?",
+                    () -> DeleteScenarioList(item, binding)));
         }
 
         private void bindTaskRows(List<TaskUsage> tasks, String filename) {
@@ -569,7 +624,7 @@ public class SamagraListAdapter extends RecyclerView.Adapter<SamagraListAdapter.
             });
         }
 
-        private void finalizeSXST(ScenarioRow item) {
+        private void finalizeSXST(ScenarioRow item, @Nullable Runnable onSuccess) {
             JsonObject jsonObject = new JsonObject();
             jsonObject.addProperty("application_id", applicationId);
             jsonObject.addProperty("filename", item.filename);
@@ -583,11 +638,46 @@ public class SamagraListAdapter extends RecyclerView.Adapter<SamagraListAdapter.
                     if (response.code() == 200 && response.body() != null && response.body().getOutput() != null
                             && Boolean.TRUE.equals(response.body().getOutput().getSuccess())) {
                         showSuccessPopup("Finalize status updated to 'Done'");
+                        if (onSuccess != null) {
+                            onSuccess.run();
+                        }
                         if (onFinalizeSuccess != null) {
                             onFinalizeSuccess.run();
                         }
                     }  else {
-                        Snackbar.make(binding.getRoot(), "You have already finalized for this Work id", Snackbar.LENGTH_SHORT).show();
+                        Snackbar.make(binding.getRoot(), "You have already finalized for this application id", Snackbar.LENGTH_SHORT).show();
+                    }
+                }
+
+                @Override
+                public void onFailure(@NonNull Call<FinalizeSXSTModel> call, @NonNull Throwable t) {
+                    Snackbar.make(binding.getRoot(), context.getString(R.string.error_msg), Snackbar.LENGTH_SHORT).show();
+                }
+            });
+        }
+
+        private void unFinalizeSXST(ScenarioRow item, @Nullable Runnable onSuccess) {
+            JsonObject jsonObject = new JsonObject();
+            jsonObject.addProperty("application_id", applicationId);
+            jsonObject.addProperty("filename", item.filename);
+            jsonObject.addProperty("finalize_status", "Pending");
+            jsonObject.addProperty("network_id", orumanet != null ? orumanet.getFeederId() : "");
+            jsonObject.addProperty("user_id", prefManager.getUserType());
+            ApiInterface apiInterface = RetrofitClient.getClient(context).create(ApiInterface.class);
+            apiInterface.finalizeSXST(jsonObject).enqueue(new Callback<FinalizeSXSTModel>() {
+                @Override
+                public void onResponse(@NonNull Call<FinalizeSXSTModel> call, @NonNull Response<FinalizeSXSTModel> response) {
+                    if (response.code() == 200 && response.body() != null && response.body().getOutput() != null
+                            && Boolean.TRUE.equals(response.body().getOutput().getSuccess())) {
+                        showSuccessPopup("Finalize status updated to 'Pending'");
+                        if (onSuccess != null) {
+                            onSuccess.run();
+                        }
+                        if (onFinalizeSuccess != null) {
+                            onFinalizeSuccess.run();
+                        }
+                    }  else {
+                        Snackbar.make(binding.getRoot(), "You have already Unfinalized for this application id", Snackbar.LENGTH_SHORT).show();
                     }
                 }
 
