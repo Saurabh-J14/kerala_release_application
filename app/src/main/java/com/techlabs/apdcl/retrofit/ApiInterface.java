@@ -9,6 +9,7 @@ import com.techlabs.apdcl.models.DeleteSXSTModel;
 import com.techlabs.apdcl.models.DeviceIdModel;
 import com.techlabs.apdcl.models.EquipmentModel;
 import com.techlabs.apdcl.models.FindDeviceModel;
+import com.techlabs.apdcl.models.UpdateScenarioLoadflowStatusModel;
 import com.techlabs.apdcl.models.Line.Cable;
 import com.techlabs.apdcl.models.Line.Overhead;
 import com.techlabs.apdcl.models.Line.Unbalanced;
@@ -59,7 +60,7 @@ import com.techlabs.apdcl.models.sxst.GetTaskStructureModel;
 import com.techlabs.apdcl.models.sxst.EqpModIfViewModel;
 import com.techlabs.apdcl.models.sxst.SaveStructureModel;
 import com.techlabs.apdcl.models.sxst.SamagraListModel;
-import com.techlabs.apdcl.models.sxst.OurmanetNetworkListModel;
+import com.techlabs.apdcl.models.sxst.OrumanetNetworkListModel;
 import com.techlabs.apdcl.models.sxst.StructureListModel;
 import com.techlabs.apdcl.models.sxst.TaskListModel;
 import com.techlabs.apdcl.models.trace.Tracing;
@@ -236,7 +237,7 @@ public interface ApiInterface {
     Call<SXSTListModel> getSXSTList();
 
     @POST("SXST/Samagratask_ourmanet_List/")
-    Call<OurmanetNetworkListModel> getScenarioList(@Body JsonObject jsonObject);
+    Call<OrumanetNetworkListModel> getScenarioList(@Body JsonObject jsonObject);
     @POST("SXST/Samagratask_ourmanet_List/")
     Call<SamagraListModel> getSamagraList(@Body JsonObject jsonObject);
 
@@ -323,6 +324,9 @@ public interface ApiInterface {
 
     @POST("SXST/SSXT_LayermodelInfo/")
     Call<FindDeviceModel> getSXSTConnectedDevices(@Body JsonObject jsonObject);
+
+    @POST("SXST/update_scenario_loadflow_status/")
+    Call<UpdateScenarioLoadflowStatusModel> loadFlowStatus(@Body JsonObject jsonObject);
 
     @POST("SXST/ssxt_networkzoomtolayer/")
     Call<ZoomToLayer> getSXSTNetworkZoomToLayer(@Body JsonObject jsonObject);

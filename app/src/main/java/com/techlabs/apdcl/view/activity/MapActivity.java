@@ -116,6 +116,7 @@ import com.techlabs.apdcl.models.CreateSXSTModel;
 import com.techlabs.apdcl.models.DType;
 import com.techlabs.apdcl.models.DeleteFeature;
 import com.techlabs.apdcl.models.FindDeviceModel;
+import com.techlabs.apdcl.models.UpdateScenarioLoadflowStatusModel;
 import com.techlabs.apdcl.models.LoadFlowEditModel;
 import com.techlabs.apdcl.models.SXSTStausModel;
 import com.techlabs.apdcl.models.Topology;
@@ -1345,9 +1346,17 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
             showButtonTooltip(v, "Feasibility Analysis");
             Context wrapper = new ContextThemeWrapper(this, R.style.CustomPopupMenuStyle);
             PopupMenu popupMenu = new PopupMenu(wrapper, v);
+            popupMenu.setForceShowIcon(true);
             popupMenu.getMenuInflater().inflate(R.menu.fesibility_menu, popupMenu.getMenu());
+            if (Boolean.TRUE.equals(Args.getLoadFlowBeforeValidate().getValue())) {
+                popupMenu.getMenu().removeItem(R.id.feasibility_before);
+            }
             popupMenu.setOnMenuItemClickListener(item -> {
                 switch (item.getItemId()) {
+
+                    case R.id.feasibility_before:
+                        LoadFlowEdt(intent.getStringArrayListExtra("NetworkId"), prefManager.getUserType(), "Before", intent.getStringExtra("NearstConsumerNo"));
+                        return true;
 
                     case R.id.feasibility_after:
                         if (!Boolean.TRUE.equals(Args.getLoadFlowBeforeValidate().getValue()) || isEnabled) {
@@ -4056,19 +4065,38 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
         progressBarLayout.setVisibility(VISIBLE);
         Call<LoadFlowFesibilityModel> call = apiService.fesibility(taskId);
         pollingManager.startPolling(call, new PollingCallback<LoadFlowFesibilityModel>() {
+            private boolean errorShown = false;
+
             @Override
             public void onDataReceived(LoadFlowFesibilityModel flowFeasibilityModel) {
                 if (flowFeasibilityModel == null) return;
                 String currentState = flowFeasibilityModel.getState();
                 if ("SUCCESS".equalsIgnoreCase(currentState)) {
-                    /*if ("Before".equalsIgnoreCase(state)) {
-                        Args.setLoadFlowBeforeValidate(true);
-                    }*/
                     LoadFlowFesibilityModel.Result result = flowFeasibilityModel.getResult();
                     LoadFlowFesibilityModel.Result.Data data = result != null ? result.getData() : null;
 
                     if ("Before".equalsIgnoreCase(state)) {
                         Args.setLoadFlowBeforeValidate(true);
+                        JsonObject statusObject = new JsonObject();
+                        statusObject.addProperty("application_id", prefManager.getApplicationID());
+                        statusObject.addProperty("filename", prefManager.getFileName());
+                        statusObject.addProperty("status", true);
+                        apiService.loadFlowStatus(statusObject).enqueue(new Callback<UpdateScenarioLoadflowStatusModel>() {
+                            @Override
+                            public void onResponse(@NonNull Call<UpdateScenarioLoadflowStatusModel> call, @NonNull Response<UpdateScenarioLoadflowStatusModel> response) {
+                                boolean success = response.code() == 200 && response.body() != null && Boolean.TRUE.equals(response.body().getSuccess());
+                                if (!success) {
+                                    Args.setLoadFlowBeforeValidate(false);
+                                    runOnUiThread(() -> Snackbar.make(binding.getRoot(), "Failed to save Before LoadFlow status", Snackbar.LENGTH_SHORT).show());
+                                }
+                            }
+
+                            @Override
+                            public void onFailure(@NonNull Call<UpdateScenarioLoadflowStatusModel> call, @NonNull Throwable t) {
+                                Args.setLoadFlowBeforeValidate(false);
+                                runOnUiThread(() -> Snackbar.make(binding.getRoot(), "Failed to save Before LoadFlow status", Snackbar.LENGTH_SHORT).show());
+                            }
+                        });
                         runOnUiThread(() -> progressBarLayout.setVisibility(GONE));
                         return;
                     }
@@ -4080,7 +4108,6 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                             feasibilityBinding.applicationId.setText(prefManager.getApplicationID() != null ? prefManager.getApplicationID() : "");
                             feasibilityBinding.nodeId.setText(data.getNodeID() != null ? data.getNodeID() : "");
                             feasibilityBinding.feasibility.setText(data.getFeasibility() != null ? data.getFeasibility() : "");
-                            boolean isFeasibilityYes = "Yes".equalsIgnoreCase(data.getFeasibility());
                             feasibilityBinding.augmentationYesBtn.setEnabled(!"Yes".equalsIgnoreCase(data.getFeasibility()));
                             feasibilityBinding.augmentationYesBtn.setAlpha("Yes".equalsIgnoreCase(data.getFeasibility()) ? 0.5f : 1f);
                             feasibilityBinding.augmentationYesBtn.getBackground().mutate().setTint("Yes".equalsIgnoreCase(data.getFeasibility()) ? Color.parseColor("#B0B0B0") : getColor(R.color.blue));
@@ -4172,8 +4199,6 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                             dialog.show();
                         });
                     }
-                } else {
-                    Log.d("onDataReceived: ", currentState != null ? currentState : "UNKNOWN");
                 }
             }
 
@@ -4187,14 +4212,16 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
 
             @Override
             public void onError(String errorMessage) {
-                Snackbar.make(binding.getRoot(), "Error: " + errorMessage, Snackbar.LENGTH_SHORT).show();
+                if (!errorShown) {
+                    errorShown = true;
+                    progressBarLayout.setVisibility(GONE);
+                    Snackbar.make(binding.getRoot(), "Error: " + errorMessage, Snackbar.LENGTH_SHORT).show();
+                }
             }
 
             @Override
             public void onPollingStopped() {
                 progressBarLayout.setVisibility(GONE);
-                Snackbar.make(binding.getRoot(), "Data Sync Completed", Snackbar.LENGTH_SHORT).show();
-
             }
 
         });
@@ -12670,15 +12697,15 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                 cablePolylines.add(polyline);
                 polyline.setRelatedObject(kmlPlacemark);
                 polyline.getPaint().setStrokeJoin(Paint.Join.ROUND);
-                polyline.setColor(Color.RED);
+                polyline.setColor(Color.parseColor("#C6181E"));
                 polyline.setWidth(3.5f);
                 polyline.setEnabled(true);
                 polyline.setVisible(true);
                 polyline.setGeodesic(true);
                 polyline.setDensityMultiplier(7.5f);
-
-                polyline.getOutlinePaint().setPathEffect(new DashPathEffect(new float[]{10, 20}, Path.Direction.CW.ordinal()));
-
+                if (prefManager.getEditMode().equalsIgnoreCase("SXST")) {
+                    polyline.getOutlinePaint().setPathEffect(new DashPathEffect(new float[]{10, 20}, Path.Direction.CW.ordinal()));
+                }
                 polyline.setOnClickListener((polyline1, mapView1, eventPos) -> {
 
                     networkId = kmlPlacemark.getExtendedData("NetworkId");
@@ -16770,7 +16797,8 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                         assert jsonObject1 != null;
                         JSONObject jsonObject2 = new JSONObject(jsonObject1.toString());
                         new AddGeoJsonData(binding.map, jsonObject2, () -> {
-                            if (!"Load".equalsIgnoreCase(Mode)) {
+                            if (!"Load".equalsIgnoreCase(Mode) && !"LoadEdit".equalsIgnoreCase(Mode)
+                                    && !Boolean.TRUE.equals(Args.getLoadFlowBeforeValidate().getValue())) {
                                 LoadFlowEdt(intent.getStringArrayListExtra("NetworkId"), prefManager.getUserType(), "Before", intent.getStringExtra("NearstConsumerNo"));
                             }
                             getEqpModIfView(workid, filename);
@@ -16834,10 +16862,20 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                     Polyline cableLine = cableSectionId.get(id);
                     if (cableLine != null) {
                         cableLine.setColor(violet);
+                        cableLine.setWidth(3.5f);
+                        cableLine.setDensityMultiplier(7.5f);
+                        cableLine.getOutlinePaint().setPathEffect(new DashPathEffect(new float[]{10, 20}, Path.Direction.CW.ordinal()));
                     }
                     Polyline overheadLine = OhSectionId.get(id);
                     if (overheadLine != null) {
                         overheadLine.setColor(violet);
+                        overheadLine.setWidth(3.5f);
+                        overheadLine.setDensityMultiplier(7.5f);
+                        overheadLine.getOutlinePaint().setPathEffect(new DashPathEffect(new float[]{10, 20}, Path.Direction.CW.ordinal()));
+                    }
+                    Polyline sectionPolylines = secNodeSectionId.get(id);
+                    if (sectionPolylines != null) {
+                        sectionPolylines.setColor(violet);
                     }
                     Marker breakerMarker = breakerSectionId.get(id);
                     if (breakerMarker != null) {

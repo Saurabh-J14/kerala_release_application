@@ -39,11 +39,11 @@ import com.techlabs.apdcl.Utils.PrefManager;
 import com.techlabs.apdcl.Utils.ResponseDataUtils;
 import com.techlabs.apdcl.adapters.SXSTAdapter;
 import com.techlabs.apdcl.adapters.SamagraListAdapter;
-import com.techlabs.apdcl.adapters.OurmanetListAdapter;
+import com.techlabs.apdcl.adapters.OrumanetListAdapter;
 import com.techlabs.apdcl.databinding.ActivitySxstListBinding;
 import com.techlabs.apdcl.models.sxst.SXSTListModel;
 import com.techlabs.apdcl.models.sxst.SamagraListModel;
-import com.techlabs.apdcl.models.sxst.OurmanetNetworkListModel;
+import com.techlabs.apdcl.models.sxst.OrumanetNetworkListModel;
 import com.techlabs.apdcl.retrofit.ApiInterface;
 import com.techlabs.apdcl.retrofit.RetrofitClient;
 
@@ -67,8 +67,8 @@ public class SXSTListActivity extends AppCompatActivity implements SwipeRefreshL
     private Call<SXSTListModel> sxstCall;
     private SamagraListAdapter samagraListAdapter;
     private Call<SamagraListModel> samagraListCall;
-    private OurmanetListAdapter ourmanetListAdapter;
-    private Call<OurmanetNetworkListModel> ourmanetListCall;
+    private OrumanetListAdapter ourmanetListAdapter;
+    private Call<OrumanetNetworkListModel> ourmanetListCall;
     private boolean showSamagraList;
     private boolean showOurmanetList;
     private Snackbar activeSnackbar;
@@ -358,9 +358,9 @@ public class SXSTListActivity extends AppCompatActivity implements SwipeRefreshL
         jsonObject.addProperty("orumanet", true);
         ApiInterface apiInterface = RetrofitClient.getClient(this).create(ApiInterface.class);
         ourmanetListCall = apiInterface.getScenarioList(jsonObject);
-        ourmanetListCall.enqueue(new Callback<OurmanetNetworkListModel>() {
+        ourmanetListCall.enqueue(new Callback<OrumanetNetworkListModel>() {
             @Override
-            public void onResponse(@NonNull Call<OurmanetNetworkListModel> call, @NonNull Response<OurmanetNetworkListModel> response) {
+            public void onResponse(@NonNull Call<OrumanetNetworkListModel> call, @NonNull Response<OrumanetNetworkListModel> response) {
                 if (isFinishing() || binding == null) {
                     return;
                 }
@@ -369,12 +369,12 @@ public class SXSTListActivity extends AppCompatActivity implements SwipeRefreshL
                 binding.shimmerViewContainer.setVisibility(View.GONE);
                 binding.refreshLayout.setRefreshing(false);
                 if (response.code() == 200) {
-                    OurmanetNetworkListModel model = response.body();
-                    OurmanetNetworkListModel.Output data = model != null ? model.getOutput() : null;
+                    OrumanetNetworkListModel model = response.body();
+                    OrumanetNetworkListModel.Output data = model != null ? model.getOutput() : null;
                     boolean hasOrumanet = data != null && data.getOrumanet() != null && !data.getOrumanet().isEmpty();
                     boolean hasScenario = data != null && data.getScenario() != null && !data.getScenario().isEmpty();
                     if (hasOrumanet || hasScenario) {
-                        ourmanetListAdapter = new OurmanetListAdapter(SXSTListActivity.this, data, intent.getStringExtra("Mode"), intent.getStringExtra("location_x"), intent.getStringExtra("location_y"));
+                        ourmanetListAdapter = new OrumanetListAdapter(SXSTListActivity.this, data, intent.getStringExtra("Mode"), intent.getStringExtra("location_x"), intent.getStringExtra("location_y"));
                         binding.recyclerView.setLayoutManager(new LinearLayoutManager(SXSTListActivity.this));
                         binding.recyclerView.setHasFixedSize(true);
                         binding.recyclerView.setAdapter(ourmanetListAdapter);
@@ -393,7 +393,7 @@ public class SXSTListActivity extends AppCompatActivity implements SwipeRefreshL
             }
 
             @Override
-            public void onFailure(@NonNull Call<OurmanetNetworkListModel> call, @NonNull Throwable t) {
+            public void onFailure(@NonNull Call<OrumanetNetworkListModel> call, @NonNull Throwable t) {
                 if (isFinishing() || binding == null || call.isCanceled()) {
                     return;
                 }
