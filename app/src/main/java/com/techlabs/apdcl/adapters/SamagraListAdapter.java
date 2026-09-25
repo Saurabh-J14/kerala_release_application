@@ -243,6 +243,18 @@ public class SamagraListAdapter extends RecyclerView.Adapter<SamagraListAdapter.
                 return Color.parseColor("#1D6FD8");
         }
     }
+    private void showButtonTooltip(View anchor, String label) {
+        TextView tooltipTv = new TextView(context);
+        tooltipTv.setText(label);
+        tooltipTv.setTextColor(Color.WHITE);
+        tooltipTv.setBackgroundColor(Color.parseColor("#CC000000"));
+        tooltipTv.setPadding(24, 12, 24, 12);
+        android.widget.PopupWindow tooltipPopup = new android.widget.PopupWindow(tooltipTv, ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, false);
+        tooltipPopup.setOutsideTouchable(true);
+        tooltipPopup.showAsDropDown(anchor, 0, -anchor.getHeight() - 90, android.view.Gravity.CENTER_HORIZONTAL);
+        new Handler(Looper.getMainLooper()).postDelayed(tooltipPopup::dismiss, 500);
+    }
+
     private void setToggleState(ItemScenarioListBinding binding, boolean isOn, boolean animate) {
         binding.finalizeToggle.setBackgroundResource(isOn ? R.drawable.bg_toggle_track_on : R.drawable.bg_toggle_track_off);
         binding.finalizeToggleThumb.setBackgroundResource(isOn ? R.drawable.bg_toggle_thumb_on : R.drawable.bg_toggle_thumb_off);
@@ -370,6 +382,7 @@ public class SamagraListAdapter extends RecyclerView.Adapter<SamagraListAdapter.
                 setToggleState(binding, currentState[0], false);
                 binding.finalizeToggle.setOnClickListener(v -> {
                     boolean newState = !currentState[0];
+                    showButtonTooltip(binding.finalizeToggleThumb, newState ? "Finalize" : "Unfinalize");
                     if (newState) {
                         boolean ifFinalized = false;
                         for (ScenarioRow row : items) {
@@ -467,11 +480,18 @@ public class SamagraListAdapter extends RecyclerView.Adapter<SamagraListAdapter.
                 for (String device : task.deviceNumbers) {
                     ItemDeviceRowBinding deviceRowBinding = ItemDeviceRowBinding.inflate(inflater, dialogBinding.deviceListContainer, false);
                     deviceRowBinding.deviceNameTv.setText(device);
-                    deviceRowBinding.structureBtn.setOnClickListener(v -> getStructureList(task.taskName, deviceRowBinding, filename));
-                    deviceRowBinding.materialBtn.setOnClickListener(v ->
-                            Snackbar.make(dialogBinding.getRoot(), device + " - Material", Snackbar.LENGTH_SHORT).show());
-                    deviceRowBinding.labourBtn.setOnClickListener(v ->
-                            Snackbar.make(dialogBinding.getRoot(), device + " - Labour", Snackbar.LENGTH_SHORT).show());
+                    deviceRowBinding.structureBtn.setOnClickListener(v -> {
+                        showButtonTooltip(v, "Structure");
+                        getStructureList(task.taskName, deviceRowBinding, filename);
+                    });
+                    deviceRowBinding.materialBtn.setOnClickListener(v -> {
+                        showButtonTooltip(v, "Material");
+                        Snackbar.make(dialogBinding.getRoot(), device + " - Material", Snackbar.LENGTH_SHORT).show();
+                    });
+                    deviceRowBinding.labourBtn.setOnClickListener(v -> {
+                        showButtonTooltip(v, "Labour");
+                        Snackbar.make(dialogBinding.getRoot(), device + " - Labour", Snackbar.LENGTH_SHORT).show();
+                    });
                     dialogBinding.deviceListContainer.addView(deviceRowBinding.getRoot());
                 }
             }

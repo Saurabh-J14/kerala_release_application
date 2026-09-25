@@ -88,6 +88,7 @@ import com.techlabs.apdcl.R;
 import com.techlabs.apdcl.Utils.Args;
 import com.techlabs.apdcl.Utils.BitmapImg;
 import com.techlabs.apdcl.Utils.Config;
+import com.techlabs.apdcl.Utils.ConfirmDialog;
 import com.techlabs.apdcl.Utils.LoadAllocationArgument;
 import com.techlabs.apdcl.Utils.LoadFlowArgument;
 import com.techlabs.apdcl.Utils.MapLayer;
@@ -486,6 +487,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
         if(prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")){binding.feasibilityBtn.setVisibility(GONE);}
 
         binding.mapLayer.setOnClickListener(v -> {
+            showButtonTooltip(v, "Map Layer");
             PopupMenu popupMenu = new PopupMenu(this, v);
             popupMenu.getMenuInflater().inflate(R.menu.pop_menu, popupMenu.getMenu());
             popupMenu.setForceShowIcon(true);
@@ -527,6 +529,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
         });
 
         binding.colorCodeView.setOnClickListener(v -> {
+            showButtonTooltip(v, "Color Code");
             PopupMenu popupMenu = new PopupMenu(this, v);
             popupMenu.getMenuInflater().inflate(R.menu.color_code_menu, popupMenu.getMenu());
             popupMenu.setForceShowIcon(true);
@@ -947,6 +950,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
         binding.navLogo.setOnClickListener(v -> startActivity(new Intent(MapActivity.this, Profile.class)));
 
         binding.drawerBtn.setOnClickListener(v -> {
+            showButtonTooltip(v, "Menu");
             if (!binding.drawerLayout.isDrawerOpen(GravityCompat.START)) {
                 binding.rLayout.animate()
                         .translationX(100f)
@@ -1036,16 +1040,19 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
         });
 
         binding.zoomIn.setOnClickListener(view -> {
+            showButtonTooltip(view, "Zoom In");
             binding.map.getController().zoomIn();
             binding.map.invalidate();
         });
 
         binding.zoomOut.setOnClickListener(view -> {
+            showButtonTooltip(view, "Zoom Out");
             binding.map.getController().zoomOut();
             binding.map.invalidate();
         });
 
         binding.upTracing.setOnClickListener(view -> {
+            showButtonTooltip(view, "Up Tracing");
             if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(MapActivity.this)) {
                 getUpTracingData();
             } else {
@@ -1061,6 +1068,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
         });
 
         binding.downTracing.setOnClickListener(view -> {
+            showButtonTooltip(view, "Down Tracing");
             if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(MapActivity.this)) {
                 getDownTracingData();
             } else {
@@ -1076,6 +1084,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
         });
 
         binding.locateNetwork.setOnClickListener(view -> {
+            showButtonTooltip(view, "Locate Network");
             if (CableKml != null) {
                 BoundingBox boundingBox = CableKml.mKmlRoot.getBoundingBox();
                 binding.map.zoomToBoundingBox(boundingBox, true);
@@ -1130,6 +1139,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
         });
 
         binding.analysisToolsBtn.setOnClickListener(v -> {
+            showButtonTooltip(v, "Analysis Tools");
             if (!isEdit) {
                 if (isExpanded[0]) {
                     binding.toolsContainer.animate()
@@ -1191,6 +1201,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
         });
 
         binding.analysisBtn.setOnClickListener(v -> {
+            showButtonTooltip(v, "Analysis");
             Context wrapper = new ContextThemeWrapper(this, R.style.CustomPopupMenuStyle);
             PopupMenu popupMenu = new PopupMenu(wrapper, v);
             popupMenu.getMenuInflater().inflate(R.menu.analysis_menu, popupMenu.getMenu());
@@ -1248,6 +1259,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
         });
 
         binding.reportBtn.setOnClickListener(view -> {
+            showButtonTooltip(view, "Report");
             if (Config.isLoadFlow) {
                 if (intent.getStringArrayListExtra("NetworkId") != null || prefManager.getEditMode().equalsIgnoreCase("SXST")) {
                     Intent intent1 = new Intent(this, Reports.class);
@@ -1280,6 +1292,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
         });
 
         binding.nscBtn.setOnClickListener(v -> {
+            showButtonTooltip(v, "NSC");
             if (isNSC[0]) {
                 binding.nscContainer.animate()
                         .alpha(0f)
@@ -1329,6 +1342,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
         });
 
         binding.feasibilityAnalysisBtn.setOnClickListener(v -> {
+            showButtonTooltip(v, "Feasibility Analysis");
             Context wrapper = new ContextThemeWrapper(this, R.style.CustomPopupMenuStyle);
             PopupMenu popupMenu = new PopupMenu(wrapper, v);
             popupMenu.getMenuInflater().inflate(R.menu.fesibility_menu, popupMenu.getMenu());
@@ -1353,6 +1367,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
         });
 
         binding.feasibilityBtn.setOnClickListener(v -> {
+            showButtonTooltip(v, "Feasibility");
             if (isFeasibilityDialogRequested || (feasibilityDialog != null && feasibilityDialog.isShowing())) {
                 isFeasibilityDialogRequested = false;
                 if (feasibilityDialog != null && feasibilityDialog.isShowing()) {
@@ -1373,41 +1388,42 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
             }
         });
 
-        binding.nodeUpdate.setOnClickListener(v -> dialogPendingNodeUpdate());
+        binding.nodeUpdate.setOnClickListener(v -> {
+            showButtonTooltip(v, "Node Update");
+            dialogPendingNodeUpdate();
+        });
 
         binding.deleteBtn.setOnClickListener(v -> {
+            showButtonTooltip(v, "Delete Section");
+            String delTarget = DelSectionId != null ? DelSectionId : DelDeviceNumber;
             if (!ResponseDataUtils.checkInternetConnectionAndInternetAccess(this)) {
                 Snackbar.make(binding.getRoot(), R.string.no_internet_connection, Snackbar.LENGTH_INDEFINITE)
                         .setAction("Retry", v1 -> {
                             progressBarLayout.setVisibility(VISIBLE);
                             progressBarLayout.setProcessText("Delete Section, Please Wait!");
-                            getFeatures(DelSectionId);
+                            getFeatures(delTarget);
                         }).show();
                 return;
             }
 
-            if (DelSectionId != null && DelDeviceNumber != null && deviceType != null && networkId != null) {
-                new androidx.appcompat.app.AlertDialog.Builder(MapActivity.this)
-                        .setMessage("Do you want to Delete Section ?")
-                        .setTitle("Alert !")
-                        .setCancelable(false)
-                        .setPositiveButton("Yes", (dialog, which) -> {
-                            progressBarLayout.setVisibility(VISIBLE);
-                            progressBarLayout.setProcessText("Delete Section, Please Wait!");
-                            getFeatures(DelSectionId);
-                            dialog.cancel();
-                        })
-                        .setNegativeButton("No", (dialog, which) -> dialog.cancel())
-                        .create()
-                        .show();
+            if (delTarget != null && deviceType != null && networkId != null) {
+                ConfirmDialog.show(MapActivity.this, "Alert !", "Do you want to Delete Section ?", () -> {
+                    progressBarLayout.setVisibility(VISIBLE);
+                    progressBarLayout.setProcessText("Delete Section, Please Wait!");
+                    getFeatures(delTarget);
+                });
             } else {
                 Snackbar.make(binding.getRoot(), "Please Select Section!", Snackbar.LENGTH_SHORT).show();
             }
         });
 
-        binding.drawLine.setOnClickListener(v -> showDrawSectionDialog());
+        binding.drawLine.setOnClickListener(v -> {
+            showButtonTooltip(v, "Draw Line");
+            showDrawSectionDialog();
+        });
 
         binding.SXSTToggleBtn.setOnClickListener(view -> {
+            showButtonTooltip(view, "SXST Toggle");
             if (isSXST[0]) {
                 binding.toolsContainerSXST.animate()
                         .alpha(0f)
@@ -1463,40 +1479,38 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
         });
 
         binding.sxstNodeUpdate.setOnClickListener(view -> {
+            showButtonTooltip(view, "Node Update");
             dialogPendingNodeUpdate();
         });
 
         binding.sxstDeleteBtn.setOnClickListener(view -> {
+            showButtonTooltip(view, "Delete Section");
+            String delTarget = DelSectionId != null ? DelSectionId : DelDeviceNumber;
             if (!ResponseDataUtils.checkInternetConnectionAndInternetAccess(this)) {
                 Snackbar.make(binding.getRoot(), R.string.no_internet_connection, Snackbar.LENGTH_INDEFINITE)
                         .setAction("Retry", v1 -> {
                             progressBarLayout.setVisibility(VISIBLE);
                             progressBarLayout.setProcessText("Delete Section, Please Wait!");
-                            getFeatures(DelSectionId);
+                            getFeatures(delTarget);
                         }).show();
                 return;
             }
 
-            if (DelSectionId != null && DelDeviceNumber != null && deviceType != null && networkId != null) {
-                new androidx.appcompat.app.AlertDialog.Builder(MapActivity.this)
-                        .setMessage("Do you want to Delete Section ?")
-                        .setTitle("Alert !")
-                        .setCancelable(false)
-                        .setPositiveButton("Yes", (dialog, which) -> {
-                            progressBarLayout.setVisibility(VISIBLE);
-                            progressBarLayout.setProcessText("Delete Section, Please Wait!");
-                            getFeatures(DelSectionId);
-                            dialog.cancel();
-                        })
-                        .setNegativeButton("No", (dialog, which) -> dialog.cancel())
-                        .create()
-                        .show();
+            if (delTarget != null && deviceType != null && networkId != null) {
+                ConfirmDialog.show(MapActivity.this, "Alert !", "Do you want to Delete Section ?", () -> {
+                    progressBarLayout.setVisibility(VISIBLE);
+                    progressBarLayout.setProcessText("Delete Section, Please Wait!");
+                    getFeatures(delTarget);
+                });
             } else {
                 Snackbar.make(binding.getRoot(), "Please Select Section!", Snackbar.LENGTH_SHORT).show();
             }
         });
 
-        binding.sxstDrawLine.setOnClickListener(view -> showDrawSectionDialog());
+        binding.sxstDrawLine.setOnClickListener(view -> {
+            showButtonTooltip(view, "Draw Line");
+            showDrawSectionDialog();
+        });
 
         if ("NSC".equals(Mode)) {
             binding.nscBtn.setVisibility(VISIBLE);
@@ -1822,14 +1836,27 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
         return id != 0 ? binding.search.findViewById(id) : null;
     }
 
+    private void showButtonTooltip(View anchor, String label) {
+        TextView tooltipTv = new TextView(this);
+        tooltipTv.setText(label);
+        tooltipTv.setTextColor(Color.WHITE);
+        tooltipTv.setBackgroundColor(Color.parseColor("#CC000000"));
+        tooltipTv.setPadding(24, 12, 24, 12);
+        android.widget.PopupWindow tooltipPopup = new android.widget.PopupWindow(tooltipTv, ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, false);
+        tooltipPopup.setOutsideTouchable(true);
+        tooltipPopup.showAsDropDown(anchor, 0, -anchor.getHeight() - 90, Gravity.CENTER_HORIZONTAL);
+        new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(tooltipPopup::dismiss, 500);
+    }
+
     private void getFeatures(String delSectionId) {
         JsonObject jsonObject = new JsonObject();
         jsonObject.addProperty("DeviceNumber", delSectionId);
         jsonObject.addProperty("DeviceType", "40");
         jsonObject.addProperty("UserType", prefManager.getUserType());
-        if (prefManager.getEditMode().equalsIgnoreCase("SXST")) {
+        if (prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
             jsonObject.addProperty("application_id", prefManager.getApplicationID());
             jsonObject.addProperty("filename", prefManager.getFileName());
+            jsonObject.addProperty("type", "sxst");
         } else {
             jsonObject.addProperty("CYMDBNET", prefManager.getDBName());
         }
@@ -1837,7 +1864,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
         Retrofit retrofit = RetrofitClient.getClient(MapActivity.this);
         ApiInterface apiInterface = retrofit.create(ApiInterface.class);
         Call<FindDeviceModel> call;
-        if (prefManager.getEditMode().equalsIgnoreCase("SXST")) {
+        if (prefManager.getEditMode().equalsIgnoreCase("NSC_SXST") || prefManager.getEditMode().equalsIgnoreCase("SXST")) {
             call = apiInterface.getSXSTConnectedDevices(jsonObject);
         } else {
             call = apiInterface.FindDevice(jsonObject);
@@ -1848,7 +1875,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
             public void onResponse(@NonNull Call<FindDeviceModel> call, @NonNull Response<FindDeviceModel> response) {
                 if (response.code() == 200) {
                     try {
-                        //progressBarLayout.setVisibility(GONE);
+                        progressBarLayout.setVisibility(GONE);
                         findDeviceModel = response.body();
                         assert findDeviceModel != null;
                         if (prefManager.getEditMode().equalsIgnoreCase("SXST") || prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
@@ -1911,15 +1938,31 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
     }
 
     private void DeleteSXSTDevices(String delSectionId, String delDeviceNumber, String deviceType, String networkId) {
+        List<String[]> list = new ArrayList<>();
+        if (findDeviceModel != null && findDeviceModel.getOutput() != null && !findDeviceModel.getOutput().isEmpty()) {
+            for (FindDeviceModel.Output output : findDeviceModel.getOutput()) {
+                list.add(new String[]{output.getDeviceNumber(), output.getDeviceType(), output.getSectionId()});
+            }
+        } else {
+            list.add(new String[]{delDeviceNumber != null ? delDeviceNumber.trim() : (delSectionId != null ? delSectionId.trim() : ""), deviceType, delSectionId != null ? delSectionId.trim() : ""});
+        }
+        for (String[] deviceToDelete : list) {
         JsonObject jsonObject = new JsonObject();
-        jsonObject.addProperty("SectionId", delSectionId.trim());
-        jsonObject.addProperty("Username", prefManager.getUserName().trim());
-        jsonObject.addProperty("DeviceNumber", delDeviceNumber.trim());
-        jsonObject.addProperty("DeviceType", Integer.parseInt(deviceType));
-        jsonObject.addProperty("NodeId", "");
-        jsonObject.addProperty("NetworkId", networkId.trim());
-        jsonObject.addProperty("application_id", prefManager.getApplicationID());
-        jsonObject.addProperty("filename", prefManager.getFileName());
+        JsonArray devicesArray = new JsonArray();
+        JsonObject deviceObject = new JsonObject();
+        deviceObject.addProperty("DeviceNumber", deviceToDelete[0]);
+        deviceObject.addProperty("DeviceType", Integer.parseInt(deviceToDelete[1]));
+        deviceObject.addProperty("SectionId", deviceToDelete[2]);
+        devicesArray.add(deviceObject);
+        if (prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
+            jsonObject.addProperty("application_id", prefManager.getApplicationID());
+            jsonObject.addProperty("filename", prefManager.getFileName());
+        } else {
+            jsonObject.addProperty("Username", prefManager.getUserName().trim());
+            jsonObject.addProperty("NodeId", "");
+            jsonObject.addProperty("NetworkId", networkId.trim());
+        }
+        jsonObject.add("devices", devicesArray);
         Retrofit retrofit = RetrofitClient.getClient(this);
         ApiInterface apiInterface = retrofit.create(ApiInterface.class);
         Call<DeleteFeature> call;
@@ -1940,7 +1983,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                             if (deleteFeature.getOutput().getMsg().equalsIgnoreCase("Section and connected devices deleted successfully")) {
                                 if (findDeviceModel.getOutput() != null && !findDeviceModel.getOutput().isEmpty()) {
                                     for (int i = 0; i < findDeviceModel.getOutput().size(); i++) {
-                                        if (findDeviceModel.getOutput().get(i).getDeviceType().equalsIgnoreCase("Cable")) {
+                                        if (findDeviceModel.getOutput().get(i).getDeviceType().equals("1")) {
                                             if (cableOverlay.getItems().contains(cableSectionId.get(findDeviceModel.getOutput().get(i).getDeviceNumber()))) {
                                                 cableOverlay.getItems().remove(cableSectionId.get(findDeviceModel.getOutput().get(i).getDeviceNumber()));
                                                 binding.map.invalidate();
@@ -1970,7 +2013,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                                                 nodeOverLay.getItems().remove(NodeId.get(findDeviceModel.getOutput().get(i).getToNodeId()));
                                                 binding.map.invalidate();
                                             }
-                                        } else if (findDeviceModel.getOutput().get(i).getDeviceType().equalsIgnoreCase("OverheadLine")) {
+                                        } else if (findDeviceModel.getOutput().get(i).getDeviceType().equals("2")) {
                                             if (overheadOverlay.getItems().contains(OhSectionId.get(findDeviceModel.getOutput().get(i).getDeviceNumber()))) {
                                                 overheadOverlay.getItems().remove(OhSectionId.get(findDeviceModel.getOutput().get(i).getDeviceNumber()));
                                                 binding.map.invalidate();
@@ -2000,7 +2043,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                                                 nodeOverLay.getItems().remove(NodeId.get(findDeviceModel.getOutput().get(i).getToNodeId()));
                                                 binding.map.invalidate();
                                             }
-                                        } else if (findDeviceModel.getOutput().get(i).getDeviceType().equalsIgnoreCase("23")) {
+                                        } else if (findDeviceModel.getOutput().get(i).getDeviceType().equals("23")) {
                                             if (unBalancedOverLay.getItems().contains(unBalancedSectionIds.get(findDeviceModel.getOutput().get(i).getDeviceNumber()))) {
                                                 unBalancedOverLay.getItems().remove(unBalancedSectionIds.get(findDeviceModel.getOutput().get(i).getDeviceNumber()));
                                                 binding.map.invalidate();
@@ -2031,7 +2074,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                                                 nodeOverLay.getItems().remove(NodeId.get(findDeviceModel.getOutput().get(i).getToNodeId()));
                                                 binding.map.invalidate();
                                             }
-                                        } else if (findDeviceModel.getOutput().get(i).getDeviceType().equalsIgnoreCase("breaker")) {
+                                        } else if (findDeviceModel.getOutput().get(i).getDeviceType().equals("8")) {
                                             if (CircuitBreakerOverLay.getItems().contains(breakerSectionId.get(findDeviceModel.getOutput().get(i).getDeviceNumber()))) {
                                                 CircuitBreakerOverLay.getItems().remove(breakerSectionId.get(findDeviceModel.getOutput().get(i).getDeviceNumber()));
                                                 binding.map.invalidate();
@@ -2056,7 +2099,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                                                     }
                                                 }
                                             }
-                                        } else if (findDeviceModel.getOutput().get(i).getDeviceType().equalsIgnoreCase("capacitor")) {
+                                        } else if (findDeviceModel.getOutput().get(i).getDeviceType().equals("17")) {
                                             if (ShuntCapacitorOverLay.getItems().contains(shuntCapacitorSectionId.get(findDeviceModel.getOutput().get(i).getDeviceNumber()))) {
                                                 ShuntCapacitorOverLay.getItems().remove(shuntCapacitorSectionId.get(findDeviceModel.getOutput().get(i).getDeviceNumber()));
                                                 binding.map.invalidate();
@@ -2081,7 +2124,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                                                     }
                                                 }
                                             }
-                                        } else if (findDeviceModel.getOutput().get(i).getDeviceType().equalsIgnoreCase("fuse")) {
+                                        } else if (findDeviceModel.getOutput().get(i).getDeviceType().equals("14")) {
                                             if (FuseOverLay.getItems().contains(fuseSectionId.get(findDeviceModel.getOutput().get(i).getDeviceNumber()))) {
                                                 FuseOverLay.getItems().remove(fuseSectionId.get(findDeviceModel.getOutput().get(i).getDeviceNumber()));
                                                 binding.map.invalidate();
@@ -2106,7 +2149,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                                                     }
                                                 }
                                             }
-                                        } else if (findDeviceModel.getOutput().get(i).getDeviceType().equalsIgnoreCase("spotload") || findDeviceModel.getOutput().get(i).getDeviceType().equals("spot load")) {
+                                        } else if (findDeviceModel.getOutput().get(i).getDeviceType().equals("20")) {
                                             if (SpotLoadOverLay.getItems().contains(spotloadSectionId.get(findDeviceModel.getOutput().get(i).getDeviceNumber()))) {
                                                 SpotLoadOverLay.getItems().remove(spotloadSectionId.get(findDeviceModel.getOutput().get(i).getDeviceNumber()));
                                                 binding.map.invalidate();
@@ -2131,7 +2174,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                                                     }
                                                 }
                                             }
-                                        } else if (findDeviceModel.getOutput().get(i).getDeviceType().equalsIgnoreCase("switch")) {
+                                        } else if (findDeviceModel.getOutput().get(i).getDeviceType().equals("13")) {
                                             if (SwitchOverLay.getItems().contains(switchSectionId.get(findDeviceModel.getOutput().get(i).getDeviceNumber()))) {
                                                 SwitchOverLay.getItems().remove(switchSectionId.get(findDeviceModel.getOutput().get(i).getDeviceNumber()));
                                                 binding.map.invalidate();
@@ -2156,7 +2199,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                                                     }
                                                 }
                                             }
-                                        } else if (findDeviceModel.getOutput().get(i).getDeviceType().equalsIgnoreCase("transformer")) {
+                                        } else if (findDeviceModel.getOutput().get(i).getDeviceType().equals("5")) {
                                             if (TwoWindingTransferOverLay.getItems().contains(twoWindingTransformerSectionId.get(findDeviceModel.getOutput().get(i).getDeviceNumber()))) {
                                                 TwoWindingTransferOverLay.getItems().remove(twoWindingTransformerSectionId.get(findDeviceModel.getOutput().get(i).getDeviceNumber()));
                                                 binding.map.invalidate();
@@ -2192,7 +2235,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                             if (deleteFeature.getOutput().getMsg().equalsIgnoreCase("Device deleted successfully")) {
                                 if (findDeviceModel.getOutput() != null && !findDeviceModel.getOutput().isEmpty()) {
                                     for (int i = 0; i < findDeviceModel.getOutput().size(); i++) {
-                                        if (findDeviceModel.getOutput().get(i).getDeviceType().equalsIgnoreCase("breaker")) {
+                                        if (findDeviceModel.getOutput().get(i).getDeviceType().equals("8")) {
                                             if (CircuitBreakerOverLay.getItems().contains(breakerSectionId.get(findDeviceModel.getOutput().get(i).getDeviceNumber()))) {
                                                 CircuitBreakerOverLay.getItems().remove(breakerSectionId.get(findDeviceModel.getOutput().get(i).getDeviceNumber()));
 
@@ -2230,7 +2273,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
 
                                             }
 
-                                        } else if (findDeviceModel.getOutput().get(i).getDeviceType().equalsIgnoreCase("capacitor")) {
+                                        } else if (findDeviceModel.getOutput().get(i).getDeviceType().equals("17")) {
                                             if (ShuntCapacitorOverLay.getItems().contains(shuntCapacitorSectionId.get(findDeviceModel.getOutput().get(i).getDeviceNumber()))) {
                                                 ShuntCapacitorOverLay.getItems().remove(shuntCapacitorSectionId.get(findDeviceModel.getOutput().get(i).getDeviceNumber()));
 
@@ -2267,7 +2310,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                                                 }
 
                                             }
-                                        } else if (findDeviceModel.getOutput().get(i).getDeviceType().equalsIgnoreCase("fuse")) {
+                                        } else if (findDeviceModel.getOutput().get(i).getDeviceType().equals("14")) {
                                             if (FuseOverLay.getItems().contains(fuseSectionId.get(findDeviceModel.getOutput().get(i).getDeviceNumber()))) {
                                                 FuseOverLay.getItems().remove(fuseSectionId.get(findDeviceModel.getOutput().get(i).getDeviceNumber()));
 
@@ -2304,7 +2347,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                                                 }
 
                                             }
-                                        } else if (findDeviceModel.getOutput().get(i).getDeviceType().equalsIgnoreCase("spotload") || findDeviceModel.getOutput().get(i).getDeviceType().equalsIgnoreCase("spot load")) {
+                                        } else if (findDeviceModel.getOutput().get(i).getDeviceType().equals("20")) {
                                             if (SpotLoadOverLay.getItems().contains(spotloadSectionId.get(findDeviceModel.getOutput().get(i).getDeviceNumber()))) {
                                                 SpotLoadOverLay.getItems().remove(spotloadSectionId.get(findDeviceModel.getOutput().get(i).getDeviceNumber()));
 
@@ -2341,7 +2384,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                                                 }
 
                                             }
-                                        } else if (findDeviceModel.getOutput().get(i).getDeviceType().equalsIgnoreCase("switch")) {
+                                        } else if (findDeviceModel.getOutput().get(i).getDeviceType().equals("13")) {
                                             if (SwitchOverLay.getItems().contains(switchSectionId.get(findDeviceModel.getOutput().get(i).getDeviceNumber()))) {
                                                 SwitchOverLay.getItems().remove(switchSectionId.get(findDeviceModel.getOutput().get(i).getDeviceNumber()));
 
@@ -2378,7 +2421,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                                                 }
 
                                             }
-                                        } else if (findDeviceModel.getOutput().get(i).getDeviceType().equalsIgnoreCase("transformer")) {
+                                        } else if (findDeviceModel.getOutput().get(i).getDeviceType().equals("5")) {
                                             if (TwoWindingTransferOverLay.getItems().contains(twoWindingTransformerSectionId.get(findDeviceModel.getOutput().get(i).getDeviceNumber()))) {
                                                 TwoWindingTransferOverLay.getItems().remove(twoWindingTransformerSectionId.get(findDeviceModel.getOutput().get(i).getDeviceNumber()));
 
@@ -2486,13 +2529,14 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                 toast.show();
             }
         });
+        }
     }
 
     private void DeleteSection(String delSectionId, String delDeviceNumber, String delDeviceType, String delNetworkId) {
         JsonObject jsonObject = new JsonObject();
-        jsonObject.addProperty("SectionId", delSectionId.trim());
+        jsonObject.addProperty("SectionId", delSectionId != null ? delSectionId.trim() : "");
         jsonObject.addProperty("Username", prefManager.getUserName().trim());
-        jsonObject.addProperty("DeviceNumber", delDeviceNumber.trim());
+        jsonObject.addProperty("DeviceNumber", delDeviceNumber != null ? delDeviceNumber.trim() : "");
         jsonObject.addProperty("DeviceType", Integer.parseInt(delDeviceType));
         jsonObject.addProperty("NodeId", "");
         jsonObject.addProperty("NetworkId", delNetworkId.trim());
@@ -12640,7 +12684,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                     networkId = kmlPlacemark.getExtendedData("NetworkId");
                     nodeId = kmlPlacemark.getExtendedData("ToNodeId");
 
-                    if ("LoadEdit".equalsIgnoreCase(Mode) || "Create".equalsIgnoreCase(Mode) || prefManager.getEditMode().equalsIgnoreCase("SXST")) {
+                    if ("LoadEdit".equalsIgnoreCase(Mode) || "Create".equalsIgnoreCase(Mode) || prefManager.getEditMode().equalsIgnoreCase("SXST") || prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
                         DelSectionId = kmlPlacemark.getExtendedData("SectionId");
                         DelDeviceNumber = kmlPlacemark.getExtendedData("DeviceNumber");
                         deviceType = kmlPlacemark.getExtendedData("DeviceType");
@@ -12724,7 +12768,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                         networkId = kmlPlacemark.getExtendedData("NetworkId");
                         nodeId = kmlPlacemark.getExtendedData("ToNodeId");
 
-                        if ("LoadEdit".equalsIgnoreCase(Mode) || "Create".equalsIgnoreCase(Mode) || prefManager.getEditMode().equalsIgnoreCase("SXST")) {
+                        if ("LoadEdit".equalsIgnoreCase(Mode) || "Create".equalsIgnoreCase(Mode) || prefManager.getEditMode().equalsIgnoreCase("SXST") || prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
                             DelSectionId = kmlPlacemark.getExtendedData("SectionId");
                             DelDeviceNumber = kmlPlacemark.getExtendedData("DeviceNumber");
                             deviceType = kmlPlacemark.getExtendedData("DeviceType");
@@ -12807,7 +12851,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                     networkId = kmlPlacemark.getExtendedData("NetworkId");
                     nodeId = kmlPlacemark.getExtendedData("ToNodeId");
 
-                    if ("LoadEdit".equalsIgnoreCase(Mode) || "Create".equalsIgnoreCase(Mode) || prefManager.getEditMode().equalsIgnoreCase("SXST")) {
+                    if ("LoadEdit".equalsIgnoreCase(Mode) || "Create".equalsIgnoreCase(Mode) || prefManager.getEditMode().equalsIgnoreCase("SXST") || prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
                         DelSectionId = kmlPlacemark.getExtendedData("SectionId");
                         DelDeviceNumber = kmlPlacemark.getExtendedData("DeviceNumber");
                         deviceType = kmlPlacemark.getExtendedData("DeviceType");
@@ -13530,7 +13574,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                     @Override
                     public boolean onMarkerClick(Marker marker, MapView mapView) {
 
-                        if ("LoadEdit".equalsIgnoreCase(Mode) || "Create".equalsIgnoreCase(Mode) || prefManager.getEditMode().equalsIgnoreCase("SXST")) {
+                        if ("LoadEdit".equalsIgnoreCase(Mode) || "Create".equalsIgnoreCase(Mode) || prefManager.getEditMode().equalsIgnoreCase("SXST") || prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
                             DelSectionId = kmlPlacemark.getExtendedData("SectionId");
                             DelDeviceNumber = kmlPlacemark.getExtendedData("DeviceNumber");
                             deviceType = kmlPlacemark.getExtendedData("DeviceType");
@@ -13639,7 +13683,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                 );
                 marker.setOnMarkerClickListener((marker1, mapView) -> {
 
-                    if ("LoadEdit".equalsIgnoreCase(Mode) || "Create".equalsIgnoreCase(Mode) || prefManager.getEditMode().equalsIgnoreCase("SXST")) {
+                    if ("LoadEdit".equalsIgnoreCase(Mode) || "Create".equalsIgnoreCase(Mode) || prefManager.getEditMode().equalsIgnoreCase("SXST") || prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
                         DelSectionId = kmlPlacemark.getExtendedData("SectionId");
                         DelDeviceNumber = kmlPlacemark.getExtendedData("DeviceNumber");
                         deviceType = kmlPlacemark.getExtendedData("DeviceType");
@@ -13814,7 +13858,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                     networkId = kmlPlacemark.getExtendedData("NetworkId");
                     nodeId = toNodeId;
 
-                    if ("LoadEdit".equalsIgnoreCase(Mode) || "Create".equalsIgnoreCase(Mode) || prefManager.getEditMode().equalsIgnoreCase("SXST")) {
+                    if ("LoadEdit".equalsIgnoreCase(Mode) || "Create".equalsIgnoreCase(Mode) || prefManager.getEditMode().equalsIgnoreCase("SXST") || prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
                         DelSectionId = kmlPlacemark.getExtendedData("SectionId");
                         DelDeviceNumber = kmlPlacemark.getExtendedData("DeviceNumber");
                         deviceType = kmlPlacemark.getExtendedData("DeviceType");
@@ -13969,7 +14013,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                     networkId = kmlPlacemark.getExtendedData("NetworkId");
                     nodeId = toNodeId;
 
-                    if ("LoadEdit".equalsIgnoreCase(Mode) || "Create".equalsIgnoreCase(Mode) || prefManager.getEditMode().equalsIgnoreCase("SXST")) {
+                    if ("LoadEdit".equalsIgnoreCase(Mode) || "Create".equalsIgnoreCase(Mode) || prefManager.getEditMode().equalsIgnoreCase("SXST") || prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
                         DelSectionId = kmlPlacemark.getExtendedData("SectionId");
                         DelDeviceNumber = kmlPlacemark.getExtendedData("DeviceNumber");
                         deviceType = kmlPlacemark.getExtendedData("DeviceType");
@@ -14138,7 +14182,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                     networkId = kmlPlacemark.getExtendedData("NetworkId");
                     nodeId = toNodeId;
 
-                    if ("LoadEdit".equalsIgnoreCase(Mode) || "Create".equalsIgnoreCase(Mode) || prefManager.getEditMode().equalsIgnoreCase("SXST")) {
+                    if ("LoadEdit".equalsIgnoreCase(Mode) || "Create".equalsIgnoreCase(Mode) || prefManager.getEditMode().equalsIgnoreCase("SXST") || prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
                         DelSectionId = kmlPlacemark.getExtendedData("SectionId");
                         DelDeviceNumber = kmlPlacemark.getExtendedData("DeviceNumber");
                         deviceType = kmlPlacemark.getExtendedData("DeviceType");
@@ -14313,7 +14357,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                     networkId = kmlPlacemark.getExtendedData("NetworkId");
                     nodeId = toNodeId;
 
-                    if ("LoadEdit".equalsIgnoreCase(Mode) || "Create".equalsIgnoreCase(Mode) || prefManager.getEditMode().equalsIgnoreCase("SXST")) {
+                    if ("LoadEdit".equalsIgnoreCase(Mode) || "Create".equalsIgnoreCase(Mode) || prefManager.getEditMode().equalsIgnoreCase("SXST") || prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
                         DelSectionId = kmlPlacemark.getExtendedData("SectionId");
                         DelDeviceNumber = kmlPlacemark.getExtendedData("DeviceNumber");
                         deviceType = kmlPlacemark.getExtendedData("DeviceType");
@@ -14476,7 +14520,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                                 fromXValue + "|" + fromYValue + "|" + toXValue + "|" + toYValue
                 );
                 marker.setOnMarkerClickListener((marker1, mapView) -> {
-                    if ("LoadEdit".equalsIgnoreCase(Mode) || "Create".equalsIgnoreCase(Mode) || prefManager.getEditMode().equalsIgnoreCase("SXST")) {
+                    if ("LoadEdit".equalsIgnoreCase(Mode) || "Create".equalsIgnoreCase(Mode) || prefManager.getEditMode().equalsIgnoreCase("SXST") || prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
                         DelSectionId = kmlPlacemark.getExtendedData("SectionId");
                         DelDeviceNumber = kmlPlacemark.getExtendedData("DeviceNumber");
                         deviceType = kmlPlacemark.getExtendedData("DeviceType");
@@ -14870,7 +14914,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                     networkId = kmlPlacemark.getExtendedData("NetworkId");
                     nodeId = toNodeId;
 
-                    if ("LoadEdit".equalsIgnoreCase(Mode) || "Create".equalsIgnoreCase(Mode) || prefManager.getEditMode().equalsIgnoreCase("SXST")) {
+                    if ("LoadEdit".equalsIgnoreCase(Mode) || "Create".equalsIgnoreCase(Mode) || prefManager.getEditMode().equalsIgnoreCase("SXST") || prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
                         DelSectionId = kmlPlacemark.getExtendedData("SectionId");
                         DelDeviceNumber = kmlPlacemark.getExtendedData("DeviceNumber");
                         deviceType = kmlPlacemark.getExtendedData("DeviceType");
@@ -15005,7 +15049,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                     networkId = kmlPlacemark.getExtendedData("NetworkId");
                     nodeId = toNodeId;
 
-                    if ("LoadEdit".equalsIgnoreCase(Mode) || "Create".equalsIgnoreCase(Mode) || prefManager.getEditMode().equalsIgnoreCase("SXST")) {
+                    if ("LoadEdit".equalsIgnoreCase(Mode) || "Create".equalsIgnoreCase(Mode) || prefManager.getEditMode().equalsIgnoreCase("SXST") || prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
                         DelSectionId = kmlPlacemark.getExtendedData("SectionId");
                         DelDeviceNumber = kmlPlacemark.getExtendedData("DeviceNumber");
                         deviceType = kmlPlacemark.getExtendedData("DeviceType");
@@ -15139,7 +15183,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                     networkId = kmlPlacemark.getExtendedData("NetworkId");
                     nodeId = toNodeId;
 
-                    if ("LoadEdit".equalsIgnoreCase(Mode) || "Create".equalsIgnoreCase(Mode) || prefManager.getEditMode().equalsIgnoreCase("SXST")) {
+                    if ("LoadEdit".equalsIgnoreCase(Mode) || "Create".equalsIgnoreCase(Mode) || prefManager.getEditMode().equalsIgnoreCase("SXST") || prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
                         DelSectionId = kmlPlacemark.getExtendedData("SectionId");
                         DelDeviceNumber = kmlPlacemark.getExtendedData("DeviceNumber");
                         deviceType = kmlPlacemark.getExtendedData("DeviceType");
@@ -15274,7 +15318,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                     networkId = kmlPlacemark.getExtendedData("NetworkId");
                     nodeId = toNodeId;
 
-                    if ("LoadEdit".equalsIgnoreCase(Mode) || "Create".equalsIgnoreCase(Mode) || prefManager.getEditMode().equalsIgnoreCase("SXST")) {
+                    if ("LoadEdit".equalsIgnoreCase(Mode) || "Create".equalsIgnoreCase(Mode) || prefManager.getEditMode().equalsIgnoreCase("SXST") || prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
                         DelSectionId = kmlPlacemark.getExtendedData("SectionId");
                         DelDeviceNumber = kmlPlacemark.getExtendedData("DeviceNumber");
                         deviceType = kmlPlacemark.getExtendedData("DeviceType");
@@ -15344,7 +15388,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                 Bitmap bitmap = drawableToBitmap(drawable);
                 marker.setIcon(new BitmapDrawable(mapView.getContext().getResources(), bitmap));
 
-                if ("LoadEdit".equalsIgnoreCase(Mode) || "Create".equalsIgnoreCase(Mode) || prefManager.getEditMode().equalsIgnoreCase("SXST")) {
+                if ("LoadEdit".equalsIgnoreCase(Mode) || "Create".equalsIgnoreCase(Mode) || prefManager.getEditMode().equalsIgnoreCase("SXST") || prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
                     marker.setDraggable(true);
                 }
 
@@ -15354,6 +15398,20 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                 NodeId.put(kmlPlacemark.getExtendedData("NodeId"), marker);
 
                 marker.setOnMarkerClickListener((marker1, mapView1) -> {
+                    if (kmlPlacemark.getExtendedData("poleno") != null && !kmlPlacemark.getExtendedData("poleno").trim().isEmpty()) {
+                        TextView poleInfoTv = new TextView(mapView1.getContext());
+                        poleInfoTv.setText("Pole No: " + kmlPlacemark.getExtendedData("poleno") + "\nPole Type: " + kmlPlacemark.getExtendedData("poletype"));
+                        poleInfoTv.setTextColor(Color.WHITE);
+                        poleInfoTv.setBackgroundColor(Color.parseColor("#CC000000"));
+                        poleInfoTv.setPadding(24, 16, 24, 16);
+                        android.widget.PopupWindow poleInfoPopup = new android.widget.PopupWindow(poleInfoTv, ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, false);
+                        poleInfoPopup.setOutsideTouchable(true);
+                        poleInfoPopup.setFocusable(false);
+                        Point screenPoint = mapView1.getProjection().toPixels(marker1.getPosition(), null);
+                        int[] mapScreenLocation = new int[2];
+                        mapView1.getLocationOnScreen(mapScreenLocation);
+                        poleInfoPopup.showAtLocation(mapView1, Gravity.NO_GRAVITY, mapScreenLocation[0] + screenPoint.x, mapScreenLocation[1] + screenPoint.y - 100);
+                    }
                     networkId = kmlPlacemark.getExtendedData("NetworkId");
                     nodeId = kmlPlacemark.getExtendedData("NodeId");
                     String toNodeId = kmlPlacemark.getExtendedData("ToNodeId");
