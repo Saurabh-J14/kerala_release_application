@@ -26,6 +26,14 @@
                 android:id="@+id/switched_menu"
                 android:title="@string/switched" />
 
+            <item
+                android:id="@+id/sectionalizer_menu"
+                android:title="@string/sectionalizer" />
+
+            <item
+                android:id="@+id/reclosure_menu"
+                android:title="@string/reclosure" />
+
         </menu>
 
     </item>
@@ -49,6 +57,31 @@
     <item
         android:id="@+id/shunt_capacitor_menu"
         android:title="@string/shunt_capacitor"
+        app:showAsAction="collapseActionView"/>
+
+    <item
+        android:id="@+id/bus_menu"
+        android:title="@string/bus"
+        app:showAsAction="collapseActionView"/>
+
+    <item
+        android:id="@+id/photovoltaic_menu"
+        android:title="@string/photovoltaic"
+        app:showAsAction="collapseActionView"/>
+
+    <item
+        android:id="@+id/battery_menu"
+        android:title="@string/battery"
+        app:showAsAction="collapseActionView"/>
+
+    <item
+        android:id="@+id/wind_menu"
+        android:title="@string/wind"
+        app:showAsAction="collapseActionView"/>
+
+    <item
+        android:id="@+id/reactor_menu"
+        android:title="@string/reactor"
         app:showAsAction="collapseActionView"/>
 
 </menu>

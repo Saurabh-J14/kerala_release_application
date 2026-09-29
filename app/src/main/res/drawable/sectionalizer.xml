@@ -1,0 +1,21 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="40dp"
+    android:height="20dp"
+    android:viewportWidth="166"
+    android:viewportHeight="90">
+
+    <!-- Left line and open blade -->
+    <path
+        android:pathData="M0,45 L52,45 L111,11"
+        android:strokeColor="#000000"
+        android:strokeWidth="7"
+        android:strokeLineJoin="miter"
+        android:fillColor="#00000000"/>
+
+    <!-- Right line -->
+    <path
+        android:pathData="M115,45 L166,45"
+        android:strokeColor="#000000"
+        android:strokeWidth="7"/>
+
+</vector>

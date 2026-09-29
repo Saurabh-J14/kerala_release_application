@@ -47,6 +47,7 @@ import com.techlabs.apdcl.models.device.Switch;
 import com.techlabs.apdcl.models.device.Transformer;
 import com.techlabs.apdcl.models.device.Wind;
 import com.techlabs.apdcl.models.loadflow.LoadFlowBoxData;
+import com.techlabs.apdcl.models.measurement.WorkMeasurementListModel;
 import com.techlabs.apdcl.models.nsc.NewConnectionModel;
 import com.techlabs.apdcl.models.report.AbnormalReport;
 import com.techlabs.apdcl.models.report.DetailedReport;
@@ -273,6 +274,9 @@ public interface ApiInterface {
     Call<PhotoVoltaic> getSXSTPhotoVoltaicData(@Body JsonObject jsonObject);
 
     @POST("SXST/SSXT_LayermodelInfo/")
+    Call<ShuntCapacitor> getSXSTShuntCapacitorData(@Body JsonObject jsonObject);
+
+    @POST("SXST/SSXT_LayermodelInfo/")
     Call<SXSTSourceModel> getSXSTSourceData(@Body JsonObject jsonObject);
 
     @POST("SXST/SSXT_LayermodelInfo/")
@@ -355,5 +359,8 @@ public interface ApiInterface {
 
     @GET("status/{userId}")
     Call<LoadFlowFesibilityModel> fesibility(@Path("userId") String taskId);
+
+    @POST("SXST/Samagratask_ourmanet_List/")
+    Call<WorkMeasurementListModel> getMeasurementWorkList(@Body JsonObject jsonObject);
 
 }

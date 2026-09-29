@@ -42,7 +42,7 @@ import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
 
-public class RecloserDialog extends Dialog {
+public class ReclosureDialog extends Dialog {
 
     private ProgressBarLayout progressBarLayout;
     private final Context mainContext;
@@ -53,6 +53,7 @@ public class RecloserDialog extends Dialog {
     private String networkId;
     private String deviceNumber;
     private String deviceType;
+    private String deviceName;
     private String currentLineId;
 
     private String[] switchIdList = new String[0];
@@ -61,12 +62,13 @@ public class RecloserDialog extends Dialog {
 
     private final boolean readOnly;
 
-    public RecloserDialog(@NonNull Context context, String networkId, String deviceNumber, String deviceType,boolean readOnly) {
+    public ReclosureDialog(@NonNull Context context, String networkId, String deviceNumber, String deviceType,boolean readOnly) {
         super(context);
         this.mainContext = context;
         this.networkId = networkId;
         this.deviceNumber = deviceNumber;
         this.deviceType = deviceType;
+        this.deviceName = "12".equals(deviceType) ? "Sectionalizer" : "Recloser";
         this.readOnly = readOnly;
     }
 
@@ -84,15 +86,15 @@ public class RecloserDialog extends Dialog {
         prefManager = new PrefManager(mainContext);
 
         binding.btnLayout.setBackground(getContext().getDrawable(R.drawable.background_layout));
-        binding.breakerBtn.setText("Recloser");
+        binding.breakerBtn.setText(deviceName);
         binding.cableBtn.setBackground(getContext().getDrawable(R.drawable.background_layout));
         binding.cableBtn.setTextColor(getContext().getColor(R.color.white));
         binding.nodeBtn.setBackground(getContext().getDrawable(R.drawable.background_layout));
         binding.nodeBtn.setTextColor(getContext().getColor(R.color.white));
         binding.switchInfoLayout.setVisibility(View.VISIBLE);
         binding.editSwitchLayout.setVisibility(View.GONE);
-        binding.headerTitle.setText("Recloser");
-        binding.infoTitleTv.setText("Recloser");
+        binding.headerTitle.setText(deviceName);
+        binding.infoTitleTv.setText(deviceName);
 
         if (!readOnly && (("NSC".equalsIgnoreCase(prefManager.getEditMode())) || prefManager.getEditMode().equalsIgnoreCase("SXST")|| prefManager.getEditMode().equalsIgnoreCase("NSC_SXST"))) {
             binding.editSwitchLayout.setVisibility(View.VISIBLE);
@@ -141,9 +143,6 @@ public class RecloserDialog extends Dialog {
 
         if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(getContext())) {
             getSwitchInfo();
-            if ("NSC".equalsIgnoreCase(prefManager.getEditMode()) || prefManager.getEditMode().equalsIgnoreCase("SXST")||prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
-                getEquipment(voltage);
-            }
         } else {
             final Dialog dialog = new Dialog(getContext());
             dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
@@ -157,9 +156,6 @@ public class RecloserDialog extends Dialog {
                 public void onClick(View view) {
                     if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(getContext())) {
                         getSwitchInfo();
-                        if ("NSC".equalsIgnoreCase(prefManager.getEditMode()) || prefManager.getEditMode().equalsIgnoreCase("SXST")||prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
-                            getEquipment(voltage);
-                        }
                     }
                 }
             });
@@ -185,7 +181,7 @@ public class RecloserDialog extends Dialog {
             binding.overheadInfoLayout.setVisibility(View.GONE);
             binding.unbalanceInfoLayout.setVisibility(View.GONE);
             binding.nodeInfoLayout.setVisibility(View.GONE);
-            binding.headerTitle.setText("Recloser");
+            binding.headerTitle.setText(deviceName);
         });
 
         binding.cableBtn.setOnClickListener(view -> {
@@ -439,7 +435,7 @@ public class RecloserDialog extends Dialog {
                                 } else if (sw.getOutput().getLocation() == 2) {
                                     binding.location.setText("At To Node");
                                 } else if (sw.getOutput().getLocation() == 0) {
-                                    binding.location.setText("At To Middle");
+                                    binding.location.setText("At Middle Node");
                                 }
                             }
 
@@ -599,6 +595,9 @@ public class RecloserDialog extends Dialog {
                         }
                     } catch (Exception e) {
                         e.printStackTrace();
+                    }
+                    if ("NSC".equalsIgnoreCase(prefManager.getEditMode()) || prefManager.getEditMode().equalsIgnoreCase("SXST") || prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
+                        getEquipment(voltage);
                     }
                 } else {
                     @SuppressLint("InflateParams")
@@ -1046,13 +1045,13 @@ public class RecloserDialog extends Dialog {
         JsonObject jsonObject = new JsonObject();
         if (prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
             jsonObject.addProperty("Type", "Equipment");
-            jsonObject.addProperty("Subtype", "Fuse");
+            jsonObject.addProperty("Subtype", "12".equals(deviceType) ? "Sectionalizer" : "Reclosure");
             jsonObject.addProperty("UserType", prefManager.getUserType());
             jsonObject.addProperty("application_id", prefManager.getApplicationID());
             jsonObject.addProperty("filename", prefManager.getFileName());
         } else if (prefManager.getEditMode().equalsIgnoreCase("SXST")) {
             jsonObject.addProperty("Type", "Equipment");
-            jsonObject.addProperty("Subtype", "Fuse");
+            jsonObject.addProperty("Subtype", "12".equals(deviceType) ? "Sectionalizer" : "Reclosure");
             jsonObject.addProperty("UserType", prefManager.getUserType());
             jsonObject.addProperty("UploadId", prefManager.getApplicationID());
         } else {
@@ -1345,7 +1344,7 @@ public class RecloserDialog extends Dialog {
 
         JsonObject devObj = new JsonObject();
         devObj.addProperty("DeviceNumber", deviceNumber);
-        devObj.addProperty("DeviceType", "Recloser");
+        devObj.addProperty("DeviceType", deviceType);
         devObj.addProperty("Location", locationVal);
 
         JsonArray deviceArray = new JsonArray();

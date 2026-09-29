@@ -1,18 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="356dp"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:clipChildren="false"
     android:clipToPadding="false"
-    android:padding="12dp"
-    xmlns:app="http://schemas.android.com/apk/res-auto">
+    android:padding="8dp">
 
     <com.google.android.material.card.MaterialCardView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         app:cardBackgroundColor="@color/white"
-        app:cardCornerRadius="14dp"
-        app:cardElevation="4dp">
+        app:cardCornerRadius="18dp"
+        app:cardElevation="10dp">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -23,12 +23,9 @@
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:background="@color/blue"
-                android:gravity="center_vertical"
                 android:orientation="horizontal"
-                android:paddingStart="16dp"
-                android:paddingEnd="12dp"
-                android:paddingVertical="10dp">
+                android:paddingHorizontal="16dp"
+                android:paddingTop="16dp">
 
                 <LinearLayout
                     android:layout_width="0dp"
@@ -41,8 +38,8 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:text="Structure Details"
-                        android:textColor="@color/white"
-                        android:textSize="13sp"
+                        android:textColor="@color/black"
+                        android:textSize="17sp"
                         android:textStyle="bold" />
 
                     <TextView
@@ -52,28 +49,31 @@
                         android:layout_marginTop="2dp"
                         android:ellipsize="end"
                         android:maxLines="2"
-                        android:textStyle="bold"
-                        android:textColor="@color/nav_header_subtle"
-                        android:textSize="11sp" />
-
+                        android:textColor="@color/black"
+                        android:textSize="12sp" />
                 </LinearLayout>
 
                 <ImageView
                     android:id="@+id/closeStructureDialogIcon"
-                    android:layout_width="20dp"
-                    android:layout_height="20dp"
-                    android:layout_marginStart="10dp"
+                    android:layout_width="22dp"
+                    android:layout_height="22dp"
+                    android:layout_marginStart="8dp"
                     android:contentDescription="@string/close"
                     android:src="@drawable/close"
-                    app:tint="@color/white" />
-
+                    app:tint="@color/black" />
             </LinearLayout>
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginHorizontal="16dp"
+                android:layout_marginTop="12dp"
+                android:background="@color/nav_divider" />
 
             <!-- Body -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:background="@color/white"
                 android:orientation="vertical"
                 android:padding="16dp">
 
@@ -82,7 +82,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginBottom="12dp"
-                    android:background="@drawable/bg_saved_section"
+                    android:background="@drawable/bg_structure_row_unselected"
                     android:orientation="vertical"
                     android:padding="10dp"
                     android:visibility="gone">
@@ -94,18 +94,20 @@
                         android:orientation="horizontal">
 
                         <ImageView
-                            android:layout_width="14dp"
-                            android:layout_height="14dp"
+                            android:layout_width="16dp"
+                            android:layout_height="16dp"
                             android:layout_marginEnd="6dp"
+                            android:contentDescription="@null"
                             android:src="@drawable/ic_check_circle"
-                            app:tint="#15803D" />
+                            app:tint="@color/task_update_material" />
 
                         <TextView
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
-                            android:text="Saved Structures"
-                            android:textColor="#15803D"
+                            android:letterSpacing="0.05"
+                            android:text="SAVED STRUCTURES"
+                            android:textColor="@color/black"
                             android:textSize="12sp"
                             android:textStyle="bold" />
 
@@ -113,13 +115,15 @@
                             android:id="@+id/savedStructuresBadgeTv"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:background="@drawable/bg_task_dialog_ok_btn"
+                            android:background="@drawable/bg_usage_pill"
+                            android:backgroundTint="@color/task_update_material"
+                            android:minWidth="26dp"
+                            android:gravity="center"
                             android:paddingHorizontal="8dp"
                             android:paddingVertical="3dp"
                             android:textColor="@color/white"
-                            android:textSize="10sp"
+                            android:textSize="11sp"
                             android:textStyle="bold" />
-
                     </LinearLayout>
 
                     <androidx.recyclerview.widget.RecyclerView
@@ -128,23 +132,33 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="8dp"
                         android:nestedScrollingEnabled="false" />
-
                 </LinearLayout>
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="8dp"
+                    android:letterSpacing="0.05"
+                    android:text="ADD STRUCTURES"
+                    android:textColor="@color/black"
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
 
                 <EditText
                     android:id="@+id/structureSearchEdt"
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:background="@drawable/bg_outlined_box"
+                    android:layout_height="44dp"
+                    android:background="@drawable/search_box_background"
+                    android:clickable="true"
                     android:drawableEnd="@drawable/down_arrow"
                     android:drawablePadding="8dp"
+                    android:drawableTint="@color/black"
                     android:focusable="false"
-                    android:clickable="true"
                     android:hint="Search structure by name..."
+                    android:importantForAutofill="no"
                     android:inputType="text"
                     android:maxLines="1"
                     android:paddingHorizontal="12dp"
-                    android:paddingVertical="8dp"
                     android:textColor="@color/black"
                     android:textSize="13sp" />
 
@@ -158,7 +172,7 @@
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
+                        android:layout_marginTop="10dp"
                         android:gravity="center_vertical"
                         android:orientation="horizontal">
 
@@ -167,7 +181,7 @@
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
-                            android:textColor="@color/blue"
+                            android:textColor="@color/black"
                             android:textSize="12sp"
                             android:textStyle="bold" />
 
@@ -175,13 +189,13 @@
                             android:id="@+id/structureSelectedCountTv"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:background="@drawable/bg_selected_pill"
+                            android:background="@drawable/bg_usage_pill"
+                            android:backgroundTint="@color/task_update_material"
                             android:paddingHorizontal="10dp"
                             android:paddingVertical="4dp"
-                            android:textColor="#15803D"
-                            android:textSize="12sp"
+                            android:textColor="@color/white"
+                            android:textSize="11sp"
                             android:textStyle="bold" />
-
                     </LinearLayout>
 
                     <androidx.recyclerview.widget.RecyclerView
@@ -197,52 +211,51 @@
                         android:layout_marginTop="20dp"
                         android:gravity="center"
                         android:text="No structures found"
-                        android:textColor="@color/nav_text_muted"
+                        android:textColor="@color/black"
                         android:textSize="12sp"
                         android:visibility="gone" />
-
                 </LinearLayout>
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="16dp"
-                    android:orientation="horizontal"
-                    android:weightSum="2">
-
-                    <TextView
-                        android:id="@+id/cancelStructureBtn"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_marginEnd="8dp"
-                        android:layout_weight="1"
-                        android:background="@drawable/bg_outlined_box"
-                        android:gravity="center"
-                        android:paddingVertical="10dp"
-                        android:text="@string/cancel"
-                        android:textColor="@color/black"
-                        android:textSize="14sp"
-                        android:textStyle="bold" />
-
-                    <TextView
-                        android:id="@+id/okStructureBtn"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:background="@drawable/bg_task_dialog_ok_btn"
-                        android:gravity="center"
-                        android:paddingVertical="10dp"
-                        android:text="@string/ok"
-                        android:textColor="@color/white"
-                        android:textSize="14sp"
-                        android:textStyle="bold" />
-
-                </LinearLayout>
-
             </LinearLayout>
 
-        </LinearLayout>
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:background="@color/nav_divider" />
 
+            <!-- Footer -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="end|center_vertical"
+                android:orientation="horizontal"
+                android:paddingHorizontal="16dp"
+                android:paddingVertical="12dp">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/cancelStructureBtn"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/cancel"
+                    android:textAllCaps="false"
+                    android:textColor="@color/black"
+                    android:textStyle="bold"
+                    app:cornerRadius="12dp"
+                    app:strokeColor="@color/blue" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/okStructureBtn"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="8dp"
+                    android:text="Save"
+                    android:textAllCaps="false"
+                    android:textColor="@color/white"
+                    android:textStyle="bold"
+                    app:backgroundTint="@color/blue"
+                    app:cornerRadius="12dp" />
+            </LinearLayout>
+        </LinearLayout>
     </com.google.android.material.card.MaterialCardView>
 
 </FrameLayout>

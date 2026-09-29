@@ -184,6 +184,20 @@ public class Args {
     public static MutableLiveData<Bundle> nscFuseParameter = new MutableLiveData<>();
     public static MutableLiveData<Boolean> isNSCSwitchValidate = new MutableLiveData<>();
     public static MutableLiveData<Bundle> nscSwitchParameter = new MutableLiveData<>();
+    public static MutableLiveData<Boolean> isNSCBusValidate = new MutableLiveData<>();
+    public static MutableLiveData<Bundle> nscBusParameter = new MutableLiveData<>();
+    public static MutableLiveData<Boolean> isNSCSectionalizerValidate = new MutableLiveData<>();
+    public static MutableLiveData<Bundle> nscSectionalizerParameter = new MutableLiveData<>();
+    public static MutableLiveData<Boolean> isNSCPhotovoltaicValidate = new MutableLiveData<>();
+    public static MutableLiveData<Bundle> nscPhotovoltaicParameter = new MutableLiveData<>();
+    public static MutableLiveData<Boolean> isNSCBatteryValidate = new MutableLiveData<>();
+    public static MutableLiveData<Bundle> nscBatteryParameter = new MutableLiveData<>();
+    public static MutableLiveData<Boolean> isNSCWindValidate = new MutableLiveData<>();
+    public static MutableLiveData<Bundle> nscWindParameter = new MutableLiveData<>();
+    public static MutableLiveData<Boolean> isNSCReactorValidate = new MutableLiveData<>();
+    public static MutableLiveData<Bundle> nscReactorParameter = new MutableLiveData<>();
+    public static MutableLiveData<Boolean> isNSCReclosureValidate = new MutableLiveData<>();
+    public static MutableLiveData<Bundle> nscReclosureParameter = new MutableLiveData<>();
     public static MutableLiveData<Boolean> isNSCSpotloadValidate = new MutableLiveData<>();
     public static MutableLiveData<Bundle> nscSpotloadParameter = new MutableLiveData<>();
     public static MutableLiveData<String> isNSCPhaseValidate = new MutableLiveData<>();
@@ -250,6 +264,118 @@ public class Args {
 
     public static void setNSCSwitchParameter(Bundle bundle) {
         nscSwitchParameter.setValue(bundle);
+    }
+
+    public static LiveData<Boolean> getNSCIsBusValidate() {
+        return isNSCBusValidate;
+    }
+
+    public static void setNSCIsBusValidate(boolean value) {
+        isNSCBusValidate.setValue(value);
+    }
+
+    public static LiveData<Bundle> getNSCBusParameter() {
+        return nscBusParameter;
+    }
+
+    public static void setNSCBusParameter(Bundle bundle) {
+        nscBusParameter.setValue(bundle);
+    }
+
+    public static LiveData<Boolean> getNSCIsSectionalizerValidate() {
+        return isNSCSectionalizerValidate;
+    }
+
+    public static void setNSCIsSectionalizerValidate(boolean value) {
+        isNSCSectionalizerValidate.setValue(value);
+    }
+
+    public static LiveData<Bundle> getNSCSectionalizerParameter() {
+        return nscSectionalizerParameter;
+    }
+
+    public static void setNSCSectionalizerParameter(Bundle bundle) {
+        nscSectionalizerParameter.setValue(bundle);
+    }
+
+    public static LiveData<Boolean> getNSCIsPhotovoltaicValidate() {
+        return isNSCPhotovoltaicValidate;
+    }
+
+    public static void setNSCIsPhotovoltaicValidate(boolean value) {
+        isNSCPhotovoltaicValidate.setValue(value);
+    }
+
+    public static LiveData<Bundle> getNSCPhotovoltaicParameter() {
+        return nscPhotovoltaicParameter;
+    }
+
+    public static void setNSCPhotovoltaicParameter(Bundle bundle) {
+        nscPhotovoltaicParameter.setValue(bundle);
+    }
+
+    public static LiveData<Boolean> getNSCIsBatteryValidate() {
+        return isNSCBatteryValidate;
+    }
+
+    public static void setNSCIsBatteryValidate(boolean value) {
+        isNSCBatteryValidate.setValue(value);
+    }
+
+    public static LiveData<Bundle> getNSCBatteryParameter() {
+        return nscBatteryParameter;
+    }
+
+    public static void setNSCBatteryParameter(Bundle bundle) {
+        nscBatteryParameter.setValue(bundle);
+    }
+
+    public static LiveData<Boolean> getNSCIsWindValidate() {
+        return isNSCWindValidate;
+    }
+
+    public static void setNSCIsWindValidate(boolean value) {
+        isNSCWindValidate.setValue(value);
+    }
+
+    public static LiveData<Bundle> getNSCWindParameter() {
+        return nscWindParameter;
+    }
+
+    public static void setNSCWindParameter(Bundle bundle) {
+        nscWindParameter.setValue(bundle);
+    }
+
+    public static LiveData<Boolean> getNSCIsReactorValidate() {
+        return isNSCReactorValidate;
+    }
+
+    public static void setNSCIsReactorValidate(boolean value) {
+        isNSCReactorValidate.setValue(value);
+    }
+
+    public static LiveData<Bundle> getNSCReactorParameter() {
+        return nscReactorParameter;
+    }
+
+    public static void setNSCReactorParameter(Bundle bundle) {
+        nscReactorParameter.setValue(bundle);
+    }
+
+    public static LiveData<Boolean> getNSCIsReclosureValidate() {
+        return isNSCReclosureValidate;
+    }
+
+    public static void setNSCIsReclosureValidate(boolean value) {
+        isNSCReclosureValidate.setValue(value);
+    }
+
+    public static LiveData<Bundle> getNSCReclosureParameter() {
+        return nscReclosureParameter;
+    }
+
+    public static void setNSCReclosureParameter(Bundle bundle) {
+        nscReclosureParameter.setValue(bundle);
     }
 
     public static LiveData<Boolean> getNSCIsSpotloadValidate() {

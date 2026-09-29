@@ -34,6 +34,7 @@ import com.techlabs.apdcl.view.activity.LoginActivity;
 import com.techlabs.apdcl.view.activity.NewConnection;
 import com.techlabs.apdcl.view.activity.Profile;
 import com.techlabs.apdcl.view.activity.SXSTListActivity;
+import com.techlabs.apdcl.view.activity.WorkMeasurementActivity;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -149,6 +150,13 @@ public class DashboardFragment extends Fragment {
             if (id == R.id.menu_sxst) {
                 if (isAdded() && getContext() != null) {
                     startActivity(new Intent(requireActivity(), SXSTListActivity.class));
+                }
+                return true;
+            }
+
+            if (id == R.id.menu_measurement) {
+                if (isAdded() && getContext() != null) {
+                    startActivity(new Intent(requireActivity(), WorkMeasurementActivity.class));
                 }
                 return true;
             }
