@@ -65,7 +65,7 @@ public class BusFragment extends Fragment {
         if (binding != null && binding.deviceNumberEdt.getText() != null && binding.widthEdt.getText() != null && binding.statusSpinnerBar.getSelectedItem() != null) {
             Bundle bundle = new Bundle();
             bundle.putString("DeviceNumber", binding.deviceNumberEdt.getText().toString());
-            bundle.putString("DeviceType", "44");
+            bundle.putString("DeviceType", "Bus");
             bundle.putString("Width", binding.widthEdt.getText().toString());
             bundle.putString("ConnectionStatus", binding.statusSpinnerBar.getSelectedItem().toString());
 

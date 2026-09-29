@@ -168,7 +168,7 @@ public class PhotovoltaicFragment extends Fragment {
         if (binding != null && binding.equipIdSpinnerBar.getSelectedItem() != null && binding.deviceNumberEdt.getText() != null && binding.statusSpinnerBar.getSelectedItem() != null && binding.activeGenerationEdt.getText() != null && binding.locationSpinnerBar.getSelectedItem() != null) {
             Bundle bundle = new Bundle();
             bundle.putString("DeviceNumber", binding.deviceNumberEdt.getText().toString());
-            bundle.putString("DeviceType", "45");
+            bundle.putString("DeviceType", "Photovoltaic");
             if (binding.locationSpinnerBar.getSelectedItem().equals("At ToNode")) {
                 bundle.putString("Location", "2");
             } else if (binding.locationSpinnerBar.getSelectedItem().equals("At FromNode")) {

@@ -1036,6 +1036,48 @@ public class SectionDeviceDialog extends Dialog {
                 Log.e("SpotLoadDatabase", "Error deleting all CustomerData entries: " + e.getMessage(), e);
             }
         }).start();
+        LifecycleOwner owner = (LifecycleOwner) mainContext;
+        Args.getNSCSectionParameter().removeObservers(owner);
+        Args.getNSCTransformerParameter().removeObservers(owner);
+        Args.getNSCFuseParameter().removeObservers(owner);
+        Args.getNSCSwitchParameter().removeObservers(owner);
+        Args.getNSCBusParameter().removeObservers(owner);
+        Args.getNSCSectionalizerParameter().removeObservers(owner);
+        Args.getNSCPhotovoltaicParameter().removeObservers(owner);
+        Args.getNSCBatteryParameter().removeObservers(owner);
+        Args.getNSCWindParameter().removeObservers(owner);
+        Args.getNSCReactorParameter().removeObservers(owner);
+        Args.getNSCReclosureParameter().removeObservers(owner);
+        Args.getNSCSpotloadParameter().removeObservers(owner);
+
+        Args.setNSCSectionParameter(null);
+        Args.setNSCTransformerParameter(null);
+        Args.setNSCFuseParameter(null);
+        Args.setNSCSwitchParameter(null);
+        Args.setNSCBusParameter(null);
+        Args.setNSCSectionalizerParameter(null);
+        Args.setNSCPhotovoltaicParameter(null);
+        Args.setNSCBatteryParameter(null);
+        Args.setNSCWindParameter(null);
+        Args.setNSCReactorParameter(null);
+        Args.setNSCReclosureParameter(null);
+        Args.setNSCSpotloadParameter(null);
+
+        Args.setNSCSectionValidate(false);
+        Args.setNSCIsTransformerValidate(false);
+        Args.setNSCIsFuseValidate(false);
+        Args.setNSCIsSwitchValidate(false);
+        Args.setNSCIsBusValidate(false);
+        Args.setNSCIsSectionalizerValidate(false);
+        Args.setNSCIsPhotovoltaicValidate(false);
+        Args.setNSCIsBatteryValidate(false);
+        Args.setNSCIsWindValidate(false);
+        Args.setNSCIsReactorValidate(false);
+        Args.setNSCIsReclosureValidate(false);
+        Args.setNSCIsSpotloadValidate(false);
+        Args.setISBreakerValidate(false);
+        Args.setIsCapacitorValidate(false);
+
         super.dismiss();
         binding = null;
     }
