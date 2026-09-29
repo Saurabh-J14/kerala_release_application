@@ -15093,34 +15093,23 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                 if (cableSectionIds.contains(kmlPlacemark.getExtendedData("SectionId"))) {
                     int CaSize = cableObject.getJSONArray("features").length();
                     for (int j = 0; j < CaSize; j++) {
-                        if (cableObject.getJSONArray("features").getJSONObject(j).getJSONObject("properties").getString("SectionId").equals(kmlPlacemark.getExtendedData("SectionId")) && cableObject.getJSONArray("features").getJSONObject(j).getJSONObject("geometry").getJSONArray("coordinates").length() > 2 && kmlPlacemark.getExtendedData("Location").equals("2")) {
-                            String fromY = String.valueOf(cableObject.getJSONArray("features").getJSONObject(j).getJSONObject("geometry").getJSONArray("coordinates").getJSONArray(cableObject.getJSONArray("features").getJSONObject(j).getJSONObject("geometry").getJSONArray("coordinates").length() - 2).get(0));
-                            String fromX = String.valueOf(cableObject.getJSONArray("features").getJSONObject(j).getJSONObject("geometry").getJSONArray("coordinates").getJSONArray(cableObject.getJSONArray("features").getJSONObject(j).getJSONObject("geometry").getJSONArray("coordinates").length() - 2).get(1));
-
-                            marker.setIcon(new BitmapDrawable(mapView.getContext().getResources(), addPaddingToBitmap(changeBgTransparentBitmapColor(BitmapImg.Spotload(), Color.BLACK), 0, 70)));
-                            marker.setRotation((float) ResponseDataUtils.CalculateAng(Double.valueOf(fromY), Double.valueOf(fromX), toY_d, toX_d));
-                        } else if (cableObject.getJSONArray("features").getJSONObject(j).getJSONObject("properties").getString("SectionId").equals(kmlPlacemark.getExtendedData("SectionId")) && cableObject.getJSONArray("features").getJSONObject(j).getJSONObject("geometry").getJSONArray("coordinates").length() > 2 && !kmlPlacemark.getExtendedData("Location").equals("2")) {
-                            String toY = String.valueOf(cableObject.getJSONArray("features").getJSONObject(j).getJSONObject("geometry").getJSONArray("coordinates").getJSONArray(1).get(0));
-                            String toX = String.valueOf(cableObject.getJSONArray("features").getJSONObject(j).getJSONObject("geometry").getJSONArray("coordinates").getJSONArray(1).get(1));
-                            marker.setIcon(new BitmapDrawable(mapView.getContext().getResources(), addPaddingToBitmap(changeBgTransparentBitmapColor(BitmapImg.Spotload(), Color.BLACK), 0, 70)));
-                            marker.setRotation((float) ResponseDataUtils.CalculateAng(fromY_d, fromX_d, Double.valueOf(toY), Double.valueOf(toX)));
+                        JSONArray lineCoordinates = cableObject.getJSONArray("features").getJSONObject(j).getJSONObject("geometry").getJSONArray("coordinates");
+                        if (cableObject.getJSONArray("features").getJSONObject(j).getJSONObject("properties").getString("SectionId").equals(kmlPlacemark.getExtendedData("SectionId")) && lineCoordinates.length() > 2) {
+                            JSONArray nearVertex = "2".equals(loc) ? lineCoordinates.getJSONArray(lineCoordinates.length() - 2) : lineCoordinates.getJSONArray(1);
+                            double cosLat = Math.cos(Math.toRadians(geoPoint.getLatitude()));
+                            double segmentAngle = ResponseDataUtils.calculateAngles(geoPoint.getLongitude() * cosLat, geoPoint.getLatitude(), nearVertex.getDouble(0) * cosLat, nearVertex.getDouble(1));
+                            marker.setRotation((float) (segmentAngle + 90));
                         }
                     }
                 } else if (overheadSectionIds.contains(kmlPlacemark.getExtendedData("SectionId"))) {
                     int OhSize = overheadObject.getJSONArray("features").length();
                     for (int k = 0; k < OhSize; k++) {
-                        if (overheadObject.getJSONArray("features").getJSONObject(k).getJSONObject("properties").getString("SectionId").equals(kmlPlacemark.getExtendedData("SectionId")) && overheadObject.getJSONArray("features").getJSONObject(k).getJSONObject("geometry").getJSONArray("coordinates").length() > 2 && kmlPlacemark.getExtendedData("Location").equals("2")) {
-                            String fromY = String.valueOf(overheadObject.getJSONArray("features").getJSONObject(k).getJSONObject("geometry").getJSONArray("coordinates").getJSONArray(overheadObject.getJSONArray("features").getJSONObject(k).getJSONObject("geometry").getJSONArray("coordinates").length() - 2).get(0));
-                            String fromX = String.valueOf(overheadObject.getJSONArray("features").getJSONObject(k).getJSONObject("geometry").getJSONArray("coordinates").getJSONArray(overheadObject.getJSONArray("features").getJSONObject(k).getJSONObject("geometry").getJSONArray("coordinates").length() - 2).get(1));
-                            marker.setIcon(new BitmapDrawable(mapView.getContext().getResources(), addPaddingToBitmap(changeBgTransparentBitmapColor(BitmapImg.Spotload(), Color.BLACK), 0, 70)));
-                            marker.setRotation((float) ResponseDataUtils.CalculateAng(Double.parseDouble(fromY), Double.parseDouble(fromX), toY_d, toX_d));
-
-                        } else if (overheadObject.getJSONArray("features").getJSONObject(k).getJSONObject("properties").getString("SectionId").equals(kmlPlacemark.getExtendedData("SectionId")) && overheadObject.getJSONArray("features").getJSONObject(k).getJSONObject("geometry").getJSONArray("coordinates").length() > 2 && !kmlPlacemark.getExtendedData("Location").equals("2")) {
-                            String toX = String.valueOf(overheadObject.getJSONArray("features").getJSONObject(k).getJSONObject("geometry").getJSONArray("coordinates").getJSONArray(1).get(1));
-                            String toY = String.valueOf(overheadObject.getJSONArray("features").getJSONObject(k).getJSONObject("geometry").getJSONArray("coordinates").getJSONArray(1).get(0));
-                            marker.setIcon(new BitmapDrawable(mapView.getContext().getResources(), addPaddingToBitmap(changeBgTransparentBitmapColor(BitmapImg.Spotload(), Color.BLACK), 0, 70)));
-                            marker.setRotation((float) ResponseDataUtils.CalculateAng(fromY_d, fromX_d, Double.valueOf(toY), Double.valueOf(toX)));
-
+                        JSONArray lineCoordinates = overheadObject.getJSONArray("features").getJSONObject(k).getJSONObject("geometry").getJSONArray("coordinates");
+                        if (overheadObject.getJSONArray("features").getJSONObject(k).getJSONObject("properties").getString("SectionId").equals(kmlPlacemark.getExtendedData("SectionId")) && lineCoordinates.length() > 2) {
+                            JSONArray nearVertex = "2".equals(loc) ? lineCoordinates.getJSONArray(lineCoordinates.length() - 2) : lineCoordinates.getJSONArray(1);
+                            double cosLat = Math.cos(Math.toRadians(geoPoint.getLatitude()));
+                            double segmentAngle = ResponseDataUtils.calculateAngles(geoPoint.getLongitude() * cosLat, geoPoint.getLatitude(), nearVertex.getDouble(0) * cosLat, nearVertex.getDouble(1));
+                            marker.setRotation((float) (segmentAngle + 90));
                         }
                     }
                 }
