@@ -914,8 +914,23 @@ public class SectionDeviceDialog extends Dialog {
         JsonObject jsonObject = new JsonObject();
         jsonObject.addProperty("Type", connectedPhase);
         jsonObject.addProperty("UserType", userType);
-        jsonObject.addProperty("NodeX", nodeIdX);
-        jsonObject.addProperty("NodeY", nodeIdY);
+        String nodeX = nodeIdX;
+        String nodeY = nodeIdY;
+        if (prefManager.getEditMode().equalsIgnoreCase("SXST") || prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
+            try {
+                double x = Double.parseDouble(nodeIdX);
+                double y = Double.parseDouble(nodeIdY);
+                if (Math.abs(x) <= 180 && Math.abs(y) <= 90) {
+                    UTM utmNode = UTM.latLonToUTM(y, x);
+                    nodeX = String.valueOf(utmNode.easting);
+                    nodeY = String.valueOf(utmNode.northing);
+                }
+            } catch (NumberFormatException | NullPointerException e) {
+                Log.d("Exception", String.valueOf(e.getLocalizedMessage()));
+            }
+        }
+        jsonObject.addProperty("NodeX", nodeX);
+        jsonObject.addProperty("NodeY", nodeY);
         if (prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")){
             jsonObject.addProperty("application_id", prefManager.getApplicationID());
             jsonObject.addProperty("filename", prefManager.getFileName());

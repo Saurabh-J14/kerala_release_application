@@ -186,7 +186,7 @@ public class OrumanetListAdapter extends RecyclerView.Adapter<OrumanetListAdapte
                 Args.setLoadFlowBeforeValidate("true".equalsIgnoreCase(item.getLoadflowBefore()));
                 Intent intent = new Intent(context, MapActivity.class);
                 intent.putExtra("Type", Mode != null && Mode.equalsIgnoreCase("View") ? "Load" : "LoadEdit");
-                intent.putExtra("WorkId", prefManager.getApplicationID());
+                intent.putExtra("WorkId", intent.getStringExtra("application_id"));
                 intent.putExtra("FileName", item.getFilename());
                 intent.putExtra("location_x", X);
                 intent.putExtra("location_y", Y);

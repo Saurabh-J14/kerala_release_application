@@ -3,6 +3,7 @@ package com.techlabs.apdcl.view.newConnection;
 import static com.google.firebase.remoteconfig.FirebaseRemoteConfig.TAG;
 
 import android.annotation.SuppressLint;
+import android.app.Activity;
 import android.app.Dialog;
 import android.content.Context;
 import android.graphics.Color;
@@ -144,6 +145,40 @@ public class AddCustomerInfoDialog extends Dialog {
         if (prefManager.getConsumerClasses() != null && !prefManager.getConsumerClasses().isEmpty()) {
             ArrayAdapter<String> locationAdapters = new ArrayAdapter<>(mainContext, R.layout.custom_spinner, prefManager.getConsumerClasses());
             spinner.setAdapter(locationAdapters);
+        }
+
+        String consumerDemand = mainContext instanceof Activity ? ((Activity) mainContext).getIntent().getStringExtra("consumer_demand") : null;
+        if (consumerDemand != null && !consumerDemand.trim().isEmpty()) {
+            try {
+                double demand = Double.parseDouble(consumerDemand.trim());
+                int[] kvaIds;
+                if ("ThreePhase".equalsIgnoreCase(phaseType)) {
+                    kvaIds = new int[]{R.id.connectedKva};
+                } else if ("1".equals(phaseValue)) {
+                    kvaIds = new int[]{R.id.connectedAKva};
+                } else if ("2".equals(phaseValue)) {
+                    kvaIds = new int[]{R.id.connectedBKva};
+                } else if ("3".equals(phaseValue)) {
+                    kvaIds = new int[]{R.id.connectedCKva};
+                } else if ("4".equals(phaseValue)) {
+                    kvaIds = new int[]{R.id.connectedAKva, R.id.connectedBKva};
+                } else if ("5".equals(phaseValue)) {
+                    kvaIds = new int[]{R.id.connectedAKva, R.id.connectedCKva};
+                } else if ("6".equals(phaseValue)) {
+                    kvaIds = new int[]{R.id.connectedBKva, R.id.connectedCKva};
+                } else {
+                    kvaIds = new int[]{R.id.connectedAKva, R.id.connectedBKva, R.id.connectedCKva};
+                }
+                String perPhaseKva = String.valueOf(Math.round(demand / kvaIds.length * 1000.0) / 1000.0);
+                for (int kvaId : kvaIds) {
+                    EditText kvaEdt = rowView.findViewById(kvaId);
+                    if (kvaEdt != null) {
+                        kvaEdt.setText(perPhaseKva);
+                    }
+                }
+            } catch (NumberFormatException e) {
+                Log.e(TAG, "Invalid consumer demand: " + consumerDemand, e);
+            }
         }
     }
 

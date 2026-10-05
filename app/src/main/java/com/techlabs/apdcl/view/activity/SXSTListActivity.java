@@ -288,7 +288,7 @@ public class SXSTListActivity extends AppCompatActivity implements SwipeRefreshL
         binding.shimmerViewContainer.setVisibility(View.VISIBLE);
         binding.shimmerViewContainer.startShimmer();
         JsonObject jsonObject = new JsonObject();
-        jsonObject.addProperty("application_id", prefManager.getApplicationID());
+        jsonObject.addProperty("application_id", intent.getStringExtra("application_id"));
         jsonObject.addProperty("orumanet", true);
         ApiInterface apiInterface = RetrofitClient.getClient(this).create(ApiInterface.class);
         samagraListCall = apiInterface.getSamagraList(jsonObject);
