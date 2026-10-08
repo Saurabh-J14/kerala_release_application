@@ -154,6 +154,9 @@ public class Switch {
         @SerializedName("LineDeviceNumber")
         @Expose
         private String lineDeviceNumber;
+        @SerializedName("NormalStatus")
+        @Expose
+        private String normalStatus;
 
         public String getDeviceNumber() {
             return deviceNumber;
@@ -513,6 +516,32 @@ public class Switch {
 
         public void setLineDeviceNumber(String lineDeviceNumber) {
             this.lineDeviceNumber = lineDeviceNumber;
+        }
+
+        public String getNormalStatus() {
+            return normalStatus;
+        }
+
+        public Double getRatedCurrentValue() {
+            if (ratedCurrent == null) {
+                return null;
+            }
+            try {
+                return Double.valueOf(String.valueOf(ratedCurrent));
+            } catch (NumberFormatException e) {
+                return null;
+            }
+        }
+
+        public Double getRatedVoltageValue() {
+            if (ratedVoltage == null) {
+                return null;
+            }
+            try {
+                return Double.valueOf(String.valueOf(ratedVoltage));
+            } catch (NumberFormatException e) {
+                return null;
+            }
         }
 
     }

@@ -76,6 +76,7 @@ public class PhotoVoltaicSystemDialog extends Dialog {
         binding.reactorBtn.setText("Photovoltaic");
         binding.reactorBtn.setBackground(getContext().getDrawable(R.drawable.pop_btn_background));
         binding.reactorBtn.setTextColor(getContext().getColor(R.color.black));
+        binding.cableBtn.setVisibility(View.GONE);
         binding.cableBtn.setBackground(getContext().getDrawable(R.drawable.background_layout));
         binding.cableBtn.setTextColor(getContext().getColor(R.color.white));
         binding.nodeBtn.setBackground(getContext().getDrawable(R.drawable.background_layout));
@@ -259,14 +260,24 @@ public class PhotoVoltaicSystemDialog extends Dialog {
                 if (response.code() == 200 && response.body() != null && response.body().getOutput() != null) {
                     PhotoVoltaic.Output output = response.body().getOutput();
 
-                    if (output.getDevicetypeLine() != null && output.getDevicetypeLine() == 1) {
-                        binding.cableBtn.setText("Cable");
-                    } else if (output.getDevicetypeLine() != null && output.getDevicetypeLine() == 2) {
-                        binding.cableBtn.setText("Balance");
-                    } else if (output.getDevicetypeLine() != null && output.getDevicetypeLine() == 17) {
-                        binding.cableBtn.setText("UnBalance");
+                    if (output.getDevicetypeLine() != null) {
+                        binding.cableBtn.setVisibility(View.VISIBLE);
+                        binding.btnLayout.setWeightSum(3);
+
+                        if (output.getDevicetypeLine() == 1) {
+                            binding.cableBtn.setText("Cable");
+                        } else if (output.getDevicetypeLine() == 2) {
+                            binding.cableBtn.setText("Balance");
+                        } else if (output.getDevicetypeLine() == 17) {
+                            binding.cableBtn.setText("UnBalance");
+                        } else {
+                            binding.cableBtn.setVisibility(View.GONE);
+                            binding.btnLayout.setWeightSum(2);
+                        }
                     } else {
-                        binding.cableBtn.setText("");
+                        // No line device — only Photovoltaic + Node
+                        binding.cableBtn.setVisibility(View.GONE);
+                        binding.btnLayout.setWeightSum(2);
                     }
 
                     if (output.getDevicenumberLine() != null && output.getDevicetypeLine() != null) {
@@ -289,7 +300,10 @@ public class PhotoVoltaicSystemDialog extends Dialog {
                         binding.sectionIdEdt.setText(output.getSectionId());
                     }
 
-                    if (output.getAcdcconverterid() != null && !output.getAcdcconverterid().isEmpty() && !output.getAcdcconverterid().equals("null")) {
+                    if (output.getEquipmentId() != null && !output.getEquipmentId().isEmpty() && !output.getEquipmentId().equals("null")) {
+                        currentLineId = output.getEquipmentId();
+                        binding.shuntId.setText(output.getEquipmentId(), false);
+                    } else if (output.getAcdcconverterid() != null && !output.getAcdcconverterid().isEmpty() && !output.getAcdcconverterid().equals("null")) {
                         currentLineId = output.getAcdcconverterid();
                         binding.shuntId.setText(output.getAcdcconverterid(), false);
                     } else if (output.getConvDevicetype() != null) {
@@ -310,6 +324,8 @@ public class PhotoVoltaicSystemDialog extends Dialog {
                         } else {
                             binding.shuntStatus.setText(String.valueOf(output.getStatus()), false);
                         }
+                    } else if (output.getConnectionStatus() != null && !output.getConnectionStatus().isEmpty()) {
+                        binding.shuntStatus.setText(output.getConnectionStatus(), false);
                     }
 
                     if (output.getLocation() != null) {
@@ -338,7 +354,32 @@ public class PhotoVoltaicSystemDialog extends Dialog {
                             binding.bChkBox.setChecked(true);
                         } else if (output.getPhase() == 3) {
                             binding.cChkBox.setChecked(true);
+                        } else if (output.getPhase() == 4) {
+                            binding.aChkBox.setChecked(true);
+                            binding.bChkBox.setChecked(true);
+                        } else if (output.getPhase() == 5) {
+                            binding.aChkBox.setChecked(true);
+                            binding.cChkBox.setChecked(true);
+                        } else if (output.getPhase() == 6) {
+                            binding.bChkBox.setChecked(true);
+                            binding.cChkBox.setChecked(true);
                         }
+                    }
+
+                    if (output.getCapacity() != null) {
+                        binding.pvCapacity.setText(String.valueOf(output.getCapacity()));
+                    }
+
+                    if (output.getActivePower() != null) {
+                        binding.pvActivePower.setText(String.valueOf(output.getActivePower()));
+                    }
+
+                    if (output.getReactivePower() != null) {
+                        binding.pvReactivePower.setText(String.valueOf(output.getReactivePower()));
+                    }
+
+                    if (output.getConnectionConfiguration() != null) {
+                        binding.pvConnectionConfiguration.setText(output.getConnectionConfiguration());
                     }
 
                     binding.aChksBox.setChecked(true);
@@ -381,7 +422,7 @@ public class PhotoVoltaicSystemDialog extends Dialog {
                     binding.corTypeChk.setChecked((output.getFromnodeid() != null && !output.getFromnodeid().equals("null"))
                             || (output.getTonodeid() != null && !output.getTonodeid().equals("null")));
 
-                    if (prefManager.getEditMode().equalsIgnoreCase("SXST") || prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
+                    if (!readOnly && (prefManager.getEditMode().equalsIgnoreCase("SXST") || prefManager.getEditMode().equalsIgnoreCase("NSC_SXST"))) {
                         getEquipment();
                     }
                 } else {
@@ -770,7 +811,7 @@ public class PhotoVoltaicSystemDialog extends Dialog {
                                 photoVoltaicIdList = tempList;
                             }
                         } else {
-                            photoVoltaicIdList = new String[0];
+                            photoVoltaicIdList = currentLineId != null ? new String[]{currentLineId} : new String[0];
                         }
                         ArrayAdapter<String> idAdapter = new ArrayAdapter<>(mainContext, R.layout.custom_spinner, photoVoltaicIdList);
                         idAdapter.setDropDownViewResource(R.layout.custom_spinner);
@@ -790,31 +831,19 @@ public class PhotoVoltaicSystemDialog extends Dialog {
                         idAdapter.notifyDataSetChanged();
                     }
                 } else {
-                    @SuppressLint("InflateParams")
-                    View layout = LayoutInflater.from(mainContext).inflate(R.layout.toast_layout, null);
-                    TextView Ok = layout.findViewById(R.id.okBtn);
-                    @SuppressLint({"MissingInflatedId", "LocalSuppress"})
-                    TextView header = layout.findViewById(R.id.headerTv);
-                    @SuppressLint({"MissingInflatedId", "LocalSuppress"})
-                    TextView description = layout.findViewById(R.id.descripTv);
-                    header.setText(response.message() + " - " + response.code());
-                    description.setText(mainContext.getString(R.string.error_msg));
-                    Ok.setOnClickListener(v -> getEquipment());
-                    Toast toast = new Toast(mainContext);
-                    toast.setGravity(Gravity.FILL_HORIZONTAL | Gravity.BOTTOM, 0, 0);
-                    toast.setDuration(Toast.LENGTH_LONG);
-                    toast.setView(layout);
-                    toast.show();
+                    photoVoltaicIdList = currentLineId != null ? new String[]{currentLineId} : new String[0];
+                    ArrayAdapter<String> idAdapter = new ArrayAdapter<>(mainContext, R.layout.custom_spinner, photoVoltaicIdList);
+                    idAdapter.setDropDownViewResource(R.layout.custom_spinner);
+                    binding.shuntId.setAdapter(idAdapter);
                 }
             }
 
             @Override
             public void onFailure(@NonNull Call<EquipmentModel> call, @NonNull Throwable t) {
-                photoVoltaicIdList = new String[0];
+                photoVoltaicIdList = currentLineId != null ? new String[]{currentLineId} : new String[0];
                 ArrayAdapter<String> idAdapter = new ArrayAdapter<>(mainContext, R.layout.custom_spinner, photoVoltaicIdList);
                 idAdapter.setDropDownViewResource(R.layout.custom_spinner);
                 binding.shuntId.setAdapter(idAdapter);
-                binding.shuntId.setText("", false);
                 idAdapter.notifyDataSetChanged();
             }
         });

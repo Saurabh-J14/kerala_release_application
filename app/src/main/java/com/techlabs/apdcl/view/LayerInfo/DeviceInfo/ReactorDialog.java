@@ -86,7 +86,6 @@ public class ReactorDialog extends Dialog {
         binding.nodeBtn.setBackground(getContext().getDrawable(R.drawable.background_layout));
         binding.nodeBtn.setTextColor(getContext().getColor(R.color.white));
         binding.headerTitle.setText("Shunt Reactor");
-        binding.infoTitleTv.setText("Shunt Reactor");
         binding.shuntReactorDialog.setVisibility(View.VISIBLE);
         if (!readOnly && (prefManager.getEditMode().equalsIgnoreCase("SXST") || prefManager.getEditMode().equalsIgnoreCase("NSC_SXST"))) {
             binding.editReactorLayout.setVisibility(View.VISIBLE);
@@ -331,6 +330,15 @@ public class ReactorDialog extends Dialog {
                             binding.bChkBox.setChecked(true);
                         } else if (output.getPhase() == 3) {
                             binding.cChkBox.setChecked(true);
+                        } else if (output.getPhase() == 4) {
+                            binding.aChkBox.setChecked(true);
+                            binding.bChkBox.setChecked(true);
+                        } else if (output.getPhase() == 5) {
+                            binding.aChkBox.setChecked(true);
+                            binding.cChkBox.setChecked(true);
+                        } else if (output.getPhase() == 6) {
+                            binding.bChkBox.setChecked(true);
+                            binding.cChkBox.setChecked(true);
                         }
                     }
 
@@ -379,6 +387,28 @@ public class ReactorDialog extends Dialog {
                         binding.shuntRated.setText(output.getRatedKVAR().toString());
                     }
 
+                    if (output.getCapacity() != null) {
+                        binding.reactorCapacity.setText(String.valueOf(output.getCapacity()));
+                    }
+
+                    if (output.getRatedVoltage() != null) {
+                        binding.reactorRatedVoltage.setText(String.valueOf(output.getRatedVoltage()));
+                    }
+
+                    if (output.getConnectionConfiguration() != null) {
+                        binding.reactorConnectionConfiguration.setText(output.getConnectionConfiguration());
+                    }
+
+                    if (output.getReversible() != null) {
+                        if (output.getReversible().equals("1")) {
+                            binding.reactorReversible.setText("Yes");
+                        } else if (output.getReversible().equals("0")) {
+                            binding.reactorReversible.setText("No");
+                        } else {
+                            binding.reactorReversible.setText(output.getReversible());
+                        }
+                    }
+
                     if (output.getLossesKW() != null) {
                         binding.shuntLosses.setText(output.getLossesKW().toString());
                     }
@@ -413,7 +443,7 @@ public class ReactorDialog extends Dialog {
                     if (hasToNode) binding.idToNodeTv.setText(output.getToNodeId());
                     binding.corTypeChk.setChecked(hasFromNode || hasToNode);
 
-                    if (prefManager.getEditMode().equalsIgnoreCase("SXST") || prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
+                    if (!readOnly && (prefManager.getEditMode().equalsIgnoreCase("SXST") || prefManager.getEditMode().equalsIgnoreCase("NSC_SXST"))) {
                         getEquipment();
                     }
 
@@ -817,17 +847,16 @@ public class ReactorDialog extends Dialog {
 
     private void getEquipment() {
         JsonObject jsonObject = new JsonObject();
+        jsonObject.addProperty("NetworkId", networkId);
+        jsonObject.addProperty("Type", "Voltage");
+        jsonObject.addProperty("Subtype", "Reactor");
+        jsonObject.addProperty("UserType", prefManager.getUserType());
+        jsonObject.addProperty("Voltage", voltage != null ? voltage.trim() : "");
         if (prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
-            jsonObject.addProperty("Type", "Equipment");
-            jsonObject.addProperty("Subtype", "Reactor");
-            jsonObject.addProperty("UserType", prefManager.getUserType());
             jsonObject.addProperty("application_id", prefManager.getApplicationID());
             jsonObject.addProperty("filename", prefManager.getFileName());
         } else {
-            jsonObject.addProperty("Type", "Equipment");
-            jsonObject.addProperty("Subtype", "Reactor");
-            jsonObject.addProperty("UserType", prefManager.getUserType());
-            jsonObject.addProperty("UploadId", prefManager.getApplicationID());
+            jsonObject.addProperty("CYMDBNET", prefManager.getDBName());
         }
         ApiInterface apiInterface = RetrofitClient.getClient(mainContext).create(ApiInterface.class);
         Call<EquipmentModel> call = apiInterface.getSXSTEquipment(jsonObject);
@@ -857,7 +886,7 @@ public class ReactorDialog extends Dialog {
                                 reactorIdList = tempList;
                             }
                         } else {
-                            reactorIdList = new String[0];
+                            reactorIdList = currentLineId != null ? new String[]{currentLineId} : new String[0];
                         }
                         ArrayAdapter<String> idAdapter = new ArrayAdapter<>(mainContext, R.layout.custom_spinner, reactorIdList);
                         idAdapter.setDropDownViewResource(R.layout.custom_spinner);
@@ -877,31 +906,19 @@ public class ReactorDialog extends Dialog {
                         idAdapter.notifyDataSetChanged();
                     }
                 } else {
-                    @SuppressLint("InflateParams")
-                    View layout = LayoutInflater.from(mainContext).inflate(R.layout.toast_layout, null);
-                    TextView Ok = layout.findViewById(R.id.okBtn);
-                    @SuppressLint({"MissingInflatedId", "LocalSuppress"})
-                    TextView header = layout.findViewById(R.id.headerTv);
-                    @SuppressLint({"MissingInflatedId", "LocalSuppress"})
-                    TextView description = layout.findViewById(R.id.descripTv);
-                    header.setText(response.message() + " - " + response.code());
-                    description.setText(mainContext.getString(R.string.error_msg));
-                    Ok.setOnClickListener(v -> getEquipment());
-                    Toast toast = new Toast(mainContext);
-                    toast.setGravity(Gravity.FILL_HORIZONTAL | Gravity.BOTTOM, 0, 0);
-                    toast.setDuration(Toast.LENGTH_LONG);
-                    toast.setView(layout);
-                    toast.show();
+                    reactorIdList = currentLineId != null ? new String[]{currentLineId} : new String[0];
+                    ArrayAdapter<String> idAdapter = new ArrayAdapter<>(mainContext, R.layout.custom_spinner, reactorIdList);
+                    idAdapter.setDropDownViewResource(R.layout.custom_spinner);
+                    binding.shuntId.setAdapter(idAdapter);
                 }
             }
 
             @Override
             public void onFailure(@NonNull Call<EquipmentModel> call, @NonNull Throwable t) {
-                reactorIdList = new String[0];
+                reactorIdList = currentLineId != null ? new String[]{currentLineId} : new String[0];
                 ArrayAdapter<String> idAdapter = new ArrayAdapter<>(mainContext, R.layout.custom_spinner, reactorIdList);
                 idAdapter.setDropDownViewResource(R.layout.custom_spinner);
                 binding.shuntId.setAdapter(idAdapter);
-                binding.shuntId.setText("", false);
                 idAdapter.notifyDataSetChanged();
             }
         });

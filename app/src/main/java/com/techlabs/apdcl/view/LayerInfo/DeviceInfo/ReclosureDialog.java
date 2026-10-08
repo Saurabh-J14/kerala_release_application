@@ -94,7 +94,6 @@ public class ReclosureDialog extends Dialog {
         binding.switchInfoLayout.setVisibility(View.VISIBLE);
         binding.editSwitchLayout.setVisibility(View.GONE);
         binding.headerTitle.setText(deviceName);
-        binding.infoTitleTv.setText(deviceName);
 
         if (!readOnly && (("NSC".equalsIgnoreCase(prefManager.getEditMode())) || prefManager.getEditMode().equalsIgnoreCase("SXST")|| prefManager.getEditMode().equalsIgnoreCase("NSC_SXST"))) {
             binding.editSwitchLayout.setVisibility(View.VISIBLE);
@@ -124,12 +123,12 @@ public class ReclosureDialog extends Dialog {
         statusAdapter.setDropDownViewResource(R.layout.custom_spinner);
         binding.statusTv.setAdapter(statusAdapter);
 
-//        binding.location.setThreshold(0);
-//        binding.location.setOnClickListener(v -> binding.location.showDropDown());
-//
-//        ArrayAdapter<String> locationAdapter = new ArrayAdapter<>(mainContext, R.layout.custom_spinner, locationList);
-//        locationAdapter.setDropDownViewResource(R.layout.custom_spinner);
-//        binding.location.setAdapter(locationAdapter);
+        binding.location.setThreshold(0);
+        binding.location.setOnClickListener(v -> binding.location.showDropDown());
+
+        ArrayAdapter<String> locationAdapter = new ArrayAdapter<>(mainContext, R.layout.custom_spinner, locationList);
+        locationAdapter.setDropDownViewResource(R.layout.custom_spinner);
+        binding.location.setAdapter(locationAdapter);
 
         binding.okbtns.setOnClickListener(v -> checkDetails());
         binding.canclebtns.setOnClickListener(v -> dismiss());
@@ -373,10 +372,13 @@ public class ReclosureDialog extends Dialog {
                                 }
                             }
 
-                            if (!sw.getOutput().getSectionId().isEmpty() && !sw.getOutput().getSectionId().equals("null") && sw.getOutput().getSectionId() != null) {
+                            if (sw.getOutput().getSectionId() != null && !sw.getOutput().getSectionId().isEmpty() && !sw.getOutput().getSectionId().equals("null")) {
                                 binding.sectionTv.setText(sw.getOutput().getSectionId());
                             }
 
+                            binding.aChkBox.setChecked(false);
+                            binding.bChkBox.setChecked(false);
+                            binding.cChkBox.setChecked(false);
                             if (sw.getOutput().getPhase() != null) {
                                 if (sw.getOutput().getPhase() == 7) {
                                     binding.aChkBox.setChecked(true);
@@ -384,16 +386,19 @@ public class ReclosureDialog extends Dialog {
                                     binding.cChkBox.setChecked(true);
                                 } else if (sw.getOutput().getPhase() == 1) {
                                     binding.aChkBox.setChecked(true);
-                                    binding.bChkBox.setChecked(false);
-                                    binding.cChkBox.setChecked(false);
                                 } else if (sw.getOutput().getPhase() == 2) {
                                     binding.bChkBox.setChecked(true);
-                                    binding.cChkBox.setChecked(false);
-                                    binding.aChkBox.setChecked(false);
                                 } else if (sw.getOutput().getPhase() == 3) {
                                     binding.cChkBox.setChecked(true);
-                                    binding.aChkBox.setChecked(false);
-                                    binding.bChkBox.setChecked(false);
+                                } else if (sw.getOutput().getPhase() == 4) {
+                                    binding.aChkBox.setChecked(true);
+                                    binding.bChkBox.setChecked(true);
+                                } else if (sw.getOutput().getPhase() == 5) {
+                                    binding.aChkBox.setChecked(true);
+                                    binding.cChkBox.setChecked(true);
+                                } else if (sw.getOutput().getPhase() == 6) {
+                                    binding.bChkBox.setChecked(true);
+                                    binding.cChkBox.setChecked(true);
                                 }
                             }
 
@@ -411,7 +416,7 @@ public class ReclosureDialog extends Dialog {
                                 currentLineId = "Undefined";
                             }
 
-                            if (!sw.getOutput().getDeviceNumber().isEmpty() && !sw.getOutput().getDeviceNumber().equals("null") && sw.getOutput().getDeviceNumber() != null) {
+                            if (sw.getOutput().getDeviceNumber() != null && !sw.getOutput().getDeviceNumber().isEmpty() && !sw.getOutput().getDeviceNumber().equals("null")) {
                                 binding.numberTv.setText(sw.getOutput().getDeviceNumber());
                             }
 
@@ -423,20 +428,30 @@ public class ReclosureDialog extends Dialog {
                                 } else {
                                     binding.statusTv.setText("By Passed", false);
                                 }
-                            }
-
-                            if (sw.getOutput().getReversible() != null) {
-                                binding.reversibleChk.setChecked(sw.getOutput().getReversible().equals("1"));
+                            } else if (sw.getOutput().getNormalStatus() != null && !sw.getOutput().getNormalStatus().isEmpty()) {
+                                binding.statusTv.setText(sw.getOutput().getNormalStatus(), false);
                             }
 
                             if (sw.getOutput().getLocation() != null) {
                                 if (sw.getOutput().getLocation() == 1) {
-                                    binding.location.setText("At From Node");
+                                    binding.location.setText("At From Node", false);
                                 } else if (sw.getOutput().getLocation() == 2) {
-                                    binding.location.setText("At To Node");
+                                    binding.location.setText("At To Node", false);
                                 } else if (sw.getOutput().getLocation() == 0) {
-                                    binding.location.setText("At Middle Node");
+                                    binding.location.setText("At Middle Node", false);
                                 }
+                            }
+
+                            if (sw.getOutput().getRatedCurrentValue() != null) {
+                                binding.reclosureRatedCurrent.setText(String.valueOf(sw.getOutput().getRatedCurrentValue()));
+                            }
+
+                            if (sw.getOutput().getRatedVoltageValue() != null) {
+                                binding.reclosureRatedVoltage.setText(String.valueOf(sw.getOutput().getRatedVoltageValue()));
+                            }
+
+                            if (sw.getOutput().getNormalStatus() != null && !sw.getOutput().getNormalStatus().isEmpty()) {
+                                binding.reclosureNormalStatus.setText(sw.getOutput().getNormalStatus());
                             }
 
                             if (sw.getOutput().getClosedPhase() != null) {
@@ -447,12 +462,20 @@ public class ReclosureDialog extends Dialog {
                                 }
                             }
 
+                            if (sw.getOutput().getReversible() != null) {
+                                binding.reclosureReversible.setText("1".equals(String.valueOf(sw.getOutput().getReversible())) ? "Yes" : "No");
+                            }
+
                             if (sw.getOutput().getRemoteControlled() != null) {
-                                binding.remotelyControlled.setChecked(sw.getOutput().getRemoteControlled() == 1);
+                                binding.reclosureRemoteControlled.setText(sw.getOutput().getRemoteControlled() == 1 ? "Yes" : "No");
                             }
 
                             if (sw.getOutput().getAutomated() != null) {
-                                binding.automated.setChecked(sw.getOutput().getAutomated() == 1);
+                                binding.reclosureAutomated.setText(sw.getOutput().getAutomated() == 1 ? "Yes" : "No");
+                            }
+
+                            if (sw.getOutput().getSinglePhaseLocking() != null) {
+                                binding.reclosureSinglePhaseLocking.setText("1".equals(String.valueOf(sw.getOutput().getSinglePhaseLocking())) ? "Yes" : "No");
                             }
 
                             if (sw.getOutput().getDisconnectedPhase() != null) {
@@ -596,7 +619,7 @@ public class ReclosureDialog extends Dialog {
                     } catch (Exception e) {
                         e.printStackTrace();
                     }
-                    if ("NSC".equalsIgnoreCase(prefManager.getEditMode()) || prefManager.getEditMode().equalsIgnoreCase("SXST") || prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
+                    if (!readOnly && ("NSC".equalsIgnoreCase(prefManager.getEditMode()) || prefManager.getEditMode().equalsIgnoreCase("SXST") || prefManager.getEditMode().equalsIgnoreCase("NSC_SXST"))) {
                         getEquipment(voltage);
                     }
                 } else {
@@ -1095,7 +1118,7 @@ public class ReclosureDialog extends Dialog {
                                 switchIdList = tempList;
                             }
                         } else {
-                            switchIdList = new String[0];
+                            switchIdList = currentLineId != null ? new String[]{currentLineId} : new String[0];
                         }
                         ArrayAdapter<String> idAdapter = new ArrayAdapter<>(mainContext, R.layout.custom_spinner, switchIdList);
                         idAdapter.setDropDownViewResource(R.layout.custom_spinner);
@@ -1115,31 +1138,19 @@ public class ReclosureDialog extends Dialog {
                         idAdapter.notifyDataSetChanged();
                     }
                 } else {
-                    @SuppressLint("InflateParams")
-                    View layout = LayoutInflater.from(mainContext).inflate(R.layout.toast_layout, null);
-                    TextView Ok = layout.findViewById(R.id.okBtn);
-                    @SuppressLint({"MissingInflatedId", "LocalSuppress"})
-                    TextView header = layout.findViewById(R.id.headerTv);
-                    @SuppressLint({"MissingInflatedId", "LocalSuppress"})
-                    TextView description = layout.findViewById(R.id.descripTv);
-                    header.setText(response.message() + " - " + response.code());
-                    description.setText(mainContext.getString(R.string.error_msg));
-                    Ok.setOnClickListener(v -> getEquipment(voltage));
-                    Toast toast = new Toast(mainContext);
-                    toast.setGravity(Gravity.FILL_HORIZONTAL | Gravity.BOTTOM, 0, 0);
-                    toast.setDuration(Toast.LENGTH_LONG);
-                    toast.setView(layout);
-                    toast.show();
+                    switchIdList = currentLineId != null ? new String[]{currentLineId} : new String[0];
+                    ArrayAdapter<String> idAdapter = new ArrayAdapter<>(mainContext, R.layout.custom_spinner, switchIdList);
+                    idAdapter.setDropDownViewResource(R.layout.custom_spinner);
+                    binding.tyeTv.setAdapter(idAdapter);
                 }
             }
 
             @Override
             public void onFailure(@NonNull Call<EquipmentModel> call, @NonNull Throwable t) {
-                switchIdList = new String[0];
+                switchIdList = currentLineId != null ? new String[]{currentLineId} : new String[0];
                 ArrayAdapter<String> idAdapter = new ArrayAdapter<>(mainContext, R.layout.custom_spinner, switchIdList);
                 idAdapter.setDropDownViewResource(R.layout.custom_spinner);
                 binding.tyeTv.setAdapter(idAdapter);
-                binding.tyeTv.setText("", false);
                 idAdapter.notifyDataSetChanged();
             }
         });

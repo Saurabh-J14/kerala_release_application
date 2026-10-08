@@ -40,8 +40,11 @@ public class Wind {
         @SerializedName("Status")
         private Integer status;
 
+        @SerializedName("ConnectionStatus")
+        private String connectionStatus;
+
         @SerializedName("ConnectionConfiguration")
-        private Integer connectionConfiguration;
+        private String connectionConfiguration;
 
         @SerializedName("Phase")
         private Integer phase;
@@ -85,6 +88,15 @@ public class Wind {
         @SerializedName("GeneratorPowerFactor_Percent")
         private Double generatorPowerFactorPercent;
 
+        @SerializedName("Capacity")
+        private Double capacity;
+
+        @SerializedName("ActivePower")
+        private Double activePower;
+
+        @SerializedName("ReactivePower")
+        private Double reactivePower;
+
         public String getDeviceNumber() { return deviceNumber; }
         public String getNetworkId() { return networkId; }
         public String getEquipmentId() { return equipmentId; }
@@ -93,7 +105,8 @@ public class Wind {
         public Integer getForceT0() { return forceT0; }
         public String getWindModelId() { return windModelId; }
         public Integer getStatus() { return status; }
-        public Integer getConnectionConfiguration() { return connectionConfiguration; }
+        public String getConnectionStatus() { return connectionStatus; }
+        public String getConnectionConfiguration() { return connectionConfiguration; }
         public Integer getPhase() { return phase; }
         public Integer getCtConnection() { return ctConnection; }
         public Integer getUseActivePowerControls() { return useActivePowerControls; }
@@ -108,5 +121,8 @@ public class Wind {
         public String getLineDeviceNumber() { return lineDeviceNumber; }
         public Double getRatedPowerKw() { return ratedPowerKw; }
         public Double getGeneratorPowerFactorPercent() { return generatorPowerFactorPercent; }
+        public Double getCapacity() { return capacity; }
+        public Double getActivePower() { return activePower; }
+        public Double getReactivePower() { return reactivePower; }
     }
 }

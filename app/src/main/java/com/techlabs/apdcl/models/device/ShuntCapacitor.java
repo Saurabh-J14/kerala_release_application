@@ -20,7 +20,7 @@ public class ShuntCapacitor {
         this.output = output;
     }
 
-    public class Output {
+    public static class Output {
 
         @SerializedName("DeviceNumber")
         @Expose
@@ -34,24 +34,27 @@ public class ShuntCapacitor {
         @SerializedName("Status")
         @Expose
         private Integer status;
+        @SerializedName("ConnectionStatus")
+        @Expose
+        private String connectionStatus;
         @SerializedName("ConnectionConfiguration")
         @Expose
-        private Integer connectionConfiguration;
+        private String connectionConfiguration;
         @SerializedName("KVARA")
         @Expose
-        private Float kvara;
+        private Double kvara;
         @SerializedName("KVARB")
         @Expose
-        private Float kvarb;
+        private Double kvarb;
         @SerializedName("KVARC")
         @Expose
-        private Float kvarc;
+        private Double kvarc;
         @SerializedName("KVLN")
         @Expose
-        private Float kvln;
+        private Double kvln;
         @SerializedName("CapacitorControlType")
         @Expose
-        private Integer capacitorControlType;
+        private String capacitorControlType;
         @SerializedName("OnValueA")
         @Expose
         private Object onValueA;
@@ -90,55 +93,58 @@ public class ShuntCapacitor {
         private Object controlledNodeId;
         @SerializedName("SymbolSize")
         @Expose
-        private Float symbolSize;
+        private Double symbolSize;
         @SerializedName("LossesA")
         @Expose
-        private Float lossesA;
+        private Double lossesA;
         @SerializedName("LossesB")
         @Expose
-        private Float lossesB;
+        private Double lossesB;
         @SerializedName("LossesC")
         @Expose
-        private Float lossesC;
+        private Double lossesC;
         @SerializedName("ByPhase")
         @Expose
-        private Integer byPhase;
+        private String byPhase;
         @SerializedName("SwitchedKVARA")
         @Expose
-        private Float switchedKVARA;
+        private Double switchedKVARA;
         @SerializedName("SwitchedKVARB")
         @Expose
-        private Float switchedKVARB;
+        private Double switchedKVARB;
         @SerializedName("SwitchedKVARC")
         @Expose
-        private Float switchedKVARC;
+        private Double switchedKVARC;
         @SerializedName("SwitchedLossesA")
         @Expose
-        private Float switchedLossesA;
+        private Double switchedLossesA;
         @SerializedName("SwitchedLossesB")
         @Expose
-        private Float switchedLossesB;
+        private Double switchedLossesB;
         @SerializedName("SwitchedLossesC")
         @Expose
-        private Float switchedLossesC;
+        private Double switchedLossesC;
         @SerializedName("VoltageOverride")
         @Expose
-        private Integer voltageOverride;
+        private String voltageOverride;
         @SerializedName("VoltageOverrideOn")
         @Expose
-        private Float voltageOverrideOn;
+        private Double voltageOverrideOn;
         @SerializedName("VoltageOverrideOff")
         @Expose
-        private Float voltageOverrideOff;
+        private Double voltageOverrideOff;
         @SerializedName("VoltageOverrideDeadband")
         @Expose
-        private Float voltageOverrideDeadband;
+        private Double voltageOverrideDeadband;
         @SerializedName("CTConnection")
         @Expose
-        private Integer cTConnection;
-        @SerializedName("InterruptingRating")
+        private String cTConnection;
+        @SerializedName(value = "InterruptingRating", alternate = {"InterruptingRating_x"})
         @Expose
-        private Float interruptingRating;
+        private Double interruptingRating;
+        @SerializedName("InterruptingRating_y")
+        @Expose
+        private Double interruptingRatingY;
         @SerializedName("PythonDeviceScriptID")
         @Expose
         private Object pythonDeviceScriptID;
@@ -153,28 +159,28 @@ public class ShuntCapacitor {
         private Integer location;
         @SerializedName("DeviceStage")
         @Expose
-        private Object deviceStage;
+        private String deviceStage;
         @SerializedName("Flags")
         @Expose
-        private Integer flags;
+        private String flags;
         @SerializedName("ComponentMask")
         @Expose
-        private Integer componentMask;
+        private String componentMask;
         @SerializedName("InitFromEquipFlags")
         @Expose
-        private Integer initFromEquipFlags;
+        private String initFromEquipFlags;
         @SerializedName("FromNodeId")
         @Expose
         private String fromNodeId;
         @SerializedName("FromNodeConnectorIndex")
         @Expose
-        private Integer fromNodeConnectorIndex;
+        private String fromNodeConnectorIndex;
         @SerializedName("ToNodeId")
         @Expose
         private String toNodeId;
         @SerializedName("ToNodeConnectorIndex")
         @Expose
-        private Integer toNodeConnectorIndex;
+        private String toNodeConnectorIndex;
         @SerializedName("Phase")
         @Expose
         private Integer phase;
@@ -183,52 +189,52 @@ public class ShuntCapacitor {
         private String zoneId;
         @SerializedName("StructureId")
         @Expose
-        private Object structureId;
+        private String structureId;
         @SerializedName("BreakPointIndex")
         @Expose
-        private Integer breakPointIndex;
+        private String breakPointIndex;
         @SerializedName("BreakPointLocation")
         @Expose
-        private Integer breakPointLocation;
-        @SerializedName("FROMX")
+        private String breakPointLocation;
+        @SerializedName(value = "FROMX", alternate = {"FromNode_X"})
         @Expose
-        private Float fromx;
-        @SerializedName("FROMY")
+        private Double fromx;
+        @SerializedName(value = "FROMY", alternate = {"FromNode_Y"})
         @Expose
-        private Float fromy;
-        @SerializedName("TOX")
+        private Double fromy;
+        @SerializedName(value = "TOX", alternate = {"ToNode_X"})
         @Expose
-        private Float tox;
-        @SerializedName("TOY")
+        private Double tox;
+        @SerializedName(value = "TOY", alternate = {"ToNode_Y"})
         @Expose
-        private Float toy;
+        private Double toy;
         @SerializedName("RatedKVAR")
         @Expose
-        private Float ratedKVAR;
+        private Double ratedKVAR;
         @SerializedName("RatedVoltageKVLL")
         @Expose
-        private Float ratedVoltageKVLL;
+        private Double ratedVoltageKVLL;
         @SerializedName("CostForFixedBank")
         @Expose
-        private Float costForFixedBank;
+        private Double costForFixedBank;
         @SerializedName("CostForSwitchedBank")
         @Expose
-        private Float costForSwitchedBank;
+        private Double costForSwitchedBank;
         @SerializedName("LossesKW")
         @Expose
-        private Float lossesKW;
+        private Double lossesKW;
         @SerializedName("PhaseType")
         @Expose
-        private Integer phaseType;
+        private String phaseType;
         @SerializedName("Favorite")
         @Expose
-        private Integer favorite;
+        private String favorite;
         @SerializedName("ModifiedByUser")
         @Expose
         private String modifiedByUser;
         @SerializedName("LastChange")
         @Expose
-        private Integer lastChange;
+        private String lastChange;
         @SerializedName("Comments")
         @Expose
         private String comments;
@@ -271,51 +277,59 @@ public class ShuntCapacitor {
             this.status = status;
         }
 
-        public Integer getConnectionConfiguration() {
+        public String getConnectionStatus() {
+            return connectionStatus;
+        }
+
+        public void setConnectionStatus(String connectionStatus) {
+            this.connectionStatus = connectionStatus;
+        }
+
+        public String getConnectionConfiguration() {
             return connectionConfiguration;
         }
 
-        public void setConnectionConfiguration(Integer connectionConfiguration) {
+        public void setConnectionConfiguration(String connectionConfiguration) {
             this.connectionConfiguration = connectionConfiguration;
         }
 
-        public Float getKvara() {
+        public Double getKvara() {
             return kvara;
         }
 
-        public void setKvara(Float kvara) {
+        public void setKvara(Double kvara) {
             this.kvara = kvara;
         }
 
-        public Float getKvarb() {
+        public Double getKvarb() {
             return kvarb;
         }
 
-        public void setKvarb(Float kvarb) {
+        public void setKvarb(Double kvarb) {
             this.kvarb = kvarb;
         }
 
-        public Float getKvarc() {
+        public Double getKvarc() {
             return kvarc;
         }
 
-        public void setKvarc(Float kvarc) {
+        public void setKvarc(Double kvarc) {
             this.kvarc = kvarc;
         }
 
-        public Float getKvln() {
+        public Double getKvln() {
             return kvln;
         }
 
-        public void setKvln(Float kvln) {
+        public void setKvln(Double kvln) {
             this.kvln = kvln;
         }
 
-        public Integer getCapacitorControlType() {
+        public String getCapacitorControlType() {
             return capacitorControlType;
         }
 
-        public void setCapacitorControlType(Integer capacitorControlType) {
+        public void setCapacitorControlType(String capacitorControlType) {
             this.capacitorControlType = capacitorControlType;
         }
 
@@ -415,140 +429,148 @@ public class ShuntCapacitor {
             this.controlledNodeId = controlledNodeId;
         }
 
-        public Float getSymbolSize() {
+        public Double getSymbolSize() {
             return symbolSize;
         }
 
-        public void setSymbolSize(Float symbolSize) {
+        public void setSymbolSize(Double symbolSize) {
             this.symbolSize = symbolSize;
         }
 
-        public Float getLossesA() {
+        public Double getLossesA() {
             return lossesA;
         }
 
-        public void setLossesA(Float lossesA) {
+        public void setLossesA(Double lossesA) {
             this.lossesA = lossesA;
         }
 
-        public Float getLossesB() {
+        public Double getLossesB() {
             return lossesB;
         }
 
-        public void setLossesB(Float lossesB) {
+        public void setLossesB(Double lossesB) {
             this.lossesB = lossesB;
         }
 
-        public Float getLossesC() {
+        public Double getLossesC() {
             return lossesC;
         }
 
-        public void setLossesC(Float lossesC) {
+        public void setLossesC(Double lossesC) {
             this.lossesC = lossesC;
         }
 
-        public Integer getByPhase() {
+        public String getByPhase() {
             return byPhase;
         }
 
-        public void setByPhase(Integer byPhase) {
+        public void setByPhase(String byPhase) {
             this.byPhase = byPhase;
         }
 
-        public Float getSwitchedKVARA() {
+        public Double getSwitchedKVARA() {
             return switchedKVARA;
         }
 
-        public void setSwitchedKVARA(Float switchedKVARA) {
+        public void setSwitchedKVARA(Double switchedKVARA) {
             this.switchedKVARA = switchedKVARA;
         }
 
-        public Float getSwitchedKVARB() {
+        public Double getSwitchedKVARB() {
             return switchedKVARB;
         }
 
-        public void setSwitchedKVARB(Float switchedKVARB) {
+        public void setSwitchedKVARB(Double switchedKVARB) {
             this.switchedKVARB = switchedKVARB;
         }
 
-        public Float getSwitchedKVARC() {
+        public Double getSwitchedKVARC() {
             return switchedKVARC;
         }
 
-        public void setSwitchedKVARC(Float switchedKVARC) {
+        public void setSwitchedKVARC(Double switchedKVARC) {
             this.switchedKVARC = switchedKVARC;
         }
 
-        public Float getSwitchedLossesA() {
+        public Double getSwitchedLossesA() {
             return switchedLossesA;
         }
 
-        public void setSwitchedLossesA(Float switchedLossesA) {
+        public void setSwitchedLossesA(Double switchedLossesA) {
             this.switchedLossesA = switchedLossesA;
         }
 
-        public Float getSwitchedLossesB() {
+        public Double getSwitchedLossesB() {
             return switchedLossesB;
         }
 
-        public void setSwitchedLossesB(Float switchedLossesB) {
+        public void setSwitchedLossesB(Double switchedLossesB) {
             this.switchedLossesB = switchedLossesB;
         }
 
-        public Float getSwitchedLossesC() {
+        public Double getSwitchedLossesC() {
             return switchedLossesC;
         }
 
-        public void setSwitchedLossesC(Float switchedLossesC) {
+        public void setSwitchedLossesC(Double switchedLossesC) {
             this.switchedLossesC = switchedLossesC;
         }
 
-        public Integer getVoltageOverride() {
+        public String getVoltageOverride() {
             return voltageOverride;
         }
 
-        public void setVoltageOverride(Integer voltageOverride) {
+        public void setVoltageOverride(String voltageOverride) {
             this.voltageOverride = voltageOverride;
         }
 
-        public Float getVoltageOverrideOn() {
+        public Double getVoltageOverrideOn() {
             return voltageOverrideOn;
         }
 
-        public void setVoltageOverrideOn(Float voltageOverrideOn) {
+        public void setVoltageOverrideOn(Double voltageOverrideOn) {
             this.voltageOverrideOn = voltageOverrideOn;
         }
 
-        public Float getVoltageOverrideOff() {
+        public Double getVoltageOverrideOff() {
             return voltageOverrideOff;
         }
 
-        public void setVoltageOverrideOff(Float voltageOverrideOff) {
+        public void setVoltageOverrideOff(Double voltageOverrideOff) {
             this.voltageOverrideOff = voltageOverrideOff;
         }
 
-        public Float getVoltageOverrideDeadband() {
+        public Double getVoltageOverrideDeadband() {
             return voltageOverrideDeadband;
         }
 
-        public void setVoltageOverrideDeadband(Float voltageOverrideDeadband) {
+        public void setVoltageOverrideDeadband(Double voltageOverrideDeadband) {
             this.voltageOverrideDeadband = voltageOverrideDeadband;
         }
 
-        public Integer getCTConnection() {
+        public String getCTConnection() {
             return cTConnection;
         }
 
-        public void setCTConnection(Integer cTConnection) {
+        public void setCTConnection(String cTConnection) {
             this.cTConnection = cTConnection;
         }
 
-        public Float getInterruptingRating() {
+        public Double getInterruptingRating() {
             return interruptingRating;
         }
 
-        public void setInterruptingRating(Float interruptingRating) {
+        public void setInterruptingRating(Double interruptingRating) {
             this.interruptingRating = interruptingRating;
+        }
+
+        public Double getInterruptingRatingY() {
+            return interruptingRatingY;
+        }
+
+        public void setInterruptingRatingY(Double interruptingRatingY) {
+            this.interruptingRatingY = interruptingRatingY;
         }
 
         public Object getPythonDeviceScriptID() {
@@ -583,35 +605,35 @@ public class ShuntCapacitor {
             this.location = location;
         }
 
-        public Object getDeviceStage() {
+        public String getDeviceStage() {
             return deviceStage;
         }
 
-        public void setDeviceStage(Object deviceStage) {
+        public void setDeviceStage(String deviceStage) {
             this.deviceStage = deviceStage;
         }
 
-        public Integer getFlags() {
+        public String getFlags() {
             return flags;
         }
 
-        public void setFlags(Integer flags) {
+        public void setFlags(String flags) {
             this.flags = flags;
         }
 
-        public Integer getComponentMask() {
+        public String getComponentMask() {
             return componentMask;
         }
 
-        public void setComponentMask(Integer componentMask) {
+        public void setComponentMask(String componentMask) {
             this.componentMask = componentMask;
         }
 
-        public Integer getInitFromEquipFlags() {
+        public String getInitFromEquipFlags() {
             return initFromEquipFlags;
         }
 
-        public void setInitFromEquipFlags(Integer initFromEquipFlags) {
+        public void setInitFromEquipFlags(String initFromEquipFlags) {
             this.initFromEquipFlags = initFromEquipFlags;
         }
 
@@ -623,11 +645,11 @@ public class ShuntCapacitor {
             this.fromNodeId = fromNodeId;
         }
 
-        public Integer getFromNodeConnectorIndex() {
+        public String getFromNodeConnectorIndex() {
             return fromNodeConnectorIndex;
         }
 
-        public void setFromNodeConnectorIndex(Integer fromNodeConnectorIndex) {
+        public void setFromNodeConnectorIndex(String fromNodeConnectorIndex) {
             this.fromNodeConnectorIndex = fromNodeConnectorIndex;
         }
 
@@ -639,11 +661,11 @@ public class ShuntCapacitor {
             this.toNodeId = toNodeId;
         }
 
-        public Integer getToNodeConnectorIndex() {
+        public String getToNodeConnectorIndex() {
             return toNodeConnectorIndex;
         }
 
-        public void setToNodeConnectorIndex(Integer toNodeConnectorIndex) {
+        public void setToNodeConnectorIndex(String toNodeConnectorIndex) {
             this.toNodeConnectorIndex = toNodeConnectorIndex;
         }
 
@@ -663,115 +685,115 @@ public class ShuntCapacitor {
             this.zoneId = zoneId;
         }
 
-        public Object getStructureId() {
+        public String getStructureId() {
             return structureId;
         }
 
-        public void setStructureId(Object structureId) {
+        public void setStructureId(String structureId) {
             this.structureId = structureId;
         }
 
-        public Integer getBreakPointIndex() {
+        public String getBreakPointIndex() {
             return breakPointIndex;
         }
 
-        public void setBreakPointIndex(Integer breakPointIndex) {
+        public void setBreakPointIndex(String breakPointIndex) {
             this.breakPointIndex = breakPointIndex;
         }
 
-        public Integer getBreakPointLocation() {
+        public String getBreakPointLocation() {
             return breakPointLocation;
         }
 
-        public void setBreakPointLocation(Integer breakPointLocation) {
+        public void setBreakPointLocation(String breakPointLocation) {
             this.breakPointLocation = breakPointLocation;
         }
 
-        public Float getFromx() {
+        public Double getFromx() {
             return fromx;
         }
 
-        public void setFromx(Float fromx) {
+        public void setFromx(Double fromx) {
             this.fromx = fromx;
         }
 
-        public Float getFromy() {
+        public Double getFromy() {
             return fromy;
         }
 
-        public void setFromy(Float fromy) {
+        public void setFromy(Double fromy) {
             this.fromy = fromy;
         }
 
-        public Float getTox() {
+        public Double getTox() {
             return tox;
         }
 
-        public void setTox(Float tox) {
+        public void setTox(Double tox) {
             this.tox = tox;
         }
 
-        public Float getToy() {
+        public Double getToy() {
             return toy;
         }
 
-        public void setToy(Float toy) {
+        public void setToy(Double toy) {
             this.toy = toy;
         }
 
-        public Float getRatedKVAR() {
+        public Double getRatedKVAR() {
             return ratedKVAR;
         }
 
-        public void setRatedKVAR(Float ratedKVAR) {
+        public void setRatedKVAR(Double ratedKVAR) {
             this.ratedKVAR = ratedKVAR;
         }
 
-        public Float getRatedVoltageKVLL() {
+        public Double getRatedVoltageKVLL() {
             return ratedVoltageKVLL;
         }
 
-        public void setRatedVoltageKVLL(Float ratedVoltageKVLL) {
+        public void setRatedVoltageKVLL(Double ratedVoltageKVLL) {
             this.ratedVoltageKVLL = ratedVoltageKVLL;
         }
 
-        public Float getCostForFixedBank() {
+        public Double getCostForFixedBank() {
             return costForFixedBank;
         }
 
-        public void setCostForFixedBank(Float costForFixedBank) {
+        public void setCostForFixedBank(Double costForFixedBank) {
             this.costForFixedBank = costForFixedBank;
         }
 
-        public Float getCostForSwitchedBank() {
+        public Double getCostForSwitchedBank() {
             return costForSwitchedBank;
         }
 
-        public void setCostForSwitchedBank(Float costForSwitchedBank) {
+        public void setCostForSwitchedBank(Double costForSwitchedBank) {
             this.costForSwitchedBank = costForSwitchedBank;
         }
 
-        public Float getLossesKW() {
+        public Double getLossesKW() {
             return lossesKW;
         }
 
-        public void setLossesKW(Float lossesKW) {
+        public void setLossesKW(Double lossesKW) {
             this.lossesKW = lossesKW;
         }
 
-        public Integer getPhaseType() {
+        public String getPhaseType() {
             return phaseType;
         }
 
-        public void setPhaseType(Integer phaseType) {
+        public void setPhaseType(String phaseType) {
             this.phaseType = phaseType;
         }
 
-        public Integer getFavorite() {
+        public String getFavorite() {
             return favorite;
         }
 
-        public void setFavorite(Integer favorite) {
+        public void setFavorite(String favorite) {
             this.favorite = favorite;
         }
 
@@ -783,11 +805,11 @@ public class ShuntCapacitor {
             this.modifiedByUser = modifiedByUser;
         }
 
-        public Integer getLastChange() {
+        public String getLastChange() {
             return lastChange;
         }
 
-        public void setLastChange(Integer lastChange) {
+        public void setLastChange(String lastChange) {
             this.lastChange = lastChange;
         }
 

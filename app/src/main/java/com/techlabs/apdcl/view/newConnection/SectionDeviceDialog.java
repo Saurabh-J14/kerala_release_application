@@ -91,8 +91,9 @@ public class SectionDeviceDialog extends Dialog {
     private final String equipVoltage;
     private boolean isThreePhase;
     private boolean isByPhase;
+    private final String Mode;
 
-    public SectionDeviceDialog(@NonNull Context context, List<GeoPoint> newSectionGeoPointList, String networkId, String nodeId, String applicationId, String nodeIdX, String nodeIdY, String equipVoltage) {
+    public SectionDeviceDialog(@NonNull Context context, List<GeoPoint> newSectionGeoPointList, String networkId, String nodeId, String applicationId, String nodeIdX, String nodeIdY, String equipVoltage, String Mode) {
         super(context);
         this.mainContext = context;
         this.newSectionGeoPointList = newSectionGeoPointList;
@@ -102,6 +103,7 @@ public class SectionDeviceDialog extends Dialog {
         this.nodeIdX = nodeIdX;
         this.nodeIdY = nodeIdY;
         this.equipVoltage = equipVoltage;
+        this.Mode = Mode;
     }
 
     private String getToNodeId() {
@@ -289,54 +291,55 @@ public class SectionDeviceDialog extends Dialog {
             popupMenu.setForceShowIcon(true);
 
             boolean isAugmentationFlow = prefManager.getIsAugmentationSXST();
+            boolean isEditMode = "LoadEdit".equalsIgnoreCase(Mode);
             boolean beforeLoad = Args.getLoadFlowBeforeValidate().getValue() != null && Args.getLoadFlowBeforeValidate().getValue();
             MenuItem dt = popupMenu.getMenu().findItem(R.id.transformer_menu);
             if (dt != null) {
-                dt.setVisible(isAugmentationFlow || !beforeLoad);
+                dt.setVisible(isAugmentationFlow || isEditMode || !beforeLoad);
             }
             MenuItem sw = popupMenu.getMenu().findItem(R.id.switching_protective_device_menu);
             if (sw != null) {
-                sw.setVisible(isAugmentationFlow || !beforeLoad);
+                sw.setVisible(isAugmentationFlow || isEditMode || !beforeLoad);
             }
             MenuItem breakerMenuItem = popupMenu.getMenu().findItem(R.id.breaker_menu);
             if (breakerMenuItem != null) {
-                breakerMenuItem.setVisible(isAugmentationFlow || !beforeLoad);
+                breakerMenuItem.setVisible(isAugmentationFlow || isEditMode || !beforeLoad);
             }
             MenuItem shuntCapacitorMenuItem = popupMenu.getMenu().findItem(R.id.shunt_capacitor_menu);
             if (shuntCapacitorMenuItem != null) {
-                shuntCapacitorMenuItem.setVisible(isAugmentationFlow || !beforeLoad);
+                shuntCapacitorMenuItem.setVisible(isAugmentationFlow || isEditMode || !beforeLoad);
             }
             MenuItem busMenuItem = popupMenu.getMenu().findItem(R.id.bus_menu);
             if (busMenuItem != null) {
-                busMenuItem.setVisible(isAugmentationFlow || !beforeLoad);
+                busMenuItem.setVisible(isAugmentationFlow || isEditMode || !beforeLoad);
             }
             MenuItem sectionalizerMenuItem = popupMenu.getMenu().findItem(R.id.sectionalizer_menu);
             if (sectionalizerMenuItem != null) {
-                sectionalizerMenuItem.setVisible(isAugmentationFlow || !beforeLoad);
+                sectionalizerMenuItem.setVisible(isAugmentationFlow || isEditMode || !beforeLoad);
             }
             MenuItem photovoltaicMenuItem = popupMenu.getMenu().findItem(R.id.photovoltaic_menu);
             if (photovoltaicMenuItem != null) {
-                photovoltaicMenuItem.setVisible(isAugmentationFlow || !beforeLoad);
+                photovoltaicMenuItem.setVisible(isAugmentationFlow || isEditMode || !beforeLoad);
             }
             MenuItem batteryMenuItem = popupMenu.getMenu().findItem(R.id.battery_menu);
             if (batteryMenuItem != null) {
-                batteryMenuItem.setVisible(isAugmentationFlow || !beforeLoad);
+                batteryMenuItem.setVisible(isAugmentationFlow || isEditMode || !beforeLoad);
             }
             MenuItem windMenuItem = popupMenu.getMenu().findItem(R.id.wind_menu);
             if (windMenuItem != null) {
-                windMenuItem.setVisible(isAugmentationFlow || !beforeLoad);
+                windMenuItem.setVisible(isAugmentationFlow || isEditMode || !beforeLoad);
             }
             MenuItem reactorMenuItem = popupMenu.getMenu().findItem(R.id.reactor_menu);
             if (reactorMenuItem != null) {
-                reactorMenuItem.setVisible(isAugmentationFlow || !beforeLoad);
+                reactorMenuItem.setVisible(isAugmentationFlow || isEditMode || !beforeLoad);
             }
             MenuItem reclosureMenuItem = popupMenu.getMenu().findItem(R.id.reclosure_menu);
             if (reclosureMenuItem != null) {
-                reclosureMenuItem.setVisible(isAugmentationFlow || !beforeLoad);
+                reclosureMenuItem.setVisible(isAugmentationFlow || isEditMode || !beforeLoad);
             }
             MenuItem load = popupMenu.getMenu().findItem(R.id.spotLoad_menu);
             if (load != null) {
-                load.setVisible(isAugmentationFlow || beforeLoad);
+                load.setVisible(isAugmentationFlow || isEditMode || beforeLoad);
             }
 
             if (!adapter.getTitleList().contains("Section") && adapter.getItemCount() == 1) {

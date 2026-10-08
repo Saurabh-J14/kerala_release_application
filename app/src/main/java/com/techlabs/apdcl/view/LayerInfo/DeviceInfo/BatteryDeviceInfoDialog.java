@@ -292,13 +292,21 @@ public class BatteryDeviceInfoDialog extends Dialog {
                         binding.NumShunt.setText(output.getDeviceNumber());
                     }
 
-                    if (output.getConnectionStatus() != null) {
-                        if (output.getConnectionStatus() == 0) {
+                    if (output.getStatus() != null) {
+                        if (output.getStatus() == 0) {
                             binding.shuntStatus.setText("Connected", false);
-                        } else if (output.getConnectionStatus() == 1) {
+                        } else if (output.getStatus() == 1) {
                             binding.shuntStatus.setText("Disconnected", false);
                         } else {
-                            binding.shuntStatus.setText(String.valueOf(output.getConnectionStatus()), false);
+                            binding.shuntStatus.setText(String.valueOf(output.getStatus()), false);
+                        }
+                    } else if (output.getConnectionStatus() != null && !output.getConnectionStatus().isEmpty()) {
+                        if (output.getConnectionStatus().equals("0")) {
+                            binding.shuntStatus.setText("Connected", false);
+                        } else if (output.getConnectionStatus().equals("1")) {
+                            binding.shuntStatus.setText("Disconnected", false);
+                        } else {
+                            binding.shuntStatus.setText(output.getConnectionStatus(), false);
                         }
                     }
 
@@ -307,7 +315,7 @@ public class BatteryDeviceInfoDialog extends Dialog {
                             binding.shuntLocation.setText("At From Node", false);
                         } else if (output.getLocation() == 2) {
                             binding.shuntLocation.setText("At To Node", false);
-                        }else if (output.getLocation() == 0) {
+                        } else if (output.getLocation() == 0) {
                             binding.shuntLocation.setText("At Middle Node", false);
                         } else {
                             binding.shuntLocation.setText(" ", false);
@@ -317,22 +325,22 @@ public class BatteryDeviceInfoDialog extends Dialog {
                     if (output.getDeviceStage() != null) {
                         binding.stageShunt.setText(String.valueOf(output.getDeviceStage()));
                     }
-/*
+
                     if (output.getConnectionConfiguration() != null) {
-                        binding.ConverterTypes.setText(String.valueOf(output.getConnectionConfiguration()));
+                        binding.batteryConnectionConfiguration.setText(output.getConnectionConfiguration());
                     }
 
-                    if (output.getCtConnection() != null) {
-                        binding.ConverterType.setText(String.valueOf(output.getCtConnection()));
+                    if (output.getCapacity() != null) {
+                        binding.batteryCapacity.setText(String.valueOf(output.getCapacity()));
                     }
 
-                    if (output.getUseActivePowerControls() != null) {
-                        binding.ActiveGeneration.setText(String.valueOf(output.getUseActivePowerControls()));
+                    if (output.getActivePower() != null) {
+                        binding.batteryActivePower.setText(String.valueOf(output.getActivePower()));
                     }
 
-                    if (output.getUseReactivePowerControls() != null) {
-                        binding.PowerFactor.setText(String.valueOf(output.getUseReactivePowerControls()));
-                    }*/
+                    if (output.getReactivePower() != null) {
+                        binding.batteryReactivePower.setText(String.valueOf(output.getReactivePower()));
+                    }
 
                     if (output.getSymbolSize() != null) {
                         binding.ratedStorage.setText(String.valueOf(output.getSymbolSize()));
@@ -350,35 +358,36 @@ public class BatteryDeviceInfoDialog extends Dialog {
                         binding.minState.setText(String.valueOf(output.getMinimumSoc()));
                     }
 
+                    binding.aChkBox.setChecked(false);
+                    binding.bChkBox.setChecked(false);
+                    binding.cChkBox.setChecked(false);
                     if (output.getPhase() != null) {
                         if (output.getPhase() == 7) {
                             binding.aChkBox.setChecked(true);
                             binding.bChkBox.setChecked(true);
                             binding.cChkBox.setChecked(true);
-//                            binding.aChkBoxs.setChecked(true);
-//                            binding.bChkBoxs.setChecked(true);
-//                            binding.cChkBoxs.setChecked(true);
+
                         } else if (output.getPhase() == 1) {
                             binding.aChkBox.setChecked(true);
-                            binding.bChkBox.setChecked(false);
-                            binding.cChkBox.setChecked(false);
-//                            binding.aChkBoxs.setChecked(true);
-//                            binding.bChkBoxs.setChecked(false);
-//                            binding.cChkBoxs.setChecked(false);
+
                         } else if (output.getPhase() == 2) {
-                            binding.aChkBox.setChecked(false);
                             binding.bChkBox.setChecked(true);
-                            binding.cChkBox.setChecked(false);
-//                            binding.aChkBoxs.setChecked(false);
-//                            binding.bChkBoxs.setChecked(true);
-//                            binding.cChkBoxs.setChecked(false);
+
                         } else if (output.getPhase() == 3) {
-                            binding.aChkBox.setChecked(false);
-                            binding.bChkBox.setChecked(false);
                             binding.cChkBox.setChecked(true);
-//                            binding.aChkBoxs.setChecked(false);
-//                            binding.bChkBoxs.setChecked(false);
-//                            binding.cChkBoxs.setChecked(true);
+
+                        } else if (output.getPhase() == 4) {
+                            binding.aChkBox.setChecked(true);
+                            binding.bChkBox.setChecked(true);
+
+                        } else if (output.getPhase() == 5) {
+                            binding.aChkBox.setChecked(true);
+                            binding.cChkBox.setChecked(true);
+
+                        } else if (output.getPhase() == 6) {
+                            binding.bChkBox.setChecked(true);
+                            binding.cChkBox.setChecked(true);
+
                         }
                     }
 
@@ -397,7 +406,7 @@ public class BatteryDeviceInfoDialog extends Dialog {
                         binding.corTypeChk.setChecked(false);
                     }
 
-                    if (prefManager.getEditMode().equalsIgnoreCase("SXST") || prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
+                    if (!readOnly && (prefManager.getEditMode().equalsIgnoreCase("SXST") || prefManager.getEditMode().equalsIgnoreCase("NSC_SXST"))) {
                         getEquipment();
                     }
 
@@ -977,7 +986,7 @@ public class BatteryDeviceInfoDialog extends Dialog {
                                 batteryIdList = tempList;
                             }
                         } else {
-                            batteryIdList = new String[0];
+                            batteryIdList = currentLineId != null ? new String[]{currentLineId} : new String[0];
                         }
                         ArrayAdapter<String> idAdapter = new ArrayAdapter<>(mainContext, R.layout.custom_spinner, batteryIdList);
                         idAdapter.setDropDownViewResource(R.layout.custom_spinner);
@@ -997,31 +1006,19 @@ public class BatteryDeviceInfoDialog extends Dialog {
                         idAdapter.notifyDataSetChanged();
                     }
                 } else {
-                    @SuppressLint("InflateParams")
-                    View layout = LayoutInflater.from(mainContext).inflate(R.layout.toast_layout, null);
-                    TextView Ok = layout.findViewById(R.id.okBtn);
-                    @SuppressLint({"MissingInflatedId", "LocalSuppress"})
-                    TextView header = layout.findViewById(R.id.headerTv);
-                    @SuppressLint({"MissingInflatedId", "LocalSuppress"})
-                    TextView description = layout.findViewById(R.id.descripTv);
-                    header.setText(response.message() + " - " + response.code());
-                    description.setText(mainContext.getString(R.string.error_msg));
-                    Ok.setOnClickListener(v -> getEquipment());
-                    Toast toast = new Toast(mainContext);
-                    toast.setGravity(Gravity.FILL_HORIZONTAL | Gravity.BOTTOM, 0, 0);
-                    toast.setDuration(Toast.LENGTH_LONG);
-                    toast.setView(layout);
-                    toast.show();
+                    batteryIdList = currentLineId != null ? new String[]{currentLineId} : new String[0];
+                    ArrayAdapter<String> idAdapter = new ArrayAdapter<>(mainContext, R.layout.custom_spinner, batteryIdList);
+                    idAdapter.setDropDownViewResource(R.layout.custom_spinner);
+                    binding.shuntId.setAdapter(idAdapter);
                 }
             }
 
             @Override
             public void onFailure(@NonNull Call<EquipmentModel> call, @NonNull Throwable t) {
-                batteryIdList = new String[0];
+                batteryIdList = currentLineId != null ? new String[]{currentLineId} : new String[0];
                 ArrayAdapter<String> idAdapter = new ArrayAdapter<>(mainContext, R.layout.custom_spinner, batteryIdList);
                 idAdapter.setDropDownViewResource(R.layout.custom_spinner);
                 binding.shuntId.setAdapter(idAdapter);
-                binding.shuntId.setText("", false);
                 idAdapter.notifyDataSetChanged();
             }
         });
