@@ -44,6 +44,9 @@ import com.techlabs.apdcl.databinding.ActivitySxstListBinding;
 import com.techlabs.apdcl.models.sxst.SXSTListModel;
 import com.techlabs.apdcl.models.sxst.SamagraListModel;
 import com.techlabs.apdcl.models.sxst.OrumanetNetworkListModel;
+import com.techlabs.apdcl.models.sxst.LabourMasterModel;
+import com.techlabs.apdcl.models.sxst.TaskMasterModel;
+import com.techlabs.apdcl.models.sxst.StructureMasterModel;
 import com.techlabs.apdcl.retrofit.ApiInterface;
 import com.techlabs.apdcl.retrofit.RetrofitClient;
 
@@ -69,6 +72,9 @@ public class SXSTListActivity extends AppCompatActivity implements SwipeRefreshL
     private Call<SamagraListModel> samagraListCall;
     private OrumanetListAdapter ourmanetListAdapter;
     private Call<OrumanetNetworkListModel> ourmanetListCall;
+    private List<LabourMasterModel.Labour> labourMasterList;
+    private List<TaskMasterModel.Task> taskMasterList;
+    private List<StructureMasterModel.Structure> structureMasterList;
     private boolean showSamagraList;
     private boolean showOurmanetList;
     private Snackbar activeSnackbar;
@@ -340,6 +346,72 @@ public class SXSTListActivity extends AppCompatActivity implements SwipeRefreshL
                 binding.shimmerViewContainer.setVisibility(View.GONE);
                 binding.refreshLayout.setRefreshing(false);
                 showError(getString(R.string.error_msg));
+            }
+        });
+
+        getLabourMaster();
+        getTaskMasterBySbuAndCategory(3);
+    }
+
+    private void getLabourMaster() {
+        ApiInterface apiInterface = RetrofitClient.getClient(this).create(ApiInterface.class);
+        apiInterface.getLabourMaster(false).enqueue(new Callback<LabourMasterModel>() {
+            @Override
+            public void onResponse(@NonNull Call<LabourMasterModel> call, @NonNull Response<LabourMasterModel> response) {
+                if (isFinishing() || binding == null) {
+                    return;
+                }
+                if (response.code() == 200 && response.body() != null && response.body().getResultData() != null) {
+                    labourMasterList = response.body().getResultData().getList();
+                }
+            }
+
+            @Override
+            public void onFailure(@NonNull Call<LabourMasterModel> call, @NonNull Throwable t) {
+                Log.d("Exception getLabourMaster: ", String.valueOf(t.getLocalizedMessage()));
+            }
+        });
+    }
+
+    private void getTaskMasterBySbuAndCategory(int categoryId) {
+        ApiInterface apiInterface = RetrofitClient.getClient(this).create(ApiInterface.class);
+        apiInterface.getTaskMasterBySbuAndCategory(categoryId, false).enqueue(new Callback<TaskMasterModel>() {
+            @Override
+            public void onResponse(@NonNull Call<TaskMasterModel> call, @NonNull Response<TaskMasterModel> response) {
+                if (isFinishing() || binding == null) {
+                    return;
+                }
+                if (response.code() == 200 && response.body() != null && response.body().getResultData() != null) {
+                    taskMasterList = response.body().getResultData().getList();
+                    if (taskMasterList != null && !taskMasterList.isEmpty() && taskMasterList.get(0).getId() != null) {
+                        getStructureMasterForTask(taskMasterList.get(0).getId());
+                    }
+                }
+            }
+
+            @Override
+            public void onFailure(@NonNull Call<TaskMasterModel> call, @NonNull Throwable t) {
+                Log.d("Exception getTaskMaster: ", String.valueOf(t.getLocalizedMessage()));
+            }
+        });
+    }
+
+    private void getStructureMasterForTask(int taskId) {
+        ApiInterface apiInterface = RetrofitClient.getClient(this).create(ApiInterface.class);
+        apiInterface.getStructureMasterForTask(taskId, false).enqueue(new Callback<StructureMasterModel>() {
+            @Override
+            public void onResponse(@NonNull Call<StructureMasterModel> call, @NonNull Response<StructureMasterModel> response) {
+                if (isFinishing() || binding == null) {
+                    return;
+                }
+                if (response.code() == 200 && response.body() != null && response.body().getResultData() != null) {
+                    structureMasterList = response.body().getResultData().getStructureMaster();
+                }
+            }
+
+            @Override
+            public void onFailure(@NonNull Call<StructureMasterModel> call, @NonNull Throwable t) {
+                Log.d("Exception getStructureMaster: ", String.valueOf(t.getLocalizedMessage()));
             }
         });
     }

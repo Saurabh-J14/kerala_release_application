@@ -64,6 +64,9 @@ import com.techlabs.apdcl.models.sxst.SamagraListModel;
 import com.techlabs.apdcl.models.sxst.OrumanetNetworkListModel;
 import com.techlabs.apdcl.models.sxst.StructureListModel;
 import com.techlabs.apdcl.models.sxst.TaskListModel;
+import com.techlabs.apdcl.models.sxst.LabourMasterModel;
+import com.techlabs.apdcl.models.sxst.TaskMasterModel;
+import com.techlabs.apdcl.models.sxst.StructureMasterModel;
 import com.techlabs.apdcl.models.trace.Tracing;
 import com.techlabs.apdcl.models.zoom.ZoomToLayer;
 
@@ -362,5 +365,12 @@ public interface ApiInterface {
 
     @POST("SXST/Samagratask_ourmanet_List/")
     Call<WorkMeasurementListModel> getMeasurementWorkList(@Body JsonObject jsonObject);
+
+    @GET("SXST/getLabourMaster")
+    Call<LabourMasterModel> getLabourMaster(@Query("use_local") boolean useLocal);
+    @GET("SXST/getTaskMasterBySbuAndCategory/{category_id}")
+    Call<TaskMasterModel> getTaskMasterBySbuAndCategory(@Path("category_id") int categoryId, @Query("use_local") boolean useLocal);
+    @GET("SXST/getStructureMasterForTask/{task_id}")
+    Call<StructureMasterModel> getStructureMasterForTask(@Path("task_id") int taskId, @Query("use_local") boolean useLocal);
 
 }
