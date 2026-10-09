@@ -30,7 +30,6 @@ import android.graphics.Paint;
 import android.graphics.Path;
 import android.graphics.Point;
 import android.graphics.PorterDuff;
-import android.graphics.Rect;
 import android.graphics.Typeface;
 import android.graphics.drawable.BitmapDrawable;
 import android.graphics.drawable.ColorDrawable;
@@ -138,7 +137,6 @@ import com.techlabs.apdcl.view.LayerInfo.DeviceInfo.FuseDialog;
 import com.techlabs.apdcl.view.LayerInfo.DeviceInfo.PhotoVoltaicSystemDialog;
 import com.techlabs.apdcl.view.LayerInfo.DeviceInfo.ReactorDialog;
 import com.techlabs.apdcl.view.LayerInfo.DeviceInfo.ReclosureDialog;
-import com.techlabs.apdcl.view.LayerInfo.DeviceInfo.SectionLizerMoreInfo;
 import com.techlabs.apdcl.view.LayerInfo.DeviceInfo.ShuntCapacitorDialog;
 import com.techlabs.apdcl.view.LayerInfo.DeviceInfo.SourceDialog;
 import com.techlabs.apdcl.view.LayerInfo.DeviceInfo.SpotLoadDialog;
@@ -4513,7 +4511,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                                     geometry.put("coordinates", new JSONArray().put(latLon.getLongitude()).put(latLon.getLatitude()));
                                 }
                             }
-                            KmlFeature.Styler styler = new SectionLizerKmlStyler(Color.BLACK, binding.map);
+                            KmlFeature.Styler styler = new SectionaLizerKmlStyler(Color.BLACK, binding.map);
                             if (sectionalizerKml != null) {
                                 sectionalizerKml.parseGeoJSON(slObject.toString());
                                 FolderOverlay folderOverlay = (FolderOverlay) sectionalizerKml.mKmlRoot.buildOverlay(binding.map, null, styler, sectionalizerKml);
@@ -7458,6 +7456,17 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                     previousSelectedDevice.setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBitmapColor(bitmap, Color.BLACK), 0, 90)));
                     previousSelectedDevice = null;
                     highlightedDeviceType = null;
+                } else if (highlightedDeviceType.equalsIgnoreCase("12")) {
+                    @SuppressLint("UseCompatLoadingForDrawables")
+                    Drawable drawable = getResources().getDrawable(R.drawable.sectionalizer);
+                    Bitmap bitmap = drawableToBitmap(drawable);
+                    if (recolourConnectedSection(sectionID, Color.BLACK)) {
+                        sectionID = null;
+                    }
+                    BitmapDrawable sectionalizerIcon = new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBgTransparentBitmapColor(bitmap, Color.BLACK), 0, 0));
+                    previousSelectedDevice.setIcon(sectionalizerIcon);
+                    previousSelectedDevice = null;
+                    highlightedDeviceType = null;
                 } else if (highlightedDeviceType.equalsIgnoreCase("10")) {
                     @SuppressLint("UseCompatLoadingForDrawables")
                     Drawable drawable = getResources().getDrawable(R.drawable.reclosed);
@@ -7465,7 +7474,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                     if (recolourConnectedSection(sectionID, Color.BLACK)) {
                         sectionID = null;
                     }
-                    previousSelectedDevice.setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBitmapColor(bitmap, Color.BLACK), 0, 90)));
+                    previousSelectedDevice.setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBgTransparentBitmapColor(bitmap, Color.BLACK), 0, 90)));
                     previousSelectedDevice = null;
                     highlightedDeviceType = null;
                 } else if (highlightedDeviceType.equalsIgnoreCase("5")) {
@@ -7655,7 +7664,14 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                 @SuppressLint("UseCompatLoadingForDrawables")
                 Drawable drawable = getResources().getDrawable(R.drawable.reclosed);
                 Bitmap bitmap = drawableToBitmap(drawable);
-                marker.setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBitmapColor(bitmap, Color.GREEN), 0, 90)));
+                marker.setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBgTransparentBitmapColor(bitmap, Color.GREEN), 0, 90)));
+                recolourConnectedSection(ID, Color.GREEN);
+            } else if (type.equalsIgnoreCase("12")) {
+                @SuppressLint("UseCompatLoadingForDrawables")
+                Drawable drawable = getResources().getDrawable(R.drawable.sectionalizer);
+                Bitmap bitmap = drawableToBitmap(drawable);
+                BitmapDrawable sectionalizerIcon = new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBgTransparentBitmapColor(bitmap, Color.GREEN), 0, 0));
+                marker.setIcon(sectionalizerIcon);
                 recolourConnectedSection(ID, Color.GREEN);
             } else if (type.equalsIgnoreCase("5")) {
                 @SuppressLint("UseCompatLoadingForDrawables")
@@ -7816,6 +7832,22 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                     previousSelectedDevice.setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBitmapColor(bitmap, Color.BLACK), 0, 90)));
                     previousSelectedDevice = null;
                     highlightedDeviceType = null;
+                } else if (highlightedDeviceType.equalsIgnoreCase("12")) {
+                    @SuppressLint("UseCompatLoadingForDrawables")
+                    Drawable drawable = getResources().getDrawable(R.drawable.sectionalizer);
+                    Bitmap bitmap = drawableToBitmap(drawable);
+                    if (sectionID != null && !sectionID.isEmpty()) {
+                        if (secNodeSectionId != null && !secNodeSectionId.isEmpty()) {
+                            if (secNodeSectionId.get(sectionID) != null) {
+                                secNodeSectionId.get(sectionID).getPaint().setColor(Color.BLACK);
+                                sectionID = null;
+                            }
+                        }
+                    }
+                    BitmapDrawable sectionalizerIcon = new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBgTransparentBitmapColor(bitmap, Color.BLACK), 0, 0));
+                    previousSelectedDevice.setIcon(sectionalizerIcon);
+                    previousSelectedDevice = null;
+                    highlightedDeviceType = null;
                 } else if (highlightedDeviceType.equalsIgnoreCase("10")) {
                     @SuppressLint("UseCompatLoadingForDrawables")
                     Drawable drawable = getResources().getDrawable(R.drawable.reclosed);
@@ -7828,7 +7860,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                             }
                         }
                     }
-                    previousSelectedDevice.setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBitmapColor(bitmap, Color.BLACK), 0, 90)));
+                    previousSelectedDevice.setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBgTransparentBitmapColor(bitmap, Color.BLACK), 0, 90)));
                     previousSelectedDevice = null;
                     highlightedDeviceType = null;
                 } else if (highlightedDeviceType.equalsIgnoreCase("5")) {
@@ -9979,7 +10011,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                         if (object.has("Sectionalizer") && !object.getJSONObject("Sectionalizer").getJSONArray("features").toString().equals("[]")) {
                             if (sectionalizerKml != null) {
                                 sectionalizerKml.parseGeoJSON(object.getJSONObject("Sectionalizer").toString());
-                                KmlFeature.Styler styler = new SectionLizerKmlStyler(Color.BLACK, binding.map);
+                                KmlFeature.Styler styler = new SectionaLizerKmlStyler(Color.BLACK, binding.map);
                                 FolderOverlay folderOverlay = (FolderOverlay) sectionalizerKml.mKmlRoot.buildOverlay(binding.map, null, styler, sectionalizerKml);
                                 sectionalizerOverlay.add(folderOverlay);
 
@@ -9995,7 +10027,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                             } else {
                                 sectionalizerKml = new KmlDocument();
                                 sectionalizerKml.parseGeoJSON(object.getJSONObject("Sectionalizer").toString());
-                                KmlFeature.Styler styler = new SectionLizerKmlStyler(Color.BLACK, binding.map);
+                                KmlFeature.Styler styler = new SectionaLizerKmlStyler(Color.BLACK, binding.map);
                                 sectionalizerOverlay = (FolderOverlay) sectionalizerKml.mKmlRoot.buildOverlay(binding.map, null, styler, sectionalizerKml);
 
                                 ArrayList<DType> list = new ArrayList<>();
@@ -14520,12 +14552,12 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
 
     }
 
-    public class SectionLizerKmlStyler extends ResponseDataUtils.BaseKmlStyler {
+    public class SectionaLizerKmlStyler extends ResponseDataUtils.BaseKmlStyler {
 
         private final int mColor;
         private final MapView mapView;
 
-        public SectionLizerKmlStyler(int mColor, MapView mapView) {
+        public SectionaLizerKmlStyler(int mColor, MapView mapView) {
             this.mColor = mColor;
             this.mapView = mapView;
         }
@@ -14582,16 +14614,15 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
 
                 Drawable drawable = getResources().getDrawable(R.drawable.sectionalizer);
                 Bitmap bites = drawableToBitmap(drawable);
-                Bitmap customizedBitmap = changeBitmapColor(bites, Color.BLACK);
-                BitmapDrawable sectionalizerIcon = new BitmapDrawable(mapView.getContext().getResources(), addPaddingToBitmap(customizedBitmap, 0, 0));
-                // SCREEN keeps the white background when the icon is tinted green on click
-                sectionalizerIcon.setTintMode(PorterDuff.Mode.SCREEN);
-                marker.setIcon(sectionalizerIcon);
+                Bitmap customizedBitmap = changeBgTransparentBitmapColor(bites, Color.BLACK);
+                BitmapDrawable sectionaLizerIcon = new BitmapDrawable(mapView.getContext().getResources(), addPaddingToBitmap(customizedBitmap, 0, 0));
+                marker.setIcon(sectionaLizerIcon);
                 marker.setRotation((float) ResponseDataUtils.CalculateAng(fromY, toY, fromX, toX));
 
                 marker.setOnMarkerClickListener(new Marker.OnMarkerClickListener() {
                     @Override
                     public boolean onMarkerClick(Marker marker, MapView mapView) {
+                        networkId = kmlPlacemark.getExtendedData("NetworkId");
 
                         if ("LoadEdit".equalsIgnoreCase(Mode) || "Create".equalsIgnoreCase(Mode) || prefManager.getEditMode().equalsIgnoreCase("SXST") || prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
                             DelSectionId = kmlPlacemark.getExtendedData("SectionId");
@@ -14602,19 +14633,33 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                         }
 
                         if (Config.isLoadFlow) {
-                            LoadFlowBox loadFlowBox = new LoadFlowBox(mapView.getContext(), kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("DeviceType"), loadFlowList, "");
+                            LoadFlowBox loadFlowBox = new LoadFlowBox(mapView.getContext(), kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("DeviceType"), loadFlowList, kmlPlacemark.getExtendedData("EquipmentId"));
                             loadFragment(loadFlowBox, "loadFlowBoxTag");
-                        } else if (prefManager.getEditMode().equalsIgnoreCase("SXST") || prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
-                            networkId = kmlPlacemark.getExtendedData("NetworkId");
-                            marker.getIcon().setTint(Color.GREEN);
+                            if (isTracing) {
+                                ReSetColor();
+                            }
+                        } else if (Config.isShortCircuit) {
+                            ShortCircuitBox shortCircuitBox = new ShortCircuitBox(mapView.getContext(), shortCircuitList, kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("DeviceType"));
+                            loadFragment(shortCircuitBox, "shortCircuitBoxTag");
+                            if (isTracing) {
+                                ReSetColor();
+                            }
+                        } else if (Config.isLoadAllocation) {
+                            highlightDevice(marker, "12", kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("Location"));
                             ReclosureDialog reclosureDialog = new ReclosureDialog(MapActivity.this, kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("DeviceNumber"), "12", "Load".equalsIgnoreCase(Mode));
-                            reclosureDialog.setOnDismissListener(dialogInterface -> marker.getIcon().setTint(Color.BLACK));
                             reclosureDialog.show();
+                            if (isTracing) {
+                                ReSetColor();
+                            }
                         } else {
-                            marker.setInfoWindow(new SectionLizerMoreInfo(R.layout.markerinfo__layout, mapView));
-                            marker.showInfoWindow();
-                            marker.getIcon().setTint(Color.GREEN);
+                            highlightDevice(marker, "12", kmlPlacemark.getExtendedData("DeviceNumber"), kmlPlacemark.getExtendedData("Location"));
+                            ReclosureDialog reclosureDialog = new ReclosureDialog(MapActivity.this, kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("DeviceNumber"), "12", "Load".equalsIgnoreCase(Mode));
+                            reclosureDialog.show();
+                            if (isTracing) {
+                                ReSetColor();
+                            }
                         }
+                        mapView.invalidate();
                         return true;
                     }
                 });
@@ -14691,13 +14736,13 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                 if ("7".equalsIgnoreCase(kmlPlacemark.getExtendedData("ClosedPhase")) || "7".equalsIgnoreCase(kmlPlacemark.getExtendedData("Phase"))) {
                     Drawable drawable = getResources().getDrawable(R.drawable.reclosed);
                     Bitmap bites = drawableToBitmap(drawable);
-                    Bitmap customizedBitmap = changeBitmapColor(bites, Color.BLACK);
+                    Bitmap customizedBitmap = changeBgTransparentBitmapColor(bites, Color.BLACK);
                     marker.setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(customizedBitmap, 0, 90)));
                     marker.setRotation((float) ResponseDataUtils.CalculateAng(fromY, toY, fromX, toX));
                 } else {
                     Drawable drawable = getResources().getDrawable(R.drawable.reclosed);
                     Bitmap bites = drawableToBitmap(drawable);
-                    Bitmap customizedBitmap = changeBitmapColor(bites, Color.BLACK);
+                    Bitmap customizedBitmap = changeBgTransparentBitmapColor(bites, Color.BLACK);
                     marker.setIcon(new BitmapDrawable(mapView.getContext().getResources(), addPaddingToBitmap(customizedBitmap, 0, 0)));
                     marker.setRotation((float) ResponseDataUtils.CalculateAng(fromX, toX, fromY, toY));
                 }
@@ -17839,7 +17884,8 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                 if (response.code() != 200 || response.body() == null) {
                     return;
                 }
-                recolorSections(response.body());
+                lastEqpModIfViewModel = response.body();
+                recolorSections(lastEqpModIfViewModel);
             }
 
             @Override
@@ -17926,15 +17972,14 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                     Marker sectionalizerMarker = sectionalizerSectionIds.get(id);
                     if (sectionalizerMarker != null) {
                         @SuppressLint("UseCompatLoadingForDrawables") Drawable sectionalizerDrawable = getResources().getDrawable(R.drawable.sectionalizer);
-                        BitmapDrawable sectionalizerIcon = new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBitmapColor(drawableToBitmap(sectionalizerDrawable), violet), 0, 0));
-                        sectionalizerIcon.setTintMode(PorterDuff.Mode.SCREEN);
+                        BitmapDrawable sectionalizerIcon = new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBgTransparentBitmapColor(drawableToBitmap(sectionalizerDrawable), violet), 0, 0));
                         sectionalizerMarker.setIcon(sectionalizerIcon);
                     }
                     Marker reclosureMarker = reclosureSectionId.get(id);
                     if (reclosureMarker != null && reclosureMarker.getRelatedObject() instanceof KmlPlacemark) {
                         KmlPlacemark reclosurePlacemark = (KmlPlacemark) reclosureMarker.getRelatedObject();
                         @SuppressLint("UseCompatLoadingForDrawables") Drawable reclosureDrawable = getResources().getDrawable(R.drawable.reclosed);
-                        Bitmap reclosureBitmap = changeBitmapColor(drawableToBitmap(reclosureDrawable), violet);
+                        Bitmap reclosureBitmap = changeBgTransparentBitmapColor(drawableToBitmap(reclosureDrawable), violet);
                         if ("7".equalsIgnoreCase(reclosurePlacemark.getExtendedData("ClosedPhase")) || "7".equalsIgnoreCase(reclosurePlacemark.getExtendedData("Phase"))) {
                             reclosureMarker.setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(reclosureBitmap, 0, 90)));
                         } else {
