@@ -14533,25 +14533,6 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
 
     }
 
-    public class SubStationKmlStyler extends ResponseDataUtils.BaseKmlStyler {
-
-        private final int mColor;
-        private final MapView mapView;
-
-        public SubStationKmlStyler(int mColor, MapView mapView) {
-            this.mColor = mColor;
-            this.mapView = mapView;
-        }
-
-        @Override
-        public void onPolygon(Polygon polygon, KmlPlacemark kmlPlacemark, KmlPolygon kmlPolygon) {
-
-            polygon.setFillColor(Color.BLUE);
-
-        }
-
-    }
-
     public class SectionaLizerKmlStyler extends ResponseDataUtils.BaseKmlStyler {
 
         private final int mColor;
