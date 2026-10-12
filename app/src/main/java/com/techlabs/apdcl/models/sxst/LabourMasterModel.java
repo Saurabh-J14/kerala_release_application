@@ -247,6 +247,8 @@ public class LabourMasterModel {
         @Expose
         private List<LabourRate> mstLabourRate;
 
+        private int qty = 1;
+
         public Integer getId() {
             return id;
         }
@@ -541,6 +543,14 @@ public class LabourMasterModel {
 
         public void setMstLabourRate(List<LabourRate> mstLabourRate) {
             this.mstLabourRate = mstLabourRate;
+        }
+
+        public int getQty() {
+            return qty;
+        }
+
+        public void setQty(int qty) {
+            this.qty = qty;
         }
     }
 

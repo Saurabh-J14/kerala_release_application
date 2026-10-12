@@ -24,6 +24,7 @@ import com.techlabs.apdcl.models.Logout;
 import com.techlabs.apdcl.retrofit.ApiInterface;
 import com.techlabs.apdcl.retrofit.RetrofitClient;
 
+import org.json.JSONObject;
 
 import retrofit2.Call;
 import retrofit2.Callback;
@@ -41,6 +42,7 @@ public class Profile extends AppCompatActivity {
         setContentView(binding.getRoot());
         prefManager = new PrefManager(this);
         loadProfileData();
+        getEmployeeDetails();
 
         binding.btnLogout.setOnClickListener(v -> {
             if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(this)) {
@@ -93,6 +95,28 @@ public class Profile extends AppCompatActivity {
         } catch (Exception e) {
             Log.d("ProfileException", String.valueOf(e.getLocalizedMessage()));
         }
+    }
+
+    private void getEmployeeDetails() {
+        KSEBSsoManager ksebSsoManager = new KSEBSsoManager(this);
+        if (ksebSsoManager.loadAuthState() == null) {
+            return;
+        }
+        ksebSsoManager.fetchUserInfo(prefManager.getAccessToken(), new KSEBSsoManager.UserInfoCallback() {
+            @Override
+            public void onSuccess(@NonNull JSONObject userInfo) {
+                Log.d("KSEBSsoManager", "Employee details: " + userInfo);
+                prefManager.setName(userInfo.optString("name", prefManager.getName()));
+                prefManager.setUserName(userInfo.optString("preferred_username", prefManager.getUserName()));
+                prefManager.setEmail(userInfo.optString("email", prefManager.getEmail()));
+                loadProfileData();
+            }
+
+            @Override
+            public void onFailure(@NonNull String message) {
+                Log.e("KSEBSsoManager", "Failed to fetch employee details: " + message);
+            }
+        });
     }
 
     private void logout() {

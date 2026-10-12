@@ -65,6 +65,7 @@ import com.techlabs.apdcl.models.sxst.OrumanetNetworkListModel;
 import com.techlabs.apdcl.models.sxst.StructureListModel;
 import com.techlabs.apdcl.models.sxst.TaskListModel;
 import com.techlabs.apdcl.models.sxst.LabourMasterModel;
+import com.techlabs.apdcl.models.sxst.LabourListModel;
 import com.techlabs.apdcl.models.sxst.TaskMasterModel;
 import com.techlabs.apdcl.models.sxst.StructureMasterModel;
 import com.techlabs.apdcl.models.trace.Tracing;
@@ -351,6 +352,8 @@ public interface ApiInterface {
     Call<TaskListModel> getTaskList(@Body JsonObject jsonObject);
     @POST("AdminPanel/user/task-structure-master/")
     Call<StructureListModel> getStructureList(@Body JsonObject jsonObject);
+    @POST("AdminPanel/user/task-structure-master/")
+    Call<LabourListModel> getLabourList(@Body JsonObject jsonObject);
     @POST("SXST/save_structure/")
     Call<SaveStructureModel> saveStructure(@Body JsonObject jsonObject);
     @GET("SXST/get_task_structure/")

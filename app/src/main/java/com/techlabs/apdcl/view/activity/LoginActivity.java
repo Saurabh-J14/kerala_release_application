@@ -34,6 +34,9 @@ import net.openid.appauth.AuthorizationRequest;
 import org.json.JSONObject;
 
 import java.io.IOException;
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.Locale;
 import java.util.concurrent.TimeUnit;
 
 import okhttp3.MediaType;
@@ -134,6 +137,33 @@ public class LoginActivity extends AppCompatActivity {
             @Override
             public void onSuccess(@NonNull AuthState authState, @androidx.annotation.Nullable JSONObject idTokenClaims) {
                 prefManager.setKsebSsoAccessToken(authState.getAccessToken());
+                JSONObject claims = idTokenClaims;
+                if (claims == null || claims.optString("preferred_username").isEmpty()) {
+                    try {
+                        claims = new JSONObject(prefManager.getKsebAccessTokenClaims());
+                    } catch (Exception e) {
+                        claims = new JSONObject();
+                    }
+                }
+                String employeeCode = claims.optString("preferred_username");
+                if (employeeCode.isEmpty()) {
+                    Snackbar.make(binding.getRoot(), "KSEB SSO login failed: employee code not found", Snackbar.LENGTH_LONG).show();
+                    return;
+                }
+                long authTime = claims.optLong("auth_time");
+                prefManager.setIsUserLogin(true);
+                prefManager.setUserName(employeeCode);
+                prefManager.setAccessToken(authState.getAccessToken());
+                prefManager.setName(claims.optString("name"));
+                prefManager.setEmail(claims.optString("email"));
+                prefManager.setLastLogin(authTime > 0 ? new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US).format(new Date(authTime * 1000)) : "");
+                startActivity(new Intent(LoginActivity.this, DropDownActivity.class));
+                finish();
+            }
+
+/*
+            public void onSuccess(@NonNull AuthState authState, @androidx.annotation.Nullable JSONObject idTokenClaims) {
+                prefManager.setKsebSsoAccessToken(authState.getAccessToken());
                 String employeeCode = idTokenClaims != null ? idTokenClaims.optString("preferred_username") : "";
                 if (employeeCode.isEmpty()) {
                     try {
@@ -148,6 +178,7 @@ public class LoginActivity extends AppCompatActivity {
                 }
                 callKSEBSsoLoginNew(employeeCode);
             }
+*/
 
             @Override
             public void onFailure(@NonNull String message) {
