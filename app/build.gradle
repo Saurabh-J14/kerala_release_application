@@ -21,7 +21,7 @@ android {
 
     signingConfigs {
         release {
-            storeFile file("D:/Key Store/T-LABS-NetAnalysis.jks")
+            storeFile file("D:/OfficeProject/T-LABS-NetAnalysis.jks")
             storePassword "ttpl@123"
             keyPassword "tridentTechlabs@123"
         }

@@ -10,6 +10,13 @@
         app:showAsAction="always" />
 
     <item
+        android:id="@+id/menu_measurement"
+        android:icon="@drawable/ic_task_structure"
+        android:title="Work Measurement"
+        android:iconTint="@color/white"
+        app:showAsAction="ifRoom" />
+
+    <item
         android:id="@+id/menu_features"
         android:icon="@drawable/ic_grid"
         android:title="Features"

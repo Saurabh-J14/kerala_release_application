@@ -34,6 +34,10 @@ import net.openid.appauth.AuthorizationRequest;
 import org.json.JSONObject;
 
 import java.io.IOException;
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.Locale;
+import java.util.concurrent.TimeUnit;
 
 import okhttp3.MediaType;
 import okhttp3.OkHttpClient;
@@ -53,7 +57,11 @@ public class LoginActivity extends AppCompatActivity {
     private ActivityLoginBinding binding;
     private boolean isPasswordVisible = false;
     private KSEBSsoManager KSEBSsoManager;
-    private final OkHttpClient ksebGatewayHttpClient = new OkHttpClient();
+    private final OkHttpClient ksebGatewayHttpClient = new OkHttpClient.Builder()
+            .connectTimeout(30, TimeUnit.SECONDS)
+            .readTimeout(30, TimeUnit.SECONDS)
+            .writeTimeout(30, TimeUnit.SECONDS)
+            .build();
     private final ActivityResultLauncher<Intent> KSEBSsoLauncher =
             registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), this::onKSEBSsoResult);
 
@@ -129,8 +137,48 @@ public class LoginActivity extends AppCompatActivity {
             @Override
             public void onSuccess(@NonNull AuthState authState, @androidx.annotation.Nullable JSONObject idTokenClaims) {
                 prefManager.setKsebSsoAccessToken(authState.getAccessToken());
-                callKsebSsoLoginNew();
+                JSONObject claims = idTokenClaims;
+                if (claims == null || claims.optString("preferred_username").isEmpty()) {
+                    try {
+                        claims = new JSONObject(prefManager.getKsebAccessTokenClaims());
+                    } catch (Exception e) {
+                        claims = new JSONObject();
+                    }
+                }
+                String employeeCode = claims.optString("preferred_username");
+                if (employeeCode.isEmpty()) {
+                    Snackbar.make(binding.getRoot(), "KSEB SSO login failed: employee code not found", Snackbar.LENGTH_LONG).show();
+                    return;
+                }
+                long authTime = claims.optLong("auth_time");
+                prefManager.setIsUserLogin(true);
+                prefManager.setUserName(employeeCode);
+                prefManager.setAccessToken(authState.getAccessToken());
+                prefManager.setName(claims.optString("name"));
+                prefManager.setEmail(claims.optString("email"));
+                prefManager.setLastLogin(authTime > 0 ? new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US).format(new Date(authTime * 1000)) : "");
+                startActivity(new Intent(LoginActivity.this, DropDownActivity.class));
+                finish();
             }
+
+/*
+            public void onSuccess(@NonNull AuthState authState, @androidx.annotation.Nullable JSONObject idTokenClaims) {
+                prefManager.setKsebSsoAccessToken(authState.getAccessToken());
+                String employeeCode = idTokenClaims != null ? idTokenClaims.optString("preferred_username") : "";
+                if (employeeCode.isEmpty()) {
+                    try {
+                        employeeCode = new JSONObject(prefManager.getKsebAccessTokenClaims()).optString("preferred_username");
+                    } catch (Exception e) {
+                        employeeCode = "";
+                    }
+                }
+                if (employeeCode.isEmpty()) {
+                    Snackbar.make(binding.getRoot(), "KSEB SSO login failed: employee code not found", Snackbar.LENGTH_LONG).show();
+                    return;
+                }
+                callKSEBSsoLoginNew(employeeCode);
+            }
+*/
 
             @Override
             public void onFailure(@NonNull String message) {
@@ -139,9 +187,9 @@ public class LoginActivity extends AppCompatActivity {
         });
     }
 
-    private void callKsebSsoLoginNew() {
+    private void callKSEBSsoLoginNew(String employeeCode) {
         JsonObject jsonObject = new JsonObject();
-        jsonObject.addProperty("user_id", "905");
+        jsonObject.addProperty("user_id", employeeCode);
         jsonObject.addProperty("password", "ttpl@123");
 
         RequestBody body = RequestBody.create(MediaType.parse("application/json; charset=utf-8"), jsonObject.toString());
@@ -156,7 +204,9 @@ public class LoginActivity extends AppCompatActivity {
         ksebGatewayHttpClient.newCall(request).enqueue(new okhttp3.Callback() {
             @Override
             public void onFailure(@NonNull okhttp3.Call call, @NonNull IOException e) {
-                runOnUiThread(() -> Snackbar.make(binding.getRoot(), getString(R.string.error_msg), Snackbar.LENGTH_LONG).show());
+                Log.e("KSEBSsoLoginNew", "GIS loginNew failed for " + employeeCode, e);
+                String reason = e.getMessage() != null ? e.getMessage() : getString(R.string.error_msg);
+                runOnUiThread(() -> Snackbar.make(binding.getRoot(), "GIS login failed (" + employeeCode + "): " + reason, Snackbar.LENGTH_LONG).show());
             }
 
             @Override
@@ -165,12 +215,20 @@ public class LoginActivity extends AppCompatActivity {
                     String bodyStr = responseBody != null ? responseBody.string() : "";
                     if (!response.isSuccessful()) {
                         int code = response.code();
-                        runOnUiThread(() -> Snackbar.make(binding.getRoot(), response.message() + " - " + code, Snackbar.LENGTH_LONG).show());
+                        String serverMessage = "";
+                        try {
+                            JSONObject errorJson = new JSONObject(bodyStr);
+                            serverMessage = errorJson.optString("msg", errorJson.optString("detail", errorJson.optString("message", "")));
+                        } catch (Exception e) {
+                            serverMessage = "";
+                        }
+                        String errorText = !serverMessage.isEmpty() ? serverMessage + " (" + employeeCode + ")" : response.message() + " - " + code;
+                        runOnUiThread(() -> Snackbar.make(binding.getRoot(), errorText, Snackbar.LENGTH_LONG).show());
                         return;
                     }
                     LoginModel loginModel = new Gson().fromJson(bodyStr, LoginModel.class);
                     runOnUiThread(() -> {
-                        if (loginModel != null && loginModel.getMsg() != null && !loginModel.getUsername().isEmpty() && !loginModel.getUsername().contains("Logged in successfully")) {
+                        if (loginModel != null && loginModel.getMsg() != null && loginModel.getUsername() != null && !loginModel.getUsername().isEmpty() && !loginModel.getUsername().contains("Logged in successfully")) {
                             prefManager.setIsUserLogin(true);
                             prefManager.setUserName(loginModel.getUsername());
                             prefManager.setUserType(loginModel.getUsertype());
@@ -183,7 +241,8 @@ public class LoginActivity extends AppCompatActivity {
                             startActivity(new Intent(LoginActivity.this, SplashScreen.class));
                             finish();
                         } else {
-                            Snackbar.make(binding.getRoot(), getString(R.string.error_msg), Snackbar.LENGTH_SHORT).show();
+                            String message = loginModel != null && loginModel.getMsg() != null ? loginModel.getMsg() : getString(R.string.error_msg);
+                            Snackbar.make(binding.getRoot(), message + " (" + employeeCode + ")", Snackbar.LENGTH_LONG).show();
                         }
                     });
                 } catch (Exception e) {

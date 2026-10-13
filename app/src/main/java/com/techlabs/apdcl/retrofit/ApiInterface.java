@@ -9,6 +9,7 @@ import com.techlabs.apdcl.models.DeleteSXSTModel;
 import com.techlabs.apdcl.models.DeviceIdModel;
 import com.techlabs.apdcl.models.EquipmentModel;
 import com.techlabs.apdcl.models.FindDeviceModel;
+import com.techlabs.apdcl.models.UpdateScenarioLoadflowStatusModel;
 import com.techlabs.apdcl.models.Line.Cable;
 import com.techlabs.apdcl.models.Line.Overhead;
 import com.techlabs.apdcl.models.Line.Unbalanced;
@@ -46,6 +47,7 @@ import com.techlabs.apdcl.models.device.Switch;
 import com.techlabs.apdcl.models.device.Transformer;
 import com.techlabs.apdcl.models.device.Wind;
 import com.techlabs.apdcl.models.loadflow.LoadFlowBoxData;
+import com.techlabs.apdcl.models.measurement.WorkMeasurementListModel;
 import com.techlabs.apdcl.models.nsc.NewConnectionModel;
 import com.techlabs.apdcl.models.report.AbnormalReport;
 import com.techlabs.apdcl.models.report.DetailedReport;
@@ -59,9 +61,13 @@ import com.techlabs.apdcl.models.sxst.GetTaskStructureModel;
 import com.techlabs.apdcl.models.sxst.EqpModIfViewModel;
 import com.techlabs.apdcl.models.sxst.SaveStructureModel;
 import com.techlabs.apdcl.models.sxst.SamagraListModel;
-import com.techlabs.apdcl.models.sxst.OurmanetNetworkListModel;
+import com.techlabs.apdcl.models.sxst.OrumanetNetworkListModel;
 import com.techlabs.apdcl.models.sxst.StructureListModel;
 import com.techlabs.apdcl.models.sxst.TaskListModel;
+import com.techlabs.apdcl.models.sxst.LabourMasterModel;
+import com.techlabs.apdcl.models.sxst.LabourListModel;
+import com.techlabs.apdcl.models.sxst.TaskMasterModel;
+import com.techlabs.apdcl.models.sxst.StructureMasterModel;
 import com.techlabs.apdcl.models.trace.Tracing;
 import com.techlabs.apdcl.models.zoom.ZoomToLayer;
 
@@ -236,7 +242,7 @@ public interface ApiInterface {
     Call<SXSTListModel> getSXSTList();
 
     @POST("SXST/Samagratask_ourmanet_List/")
-    Call<OurmanetNetworkListModel> getScenarioList(@Body JsonObject jsonObject);
+    Call<OrumanetNetworkListModel> getScenarioList(@Body JsonObject jsonObject);
     @POST("SXST/Samagratask_ourmanet_List/")
     Call<SamagraListModel> getSamagraList(@Body JsonObject jsonObject);
 
@@ -270,6 +276,9 @@ public interface ApiInterface {
     //Pending
     @POST("SXST/SSXT_LayermodelInfo/")
     Call<PhotoVoltaic> getSXSTPhotoVoltaicData(@Body JsonObject jsonObject);
+
+    @POST("SXST/SSXT_LayermodelInfo/")
+    Call<ShuntCapacitor> getSXSTShuntCapacitorData(@Body JsonObject jsonObject);
 
     @POST("SXST/SSXT_LayermodelInfo/")
     Call<SXSTSourceModel> getSXSTSourceData(@Body JsonObject jsonObject);
@@ -324,6 +333,9 @@ public interface ApiInterface {
     @POST("SXST/SSXT_LayermodelInfo/")
     Call<FindDeviceModel> getSXSTConnectedDevices(@Body JsonObject jsonObject);
 
+    @POST("SXST/update_scenario_loadflow_status/")
+    Call<UpdateScenarioLoadflowStatusModel> loadFlowStatus(@Body JsonObject jsonObject);
+
     @POST("SXST/ssxt_networkzoomtolayer/")
     Call<ZoomToLayer> getSXSTNetworkZoomToLayer(@Body JsonObject jsonObject);
 
@@ -340,10 +352,12 @@ public interface ApiInterface {
     Call<TaskListModel> getTaskList(@Body JsonObject jsonObject);
     @POST("AdminPanel/user/task-structure-master/")
     Call<StructureListModel> getStructureList(@Body JsonObject jsonObject);
+    @POST("AdminPanel/user/task-structure-master/")
+    Call<LabourListModel> getLabourList(@Body JsonObject jsonObject);
     @POST("SXST/save_structure/")
     Call<SaveStructureModel> saveStructure(@Body JsonObject jsonObject);
     @GET("SXST/get_task_structure/")
-    Call<GetTaskStructureModel> getTaskStructure(@Query("task_id") String taskId, @Query("devicenumber") String deviceNumber, @Query("filename") String filename);
+    Call<GetTaskStructureModel> getTaskStructure(@Query("devicenumber") String deviceNumber);
     @POST("SXST/eqpmodif-view/")
     Call<EqpModIfViewModel> getEqpModIfView(@Body JsonObject jsonObject);
     @POST("AdminPanel/user/orumanet-landing/")
@@ -351,5 +365,15 @@ public interface ApiInterface {
 
     @GET("status/{userId}")
     Call<LoadFlowFesibilityModel> fesibility(@Path("userId") String taskId);
+
+    @POST("SXST/Samagratask_ourmanet_List/")
+    Call<WorkMeasurementListModel> getMeasurementWorkList(@Body JsonObject jsonObject);
+
+    @GET("SXST/getLabourMaster")
+    Call<LabourMasterModel> getLabourMaster(@Query("use_local") boolean useLocal);
+    @GET("SXST/getTaskMasterBySbuAndCategory/{category_id}")
+    Call<TaskMasterModel> getTaskMasterBySbuAndCategory(@Path("category_id") int categoryId, @Query("use_local") boolean useLocal);
+    @GET("SXST/getStructureMasterForTask/{task_id}")
+    Call<StructureMasterModel> getStructureMasterForTask(@Path("task_id") int taskId, @Query("use_local") boolean useLocal);
 
 }

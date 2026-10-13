@@ -8,6 +8,7 @@ import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.Window;
+import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -15,11 +16,15 @@ import android.widget.Toast;
 import androidx.annotation.NonNull;
 
 import com.airbnb.lottie.LottieAnimationView;
+import com.google.android.material.snackbar.Snackbar;
+import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.techlabs.apdcl.R;
 import com.techlabs.apdcl.Utils.PrefManager;
 import com.techlabs.apdcl.Utils.ResponseDataUtils;
 import com.techlabs.apdcl.databinding.BatteryDeviceInfoDialogBinding;
+import com.techlabs.apdcl.models.EquipmentModel;
+import com.techlabs.apdcl.models.del.UpdateDeviceModel;
 import com.techlabs.apdcl.models.Line.Cable;
 import com.techlabs.apdcl.models.Line.Overhead;
 import com.techlabs.apdcl.models.Line.Unbalanced;
@@ -43,14 +48,20 @@ public class BatteryDeviceInfoDialog extends Dialog {
     private BatteryDeviceInfoDialogBinding binding;
     private PrefManager prefManager;
     private JsonObject requestObject = new JsonObject();
+    private String currentLineId;
+    private String[] batteryIdList = new String[0];
+    private String[] statusList = {"Connected", "Disconnected"};
+    private String[] locationList = {"At From Node", "At To Node", "At Middle Node"};
+    private final boolean readOnly;
 
 
-    public BatteryDeviceInfoDialog(@NonNull Context context, String networkId, String deviceNumber, String deviceType) {
+    public BatteryDeviceInfoDialog(@NonNull Context context, String networkId, String deviceNumber, String deviceType, boolean readOnly) {
         super(context);
         this.mainContext = context;
         this.networkId = networkId;
         this.deviceNumber = deviceNumber;
         this.deviceType = deviceType;
+        this.readOnly = readOnly;
     }
 
     @SuppressLint({"SetTextI18n", "UseCompatLoadingForDrawables"})
@@ -74,6 +85,17 @@ public class BatteryDeviceInfoDialog extends Dialog {
         binding.nodeBtn.setTextColor(getContext().getColor(R.color.white));
         binding.headerTitle.setText("BESS");
         binding.batteryInfoLayout.setVisibility(View.VISIBLE);
+        if (!readOnly && (prefManager.getEditMode().equalsIgnoreCase("SXST") || prefManager.getEditMode().equalsIgnoreCase("NSC_SXST"))) {
+            binding.editReactorLayout.setVisibility(View.VISIBLE);
+            binding.shuntId.setEnabled(true);
+            binding.shuntStatus.setEnabled(true);
+            binding.shuntLocation.setEnabled(true);
+        } else {
+            binding.editReactorLayout.setVisibility(View.GONE);
+            binding.shuntId.setEnabled(false);
+            binding.shuntStatus.setEnabled(false);
+            binding.shuntLocation.setEnabled(false);
+        }
         binding.cableInfoLayout.setVisibility(View.GONE);
         binding.overheadInfoLayout.setVisibility(View.GONE);
         binding.unbalanceInfoLayout.setVisibility(View.GONE);
@@ -81,6 +103,26 @@ public class BatteryDeviceInfoDialog extends Dialog {
         binding.cableBtn.setVisibility(View.GONE);
 
         binding.imgClose.setOnClickListener(v -> dismiss());
+
+        binding.shuntId.setThreshold(0);
+        binding.shuntId.setOnClickListener(v -> binding.shuntId.showDropDown());
+
+        binding.shuntStatus.setThreshold(0);
+        binding.shuntStatus.setOnClickListener(v -> binding.shuntStatus.showDropDown());
+
+        ArrayAdapter<String> statusAdapter = new ArrayAdapter<>(mainContext, R.layout.custom_spinner, statusList);
+        statusAdapter.setDropDownViewResource(R.layout.custom_spinner);
+        binding.shuntStatus.setAdapter(statusAdapter);
+
+        binding.shuntLocation.setThreshold(0);
+        binding.shuntLocation.setOnClickListener(v -> binding.shuntLocation.showDropDown());
+
+        ArrayAdapter<String> locationAdapter = new ArrayAdapter<>(mainContext, R.layout.custom_spinner, locationList);
+        locationAdapter.setDropDownViewResource(R.layout.custom_spinner);
+        binding.shuntLocation.setAdapter(locationAdapter);
+
+        binding.okbtns.setOnClickListener(v -> checkDetails());
+        binding.canclebtns.setOnClickListener(v -> dismiss());
 
         binding.bessBtn.setOnClickListener(v -> {
             binding.bessBtn.setBackground(getContext().getDrawable(R.drawable.pop_btn_background));
@@ -90,6 +132,11 @@ public class BatteryDeviceInfoDialog extends Dialog {
             binding.nodeBtn.setBackground(getContext().getDrawable(R.drawable.background_layout));
             binding.nodeBtn.setTextColor(getContext().getColor(R.color.white));
             binding.batteryInfoLayout.setVisibility(View.VISIBLE);
+            if (!readOnly && (prefManager.getEditMode().equalsIgnoreCase("SXST") || prefManager.getEditMode().equalsIgnoreCase("NSC_SXST"))) {
+                binding.editReactorLayout.setVisibility(View.VISIBLE);
+            } else {
+                binding.editReactorLayout.setVisibility(View.GONE);
+            }
             binding.cableInfoLayout.setVisibility(View.GONE);
             binding.overheadInfoLayout.setVisibility(View.GONE);
             binding.unbalanceInfoLayout.setVisibility(View.GONE);
@@ -105,6 +152,7 @@ public class BatteryDeviceInfoDialog extends Dialog {
             binding.bessBtn.setTextColor(getContext().getColor(R.color.white));
             binding.nodeInfoLayout.setVisibility(View.VISIBLE);
             binding.batteryInfoLayout.setVisibility(View.GONE);
+            binding.editReactorLayout.setVisibility(View.GONE);
             binding.cableInfoLayout.setVisibility(View.GONE);
             binding.overheadInfoLayout.setVisibility(View.GONE);
             binding.unbalanceInfoLayout.setVisibility(View.GONE);
@@ -118,6 +166,7 @@ public class BatteryDeviceInfoDialog extends Dialog {
             binding.bessBtn.setBackground(getContext().getDrawable(R.drawable.background_layout));
             binding.bessBtn.setTextColor(getContext().getColor(R.color.white));
             binding.batteryInfoLayout.setVisibility(View.GONE);
+            binding.editReactorLayout.setVisibility(View.GONE);
             binding.nodeInfoLayout.setVisibility(View.GONE);
 
             if (binding.cableBtn.getText().toString().equals("Cable")) {
@@ -235,54 +284,63 @@ public class BatteryDeviceInfoDialog extends Dialog {
                     }
 
                     if (output.getEquipmentId() != null && !output.getEquipmentId().isEmpty() && !output.getEquipmentId().equals("null")) {
-                        binding.shuntId.setText(output.getEquipmentId());
+                        currentLineId = output.getEquipmentId();
+                        binding.shuntId.setText(output.getEquipmentId(), false);
                     }
 
                     if (output.getDeviceNumber() != null && !output.getDeviceNumber().isEmpty() && !output.getDeviceNumber().equals("null")) {
                         binding.NumShunt.setText(output.getDeviceNumber());
                     }
 
-                    if (output.getConnectionStatus() != null) {
-                        if (output.getConnectionStatus() == 0) {
-                            binding.shuntStatus.setText("Connected");
-                        } else if (output.getConnectionStatus() == 1) {
-                            binding.shuntStatus.setText("Disconnected");
+                    if (output.getStatus() != null) {
+                        if (output.getStatus() == 0) {
+                            binding.shuntStatus.setText("Connected", false);
+                        } else if (output.getStatus() == 1) {
+                            binding.shuntStatus.setText("Disconnected", false);
                         } else {
-                            binding.shuntStatus.setText(String.valueOf(output.getConnectionStatus()));
+                            binding.shuntStatus.setText(String.valueOf(output.getStatus()), false);
+                        }
+                    } else if (output.getConnectionStatus() != null && !output.getConnectionStatus().isEmpty()) {
+                        if (output.getConnectionStatus().equals("0")) {
+                            binding.shuntStatus.setText("Connected", false);
+                        } else if (output.getConnectionStatus().equals("1")) {
+                            binding.shuntStatus.setText("Disconnected", false);
+                        } else {
+                            binding.shuntStatus.setText(output.getConnectionStatus(), false);
                         }
                     }
 
                     if (output.getLocation() != null) {
                         if (output.getLocation() == 1) {
-                            binding.shuntLocation.setText("At From Node");
+                            binding.shuntLocation.setText("At From Node", false);
                         } else if (output.getLocation() == 2) {
-                            binding.shuntLocation.setText("At To Node");
-                        }else if (output.getLocation() == 0) {
-                            binding.shuntLocation.setText("At To Middle");
+                            binding.shuntLocation.setText("At To Node", false);
+                        } else if (output.getLocation() == 0) {
+                            binding.shuntLocation.setText("At Middle Node", false);
                         } else {
-                            binding.shuntLocation.setText(" ");
+                            binding.shuntLocation.setText(" ", false);
                         }
                     }
 
                     if (output.getDeviceStage() != null) {
                         binding.stageShunt.setText(String.valueOf(output.getDeviceStage()));
                     }
-/*
+
                     if (output.getConnectionConfiguration() != null) {
-                        binding.ConverterTypes.setText(String.valueOf(output.getConnectionConfiguration()));
+                        binding.batteryConnectionConfiguration.setText(output.getConnectionConfiguration());
                     }
 
-                    if (output.getCtConnection() != null) {
-                        binding.ConverterType.setText(String.valueOf(output.getCtConnection()));
+                    if (output.getCapacity() != null) {
+                        binding.batteryCapacity.setText(String.valueOf(output.getCapacity()));
                     }
 
-                    if (output.getUseActivePowerControls() != null) {
-                        binding.ActiveGeneration.setText(String.valueOf(output.getUseActivePowerControls()));
+                    if (output.getActivePower() != null) {
+                        binding.batteryActivePower.setText(String.valueOf(output.getActivePower()));
                     }
 
-                    if (output.getUseReactivePowerControls() != null) {
-                        binding.PowerFactor.setText(String.valueOf(output.getUseReactivePowerControls()));
-                    }*/
+                    if (output.getReactivePower() != null) {
+                        binding.batteryReactivePower.setText(String.valueOf(output.getReactivePower()));
+                    }
 
                     if (output.getSymbolSize() != null) {
                         binding.ratedStorage.setText(String.valueOf(output.getSymbolSize()));
@@ -300,35 +358,36 @@ public class BatteryDeviceInfoDialog extends Dialog {
                         binding.minState.setText(String.valueOf(output.getMinimumSoc()));
                     }
 
+                    binding.aChkBox.setChecked(false);
+                    binding.bChkBox.setChecked(false);
+                    binding.cChkBox.setChecked(false);
                     if (output.getPhase() != null) {
                         if (output.getPhase() == 7) {
                             binding.aChkBox.setChecked(true);
                             binding.bChkBox.setChecked(true);
                             binding.cChkBox.setChecked(true);
-//                            binding.aChkBoxs.setChecked(true);
-//                            binding.bChkBoxs.setChecked(true);
-//                            binding.cChkBoxs.setChecked(true);
+
                         } else if (output.getPhase() == 1) {
                             binding.aChkBox.setChecked(true);
-                            binding.bChkBox.setChecked(false);
-                            binding.cChkBox.setChecked(false);
-//                            binding.aChkBoxs.setChecked(true);
-//                            binding.bChkBoxs.setChecked(false);
-//                            binding.cChkBoxs.setChecked(false);
+
                         } else if (output.getPhase() == 2) {
-                            binding.aChkBox.setChecked(false);
                             binding.bChkBox.setChecked(true);
-                            binding.cChkBox.setChecked(false);
-//                            binding.aChkBoxs.setChecked(false);
-//                            binding.bChkBoxs.setChecked(true);
-//                            binding.cChkBoxs.setChecked(false);
+
                         } else if (output.getPhase() == 3) {
-                            binding.aChkBox.setChecked(false);
-                            binding.bChkBox.setChecked(false);
                             binding.cChkBox.setChecked(true);
-//                            binding.aChkBoxs.setChecked(false);
-//                            binding.bChkBoxs.setChecked(false);
-//                            binding.cChkBoxs.setChecked(true);
+
+                        } else if (output.getPhase() == 4) {
+                            binding.aChkBox.setChecked(true);
+                            binding.bChkBox.setChecked(true);
+
+                        } else if (output.getPhase() == 5) {
+                            binding.aChkBox.setChecked(true);
+                            binding.cChkBox.setChecked(true);
+
+                        } else if (output.getPhase() == 6) {
+                            binding.bChkBox.setChecked(true);
+                            binding.cChkBox.setChecked(true);
+
                         }
                     }
 
@@ -345,6 +404,10 @@ public class BatteryDeviceInfoDialog extends Dialog {
                         binding.corTypeChk.setChecked(true);
                     } else {
                         binding.corTypeChk.setChecked(false);
+                    }
+
+                    if (!readOnly && (prefManager.getEditMode().equalsIgnoreCase("SXST") || prefManager.getEditMode().equalsIgnoreCase("NSC_SXST"))) {
+                        getEquipment();
                     }
 
                 } else {
@@ -879,5 +942,297 @@ public class BatteryDeviceInfoDialog extends Dialog {
         dialog.setCanceledOnTouchOutside(false);
         dialog.setCancelable(false);
         dialog.show();
+    }
+
+    private void getEquipment() {
+        JsonObject jsonObject = new JsonObject();
+        if (prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
+            jsonObject.addProperty("Type", "Equipment");
+            jsonObject.addProperty("Subtype", "Battery");
+            jsonObject.addProperty("UserType", prefManager.getUserType());
+            jsonObject.addProperty("application_id", prefManager.getApplicationID());
+            jsonObject.addProperty("filename", prefManager.getFileName());
+        } else {
+            jsonObject.addProperty("Type", "Equipment");
+            jsonObject.addProperty("Subtype", "Battery");
+            jsonObject.addProperty("UserType", prefManager.getUserType());
+            jsonObject.addProperty("UploadId", prefManager.getApplicationID());
+        }
+        ApiInterface apiInterface = RetrofitClient.getClient(mainContext).create(ApiInterface.class);
+        Call<EquipmentModel> call = apiInterface.getSXSTEquipment(jsonObject);
+        call.enqueue(new Callback<EquipmentModel>() {
+            @SuppressLint("SetTextI18n")
+            @Override
+            public void onResponse(@NonNull Call<EquipmentModel> call, @NonNull Response<EquipmentModel> response) {
+                if (response.code() == 200) {
+                    try {
+                        EquipmentModel equipmentModel = response.body();
+                        if (equipmentModel == null) {
+                            return;
+                        }
+                        java.util.List<String> equipmentId = null;
+                        if (equipmentModel.getEquipmentId() != null && !equipmentModel.getEquipmentId().isEmpty()) {
+                            equipmentId = equipmentModel.getEquipmentId();
+                        } else if (equipmentModel.getAllEquipmentId() != null && equipmentModel.getAllEquipmentId().getEquipmentId() != null && !equipmentModel.getAllEquipmentId().getEquipmentId().isEmpty()) {
+                            equipmentId = equipmentModel.getAllEquipmentId().getEquipmentId();
+                        }
+
+                        if (equipmentId != null && !equipmentId.isEmpty()) {
+                            batteryIdList = equipmentId.toArray(new String[0]);
+                            if (currentLineId != null && !currentLineId.equals("Undefined") && !java.util.Arrays.asList(batteryIdList).contains(currentLineId)) {
+                                String[] tempList = new String[batteryIdList.length + 1];
+                                System.arraycopy(batteryIdList, 0, tempList, 0, batteryIdList.length);
+                                tempList[batteryIdList.length] = currentLineId;
+                                batteryIdList = tempList;
+                            }
+                        } else {
+                            batteryIdList = currentLineId != null ? new String[]{currentLineId} : new String[0];
+                        }
+                        ArrayAdapter<String> idAdapter = new ArrayAdapter<>(mainContext, R.layout.custom_spinner, batteryIdList);
+                        idAdapter.setDropDownViewResource(R.layout.custom_spinner);
+                        binding.shuntId.setAdapter(idAdapter);
+                        if (batteryIdList.length > 0) {
+                            binding.shuntId.setText(currentLineId != null ? currentLineId : "Undefined", false);
+                        } else {
+                            binding.shuntId.setText("", false);
+                        }
+                        idAdapter.notifyDataSetChanged();
+                    } catch (Exception e) {
+                        batteryIdList = new String[0];
+                        ArrayAdapter<String> idAdapter = new ArrayAdapter<>(mainContext, R.layout.custom_spinner, batteryIdList);
+                        idAdapter.setDropDownViewResource(R.layout.custom_spinner);
+                        binding.shuntId.setAdapter(idAdapter);
+                        binding.shuntId.setText("", false);
+                        idAdapter.notifyDataSetChanged();
+                    }
+                } else {
+                    batteryIdList = currentLineId != null ? new String[]{currentLineId} : new String[0];
+                    ArrayAdapter<String> idAdapter = new ArrayAdapter<>(mainContext, R.layout.custom_spinner, batteryIdList);
+                    idAdapter.setDropDownViewResource(R.layout.custom_spinner);
+                    binding.shuntId.setAdapter(idAdapter);
+                }
+            }
+
+            @Override
+            public void onFailure(@NonNull Call<EquipmentModel> call, @NonNull Throwable t) {
+                batteryIdList = currentLineId != null ? new String[]{currentLineId} : new String[0];
+                ArrayAdapter<String> idAdapter = new ArrayAdapter<>(mainContext, R.layout.custom_spinner, batteryIdList);
+                idAdapter.setDropDownViewResource(R.layout.custom_spinner);
+                binding.shuntId.setAdapter(idAdapter);
+                idAdapter.notifyDataSetChanged();
+            }
+        });
+    }
+
+    private void checkDetails() {
+        boolean isCancel = false;
+        View focusView = null;
+
+        if (binding.NumShunt.getText().toString().trim().isEmpty()) {
+            binding.NumShunt.setError("Device Number cannot be empty!");
+            focusView = binding.NumShunt;
+            isCancel = true;
+        }
+
+        if (binding.sectionIdEdt.getText().toString().trim().isEmpty()) {
+            binding.sectionIdEdt.setError("Section ID cannot be empty!");
+            focusView = binding.sectionIdEdt;
+            isCancel = true;
+        }
+
+        String status = "";
+        if (binding.shuntStatus.getText().toString().trim().isEmpty()) {
+            binding.shuntStatus.setError("Please select a status!");
+            focusView = binding.shuntStatus;
+            isCancel = true;
+        } else {
+            status = binding.shuntStatus.getText().toString().trim();
+            ArrayAdapter<?> statusAdapter = (ArrayAdapter<?>) binding.shuntStatus.getAdapter();
+            boolean isValidStatus = false;
+            for (int i = 0; i < statusAdapter.getCount(); i++) {
+                if (status.equals(statusAdapter.getItem(i).toString())) {
+                    isValidStatus = true;
+                    break;
+                }
+            }
+            if (!isValidStatus) {
+                binding.shuntStatus.setError("Invalid status selected!");
+                focusView = binding.shuntStatus;
+                isCancel = true;
+            }
+        }
+
+        String id = "";
+        if (binding.shuntId.getText().toString().trim().isEmpty()) {
+            binding.shuntId.setError("Please select an ID!");
+            focusView = binding.shuntId;
+            isCancel = true;
+        } else {
+            id = binding.shuntId.getText().toString().trim();
+            ArrayAdapter<?> idAdapter = (ArrayAdapter<?>) binding.shuntId.getAdapter();
+            boolean isValidId = false;
+            if (idAdapter != null) {
+                for (int i = 0; i < idAdapter.getCount(); i++) {
+                    if (id.equals(idAdapter.getItem(i).toString())) {
+                        isValidId = true;
+                        break;
+                    }
+                }
+            }
+            if (!isValidId) {
+                binding.shuntId.setError("Invalid ID selected!");
+                focusView = binding.shuntId;
+                isCancel = true;
+            }
+        }
+
+        if (isCancel) {
+            focusView.requestFocus();
+        } else {
+            String deviceNumber = binding.NumShunt.getText().toString().trim();
+            String statusCode = status.equals("Connected") ? "0" : "1";
+            String deviceType = this.deviceType;
+
+            if (networkId == null) {
+                Toast.makeText(mainContext, "Network ID is missing.", Toast.LENGTH_SHORT).show();
+                return;
+            }
+
+            final String finalId = id;
+            if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(mainContext)) {
+                updateDevice(networkId, deviceType, deviceNumber, finalId, statusCode);
+            } else {
+                final Dialog dialog = new Dialog(mainContext);
+                dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
+                dialog.setContentView(R.layout.no_internet_dialog);
+                Objects.requireNonNull(dialog.getWindow()).setBackgroundDrawable(mainContext.getDrawable(R.drawable.pop_background));
+                LottieAnimationView lottieAnimationView = dialog.findViewById(R.id.animation_view);
+                Button retryBtn = dialog.findViewById(R.id.btnDialog);
+                lottieAnimationView.playAnimation();
+                retryBtn.setOnClickListener(view -> {
+                    if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(mainContext)) {
+                        updateDevice(networkId, deviceType, deviceNumber, finalId, statusCode);
+                        dialog.dismiss();
+                    }
+                });
+                dialog.setCanceledOnTouchOutside(false);
+                dialog.setCancelable(false);
+                dialog.show();
+            }
+        }
+    }
+
+    private void updateDevice(String networkId, String deviceType, String deviceNumber, String id, String status) {
+        binding.batteryInfoLayout.setVisibility(View.GONE);
+        binding.editReactorLayout.setVisibility(View.GONE);
+        binding.shimmerView.setVisibility(View.VISIBLE);
+        binding.shimmerView.startShimmer();
+        JsonObject deviceObject = new JsonObject();
+        deviceObject.addProperty("NetworkId", networkId);
+        deviceObject.addProperty("DeviceType", deviceType);
+        deviceObject.addProperty("DeviceNumber", deviceNumber);
+        deviceObject.addProperty("ID", id);
+        deviceObject.addProperty("Status", status);
+        JsonArray dataArray = new JsonArray();
+        dataArray.add(deviceObject);
+        JsonObject obj = new JsonObject();
+        obj.add("Data", dataArray);
+
+        if (prefManager.getEditMode().equalsIgnoreCase("SXST")) {
+            obj.addProperty("id", prefManager.getApplicationID());
+        } else if (prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
+            obj.addProperty("application_id", prefManager.getApplicationID());
+            obj.addProperty("filename", prefManager.getFileName());
+        }
+
+        ApiInterface apiInterface = RetrofitClient.getClient(mainContext).create(ApiInterface.class);
+        Call<UpdateDeviceModel> call = apiInterface.getSXSTDeviceUpdate(obj);
+        call.enqueue(new Callback<UpdateDeviceModel>() {
+            @SuppressLint("SetTextI18n")
+            @Override
+            public void onResponse(@NonNull Call<UpdateDeviceModel> call, @NonNull Response<UpdateDeviceModel> response) {
+                if (response.code() == 200) {
+                    sendLocationUpdate(apiInterface);
+                } else {
+                    binding.shimmerView.stopShimmer();
+                    binding.shimmerView.setVisibility(View.GONE);
+                    binding.batteryInfoLayout.setVisibility(View.VISIBLE);
+                    binding.editReactorLayout.setVisibility(View.VISIBLE);
+                    Snackbar.make(findViewById(android.R.id.content), response.message() + " - " + response.code(), Snackbar.LENGTH_SHORT).show();
+                }
+            }
+
+            @Override
+            public void onFailure(@NonNull Call<UpdateDeviceModel> call, @NonNull Throwable t) {
+                binding.shimmerView.stopShimmer();
+                binding.shimmerView.setVisibility(View.GONE);
+                binding.batteryInfoLayout.setVisibility(View.VISIBLE);
+                binding.editReactorLayout.setVisibility(View.VISIBLE);
+                Snackbar.make(findViewById(android.R.id.content), t.getMessage() != null ? t.getMessage() : "Request failed", Snackbar.LENGTH_SHORT).show();
+            }
+        });
+    }
+
+    private void sendLocationUpdate(ApiInterface apiInterface) {
+        JsonObject locationObj = new JsonObject();
+        if (prefManager.getEditMode().equalsIgnoreCase("SXST")) {
+            locationObj.addProperty("id", prefManager.getApplicationID());
+        } else if (prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
+            locationObj.addProperty("application_id", prefManager.getApplicationID());
+            locationObj.addProperty("filename", prefManager.getFileName());
+        }
+
+        JsonObject sectionObj = new JsonObject();
+        sectionObj.addProperty("SectionId", binding.sectionIdEdt.getText().toString().trim());
+        sectionObj.addProperty("NetworkId", networkId);
+
+        String selectedLocation = binding.shuntLocation.getText().toString().trim();
+        String locationVal;
+        if (selectedLocation.contains("From")) {
+            locationVal = "1";
+        } else if (selectedLocation.contains("To")) {
+            locationVal = "2";
+        } else {
+            locationVal = "0";
+        }
+
+        JsonObject devObj = new JsonObject();
+        devObj.addProperty("DeviceNumber", deviceNumber);
+        devObj.addProperty("DeviceType", deviceType);
+        devObj.addProperty("Location", locationVal);
+
+        JsonArray deviceArray = new JsonArray();
+        deviceArray.add(devObj);
+
+        JsonObject dataItem = new JsonObject();
+        dataItem.add("Section", sectionObj);
+        dataItem.add("Device", deviceArray);
+
+        JsonArray dataArray = new JsonArray();
+        dataArray.add(dataItem);
+
+        locationObj.add("Data", dataArray);
+
+        Call<JsonObject> locCall = apiInterface.getNetworkData("SXST/ssxt_NewConnectionData/", locationObj);
+        locCall.enqueue(new Callback<JsonObject>() {
+            @Override
+            public void onResponse(@NonNull Call<JsonObject> call, @NonNull Response<JsonObject> response) {
+                binding.shimmerView.stopShimmer();
+                binding.shimmerView.setVisibility(View.GONE);
+                binding.batteryInfoLayout.setVisibility(View.VISIBLE);
+                Snackbar snack = Snackbar.make(findViewById(android.R.id.content), "Location updated successfully", Snackbar.LENGTH_LONG);
+                snack.show();
+                dismiss();
+            }
+
+            @Override
+            public void onFailure(@NonNull Call<JsonObject> call, @NonNull Throwable t) {
+                binding.shimmerView.stopShimmer();
+                binding.shimmerView.setVisibility(View.GONE);
+                binding.batteryInfoLayout.setVisibility(View.VISIBLE);
+                Snackbar.make(findViewById(android.R.id.content), "Location update failed: " + (t.getMessage() != null ? t.getMessage() : "Request failed"), Snackbar.LENGTH_SHORT).show();
+                dismiss();
+            }
+        });
     }
 }

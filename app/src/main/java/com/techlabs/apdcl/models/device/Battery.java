@@ -20,7 +20,7 @@ public class Battery {
         @SerializedName("DeviceNumber")
         private String deviceNumber;
 
-        @SerializedName("Networkid")
+        @SerializedName(value = "NetworkId", alternate = {"Networkid"})
         private String networkId;
 
         @SerializedName(value = "EquipmentId", alternate = {"EquipmentID"})
@@ -32,31 +32,43 @@ public class Battery {
         @SerializedName("Phase")
         private Integer phaseValue;
 
-        @SerializedName("connectionstatus")
-        private Integer connectionStatus;
+        @SerializedName("Status")
+        private Integer status;
 
-        @SerializedName("connectionconfiguration")
-        private Integer connectionConfiguration;
+        @SerializedName(value = "ConnectionStatus", alternate = {"connectionstatus"})
+        private String connectionStatus;
 
-        @SerializedName("ctconnection")
+        @SerializedName(value = "ConnectionConfiguration", alternate = {"connectionconfiguration"})
+        private String connectionConfiguration;
+
+        @SerializedName(value = "CTConnection", alternate = {"ctconnection"})
         private Integer ctConnection;
 
-        @SerializedName("useactivepowercontrols")
+        @SerializedName(value = "UseActivePowerControls", alternate = {"useactivepowercontrols"})
         private Integer useActivePowerControls;
 
-        @SerializedName("usereactivepowercontrols")
+        @SerializedName(value = "UseReactivePowerControls", alternate = {"usereactivepowercontrols"})
         private Integer useReactivePowerControls;
 
-        @SerializedName("symbolsize")
+        @SerializedName(value = "SymbolSize", alternate = {"symbolsize"})
         private Double symbolSize;
 
-        @SerializedName("maximumsoc")
+        @SerializedName("Capacity")
+        private Double capacity;
+
+        @SerializedName("ActivePower")
+        private Double activePower;
+
+        @SerializedName("ReactivePower")
+        private Double reactivePower;
+
+        @SerializedName(value = "MaximumSOC", alternate = {"maximumsoc"})
         private Double maximumSoc;
 
-        @SerializedName("minimumsoc")
+        @SerializedName(value = "MinimumSOC", alternate = {"minimumsoc"})
         private Double minimumSoc;
 
-        @SerializedName("initialsoc")
+        @SerializedName(value = "InitialSOC", alternate = {"initialsoc"})
         private Double initialSoc;
 
         @SerializedName("DeviceType")
@@ -99,11 +111,15 @@ public class Battery {
             return phase != null ? phase : phaseValue;
         }
 
-        public Integer getConnectionStatus() {
+        public Integer getStatus() {
+            return status;
+        }
+
+        public String getConnectionStatus() {
             return connectionStatus;
         }
 
-        public Integer getConnectionConfiguration() {
+        public String getConnectionConfiguration() {
             return connectionConfiguration;
         }
 
@@ -121,6 +137,18 @@ public class Battery {
 
         public Double getSymbolSize() {
             return symbolSize;
+        }
+
+        public Double getCapacity() {
+            return capacity;
+        }
+
+        public Double getActivePower() {
+            return activePower;
+        }
+
+        public Double getReactivePower() {
+            return reactivePower;
         }
 
         public Double getMaximumSoc() {

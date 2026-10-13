@@ -16,8 +16,11 @@ public class PhotoVoltaic {
         @SerializedName("DeviceNumber")
         private String deviceNumber;
 
-        @SerializedName("Networkid")
+        @SerializedName(value = "Networkid", alternate = {"NetworkId"})
         private String networkId;
+
+        @SerializedName(value = "EquipmentId", alternate = {"EquipmentID"})
+        private String equipmentId;
 
         @SerializedName("Phase")
         private Integer phase;
@@ -25,16 +28,22 @@ public class PhotoVoltaic {
         @SerializedName("Status")
         private Integer status;
 
-        @SerializedName("Ctconnection")
+        @SerializedName("ConnectionStatus")
+        private String connectionStatus;
+
+        @SerializedName("ConnectionConfiguration")
+        private String connectionConfiguration;
+
+        @SerializedName(value = "Ctconnection", alternate = {"CTConnection"})
         private Integer ctconnection;
 
-        @SerializedName("Useactivepowercontrols")
+        @SerializedName(value = "Useactivepowercontrols", alternate = {"UseActivePowerControls"})
         private Integer useactivepowercontrols;
 
         @SerializedName("Symbolsize")
         private Double symbolsize;
 
-        @SerializedName("Devicetype")
+        @SerializedName(value = "Devicetype", alternate = {"DeviceType"})
         private Integer devicetype;
 
         @SerializedName("SectionId")
@@ -42,6 +51,15 @@ public class PhotoVoltaic {
 
         @SerializedName("Location")
         private Integer location;
+
+        @SerializedName("Capacity")
+        private Double capacity;
+
+        @SerializedName("ActivePower")
+        private Double activePower;
+
+        @SerializedName("ReactivePower")
+        private Double reactivePower;
 
         @SerializedName("ConvDevicetype")
         private Integer convDevicetype;
@@ -61,28 +79,28 @@ public class PhotoVoltaic {
         @SerializedName("Usedccapacitor")
         private Integer usedccapacitor;
 
-        @SerializedName("Fromnodeid")
+        @SerializedName(value = "Fromnodeid", alternate = {"FromNodeId"})
         private String fromnodeid;
 
-        @SerializedName("FromnodeX")
+        @SerializedName(value = "FromnodeX", alternate = {"FromNode_X"})
         private Double fromnodeX;
 
-        @SerializedName("FromnodeY")
+        @SerializedName(value = "FromnodeY", alternate = {"FromNode_Y"})
         private Double fromnodeY;
 
-        @SerializedName("Tonodeid")
+        @SerializedName(value = "Tonodeid", alternate = {"ToNodeId"})
         private String tonodeid;
 
-        @SerializedName("TonodeX")
+        @SerializedName(value = "TonodeX", alternate = {"ToNode_X"})
         private Double tonodeX;
 
-        @SerializedName("TonodeY")
+        @SerializedName(value = "TonodeY", alternate = {"ToNode_Y"})
         private Double tonodeY;
 
-        @SerializedName("DevicetypeLine")
+        @SerializedName(value = "DevicetypeLine", alternate = {"DeviceTypeLine"})
         private Integer devicetypeLine;
 
-        @SerializedName("DevicenumberLine")
+        @SerializedName(value = "DevicenumberLine", alternate = {"LineDeviceNumber"})
         private String devicenumberLine;
 
         public String getDeviceNumber() {
@@ -93,12 +111,24 @@ public class PhotoVoltaic {
             return networkId;
         }
 
+        public String getEquipmentId() {
+            return equipmentId;
+        }
+
         public Integer getPhase() {
             return phase;
         }
 
         public Integer getStatus() {
             return status;
+        }
+
+        public String getConnectionStatus() {
+            return connectionStatus;
+        }
+
+        public String getConnectionConfiguration() {
+            return connectionConfiguration;
         }
 
         public Integer getCtconnection() {
@@ -123,6 +153,18 @@ public class PhotoVoltaic {
 
         public Integer getLocation() {
             return location;
+        }
+
+        public Double getCapacity() {
+            return capacity;
+        }
+
+        public Double getActivePower() {
+            return activePower;
+        }
+
+        public Double getReactivePower() {
+            return reactivePower;
         }
 
         public Integer getConvDevicetype() {

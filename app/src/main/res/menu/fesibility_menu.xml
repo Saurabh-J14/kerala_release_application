@@ -2,7 +2,13 @@
 <menu xmlns:android="http://schemas.android.com/apk/res/android">
 
     <item
+        android:id="@+id/feasibility_before"
+        android:icon="@drawable/ic_loadflow_before"
+        android:title="@string/before" />
+
+    <item
         android:id="@+id/feasibility_after"
+        android:icon="@drawable/ic_loadflow_after"
         android:title="@string/after" />
 
 </menu>

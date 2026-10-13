@@ -1,21 +1,30 @@
 package com.techlabs.apdcl.view.LayerInfo.DeviceInfo;
 
+import android.annotation.SuppressLint;
 import android.app.Dialog;
 import android.content.Context;
 import android.os.Bundle;
+import android.view.Gravity;
+import android.view.LayoutInflater;
 import android.view.View;
 import android.view.Window;
+import android.widget.ArrayAdapter;
 import android.widget.Button;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 
 import com.airbnb.lottie.LottieAnimationView;
+import com.google.android.material.snackbar.Snackbar;
+import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.techlabs.apdcl.R;
 import com.techlabs.apdcl.Utils.PrefManager;
 import com.techlabs.apdcl.Utils.ResponseDataUtils;
 import com.techlabs.apdcl.databinding.PhotovoltaicsystemdialogBinding;
+import com.techlabs.apdcl.models.EquipmentModel;
+import com.techlabs.apdcl.models.del.UpdateDeviceModel;
 import com.techlabs.apdcl.models.Line.Cable;
 import com.techlabs.apdcl.models.Line.Overhead;
 import com.techlabs.apdcl.models.Line.Unbalanced;
@@ -39,13 +48,19 @@ public class PhotoVoltaicSystemDialog extends Dialog {
     private final JsonObject requestObject = new JsonObject();
     private PhotovoltaicsystemdialogBinding binding;
     private PrefManager prefManager;
+    private String currentLineId;
+    private String[] photoVoltaicIdList = new String[0];
+    private String[] statusList = {"Connected", "Disconnected"};
+    private String[] locationList = {"At From Node", "At To Node", "At Middle Node"};
+    private final boolean readOnly;
 
-    public PhotoVoltaicSystemDialog(@NonNull Context context, String networkId, String deviceNumber, String deviceType) {
+    public PhotoVoltaicSystemDialog(@NonNull Context context, String networkId, String deviceNumber, String deviceType, boolean readOnly) {
         super(context);
         this.mainContext = context;
         this.networkId = networkId;
         this.deviceNumber = deviceNumber;
         this.deviceType = deviceType;
+        this.readOnly = readOnly;
     }
 
     @Override
@@ -61,6 +76,7 @@ public class PhotoVoltaicSystemDialog extends Dialog {
         binding.reactorBtn.setText("Photovoltaic");
         binding.reactorBtn.setBackground(getContext().getDrawable(R.drawable.pop_btn_background));
         binding.reactorBtn.setTextColor(getContext().getColor(R.color.black));
+        binding.cableBtn.setVisibility(View.GONE);
         binding.cableBtn.setBackground(getContext().getDrawable(R.drawable.background_layout));
         binding.cableBtn.setTextColor(getContext().getColor(R.color.white));
         binding.nodeBtn.setBackground(getContext().getDrawable(R.drawable.background_layout));
@@ -71,9 +87,39 @@ public class PhotoVoltaicSystemDialog extends Dialog {
         binding.overheadInfoLayout.setVisibility(View.GONE);
         binding.unbalanceInfoLayout.setVisibility(View.GONE);
         binding.nodeInfoLayout.setVisibility(View.GONE);
-        binding.editReactorLayout.setVisibility(View.GONE);
+        if (!readOnly && (prefManager.getEditMode().equalsIgnoreCase("SXST") || prefManager.getEditMode().equalsIgnoreCase("NSC_SXST"))) {
+            binding.editReactorLayout.setVisibility(View.VISIBLE);
+            binding.shuntId.setEnabled(true);
+            binding.shuntStatus.setEnabled(true);
+            binding.shuntLocation.setEnabled(true);
+        } else {
+            binding.editReactorLayout.setVisibility(View.GONE);
+            binding.shuntId.setEnabled(false);
+            binding.shuntStatus.setEnabled(false);
+            binding.shuntLocation.setEnabled(false);
+        }
 
         binding.imgClose.setOnClickListener(v -> dismiss());
+
+        binding.shuntId.setThreshold(0);
+        binding.shuntId.setOnClickListener(v -> binding.shuntId.showDropDown());
+
+        binding.shuntStatus.setThreshold(0);
+        binding.shuntStatus.setOnClickListener(v -> binding.shuntStatus.showDropDown());
+
+        ArrayAdapter<String> statusAdapter = new ArrayAdapter<>(mainContext, R.layout.custom_spinner, statusList);
+        statusAdapter.setDropDownViewResource(R.layout.custom_spinner);
+        binding.shuntStatus.setAdapter(statusAdapter);
+
+        binding.shuntLocation.setThreshold(0);
+        binding.shuntLocation.setOnClickListener(v -> binding.shuntLocation.showDropDown());
+
+        ArrayAdapter<String> locationAdapter = new ArrayAdapter<>(mainContext, R.layout.custom_spinner, locationList);
+        locationAdapter.setDropDownViewResource(R.layout.custom_spinner);
+        binding.shuntLocation.setAdapter(locationAdapter);
+
+        binding.okbtns.setOnClickListener(v -> checkDetails());
+        binding.canclebtns.setOnClickListener(v -> dismiss());
 
         binding.reactorBtn.setOnClickListener(v -> {
             binding.reactorBtn.setBackground(getContext().getDrawable(R.drawable.pop_btn_background));
@@ -83,6 +129,11 @@ public class PhotoVoltaicSystemDialog extends Dialog {
             binding.nodeBtn.setBackground(getContext().getDrawable(R.drawable.background_layout));
             binding.nodeBtn.setTextColor(getContext().getColor(R.color.white));
             binding.photoVoltaicInfoLayout.setVisibility(View.VISIBLE);
+            if (!readOnly && (prefManager.getEditMode().equalsIgnoreCase("SXST") || prefManager.getEditMode().equalsIgnoreCase("NSC_SXST"))) {
+                binding.editReactorLayout.setVisibility(View.VISIBLE);
+            } else {
+                binding.editReactorLayout.setVisibility(View.GONE);
+            }
             binding.cableInfoLayout.setVisibility(View.GONE);
             binding.overheadInfoLayout.setVisibility(View.GONE);
             binding.unbalanceInfoLayout.setVisibility(View.GONE);
@@ -99,6 +150,7 @@ public class PhotoVoltaicSystemDialog extends Dialog {
             binding.reactorBtn.setTextColor(getContext().getColor(R.color.white));
             binding.nodeInfoLayout.setVisibility(View.VISIBLE);
             binding.photoVoltaicInfoLayout.setVisibility(View.GONE);
+            binding.editReactorLayout.setVisibility(View.GONE);
             binding.cableInfoLayout.setVisibility(View.GONE);
             binding.overheadInfoLayout.setVisibility(View.GONE);
             binding.unbalanceInfoLayout.setVisibility(View.GONE);
@@ -113,6 +165,7 @@ public class PhotoVoltaicSystemDialog extends Dialog {
             binding.reactorBtn.setBackground(getContext().getDrawable(R.drawable.background_layout));
             binding.reactorBtn.setTextColor(getContext().getColor(R.color.white));
             binding.photoVoltaicInfoLayout.setVisibility(View.GONE);
+            binding.editReactorLayout.setVisibility(View.GONE);
             binding.nodeInfoLayout.setVisibility(View.GONE);
 
             if (binding.cableBtn.getText().toString().equals("Cable")) {
@@ -207,14 +260,24 @@ public class PhotoVoltaicSystemDialog extends Dialog {
                 if (response.code() == 200 && response.body() != null && response.body().getOutput() != null) {
                     PhotoVoltaic.Output output = response.body().getOutput();
 
-                    if (output.getDevicetypeLine() != null && output.getDevicetypeLine() == 1) {
-                        binding.cableBtn.setText("Cable");
-                    } else if (output.getDevicetypeLine() != null && output.getDevicetypeLine() == 2) {
-                        binding.cableBtn.setText("Balance");
-                    } else if (output.getDevicetypeLine() != null && output.getDevicetypeLine() == 17) {
-                        binding.cableBtn.setText("UnBalance");
+                    if (output.getDevicetypeLine() != null) {
+                        binding.cableBtn.setVisibility(View.VISIBLE);
+                        binding.btnLayout.setWeightSum(3);
+
+                        if (output.getDevicetypeLine() == 1) {
+                            binding.cableBtn.setText("Cable");
+                        } else if (output.getDevicetypeLine() == 2) {
+                            binding.cableBtn.setText("Balance");
+                        } else if (output.getDevicetypeLine() == 17) {
+                            binding.cableBtn.setText("UnBalance");
+                        } else {
+                            binding.cableBtn.setVisibility(View.GONE);
+                            binding.btnLayout.setWeightSum(2);
+                        }
                     } else {
-                        binding.cableBtn.setText("");
+                        // No line device — only Photovoltaic + Node
+                        binding.cableBtn.setVisibility(View.GONE);
+                        binding.btnLayout.setWeightSum(2);
                     }
 
                     if (output.getDevicenumberLine() != null && output.getDevicetypeLine() != null) {
@@ -237,12 +300,16 @@ public class PhotoVoltaicSystemDialog extends Dialog {
                         binding.sectionIdEdt.setText(output.getSectionId());
                     }
 
-                    if (output.getAcdcconverterid() != null && !output.getAcdcconverterid().isEmpty() && !output.getAcdcconverterid().equals("null")) {
-                        binding.shuntId.setText(output.getAcdcconverterid());
+                    if (output.getEquipmentId() != null && !output.getEquipmentId().isEmpty() && !output.getEquipmentId().equals("null")) {
+                        currentLineId = output.getEquipmentId();
+                        binding.shuntId.setText(output.getEquipmentId(), false);
+                    } else if (output.getAcdcconverterid() != null && !output.getAcdcconverterid().isEmpty() && !output.getAcdcconverterid().equals("null")) {
+                        currentLineId = output.getAcdcconverterid();
+                        binding.shuntId.setText(output.getAcdcconverterid(), false);
                     } else if (output.getConvDevicetype() != null) {
-                        binding.shuntId.setText(String.valueOf(output.getConvDevicetype()));
+                        binding.shuntId.setText(String.valueOf(output.getConvDevicetype()), false);
                     } else {
-                        binding.shuntId.setText("");
+                        binding.shuntId.setText("", false);
                     }
 
                     if (output.getDeviceNumber() != null && !output.getDeviceNumber().isEmpty() && !output.getDeviceNumber().equals("null")) {
@@ -251,23 +318,25 @@ public class PhotoVoltaicSystemDialog extends Dialog {
 
                     if (output.getStatus() != null) {
                         if (output.getStatus() == 0) {
-                            binding.shuntStatus.setText("Connected");
+                            binding.shuntStatus.setText("Connected", false);
                         } else if (output.getStatus() == 1) {
-                            binding.shuntStatus.setText("Disconnected");
+                            binding.shuntStatus.setText("Disconnected", false);
                         } else {
-                            binding.shuntStatus.setText(String.valueOf(output.getStatus()));
+                            binding.shuntStatus.setText(String.valueOf(output.getStatus()), false);
                         }
+                    } else if (output.getConnectionStatus() != null && !output.getConnectionStatus().isEmpty()) {
+                        binding.shuntStatus.setText(output.getConnectionStatus(), false);
                     }
 
                     if (output.getLocation() != null) {
                         if (output.getLocation() == 1) {
-                            binding.shuntLocation.setText("At From Node");
+                            binding.shuntLocation.setText("At From Node", false);
                         } else if (output.getLocation() == 2) {
-                            binding.shuntLocation.setText("At To Node");
+                            binding.shuntLocation.setText("At To Node", false);
                         } else if (output.getLocation() == 0) {
-                            binding.shuntLocation.setText("At To Middle");
+                            binding.shuntLocation.setText("At Middle Node", false);
                         } else {
-                            binding.shuntLocation.setText(" ");
+                            binding.shuntLocation.setText(" ", false);
                         }
                     }
 
@@ -285,7 +354,32 @@ public class PhotoVoltaicSystemDialog extends Dialog {
                             binding.bChkBox.setChecked(true);
                         } else if (output.getPhase() == 3) {
                             binding.cChkBox.setChecked(true);
+                        } else if (output.getPhase() == 4) {
+                            binding.aChkBox.setChecked(true);
+                            binding.bChkBox.setChecked(true);
+                        } else if (output.getPhase() == 5) {
+                            binding.aChkBox.setChecked(true);
+                            binding.cChkBox.setChecked(true);
+                        } else if (output.getPhase() == 6) {
+                            binding.bChkBox.setChecked(true);
+                            binding.cChkBox.setChecked(true);
                         }
+                    }
+
+                    if (output.getCapacity() != null) {
+                        binding.pvCapacity.setText(String.valueOf(output.getCapacity()));
+                    }
+
+                    if (output.getActivePower() != null) {
+                        binding.pvActivePower.setText(String.valueOf(output.getActivePower()));
+                    }
+
+                    if (output.getReactivePower() != null) {
+                        binding.pvReactivePower.setText(String.valueOf(output.getReactivePower()));
+                    }
+
+                    if (output.getConnectionConfiguration() != null) {
+                        binding.pvConnectionConfiguration.setText(output.getConnectionConfiguration());
                     }
 
                     binding.aChksBox.setChecked(true);
@@ -327,6 +421,10 @@ public class PhotoVoltaicSystemDialog extends Dialog {
 
                     binding.corTypeChk.setChecked((output.getFromnodeid() != null && !output.getFromnodeid().equals("null"))
                             || (output.getTonodeid() != null && !output.getTonodeid().equals("null")));
+
+                    if (!readOnly && (prefManager.getEditMode().equalsIgnoreCase("SXST") || prefManager.getEditMode().equalsIgnoreCase("NSC_SXST"))) {
+                        getEquipment();
+                    }
                 } else {
                     Toast.makeText(mainContext, "Unable to load photovoltaic data", Toast.LENGTH_SHORT).show();
                 }
@@ -669,5 +767,297 @@ public class PhotoVoltaicSystemDialog extends Dialog {
         dialog.setCanceledOnTouchOutside(false);
         dialog.setCancelable(false);
         dialog.show();
+    }
+
+    private void getEquipment() {
+        JsonObject jsonObject = new JsonObject();
+        if (prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
+            jsonObject.addProperty("Type", "Equipment");
+            jsonObject.addProperty("Subtype", "Photovoltaic");
+            jsonObject.addProperty("UserType", prefManager.getUserType());
+            jsonObject.addProperty("application_id", prefManager.getApplicationID());
+            jsonObject.addProperty("filename", prefManager.getFileName());
+        } else {
+            jsonObject.addProperty("Type", "Equipment");
+            jsonObject.addProperty("Subtype", "Photovoltaic");
+            jsonObject.addProperty("UserType", prefManager.getUserType());
+            jsonObject.addProperty("UploadId", prefManager.getApplicationID());
+        }
+        ApiInterface apiInterface = RetrofitClient.getClient(mainContext).create(ApiInterface.class);
+        Call<EquipmentModel> call = apiInterface.getSXSTEquipment(jsonObject);
+        call.enqueue(new Callback<EquipmentModel>() {
+            @SuppressLint("SetTextI18n")
+            @Override
+            public void onResponse(@NonNull Call<EquipmentModel> call, @NonNull Response<EquipmentModel> response) {
+                if (response.code() == 200) {
+                    try {
+                        EquipmentModel equipmentModel = response.body();
+                        if (equipmentModel == null) {
+                            return;
+                        }
+                        java.util.List<String> equipmentId = null;
+                        if (equipmentModel.getEquipmentId() != null && !equipmentModel.getEquipmentId().isEmpty()) {
+                            equipmentId = equipmentModel.getEquipmentId();
+                        } else if (equipmentModel.getAllEquipmentId() != null && equipmentModel.getAllEquipmentId().getEquipmentId() != null && !equipmentModel.getAllEquipmentId().getEquipmentId().isEmpty()) {
+                            equipmentId = equipmentModel.getAllEquipmentId().getEquipmentId();
+                        }
+
+                        if (equipmentId != null && !equipmentId.isEmpty()) {
+                            photoVoltaicIdList = equipmentId.toArray(new String[0]);
+                            if (currentLineId != null && !currentLineId.equals("Undefined") && !java.util.Arrays.asList(photoVoltaicIdList).contains(currentLineId)) {
+                                String[] tempList = new String[photoVoltaicIdList.length + 1];
+                                System.arraycopy(photoVoltaicIdList, 0, tempList, 0, photoVoltaicIdList.length);
+                                tempList[photoVoltaicIdList.length] = currentLineId;
+                                photoVoltaicIdList = tempList;
+                            }
+                        } else {
+                            photoVoltaicIdList = currentLineId != null ? new String[]{currentLineId} : new String[0];
+                        }
+                        ArrayAdapter<String> idAdapter = new ArrayAdapter<>(mainContext, R.layout.custom_spinner, photoVoltaicIdList);
+                        idAdapter.setDropDownViewResource(R.layout.custom_spinner);
+                        binding.shuntId.setAdapter(idAdapter);
+                        if (photoVoltaicIdList.length > 0) {
+                            binding.shuntId.setText(currentLineId != null ? currentLineId : "Undefined", false);
+                        } else {
+                            binding.shuntId.setText("", false);
+                        }
+                        idAdapter.notifyDataSetChanged();
+                    } catch (Exception e) {
+                        photoVoltaicIdList = new String[0];
+                        ArrayAdapter<String> idAdapter = new ArrayAdapter<>(mainContext, R.layout.custom_spinner, photoVoltaicIdList);
+                        idAdapter.setDropDownViewResource(R.layout.custom_spinner);
+                        binding.shuntId.setAdapter(idAdapter);
+                        binding.shuntId.setText("", false);
+                        idAdapter.notifyDataSetChanged();
+                    }
+                } else {
+                    photoVoltaicIdList = currentLineId != null ? new String[]{currentLineId} : new String[0];
+                    ArrayAdapter<String> idAdapter = new ArrayAdapter<>(mainContext, R.layout.custom_spinner, photoVoltaicIdList);
+                    idAdapter.setDropDownViewResource(R.layout.custom_spinner);
+                    binding.shuntId.setAdapter(idAdapter);
+                }
+            }
+
+            @Override
+            public void onFailure(@NonNull Call<EquipmentModel> call, @NonNull Throwable t) {
+                photoVoltaicIdList = currentLineId != null ? new String[]{currentLineId} : new String[0];
+                ArrayAdapter<String> idAdapter = new ArrayAdapter<>(mainContext, R.layout.custom_spinner, photoVoltaicIdList);
+                idAdapter.setDropDownViewResource(R.layout.custom_spinner);
+                binding.shuntId.setAdapter(idAdapter);
+                idAdapter.notifyDataSetChanged();
+            }
+        });
+    }
+
+    private void checkDetails() {
+        boolean isCancel = false;
+        View focusView = null;
+
+        if (binding.NumShunt.getText().toString().trim().isEmpty()) {
+            binding.NumShunt.setError("Device Number cannot be empty!");
+            focusView = binding.NumShunt;
+            isCancel = true;
+        }
+
+        if (binding.sectionIdEdt.getText().toString().trim().isEmpty()) {
+            binding.sectionIdEdt.setError("Section ID cannot be empty!");
+            focusView = binding.sectionIdEdt;
+            isCancel = true;
+        }
+
+        String status = "";
+        if (binding.shuntStatus.getText().toString().trim().isEmpty()) {
+            binding.shuntStatus.setError("Please select a status!");
+            focusView = binding.shuntStatus;
+            isCancel = true;
+        } else {
+            status = binding.shuntStatus.getText().toString().trim();
+            ArrayAdapter<?> statusAdapter = (ArrayAdapter<?>) binding.shuntStatus.getAdapter();
+            boolean isValidStatus = false;
+            for (int i = 0; i < statusAdapter.getCount(); i++) {
+                if (status.equals(statusAdapter.getItem(i).toString())) {
+                    isValidStatus = true;
+                    break;
+                }
+            }
+            if (!isValidStatus) {
+                binding.shuntStatus.setError("Invalid status selected!");
+                focusView = binding.shuntStatus;
+                isCancel = true;
+            }
+        }
+
+        String id = "";
+        if (binding.shuntId.getText().toString().trim().isEmpty()) {
+            binding.shuntId.setError("Please select an ID!");
+            focusView = binding.shuntId;
+            isCancel = true;
+        } else {
+            id = binding.shuntId.getText().toString().trim();
+            ArrayAdapter<?> idAdapter = (ArrayAdapter<?>) binding.shuntId.getAdapter();
+            boolean isValidId = false;
+            if (idAdapter != null) {
+                for (int i = 0; i < idAdapter.getCount(); i++) {
+                    if (id.equals(idAdapter.getItem(i).toString())) {
+                        isValidId = true;
+                        break;
+                    }
+                }
+            }
+            if (!isValidId) {
+                binding.shuntId.setError("Invalid ID selected!");
+                focusView = binding.shuntId;
+                isCancel = true;
+            }
+        }
+
+        if (isCancel) {
+            focusView.requestFocus();
+        } else {
+            String deviceNumber = binding.NumShunt.getText().toString().trim();
+            String statusCode = status.equals("Connected") ? "0" : "1";
+            String deviceType = this.deviceType;
+
+            if (networkId == null) {
+                Toast.makeText(mainContext, "Network ID is missing.", Toast.LENGTH_SHORT).show();
+                return;
+            }
+
+            final String finalId = id;
+            if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(mainContext)) {
+                updateDevice(networkId, deviceType, deviceNumber, finalId, statusCode);
+            } else {
+                final Dialog dialog = new Dialog(mainContext);
+                dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
+                dialog.setContentView(R.layout.no_internet_dialog);
+                Objects.requireNonNull(dialog.getWindow()).setBackgroundDrawable(mainContext.getDrawable(R.drawable.pop_background));
+                LottieAnimationView lottieAnimationView = dialog.findViewById(R.id.animation_view);
+                Button retryBtn = dialog.findViewById(R.id.btnDialog);
+                lottieAnimationView.playAnimation();
+                retryBtn.setOnClickListener(view -> {
+                    if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(mainContext)) {
+                        updateDevice(networkId, deviceType, deviceNumber, finalId, statusCode);
+                        dialog.dismiss();
+                    }
+                });
+                dialog.setCanceledOnTouchOutside(false);
+                dialog.setCancelable(false);
+                dialog.show();
+            }
+        }
+    }
+
+    private void updateDevice(String networkId, String deviceType, String deviceNumber, String id, String status) {
+        binding.photoVoltaicInfoLayout.setVisibility(View.GONE);
+        binding.editReactorLayout.setVisibility(View.GONE);
+        binding.shimmerView.setVisibility(View.VISIBLE);
+        binding.shimmerView.startShimmer();
+        JsonObject deviceObject = new JsonObject();
+        deviceObject.addProperty("NetworkId", networkId);
+        deviceObject.addProperty("DeviceType", deviceType);
+        deviceObject.addProperty("DeviceNumber", deviceNumber);
+        deviceObject.addProperty("ID", id);
+        deviceObject.addProperty("Status", status);
+        JsonArray dataArray = new JsonArray();
+        dataArray.add(deviceObject);
+        JsonObject obj = new JsonObject();
+        obj.add("Data", dataArray);
+
+        if (prefManager.getEditMode().equalsIgnoreCase("SXST")) {
+            obj.addProperty("id", prefManager.getApplicationID());
+        } else if (prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
+            obj.addProperty("application_id", prefManager.getApplicationID());
+            obj.addProperty("filename", prefManager.getFileName());
+        }
+
+        ApiInterface apiInterface = RetrofitClient.getClient(mainContext).create(ApiInterface.class);
+        Call<UpdateDeviceModel> call = apiInterface.getSXSTDeviceUpdate(obj);
+        call.enqueue(new Callback<UpdateDeviceModel>() {
+            @SuppressLint("SetTextI18n")
+            @Override
+            public void onResponse(@NonNull Call<UpdateDeviceModel> call, @NonNull Response<UpdateDeviceModel> response) {
+                if (response.code() == 200) {
+                    sendLocationUpdate(apiInterface);
+                } else {
+                    binding.shimmerView.stopShimmer();
+                    binding.shimmerView.setVisibility(View.GONE);
+                    binding.photoVoltaicInfoLayout.setVisibility(View.VISIBLE);
+                    binding.editReactorLayout.setVisibility(View.VISIBLE);
+                    Snackbar.make(findViewById(android.R.id.content), response.message() + " - " + response.code(), Snackbar.LENGTH_SHORT).show();
+                }
+            }
+
+            @Override
+            public void onFailure(@NonNull Call<UpdateDeviceModel> call, @NonNull Throwable t) {
+                binding.shimmerView.stopShimmer();
+                binding.shimmerView.setVisibility(View.GONE);
+                binding.photoVoltaicInfoLayout.setVisibility(View.VISIBLE);
+                binding.editReactorLayout.setVisibility(View.VISIBLE);
+                Snackbar.make(findViewById(android.R.id.content), t.getMessage() != null ? t.getMessage() : "Request failed", Snackbar.LENGTH_SHORT).show();
+            }
+        });
+    }
+
+    private void sendLocationUpdate(ApiInterface apiInterface) {
+        JsonObject locationObj = new JsonObject();
+        if (prefManager.getEditMode().equalsIgnoreCase("SXST")) {
+            locationObj.addProperty("id", prefManager.getApplicationID());
+        } else if (prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
+            locationObj.addProperty("application_id", prefManager.getApplicationID());
+            locationObj.addProperty("filename", prefManager.getFileName());
+        }
+
+        JsonObject sectionObj = new JsonObject();
+        sectionObj.addProperty("SectionId", binding.sectionIdEdt.getText().toString().trim());
+        sectionObj.addProperty("NetworkId", networkId);
+
+        String selectedLocation = binding.shuntLocation.getText().toString().trim();
+        String locationVal;
+        if (selectedLocation.contains("From")) {
+            locationVal = "1";
+        } else if (selectedLocation.contains("To")) {
+            locationVal = "2";
+        } else {
+            locationVal = "0";
+        }
+
+        JsonObject devObj = new JsonObject();
+        devObj.addProperty("DeviceNumber", deviceNumber);
+        devObj.addProperty("DeviceType", deviceType);
+        devObj.addProperty("Location", locationVal);
+
+        JsonArray deviceArray = new JsonArray();
+        deviceArray.add(devObj);
+
+        JsonObject dataItem = new JsonObject();
+        dataItem.add("Section", sectionObj);
+        dataItem.add("Device", deviceArray);
+
+        JsonArray dataArray = new JsonArray();
+        dataArray.add(dataItem);
+
+        locationObj.add("Data", dataArray);
+
+        Call<JsonObject> locCall = apiInterface.getNetworkData("SXST/ssxt_NewConnectionData/", locationObj);
+        locCall.enqueue(new Callback<JsonObject>() {
+            @Override
+            public void onResponse(@NonNull Call<JsonObject> call, @NonNull Response<JsonObject> response) {
+                binding.shimmerView.stopShimmer();
+                binding.shimmerView.setVisibility(View.GONE);
+                binding.photoVoltaicInfoLayout.setVisibility(View.VISIBLE);
+                Snackbar snack = Snackbar.make(findViewById(android.R.id.content), "Location updated successfully", Snackbar.LENGTH_LONG);
+                snack.show();
+                dismiss();
+            }
+
+            @Override
+            public void onFailure(@NonNull Call<JsonObject> call, @NonNull Throwable t) {
+                binding.shimmerView.stopShimmer();
+                binding.shimmerView.setVisibility(View.GONE);
+                binding.photoVoltaicInfoLayout.setVisibility(View.VISIBLE);
+                Snackbar.make(findViewById(android.R.id.content), "Location update failed: " + (t.getMessage() != null ? t.getMessage() : "Request failed"), Snackbar.LENGTH_SHORT).show();
+                dismiss();
+            }
+        });
     }
 }

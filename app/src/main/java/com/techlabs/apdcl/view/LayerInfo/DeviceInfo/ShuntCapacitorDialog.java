@@ -8,6 +8,7 @@ import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.Window;
+import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -15,11 +16,15 @@ import android.widget.Toast;
 import androidx.annotation.NonNull;
 
 import com.airbnb.lottie.LottieAnimationView;
+import com.google.android.material.snackbar.Snackbar;
+import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.techlabs.apdcl.R;
 import com.techlabs.apdcl.Utils.PrefManager;
 import com.techlabs.apdcl.Utils.ResponseDataUtils;
 import com.techlabs.apdcl.databinding.BreakerMoreinfoLayoutBinding;
+import com.techlabs.apdcl.models.EquipmentModel;
+import com.techlabs.apdcl.models.del.UpdateDeviceModel;
 import com.techlabs.apdcl.models.Line.Cable;
 import com.techlabs.apdcl.models.Line.Overhead;
 import com.techlabs.apdcl.models.Line.Unbalanced;
@@ -45,14 +50,19 @@ public class ShuntCapacitorDialog extends Dialog {
     private PrefManager prefManager;
     private String[] unBalanceIdList;
     private String currentLineId;
+    private String[] capacitorIdList = new String[0];
+    private String[] statusList = {"Connected", "Disconnected"};
+    private String[] locationList = {"At From Node", "At To Node", "At Middle Node"};
+    private final boolean readOnly;
 
-    public ShuntCapacitorDialog(@NonNull Context context, String networkId, String voltage, String deviceNumber, String deviceType) {
+    public ShuntCapacitorDialog(@NonNull Context context, String networkId, String voltage, String deviceNumber, String deviceType, boolean readOnly) {
         super(context);
         this.mainContext = context;
         this.networkId = networkId;
         this.voltage = voltage;
         this.deviceNumber = deviceNumber;
         this.deviceType = deviceType;
+        this.readOnly = readOnly;
     }
 
     @SuppressLint({"UseCompatLoadingForDrawables", "SetTextI18n"})
@@ -71,8 +81,19 @@ public class ShuntCapacitorDialog extends Dialog {
         binding.cableBtn.setTextColor(getContext().getColor(R.color.white));
         binding.nodeBtn.setBackground(getContext().getDrawable(R.drawable.background_layout));
         binding.nodeBtn.setTextColor(getContext().getColor(R.color.white));
+        binding.breakerInfoLayout.setVisibility(View.GONE);
         binding.shuntCapacitorInfoLayout.setVisibility(View.VISIBLE);
-        binding.editBreakerLayout.setVisibility(View.GONE);
+        if (!readOnly && (prefManager.getEditMode().equalsIgnoreCase("SXST") || prefManager.getEditMode().equalsIgnoreCase("NSC_SXST"))) {
+            binding.editBreakerLayout.setVisibility(View.VISIBLE);
+            binding.shuntTyeTv.setEnabled(true);
+            binding.shuntStatusTv.setEnabled(true);
+            binding.shuntLengthTv.setEnabled(true);
+        } else {
+            binding.editBreakerLayout.setVisibility(View.GONE);
+            binding.shuntTyeTv.setEnabled(false);
+            binding.shuntStatusTv.setEnabled(false);
+            binding.shuntLengthTv.setEnabled(false);
+        }
         binding.headerTitle.setText("Shunt Capacitor");
         binding.infoTitleTv.setText("Switch");
 
@@ -82,6 +103,26 @@ public class ShuntCapacitorDialog extends Dialog {
                 dismiss();
             }
         });
+
+        binding.shuntTyeTv.setThreshold(0);
+        binding.shuntTyeTv.setOnClickListener(v -> binding.shuntTyeTv.showDropDown());
+
+        binding.shuntStatusTv.setThreshold(0);
+        binding.shuntStatusTv.setOnClickListener(v -> binding.shuntStatusTv.showDropDown());
+
+        ArrayAdapter<String> statusAdapter = new ArrayAdapter<>(mainContext, R.layout.custom_spinner, statusList);
+        statusAdapter.setDropDownViewResource(R.layout.custom_spinner);
+        binding.shuntStatusTv.setAdapter(statusAdapter);
+
+        binding.shuntLengthTv.setThreshold(0);
+        binding.shuntLengthTv.setOnClickListener(v -> binding.shuntLengthTv.showDropDown());
+
+        ArrayAdapter<String> locationAdapter = new ArrayAdapter<>(mainContext, R.layout.custom_spinner, locationList);
+        locationAdapter.setDropDownViewResource(R.layout.custom_spinner);
+        binding.shuntLengthTv.setAdapter(locationAdapter);
+
+        binding.okbtns.setOnClickListener(v -> checkDetails());
+        binding.canclebtns.setOnClickListener(v -> dismiss());
 
         if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(getContext())) {
             getCapacitorInfo();
@@ -114,6 +155,11 @@ public class ShuntCapacitorDialog extends Dialog {
             binding.nodeBtn.setBackground(getContext().getDrawable(R.drawable.background_layout));
             binding.nodeBtn.setTextColor(getContext().getColor(R.color.white));
             binding.shuntCapacitorInfoLayout.setVisibility(View.VISIBLE);
+            if (!readOnly && (prefManager.getEditMode().equalsIgnoreCase("SXST") || prefManager.getEditMode().equalsIgnoreCase("NSC_SXST"))) {
+                binding.editBreakerLayout.setVisibility(View.VISIBLE);
+            } else {
+                binding.editBreakerLayout.setVisibility(View.GONE);
+            }
             binding.cableInfoLayout.setVisibility(View.GONE);
             binding.overheadInfoLayout.setVisibility(View.GONE);
             binding.unbalanceInfoLayout.setVisibility(View.GONE);
@@ -128,6 +174,7 @@ public class ShuntCapacitorDialog extends Dialog {
             binding.breakerBtn.setBackground(getContext().getDrawable(R.drawable.background_layout));
             binding.breakerBtn.setTextColor(getContext().getColor(R.color.white));
             binding.shuntCapacitorInfoLayout.setVisibility(View.GONE);
+            binding.editBreakerLayout.setVisibility(View.GONE);
             binding.nodeInfoLayout.setVisibility(View.GONE);
             if (binding.cableBtn.getText().toString().equals("Cable")) {
                 binding.cableInfoLayout.setVisibility(View.VISIBLE);
@@ -205,6 +252,7 @@ public class ShuntCapacitorDialog extends Dialog {
             binding.breakerBtn.setTextColor(getContext().getColor(R.color.white));
             binding.nodeInfoLayout.setVisibility(View.VISIBLE);
             binding.shuntCapacitorInfoLayout.setVisibility(View.GONE);
+            binding.editBreakerLayout.setVisibility(View.GONE);
             binding.cableInfoLayout.setVisibility(View.GONE);
             binding.overheadInfoLayout.setVisibility(View.GONE);
             binding.unbalanceInfoLayout.setVisibility(View.GONE);
@@ -220,9 +268,23 @@ public class ShuntCapacitorDialog extends Dialog {
         jsonObject.addProperty("DeviceNumber", deviceNumber);
         jsonObject.addProperty("DeviceType", deviceType);
         jsonObject.addProperty("UserType", prefManager.getUserType());
-        jsonObject.addProperty("CYMDBNET", prefManager.getDBName());
+        if (prefManager.getEditMode().equalsIgnoreCase("SXST")) {
+            jsonObject.addProperty("type", "ssxt");
+            jsonObject.addProperty("id", prefManager.getApplicationID());
+        } else if (prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
+            jsonObject.addProperty("type", "ssxt");
+            jsonObject.addProperty("application_id", prefManager.getApplicationID());
+            jsonObject.addProperty("filename", prefManager.getFileName());
+        } else {
+            jsonObject.addProperty("CYMDBNET", prefManager.getDBName());
+        }
         ApiInterface apiInterface = RetrofitClient.getClient(mainContext).create(ApiInterface.class);
-        Call<ShuntCapacitor> call = apiInterface.getShuntCapacitorData(jsonObject);
+        Call<ShuntCapacitor> call;
+        if (prefManager.getEditMode().equalsIgnoreCase("SXST")||prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")){
+            call = apiInterface.getSXSTShuntCapacitorData(jsonObject);
+        } else {
+            call = apiInterface.getShuntCapacitorData(jsonObject);
+        }
         call.enqueue(new Callback<ShuntCapacitor>() {
             @SuppressLint("SetTextI18n")
             @Override
@@ -235,19 +297,30 @@ public class ShuntCapacitorDialog extends Dialog {
                         ShuntCapacitor shuntCapacitor = response.body();
                         assert shuntCapacitor != null;
                         if (shuntCapacitor.getOutput() != null) {
-                            if (shuntCapacitor.getOutput().getDeviceTypeLine() == 1) {
-                                binding.cableBtn.setText("Cable");
-                            } else if (shuntCapacitor.getOutput().getDeviceTypeLine() == 2) {
-                                binding.cableBtn.setText("Balance");
-                            } else if (shuntCapacitor.getOutput().getDeviceTypeLine() == 17) {
-                                binding.cableBtn.setText("UnBalance");
+                            ShuntCapacitor.Output output = shuntCapacitor.getOutput();
+                            if (output.getDeviceTypeLine() != null) {
+                                binding.cableBtn.setVisibility(View.VISIBLE);
+                                binding.btnLayout.setWeightSum(3);
+
+                                if (output.getDeviceTypeLine() == 1) {
+                                    binding.cableBtn.setText("Cable");
+                                } else if (output.getDeviceTypeLine() == 2) {
+                                    binding.cableBtn.setText("Balance");
+                                } else if (output.getDeviceTypeLine() == 17) {
+                                    binding.cableBtn.setText("UnBalance");
+                                } else {
+                                    binding.cableBtn.setVisibility(View.GONE);
+                                    binding.btnLayout.setWeightSum(2);
+                                }
                             } else {
-                                binding.cableBtn.setText("");
+                                // No line device - only Capacitor + Node
+                                binding.cableBtn.setVisibility(View.GONE);
+                                binding.btnLayout.setWeightSum(2);
                             }
 
-                            if (shuntCapacitor.getOutput().getSectionId() != null && shuntCapacitor.getOutput().getDeviceTypeLine() != null && prefManager.getUserType() != null) {
-                                requestObject.addProperty("DeviceNumber", shuntCapacitor.getOutput().getLineDeviceNumber());
-                                requestObject.addProperty("DeviceType", shuntCapacitor.getOutput().getDeviceTypeLine().toString());
+                            if (output.getLineDeviceNumber() != null && output.getDeviceTypeLine() != null && prefManager.getUserType() != null) {
+                                requestObject.addProperty("DeviceNumber", output.getLineDeviceNumber());
+                                requestObject.addProperty("DeviceType", output.getDeviceTypeLine().toString());
                                 requestObject.addProperty("UserType", prefManager.getUserType());
                                 if (prefManager.getEditMode().equalsIgnoreCase("SXST")) {
                                     requestObject.addProperty("type", "ssxt");
@@ -261,122 +334,156 @@ public class ShuntCapacitorDialog extends Dialog {
                                 }
                             }
 
-                            if (!shuntCapacitor.getOutput().getSectionId().isEmpty() && !shuntCapacitor.getOutput().getSectionId().equals("null") && shuntCapacitor.getOutput().getSectionId() != null) {
-                                binding.sectionTv.setText(shuntCapacitor.getOutput().getSectionId());
+                            if (output.getSectionId() != null && !output.getSectionId().isEmpty() && !output.getSectionId().equals("null")) {
+                                binding.sectionTv.setText(output.getSectionId());
                             }
 
-                            if (shuntCapacitor.getOutput().getPhase() != null) {
-                                if (shuntCapacitor.getOutput().getPhase() == 7) {
-                                    binding.aChkBox.setChecked(true);
-                                    binding.bChkBox.setChecked(true);
-                                    binding.cChkBox.setChecked(true);
-                                    binding.fxAPhase.setChecked(true);
-                                    binding.fxBPhase.setChecked(true);
-                                    binding.fxCPhase.setChecked(true);
-                                    binding.switchedAPhase.setChecked(true);
-                                    binding.switchedBPhase.setChecked(true);
-                                    binding.switchedCPhase.setChecked(true);
-                                } else if (shuntCapacitor.getOutput().getPhase() == 1) {
-                                    binding.aChkBox.setChecked(true);
-                                    binding.bChkBox.setChecked(false);
-                                    binding.cChkBox.setChecked(false);
-                                    binding.fxAPhase.setChecked(true);
-                                    binding.fxBPhase.setChecked(false);
-                                    binding.fxCPhase.setChecked(false);
-                                    binding.switchedAPhase.setChecked(true);
-                                    binding.switchedBPhase.setChecked(false);
-                                    binding.switchedCPhase.setChecked(false);
-                                } else if (shuntCapacitor.getOutput().getPhase() == 2) {
-                                    binding.bChkBox.setChecked(true);
-                                    binding.cChkBox.setChecked(false);
-                                    binding.aChkBox.setChecked(false);
-                                    binding.fxAPhase.setChecked(false);
-                                    binding.fxBPhase.setChecked(true);
-                                    binding.fxCPhase.setChecked(false);
-                                    binding.switchedAPhase.setChecked(false);
-                                    binding.switchedBPhase.setChecked(true);
-                                    binding.switchedCPhase.setChecked(false);
-                                } else if (shuntCapacitor.getOutput().getPhase() == 3) {
-                                    binding.cChkBox.setChecked(true);
-                                    binding.aChkBox.setChecked(false);
-                                    binding.bChkBox.setChecked(false);
-                                    binding.fxAPhase.setChecked(false);
-                                    binding.fxBPhase.setChecked(false);
-                                    binding.fxCPhase.setChecked(true);
-                                    binding.switchedAPhase.setChecked(false);
-                                    binding.switchedBPhase.setChecked(false);
-                                    binding.switchedCPhase.setChecked(true);
-                                }
+                            // Phase: 1=A, 2=B, 3=C, 4=AB, 5=AC, 6=BC, 7=ABC
+                            boolean phaseA = false;
+                            boolean phaseB = false;
+                            boolean phaseC = false;
+                            if (output.getPhase() != null) {
+                                int phase = output.getPhase();
+                                phaseA = phase == 7 || phase == 1 || phase == 4 || phase == 5;
+                                phaseB = phase == 7 || phase == 2 || phase == 4 || phase == 6;
+                                phaseC = phase == 7 || phase == 3 || phase == 5 || phase == 6;
+                            }
+                            binding.aChkBox.setChecked(phaseA);
+                            binding.bChkBox.setChecked(phaseB);
+                            binding.cChkBox.setChecked(phaseC);
+                            binding.fxAPhase.setChecked(phaseA);
+                            binding.fxBPhase.setChecked(phaseB);
+                            binding.fxCPhase.setChecked(phaseC);
+                            binding.switchedAPhase.setChecked(phaseA);
+                            binding.switchedBPhase.setChecked(phaseB);
+                            binding.switchedCPhase.setChecked(phaseC);
+
+                            if (output.getZoneId() != null) {
+                                binding.zoneTv.setText(output.getZoneId());
                             }
 
-                            if (shuntCapacitor.getOutput().getZoneId() != null) {
-                                binding.zoneTv.setText(shuntCapacitor.getOutput().getZoneId());
+                            if (output.getEquipmentId() != null && !output.getEquipmentId().isEmpty() && !output.getEquipmentId().equals("null")) {
+                                currentLineId = output.getEquipmentId();
+                                binding.shuntTyeTv.setText(output.getEquipmentId(), false);
                             }
 
-                            if (!shuntCapacitor.getOutput().getEquipmentId().isEmpty() && !shuntCapacitor.getOutput().getEquipmentId().equals("null") && shuntCapacitor.getOutput().getEquipmentId() != null) {
-                                binding.shuntTyeTv.setText(shuntCapacitor.getOutput().getEquipmentId());
+                            if (output.getDeviceNumber() != null && !output.getDeviceNumber().isEmpty() && !output.getDeviceNumber().equals("null")) {
+                                binding.shuntNumberTv.setText(output.getDeviceNumber());
                             }
 
-                            if (!shuntCapacitor.getOutput().getDeviceNumber().isEmpty() && !shuntCapacitor.getOutput().getDeviceNumber().equals("null") && shuntCapacitor.getOutput().getDeviceNumber() != null) {
-                                binding.shuntNumberTv.setText(shuntCapacitor.getOutput().getDeviceNumber());
-                            }
-
-                            if (shuntCapacitor.getOutput().getStatus() != null) {
-                                if (shuntCapacitor.getOutput().getStatus() == 0) {
-                                    binding.shuntStatusTv.setText("Connected");
-                                } else if (shuntCapacitor.getOutput().getStatus() == 1) {
-                                    binding.shuntStatusTv.setText("DisConnected");
+                            if (output.getStatus() != null) {
+                                if (output.getStatus() == 0) {
+                                    binding.shuntStatusTv.setText("Connected", false);
+                                } else if (output.getStatus() == 1) {
+                                    binding.shuntStatusTv.setText("Disconnected", false);
                                 } else {
-                                    binding.shuntStatusTv.setText("By Passed");
+                                    binding.shuntStatusTv.setText(String.valueOf(output.getStatus()), false);
                                 }
+                            } else if (output.getConnectionStatus() != null && !output.getConnectionStatus().isEmpty()) {
+                                binding.shuntStatusTv.setText(output.getConnectionStatus(), false);
                             }
 
-                            if (shuntCapacitor.getOutput().getLocation() != null) {
-                                if (shuntCapacitor.getOutput().getLocation() == 1) {
-                                    binding.shuntLengthTv.setText("At From Node");
-                                } else if (shuntCapacitor.getOutput().getLocation() == 2) {
-                                    binding.shuntLengthTv.setText("At To Node");
-                                } else if (shuntCapacitor.getOutput().getLocation() == 0) {
-                                    binding.shuntLengthTv.setText("At To Middle");
+                            if (output.getLocation() != null) {
+                                if (output.getLocation() == 1) {
+                                    binding.shuntLengthTv.setText("At From Node", false);
+                                } else if (output.getLocation() == 2) {
+                                    binding.shuntLengthTv.setText("At To Node", false);
+                                } else if (output.getLocation() == 0) {
+                                    binding.shuntLengthTv.setText("At Middle Node", false);
                                 } else {
-                                    binding.shuntLengthTv.setText("At Middle Node");
+                                    binding.shuntLengthTv.setText(" ", false);
                                 }
                             }
 
-                            if (shuntCapacitor.getOutput().getKvln() != null) {
-                                binding.shuntRatedVoltageTv.setText(shuntCapacitor.getOutput().getKvln() + " " + "KVLN");
+                            if (output.getKvln() != null) {
+                                binding.shuntRatedVoltageTv.setText(String.valueOf(output.getKvln()));
                             }
 
-                            if (shuntCapacitor.getOutput().getInterruptingRating() != null) {
-                                binding.shuntInterruptingRatingTv.setText(shuntCapacitor.getOutput().getInterruptingRating() + " " + "A");
+                            if (output.getInterruptingRating() != null) {
+                                binding.shuntInterruptingRatingTv.setText(String.valueOf(output.getInterruptingRating()));
+                            } else if (output.getInterruptingRatingY() != null) {
+                                binding.shuntInterruptingRatingTv.setText(String.valueOf(output.getInterruptingRatingY()));
                             }
 
-                            if (shuntCapacitor.getOutput().getRatedKVAR() != null) {
-                                binding.shuntRatedPowerTv.setText(shuntCapacitor.getOutput().getRatedKVAR() + " " + "Kvar");
-                                binding.switchRatedPowerTv.setText(shuntCapacitor.getOutput().getRatedKVAR() + " " + "Kvar");
+                            if (output.getPhaseType() != null && !output.getPhaseType().isEmpty()) {
+                                binding.shuntPhaseType.setText(output.getPhaseType());
                             }
 
-                            if (shuntCapacitor.getOutput().getLossesKW() != null) {
-                                binding.shuntLossesTv.setText(shuntCapacitor.getOutput().getLossesKW() + " " + "Kw");
-                                binding.switchLossesTv.setText(shuntCapacitor.getOutput().getLossesKW() + " " + "Kw");
+                            if (output.getByPhase() != null) {
+                                binding.shuntByPhaseChk.setChecked(output.getByPhase().equals("1"));
                             }
 
-                            if (!shuntCapacitor.getOutput().getFromNodeId().isEmpty() && !shuntCapacitor.getOutput().getFromNodeId().equals("null") && shuntCapacitor.getOutput().getFromNodeId() != null) {
-                                binding.idFromNodesTv.setText(shuntCapacitor.getOutput().getFromNodeId());
+                            if (output.getRatedKVAR() != null) {
+                                binding.shuntRatedPowerTv.setText(String.valueOf(output.getRatedKVAR()));
+                                binding.switchRatedPowerTv.setText(String.valueOf(output.getRatedKVAR()));
                             }
 
-                            if (!shuntCapacitor.getOutput().getToNodeId().isEmpty() && !shuntCapacitor.getOutput().getToNodeId().equals("null") && shuntCapacitor.getOutput().getToNodeId() != null) {
-                                binding.idToNodeTv.setText(shuntCapacitor.getOutput().getToNodeId());
+                            if (output.getKvara() != null) {
+                                binding.shuntKvarA.setText(String.valueOf(output.getKvara()));
                             }
 
-                            if (!shuntCapacitor.getOutput().getToNodeId().equals("null") || !shuntCapacitor.getOutput().getFromNodeId().equals("null")) {
-                                binding.corTypeChk.setChecked(true);
-                            } else {
-                                binding.corTypeChk.setChecked(false);
+                            if (output.getKvarb() != null) {
+                                binding.shuntKvarB.setText(String.valueOf(output.getKvarb()));
+                            }
+
+                            if (output.getKvarc() != null) {
+                                binding.shuntKvarC.setText(String.valueOf(output.getKvarc()));
+                            }
+
+                            if (output.getLossesKW() != null) {
+                                binding.shuntLossesTv.setText(String.valueOf(output.getLossesKW()));
+                                binding.switchLossesTv.setText(String.valueOf(output.getLossesKW()));
+                            }
+
+                            if (output.getVoltageOverride() != null) {
+                                binding.shuntVoltageOverrideChk.setChecked(output.getVoltageOverride().equals("1"));
+                            }
+
+                            if (output.getVoltageOverrideOn() != null) {
+                                binding.shuntVoltageOverrideOn.setText(String.valueOf(output.getVoltageOverrideOn()));
+                            }
+
+                            if (output.getVoltageOverrideOff() != null) {
+                                binding.shuntVoltageOverrideOff.setText(String.valueOf(output.getVoltageOverrideOff()));
+                            }
+
+                            if (output.getVoltageOverrideDeadband() != null) {
+                                binding.shuntVoltageOverrideDeadband.setText(String.valueOf(output.getVoltageOverrideDeadband()));
+                            }
+
+                            boolean hasFromNode = output.getFromNodeId() != null
+                                    && !output.getFromNodeId().isEmpty()
+                                    && !output.getFromNodeId().equals("null");
+                            boolean hasToNode = output.getToNodeId() != null
+                                    && !output.getToNodeId().isEmpty()
+                                    && !output.getToNodeId().equals("null");
+
+                            if (hasFromNode) {
+                                binding.idFromNodesTv.setText(output.getFromNodeId());
+                            }
+                            if (hasToNode) {
+                                binding.idToNodeTv.setText(output.getToNodeId());
+                            }
+                            binding.corTypeChk.setChecked(hasFromNode || hasToNode);
+
+                            if (output.getFromx() != null) {
+                                binding.xFromNodesTv.setText(String.valueOf(output.getFromx()));
+                            }
+                            if (output.getFromy() != null) {
+                                binding.yFromNodesTv.setText(String.valueOf(output.getFromy()));
+                            }
+                            if (output.getTox() != null) {
+                                binding.xToNodeTv.setText(String.valueOf(output.getTox()));
+                            }
+                            if (output.getToy() != null) {
+                                binding.yToNodesTv.setText(String.valueOf(output.getToy()));
                             }
                         }
                     } catch (Exception e) {
                         e.printStackTrace();
+                    }
+                    if (!readOnly && (prefManager.getEditMode().equalsIgnoreCase("SXST") || prefManager.getEditMode().equalsIgnoreCase("NSC_SXST"))) {
+                        getEquipment();
                     }
                 } else {
                     @SuppressLint("InflateParams")
@@ -949,4 +1056,298 @@ public class ShuntCapacitorDialog extends Dialog {
         });
     }
 
+
+    private void getEquipment() {
+        JsonObject jsonObject = new JsonObject();
+        jsonObject.addProperty("NetworkId", networkId);
+        jsonObject.addProperty("Type", "Voltage");
+        jsonObject.addProperty("Subtype", "Shuntcapacitor");
+        jsonObject.addProperty("UserType", prefManager.getUserType());
+        jsonObject.addProperty("Voltage", voltage != null ? voltage.trim() : "");
+        if (prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
+            jsonObject.addProperty("application_id", prefManager.getApplicationID());
+            jsonObject.addProperty("filename", prefManager.getFileName());
+        } else {
+            jsonObject.addProperty("CYMDBNET", prefManager.getDBName());
+        }
+        ApiInterface apiInterface = RetrofitClient.getClient(mainContext).create(ApiInterface.class);
+        Call<EquipmentModel> call = apiInterface.getSXSTEquipment(jsonObject);
+        call.enqueue(new Callback<EquipmentModel>() {
+            @SuppressLint("SetTextI18n")
+            @Override
+            public void onResponse(@NonNull Call<EquipmentModel> call, @NonNull Response<EquipmentModel> response) {
+                if (response.code() == 200) {
+                    try {
+                        EquipmentModel equipmentModel = response.body();
+                        if (equipmentModel == null) {
+                            capacitorIdList = currentLineId != null ? new String[]{currentLineId} : new String[0];
+                            ArrayAdapter<String> idAdapter = new ArrayAdapter<>(mainContext, R.layout.custom_spinner, capacitorIdList);
+                            idAdapter.setDropDownViewResource(R.layout.custom_spinner);
+                            binding.shuntTyeTv.setAdapter(idAdapter);
+                            return;
+                        }
+                        java.util.List<String> equipmentId = null;
+                        if (equipmentModel.getEquipmentId() != null && !equipmentModel.getEquipmentId().isEmpty()) {
+                            equipmentId = equipmentModel.getEquipmentId();
+                        } else if (equipmentModel.getAllEquipmentId() != null && equipmentModel.getAllEquipmentId().getEquipmentId() != null && !equipmentModel.getAllEquipmentId().getEquipmentId().isEmpty()) {
+                            equipmentId = equipmentModel.getAllEquipmentId().getEquipmentId();
+                        }
+
+                        if (equipmentId != null && !equipmentId.isEmpty()) {
+                            capacitorIdList = equipmentId.toArray(new String[0]);
+                            if (currentLineId != null && !currentLineId.equals("Undefined") && !java.util.Arrays.asList(capacitorIdList).contains(currentLineId)) {
+                                String[] tempList = new String[capacitorIdList.length + 1];
+                                System.arraycopy(capacitorIdList, 0, tempList, 0, capacitorIdList.length);
+                                tempList[capacitorIdList.length] = currentLineId;
+                                capacitorIdList = tempList;
+                            }
+                        } else {
+                            capacitorIdList = currentLineId != null ? new String[]{currentLineId} : new String[0];
+                        }
+                        ArrayAdapter<String> idAdapter = new ArrayAdapter<>(mainContext, R.layout.custom_spinner, capacitorIdList);
+                        idAdapter.setDropDownViewResource(R.layout.custom_spinner);
+                        binding.shuntTyeTv.setAdapter(idAdapter);
+                        if (capacitorIdList.length > 0) {
+                            binding.shuntTyeTv.setText(currentLineId != null ? currentLineId : "Undefined", false);
+                        } else {
+                            binding.shuntTyeTv.setText("", false);
+                        }
+                        idAdapter.notifyDataSetChanged();
+                    } catch (Exception e) {
+                        capacitorIdList = currentLineId != null ? new String[]{currentLineId} : new String[0];
+                        ArrayAdapter<String> idAdapter = new ArrayAdapter<>(mainContext, R.layout.custom_spinner, capacitorIdList);
+                        idAdapter.setDropDownViewResource(R.layout.custom_spinner);
+                        binding.shuntTyeTv.setAdapter(idAdapter);
+                        idAdapter.notifyDataSetChanged();
+                    }
+                } else {
+                    capacitorIdList = currentLineId != null ? new String[]{currentLineId} : new String[0];
+                    ArrayAdapter<String> idAdapter = new ArrayAdapter<>(mainContext, R.layout.custom_spinner, capacitorIdList);
+                    idAdapter.setDropDownViewResource(R.layout.custom_spinner);
+                    binding.shuntTyeTv.setAdapter(idAdapter);
+                }
+            }
+
+            @Override
+            public void onFailure(@NonNull Call<EquipmentModel> call, @NonNull Throwable t) {
+                capacitorIdList = currentLineId != null ? new String[]{currentLineId} : new String[0];
+                ArrayAdapter<String> idAdapter = new ArrayAdapter<>(mainContext, R.layout.custom_spinner, capacitorIdList);
+                idAdapter.setDropDownViewResource(R.layout.custom_spinner);
+                binding.shuntTyeTv.setAdapter(idAdapter);
+                idAdapter.notifyDataSetChanged();
+            }
+        });
+    }
+
+    private void checkDetails() {
+        boolean isCancel = false;
+        View focusView = null;
+
+        if (binding.shuntNumberTv.getText().toString().trim().isEmpty()) {
+            binding.shuntNumberTv.setError("Device Number cannot be empty!");
+            focusView = binding.shuntNumberTv;
+            isCancel = true;
+        }
+
+        if (binding.sectionTv.getText().toString().trim().isEmpty()) {
+            binding.sectionTv.setError("Section ID cannot be empty!");
+            focusView = binding.sectionTv;
+            isCancel = true;
+        }
+
+        String status = "";
+        if (binding.shuntStatusTv.getText().toString().trim().isEmpty()) {
+            binding.shuntStatusTv.setError("Please select a status!");
+            focusView = binding.shuntStatusTv;
+            isCancel = true;
+        } else {
+            status = binding.shuntStatusTv.getText().toString().trim();
+            ArrayAdapter<?> statusAdapter = (ArrayAdapter<?>) binding.shuntStatusTv.getAdapter();
+            boolean isValidStatus = false;
+            for (int i = 0; i < statusAdapter.getCount(); i++) {
+                if (status.equals(statusAdapter.getItem(i).toString())) {
+                    isValidStatus = true;
+                    break;
+                }
+            }
+            if (!isValidStatus) {
+                binding.shuntStatusTv.setError("Invalid status selected!");
+                focusView = binding.shuntStatusTv;
+                isCancel = true;
+            }
+        }
+
+        String id = "";
+        if (binding.shuntTyeTv.getText().toString().trim().isEmpty()) {
+            binding.shuntTyeTv.setError("Please select an ID!");
+            focusView = binding.shuntTyeTv;
+            isCancel = true;
+        } else {
+            id = binding.shuntTyeTv.getText().toString().trim();
+            ArrayAdapter<?> idAdapter = (ArrayAdapter<?>) binding.shuntTyeTv.getAdapter();
+            boolean isValidId = false;
+            if (idAdapter != null) {
+                for (int i = 0; i < idAdapter.getCount(); i++) {
+                    if (id.equals(idAdapter.getItem(i).toString())) {
+                        isValidId = true;
+                        break;
+                    }
+                }
+            }
+            if (!isValidId) {
+                binding.shuntTyeTv.setError("Invalid ID selected!");
+                focusView = binding.shuntTyeTv;
+                isCancel = true;
+            }
+        }
+
+        if (isCancel) {
+            focusView.requestFocus();
+        } else {
+            String deviceNumber = binding.shuntNumberTv.getText().toString().trim();
+            String statusCode = status.equals("Connected") ? "0" : "1";
+            String deviceType = this.deviceType;
+
+            if (networkId == null) {
+                Toast.makeText(mainContext, "Network ID is missing.", Toast.LENGTH_SHORT).show();
+                return;
+            }
+
+            final String finalId = id;
+            if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(mainContext)) {
+                updateDevice(networkId, deviceType, deviceNumber, finalId, statusCode);
+            } else {
+                final Dialog dialog = new Dialog(mainContext);
+                dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
+                dialog.setContentView(R.layout.no_internet_dialog);
+                Objects.requireNonNull(dialog.getWindow()).setBackgroundDrawable(mainContext.getDrawable(R.drawable.pop_background));
+                LottieAnimationView lottieAnimationView = dialog.findViewById(R.id.animation_view);
+                Button retryBtn = dialog.findViewById(R.id.btnDialog);
+                lottieAnimationView.playAnimation();
+                retryBtn.setOnClickListener(view -> {
+                    if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(mainContext)) {
+                        updateDevice(networkId, deviceType, deviceNumber, finalId, statusCode);
+                        dialog.dismiss();
+                    }
+                });
+                dialog.setCanceledOnTouchOutside(false);
+                dialog.setCancelable(false);
+                dialog.show();
+            }
+        }
+    }
+
+    private void updateDevice(String networkId, String deviceType, String deviceNumber, String id, String status) {
+        binding.shuntCapacitorInfoLayout.setVisibility(View.GONE);
+        binding.editBreakerLayout.setVisibility(View.GONE);
+        binding.shimmerView.setVisibility(View.VISIBLE);
+        binding.shimmerView.startShimmer();
+        JsonObject deviceObject = new JsonObject();
+        deviceObject.addProperty("NetworkId", networkId);
+        deviceObject.addProperty("DeviceType", deviceType);
+        deviceObject.addProperty("DeviceNumber", deviceNumber);
+        deviceObject.addProperty("ID", id);
+        deviceObject.addProperty("Status", status);
+        JsonArray dataArray = new JsonArray();
+        dataArray.add(deviceObject);
+        JsonObject obj = new JsonObject();
+        obj.add("Data", dataArray);
+
+        if (prefManager.getEditMode().equalsIgnoreCase("SXST")) {
+            obj.addProperty("id", prefManager.getApplicationID());
+        } else if (prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
+            obj.addProperty("application_id", prefManager.getApplicationID());
+            obj.addProperty("filename", prefManager.getFileName());
+        }
+
+        ApiInterface apiInterface = RetrofitClient.getClient(mainContext).create(ApiInterface.class);
+        Call<UpdateDeviceModel> call = apiInterface.getSXSTDeviceUpdate(obj);
+        call.enqueue(new Callback<UpdateDeviceModel>() {
+            @SuppressLint("SetTextI18n")
+            @Override
+            public void onResponse(@NonNull Call<UpdateDeviceModel> call, @NonNull Response<UpdateDeviceModel> response) {
+                if (response.code() == 200) {
+                    sendLocationUpdate(apiInterface);
+                } else {
+                    binding.shimmerView.stopShimmer();
+                    binding.shimmerView.setVisibility(View.GONE);
+                    binding.shuntCapacitorInfoLayout.setVisibility(View.VISIBLE);
+                    binding.editBreakerLayout.setVisibility(View.VISIBLE);
+                    Snackbar.make(findViewById(android.R.id.content), response.message() + " - " + response.code(), Snackbar.LENGTH_SHORT).show();
+                }
+            }
+
+            @Override
+            public void onFailure(@NonNull Call<UpdateDeviceModel> call, @NonNull Throwable t) {
+                binding.shimmerView.stopShimmer();
+                binding.shimmerView.setVisibility(View.GONE);
+                binding.shuntCapacitorInfoLayout.setVisibility(View.VISIBLE);
+                binding.editBreakerLayout.setVisibility(View.VISIBLE);
+                Snackbar.make(findViewById(android.R.id.content), t.getMessage() != null ? t.getMessage() : "Request failed", Snackbar.LENGTH_SHORT).show();
+            }
+        });
+    }
+
+    private void sendLocationUpdate(ApiInterface apiInterface) {
+        JsonObject locationObj = new JsonObject();
+        if (prefManager.getEditMode().equalsIgnoreCase("SXST")) {
+            locationObj.addProperty("id", prefManager.getApplicationID());
+        } else if (prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
+            locationObj.addProperty("application_id", prefManager.getApplicationID());
+            locationObj.addProperty("filename", prefManager.getFileName());
+        }
+
+        JsonObject sectionObj = new JsonObject();
+        sectionObj.addProperty("SectionId", binding.sectionTv.getText().toString().trim());
+        sectionObj.addProperty("NetworkId", networkId);
+
+        String selectedLocation = binding.shuntLengthTv.getText().toString().trim();
+        String locationVal;
+        if (selectedLocation.contains("From")) {
+            locationVal = "1";
+        } else if (selectedLocation.contains("To")) {
+            locationVal = "2";
+        } else {
+            locationVal = "0";
+        }
+
+        JsonObject devObj = new JsonObject();
+        devObj.addProperty("DeviceNumber", deviceNumber);
+        devObj.addProperty("DeviceType", deviceType);
+        devObj.addProperty("Location", locationVal);
+
+        JsonArray deviceArray = new JsonArray();
+        deviceArray.add(devObj);
+
+        JsonObject dataItem = new JsonObject();
+        dataItem.add("Section", sectionObj);
+        dataItem.add("Device", deviceArray);
+
+        JsonArray dataArray = new JsonArray();
+        dataArray.add(dataItem);
+
+        locationObj.add("Data", dataArray);
+
+        Call<JsonObject> locCall = apiInterface.getNetworkData("SXST/ssxt_NewConnectionData/", locationObj);
+        locCall.enqueue(new Callback<JsonObject>() {
+            @Override
+            public void onResponse(@NonNull Call<JsonObject> call, @NonNull Response<JsonObject> response) {
+                binding.shimmerView.stopShimmer();
+                binding.shimmerView.setVisibility(View.GONE);
+                binding.shuntCapacitorInfoLayout.setVisibility(View.VISIBLE);
+                Snackbar snack = Snackbar.make(findViewById(android.R.id.content), "Location updated successfully", Snackbar.LENGTH_LONG);
+                snack.show();
+                dismiss();
+            }
+
+            @Override
+            public void onFailure(@NonNull Call<JsonObject> call, @NonNull Throwable t) {
+                binding.shimmerView.stopShimmer();
+                binding.shimmerView.setVisibility(View.GONE);
+                binding.shuntCapacitorInfoLayout.setVisibility(View.VISIBLE);
+                Snackbar.make(findViewById(android.R.id.content), "Location update failed: " + (t.getMessage() != null ? t.getMessage() : "Request failed"), Snackbar.LENGTH_SHORT).show();
+                dismiss();
+            }
+        });
+    }
 }

@@ -73,6 +73,13 @@ public class SectionDeviceDialog extends Dialog {
     private final JsonObject transformerObject = new JsonObject();
     private final JsonObject fuseObject = new JsonObject();
     private final JsonObject switchObject = new JsonObject();
+    private final JsonObject busObject = new JsonObject();
+    private final JsonObject sectionalizerObject = new JsonObject();
+    private final JsonObject photovoltaicObject = new JsonObject();
+    private final JsonObject batteryObject = new JsonObject();
+    private final JsonObject windObject = new JsonObject();
+    private final JsonObject reactorObject = new JsonObject();
+    private final JsonObject reclosureObject = new JsonObject();
     private final JsonObject breakerObject = new JsonObject();
     private final JsonObject capacitorObject = new JsonObject();
     private final JsonObject spotLoadObject = new JsonObject();
@@ -84,8 +91,9 @@ public class SectionDeviceDialog extends Dialog {
     private final String equipVoltage;
     private boolean isThreePhase;
     private boolean isByPhase;
+    private final String Mode;
 
-    public SectionDeviceDialog(@NonNull Context context, List<GeoPoint> newSectionGeoPointList, String networkId, String nodeId, String applicationId, String nodeIdX, String nodeIdY, String equipVoltage) {
+    public SectionDeviceDialog(@NonNull Context context, List<GeoPoint> newSectionGeoPointList, String networkId, String nodeId, String applicationId, String nodeIdX, String nodeIdY, String equipVoltage, String Mode) {
         super(context);
         this.mainContext = context;
         this.newSectionGeoPointList = newSectionGeoPointList;
@@ -95,6 +103,7 @@ public class SectionDeviceDialog extends Dialog {
         this.nodeIdX = nodeIdX;
         this.nodeIdY = nodeIdY;
         this.equipVoltage = equipVoltage;
+        this.Mode = Mode;
     }
 
     private String getToNodeId() {
@@ -117,6 +126,7 @@ public class SectionDeviceDialog extends Dialog {
 
         addDevice = (AddDevice) mainContext;
         prefManager = new PrefManager(mainContext);
+        Args.clearNSCSelectedStructures();
         Args.getNSCSelectedType().observe((LifecycleOwner) mainContext, new Observer<String>() {
             @Override
             public void onChanged(String selectedType) {
@@ -168,6 +178,20 @@ public class SectionDeviceDialog extends Dialog {
                     Args.setNSCIsFuseValidate(true);
                 } else if (Objects.equals(adapter.getPageTitle(i), "Switch")) {
                     Args.setNSCIsSwitchValidate(true);
+                } else if (Objects.equals(adapter.getPageTitle(i), "Bus")) {
+                    Args.setNSCIsBusValidate(true);
+                } else if (Objects.equals(adapter.getPageTitle(i), "Sectionalizer")) {
+                    Args.setNSCIsSectionalizerValidate(true);
+                } else if (Objects.equals(adapter.getPageTitle(i), "Photovoltaic")) {
+                    Args.setNSCIsPhotovoltaicValidate(true);
+                } else if (Objects.equals(adapter.getPageTitle(i), "Battery")) {
+                    Args.setNSCIsBatteryValidate(true);
+                } else if (Objects.equals(adapter.getPageTitle(i), "Wind")) {
+                    Args.setNSCIsWindValidate(true);
+                } else if (Objects.equals(adapter.getPageTitle(i), "Reactor")) {
+                    Args.setNSCIsReactorValidate(true);
+                } else if (Objects.equals(adapter.getPageTitle(i), "Reclosure")) {
+                    Args.setNSCIsReclosureValidate(true);
                 } else if (Objects.equals(adapter.getPageTitle(i), "Breaker")) {
                     Args.setISBreakerValidate(true);
                 } else if (Objects.equals(adapter.getPageTitle(i), "Capacitor")) {
@@ -268,26 +292,55 @@ public class SectionDeviceDialog extends Dialog {
             popupMenu.setForceShowIcon(true);
 
             boolean isAugmentationFlow = prefManager.getIsAugmentationSXST();
+            boolean isEditMode = "LoadEdit".equalsIgnoreCase(Mode);
             boolean beforeLoad = Args.getLoadFlowBeforeValidate().getValue() != null && Args.getLoadFlowBeforeValidate().getValue();
             MenuItem dt = popupMenu.getMenu().findItem(R.id.transformer_menu);
             if (dt != null) {
-                dt.setVisible(isAugmentationFlow || !beforeLoad);
+                dt.setVisible(isAugmentationFlow || isEditMode || !beforeLoad);
             }
             MenuItem sw = popupMenu.getMenu().findItem(R.id.switching_protective_device_menu);
             if (sw != null) {
-                sw.setVisible(isAugmentationFlow || !beforeLoad);
+                sw.setVisible(isAugmentationFlow || isEditMode || !beforeLoad);
             }
             MenuItem breakerMenuItem = popupMenu.getMenu().findItem(R.id.breaker_menu);
             if (breakerMenuItem != null) {
-                breakerMenuItem.setVisible(isAugmentationFlow || !beforeLoad);
+                breakerMenuItem.setVisible(isAugmentationFlow || isEditMode || !beforeLoad);
             }
             MenuItem shuntCapacitorMenuItem = popupMenu.getMenu().findItem(R.id.shunt_capacitor_menu);
             if (shuntCapacitorMenuItem != null) {
-                shuntCapacitorMenuItem.setVisible(isAugmentationFlow || !beforeLoad);
+                shuntCapacitorMenuItem.setVisible(isAugmentationFlow || isEditMode || !beforeLoad);
+            }
+            MenuItem busMenuItem = popupMenu.getMenu().findItem(R.id.bus_menu);
+            if (busMenuItem != null) {
+                busMenuItem.setVisible(isAugmentationFlow || isEditMode || !beforeLoad);
+            }
+            MenuItem sectionalizerMenuItem = popupMenu.getMenu().findItem(R.id.sectionalizer_menu);
+            if (sectionalizerMenuItem != null) {
+                sectionalizerMenuItem.setVisible(isAugmentationFlow || isEditMode || !beforeLoad);
+            }
+            MenuItem photovoltaicMenuItem = popupMenu.getMenu().findItem(R.id.photovoltaic_menu);
+            if (photovoltaicMenuItem != null) {
+                photovoltaicMenuItem.setVisible(isAugmentationFlow || isEditMode || !beforeLoad);
+            }
+            MenuItem batteryMenuItem = popupMenu.getMenu().findItem(R.id.battery_menu);
+            if (batteryMenuItem != null) {
+                batteryMenuItem.setVisible(isAugmentationFlow || isEditMode || !beforeLoad);
+            }
+            MenuItem windMenuItem = popupMenu.getMenu().findItem(R.id.wind_menu);
+            if (windMenuItem != null) {
+                windMenuItem.setVisible(isAugmentationFlow || isEditMode || !beforeLoad);
+            }
+            MenuItem reactorMenuItem = popupMenu.getMenu().findItem(R.id.reactor_menu);
+            if (reactorMenuItem != null) {
+                reactorMenuItem.setVisible(isAugmentationFlow || isEditMode || !beforeLoad);
+            }
+            MenuItem reclosureMenuItem = popupMenu.getMenu().findItem(R.id.reclosure_menu);
+            if (reclosureMenuItem != null) {
+                reclosureMenuItem.setVisible(isAugmentationFlow || isEditMode || !beforeLoad);
             }
             MenuItem load = popupMenu.getMenu().findItem(R.id.spotLoad_menu);
             if (load != null) {
-                load.setVisible(isAugmentationFlow || beforeLoad);
+                load.setVisible(isAugmentationFlow || isEditMode || beforeLoad);
             }
 
             if (!adapter.getTitleList().contains("Section") && adapter.getItemCount() == 1) {
@@ -374,6 +427,181 @@ public class SectionDeviceDialog extends Dialog {
                                     viewPager.requestLayout();
                                     adapter.notifyDataSetChanged();
                                     Args.setNSCIsSwitchValidate(true);
+                                }
+                            }
+                            return true;
+
+                        case R.id.bus_menu:
+                            if (adapter.getTitleList().contains("Section")) {
+                                if (adapter.getItemCount() < 2 && !Objects.equals(adapter.getPageTitle(tabPosition), "Bus")) {
+                                    menuItem.setChecked(!menuItem.isChecked());
+                                    BusFragment busNSCFragment = new BusFragment(networkId, applicationId, equipVoltage != null ? equipVoltage : "");
+                                    adapter.addFragment(busNSCFragment, "Bus");
+                                    binding.viewPager.setAdapter(adapter);
+                                    viewPager.requestLayout();
+                                    adapter.notifyDataSetChanged();
+                                    Args.setNSCIsBusValidate(true);
+
+                                }
+                            } else {
+                                if (adapter.getItemCount() < 2) {
+                                    menuItem.setChecked(!menuItem.isChecked());
+                                    BusFragment busNSCFragment = new BusFragment(networkId, applicationId, equipVoltage != null ? equipVoltage : "");
+                                    adapter.addFragment(busNSCFragment, "Bus");
+                                    binding.viewPager.setAdapter(adapter);
+                                    viewPager.requestLayout();
+                                    adapter.notifyDataSetChanged();
+                                    Args.setNSCIsBusValidate(true);
+                                }
+                            }
+                            return true;
+
+                        case R.id.sectionalizer_menu:
+                            if (adapter.getTitleList().contains("Section")) {
+                                if (adapter.getItemCount() < 2 && !Objects.equals(adapter.getPageTitle(tabPosition), "Sectionalizer")) {
+                                    menuItem.setChecked(!menuItem.isChecked());
+                                    SectionalizerFragment sectionalizerNSCFragment = new SectionalizerFragment(networkId, applicationId, equipVoltage != null ? equipVoltage : "");
+                                    adapter.addFragment(sectionalizerNSCFragment, "Sectionalizer");
+                                    binding.viewPager.setAdapter(adapter);
+                                    viewPager.requestLayout();
+                                    adapter.notifyDataSetChanged();
+                                    Args.setNSCIsSectionalizerValidate(true);
+
+                                }
+                            } else {
+                                if (adapter.getItemCount() < 2) {
+                                    menuItem.setChecked(!menuItem.isChecked());
+                                    SectionalizerFragment sectionalizerNSCFragment = new SectionalizerFragment(networkId, applicationId, equipVoltage != null ? equipVoltage : "");
+                                    adapter.addFragment(sectionalizerNSCFragment, "Sectionalizer");
+                                    binding.viewPager.setAdapter(adapter);
+                                    viewPager.requestLayout();
+                                    adapter.notifyDataSetChanged();
+                                    Args.setNSCIsSectionalizerValidate(true);
+                                }
+                            }
+                            return true;
+
+                        case R.id.photovoltaic_menu:
+                            if (adapter.getTitleList().contains("Section")) {
+                                if (adapter.getItemCount() < 2 && !Objects.equals(adapter.getPageTitle(tabPosition), "Photovoltaic")) {
+                                    menuItem.setChecked(!menuItem.isChecked());
+                                    PhotovoltaicFragment photovoltaicNSCFragment = new PhotovoltaicFragment(networkId, applicationId, equipVoltage != null ? equipVoltage : "");
+                                    adapter.addFragment(photovoltaicNSCFragment, "Photovoltaic");
+                                    binding.viewPager.setAdapter(adapter);
+                                    viewPager.requestLayout();
+                                    adapter.notifyDataSetChanged();
+                                    Args.setNSCIsPhotovoltaicValidate(true);
+
+                                }
+                            } else {
+                                if (adapter.getItemCount() < 2) {
+                                    menuItem.setChecked(!menuItem.isChecked());
+                                    PhotovoltaicFragment photovoltaicNSCFragment = new PhotovoltaicFragment(networkId, applicationId, equipVoltage != null ? equipVoltage : "");
+                                    adapter.addFragment(photovoltaicNSCFragment, "Photovoltaic");
+                                    binding.viewPager.setAdapter(adapter);
+                                    viewPager.requestLayout();
+                                    adapter.notifyDataSetChanged();
+                                    Args.setNSCIsPhotovoltaicValidate(true);
+                                }
+                            }
+                            return true;
+
+                        case R.id.battery_menu:
+                            if (adapter.getTitleList().contains("Section")) {
+                                if (adapter.getItemCount() < 2 && !Objects.equals(adapter.getPageTitle(tabPosition), "Battery")) {
+                                    menuItem.setChecked(!menuItem.isChecked());
+                                    BatteryFragment batteryNSCFragment = new BatteryFragment(networkId, applicationId, equipVoltage != null ? equipVoltage : "");
+                                    adapter.addFragment(batteryNSCFragment, "Battery");
+                                    binding.viewPager.setAdapter(adapter);
+                                    viewPager.requestLayout();
+                                    adapter.notifyDataSetChanged();
+                                    Args.setNSCIsBatteryValidate(true);
+
+                                }
+                            } else {
+                                if (adapter.getItemCount() < 2) {
+                                    menuItem.setChecked(!menuItem.isChecked());
+                                    BatteryFragment batteryNSCFragment = new BatteryFragment(networkId, applicationId, equipVoltage != null ? equipVoltage : "");
+                                    adapter.addFragment(batteryNSCFragment, "Battery");
+                                    binding.viewPager.setAdapter(adapter);
+                                    viewPager.requestLayout();
+                                    adapter.notifyDataSetChanged();
+                                    Args.setNSCIsBatteryValidate(true);
+                                }
+                            }
+                            return true;
+
+                        case R.id.wind_menu:
+                            if (adapter.getTitleList().contains("Section")) {
+                                if (adapter.getItemCount() < 2 && !Objects.equals(adapter.getPageTitle(tabPosition), "Wind")) {
+                                    menuItem.setChecked(!menuItem.isChecked());
+                                    WindFragment windNSCFragment = new WindFragment(networkId, applicationId, equipVoltage != null ? equipVoltage : "");
+                                    adapter.addFragment(windNSCFragment, "Wind");
+                                    binding.viewPager.setAdapter(adapter);
+                                    viewPager.requestLayout();
+                                    adapter.notifyDataSetChanged();
+                                    Args.setNSCIsWindValidate(true);
+
+                                }
+                            } else {
+                                if (adapter.getItemCount() < 2) {
+                                    menuItem.setChecked(!menuItem.isChecked());
+                                    WindFragment windNSCFragment = new WindFragment(networkId, applicationId, equipVoltage != null ? equipVoltage : "");
+                                    adapter.addFragment(windNSCFragment, "Wind");
+                                    binding.viewPager.setAdapter(adapter);
+                                    viewPager.requestLayout();
+                                    adapter.notifyDataSetChanged();
+                                    Args.setNSCIsWindValidate(true);
+                                }
+                            }
+                            return true;
+
+                        case R.id.reactor_menu:
+                            if (adapter.getTitleList().contains("Section")) {
+                                if (adapter.getItemCount() < 2 && !Objects.equals(adapter.getPageTitle(tabPosition), "Reactor")) {
+                                    menuItem.setChecked(!menuItem.isChecked());
+                                    ReactorFragment reactorNSCFragment = new ReactorFragment(networkId, applicationId, equipVoltage != null ? equipVoltage : "");
+                                    adapter.addFragment(reactorNSCFragment, "Reactor");
+                                    binding.viewPager.setAdapter(adapter);
+                                    viewPager.requestLayout();
+                                    adapter.notifyDataSetChanged();
+                                    Args.setNSCIsReactorValidate(true);
+
+                                }
+                            } else {
+                                if (adapter.getItemCount() < 2) {
+                                    menuItem.setChecked(!menuItem.isChecked());
+                                    ReactorFragment reactorNSCFragment = new ReactorFragment(networkId, applicationId, equipVoltage != null ? equipVoltage : "");
+                                    adapter.addFragment(reactorNSCFragment, "Reactor");
+                                    binding.viewPager.setAdapter(adapter);
+                                    viewPager.requestLayout();
+                                    adapter.notifyDataSetChanged();
+                                    Args.setNSCIsReactorValidate(true);
+                                }
+                            }
+                            return true;
+
+                        case R.id.reclosure_menu:
+                            if (adapter.getTitleList().contains("Section")) {
+                                if (adapter.getItemCount() < 2 && !Objects.equals(adapter.getPageTitle(tabPosition), "Reclosure")) {
+                                    menuItem.setChecked(!menuItem.isChecked());
+                                    ReclosureFragment reclosureNSCFragment = new ReclosureFragment(networkId, applicationId, equipVoltage != null ? equipVoltage : "");
+                                    adapter.addFragment(reclosureNSCFragment, "Reclosure");
+                                    binding.viewPager.setAdapter(adapter);
+                                    viewPager.requestLayout();
+                                    adapter.notifyDataSetChanged();
+                                    Args.setNSCIsReclosureValidate(true);
+
+                                }
+                            } else {
+                                if (adapter.getItemCount() < 2) {
+                                    menuItem.setChecked(!menuItem.isChecked());
+                                    ReclosureFragment reclosureNSCFragment = new ReclosureFragment(networkId, applicationId, equipVoltage != null ? equipVoltage : "");
+                                    adapter.addFragment(reclosureNSCFragment, "Reclosure");
+                                    binding.viewPager.setAdapter(adapter);
+                                    viewPager.requestLayout();
+                                    adapter.notifyDataSetChanged();
+                                    Args.setNSCIsReclosureValidate(true);
                                 }
                             }
                             return true;
@@ -614,6 +842,34 @@ public class SectionDeviceDialog extends Dialog {
                 Args.setIsSwitchValidate(false);
                 break;
 
+            case "Bus":
+                Args.setNSCIsBusValidate(false);
+                break;
+
+            case "Sectionalizer":
+                Args.setNSCIsSectionalizerValidate(false);
+                break;
+
+            case "Photovoltaic":
+                Args.setNSCIsPhotovoltaicValidate(false);
+                break;
+
+            case "Battery":
+                Args.setNSCIsBatteryValidate(false);
+                break;
+
+            case "Wind":
+                Args.setNSCIsWindValidate(false);
+                break;
+
+            case "Reactor":
+                Args.setNSCIsReactorValidate(false);
+                break;
+
+            case "Reclosure":
+                Args.setNSCIsReclosureValidate(false);
+                break;
+
             case "Breaker":
                 Args.setISBreakerValidate(false);
                 break;
@@ -662,8 +918,23 @@ public class SectionDeviceDialog extends Dialog {
         JsonObject jsonObject = new JsonObject();
         jsonObject.addProperty("Type", connectedPhase);
         jsonObject.addProperty("UserType", userType);
-        jsonObject.addProperty("NodeX", nodeIdX);
-        jsonObject.addProperty("NodeY", nodeIdY);
+        String nodeX = nodeIdX;
+        String nodeY = nodeIdY;
+        if (prefManager.getEditMode().equalsIgnoreCase("SXST") || prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
+            try {
+                double x = Double.parseDouble(nodeIdX);
+                double y = Double.parseDouble(nodeIdY);
+                if (Math.abs(x) <= 180 && Math.abs(y) <= 90) {
+                    UTM utmNode = UTM.latLonToUTM(y, x);
+                    nodeX = String.valueOf(utmNode.easting);
+                    nodeY = String.valueOf(utmNode.northing);
+                }
+            } catch (NumberFormatException | NullPointerException e) {
+                Log.d("Exception", String.valueOf(e.getLocalizedMessage()));
+            }
+        }
+        jsonObject.addProperty("NodeX", nodeX);
+        jsonObject.addProperty("NodeY", nodeY);
         if (prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")){
             jsonObject.addProperty("application_id", prefManager.getApplicationID());
             jsonObject.addProperty("filename", prefManager.getFileName());
@@ -784,6 +1055,48 @@ public class SectionDeviceDialog extends Dialog {
                 Log.e("SpotLoadDatabase", "Error deleting all CustomerData entries: " + e.getMessage(), e);
             }
         }).start();
+        LifecycleOwner owner = (LifecycleOwner) mainContext;
+        Args.getNSCSectionParameter().removeObservers(owner);
+        Args.getNSCTransformerParameter().removeObservers(owner);
+        Args.getNSCFuseParameter().removeObservers(owner);
+        Args.getNSCSwitchParameter().removeObservers(owner);
+        Args.getNSCBusParameter().removeObservers(owner);
+        Args.getNSCSectionalizerParameter().removeObservers(owner);
+        Args.getNSCPhotovoltaicParameter().removeObservers(owner);
+        Args.getNSCBatteryParameter().removeObservers(owner);
+        Args.getNSCWindParameter().removeObservers(owner);
+        Args.getNSCReactorParameter().removeObservers(owner);
+        Args.getNSCReclosureParameter().removeObservers(owner);
+        Args.getNSCSpotloadParameter().removeObservers(owner);
+
+        Args.setNSCSectionParameter(null);
+        Args.setNSCTransformerParameter(null);
+        Args.setNSCFuseParameter(null);
+        Args.setNSCSwitchParameter(null);
+        Args.setNSCBusParameter(null);
+        Args.setNSCSectionalizerParameter(null);
+        Args.setNSCPhotovoltaicParameter(null);
+        Args.setNSCBatteryParameter(null);
+        Args.setNSCWindParameter(null);
+        Args.setNSCReactorParameter(null);
+        Args.setNSCReclosureParameter(null);
+        Args.setNSCSpotloadParameter(null);
+
+        Args.setNSCSectionValidate(false);
+        Args.setNSCIsTransformerValidate(false);
+        Args.setNSCIsFuseValidate(false);
+        Args.setNSCIsSwitchValidate(false);
+        Args.setNSCIsBusValidate(false);
+        Args.setNSCIsSectionalizerValidate(false);
+        Args.setNSCIsPhotovoltaicValidate(false);
+        Args.setNSCIsBatteryValidate(false);
+        Args.setNSCIsWindValidate(false);
+        Args.setNSCIsReactorValidate(false);
+        Args.setNSCIsReclosureValidate(false);
+        Args.setNSCIsSpotloadValidate(false);
+        Args.setISBreakerValidate(false);
+        Args.setIsCapacitorValidate(false);
+
         super.dismiss();
         binding = null;
     }
@@ -859,6 +1172,27 @@ public class SectionDeviceDialog extends Dialog {
                 } else if (Objects.equals(adapter.getPageTitle(i), "Switch")) {
                     getSwitchData();
 
+                } else if (Objects.equals(adapter.getPageTitle(i), "Bus")) {
+                    getBusData();
+
+                } else if (Objects.equals(adapter.getPageTitle(i), "Sectionalizer")) {
+                    getSectionalizerData();
+
+                } else if (Objects.equals(adapter.getPageTitle(i), "Photovoltaic")) {
+                    getPhotovoltaicData();
+
+                } else if (Objects.equals(adapter.getPageTitle(i), "Battery")) {
+                    getBatteryData();
+
+                } else if (Objects.equals(adapter.getPageTitle(i), "Wind")) {
+                    getWindData();
+
+                } else if (Objects.equals(adapter.getPageTitle(i), "Reactor")) {
+                    getReactorData();
+
+                } else if (Objects.equals(adapter.getPageTitle(i), "Reclosure")) {
+                    getReclosureData();
+
                 } else if (Objects.equals(adapter.getPageTitle(i), "Breaker")) {
                     getBreakerData();
 
@@ -912,7 +1246,7 @@ public class SectionDeviceDialog extends Dialog {
                             sectionObject1.addProperty("Phase", phase);
                             sectionObject1.addProperty("task_name", Args.getNSCSelectedTaskName().getValue());
                             sectionObject1.addProperty("old_task", "");
-                            sectionObject1.add("Structure", new JsonArray());
+                            sectionObject1.add("Structure", Args.getNSCSelectedStructures(Args.getNSCSelectedType().getValue()));
                         }
 
                         devicesArrays.add(sectionObject1);
@@ -948,7 +1282,7 @@ public class SectionDeviceDialog extends Dialog {
                         if (prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
                             transformerObject.addProperty("task_name", Args.getNSCSelectedTaskName().getValue());
                             transformerObject.addProperty("old_task", "");
-                            transformerObject.add("Structure", new JsonArray());
+                            transformerObject.add("Structure", Args.getNSCSelectedStructures("Transformer"));
                         }
                         devicesArrays.add(transformerObject);
                         sendData();
@@ -984,7 +1318,7 @@ public class SectionDeviceDialog extends Dialog {
                         if (prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
                             fuseObject.addProperty("task_name", Args.getNSCSelectedTaskName().getValue());
                             fuseObject.addProperty("old_task", "");
-                            fuseObject.add("Structure", new JsonArray());
+                            fuseObject.add("Structure", Args.getNSCSelectedStructures("Fuse"));
                         }
                         devicesArrays.add(fuseObject);
                         sendData();
@@ -1020,9 +1354,284 @@ public class SectionDeviceDialog extends Dialog {
                         if (prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
                             switchObject.addProperty("task_name", Args.getNSCSelectedTaskName().getValue());
                             switchObject.addProperty("old_task", "");
-                            switchObject.add("Structure", new JsonArray());
+                            switchObject.add("Structure", Args.getNSCSelectedStructures("Switch"));
                         }
                         devicesArrays.add(switchObject);
+                        sendData();
+                    } else {
+                        getSectionDeviceData();
+                    }
+                } catch (Exception e) {
+                    Log.d("Exception", String.valueOf(e.getLocalizedMessage()));
+                }
+            } else {
+                if (binding != null) {
+                    Snackbar.make(binding.getRoot(), "All filed are required!", Snackbar.LENGTH_LONG).show();
+                }
+            }
+
+        });
+    }
+
+    private void getBusData() {
+        Args.getNSCBusParameter().observe((LifecycleOwner) mainContext, bundle -> {
+            if (bundle != null && bundle.getString("DeviceNumber") != null && bundle.getString("DeviceType") != null && bundle.getString("Width") != null && bundle.getString("ConnectionStatus") != null && busObject.isEmpty()) {
+                try {
+                    if (!sectionData.isEmpty()) {
+                        busObject.addProperty("DeviceNumber", bundle.getString("DeviceNumber"));
+                        busObject.addProperty("DeviceType", bundle.getString("DeviceType"));
+                        busObject.addProperty("Width", Double.parseDouble(bundle.getString("Width")));
+                        busObject.addProperty("task_type", "New");
+                        busObject.addProperty("ConnectionStatus", bundle.getString("ConnectionStatus"));
+                        busObject.addProperty("Phase", phase);
+                        if (prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
+                            busObject.addProperty("task_name", Args.getNSCSelectedTaskName().getValue());
+                            busObject.addProperty("old_task", "");
+                            busObject.add("Structure", Args.getNSCSelectedStructures("Bus"));
+                        }
+                        devicesArrays.add(busObject);
+                        sendData();
+                    } else {
+                        getSectionDeviceData();
+                    }
+                } catch (Exception e) {
+                    Log.d("Exception", String.valueOf(e.getLocalizedMessage()));
+                }
+            } else {
+                if (binding != null) {
+                    Snackbar.make(binding.getRoot(), "All filed are required!", Snackbar.LENGTH_LONG).show();
+                }
+            }
+
+        });
+    }
+
+    private void getSectionalizerData() {
+        Args.getNSCSectionalizerParameter().observe((LifecycleOwner) mainContext, bundle -> {
+            if (bundle != null && bundle.getString("DeviceNumber") != null && bundle.getString("DeviceType") != null && bundle.getString("Location") != null && bundle.getString("NormalStatus") != null && bundle.getString("ConnectionStatus") != null && bundle.getString("EquipmentID") != null && sectionalizerObject.isEmpty()) {
+                try {
+                    if (!sectionData.isEmpty()) {
+                        sectionalizerObject.addProperty("DeviceNumber", bundle.getString("DeviceNumber"));
+                        sectionalizerObject.addProperty("DeviceType", bundle.getString("DeviceType"));
+                        sectionalizerObject.addProperty("task_type", "New");
+                        sectionalizerObject.addProperty("SectionalizerId", bundle.getString("EquipmentID"));
+                        sectionalizerObject.addProperty("EquipmentId", bundle.getString("EquipmentID"));
+                        sectionalizerObject.addProperty("NormalStatus", bundle.getString("NormalStatus"));
+                        sectionalizerObject.addProperty("ConnectionStatus", bundle.getString("ConnectionStatus"));
+                        if (sectionObject1.isEmpty()) {
+                            sectionalizerObject.addProperty("Location", 0);
+                        } else {
+                            sectionalizerObject.addProperty("Location", Integer.parseInt(bundle.getString("Location")));
+                        }
+                        sectionalizerObject.addProperty("Phase", phase);
+                        if (prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
+                            sectionalizerObject.addProperty("task_name", Args.getNSCSelectedTaskName().getValue());
+                            sectionalizerObject.addProperty("old_task", "");
+                            sectionalizerObject.add("Structure", Args.getNSCSelectedStructures("Sectionalizer"));
+                        }
+                        devicesArrays.add(sectionalizerObject);
+                        sendData();
+                    } else {
+                        getSectionDeviceData();
+                    }
+                } catch (Exception e) {
+                    Log.d("Exception", String.valueOf(e.getLocalizedMessage()));
+                }
+            } else {
+                if (binding != null) {
+                    Snackbar.make(binding.getRoot(), "All filed are required!", Snackbar.LENGTH_LONG).show();
+                }
+            }
+
+        });
+    }
+
+    private void getPhotovoltaicData() {
+        Args.getNSCPhotovoltaicParameter().observe((LifecycleOwner) mainContext, bundle -> {
+            if (bundle != null && bundle.getString("DeviceNumber") != null && bundle.getString("DeviceType") != null && bundle.getString("Location") != null && bundle.getString("ConnectionStatus") != null && bundle.getString("ActiveGeneration") != null && bundle.getString("EquipmentID") != null && photovoltaicObject.isEmpty()) {
+                try {
+                    if (!sectionData.isEmpty()) {
+                        photovoltaicObject.addProperty("DeviceNumber", bundle.getString("DeviceNumber"));
+                        photovoltaicObject.addProperty("DeviceType", bundle.getString("DeviceType"));
+                        photovoltaicObject.addProperty("task_type", "New");
+                        photovoltaicObject.addProperty("PhotovoltaicId", bundle.getString("EquipmentID"));
+                        photovoltaicObject.addProperty("EquipmentId", bundle.getString("EquipmentID"));
+                        photovoltaicObject.addProperty("ConnectionStatus", bundle.getString("ConnectionStatus"));
+                        photovoltaicObject.addProperty("ActiveGeneration", Double.parseDouble(bundle.getString("ActiveGeneration")));
+                        if (sectionObject1.isEmpty()) {
+                            photovoltaicObject.addProperty("Location", 0);
+                        } else {
+                            photovoltaicObject.addProperty("Location", Integer.parseInt(bundle.getString("Location")));
+                        }
+                        photovoltaicObject.addProperty("Phase", phase);
+                        if (prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
+                            photovoltaicObject.addProperty("task_name", Args.getNSCSelectedTaskName().getValue());
+                            photovoltaicObject.addProperty("old_task", "");
+                            photovoltaicObject.add("Structure", Args.getNSCSelectedStructures("Photovoltaic"));
+                        }
+                        devicesArrays.add(photovoltaicObject);
+                        sendData();
+                    } else {
+                        getSectionDeviceData();
+                    }
+                } catch (Exception e) {
+                    Log.d("Exception", String.valueOf(e.getLocalizedMessage()));
+                }
+            } else {
+                if (binding != null) {
+                    Snackbar.make(binding.getRoot(), "All filed are required!", Snackbar.LENGTH_LONG).show();
+                }
+            }
+
+        });
+    }
+
+    private void getBatteryData() {
+        Args.getNSCBatteryParameter().observe((LifecycleOwner) mainContext, bundle -> {
+            if (bundle != null && bundle.getString("DeviceNumber") != null && bundle.getString("DeviceType") != null && bundle.getString("Location") != null && bundle.getString("ConnectionStatus") != null && bundle.getString("ActiveGeneration") != null && bundle.getString("Capacity") != null && bundle.getString("EquipmentID") != null && batteryObject.isEmpty()) {
+                try {
+                    if (!sectionData.isEmpty()) {
+                        batteryObject.addProperty("DeviceNumber", bundle.getString("DeviceNumber"));
+                        batteryObject.addProperty("DeviceType", bundle.getString("DeviceType"));
+                        batteryObject.addProperty("task_type", "New");
+                        batteryObject.addProperty("BessId", bundle.getString("EquipmentID"));
+                        batteryObject.addProperty("EquipmentId", bundle.getString("EquipmentID"));
+                        batteryObject.addProperty("ConnectionStatus", bundle.getString("ConnectionStatus"));
+                        batteryObject.addProperty("ActiveGeneration", Double.parseDouble(bundle.getString("ActiveGeneration")));
+                        batteryObject.addProperty("Capacity", Double.parseDouble(bundle.getString("Capacity")));
+                        if (sectionObject1.isEmpty()) {
+                            batteryObject.addProperty("Location", 0);
+                        } else {
+                            batteryObject.addProperty("Location", Integer.parseInt(bundle.getString("Location")));
+                        }
+                        batteryObject.addProperty("Phase", phase);
+                        if (prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
+                            batteryObject.addProperty("task_name", Args.getNSCSelectedTaskName().getValue());
+                            batteryObject.addProperty("old_task", "");
+                            batteryObject.add("Structure", Args.getNSCSelectedStructures("Battery"));
+                        }
+                        devicesArrays.add(batteryObject);
+                        sendData();
+                    } else {
+                        getSectionDeviceData();
+                    }
+                } catch (Exception e) {
+                    Log.d("Exception", String.valueOf(e.getLocalizedMessage()));
+                }
+            } else {
+                if (binding != null) {
+                    Snackbar.make(binding.getRoot(), "All filed are required!", Snackbar.LENGTH_LONG).show();
+                }
+            }
+
+        });
+    }
+
+    private void getWindData() {
+        Args.getNSCWindParameter().observe((LifecycleOwner) mainContext, bundle -> {
+            if (bundle != null && bundle.getString("DeviceNumber") != null && bundle.getString("DeviceType") != null && bundle.getString("Location") != null && bundle.getString("ConnectionStatus") != null && bundle.getString("ActiveGeneration") != null && bundle.getString("RatedCapacity") != null && bundle.getString("EquipmentID") != null && windObject.isEmpty()) {
+                try {
+                    if (!sectionData.isEmpty()) {
+                        windObject.addProperty("DeviceNumber", bundle.getString("DeviceNumber"));
+                        windObject.addProperty("DeviceType", bundle.getString("DeviceType"));
+                        windObject.addProperty("task_type", "New");
+                        windObject.addProperty("WecsId", bundle.getString("EquipmentID"));
+                        windObject.addProperty("EquipmentId", bundle.getString("EquipmentID"));
+                        windObject.addProperty("ConnectionStatus", bundle.getString("ConnectionStatus"));
+                        windObject.addProperty("ActiveGeneration", Double.parseDouble(bundle.getString("ActiveGeneration")));
+                        windObject.addProperty("RatedCapacity", Double.parseDouble(bundle.getString("RatedCapacity")));
+                        if (sectionObject1.isEmpty()) {
+                            windObject.addProperty("Location", 0);
+                        } else {
+                            windObject.addProperty("Location", Integer.parseInt(bundle.getString("Location")));
+                        }
+                        windObject.addProperty("Phase", phase);
+                        if (prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
+                            windObject.addProperty("task_name", Args.getNSCSelectedTaskName().getValue());
+                            windObject.addProperty("old_task", "");
+                            windObject.add("Structure", Args.getNSCSelectedStructures("Wind"));
+                        }
+                        devicesArrays.add(windObject);
+                        sendData();
+                    } else {
+                        getSectionDeviceData();
+                    }
+                } catch (Exception e) {
+                    Log.d("Exception", String.valueOf(e.getLocalizedMessage()));
+                }
+            } else {
+                if (binding != null) {
+                    Snackbar.make(binding.getRoot(), "All filed are required!", Snackbar.LENGTH_LONG).show();
+                }
+            }
+
+        });
+    }
+
+    private void getReactorData() {
+        Args.getNSCReactorParameter().observe((LifecycleOwner) mainContext, bundle -> {
+            if (bundle != null && bundle.getString("DeviceNumber") != null && bundle.getString("DeviceType") != null && bundle.getString("Location") != null && bundle.getString("ConnectionStatus") != null && bundle.getString("KV") != null && bundle.getString("EquipmentID") != null && reactorObject.isEmpty()) {
+                try {
+                    if (!sectionData.isEmpty()) {
+                        reactorObject.addProperty("DeviceNumber", bundle.getString("DeviceNumber"));
+                        reactorObject.addProperty("DeviceType", bundle.getString("DeviceType"));
+                        reactorObject.addProperty("task_type", "New");
+                        reactorObject.addProperty("ShuntReactorId", bundle.getString("EquipmentID"));
+                        reactorObject.addProperty("EquipmentId", bundle.getString("EquipmentID"));
+                        reactorObject.addProperty("ConnectionStatus", bundle.getString("ConnectionStatus"));
+                        if (sectionObject1.isEmpty()) {
+                            reactorObject.addProperty("Location", 0);
+                        } else {
+                            reactorObject.addProperty("Location", Integer.parseInt(bundle.getString("Location")));
+                        }
+                        reactorObject.addProperty("Phase", phase);
+                        reactorObject.addProperty("KV", Double.parseDouble(bundle.getString("KV")));
+                        if (prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
+                            reactorObject.addProperty("task_name", Args.getNSCSelectedTaskName().getValue());
+                            reactorObject.addProperty("old_task", "");
+                            reactorObject.add("Structure", Args.getNSCSelectedStructures("Reactor"));
+                        }
+                        devicesArrays.add(reactorObject);
+                        sendData();
+                    } else {
+                        getSectionDeviceData();
+                    }
+                } catch (Exception e) {
+                    Log.d("Exception", String.valueOf(e.getLocalizedMessage()));
+                }
+            } else {
+                if (binding != null) {
+                    Snackbar.make(binding.getRoot(), "All filed are required!", Snackbar.LENGTH_LONG).show();
+                }
+            }
+
+        });
+    }
+
+    private void getReclosureData() {
+        Args.getNSCReclosureParameter().observe((LifecycleOwner) mainContext, bundle -> {
+            if (bundle != null && bundle.getString("DeviceNumber") != null && bundle.getString("DeviceType") != null && bundle.getString("Location") != null && bundle.getString("NormalStatus") != null && bundle.getString("ConnectionStatus") != null && bundle.getString("EquipmentID") != null && reclosureObject.isEmpty()) {
+                try {
+                    if (!sectionData.isEmpty()) {
+                        reclosureObject.addProperty("DeviceNumber", bundle.getString("DeviceNumber"));
+                        reclosureObject.addProperty("DeviceType", bundle.getString("DeviceType"));
+                        reclosureObject.addProperty("task_type", "New");
+                        reclosureObject.addProperty("RecloserId", bundle.getString("EquipmentID"));
+                        reclosureObject.addProperty("EquipmentId", bundle.getString("EquipmentID"));
+                        reclosureObject.addProperty("NormalStatus", bundle.getString("NormalStatus"));
+                        reclosureObject.addProperty("ConnectionStatus", bundle.getString("ConnectionStatus"));
+                        if (sectionObject1.isEmpty()) {
+                            reclosureObject.addProperty("Location", 0);
+                        } else {
+                            reclosureObject.addProperty("Location", Integer.parseInt(bundle.getString("Location")));
+                        }
+                        reclosureObject.addProperty("Phase", phase);
+                        if (prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
+                            reclosureObject.addProperty("task_name", Args.getNSCSelectedTaskName().getValue());
+                            reclosureObject.addProperty("old_task", "");
+                            reclosureObject.add("Structure", Args.getNSCSelectedStructures("Reclosure"));
+                        }
+                        devicesArrays.add(reclosureObject);
                         sendData();
                     } else {
                         getSectionDeviceData();
@@ -1143,7 +1752,7 @@ public class SectionDeviceDialog extends Dialog {
                             if (prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
                                 spotLoadObject.addProperty("task_name", Args.getNSCSelectedTaskName().getValue());
                                 spotLoadObject.addProperty("old_task", "");
-                                spotLoadObject.add("Structure", new JsonArray());
+                                spotLoadObject.add("Structure", Args.getNSCSelectedStructures("SpotLoad"));
                             }
                             devicesArrays.add(spotLoadObject);
                             sendData();
@@ -1208,6 +1817,34 @@ public class SectionDeviceDialog extends Dialog {
 
                     case "Switch":
                         getSwitchData();
+                        break;
+
+                    case "Bus":
+                        getBusData();
+                        break;
+
+                    case "Sectionalizer":
+                        getSectionalizerData();
+                        break;
+
+                    case "Photovoltaic":
+                        getPhotovoltaicData();
+                        break;
+
+                    case "Battery":
+                        getBatteryData();
+                        break;
+
+                    case "Wind":
+                        getWindData();
+                        break;
+
+                    case "Reactor":
+                        getReactorData();
+                        break;
+
+                    case "Reclosure":
+                        getReclosureData();
                         break;
 
                     case "Breaker":

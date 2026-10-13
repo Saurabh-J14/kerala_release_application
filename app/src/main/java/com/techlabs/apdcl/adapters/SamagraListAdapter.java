@@ -16,6 +16,8 @@ import android.view.ViewGroup;
 import android.view.animation.Animation;
 import android.view.animation.OvershootInterpolator;
 import android.view.animation.ScaleAnimation;
+import android.widget.CheckBox;
+import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
@@ -28,15 +30,19 @@ import com.google.gson.JsonObject;
 import com.techlabs.apdcl.R;
 import com.techlabs.apdcl.Utils.ConfirmDialog;
 import com.techlabs.apdcl.Utils.PrefManager;
-import com.techlabs.apdcl.databinding.DialogStructureListBinding;
+import com.techlabs.apdcl.databinding.DialogMeasurementLabourBinding;
+import com.techlabs.apdcl.databinding.DialogMeasurementStructureBinding;
 import com.techlabs.apdcl.databinding.DialogSuccessPopupBinding;
 import com.techlabs.apdcl.databinding.DialogTaskDevicesBinding;
 import com.techlabs.apdcl.databinding.ItemDeviceRowBinding;
+import com.techlabs.apdcl.databinding.ItemMeasurementStructureRowBinding;
 import com.techlabs.apdcl.databinding.ItemScenarioListBinding;
 import com.techlabs.apdcl.databinding.ItemTaskUsageRowBinding;
 import com.techlabs.apdcl.models.DeleteSXSTModel;
 import com.techlabs.apdcl.models.sxst.FinalizeSXSTModel;
 import com.techlabs.apdcl.models.sxst.GetTaskStructureModel;
+import com.techlabs.apdcl.models.sxst.LabourListModel;
+import com.techlabs.apdcl.models.sxst.LabourMasterModel;
 import com.techlabs.apdcl.models.sxst.SaveStructureModel;
 import com.techlabs.apdcl.models.sxst.SamagraListModel;
 import com.techlabs.apdcl.models.sxst.StructureListModel;
@@ -54,7 +60,6 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 
-import androidx.recyclerview.widget.LinearLayoutManager;
 import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
@@ -243,6 +248,18 @@ public class SamagraListAdapter extends RecyclerView.Adapter<SamagraListAdapter.
                 return Color.parseColor("#1D6FD8");
         }
     }
+    private void showButtonTooltip(View anchor, String label) {
+        TextView tooltipTv = new TextView(context);
+        tooltipTv.setText(label);
+        tooltipTv.setTextColor(Color.WHITE);
+        tooltipTv.setBackgroundColor(Color.parseColor("#CC000000"));
+        tooltipTv.setPadding(24, 12, 24, 12);
+        android.widget.PopupWindow tooltipPopup = new android.widget.PopupWindow(tooltipTv, ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, false);
+        tooltipPopup.setOutsideTouchable(true);
+        tooltipPopup.showAsDropDown(anchor, 0, -anchor.getHeight() - 90, android.view.Gravity.CENTER_HORIZONTAL);
+        new Handler(Looper.getMainLooper()).postDelayed(tooltipPopup::dismiss, 500);
+    }
+
     private void setToggleState(ItemScenarioListBinding binding, boolean isOn, boolean animate) {
         binding.finalizeToggle.setBackgroundResource(isOn ? R.drawable.bg_toggle_track_on : R.drawable.bg_toggle_track_off);
         binding.finalizeToggleThumb.setBackgroundResource(isOn ? R.drawable.bg_toggle_thumb_on : R.drawable.bg_toggle_thumb_off);
@@ -301,6 +318,325 @@ public class SamagraListAdapter extends RecyclerView.Adapter<SamagraListAdapter.
                 Snackbar.make(binding.getRoot(), context.getString(R.string.error_msg), Snackbar.LENGTH_SHORT).show();
             }
         });
+    }
+
+    @SuppressLint("SetTextI18n")
+    public static void structureDialog(Context context, String taskName, String taskId, String device, String filename, List<StructureListModel.Structure> structures) {
+        DialogMeasurementStructureBinding dialogBinding = DialogMeasurementStructureBinding.inflate(LayoutInflater.from(context));
+        dialogBinding.taskNameTv.setText(taskName);
+        dialogBinding.deviceChipTv.setText("Device  " + device);
+        dialogBinding.fileNameTv.setText(filename);
+        dialogBinding.selectedCountTv.setText("0 selected");
+        dialogBinding.structureDropdownTv.setText("Select structures");
+        dialogBinding.pendingCountTv.setText("0 new structures to save");
+        dialogBinding.noStructuresTv.setVisibility(structures.isEmpty() ? View.VISIBLE : View.GONE);
+
+        dialogBinding.structureDropdownTv.setOnClickListener(v -> {
+            boolean isOpen = dialogBinding.structureDropdownContainer.getVisibility() == View.VISIBLE;
+            dialogBinding.structureDropdownContainer.setVisibility(isOpen ? View.GONE : View.VISIBLE);
+        });
+
+        List<StructureListModel.Structure> selectedStructures = new ArrayList<>();
+        List<CheckBox> structureOptions = new ArrayList<>();
+        LayoutInflater inflater = LayoutInflater.from(context);
+        for (StructureListModel.Structure structure : structures) {
+            CheckBox optionCb = new CheckBox(context);
+            optionCb.setText(structure.getStructureName());
+            optionCb.setTextColor(context.getColor(R.color.black));
+            optionCb.setTextSize(12);
+            optionCb.setOnCheckedChangeListener((buttonView, isChecked) -> {
+                LinearLayout selectedContainer = dialogBinding.selectedStructuresContainer;
+                if (isChecked) {
+                    selectedStructures.add(structure);
+                    ItemMeasurementStructureRowBinding rowBinding = ItemMeasurementStructureRowBinding.inflate(inflater, selectedContainer, false);
+                    rowBinding.structureNameTv.setText(structure.getStructureName());
+                    rowBinding.structureUomTv.setText(structure.getStructureUom() != null ? structure.getStructureUom().toUpperCase(Locale.US) : "");
+                    rowBinding.qtyEdt.setText(String.valueOf(structure.getQty()));
+                    rowBinding.qtyEdt.addTextChangedListener(new TextWatcher() {
+                        @Override
+                        public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+                        }
+
+                        @Override
+                        public void onTextChanged(CharSequence s, int start, int before, int count) {
+                        }
+
+                        @Override
+                        public void afterTextChanged(Editable s) {
+                            structure.setQty(s.toString().isEmpty() ? 0 : Integer.parseInt(s.toString()));
+                        }
+                    });
+                    rowBinding.qtyMinusBtn.setOnClickListener(x -> rowBinding.qtyEdt.setText(String.valueOf(Math.max(1, structure.getQty() - 1))));
+                    rowBinding.qtyPlusBtn.setOnClickListener(x -> rowBinding.qtyEdt.setText(String.valueOf(structure.getQty() + 1)));
+                    rowBinding.removeStructureBtn.setOnClickListener(x -> buttonView.setChecked(false));
+                    rowBinding.getRoot().setTag(structure);
+                    selectedContainer.addView(rowBinding.getRoot());
+                } else {
+                    selectedStructures.remove(structure);
+                    for (int i = 0; i < selectedContainer.getChildCount(); i++) {
+                        if (selectedContainer.getChildAt(i).getTag() == structure) {
+                            selectedContainer.removeViewAt(i);
+                            break;
+                        }
+                    }
+                }
+                for (int i = 0; i < selectedContainer.getChildCount(); i++) {
+                    ItemMeasurementStructureRowBinding.bind(selectedContainer.getChildAt(i)).structureIndexTv.setText(String.valueOf(i + 1));
+                }
+                int count = selectedStructures.size();
+                dialogBinding.selectedCountTv.setText(count + " selected");
+                dialogBinding.structureDropdownTv.setText(count == 0 ? "Select structures" : count + " structures selected");
+                dialogBinding.pendingCountTv.setText(count + " new structures to save");
+            });
+            dialogBinding.structureOptionsContainer.addView(optionCb);
+            structureOptions.add(optionCb);
+        }
+
+        dialogBinding.structureSearchEdt.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+            }
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+            }
+
+            @Override
+            public void afterTextChanged(Editable s) {
+                String query = s.toString().trim().toLowerCase(Locale.US);
+                for (CheckBox optionCb : structureOptions) {
+                    boolean matches = optionCb.getText().toString().toLowerCase(Locale.US).contains(query);
+                    optionCb.setVisibility(matches ? View.VISIBLE : View.GONE);
+                }
+            }
+        });
+
+        AlertDialog dialog = new AlertDialog.Builder(context)
+                .setView(dialogBinding.getRoot())
+                .setCancelable(true)
+                .create();
+        if (dialog.getWindow() != null) {
+            dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+        }
+        dialogBinding.backDialogIcon.setOnClickListener(v -> dialog.dismiss());
+        dialogBinding.closeDialogIcon.setOnClickListener(v -> dialog.dismiss());
+        dialogBinding.cancelStructureBtn.setOnClickListener(v -> dialog.dismiss());
+        dialogBinding.saveStructureBtn.setOnClickListener(v -> saveStructures(context, taskId, device, filename, selectedStructures, structureOptions, dialogBinding));
+        dialog.show();
+
+        loadSavedStructures(context, device, dialogBinding);
+    }
+
+    @SuppressLint("SetTextI18n")
+    public static void labourDialog(Context context, String taskName, String device, String filename, List<LabourMasterModel.Labour> labours) {
+        DialogMeasurementLabourBinding dialogBinding = DialogMeasurementLabourBinding.inflate(LayoutInflater.from(context));
+        dialogBinding.taskNameTv.setText(taskName);
+        dialogBinding.deviceChipTv.setText("Device  " + device);
+        dialogBinding.fileNameTv.setText(filename);
+        dialogBinding.selectedCountTv.setText("0 selected");
+        dialogBinding.labourDropdownTv.setText("Select labour");
+        dialogBinding.pendingCountTv.setText("0 new labour to save");
+        dialogBinding.noLabourTv.setVisibility(labours.isEmpty() ? View.VISIBLE : View.GONE);
+
+        dialogBinding.labourDropdownTv.setOnClickListener(v -> {
+            boolean isOpen = dialogBinding.labourDropdownContainer.getVisibility() == View.VISIBLE;
+            dialogBinding.labourDropdownContainer.setVisibility(isOpen ? View.GONE : View.VISIBLE);
+        });
+
+        List<LabourMasterModel.Labour> selectedLabours = new ArrayList<>();
+        List<CheckBox> labourOptions = new ArrayList<>();
+        LayoutInflater inflater = LayoutInflater.from(context);
+        for (LabourMasterModel.Labour labour : labours) {
+            CheckBox optionCb = new CheckBox(context);
+            optionCb.setText(labour.getName());
+            optionCb.setTextColor(context.getColor(R.color.black));
+            optionCb.setTextSize(12);
+            optionCb.setOnCheckedChangeListener((buttonView, isChecked) -> {
+                LinearLayout selectedContainer = dialogBinding.selectedLabourContainer;
+                if (isChecked) {
+                    selectedLabours.add(labour);
+                    ItemMeasurementStructureRowBinding rowBinding = ItemMeasurementStructureRowBinding.inflate(inflater, selectedContainer, false);
+                    rowBinding.structureNameTv.setText(labour.getName());
+                    rowBinding.structureUomTv.setText(labour.getMstUom() != null && labour.getMstUom().getUomCode() != null ? labour.getMstUom().getUomCode().toUpperCase(Locale.US) : "");
+                    rowBinding.qtyEdt.setText(String.valueOf(labour.getQty()));
+                    rowBinding.qtyEdt.addTextChangedListener(new TextWatcher() {
+                        @Override
+                        public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+                        }
+
+                        @Override
+                        public void onTextChanged(CharSequence s, int start, int before, int count) {
+                        }
+
+                        @Override
+                        public void afterTextChanged(Editable s) {
+                            labour.setQty(s.toString().isEmpty() ? 0 : Integer.parseInt(s.toString()));
+                        }
+                    });
+                    rowBinding.qtyMinusBtn.setOnClickListener(x -> rowBinding.qtyEdt.setText(String.valueOf(Math.max(1, labour.getQty() - 1))));
+                    rowBinding.qtyPlusBtn.setOnClickListener(x -> rowBinding.qtyEdt.setText(String.valueOf(labour.getQty() + 1)));
+                    rowBinding.removeStructureBtn.setOnClickListener(x -> buttonView.setChecked(false));
+                    rowBinding.getRoot().setTag(labour);
+                    selectedContainer.addView(rowBinding.getRoot());
+                } else {
+                    selectedLabours.remove(labour);
+                    for (int i = 0; i < selectedContainer.getChildCount(); i++) {
+                        if (selectedContainer.getChildAt(i).getTag() == labour) {
+                            selectedContainer.removeViewAt(i);
+                            break;
+                        }
+                    }
+                }
+                for (int i = 0; i < selectedContainer.getChildCount(); i++) {
+                    ItemMeasurementStructureRowBinding.bind(selectedContainer.getChildAt(i)).structureIndexTv.setText(String.valueOf(i + 1));
+                }
+                int count = selectedLabours.size();
+                dialogBinding.selectedCountTv.setText(count + " selected");
+                dialogBinding.labourDropdownTv.setText(count == 0 ? "Select labour" : count + " labour selected");
+                dialogBinding.pendingCountTv.setText(count + " new labour to save");
+            });
+            dialogBinding.labourOptionsContainer.addView(optionCb);
+            labourOptions.add(optionCb);
+        }
+
+        dialogBinding.labourSearchEdt.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+            }
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+            }
+
+            @Override
+            public void afterTextChanged(Editable s) {
+                String query = s.toString().trim().toLowerCase(Locale.US);
+                for (CheckBox optionCb : labourOptions) {
+                    boolean matches = optionCb.getText().toString().toLowerCase(Locale.US).contains(query);
+                    optionCb.setVisibility(matches ? View.VISIBLE : View.GONE);
+                }
+            }
+        });
+
+        AlertDialog dialog = new AlertDialog.Builder(context)
+                .setView(dialogBinding.getRoot())
+                .setCancelable(true)
+                .create();
+        if (dialog.getWindow() != null) {
+            dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+        }
+        dialogBinding.backDialogIcon.setOnClickListener(v -> dialog.dismiss());
+        dialogBinding.closeDialogIcon.setOnClickListener(v -> dialog.dismiss());
+        dialogBinding.cancelLabourBtn.setOnClickListener(v -> dialog.dismiss());
+        dialogBinding.saveLabourBtn.setOnClickListener(v -> Snackbar.make(dialogBinding.getRoot(), "Labour save API not available yet", Snackbar.LENGTH_SHORT).show());
+        dialog.show();
+    }
+
+    private static void saveStructures(Context context, String taskId, String device, String filename, List<StructureListModel.Structure> selectedStructures, List<CheckBox> structureOptions, DialogMeasurementStructureBinding dialogBinding) {
+        if (selectedStructures.isEmpty()) {
+            Snackbar.make(dialogBinding.getRoot(), "Select at least one structure", Snackbar.LENGTH_SHORT).show();
+            return;
+        }
+
+        JsonObject jsonObject = new JsonObject();
+        jsonObject.addProperty("taskid", taskId);
+        jsonObject.addProperty("devicenumber", device);
+        jsonObject.addProperty("filename", filename);
+        JsonArray structuresArray = new JsonArray();
+        for (StructureListModel.Structure s : selectedStructures) {
+            if (s.getQty() <= 0) {
+                Snackbar.make(dialogBinding.getRoot(), "Enter quantity for " + s.getStructureName(), Snackbar.LENGTH_SHORT).show();
+                return;
+            }
+            JsonObject structureJson = new JsonObject();
+            structureJson.addProperty("structure_name", s.getStructureName());
+            structureJson.addProperty("structure_code", Integer.parseInt(s.getStructureCode()));
+            structureJson.addProperty("structure_quantity", s.getQty());
+            structureJson.addProperty("structure_unit", s.getStructureUom());
+            structuresArray.add(structureJson);
+        }
+        jsonObject.add("structures", structuresArray);
+
+        dialogBinding.saveStructureBtn.setEnabled(false);
+        ApiInterface apiInterface = RetrofitClient.getClient(context).create(ApiInterface.class);
+        apiInterface.saveStructure(jsonObject).enqueue(new Callback<SaveStructureModel>() {
+            @Override
+            public void onResponse(@NonNull Call<SaveStructureModel> call, @NonNull Response<SaveStructureModel> response) {
+                dialogBinding.saveStructureBtn.setEnabled(true);
+                if (response.code() == 200 && response.body() != null && Boolean.TRUE.equals(response.body().getSuccess())) {
+                    for (CheckBox optionCb : structureOptions) {
+                        optionCb.setChecked(false);
+                    }
+                    dialogBinding.savedStructuresContainer.removeAllViews();
+                    loadSavedStructures(context, device, dialogBinding);
+                    showSuccessPopup(context, response.body().getMessage());
+                } else {
+                    Snackbar.make(dialogBinding.getRoot(), context.getString(R.string.error_msg), Snackbar.LENGTH_SHORT).show();
+                }
+            }
+
+            @Override
+            public void onFailure(@NonNull Call<SaveStructureModel> call, @NonNull Throwable t) {
+                dialogBinding.saveStructureBtn.setEnabled(true);
+                Snackbar.make(dialogBinding.getRoot(), context.getString(R.string.error_msg), Snackbar.LENGTH_SHORT).show();
+            }
+        });
+    }
+
+    private static void loadSavedStructures(Context context, String device, DialogMeasurementStructureBinding dialogBinding) {
+        ApiInterface apiInterface = RetrofitClient.getClient(context).create(ApiInterface.class);
+        apiInterface.getTaskStructure(device).enqueue(new Callback<GetTaskStructureModel>() {
+            @Override
+            public void onResponse(@NonNull Call<GetTaskStructureModel> call, @NonNull Response<GetTaskStructureModel> response) {
+                if (response.code() != 200 || response.body() == null || response.body().getData() == null || response.body().getData().isEmpty()) {
+                    return;
+                }
+                List<GetTaskStructureModel.Structure> savedStructures = response.body().getData();
+                LayoutInflater inflater = LayoutInflater.from(context);
+                for (int i = 0; i < savedStructures.size(); i++) {
+                    GetTaskStructureModel.Structure saved = savedStructures.get(i);
+                    Double quantity = saved.getStructureQuantity();
+                    ItemMeasurementStructureRowBinding rowBinding = ItemMeasurementStructureRowBinding.inflate(inflater, dialogBinding.savedStructuresContainer, false);
+                    rowBinding.structureIndexTv.setText(String.valueOf(i + 1));
+                    rowBinding.structureNameTv.setText(saved.getStructureName());
+                    rowBinding.savedQtyTv.setText(quantity == null ? "0" : quantity % 1 == 0 ? String.valueOf(quantity.intValue()) : String.valueOf(quantity));
+                    rowBinding.savedQtyTv.setVisibility(View.VISIBLE);
+                    rowBinding.qtyStepperLayout.setVisibility(View.GONE);
+                    rowBinding.structureUomTv.setVisibility(View.GONE);
+                    rowBinding.removeStructureBtn.setVisibility(View.GONE);
+                    dialogBinding.savedStructuresContainer.addView(rowBinding.getRoot());
+                }
+                dialogBinding.savedStructuresSection.setVisibility(View.VISIBLE);
+            }
+
+            @Override
+            public void onFailure(@NonNull Call<GetTaskStructureModel> call, @NonNull Throwable t) {
+            }
+        });
+    }
+
+    public static void showSuccessPopup(Context context, String message) {
+        DialogSuccessPopupBinding popupBinding = DialogSuccessPopupBinding.inflate(LayoutInflater.from(context));
+        popupBinding.successMessageTv.setText(message != null ? message : "Saved successfully");
+
+        AlertDialog dialog = new AlertDialog.Builder(context)
+                .setView(popupBinding.getRoot())
+                .setCancelable(true)
+                .create();
+        if (dialog.getWindow() != null) {
+            dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+        }
+        dialog.show();
+
+        ScaleAnimation scaleAnimation = new ScaleAnimation(
+                0f, 1f, 0f, 1f,
+                Animation.RELATIVE_TO_SELF, 0.5f,
+                Animation.RELATIVE_TO_SELF, 0.5f);
+        scaleAnimation.setDuration(500);
+        scaleAnimation.setInterpolator(new OvershootInterpolator());
+        popupBinding.successIcon.startAnimation(scaleAnimation);
+
+        new Handler(Looper.getMainLooper()).postDelayed(dialog::dismiss, 1800);
     }
 
     class ViewHolder extends RecyclerView.ViewHolder {
@@ -370,6 +706,7 @@ public class SamagraListAdapter extends RecyclerView.Adapter<SamagraListAdapter.
                 setToggleState(binding, currentState[0], false);
                 binding.finalizeToggle.setOnClickListener(v -> {
                     boolean newState = !currentState[0];
+                    showButtonTooltip(binding.finalizeToggleThumb, newState ? "Finalize" : "Unfinalize");
                     if (newState) {
                         boolean ifFinalized = false;
                         for (ScenarioRow row : items) {
@@ -467,11 +804,15 @@ public class SamagraListAdapter extends RecyclerView.Adapter<SamagraListAdapter.
                 for (String device : task.deviceNumbers) {
                     ItemDeviceRowBinding deviceRowBinding = ItemDeviceRowBinding.inflate(inflater, dialogBinding.deviceListContainer, false);
                     deviceRowBinding.deviceNameTv.setText(device);
-                    deviceRowBinding.structureBtn.setOnClickListener(v -> getStructureList(task.taskName, deviceRowBinding, filename));
-                    deviceRowBinding.materialBtn.setOnClickListener(v ->
-                            Snackbar.make(dialogBinding.getRoot(), device + " - Material", Snackbar.LENGTH_SHORT).show());
-                    deviceRowBinding.labourBtn.setOnClickListener(v ->
-                            Snackbar.make(dialogBinding.getRoot(), device + " - Labour", Snackbar.LENGTH_SHORT).show());
+                    deviceRowBinding.structureBtn.setOnClickListener(v -> {
+                        getStructureList(task.taskName, deviceRowBinding, filename);
+                    });
+                    deviceRowBinding.materialBtn.setOnClickListener(v -> {
+                        Snackbar.make(dialogBinding.getRoot(), device + " - Material", Snackbar.LENGTH_SHORT).show();
+                    });
+                    deviceRowBinding.labourBtn.setOnClickListener(v -> {
+                        getLabourList(task.taskName, deviceRowBinding, filename);
+                    });
                     dialogBinding.deviceListContainer.addView(deviceRowBinding.getRoot());
                 }
             }
@@ -499,7 +840,7 @@ public class SamagraListAdapter extends RecyclerView.Adapter<SamagraListAdapter.
                         Snackbar.make(binding.getRoot(), context.getString(R.string.error_msg), Snackbar.LENGTH_SHORT).show();
                         return;
                     }
-                    structureDialog(taskName, response.body().getOutput(), deviceRowBinding, filename);
+                    structureDialog(context, taskName, prefManager.getStructureTaskId(), deviceRowBinding.deviceNameTv.getText().toString(), filename, response.body().getOutput());
                 }
 
                 @Override
@@ -508,118 +849,24 @@ public class SamagraListAdapter extends RecyclerView.Adapter<SamagraListAdapter.
                 }
             });
         }
-        @SuppressLint("SetTextI18n")
-        private void structureDialog(String taskName, List<StructureListModel.Structure> structures, ItemDeviceRowBinding deviceRowBinding, String filename) {
-            DialogStructureListBinding dialogBinding = DialogStructureListBinding.inflate(LayoutInflater.from(context));
-            dialogBinding.structureDialogTaskNameTv.setText(taskName);
-            dialogBinding.structureCountTv.setText(structures.size() + " structures found");
-            dialogBinding.structureSelectedCountTv.setText("0 selected");
-            dialogBinding.noStructuresTv.setVisibility(structures.isEmpty() ? View.VISIBLE : View.GONE);
 
-             Runnable onSelectionChanged = () -> {
-                int selectedCount = 0;
-                for (StructureListModel.Structure s : structures) {
-                    if (s.isSelected()) selectedCount++;
-                }
-                dialogBinding.structureSelectedCountTv.setText(selectedCount + " selected");
-            };
-            StructureListAdapter structureAdapter = new StructureListAdapter(context, structures, onSelectionChanged);
-            dialogBinding.structureRecyclerView.setLayoutManager(new LinearLayoutManager(context));
-            dialogBinding.structureRecyclerView.setAdapter(structureAdapter);
-
-            dialogBinding.structureSearchEdt.addTextChangedListener(new TextWatcher() {
-                @Override
-                public void beforeTextChanged(CharSequence s, int start, int count, int after) {
-                }
-
-                @Override
-                public void onTextChanged(CharSequence s, int start, int before, int count) {
-                }
-
-                @Override
-                public void afterTextChanged(Editable s) {
-                    structureAdapter.filter(s.toString());
-                }
-            });
-
-            dialogBinding.structureSearchEdt.setOnClickListener(v -> {
-                boolean isOpen = dialogBinding.structureDropdownContainer.getVisibility() == View.VISIBLE;
-                dialogBinding.structureDropdownContainer.setVisibility(isOpen ? View.GONE : View.VISIBLE);
-            });
-
-            AlertDialog dialog = new AlertDialog.Builder(context)
-                    .setView(dialogBinding.getRoot())
-                    .setCancelable(true)
-                    .create();
-            if (dialog.getWindow() != null) {
-                dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
-            }
-            dialogBinding.closeStructureDialogIcon.setOnClickListener(v -> dialog.dismiss());
-            dialogBinding.cancelStructureBtn.setOnClickListener(v -> dialog.dismiss());
-            dialogBinding.okStructureBtn.setOnClickListener(v -> saveStructures(structureAdapter.getSelectedStructures(), dialog, deviceRowBinding, filename));
-            dialog.show();
-
-            loadSavedStructures(dialogBinding, deviceRowBinding.deviceNameTv.getText().toString(), filename);
-        }
-
-        private void saveStructures(List<StructureListModel.Structure> selectedStructures, AlertDialog dialog, ItemDeviceRowBinding deviceRowBinding, String filename) {
-            if (selectedStructures.isEmpty()) {
-                Snackbar.make(binding.getRoot(), "Select at least one structure", Snackbar.LENGTH_SHORT).show();
-                return;
-            }
-
-            String device = deviceRowBinding.deviceNameTv.getText().toString();
+        private void getLabourList(String taskName, ItemDeviceRowBinding deviceRowBinding, String filename) {
             JsonObject jsonObject = new JsonObject();
-            jsonObject.addProperty("taskid", prefManager.getStructureTaskId());
-            jsonObject.addProperty("devicenumber", device);
-            jsonObject.addProperty("filename", filename);
-            JsonArray structuresArray = new JsonArray();
-            for (StructureListModel.Structure s : selectedStructures) {
-                JsonObject structureJson = new JsonObject();
-                structureJson.addProperty("structure_name", s.getStructureName());
-                structureJson.addProperty("structure_code", Integer.parseInt(s.getStructureCode()));
-                structureJson.addProperty("structure_quantity", s.getQty());
-                structureJson.addProperty("structure_unit", s.getStructureUom());
-                structuresArray.add(structureJson);
-            }
-            jsonObject.add("structures", structuresArray);
-
+            jsonObject.addProperty("type", "labour");
             ApiInterface apiInterface = RetrofitClient.getClient(context).create(ApiInterface.class);
-            apiInterface.saveStructure(jsonObject).enqueue(new Callback<SaveStructureModel>() {
+            apiInterface.getLabourList(jsonObject).enqueue(new Callback<LabourListModel>() {
                 @Override
-                public void onResponse(@NonNull Call<SaveStructureModel> call, @NonNull Response<SaveStructureModel> response) {
-                    if (response.code() == 200 && response.body() != null && Boolean.TRUE.equals(response.body().getSuccess())) {
-                        dialog.dismiss();
-                        showSuccessPopup(response.body().getMessage());
-                    } else {
+                public void onResponse(@NonNull Call<LabourListModel> call, @NonNull Response<LabourListModel> response) {
+                    if (response.code() != 200 || response.body() == null || response.body().getOutput() == null) {
                         Snackbar.make(binding.getRoot(), context.getString(R.string.error_msg), Snackbar.LENGTH_SHORT).show();
-                    }
-                }
-
-                @Override
-                public void onFailure(@NonNull Call<SaveStructureModel> call, @NonNull Throwable t) {
-                    Snackbar.make(binding.getRoot(), context.getString(R.string.error_msg), Snackbar.LENGTH_SHORT).show();
-                }
-            });
-        }
-
-        @SuppressLint("SetTextI18n")
-        private void loadSavedStructures(DialogStructureListBinding dialogBinding, String device, String filename) {
-            ApiInterface apiInterface = RetrofitClient.getClient(context).create(ApiInterface.class);
-            apiInterface.getTaskStructure(prefManager.getStructureTaskId(), device, filename).enqueue(new Callback<GetTaskStructureModel>() {
-                @Override
-                public void onResponse(@NonNull Call<GetTaskStructureModel> call, @NonNull Response<GetTaskStructureModel> response) {
-                    if (response.code() != 200 || response.body() == null || response.body().getData() == null || response.body().getData().isEmpty()) {
                         return;
                     }
-                    dialogBinding.savedStructuresBadgeTv.setText(String.valueOf(response.body().getTotalRecords()));
-                    dialogBinding.savedStructuresRecyclerView.setLayoutManager(new LinearLayoutManager(context));
-                    dialogBinding.savedStructuresRecyclerView.setAdapter(new SavedStructureAdapter(response.body().getData()));
-                    dialogBinding.savedStructuresSection.setVisibility(View.VISIBLE);
+                    labourDialog(context, taskName, deviceRowBinding.deviceNameTv.getText().toString(), filename, response.body().getOutput());
                 }
 
                 @Override
-                public void onFailure(@NonNull Call<GetTaskStructureModel> call, @NonNull Throwable t) {
+                public void onFailure(@NonNull Call<LabourListModel> call, @NonNull Throwable t) {
+                    Snackbar.make(binding.getRoot(), context.getString(R.string.error_msg), Snackbar.LENGTH_SHORT).show();
                 }
             });
         }
@@ -637,7 +884,7 @@ public class SamagraListAdapter extends RecyclerView.Adapter<SamagraListAdapter.
                 public void onResponse(@NonNull Call<FinalizeSXSTModel> call, @NonNull Response<FinalizeSXSTModel> response) {
                     if (response.code() == 200 && response.body() != null && response.body().getOutput() != null
                             && Boolean.TRUE.equals(response.body().getOutput().getSuccess())) {
-                        showSuccessPopup("Finalize status updated to 'Done'");
+                        showSuccessPopup(context, "Finalize status updated to 'Done'");
                         if (onSuccess != null) {
                             onSuccess.run();
                         }
@@ -669,7 +916,7 @@ public class SamagraListAdapter extends RecyclerView.Adapter<SamagraListAdapter.
                 public void onResponse(@NonNull Call<FinalizeSXSTModel> call, @NonNull Response<FinalizeSXSTModel> response) {
                     if (response.code() == 200 && response.body() != null && response.body().getOutput() != null
                             && Boolean.TRUE.equals(response.body().getOutput().getSuccess())) {
-                        showSuccessPopup("Finalize status updated to 'Pending'");
+                        showSuccessPopup(context, "Finalize status updated to 'Pending'");
                         if (onSuccess != null) {
                             onSuccess.run();
                         }
@@ -686,30 +933,6 @@ public class SamagraListAdapter extends RecyclerView.Adapter<SamagraListAdapter.
                     Snackbar.make(binding.getRoot(), context.getString(R.string.error_msg), Snackbar.LENGTH_SHORT).show();
                 }
             });
-        }
-
-        private void showSuccessPopup(String message) {
-            DialogSuccessPopupBinding popupBinding = DialogSuccessPopupBinding.inflate(LayoutInflater.from(context));
-            popupBinding.successMessageTv.setText(message != null ? message : "Saved successfully");
-
-            AlertDialog dialog = new AlertDialog.Builder(context)
-                    .setView(popupBinding.getRoot())
-                    .setCancelable(true)
-                    .create();
-            if (dialog.getWindow() != null) {
-                dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
-            }
-            dialog.show();
-
-            ScaleAnimation scaleAnimation = new ScaleAnimation(
-                    0f, 1f, 0f, 1f,
-                    Animation.RELATIVE_TO_SELF, 0.5f,
-                    Animation.RELATIVE_TO_SELF, 0.5f);
-            scaleAnimation.setDuration(500);
-            scaleAnimation.setInterpolator(new OvershootInterpolator());
-            popupBinding.successIcon.startAnimation(scaleAnimation);
-
-            new Handler(Looper.getMainLooper()).postDelayed(dialog::dismiss, 1800);
         }
 
     }

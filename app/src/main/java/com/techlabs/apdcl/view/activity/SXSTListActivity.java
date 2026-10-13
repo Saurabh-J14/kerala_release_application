@@ -39,11 +39,14 @@ import com.techlabs.apdcl.Utils.PrefManager;
 import com.techlabs.apdcl.Utils.ResponseDataUtils;
 import com.techlabs.apdcl.adapters.SXSTAdapter;
 import com.techlabs.apdcl.adapters.SamagraListAdapter;
-import com.techlabs.apdcl.adapters.OurmanetListAdapter;
+import com.techlabs.apdcl.adapters.OrumanetListAdapter;
 import com.techlabs.apdcl.databinding.ActivitySxstListBinding;
 import com.techlabs.apdcl.models.sxst.SXSTListModel;
 import com.techlabs.apdcl.models.sxst.SamagraListModel;
-import com.techlabs.apdcl.models.sxst.OurmanetNetworkListModel;
+import com.techlabs.apdcl.models.sxst.OrumanetNetworkListModel;
+import com.techlabs.apdcl.models.sxst.LabourMasterModel;
+import com.techlabs.apdcl.models.sxst.TaskMasterModel;
+import com.techlabs.apdcl.models.sxst.StructureMasterModel;
 import com.techlabs.apdcl.retrofit.ApiInterface;
 import com.techlabs.apdcl.retrofit.RetrofitClient;
 
@@ -67,8 +70,11 @@ public class SXSTListActivity extends AppCompatActivity implements SwipeRefreshL
     private Call<SXSTListModel> sxstCall;
     private SamagraListAdapter samagraListAdapter;
     private Call<SamagraListModel> samagraListCall;
-    private OurmanetListAdapter ourmanetListAdapter;
-    private Call<OurmanetNetworkListModel> ourmanetListCall;
+    private OrumanetListAdapter ourmanetListAdapter;
+    private Call<OrumanetNetworkListModel> ourmanetListCall;
+    private List<LabourMasterModel.Labour> labourMasterList;
+    private List<TaskMasterModel.Task> taskMasterList;
+    private List<StructureMasterModel.Structure> structureMasterList;
     private boolean showSamagraList;
     private boolean showOurmanetList;
     private Snackbar activeSnackbar;
@@ -288,7 +294,7 @@ public class SXSTListActivity extends AppCompatActivity implements SwipeRefreshL
         binding.shimmerViewContainer.setVisibility(View.VISIBLE);
         binding.shimmerViewContainer.startShimmer();
         JsonObject jsonObject = new JsonObject();
-        jsonObject.addProperty("application_id", prefManager.getApplicationID());
+        jsonObject.addProperty("application_id", intent.getStringExtra("application_id"));
         jsonObject.addProperty("orumanet", true);
         ApiInterface apiInterface = RetrofitClient.getClient(this).create(ApiInterface.class);
         samagraListCall = apiInterface.getSamagraList(jsonObject);
@@ -342,6 +348,72 @@ public class SXSTListActivity extends AppCompatActivity implements SwipeRefreshL
                 showError(getString(R.string.error_msg));
             }
         });
+
+        getLabourMaster();
+        getTaskMasterBySbuAndCategory(3);
+    }
+
+    private void getLabourMaster() {
+        ApiInterface apiInterface = RetrofitClient.getClient(this).create(ApiInterface.class);
+        apiInterface.getLabourMaster(false).enqueue(new Callback<LabourMasterModel>() {
+            @Override
+            public void onResponse(@NonNull Call<LabourMasterModel> call, @NonNull Response<LabourMasterModel> response) {
+                if (isFinishing() || binding == null) {
+                    return;
+                }
+                if (response.code() == 200 && response.body() != null && response.body().getResultData() != null) {
+                    labourMasterList = response.body().getResultData().getList();
+                }
+            }
+
+            @Override
+            public void onFailure(@NonNull Call<LabourMasterModel> call, @NonNull Throwable t) {
+                Log.d("Exception getLabourMaster: ", String.valueOf(t.getLocalizedMessage()));
+            }
+        });
+    }
+
+    private void getTaskMasterBySbuAndCategory(int categoryId) {
+        ApiInterface apiInterface = RetrofitClient.getClient(this).create(ApiInterface.class);
+        apiInterface.getTaskMasterBySbuAndCategory(categoryId, false).enqueue(new Callback<TaskMasterModel>() {
+            @Override
+            public void onResponse(@NonNull Call<TaskMasterModel> call, @NonNull Response<TaskMasterModel> response) {
+                if (isFinishing() || binding == null) {
+                    return;
+                }
+                if (response.code() == 200 && response.body() != null && response.body().getResultData() != null) {
+                    taskMasterList = response.body().getResultData().getList();
+                    if (taskMasterList != null && !taskMasterList.isEmpty() && taskMasterList.get(0).getId() != null) {
+                        getStructureMasterForTask(taskMasterList.get(0).getId());
+                    }
+                }
+            }
+
+            @Override
+            public void onFailure(@NonNull Call<TaskMasterModel> call, @NonNull Throwable t) {
+                Log.d("Exception getTaskMaster: ", String.valueOf(t.getLocalizedMessage()));
+            }
+        });
+    }
+
+    private void getStructureMasterForTask(int taskId) {
+        ApiInterface apiInterface = RetrofitClient.getClient(this).create(ApiInterface.class);
+        apiInterface.getStructureMasterForTask(taskId, false).enqueue(new Callback<StructureMasterModel>() {
+            @Override
+            public void onResponse(@NonNull Call<StructureMasterModel> call, @NonNull Response<StructureMasterModel> response) {
+                if (isFinishing() || binding == null) {
+                    return;
+                }
+                if (response.code() == 200 && response.body() != null && response.body().getResultData() != null) {
+                    structureMasterList = response.body().getResultData().getStructureMaster();
+                }
+            }
+
+            @Override
+            public void onFailure(@NonNull Call<StructureMasterModel> call, @NonNull Throwable t) {
+                Log.d("Exception getStructureMaster: ", String.valueOf(t.getLocalizedMessage()));
+            }
+        });
     }
 
     private void getOurmanetList() {
@@ -358,9 +430,9 @@ public class SXSTListActivity extends AppCompatActivity implements SwipeRefreshL
         jsonObject.addProperty("orumanet", true);
         ApiInterface apiInterface = RetrofitClient.getClient(this).create(ApiInterface.class);
         ourmanetListCall = apiInterface.getScenarioList(jsonObject);
-        ourmanetListCall.enqueue(new Callback<OurmanetNetworkListModel>() {
+        ourmanetListCall.enqueue(new Callback<OrumanetNetworkListModel>() {
             @Override
-            public void onResponse(@NonNull Call<OurmanetNetworkListModel> call, @NonNull Response<OurmanetNetworkListModel> response) {
+            public void onResponse(@NonNull Call<OrumanetNetworkListModel> call, @NonNull Response<OrumanetNetworkListModel> response) {
                 if (isFinishing() || binding == null) {
                     return;
                 }
@@ -369,12 +441,12 @@ public class SXSTListActivity extends AppCompatActivity implements SwipeRefreshL
                 binding.shimmerViewContainer.setVisibility(View.GONE);
                 binding.refreshLayout.setRefreshing(false);
                 if (response.code() == 200) {
-                    OurmanetNetworkListModel model = response.body();
-                    OurmanetNetworkListModel.Output data = model != null ? model.getOutput() : null;
+                    OrumanetNetworkListModel model = response.body();
+                    OrumanetNetworkListModel.Output data = model != null ? model.getOutput() : null;
                     boolean hasOrumanet = data != null && data.getOrumanet() != null && !data.getOrumanet().isEmpty();
                     boolean hasScenario = data != null && data.getScenario() != null && !data.getScenario().isEmpty();
                     if (hasOrumanet || hasScenario) {
-                        ourmanetListAdapter = new OurmanetListAdapter(SXSTListActivity.this, data, intent.getStringExtra("Mode"), intent.getStringExtra("location_x"), intent.getStringExtra("location_y"));
+                        ourmanetListAdapter = new OrumanetListAdapter(SXSTListActivity.this, data, intent.getStringExtra("Mode"), intent.getStringExtra("location_x"), intent.getStringExtra("location_y"));
                         binding.recyclerView.setLayoutManager(new LinearLayoutManager(SXSTListActivity.this));
                         binding.recyclerView.setHasFixedSize(true);
                         binding.recyclerView.setAdapter(ourmanetListAdapter);
@@ -393,7 +465,7 @@ public class SXSTListActivity extends AppCompatActivity implements SwipeRefreshL
             }
 
             @Override
-            public void onFailure(@NonNull Call<OurmanetNetworkListModel> call, @NonNull Throwable t) {
+            public void onFailure(@NonNull Call<OrumanetNetworkListModel> call, @NonNull Throwable t) {
                 if (isFinishing() || binding == null || call.isCanceled()) {
                     return;
                 }

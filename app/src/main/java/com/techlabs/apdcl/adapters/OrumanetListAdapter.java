@@ -14,10 +14,11 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.google.android.material.snackbar.Snackbar;
 import com.google.gson.JsonObject;
 import com.techlabs.apdcl.R;
+import com.techlabs.apdcl.Utils.Args;
 import com.techlabs.apdcl.Utils.PrefManager;
 import com.techlabs.apdcl.databinding.ItemScenarioNetworkRowBinding;
 import com.techlabs.apdcl.models.DeleteSXSTModel;
-import com.techlabs.apdcl.models.sxst.OurmanetNetworkListModel;
+import com.techlabs.apdcl.models.sxst.OrumanetNetworkListModel;
 import com.techlabs.apdcl.retrofit.ApiInterface;
 import com.techlabs.apdcl.retrofit.RetrofitClient;
 import com.techlabs.apdcl.view.activity.MapActivity;
@@ -32,21 +33,21 @@ import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
 
-public class OurmanetListAdapter extends RecyclerView.Adapter<OurmanetListAdapter.ScenarioViewHolder> {
+public class OrumanetListAdapter extends RecyclerView.Adapter<OrumanetListAdapter.ScenarioViewHolder> {
 
     private final Context context;
     private final String Mode;
     private final String X;
     private final String Y;
     private final String applicationId;
-    private final OurmanetNetworkListModel.Orumanet orumanet;
+    private final OrumanetNetworkListModel.Orumanet orumanet;
     private final PrefManager prefManager;
 
-    private final List<OurmanetNetworkListModel.Scenario> scenarioItems;
-    private final List<OurmanetNetworkListModel.Scenario> originalScenarioItems;
+    private final List<OrumanetNetworkListModel.Scenario> scenarioItems;
+    private final List<OrumanetNetworkListModel.Scenario> originalScenarioItems;
     private final Set<String> expandedFilenames = new HashSet<>();
 
-    public OurmanetListAdapter(Context context, OurmanetNetworkListModel.Output output, String Mode, String X, String Y) {
+    public OrumanetListAdapter(Context context, OrumanetNetworkListModel.Output output, String Mode, String X, String Y) {
         this.context = context;
         this.Mode = Mode;
         this.X = X;
@@ -82,7 +83,7 @@ public class OurmanetListAdapter extends RecyclerView.Adapter<OurmanetListAdapte
             scenarioItems.addAll(originalScenarioItems);
         } else {
             String lower = query.trim().toLowerCase(Locale.US);
-            for (OurmanetNetworkListModel.Scenario item : originalScenarioItems) {
+            for (OrumanetNetworkListModel.Scenario item : originalScenarioItems) {
                 if (item.getFilename() != null && item.getFilename().toLowerCase(Locale.US).contains(lower)) {
                     scenarioItems.add(item);
                 }
@@ -91,7 +92,7 @@ public class OurmanetListAdapter extends RecyclerView.Adapter<OurmanetListAdapte
         notifyDataSetChanged();
     }
 
-    private void confirmDelete(OurmanetNetworkListModel.Scenario item, ItemScenarioNetworkRowBinding binding) {
+    private void confirmDelete(OrumanetNetworkListModel.Scenario item, ItemScenarioNetworkRowBinding binding) {
         new AlertDialog.Builder(context)
                 .setTitle("Delete")
                 .setMessage("Do you want to delete " + item.getFilename() + "?")
@@ -101,7 +102,7 @@ public class OurmanetListAdapter extends RecyclerView.Adapter<OurmanetListAdapte
     }
 
     @SuppressLint("NotifyDataSetChanged")
-    private void deleteScenario(OurmanetNetworkListModel.Scenario item, ItemScenarioNetworkRowBinding binding) {
+    private void deleteScenario(OrumanetNetworkListModel.Scenario item, ItemScenarioNetworkRowBinding binding) {
         binding.deleteBtn.setVisibility(View.GONE);
         binding.deleteProgress.setVisibility(View.VISIBLE);
 
@@ -144,7 +145,7 @@ public class OurmanetListAdapter extends RecyclerView.Adapter<OurmanetListAdapte
             this.binding = binding;
         }
 
-        void bind(OurmanetNetworkListModel.Scenario item) {
+        void bind(OrumanetNetworkListModel.Scenario item) {
             boolean expanded = expandedFilenames.contains(item.getFilename());
 
             binding.scenarioFileNameTv.setText(item.getFilename());
@@ -182,9 +183,10 @@ public class OurmanetListAdapter extends RecyclerView.Adapter<OurmanetListAdapte
                 if (item.getFilename() == null || item.getFilename().trim().isEmpty()) {
                     return;
                 }
+                Args.setLoadFlowBeforeValidate("true".equalsIgnoreCase(item.getLoadflowBefore()));
                 Intent intent = new Intent(context, MapActivity.class);
                 intent.putExtra("Type", Mode != null && Mode.equalsIgnoreCase("View") ? "Load" : "LoadEdit");
-                intent.putExtra("WorkId", prefManager.getApplicationID());
+                intent.putExtra("WorkId", intent.getStringExtra("application_id"));
                 intent.putExtra("FileName", item.getFilename());
                 intent.putExtra("location_x", X);
                 intent.putExtra("location_y", Y);

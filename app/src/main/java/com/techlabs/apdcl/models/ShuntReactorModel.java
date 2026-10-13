@@ -23,7 +23,7 @@ public class ShuntReactorModel {
         @SerializedName("DeviceNumber")
         private String deviceNumber;
 
-        @SerializedName("EquipmentId")
+        @SerializedName(value = "EquipmentId", alternate = {"EquipmentID"})
         private String equipmentId;
 
         @SerializedName("NetworkId")
@@ -94,6 +94,18 @@ public class ShuntReactorModel {
 
         @SerializedName("LineDeviceNumber")
         private String lineDeviceNumber;
+
+        @SerializedName("Capacity")
+        private Double capacity;
+
+        @SerializedName("RatedVoltage")
+        private Double ratedVoltage;
+
+        @SerializedName("ConnectionConfiguration")
+        private String connectionConfiguration;
+
+        @SerializedName("Reversible")
+        private String reversible;
 
         // Getters and Setters
 
@@ -178,5 +190,17 @@ public class ShuntReactorModel {
 
         public String getLineDeviceNumber() { return lineDeviceNumber; }
         public void setLineDeviceNumber(String lineDeviceNumber) { this.lineDeviceNumber = lineDeviceNumber; }
+
+        public Double getCapacity() { return capacity; }
+        public void setCapacity(Double capacity) { this.capacity = capacity; }
+
+        public Double getRatedVoltage() { return ratedVoltage; }
+        public void setRatedVoltage(Double ratedVoltage) { this.ratedVoltage = ratedVoltage; }
+
+        public String getConnectionConfiguration() { return connectionConfiguration; }
+        public void setConnectionConfiguration(String connectionConfiguration) { this.connectionConfiguration = connectionConfiguration; }
+
+        public String getReversible() { return reversible; }
+        public void setReversible(String reversible) { this.reversible = reversible; }
     }
 }

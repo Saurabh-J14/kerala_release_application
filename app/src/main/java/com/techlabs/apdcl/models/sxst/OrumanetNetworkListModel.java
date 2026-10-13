@@ -5,7 +5,7 @@ import com.google.gson.annotations.SerializedName;
 
 import java.util.List;
 
-public class OurmanetNetworkListModel {
+public class OrumanetNetworkListModel {
 
     @SerializedName("output")
     @Expose
@@ -175,6 +175,10 @@ public class OurmanetNetworkListModel {
         @Expose
         private String finalizeStatus;
 
+        @SerializedName("loadflow_before")
+        @Expose
+        private String loadflowBefore;
+
         @SerializedName("device_numbers")
         @Expose
         private List<String> deviceNumbers;
@@ -201,6 +205,10 @@ public class OurmanetNetworkListModel {
 
         public String getFinalizeStatus() {
             return finalizeStatus;
+        }
+
+        public String getLoadflowBefore() {
+            return loadflowBefore;
         }
 
         public List<String> getDeviceNumbers() {
