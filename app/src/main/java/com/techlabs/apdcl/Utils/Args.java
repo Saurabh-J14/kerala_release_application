@@ -5,6 +5,10 @@ import android.os.Bundle;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 
+import com.google.gson.JsonArray;
+
+import java.util.HashMap;
+
 public class Args {
 
     public static MutableLiveData<Boolean> isSectionValidate = new MutableLiveData<>();
@@ -408,6 +412,11 @@ public class Args {
     private static final MutableLiveData<String> nscSelectedTaskName = new MutableLiveData<>();
     public static void setNSCSelectedTaskName(String taskName) {nscSelectedTaskName.setValue(taskName);}
     public static LiveData<String> getNSCSelectedTaskName() {return nscSelectedTaskName;}
+
+    private static final HashMap<String, JsonArray> nscSelectedStructures = new HashMap<>();
+    public static void setNSCSelectedStructures(String deviceType, JsonArray structures) {nscSelectedStructures.put(deviceType, structures);}
+    public static JsonArray getNSCSelectedStructures(String deviceType) {return nscSelectedStructures.containsKey(deviceType) ? nscSelectedStructures.get(deviceType) : new JsonArray();}
+    public static void clearNSCSelectedStructures() {nscSelectedStructures.clear();}
     public static LiveData<String> getSectionTypeSelection() {
         return sectionTypeSelection;
     }

@@ -424,7 +424,7 @@ public class SamagraListAdapter extends RecyclerView.Adapter<SamagraListAdapter.
         dialogBinding.saveStructureBtn.setOnClickListener(v -> saveStructures(context, taskId, device, filename, selectedStructures, structureOptions, dialogBinding));
         dialog.show();
 
-        loadSavedStructures(context, taskId, device, filename, dialogBinding);
+        loadSavedStructures(context, device, dialogBinding);
     }
 
     @SuppressLint("SetTextI18n")
@@ -568,7 +568,7 @@ public class SamagraListAdapter extends RecyclerView.Adapter<SamagraListAdapter.
                         optionCb.setChecked(false);
                     }
                     dialogBinding.savedStructuresContainer.removeAllViews();
-                    loadSavedStructures(context, taskId, device, filename, dialogBinding);
+                    loadSavedStructures(context, device, dialogBinding);
                     showSuccessPopup(context, response.body().getMessage());
                 } else {
                     Snackbar.make(dialogBinding.getRoot(), context.getString(R.string.error_msg), Snackbar.LENGTH_SHORT).show();
@@ -583,9 +583,9 @@ public class SamagraListAdapter extends RecyclerView.Adapter<SamagraListAdapter.
         });
     }
 
-    private static void loadSavedStructures(Context context, String taskId, String device, String filename, DialogMeasurementStructureBinding dialogBinding) {
+    private static void loadSavedStructures(Context context, String device, DialogMeasurementStructureBinding dialogBinding) {
         ApiInterface apiInterface = RetrofitClient.getClient(context).create(ApiInterface.class);
-        apiInterface.getTaskStructure(taskId, device, filename).enqueue(new Callback<GetTaskStructureModel>() {
+        apiInterface.getTaskStructure(device).enqueue(new Callback<GetTaskStructureModel>() {
             @Override
             public void onResponse(@NonNull Call<GetTaskStructureModel> call, @NonNull Response<GetTaskStructureModel> response) {
                 if (response.code() != 200 || response.body() == null || response.body().getData() == null || response.body().getData().isEmpty()) {

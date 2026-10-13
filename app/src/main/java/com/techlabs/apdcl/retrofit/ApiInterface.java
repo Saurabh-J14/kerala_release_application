@@ -357,7 +357,7 @@ public interface ApiInterface {
     @POST("SXST/save_structure/")
     Call<SaveStructureModel> saveStructure(@Body JsonObject jsonObject);
     @GET("SXST/get_task_structure/")
-    Call<GetTaskStructureModel> getTaskStructure(@Query("task_id") String taskId, @Query("devicenumber") String deviceNumber, @Query("filename") String filename);
+    Call<GetTaskStructureModel> getTaskStructure(@Query("devicenumber") String deviceNumber);
     @POST("SXST/eqpmodif-view/")
     Call<EqpModIfViewModel> getEqpModIfView(@Body JsonObject jsonObject);
     @POST("AdminPanel/user/orumanet-landing/")

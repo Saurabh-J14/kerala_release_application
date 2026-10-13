@@ -126,6 +126,7 @@ public class SectionDeviceDialog extends Dialog {
 
         addDevice = (AddDevice) mainContext;
         prefManager = new PrefManager(mainContext);
+        Args.clearNSCSelectedStructures();
         Args.getNSCSelectedType().observe((LifecycleOwner) mainContext, new Observer<String>() {
             @Override
             public void onChanged(String selectedType) {
@@ -1245,7 +1246,7 @@ public class SectionDeviceDialog extends Dialog {
                             sectionObject1.addProperty("Phase", phase);
                             sectionObject1.addProperty("task_name", Args.getNSCSelectedTaskName().getValue());
                             sectionObject1.addProperty("old_task", "");
-                            sectionObject1.add("Structure", new JsonArray());
+                            sectionObject1.add("Structure", Args.getNSCSelectedStructures(Args.getNSCSelectedType().getValue()));
                         }
 
                         devicesArrays.add(sectionObject1);
@@ -1281,7 +1282,7 @@ public class SectionDeviceDialog extends Dialog {
                         if (prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
                             transformerObject.addProperty("task_name", Args.getNSCSelectedTaskName().getValue());
                             transformerObject.addProperty("old_task", "");
-                            transformerObject.add("Structure", new JsonArray());
+                            transformerObject.add("Structure", Args.getNSCSelectedStructures("Transformer"));
                         }
                         devicesArrays.add(transformerObject);
                         sendData();
@@ -1317,7 +1318,7 @@ public class SectionDeviceDialog extends Dialog {
                         if (prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
                             fuseObject.addProperty("task_name", Args.getNSCSelectedTaskName().getValue());
                             fuseObject.addProperty("old_task", "");
-                            fuseObject.add("Structure", new JsonArray());
+                            fuseObject.add("Structure", Args.getNSCSelectedStructures("Fuse"));
                         }
                         devicesArrays.add(fuseObject);
                         sendData();
@@ -1353,7 +1354,7 @@ public class SectionDeviceDialog extends Dialog {
                         if (prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
                             switchObject.addProperty("task_name", Args.getNSCSelectedTaskName().getValue());
                             switchObject.addProperty("old_task", "");
-                            switchObject.add("Structure", new JsonArray());
+                            switchObject.add("Structure", Args.getNSCSelectedStructures("Switch"));
                         }
                         devicesArrays.add(switchObject);
                         sendData();
@@ -1386,7 +1387,7 @@ public class SectionDeviceDialog extends Dialog {
                         if (prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
                             busObject.addProperty("task_name", Args.getNSCSelectedTaskName().getValue());
                             busObject.addProperty("old_task", "");
-                            busObject.add("Structure", new JsonArray());
+                            busObject.add("Structure", Args.getNSCSelectedStructures("Bus"));
                         }
                         devicesArrays.add(busObject);
                         sendData();
@@ -1426,7 +1427,7 @@ public class SectionDeviceDialog extends Dialog {
                         if (prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
                             sectionalizerObject.addProperty("task_name", Args.getNSCSelectedTaskName().getValue());
                             sectionalizerObject.addProperty("old_task", "");
-                            sectionalizerObject.add("Structure", new JsonArray());
+                            sectionalizerObject.add("Structure", Args.getNSCSelectedStructures("Sectionalizer"));
                         }
                         devicesArrays.add(sectionalizerObject);
                         sendData();
@@ -1466,7 +1467,7 @@ public class SectionDeviceDialog extends Dialog {
                         if (prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
                             photovoltaicObject.addProperty("task_name", Args.getNSCSelectedTaskName().getValue());
                             photovoltaicObject.addProperty("old_task", "");
-                            photovoltaicObject.add("Structure", new JsonArray());
+                            photovoltaicObject.add("Structure", Args.getNSCSelectedStructures("Photovoltaic"));
                         }
                         devicesArrays.add(photovoltaicObject);
                         sendData();
@@ -1507,7 +1508,7 @@ public class SectionDeviceDialog extends Dialog {
                         if (prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
                             batteryObject.addProperty("task_name", Args.getNSCSelectedTaskName().getValue());
                             batteryObject.addProperty("old_task", "");
-                            batteryObject.add("Structure", new JsonArray());
+                            batteryObject.add("Structure", Args.getNSCSelectedStructures("Battery"));
                         }
                         devicesArrays.add(batteryObject);
                         sendData();
@@ -1548,7 +1549,7 @@ public class SectionDeviceDialog extends Dialog {
                         if (prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
                             windObject.addProperty("task_name", Args.getNSCSelectedTaskName().getValue());
                             windObject.addProperty("old_task", "");
-                            windObject.add("Structure", new JsonArray());
+                            windObject.add("Structure", Args.getNSCSelectedStructures("Wind"));
                         }
                         devicesArrays.add(windObject);
                         sendData();
@@ -1588,7 +1589,7 @@ public class SectionDeviceDialog extends Dialog {
                         if (prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
                             reactorObject.addProperty("task_name", Args.getNSCSelectedTaskName().getValue());
                             reactorObject.addProperty("old_task", "");
-                            reactorObject.add("Structure", new JsonArray());
+                            reactorObject.add("Structure", Args.getNSCSelectedStructures("Reactor"));
                         }
                         devicesArrays.add(reactorObject);
                         sendData();
@@ -1628,7 +1629,7 @@ public class SectionDeviceDialog extends Dialog {
                         if (prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
                             reclosureObject.addProperty("task_name", Args.getNSCSelectedTaskName().getValue());
                             reclosureObject.addProperty("old_task", "");
-                            reclosureObject.add("Structure", new JsonArray());
+                            reclosureObject.add("Structure", Args.getNSCSelectedStructures("Reclosure"));
                         }
                         devicesArrays.add(reclosureObject);
                         sendData();
@@ -1751,7 +1752,7 @@ public class SectionDeviceDialog extends Dialog {
                             if (prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
                                 spotLoadObject.addProperty("task_name", Args.getNSCSelectedTaskName().getValue());
                                 spotLoadObject.addProperty("old_task", "");
-                                spotLoadObject.add("Structure", new JsonArray());
+                                spotLoadObject.add("Structure", Args.getNSCSelectedStructures("SpotLoad"));
                             }
                             devicesArrays.add(spotLoadObject);
                             sendData();
