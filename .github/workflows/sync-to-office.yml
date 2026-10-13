@@ -1,48 +1,34 @@
 # .github/workflows/push-to-target-repo.yml
 #
-# FLOW:
-#   1. Aap personal repo (A) ki kisi working branch (dev / feature/* ...) par push karte ho
-#   2. Job "auto-merge"  -> wo branch A ki `main` me apne aap merge hoti hai
-#   3. Merge SUCCESS hone ke baad hi job "sync" -> A ki `main` office repo (B) par push
+# Personal repo (A) ki `main` branch ko office repo (B) par push karta hai.
+# Aapka personal GitHub account office repo par collaborator hona chahiye.
 #
-#   Pehle wale features same hain:
-#     - A ki `main` par direct push  -> seedha B par sync (merge step skip)
-#     - Actions tab -> Run workflow (force option ke saath)
-#     - fast-forward check, force-with-lease, preflight checks
-#
-#   A (source)  = ye repo, jahan ye file rakhi hai (personal account)
-#   B (target)  = env.TARGET_REPO niche dekho (private, office - ttplweb org)
+#   A (source)  = ye repo, jahan ye file rakhi hai
+#   B (target)  = https://github.com/ttplweb/Bihar_Android   (private, office)
 #
 # ── SETUP (ek baar) ────────────────────────────────────────────────────────
 # 1. APNE personal account se PAT banao -> https://github.com/settings/tokens
 #
-#    Classic token (recommended):
+#    Classic token (recommended, org repo par sabse seedha chalta hai):
 #        scopes: "repo"  AUR  "workflow"
-#        ("workflow" isliye zaroori hai kyunki push me .github/workflows/
-#         ki file bhi jaati hai. Iske bina GitHub push reject kar dega.)
-#        Classic token A (personal) aur B (office) dono par kaam karta hai,
-#        isliye ek hi token se merge + sync dono ho jayenge.
+#        ("workflow" isliye zaroori hai kyunki is push me .github/workflows/
+#         ki file bhi jaa rahi hai. Iske bina GitHub push reject kar dega.)
 #
 #    Ya Fine-grained token:
-#        Office repo ke liye: Resource owner: ttplweb -> repo: <TARGET_REPO>
-#            Contents: Read and write, Workflows: Read and write
-#        NOTE: fine-grained token sirf EK owner ka hota hai. To personal repo
-#              (A) me merge ke liye alag fine-grained token banao
-#              (owner: aapka account, repo: A, Contents + Workflows: RW)
-#              aur use SOURCE_REPO_PAT secret me daalo.
+#        Resource owner: ttplweb  ->  repo: Bihar_Android
+#        Repository permissions -> Contents: Read and write
+#                                  Workflows: Read and write
+#        NOTE: ttplweb org ne fine-grained tokens allow kiye hone chahiye,
+#              warna repo list me Bihar_Android dikhega hi nahi.
 #
 # 2. Agar ttplweb org me SAML SSO on hai:
-#        token ke saamne "Configure SSO" -> "Authorize" dabana ZAROORI hai.
-#        Warna repo 404 dikhayega (permission denied nahi).
+#        token banane ke baad token ke saamne "Configure SSO" -> "Authorize"
+#        dabana ZAROORI hai. Warna repo 404 dikhayega (permission denied nahi).
 #
-# 3. IS repo (A) me secrets add karo:
+# 3. IS repo (A) me secret add karo:
 #        Settings -> Secrets and variables -> Actions -> New repository secret
-#        TARGET_REPO_PAT  = office repo wala token            (zaroori)
-#        SOURCE_REPO_PAT  = personal repo wala token          (optional -
-#                           na ho to TARGET_REPO_PAT hi use hoga)
-#
-# 4. Auto-merge kin branches se hoga -> niche `on.push.branches` list edit karo.
-#    `main` ko us list se hatana mat.
+#        Name : TARGET_REPO_PAT
+#        Value: <upar wala token>
 # ───────────────────────────────────────────────────────────────────────────
 
 name: Push to office repo
@@ -50,11 +36,7 @@ name: Push to office repo
 on:
   push:
     branches:
-      - main               # A ki main par push -> seedha sync (purana behaviour)
-      - dev                # in branches par push -> pehle main me auto-merge,
-      - develop            #                         phir sync
-      - 'feature/**'
-      - 'bugfix/**'
+      - main               # A ki main par push hote hi sync
   workflow_dispatch:       # Actions tab se manual run
     inputs:
       force:
@@ -65,147 +47,19 @@ on:
 env:
   TARGET_REPO: ttplweb/Kerala_Power_Android
   TARGET_BRANCH: main
-  SOURCE_MAIN_BRANCH: main            # A ki branch jisme auto-merge hoga
-  AUTO_MERGE_MARKER: "[auto-merge]"   # merge commit ki pehchaan (duplicate sync rokne ke liye)
-
-# Default GITHUB_TOKEN ko sirf read. Saare writes PAT se hote hain.
-permissions:
-  contents: read
 
 concurrency:
   group: push-to-office-repo
   cancel-in-progress: false
 
 jobs:
-  # ─────────────────────────────────────────────────────────────────────────
-  # JOB 1: working branch -> A ki main me auto-merge
-  # ─────────────────────────────────────────────────────────────────────────
-  auto-merge:
-    name: Auto-merge ${{ github.ref_name }} -> main (personal repo)
-    runs-on: ubuntu-latest
-
-    # - Office org (ttplweb) ke kisi bhi repo me kabhi na chale
-    # - Sirf non-main branch ke push par chale
-    # - Branch DELETE wale push par na chale
-    # (job-level `if` me `env` use nahi ho sakta, isliye 'main' hardcoded hai)
-    if: >-
-      github.repository_owner != 'ttplweb' &&
-      github.event_name == 'push' &&
-      github.ref != 'refs/heads/main' &&
-      github.event.deleted != true
-
-    outputs:
-      merged_sha: ${{ steps.merge.outputs.sha }}
-
-    steps:
-      - name: Preflight - merge token mil raha hai ya nahi
-        env:
-          MERGE_PAT: ${{ secrets.SOURCE_REPO_PAT || secrets.TARGET_REPO_PAT }}
-        run: |
-          echo "Repo   : ${{ github.repository }}"
-          echo "Branch : ${GITHUB_REF_NAME}  ->  ${SOURCE_MAIN_BRANCH}"
-          echo "Commit : ${GITHUB_SHA}"
-          echo ""
-          if [ -z "${MERGE_PAT:-}" ]; then
-            echo "::error::Na SOURCE_REPO_PAT mila na TARGET_REPO_PAT."
-            echo "Settings -> Secrets and variables -> Actions -> 'Secrets' tab me add karo."
-            echo "(Default GITHUB_TOKEN se kaam nahi chalega: wo workflow files wale"
-            echo " commits push nahi kar sakta, aur uske push se doosre workflows trigger nahi hote.)"
-            exit 1
-          fi
-          echo "Merge token mil gaya. Length: ${#MERGE_PAT}"
-
-      - name: Checkout ${{ env.SOURCE_MAIN_BRANCH }} (poori history)
-        uses: actions/checkout@v4
-        with:
-          ref: ${{ env.SOURCE_MAIN_BRANCH }}
-          fetch-depth: 0
-          token: ${{ secrets.SOURCE_REPO_PAT || secrets.TARGET_REPO_PAT }}
-
-      - name: Git identity
-        run: |
-          git config user.name  "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-
-      - name: Merge karo aur main par push karo
-        id: merge
-        run: |
-          set -euo pipefail
-
-          BR="${GITHUB_REF_NAME}"
-          SRC_SHA="${GITHUB_SHA}"     # exact wahi commit jo aapne push kiya
-          MSG="Auto-merge '${BR}' into ${SOURCE_MAIN_BRANCH} ${AUTO_MERGE_MARKER}"
-
-          # Beech me kisi ne main update kar di to push reject hoga -> 3 baar retry
-          for attempt in 1 2 3; do
-            echo "── Attempt ${attempt} ──"
-            git fetch --no-tags origin "${SOURCE_MAIN_BRANCH}" "${SRC_SHA}"
-            git checkout -q -B "${SOURCE_MAIN_BRANCH}" "origin/${SOURCE_MAIN_BRANCH}"
-
-            if git merge-base --is-ancestor "${SRC_SHA}" HEAD; then
-              echo "'${BR}' pehle se ${SOURCE_MAIN_BRANCH} me merged hai. Kuch merge karna nahi."
-              echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
-              exit 0
-            fi
-
-            if ! git merge --no-ff --no-edit -m "${MSG}" "${SRC_SHA}"; then
-              echo "::error::Merge CONFLICT - '${BR}' ko ${SOURCE_MAIN_BRANCH} me auto-merge nahi kar sakte."
-              echo "Conflict wali files:"
-              git diff --name-only --diff-filter=U | sed 's/^/  - /' || true
-              git merge --abort || true
-              echo ""
-              echo "Fix: local me '${SOURCE_MAIN_BRANCH}' ko '${BR}' me merge karo,"
-              echo "     conflicts solve karo, phir '${BR}' dobara push karo."
-              echo "Office repo par KUCH push nahi hua."
-              exit 1
-            fi
-
-            if git push origin "HEAD:refs/heads/${SOURCE_MAIN_BRANCH}"; then
-              echo "Merged -> $(git rev-parse --short HEAD) on ${SOURCE_MAIN_BRANCH}"
-              echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
-              exit 0
-            fi
-
-            echo "::warning::Push reject hua (main shayad beech me update hui). Retry..."
-            sleep $((attempt * 5))
-          done
-
-          echo "::error::3 attempts ke baad bhi ${SOURCE_MAIN_BRANCH} par push nahi ho paaya."
-          echo "Check karo: ${SOURCE_MAIN_BRANCH} par branch protection to nahi hai?"
-          echo "(Protected ho to 'Allow specified actors to bypass' me apna account daalo.)"
-          exit 1
-
-  # ─────────────────────────────────────────────────────────────────────────
-  # JOB 2: A ki main -> office repo B  (purana logic, same behaviour)
-  # ─────────────────────────────────────────────────────────────────────────
   sync:
-    name: Sync main -> office repo
+    name: Sync main -> ttplweb/Kerala_Power_Android
     runs-on: ubuntu-latest
-    needs: auto-merge
 
-    # Kab chalega:
-    #   a) auto-merge SUCCESS hua (branch push wala case)
-    #   b) auto-merge skip hua kyunki ye main push / manual run hai
-    #      -> par agar ye main push khud auto-merge ki wajah se aaya hai
-    #         (commit me marker hai), to skip. Warna sync do baar hoga.
-    # SAFETY: ye file B par bhi jaayegi. Wahan (ttplweb org) ye job kabhi na chale.
-    if: >-
-      always() &&
-      github.repository_owner != 'ttplweb' &&
-      (
-        needs.auto-merge.result == 'success' ||
-        (
-          needs.auto-merge.result == 'skipped' &&
-          (
-            github.event_name == 'workflow_dispatch' ||
-            (
-              github.event_name == 'push' &&
-              github.ref == 'refs/heads/main' &&
-              !contains(github.event.head_commit.message, '[auto-merge]')
-            )
-          )
-        )
-      )
+    # SAFETY: ye file B par bhi chali jayegi. Wahan ye job kabhi na chale,
+    # warna office repo apne aap ko push karne ki koshish karega.
+    if: github.repository != 'ttplweb/Bihar_Android'
 
     steps:
       - name: Preflight - secret mil raha hai ya nahi
@@ -214,7 +68,6 @@ jobs:
         run: |
           echo "Workflow is repo me chal raha hai : ${{ github.repository }}"
           echo "Event                            : ${{ github.event_name }}"
-          echo "Target                           : ${TARGET_REPO}@${TARGET_BRANCH}"
           echo ""
 
           if [ -z "${TARGET_PAT:-}" ]; then
@@ -241,8 +94,6 @@ jobs:
       - name: Checkout source repo (poori history)
         uses: actions/checkout@v4
         with:
-          # Merge hua hai to exact merged commit, warna jo commit trigger hua
-          ref: ${{ needs.auto-merge.outputs.merged_sha || github.sha }}
           fetch-depth: 0            # shallow clone se push reject ho jaata hai
           persist-credentials: false
 
@@ -257,6 +108,12 @@ jobs:
         run: |
           set -euo pipefail
 
+          if [ -z "${TARGET_PAT:-}" ]; then
+            echo "::error::Secret TARGET_REPO_PAT set nahi hai."
+            echo "Settings -> Secrets and variables -> Actions me add karo."
+            exit 1
+          fi
+
           git remote add target "https://x-access-token:${TARGET_PAT}@github.com/${TARGET_REPO}.git"
 
           # Token sach me B tak pahunch raha hai ya nahi - pehle hi check
@@ -267,7 +124,6 @@ jobs:
             echo "  2. Token me 'repo' scope nahi hai"
             echo "  3. ttplweb me SAML SSO on hai aur token SSO-authorized nahi hai"
             echo "  4. Aapka collaborator access hat gaya"
-            echo "  5. TARGET_REPO ka naam galat hai"
             exit 1
           fi
 
@@ -276,22 +132,15 @@ jobs:
       - name: History check (fast-forward possible hai?)
         id: check
         env:
-          FORCE: ${{ inputs.force }}
+          FORCE: ${{ github.event.inputs.force }}
         run: |
           set -euo pipefail
 
           TARGET_SHA=$(git ls-remote target "refs/heads/${TARGET_BRANCH}" | cut -f1)
-          echo "target_sha=${TARGET_SHA}" >> "$GITHUB_OUTPUT"
 
           if [ -z "${TARGET_SHA}" ]; then
             echo "Branch '${TARGET_BRANCH}' target par abhi nahi hai - nayi ban jayegi."
             echo "mode=create" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-
-          if [ "${TARGET_SHA}" = "$(git rev-parse HEAD)" ]; then
-            echo "Target pehle se isi commit par hai. Push ki zaroorat nahi."
-            echo "mode=uptodate" >> "$GITHUB_OUTPUT"
             exit 0
           fi
 
@@ -312,9 +161,6 @@ jobs:
             echo "Target par aise commits hain jo aapke repo me nahi hain"
             echo "(ya dono repos ki history bilkul alag hai)."
             echo ""
-            echo "NOTE: Personal repo me auto-merge ho chuka hai (agar branch push tha),"
-            echo "      sirf office repo par push ruka hai."
-            echo ""
             echo "Options:"
             echo "  a) Pehle target ke changes apne repo me merge karo, phir push"
             echo "  b) Actions -> Run workflow -> force = true  (B ke commits MIT jayenge)"
@@ -322,34 +168,18 @@ jobs:
           fi
 
       - name: Push karo
-        if: steps.check.outputs.mode != 'uptodate'
-        env:
-          MODE: ${{ steps.check.outputs.mode }}
-          TARGET_SHA: ${{ steps.check.outputs.target_sha }}
         run: |
           set -euo pipefail
 
-          echo "Pushing $(git rev-parse --short HEAD) -> ${TARGET_REPO}@${TARGET_BRANCH}  (mode=${MODE})"
+          echo "Pushing $(git rev-parse --short HEAD) -> ${TARGET_REPO}@${TARGET_BRANCH}"
 
-          if [ "${MODE}" = "force" ]; then
-            # Lease exact SHA par: check ke baad kisi ne B par push kiya to force fail hoga
-            git push --force-with-lease="refs/heads/${TARGET_BRANCH}:${TARGET_SHA}" \
-              target "HEAD:refs/heads/${TARGET_BRANCH}"
+          if [ "${{ steps.check.outputs.mode }}" = "force" ]; then
+            git push --force-with-lease target "HEAD:refs/heads/${TARGET_BRANCH}"
           else
             git push target "HEAD:refs/heads/${TARGET_BRANCH}"
           fi
 
           echo "Done -> https://github.com/${TARGET_REPO}/tree/${TARGET_BRANCH}"
-
-      - name: Summary
-        if: always()
-        run: |
-          {
-            echo "### Sync result"
-            echo "- Source commit: \`$(git rev-parse --short HEAD 2>/dev/null || echo n/a)\`"
-            echo "- Target: \`${TARGET_REPO}@${TARGET_BRANCH}\`"
-            echo "- Mode: \`${{ steps.check.outputs.mode || 'n/a' }}\`"
-          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Cleanup
         if: always()
