@@ -20,6 +20,7 @@ import com.airbnb.lottie.LottieAnimationView;
 import com.google.android.material.snackbar.Snackbar;
 import com.google.gson.JsonObject;
 import com.techlabs.apdcl.R;
+import com.techlabs.apdcl.Utils.Args;
 import com.techlabs.apdcl.Utils.PrefManager;
 import com.techlabs.apdcl.Utils.ResponseDataUtils;
 import com.techlabs.apdcl.databinding.BreakerMoreinfoLayoutBinding;
@@ -37,6 +38,7 @@ import java.util.Objects;
 
 import com.google.android.material.snackbar.Snackbar;
 import com.techlabs.apdcl.Utils.ProgressBarLayout;
+import com.techlabs.apdcl.view.newConnection.TaskDialogHelper;
 
 import retrofit2.Call;
 import retrofit2.Callback;
@@ -82,6 +84,12 @@ public class BreakerDialog extends Dialog {
         View MainLayoutBackGround = Objects.requireNonNull(getWindow()).getDecorView().getRootView();
         MainLayoutBackGround.setBackground(getContext().getDrawable(R.drawable.pop_layout_background));
         prefManager = new PrefManager(mainContext);
+        Args.clearNSCTaskSelections();
+        if (!readOnly && prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
+            binding.taskLayout.setVisibility(View.VISIBLE);
+            binding.workTaskTv.setText(prefManager.getApplicationID());
+            binding.addTaskBtn.setOnClickListener(v -> TaskDialogHelper.showTaskDialog(mainContext, prefManager, "Breaker", deviceNumber));
+        }
 
         binding.btnLayout.setBackground(mainContext.getDrawable(R.drawable.background_layout));
         binding.cableBtn.setBackground(mainContext.getDrawable(R.drawable.background_layout));
@@ -1547,6 +1555,7 @@ public class BreakerDialog extends Dialog {
         devObj.addProperty("DeviceNumber", deviceNumber);
         devObj.addProperty("DeviceType", "Breaker");
         devObj.addProperty("Location", locationVal);
+        Args.addNSCTaskSelection(devObj, deviceNumber);
 
         JsonArray deviceArray = new JsonArray();
         deviceArray.add(devObj);

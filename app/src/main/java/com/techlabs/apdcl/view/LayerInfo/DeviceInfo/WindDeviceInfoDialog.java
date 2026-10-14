@@ -20,6 +20,7 @@ import com.google.android.material.snackbar.Snackbar;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.techlabs.apdcl.R;
+import com.techlabs.apdcl.Utils.Args;
 import com.techlabs.apdcl.Utils.PrefManager;
 import com.techlabs.apdcl.Utils.ResponseDataUtils;
 import com.techlabs.apdcl.databinding.WindDeviceDialogBinding;
@@ -31,6 +32,7 @@ import com.techlabs.apdcl.models.Line.Unbalanced;
 import com.techlabs.apdcl.models.device.Wind;
 import com.techlabs.apdcl.retrofit.ApiInterface;
 import com.techlabs.apdcl.retrofit.RetrofitClient;
+import com.techlabs.apdcl.view.newConnection.TaskDialogHelper;
 
 import java.util.Objects;
 
@@ -72,6 +74,12 @@ public class WindDeviceInfoDialog extends Dialog {
         View root = Objects.requireNonNull(getWindow()).getDecorView().getRootView();
         root.setBackground(getContext().getDrawable(R.drawable.pop_layout_background));
         prefManager = new PrefManager(mainContext);
+        Args.clearNSCTaskSelections();
+        if (!readOnly && prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
+            binding.taskLayout.setVisibility(View.VISIBLE);
+            binding.workTaskTv.setText(prefManager.getApplicationID());
+            binding.addTaskBtn.setOnClickListener(v -> TaskDialogHelper.showTaskDialog(mainContext, prefManager, "Wind", deviceNumber));
+        }
 
         binding.btnLayout.setBackground(getContext().getDrawable(R.drawable.background_layout));
         binding.bessBtn.setText("WESC");
@@ -994,6 +1002,7 @@ public class WindDeviceInfoDialog extends Dialog {
         devObj.addProperty("DeviceNumber", deviceNumber);
         devObj.addProperty("DeviceType", deviceType);
         devObj.addProperty("Location", locationVal);
+        Args.addNSCTaskSelection(devObj, deviceNumber);
 
         JsonArray deviceArray = new JsonArray();
         deviceArray.add(devObj);

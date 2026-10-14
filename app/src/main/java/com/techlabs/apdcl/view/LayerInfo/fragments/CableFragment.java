@@ -25,6 +25,7 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.techlabs.apdcl.R;
+import com.techlabs.apdcl.Utils.Args;
 import com.techlabs.apdcl.Utils.PrefManager;
 import com.techlabs.apdcl.Utils.ProgressBarLayout;
 import com.techlabs.apdcl.Utils.ResponseDataUtils;
@@ -37,6 +38,7 @@ import com.techlabs.apdcl.retrofit.ApiInterface;
 import com.techlabs.apdcl.retrofit.RetrofitClient;
 import com.techlabs.apdcl.view.LayerInfo.LineInfo.CableMoreInfoDialog;
 import com.techlabs.apdcl.view.activity.MapActivity;
+import com.techlabs.apdcl.view.newConnection.TaskDialogHelper;
 
 import java.util.Objects;
 
@@ -87,6 +89,11 @@ public class CableFragment extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
         prefManager = new PrefManager(mainContext);
+        if (!readOnly && prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
+            binding.taskLayout.setVisibility(View.VISIBLE);
+            binding.workTaskTv.setText(prefManager.getApplicationID());
+            binding.addTaskBtn.setOnClickListener(v -> TaskDialogHelper.showTaskDialog(mainContext, prefManager, "Cable", deviceNumber));
+        }
 
         binding.headerTitle.setText("Cable");
         binding.btnLayout.setBackground(mainContext.getDrawable(R.drawable.background_layout));
@@ -718,6 +725,7 @@ public class CableFragment extends Fragment {
 
                 if (response.code() == 200) {
                     try {
+                        sendTaskUpdate(apiInterface);
                         UpdateDeviceModel updateDeviceModel = response.body();
                         assert updateDeviceModel != null;
                         String message = updateDeviceModel.getResults() != null && !updateDeviceModel.getResults().isEmpty()
@@ -755,6 +763,48 @@ public class CableFragment extends Fragment {
                 if (anchor != null) {
                     Snackbar.make(anchor, t.getMessage() != null ? t.getMessage() : mainContext.getString(R.string.error_msg), Snackbar.LENGTH_LONG).show();
                 }
+            }
+        });
+    }
+
+    // Sends the task, structure and labour picked in the task dialog for this line
+    private void sendTaskUpdate(ApiInterface apiInterface) {
+        JsonObject taskDevice = new JsonObject();
+        taskDevice.addProperty("DeviceNumber", deviceNumber);
+        taskDevice.addProperty("DeviceType", "Cable");
+        if (!Args.addNSCTaskSelection(taskDevice, deviceNumber)) {
+            return;
+        }
+        JsonObject sectionObj = new JsonObject();
+        sectionObj.addProperty("SectionId", binding.sectionIdEdt.getText().toString().trim());
+        sectionObj.addProperty("NetworkId", networkId);
+
+        JsonArray deviceArray = new JsonArray();
+        deviceArray.add(taskDevice);
+
+        JsonObject dataItem = new JsonObject();
+        dataItem.add("Section", sectionObj);
+        dataItem.add("Device", deviceArray);
+
+        JsonArray dataArray = new JsonArray();
+        dataArray.add(dataItem);
+
+        JsonObject taskObj = new JsonObject();
+        taskObj.addProperty("application_id", prefManager.getApplicationID());
+        taskObj.addProperty("filename", prefManager.getFileName());
+        taskObj.add("Data", dataArray);
+
+        apiInterface.getNetworkData("SXST/ssxt_NewConnectionData/", taskObj).enqueue(new Callback<JsonObject>() {
+            @Override
+            public void onResponse(@NonNull Call<JsonObject> call, @NonNull Response<JsonObject> response) {
+                if (response.code() != 200) {
+                    Toast.makeText(mainContext, "Task update failed: " + response.message() + " - " + response.code(), Toast.LENGTH_LONG).show();
+                }
+            }
+
+            @Override
+            public void onFailure(@NonNull Call<JsonObject> call, @NonNull Throwable t) {
+                Toast.makeText(mainContext, "Task update failed: " + (t.getMessage() != null ? t.getMessage() : mainContext.getString(R.string.error_msg)), Toast.LENGTH_LONG).show();
             }
         });
     }

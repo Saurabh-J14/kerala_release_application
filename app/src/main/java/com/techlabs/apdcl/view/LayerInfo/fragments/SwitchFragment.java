@@ -31,6 +31,7 @@ import com.techlabs.apdcl.view.LayerInfo.LineInfo.UnbalanceMoreInfoDialog;
 
 import com.google.android.material.snackbar.Snackbar;
 import com.techlabs.apdcl.Utils.ProgressBarLayout;
+import com.techlabs.apdcl.view.newConnection.TaskDialogHelper;
 
 import retrofit2.Call;
 import retrofit2.Callback;
@@ -73,6 +74,11 @@ public class SwitchFragment extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
         prefManager = new PrefManager(mainContext);
+        if (prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
+            binding.taskLayout.setVisibility(View.VISIBLE);
+            binding.workTaskTv.setText(prefManager.getApplicationID());
+            binding.addTaskBtn.setOnClickListener(v -> TaskDialogHelper.showTaskDialog(mainContext, prefManager, "Switch", deviceNumber));
+        }
         progressBarLayout = binding.progressBarLayout;
         progressBarLayout.startAnimation(200);
         progressBarLayout.setVisibility(View.GONE);
@@ -589,6 +595,7 @@ public class SwitchFragment extends Fragment {
         devObj.addProperty("DeviceNumber", deviceNumber);
         devObj.addProperty("DeviceType", "Switch");
         devObj.addProperty("Location", locationVal);
+        Args.addNSCTaskSelection(devObj, deviceNumber);
 
         JsonArray deviceArray = new JsonArray();
         deviceArray.add(devObj);

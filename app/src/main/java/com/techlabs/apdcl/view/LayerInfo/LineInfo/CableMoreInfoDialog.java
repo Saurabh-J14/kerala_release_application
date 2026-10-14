@@ -118,6 +118,7 @@ public class CableMoreInfoDialog extends Dialog implements SectionCallBack {
         super.onCreate(savedInstanceState);
         addDevice = (AddDevice) mainContext;
         prefManager = new PrefManager(mainContext);
+        Args.clearNSCTaskSelections();
 
         if (!readOnly && (prefManager.getEditMode().equalsIgnoreCase("SXST")||prefManager.getEditMode().equalsIgnoreCase("NSC_SXST"))) {
             binding = EditDeviceLayoutBinding.inflate(getLayoutInflater());
@@ -471,6 +472,7 @@ public class CableMoreInfoDialog extends Dialog implements SectionCallBack {
                             breakerObject.addProperty("ClosedPhase", 7);
                         }
                         breakerObject.addProperty("NumberOfCableInParallel", 1);
+                        Args.addNSCTaskSelection(breakerObject, "Breaker");
                         deviceArray.add(breakerObject);
                         sendData();
                     } else {
@@ -507,6 +509,7 @@ public class CableMoreInfoDialog extends Dialog implements SectionCallBack {
                         } catch (Exception e) {
                             switchObject.addProperty("ClosedPhase", 7);
                         }
+                        Args.addNSCTaskSelection(switchObject, "Switch");
                         deviceArray.add(switchObject);
                         sendData();
                     } else {
@@ -543,6 +546,7 @@ public class CableMoreInfoDialog extends Dialog implements SectionCallBack {
                         } catch (Exception e) {
                             fuseObject.addProperty("ClosedPhase", 7);
                         }
+                        Args.addNSCTaskSelection(fuseObject, "Fuse");
                         deviceArray.add(fuseObject);
                         sendData();
                     } else {
@@ -575,6 +579,7 @@ public class CableMoreInfoDialog extends Dialog implements SectionCallBack {
                         transformerObject.addProperty("Status", bundle.getString("Status"));
                         transformerObject.addProperty("EquipmentID", bundle.getString("EquipmentID"));
                         transformerObject.addProperty("DTCName", bundle.getString("dtName"));
+                        Args.addNSCTaskSelection(transformerObject, "Transformer");
                         deviceArray.add(transformerObject);
                         sendData();
                     } else {
@@ -606,6 +611,7 @@ public class CableMoreInfoDialog extends Dialog implements SectionCallBack {
                         }
                         capacitorObject.addProperty("Status", bundle.getString("Status"));
                         capacitorObject.addProperty("EquipmentID", bundle.getString("EquipmentID"));
+                        Args.addNSCTaskSelection(capacitorObject, "Capacitor");
                         deviceArray.add(capacitorObject);
                         sendData();
                     } else {
@@ -650,6 +656,7 @@ public class CableMoreInfoDialog extends Dialog implements SectionCallBack {
                             jsonArray1.add(ListDataManager.getDefaultData().get(0));
                         }
                         spotLoadObject.add("CustomerData", jsonArray1);
+                        Args.addNSCTaskSelection(spotLoadObject, "SpotLoad");
                         deviceArray.add(spotLoadObject);
                         sendData();
                         ListDataManager.clearData();
