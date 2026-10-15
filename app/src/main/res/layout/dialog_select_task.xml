@@ -1,20 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="336dp"
     android:layout_height="wrap_content"
     android:clipChildren="false"
     android:clipToPadding="false"
-    android:padding="12dp"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools">
+    android:padding="12dp">
 
     <com.google.android.material.card.MaterialCardView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         app:cardBackgroundColor="@color/white"
         app:cardCornerRadius="14dp"
-        app:cardElevation="4dp">
+        app:cardElevation="4dp"
+        app:strokeWidth="0dp">
 
+        <!-- Children have no square background at the card corners, so the rounded card shape stays clean -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -24,12 +25,12 @@
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:background="@color/blue"
+                android:background="@drawable/bg_task_dialog_header"
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
+                android:paddingVertical="12dp"
                 android:paddingStart="16dp"
-                android:paddingEnd="12dp"
-                android:paddingVertical="12dp">
+                android:paddingEnd="12dp">
 
                 <TextView
                     android:id="@+id/taskDialogTitleTv"
@@ -45,37 +46,35 @@
 
                 <ImageView
                     android:id="@+id/closeTaskDialogIcon"
-                    android:layout_width="20dp"
-                    android:layout_height="20dp"
+                    android:layout_width="22dp"
+                    android:layout_height="22dp"
+                    android:layout_marginStart="8dp"
+                    android:background="?attr/selectableItemBackgroundBorderless"
                     android:contentDescription="@string/close"
+                    android:padding="2dp"
                     android:src="@drawable/close"
                     app:tint="@color/white" />
 
             </LinearLayout>
 
-            <!-- Tabs -->
+            <!-- Tabs, swipe the pages below to switch -->
             <com.google.android.material.tabs.TabLayout
                 android:id="@+id/taskTabLayout"
                 android:layout_width="match_parent"
-                android:layout_height="42dp"
+                android:layout_height="40dp"
                 android:background="@color/white"
                 app:tabGravity="fill"
                 app:tabIndicatorColor="@color/blue"
+                app:tabIndicatorFullWidth="true"
+                app:tabIndicatorHeight="2dp"
+                app:tabMinWidth="0dp"
                 app:tabMode="fixed"
+                app:tabPaddingEnd="4dp"
+                app:tabPaddingStart="4dp"
+                app:tabRippleColor="@color/nav_badge_surface"
                 app:tabSelectedTextColor="@color/blue"
-                app:tabTextColor="@color/black">
-
-                <com.google.android.material.tabs.TabItem
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/task_label" />
-
-                <com.google.android.material.tabs.TabItem
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/task_update_structure" />
-
-            </com.google.android.material.tabs.TabLayout>
+                app:tabTextAppearance="@style/ScenarioTabTextAppearance"
+                app:tabTextColor="@color/black" />
 
             <View
                 android:layout_width="match_parent"
@@ -93,54 +92,30 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
-                    android:padding="18dp">
+                    android:padding="14dp">
 
                     <View
-                        android:layout_width="80dp"
+                        android:layout_width="90dp"
                         android:layout_height="12dp"
-                        android:layout_gravity="center_horizontal"
                         android:background="@drawable/shimmer_placeholder" />
 
                     <View
                         android:layout_width="match_parent"
                         android:layout_height="40dp"
-                        android:layout_marginTop="8dp"
+                        android:layout_marginTop="6dp"
                         android:background="@drawable/shimmer_placeholder" />
 
                     <View
                         android:layout_width="60dp"
                         android:layout_height="12dp"
-                        android:layout_marginTop="18dp"
-                        android:layout_gravity="center_horizontal"
+                        android:layout_marginTop="14dp"
                         android:background="@drawable/shimmer_placeholder" />
 
                     <View
                         android:layout_width="match_parent"
                         android:layout_height="40dp"
-                        android:layout_marginTop="8dp"
+                        android:layout_marginTop="6dp"
                         android:background="@drawable/shimmer_placeholder" />
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="20dp"
-                        android:orientation="horizontal"
-                        android:weightSum="2">
-
-                        <View
-                            android:layout_width="0dp"
-                            android:layout_height="40dp"
-                            android:layout_marginEnd="8dp"
-                            android:layout_weight="1"
-                            android:background="@drawable/shimmer_placeholder" />
-
-                        <View
-                            android:layout_width="0dp"
-                            android:layout_height="40dp"
-                            android:layout_weight="1"
-                            android:background="@drawable/shimmer_placeholder" />
-
-                    </LinearLayout>
 
                 </LinearLayout>
 
@@ -151,161 +126,37 @@
                 android:id="@+id/taskContentLayout"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:background="@color/white"
                 android:orientation="vertical"
-                android:padding="18dp"
                 android:visibility="visible">
 
-                <!-- Task tab -->
-                <LinearLayout
-                    android:id="@+id/taskTabContent"
+                <!-- Task / Structure / Labour pages -->
+
+                <androidx.viewpager2.widget.ViewPager2
+                    android:id="@+id/taskViewPager"
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical">
+                    android:layout_height="300dp" />
 
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:gravity="center"
-                        android:text="@string/work_id"
-                        android:textColor="@color/blue"
-                        android:textSize="13sp"
-                        android:textStyle="bold" />
-
-                    <TextView
-                        android:id="@+id/appIdTv"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="6dp"
-                        android:background="@drawable/bg_outlined_box"
-                        android:paddingHorizontal="12dp"
-                        android:paddingVertical="8dp"
-                        android:textColor="@color/black"
-                        android:textSize="13sp"
-                        android:textStyle="bold"
-                        tools:text="" />
-
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="16dp"
-                        android:gravity="center"
-                        android:text="@string/task_label"
-                        android:textColor="@color/blue"
-                        android:textSize="13sp"
-                        android:textStyle="bold" />
-
-                    <AutoCompleteTextView
-                        android:id="@+id/newTaskNameEdt"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="6dp"
-                        android:background="@drawable/bg_outlined_box"
-                        android:drawableEnd="@drawable/down_arrow"
-                        android:hint="@string/enter_task_name"
-                        android:inputType="textCapSentences"
-                        android:maxLines="1"
-                        android:paddingHorizontal="12dp"
-                        android:paddingVertical="8dp"
-                        android:textColor="@color/black"
-                        android:textSize="13sp" />
-
-                </LinearLayout>
-
-                <!-- Structure tab (structure list of the selected task) -->
-                <LinearLayout
-                    android:id="@+id/structureTabContent"
+                <View
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:visibility="gone">
-
-                    <EditText
-                        android:id="@+id/structureSearchEdt"
-                        android:layout_width="match_parent"
-                        android:layout_height="38dp"
-                        android:background="@drawable/search_box_background"
-                        android:drawableStart="@drawable/ic_search"
-                        android:drawablePadding="6dp"
-                        android:drawableTint="@color/black"
-                        android:hint="Search structure by name..."
-                        android:importantForAutofill="no"
-                        android:inputType="text"
-                        android:paddingHorizontal="10dp"
-                        android:singleLine="true"
-                        android:textSize="12sp" />
-
-                    <ListView
-                        android:id="@+id/structureListView"
-                        android:layout_width="match_parent"
-                        android:layout_height="200dp"
-                        android:layout_marginTop="6dp"
-                        android:background="@drawable/bg_outlined_box"
-                        android:choiceMode="multipleChoice" />
-
-                    <TextView
-                        android:id="@+id/noStructuresTv"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="6dp"
-                        android:gravity="center"
-                        android:padding="10dp"
-                        android:text="No structures found"
-                        android:textColor="@color/black"
-                        android:textSize="12sp"
-                        android:visibility="gone" />
-
-                    <TextView
-                        android:id="@+id/selectedCountTv"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="12dp"
-                        android:text="0 selected"
-                        android:textColor="@color/blue"
-                        android:textSize="13sp"
-                        android:textStyle="bold" />
-
-                    <androidx.constraintlayout.widget.ConstraintLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="6dp">
-
-                        <androidx.core.widget.NestedScrollView
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            app:layout_constrainedHeight="true"
-                            app:layout_constraintEnd_toEndOf="parent"
-                            app:layout_constraintHeight_max="160dp"
-                            app:layout_constraintStart_toStartOf="parent"
-                            app:layout_constraintTop_toTopOf="parent">
-
-                            <LinearLayout
-                                android:id="@+id/selectedStructuresContainer"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:background="@color/nav_badge_surface"
-                                android:orientation="vertical" />
-                        </androidx.core.widget.NestedScrollView>
-                    </androidx.constraintlayout.widget.ConstraintLayout>
-
-                </LinearLayout>
+                    android:layout_height="1dp"
+                    android:background="@color/nav_divider" />
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="20dp"
                     android:orientation="horizontal"
+                    android:paddingHorizontal="14dp"
+                    android:paddingVertical="4dp"
                     android:weightSum="2">
 
                     <TextView
                         android:id="@+id/closeTaskDialogBtn"
                         android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_marginEnd="8dp"
+                        android:layout_height="30dp"
+                        android:layout_marginEnd="10dp"
                         android:layout_weight="1"
                         android:background="@drawable/bg_task_dialog_close_btn"
                         android:gravity="center"
-                        android:paddingVertical="10dp"
                         android:text="@string/close"
                         android:textColor="@color/task_dialog_close_orange"
                         android:textSize="14sp"
@@ -314,11 +165,10 @@
                     <TextView
                         android:id="@+id/okTaskBtn"
                         android:layout_width="0dp"
-                        android:layout_height="wrap_content"
+                        android:layout_height="30dp"
                         android:layout_weight="1"
                         android:background="@drawable/bg_task_dialog_ok_btn"
                         android:gravity="center"
-                        android:paddingVertical="10dp"
                         android:text="@string/ok"
                         android:textColor="@color/white"
                         android:textSize="14sp"

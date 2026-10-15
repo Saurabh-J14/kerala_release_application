@@ -32,6 +32,7 @@ import com.techlabs.apdcl.retrofit.ApiInterface;
 import com.techlabs.apdcl.retrofit.RetrofitClient;
 import com.google.android.material.snackbar.Snackbar;
 import com.techlabs.apdcl.Utils.ProgressBarLayout;
+import com.techlabs.apdcl.view.newConnection.TaskDialogHelper;
 
 
 import retrofit2.Call;
@@ -75,6 +76,11 @@ public class BreakerFragment extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
         prefManager = new PrefManager(mainContext);
+        if (prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
+            binding.taskLayout.setVisibility(View.VISIBLE);
+            binding.workTaskTv.setText(prefManager.getApplicationID());
+            binding.addTaskBtn.setOnClickListener(v -> TaskDialogHelper.showTaskDialog(mainContext, prefManager, "Breaker", deviceNumber));
+        }
         progressBarLayout = binding.progressBarLayout;
         progressBarLayout.startAnimation(200);
         progressBarLayout.setVisibility(View.GONE);
@@ -608,6 +614,7 @@ public class BreakerFragment extends Fragment {
         devObj.addProperty("DeviceNumber", deviceNumber);
         devObj.addProperty("DeviceType", "Breaker");
         devObj.addProperty("Location", locationVal);
+        Args.addNSCTaskSelection(devObj, deviceNumber);
 
         JsonArray deviceArray = new JsonArray();
         deviceArray.add(devObj);

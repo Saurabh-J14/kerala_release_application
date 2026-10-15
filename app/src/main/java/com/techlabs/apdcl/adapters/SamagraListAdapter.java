@@ -5,11 +5,14 @@ import android.app.AlertDialog;
 import android.content.Context;
 import android.content.Intent;
 import android.graphics.Color;
+import android.graphics.Typeface;
 import android.graphics.drawable.ColorDrawable;
 import android.os.Handler;
 import android.os.Looper;
 import android.text.Editable;
+import android.text.TextUtils;
 import android.text.TextWatcher;
+import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -40,6 +43,7 @@ import com.techlabs.apdcl.databinding.ItemScenarioListBinding;
 import com.techlabs.apdcl.databinding.ItemTaskUsageRowBinding;
 import com.techlabs.apdcl.models.DeleteSXSTModel;
 import com.techlabs.apdcl.models.sxst.FinalizeSXSTModel;
+import com.techlabs.apdcl.models.sxst.GetLabourDataModel;
 import com.techlabs.apdcl.models.sxst.GetTaskStructureModel;
 import com.techlabs.apdcl.models.sxst.LabourListModel;
 import com.techlabs.apdcl.models.sxst.LabourMasterModel;
@@ -339,11 +343,17 @@ public class SamagraListAdapter extends RecyclerView.Adapter<SamagraListAdapter.
         List<StructureListModel.Structure> selectedStructures = new ArrayList<>();
         List<CheckBox> structureOptions = new ArrayList<>();
         LayoutInflater inflater = LayoutInflater.from(context);
+        int optionPadding = (int) (8 * context.getResources().getDisplayMetrics().density);
         for (StructureListModel.Structure structure : structures) {
             CheckBox optionCb = new CheckBox(context);
             optionCb.setText(structure.getStructureName());
             optionCb.setTextColor(context.getColor(R.color.black));
-            optionCb.setTextSize(12);
+            optionCb.setTextSize(11);
+            optionCb.setTypeface(optionCb.getTypeface(), Typeface.BOLD);
+            optionCb.setMaxLines(2);
+            optionCb.setEllipsize(TextUtils.TruncateAt.END);
+            optionCb.setGravity(Gravity.TOP | Gravity.START);
+            optionCb.setPadding(optionPadding / 2, optionPadding, 0, optionPadding);
             optionCb.setOnCheckedChangeListener((buttonView, isChecked) -> {
                 LinearLayout selectedContainer = dialogBinding.selectedStructuresContainer;
                 if (isChecked) {
@@ -446,11 +456,17 @@ public class SamagraListAdapter extends RecyclerView.Adapter<SamagraListAdapter.
         List<LabourMasterModel.Labour> selectedLabours = new ArrayList<>();
         List<CheckBox> labourOptions = new ArrayList<>();
         LayoutInflater inflater = LayoutInflater.from(context);
+        int optionPadding = (int) (8 * context.getResources().getDisplayMetrics().density);
         for (LabourMasterModel.Labour labour : labours) {
             CheckBox optionCb = new CheckBox(context);
             optionCb.setText(labour.getName());
             optionCb.setTextColor(context.getColor(R.color.black));
-            optionCb.setTextSize(12);
+            optionCb.setTextSize(11);
+            optionCb.setTypeface(optionCb.getTypeface(), Typeface.BOLD);
+            optionCb.setMaxLines(2);
+            optionCb.setEllipsize(TextUtils.TruncateAt.END);
+            optionCb.setGravity(Gravity.TOP | Gravity.START);
+            optionCb.setPadding(optionPadding / 2, optionPadding, 0, optionPadding);
             optionCb.setOnCheckedChangeListener((buttonView, isChecked) -> {
                 LinearLayout selectedContainer = dialogBinding.selectedLabourContainer;
                 if (isChecked) {
@@ -530,6 +546,7 @@ public class SamagraListAdapter extends RecyclerView.Adapter<SamagraListAdapter.
         dialogBinding.cancelLabourBtn.setOnClickListener(v -> dialog.dismiss());
         dialogBinding.saveLabourBtn.setOnClickListener(v -> Snackbar.make(dialogBinding.getRoot(), "Labour save API not available yet", Snackbar.LENGTH_SHORT).show());
         dialog.show();
+        loadSavedLabours(context, device, dialogBinding);
     }
 
     private static void saveStructures(Context context, String taskId, String device, String filename, List<StructureListModel.Structure> selectedStructures, List<CheckBox> structureOptions, DialogMeasurementStructureBinding dialogBinding) {
@@ -611,6 +628,40 @@ public class SamagraListAdapter extends RecyclerView.Adapter<SamagraListAdapter.
 
             @Override
             public void onFailure(@NonNull Call<GetTaskStructureModel> call, @NonNull Throwable t) {
+            }
+        });
+    }
+
+    @SuppressLint("SetTextI18n")
+    private static void loadSavedLabours(Context context, String device, DialogMeasurementLabourBinding dialogBinding) {
+        ApiInterface apiInterface = RetrofitClient.getClient(context).create(ApiInterface.class);
+        apiInterface.getLabourData(device).enqueue(new Callback<GetLabourDataModel>() {
+            @Override
+            public void onResponse(@NonNull Call<GetLabourDataModel> call, @NonNull Response<GetLabourDataModel> response) {
+                if (response.code() != 200 || response.body() == null || response.body().getOutput() == null || response.body().getOutput().isEmpty()) {
+                    return;
+                }
+                List<GetLabourDataModel.Labour> savedLabours = response.body().getOutput();
+                LayoutInflater inflater = LayoutInflater.from(context);
+                for (int i = 0; i < savedLabours.size(); i++) {
+                    GetLabourDataModel.Labour saved = savedLabours.get(i);
+                    Double quantity = saved.getQuantity();
+                    ItemMeasurementStructureRowBinding rowBinding = ItemMeasurementStructureRowBinding.inflate(inflater, dialogBinding.savedLabourContainer, false);
+                    rowBinding.structureIndexTv.setText(String.valueOf(i + 1));
+                    rowBinding.structureNameTv.setText(saved.getName());
+                    rowBinding.savedQtyTv.setText(quantity == null ? "0" : quantity % 1 == 0 ? String.valueOf(quantity.intValue()) : String.valueOf(quantity));
+                    rowBinding.savedQtyTv.setVisibility(View.VISIBLE);
+                    rowBinding.qtyStepperLayout.setVisibility(View.GONE);
+                    rowBinding.structureUomTv.setText(saved.getUom() != null ? saved.getUom().toUpperCase(Locale.US) : "");
+                    rowBinding.removeStructureBtn.setVisibility(View.GONE);
+                    dialogBinding.savedLabourContainer.addView(rowBinding.getRoot());
+                }
+                dialogBinding.savedLabourCountTv.setText(savedLabours.size() + " saved");
+                dialogBinding.savedLabourSection.setVisibility(View.VISIBLE);
+            }
+
+            @Override
+            public void onFailure(@NonNull Call<GetLabourDataModel> call, @NonNull Throwable t) {
             }
         });
     }

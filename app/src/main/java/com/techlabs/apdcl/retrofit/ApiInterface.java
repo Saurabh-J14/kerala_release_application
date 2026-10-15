@@ -57,6 +57,7 @@ import com.techlabs.apdcl.models.report.OverLoadTransformerReport;
 import com.techlabs.apdcl.models.report.TransformerReport;
 import com.techlabs.apdcl.models.sxst.SXSTListModel;
 import com.techlabs.apdcl.models.sxst.FinalizeSXSTModel;
+import com.techlabs.apdcl.models.sxst.GetLabourDataModel;
 import com.techlabs.apdcl.models.sxst.GetTaskStructureModel;
 import com.techlabs.apdcl.models.sxst.EqpModIfViewModel;
 import com.techlabs.apdcl.models.sxst.SaveStructureModel;
@@ -358,6 +359,8 @@ public interface ApiInterface {
     Call<SaveStructureModel> saveStructure(@Body JsonObject jsonObject);
     @GET("SXST/get_task_structure/")
     Call<GetTaskStructureModel> getTaskStructure(@Query("devicenumber") String deviceNumber);
+    @GET("SXST/get_labour_data/")
+    Call<GetLabourDataModel> getLabourData(@Query("devicenumber") String deviceNumber);
     @POST("SXST/eqpmodif-view/")
     Call<EqpModIfViewModel> getEqpModIfView(@Body JsonObject jsonObject);
     @POST("AdminPanel/user/orumanet-landing/")

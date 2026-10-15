@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -17,6 +18,43 @@
         android:layout_height="wrap_content"
         android:orientation="vertical"
         android:visibility="visible">
+
+        <!-- Work & Task (NSC_SXST edit mode) -->
+        <LinearLayout
+            android:id="@+id/taskLayout"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingHorizontal="5dp"
+            android:visibility="gone">
+
+            <TextView
+                android:id="@+id/workTaskTv"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:layout_margin="4dp"
+                android:background="@drawable/edt_txt_background"
+                android:ellipsize="end"
+                android:gravity="start"
+                android:maxLines="1"
+                android:padding="4sp"
+                android:textColor="@color/black"
+                android:textSize="12sp" />
+
+            <ImageView
+                android:id="@+id/addTaskBtn"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:layout_marginStart="8dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/add_new_task"
+                android:padding="2dp"
+                android:src="@drawable/ic_add"
+                app:tint="@color/black" />
+
+        </LinearLayout>
 
         <LinearLayout
             android:layout_width="match_parent"

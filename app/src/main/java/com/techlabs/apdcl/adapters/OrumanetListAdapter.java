@@ -1,7 +1,6 @@
 package com.techlabs.apdcl.adapters;
 
 import android.annotation.SuppressLint;
-import android.app.AlertDialog;
 import android.content.Context;
 import android.content.Intent;
 import android.view.LayoutInflater;
@@ -16,6 +15,7 @@ import com.google.gson.JsonObject;
 import com.techlabs.apdcl.R;
 import com.techlabs.apdcl.Utils.Args;
 import com.techlabs.apdcl.Utils.PrefManager;
+import com.techlabs.apdcl.Utils.ConfirmDialog;
 import com.techlabs.apdcl.databinding.ItemScenarioNetworkRowBinding;
 import com.techlabs.apdcl.models.DeleteSXSTModel;
 import com.techlabs.apdcl.models.sxst.OrumanetNetworkListModel;
@@ -90,15 +90,6 @@ public class OrumanetListAdapter extends RecyclerView.Adapter<OrumanetListAdapte
             }
         }
         notifyDataSetChanged();
-    }
-
-    private void confirmDelete(OrumanetNetworkListModel.Scenario item, ItemScenarioNetworkRowBinding binding) {
-        new AlertDialog.Builder(context)
-                .setTitle("Delete")
-                .setMessage("Do you want to delete " + item.getFilename() + "?")
-                .setPositiveButton("Yes", (d, w) -> deleteScenario(item, binding))
-                .setNegativeButton("No", (d, w) -> d.dismiss())
-                .show();
     }
 
     @SuppressLint("NotifyDataSetChanged")
@@ -186,7 +177,7 @@ public class OrumanetListAdapter extends RecyclerView.Adapter<OrumanetListAdapte
                 Args.setLoadFlowBeforeValidate("true".equalsIgnoreCase(item.getLoadflowBefore()));
                 Intent intent = new Intent(context, MapActivity.class);
                 intent.putExtra("Type", Mode != null && Mode.equalsIgnoreCase("View") ? "Load" : "LoadEdit");
-                intent.putExtra("WorkId", intent.getStringExtra("application_id"));
+                intent.putExtra("WorkId", item.getApplicationId() != null && !item.getApplicationId().trim().isEmpty() ? item.getApplicationId() : applicationId);
                 intent.putExtra("FileName", item.getFilename());
                 intent.putExtra("location_x", X);
                 intent.putExtra("location_y", Y);
@@ -202,7 +193,9 @@ public class OrumanetListAdapter extends RecyclerView.Adapter<OrumanetListAdapte
 
             binding.deleteProgress.setVisibility(View.GONE);
             binding.deleteBtn.setVisibility(View.VISIBLE);
-            binding.deleteBtn.setOnClickListener(v -> confirmDelete(item, binding));
+            binding.deleteBtn.setOnClickListener(v ->
+                    ConfirmDialog.show(context, "Delete Scenario", "Do you want to delete " + item.getFilename() + "?",
+                    () -> deleteScenario(item, binding)));
         }
     }
 }

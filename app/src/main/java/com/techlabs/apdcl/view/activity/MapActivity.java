@@ -17895,14 +17895,14 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                         cableLine.setColor(violet);
                         cableLine.setWidth(3.5f);
                         cableLine.setDensityMultiplier(7.5f);
-                        cableLine.getOutlinePaint().setPathEffect(new DashPathEffect(new float[]{10, 20}, Path.Direction.CW.ordinal()));
+                        cableLine.getOutlinePaint().setPathEffect(null);
                     }
                     Polyline overheadLine = OhSectionId.get(id);
                     if (overheadLine != null) {
                         overheadLine.setColor(violet);
                         overheadLine.setWidth(3.5f);
                         overheadLine.setDensityMultiplier(7.5f);
-                        overheadLine.getOutlinePaint().setPathEffect(new DashPathEffect(new float[]{10, 20}, Path.Direction.CW.ordinal()));
+                        overheadLine.getOutlinePaint().setPathEffect(null);
                     }
                     Polyline sectionPolylines = secNodeSectionId.get(id);
                     if (sectionPolylines != null) {

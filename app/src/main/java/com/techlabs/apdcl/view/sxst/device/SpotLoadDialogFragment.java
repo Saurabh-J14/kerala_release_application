@@ -24,8 +24,10 @@ import com.techlabs.apdcl.DataBase.Room.AppDatabase;
 import com.techlabs.apdcl.DataBase.Room.CustomerData;
 import com.techlabs.apdcl.R;
 import com.techlabs.apdcl.Utils.Args;
+import com.techlabs.apdcl.Utils.PrefManager;
 import com.techlabs.apdcl.databinding.FragmentSpotLoadDialogBinding;
 import com.techlabs.apdcl.view.sxst.AddCustomerInfoDialog;
+import com.techlabs.apdcl.view.newConnection.TaskDialogHelper;
 
 import java.util.List;
 import java.util.Locale;
@@ -61,6 +63,12 @@ public class SpotLoadDialogFragment extends Fragment {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
+        PrefManager prefManager = new PrefManager(requireContext());
+        if (prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
+            binding.taskLayout.setVisibility(View.VISIBLE);
+            binding.workTaskTv.setText(prefManager.getApplicationID());
+            binding.addTaskBtn.setOnClickListener(v -> TaskDialogHelper.showTaskDialog(requireContext(), prefManager, "SpotLoad"));
+        }
 
         appDatabase = AppDatabase.getInstance(requireContext());
         getCustomerData();

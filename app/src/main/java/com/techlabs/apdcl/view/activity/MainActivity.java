@@ -89,7 +89,6 @@ public class MainActivity extends AppCompatActivity {
         if (requestCode == MULTIPLE_PERMISSIONS) {
             boolean allGranted = true;
 
-            // Verify that EVERY requested permission was granted
             if (grantResults.length > 0) {
                 for (int result : grantResults) {
                     if (result != PackageManager.PERMISSION_GRANTED) {
@@ -104,7 +103,6 @@ public class MainActivity extends AppCompatActivity {
             if (allGranted) {
                 proceedToNextScreen();
             } else {
-                // If any permission is denied, route user to settings
                 Intent intent = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
                 Uri uri = Uri.fromParts("package", getPackageName(), null);
                 intent.setData(uri);
@@ -113,7 +111,6 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
-    // Handle the return from the Settings screen here
     @Override
     protected void onActivityResult(int requestCode, int resultCode, @Nullable Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
@@ -124,7 +121,6 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
-    // Centralized navigation to avoid code duplication
     private void proceedToNextScreen() {
         PrefManager prefManager = new PrefManager(MainActivity.this);
         prefManager.setIsFirstTimeUser(true);
@@ -137,6 +133,7 @@ public class MainActivity extends AppCompatActivity {
             String locationY = intent.getStringExtra("location_y");
             String consumerDemand = intent.getStringExtra("consumer_demand");
             String applicationId = intent.getStringExtra("application_id");
+            String accessToken = intent.getStringExtra("access_token");
             String type = intent.getStringExtra("Type");
             Intent intent1 = new Intent(MainActivity.this, SplashScreen.class);
             intent1.putExtra("feeder_id", feederId);
@@ -146,9 +143,10 @@ public class MainActivity extends AppCompatActivity {
             intent1.putExtra("location_y", locationY);
             intent1.putExtra("consumer_demand", consumerDemand);
             intent1.putExtra("application_id", applicationId);
+            intent1.putExtra("access_token", accessToken);
             intent1.putExtra("Type", type);
             startActivity(intent1);
-        }else {
+        } else {
             Log.d("ROLE", "proceedToNextScreen: No Passed Data from MainActivity class");
 
             startActivity(new Intent(MainActivity.this, SplashScreen.class));

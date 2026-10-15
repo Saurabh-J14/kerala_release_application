@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Task dialog header, top corners follow the dialog card radius -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+
+    <solid android:color="@color/blue" />
+    <corners
+        android:topLeftRadius="14dp"
+        android:topRightRadius="14dp" />
+
+</shape>

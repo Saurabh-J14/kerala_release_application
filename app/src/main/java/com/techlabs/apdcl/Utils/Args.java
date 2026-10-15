@@ -6,8 +6,11 @@ import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 
 import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
 
 import java.util.HashMap;
+import java.util.Map;
 
 public class Args {
 
@@ -413,10 +416,23 @@ public class Args {
     public static void setNSCSelectedTaskName(String taskName) {nscSelectedTaskName.setValue(taskName);}
     public static LiveData<String> getNSCSelectedTaskName() {return nscSelectedTaskName;}
 
-    private static final HashMap<String, JsonArray> nscSelectedStructures = new HashMap<>();
-    public static void setNSCSelectedStructures(String deviceType, JsonArray structures) {nscSelectedStructures.put(deviceType, structures);}
-    public static JsonArray getNSCSelectedStructures(String deviceType) {return nscSelectedStructures.containsKey(deviceType) ? nscSelectedStructures.get(deviceType) : new JsonArray();}
-    public static void clearNSCSelectedStructures() {nscSelectedStructures.clear();}
+    // Task dialog selection (task_name, old_task, Structure, Labour) keyed by device type for new devices or device number for existing ones
+    private static final HashMap<String, JsonObject> nscTaskSelections = new HashMap<>();
+    public static void setNSCTaskSelection(String key, JsonObject selection) {nscTaskSelections.put(key, selection);}
+    public static JsonArray getNSCSelectedStructures(String key) {return nscTaskSelections.containsKey(key) ? nscTaskSelections.get(key).getAsJsonArray("Structure") : new JsonArray();}
+    public static JsonArray getNSCSelectedLabours(String key) {return nscTaskSelections.containsKey(key) ? nscTaskSelections.get(key).getAsJsonArray("Labour") : new JsonArray();}
+    public static void clearNSCTaskSelections() {nscTaskSelections.clear();}
+
+    public static boolean addNSCTaskSelection(JsonObject device, String key) {
+        JsonObject selection = nscTaskSelections.get(key);
+        if (selection == null) {
+            return false;
+        }
+        for (Map.Entry<String, JsonElement> entry : selection.entrySet()) {
+            device.add(entry.getKey(), entry.getValue());
+        }
+        return true;
+    }
     public static LiveData<String> getSectionTypeSelection() {
         return sectionTypeSelection;
     }

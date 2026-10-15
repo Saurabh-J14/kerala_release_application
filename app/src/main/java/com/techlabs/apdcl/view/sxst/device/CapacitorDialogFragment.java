@@ -28,6 +28,7 @@ import com.techlabs.apdcl.databinding.FragmentCapacitorDialogBinding;
 import com.techlabs.apdcl.models.EquipmentModel;
 import com.techlabs.apdcl.retrofit.ApiInterface;
 import com.techlabs.apdcl.retrofit.RetrofitClient;
+import com.techlabs.apdcl.view.newConnection.TaskDialogHelper;
 
 import retrofit2.Call;
 import retrofit2.Callback;
@@ -64,6 +65,11 @@ public class CapacitorDialogFragment extends Fragment {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
+        if (prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
+            binding.taskLayout.setVisibility(View.VISIBLE);
+            binding.workTaskTv.setText(prefManager.getApplicationID());
+            binding.addTaskBtn.setOnClickListener(v -> TaskDialogHelper.showTaskDialog(requireContext(), prefManager, "Capacitor"));
+        }
         binding.shimmerLayout.startShimmer();
         binding.shimmerLayout.setVisibility(View.VISIBLE);
         binding.cableInfoLayout.setVisibility(View.GONE);

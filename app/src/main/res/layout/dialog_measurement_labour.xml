@@ -61,8 +61,9 @@
                             android:layout_marginTop="2dp"
                             android:ellipsize="end"
                             android:maxLines="2"
+                            android:textStyle="bold"
                             android:textColor="@color/black"
-                            android:textSize="12sp" />
+                            android:textSize="10sp" />
                     </LinearLayout>
 
                     <ImageView
@@ -148,10 +149,55 @@
                             app:strokeWidth="1dp">
 
                             <LinearLayout
-                                android:id="@+id/savedLabourContainer"
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
-                                android:orientation="vertical" />
+                                android:orientation="vertical">
+
+                                <LinearLayout
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:background="@color/nav_sec_feeder_tile"
+                                    android:gravity="center_vertical"
+                                    android:orientation="horizontal"
+                                    android:padding="10dp">
+
+                                    <ImageView
+                                        android:layout_width="16dp"
+                                        android:layout_height="16dp"
+                                        android:contentDescription="@null"
+                                        android:src="@drawable/ic_check_circle"
+                                        app:tint="@color/black" />
+
+                                    <TextView
+                                        android:layout_width="0dp"
+                                        android:layout_height="wrap_content"
+                                        android:layout_marginStart="8dp"
+                                        android:layout_weight="1"
+                                        android:letterSpacing="0.05"
+                                        android:text="SAVED LABOUR"
+                                        android:textColor="@color/black"
+                                        android:textSize="12sp"
+                                        android:textStyle="bold" />
+
+                                    <TextView
+                                        android:id="@+id/savedLabourCountTv"
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:background="@drawable/bg_usage_pill"
+                                        android:backgroundTint="@color/green"
+                                        android:paddingHorizontal="10dp"
+                                        android:paddingVertical="4dp"
+                                        android:textColor="@color/white"
+                                        android:textSize="11sp"
+                                        android:textStyle="bold" />
+                                </LinearLayout>
+
+                                <LinearLayout
+                                    android:id="@+id/savedLabourContainer"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:orientation="vertical" />
+                            </LinearLayout>
                         </com.google.android.material.card.MaterialCardView>
 
                         <com.google.android.material.card.MaterialCardView
@@ -211,12 +257,12 @@
                                     android:layout_width="match_parent"
                                     android:layout_height="wrap_content"
                                     android:orientation="vertical"
-                                    android:padding="10dp">
+                                    android:padding="6dp">
 
                                     <TextView
                                         android:id="@+id/labourDropdownTv"
                                         android:layout_width="match_parent"
-                                        android:layout_height="44dp"
+                                        android:layout_height="30dp"
                                         android:background="@drawable/search_box_background"
                                         android:drawableEnd="@drawable/down_arrow"
                                         android:drawableTint="@color/black"
@@ -237,7 +283,7 @@
                                         <EditText
                                             android:id="@+id/labourSearchEdt"
                                             android:layout_width="match_parent"
-                                            android:layout_height="38dp"
+                                            android:layout_height="30dp"
                                             android:background="@drawable/search_box_background"
                                             android:drawableStart="@drawable/ic_search"
                                             android:drawablePadding="6dp"
@@ -254,7 +300,9 @@
                                             android:layout_width="match_parent"
                                             android:layout_height="wrap_content"
                                             android:layout_marginTop="4dp"
-                                            android:orientation="vertical" />
+                                            android:divider="@drawable/divider_measurement_option"
+                                            android:orientation="vertical"
+                                            android:showDividers="middle" />
 
                                         <TextView
                                             android:id="@+id/noLabourTv"
@@ -291,7 +339,7 @@
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
                 android:paddingHorizontal="16dp"
-                android:paddingVertical="12dp">
+                android:paddingVertical="2dp">
 
                 <TextView
                     android:id="@+id/pendingCountTv"
@@ -299,13 +347,19 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:textColor="@color/black"
-                    android:textSize="12sp" />
+                    android:textStyle="bold"
+                    android:textSize="10sp" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/cancelLabourBtn"
                     style="@style/Widget.Material3.Button.OutlinedButton"
                     android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
+                    android:layout_height="40dp"
+                    android:insetTop="4dp"
+                    android:insetBottom="4dp"
+                    android:minHeight="0dp"
+                    android:paddingVertical="0dp"
+                    android:textSize="13sp"
                     android:text="@string/cancel"
                     android:textAllCaps="false"
                     android:textColor="@color/black"
@@ -315,7 +369,12 @@
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/saveLabourBtn"
                     android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
+                    android:layout_height="40dp"
+                    android:insetTop="4dp"
+                    android:insetBottom="4dp"
+                    android:minHeight="0dp"
+                    android:paddingVertical="0dp"
+                    android:textSize="13sp"
                     android:layout_marginStart="8dp"
                     android:text="Save"
                     android:textAllCaps="false"
