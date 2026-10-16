@@ -16851,7 +16851,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                             sectionData.addProperty("FromNodeID", parts[0]);
                             sectionData.addProperty("ToNodeID", newNodeId);
                         }
-                        if (!prefManager.getEditMode().equalsIgnoreCase("SXST") || !prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
+                        if (!prefManager.getEditMode().equalsIgnoreCase("SXST") && !prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
                             sectionData.addProperty("CYMDBNET", prefManager.getDBName());
                         }
                         sectionData.add("X", xArray);
@@ -16929,7 +16929,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                             sectionData.addProperty("FromNodeID", fromNodeId);
                             sectionData.addProperty("ToNodeID", newNodeId);
                         }
-                        if (!prefManager.getEditMode().equalsIgnoreCase("SXST") || !prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
+                        if (!prefManager.getEditMode().equalsIgnoreCase("SXST") && !prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
                             sectionData.addProperty("CYMDBNET", prefManager.getDBName());
                         }
                         sectionData.add("X", xArray);
@@ -16979,7 +16979,10 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
             if (triggerApi && dataArray.size() > 0) {
                 JsonObject root = new JsonObject();
                 root.add("Data", dataArray);
-                if (prefManager.getEditMode().equalsIgnoreCase("SXST") || prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
+                if (prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
+                    root.addProperty("application_id", prefManager.getApplicationID());
+                    root.addProperty("filename", prefManager.getFileName());
+                } else if (prefManager.getEditMode().equalsIgnoreCase("SXST")) {
                     root.addProperty("id", currentSxstId);
                 }
                 progressBarLayout.setProcessText("Updating Connected Node...");
@@ -17323,7 +17326,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                         sectionData.addProperty("FromNodeID", fromNodeId);
                         sectionData.addProperty("ToNodeID", newNodeId);
                     }
-                    if (!prefManager.getEditMode().equalsIgnoreCase("SXST") || !prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
+                    if (!prefManager.getEditMode().equalsIgnoreCase("SXST") && !prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
                         sectionData.addProperty("CYMDBNET", prefManager.getDBName());
                     }
                     sectionData.add("X", xArray);
@@ -17366,7 +17369,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                 sectionData.addProperty("NetworkId", Objects.toString(nodePlacemark.getExtendedData("NetworkId"), ""));
                 sectionData.addProperty("FromNodeID", Objects.toString(nodePlacemark.getExtendedData("FromNodeId"), nodeId));
                 sectionData.addProperty("ToNodeID", Objects.toString(nodePlacemark.getExtendedData("ToNodeId"), nodeId));
-                if (!prefManager.getEditMode().equalsIgnoreCase("SXST") || !prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
+                if (!prefManager.getEditMode().equalsIgnoreCase("SXST") && !prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
                     sectionData.addProperty("CYMDBNET", prefManager.getDBName());
                 }
                 JsonArray xArray = new JsonArray();
@@ -17398,7 +17401,10 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
             if (triggerApi && dataArray.size() > 0) {
                 JsonObject root = new JsonObject();
                 root.add("Data", dataArray);
-                if (prefManager.getEditMode().equalsIgnoreCase("SXST") || prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
+                if (prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
+                    root.addProperty("application_id", prefManager.getApplicationID());
+                    root.addProperty("filename", prefManager.getFileName());
+                } else if (prefManager.getEditMode().equalsIgnoreCase("SXST")) {
                     root.addProperty("id", currentSxstId);
                 }
                 progressBarLayout.setProcessText("Updating Connected Node...");
