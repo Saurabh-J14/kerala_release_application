@@ -47,6 +47,7 @@ import com.techlabs.apdcl.models.sxst.GetLabourDataModel;
 import com.techlabs.apdcl.models.sxst.GetTaskStructureModel;
 import com.techlabs.apdcl.models.sxst.LabourListModel;
 import com.techlabs.apdcl.models.sxst.LabourMasterModel;
+import com.techlabs.apdcl.models.sxst.SaveLabourModel;
 import com.techlabs.apdcl.models.sxst.SaveStructureModel;
 import com.techlabs.apdcl.models.sxst.SamagraListModel;
 import com.techlabs.apdcl.models.sxst.StructureListModel;
@@ -438,7 +439,7 @@ public class SamagraListAdapter extends RecyclerView.Adapter<SamagraListAdapter.
     }
 
     @SuppressLint("SetTextI18n")
-    public static void labourDialog(Context context, String taskName, String device, String filename, List<LabourMasterModel.Labour> labours) {
+    public static void labourDialog(Context context, String taskName, String taskId, String device, String filename, List<LabourMasterModel.Labour> labours) {
         DialogMeasurementLabourBinding dialogBinding = DialogMeasurementLabourBinding.inflate(LayoutInflater.from(context));
         dialogBinding.taskNameTv.setText(taskName);
         dialogBinding.deviceChipTv.setText("Device  " + device);
@@ -544,9 +545,62 @@ public class SamagraListAdapter extends RecyclerView.Adapter<SamagraListAdapter.
         dialogBinding.backDialogIcon.setOnClickListener(v -> dialog.dismiss());
         dialogBinding.closeDialogIcon.setOnClickListener(v -> dialog.dismiss());
         dialogBinding.cancelLabourBtn.setOnClickListener(v -> dialog.dismiss());
-        dialogBinding.saveLabourBtn.setOnClickListener(v -> Snackbar.make(dialogBinding.getRoot(), "Labour save API not available yet", Snackbar.LENGTH_SHORT).show());
+        dialogBinding.saveLabourBtn.setOnClickListener(v -> saveLabours(context, taskId, device, filename, selectedLabours, labourOptions, dialogBinding));
         dialog.show();
         loadSavedLabours(context, device, dialogBinding);
+    }
+
+    private static void saveLabours(Context context, String taskId, String device, String filename, List<LabourMasterModel.Labour> selectedLabours, List<CheckBox> labourOptions, DialogMeasurementLabourBinding dialogBinding) {
+        if (selectedLabours.isEmpty()) {
+            Snackbar.make(dialogBinding.getRoot(), "Select at least one labour", Snackbar.LENGTH_SHORT).show();
+            return;
+        }
+
+        JsonObject jsonObject = new JsonObject();
+        jsonObject.addProperty("taskid", taskId);
+        jsonObject.addProperty("devicenumber", device);
+        jsonObject.addProperty("filename", filename);
+        JsonArray laboursArray = new JsonArray();
+        for (LabourMasterModel.Labour l : selectedLabours) {
+            if (l.getQty() <= 0) {
+                Snackbar.make(dialogBinding.getRoot(), "Enter quantity for " + l.getName(), Snackbar.LENGTH_SHORT).show();
+                return;
+            }
+            JsonObject labourJson = new JsonObject();
+            labourJson.addProperty("labour_code", l.getCode());
+            labourJson.addProperty("labour_name", l.getName());
+            labourJson.addProperty("quantity", l.getQty());
+            labourJson.addProperty("rate", l.getRate());
+            labourJson.addProperty("unit", l.getMstUom() != null ? l.getMstUom().getUomCode() : "");
+            labourJson.addProperty("description", l.getDescription());
+            laboursArray.add(labourJson);
+        }
+        jsonObject.add("labours", laboursArray);
+
+        dialogBinding.saveLabourBtn.setEnabled(false);
+        ApiInterface apiInterface = RetrofitClient.getClient(context).create(ApiInterface.class);
+        apiInterface.saveLabour(jsonObject).enqueue(new Callback<SaveLabourModel>() {
+            @Override
+            public void onResponse(@NonNull Call<SaveLabourModel> call, @NonNull Response<SaveLabourModel> response) {
+                dialogBinding.saveLabourBtn.setEnabled(true);
+                if (response.code() == 200 && response.body() != null && Boolean.TRUE.equals(response.body().getSuccess())) {
+                    for (CheckBox optionCb : labourOptions) {
+                        optionCb.setChecked(false);
+                    }
+                    dialogBinding.savedLabourContainer.removeAllViews();
+                    loadSavedLabours(context, device, dialogBinding);
+                    showSuccessPopup(context, response.body().getMessage());
+                } else {
+                    Snackbar.make(dialogBinding.getRoot(), context.getString(R.string.error_msg), Snackbar.LENGTH_SHORT).show();
+                }
+            }
+
+            @Override
+            public void onFailure(@NonNull Call<SaveLabourModel> call, @NonNull Throwable t) {
+                dialogBinding.saveLabourBtn.setEnabled(true);
+                Snackbar.make(dialogBinding.getRoot(), context.getString(R.string.error_msg), Snackbar.LENGTH_SHORT).show();
+            }
+        });
     }
 
     private static void saveStructures(Context context, String taskId, String device, String filename, List<StructureListModel.Structure> selectedStructures, List<CheckBox> structureOptions, DialogMeasurementStructureBinding dialogBinding) {
@@ -912,7 +966,7 @@ public class SamagraListAdapter extends RecyclerView.Adapter<SamagraListAdapter.
                         Snackbar.make(binding.getRoot(), context.getString(R.string.error_msg), Snackbar.LENGTH_SHORT).show();
                         return;
                     }
-                    labourDialog(context, taskName, deviceRowBinding.deviceNameTv.getText().toString(), filename, response.body().getOutput());
+                    labourDialog(context, taskName, prefManager.getStructureTaskId(), deviceRowBinding.deviceNameTv.getText().toString(), filename, response.body().getOutput());
                 }
 
                 @Override

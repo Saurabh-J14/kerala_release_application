@@ -60,6 +60,7 @@ import com.techlabs.apdcl.models.sxst.FinalizeSXSTModel;
 import com.techlabs.apdcl.models.sxst.GetLabourDataModel;
 import com.techlabs.apdcl.models.sxst.GetTaskStructureModel;
 import com.techlabs.apdcl.models.sxst.EqpModIfViewModel;
+import com.techlabs.apdcl.models.sxst.SaveLabourModel;
 import com.techlabs.apdcl.models.sxst.SaveStructureModel;
 import com.techlabs.apdcl.models.sxst.SamagraListModel;
 import com.techlabs.apdcl.models.sxst.OrumanetNetworkListModel;
@@ -157,10 +158,6 @@ public interface ApiInterface {
 
     @POST("EquipmentInfo/")
     Call<ShortCircuitAnalysisModel> getShortCircuitCalData(@Body JsonObject jsonObject);
-
-    @POST("EquipmentInfo/")
-    Call<EquipmentModel> getEquipmentID(@Body JsonObject jsonObject);
-
     @POST("EquipmentInfo/")
     Call<PhaseStatus> getPhaseStatus(@Body JsonObject jsonObject);
 
@@ -357,6 +354,8 @@ public interface ApiInterface {
     Call<LabourListModel> getLabourList(@Body JsonObject jsonObject);
     @POST("SXST/save_structure/")
     Call<SaveStructureModel> saveStructure(@Body JsonObject jsonObject);
+    @POST("SXST/save_labour/")
+    Call<SaveLabourModel> saveLabour(@Body JsonObject jsonObject);
     @GET("SXST/get_task_structure/")
     Call<GetTaskStructureModel> getTaskStructure(@Query("devicenumber") String deviceNumber);
     @GET("SXST/get_labour_data/")
