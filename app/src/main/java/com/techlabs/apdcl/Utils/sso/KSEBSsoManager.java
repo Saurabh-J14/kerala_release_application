@@ -156,7 +156,8 @@ public class KSEBSsoManager {
                 return;
             }
             prefManager.setKsebSsoAuthState(authState.jsonSerializeString());
-            prefManager.setAccessToken(accessToken);
+            // Keep the GIS token (from the gateway login) for the GIS APIs, only the SSO token is refreshed here
+            prefManager.setKsebSsoAccessToken(accessToken);
             storeAndLogAccessTokenClaims(accessToken);
             callback.onSuccess(authState, IdTokenClaims(idToken));
         });

@@ -53,6 +53,7 @@ import android.view.animation.AccelerateDecelerateInterpolator;
 import android.view.animation.DecelerateInterpolator;
 import android.view.animation.OvershootInterpolator;
 import android.widget.BaseExpandableListAdapter;
+import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.CheckBox;
 import android.widget.ImageView;
@@ -60,6 +61,7 @@ import android.widget.LinearLayout;
 import android.widget.SearchView;
 import android.widget.TableLayout;
 import android.widget.TableRow;
+import android.widget.SeekBar;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -108,6 +110,7 @@ import com.techlabs.apdcl.adapters.SelectedFeedersAdapter;
 import com.techlabs.apdcl.databinding.ActivityMapBinding;
 import com.techlabs.apdcl.databinding.CreateSxstLayoutBinding;
 import com.techlabs.apdcl.databinding.FeasibilityBinding;
+import com.techlabs.apdcl.databinding.LayoutBusConversionBinding;
 import com.techlabs.apdcl.databinding.NodePopLayoutBinding;
 import com.techlabs.apdcl.models.ConsumerModel;
 import com.techlabs.apdcl.models.Continent;
@@ -153,6 +156,7 @@ import com.techlabs.apdcl.view.fragment.ShortCircuit;
 import com.techlabs.apdcl.view.fragment.ShortCircuitBox;
 import com.techlabs.apdcl.view.newConnection.SectionDeviceDialog;
 import com.techlabs.apdcl.view.sxst.SectionDeviceSXSTDialog;
+import com.techlabs.apdcl.view.sxst.SldUploadDialog;
 
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -182,6 +186,7 @@ import org.osmdroid.views.overlay.Polyline;
 
 import java.lang.reflect.Type;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -440,6 +445,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
         binding.sxstDeleteBtn.setColorFilter(getColor(R.color.blue));
         binding.sxstDrawLine.setColorFilter(getColor(R.color.blue));
         binding.sxstNodeUpdate.setColorFilter(getColor(R.color.white));
+        binding.sldCaptureBtn.setColorFilter(getColor(R.color.white));
 
         SearchManager searchManager = (SearchManager) getSystemService(Context.SEARCH_SERVICE);
         binding.search.setSearchableInfo(searchManager.getSearchableInfo(MapActivity.this.getComponentName()));
@@ -1608,6 +1614,8 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                 binding.nscBtn.setVisibility(VISIBLE);
                 binding.analysisToolsBtn.setVisibility(VISIBLE);
                 binding.SXSTToggleBtn.setVisibility(GONE);
+                binding.sldCaptureBtn.setVisibility(VISIBLE);
+                binding.sldCaptureBtn.setOnClickListener(v -> openSldUpload());
             }
             if (!TextUtils.isEmpty(intent.getStringExtra("WorkId")) && !TextUtils.isEmpty(intent.getStringExtra("FileName"))) {
                 applicationId = intent.getStringExtra("WorkId");
@@ -3945,6 +3953,24 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                             }
                         }
                         activeCoordinateZone = coordinateZone;
+
+                        JSONObject drawnOutput = responseData1.optJSONObject("output");
+                        if (drawnOutput != null) {
+                            String drawnFile = prefManager.getApplicationID() + "_" + prefManager.getFileName();
+                            StringBuilder drawnIds = new StringBuilder(prefManager.getSldDrawnIds(drawnFile));
+                            for (Iterator<String> keys = drawnOutput.keys(); keys.hasNext(); ) {
+                                String key = keys.next();
+                                JSONObject layer = drawnOutput.optJSONObject(key);
+                                JSONArray features = layer != null && !"Node".equals(key) ? layer.optJSONArray("features") : null;
+                                for (int i = 0; features != null && i < features.length(); i++) {
+                                    JSONObject properties = features.getJSONObject(i).optJSONObject("properties");
+                                    if (properties != null) {
+                                        drawnIds.append(properties.optString("DeviceNumber")).append(",").append(properties.optString("SectionId")).append(";");
+                                    }
+                                }
+                            }
+                            prefManager.setSldDrawnIds(drawnFile, drawnIds.toString());
+                        }
 
                         if (responseData1.getJSONObject("output").has("Cable") && !responseData1.getJSONObject("output").getJSONObject("Cable").getJSONArray("features").toString().contains("[]")) {
                             JSONObject cableObject = responseData1.getJSONObject("output").getJSONObject("Cable");
@@ -13357,6 +13383,197 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
         Objects.requireNonNull(dialog.getWindow()).setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
     }
 
+    // Convert a node to a Bus centered on it: orientation, length and rotation are set on the map,
+    // then the same Section + Bus request as drawing a bus is sent
+    @SuppressLint("SetTextI18n")
+    private void showBusConversion(String busNodeId, GeoPoint center, KmlPlacemark nodePlacemark) {
+        LayoutBusConversionBinding panel = binding.busConversionPanel;
+        if (panel.getRoot().getVisibility() == VISIBLE) {
+            panel.busCancelBtn.performClick();
+        }
+        UTMConverter.Result centerUtm = UTMConverter.fromLatLon(center.getLatitude(), center.getLongitude());
+        String busNetworkId = nodePlacemark.getExtendedData("NetworkId") != null ? nodePlacemark.getExtendedData("NetworkId") : networkId;
+
+        Polyline busPreview = new Polyline(binding.map);
+        busPreview.setColor(Color.BLACK);
+        busPreview.setWidth(6f);
+        busPreview.setInfoWindow(null);
+        binding.map.getOverlays().add(busPreview);
+
+        double[] busEnds = new double[4];
+        Runnable updatePreview = () -> {
+            double length = (panel.busLengthSeek.getProgress() + 1) / 2.0;
+            int angle = panel.busAngleSeek.getProgress();
+            double halfX = length / 2.0 * Math.cos(Math.toRadians(angle));
+            double halfY = length / 2.0 * Math.sin(Math.toRadians(angle));
+            busEnds[0] = Math.round((centerUtm.easting - halfX) * 1000.0) / 1000.0;
+            busEnds[1] = Math.round((centerUtm.northing - halfY) * 1000.0) / 1000.0;
+            busEnds[2] = Math.round((centerUtm.easting + halfX) * 1000.0) / 1000.0;
+            busEnds[3] = Math.round((centerUtm.northing + halfY) * 1000.0) / 1000.0;
+            busPreview.setPoints(Arrays.asList(UTMConversion.convert(busEnds[0], busEnds[1], activeCoordinateZone), UTMConversion.convert(busEnds[2], busEnds[3], activeCoordinateZone)));
+            panel.busLengthTv.setText(length + " m");
+            panel.busAngleTv.setText(angle + "°");
+            binding.map.invalidate();
+        };
+
+        SeekBar.OnSeekBarChangeListener seekListener = new SeekBar.OnSeekBarChangeListener() {
+            @Override
+            public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
+                updatePreview.run();
+            }
+
+            @Override
+            public void onStartTrackingTouch(SeekBar seekBar) {
+            }
+
+            @Override
+            public void onStopTrackingTouch(SeekBar seekBar) {
+            }
+        };
+        panel.busLengthSeek.setOnSeekBarChangeListener(seekListener);
+        panel.busAngleSeek.setOnSeekBarChangeListener(seekListener);
+        panel.busHorizontalBtn.setOnClickListener(v -> panel.busAngleSeek.setProgress(0));
+        panel.busVerticalBtn.setOnClickListener(v -> panel.busAngleSeek.setProgress(90));
+
+        panel.busNodeTv.setText(busNodeId);
+        panel.busNumberEdt.setText("BUS_");
+        panel.busWidthEdt.setText("2.0");
+        panel.busStatusSpinner.setAdapter(new ArrayAdapter<>(MapActivity.this, R.layout.custom_spinner, new String[]{"Connected", "DisConnected"}));
+        panel.busLengthSeek.setProgress(19);
+        panel.busAngleSeek.setProgress(0);
+        updatePreview.run();
+        panel.getRoot().setVisibility(VISIBLE);
+        binding.map.getController().animateTo(center);
+
+        panel.busCancelBtn.setOnClickListener(v -> {
+            binding.map.getOverlays().remove(busPreview);
+            panel.getRoot().setVisibility(GONE);
+            binding.map.invalidate();
+        });
+
+        panel.busConvertBtn.setOnClickListener(v -> {
+            String busNumber = panel.busNumberEdt.getText().toString().trim();
+            String busWidth = panel.busWidthEdt.getText().toString().trim();
+            if (busNumber.isEmpty() || busNumber.equalsIgnoreCase("BUS_")) {
+                panel.busNumberEdt.setError("Enter Bus No.");
+                return;
+            }
+            if (busWidth.isEmpty()) {
+                panel.busWidthEdt.setError("Enter Width");
+                return;
+            }
+
+            JsonObject section = new JsonObject();
+            section.addProperty("Username", prefManager.getUserName());
+            section.addProperty("NetworkId", busNetworkId);
+            section.addProperty("SectionId", busNumber);
+            section.addProperty("FromNodeID", busEnds[0] + "_" + busEnds[1]);
+            section.addProperty("ToNodeID", busEnds[2] + "_" + busEnds[3]);
+            section.addProperty("Phase", "7");
+            JsonArray xArray = new JsonArray();
+            xArray.add(busEnds[0]);
+            xArray.add(busEnds[2]);
+            JsonArray yArray = new JsonArray();
+            yArray.add(busEnds[1]);
+            yArray.add(busEnds[3]);
+            section.add("X", xArray);
+            section.add("Y", yArray);
+
+            JsonObject bus = new JsonObject();
+            bus.addProperty("DeviceNumber", busNumber);
+            bus.addProperty("DeviceType", "Bus");
+            bus.addProperty("Width", Double.parseDouble(busWidth));
+            bus.addProperty("task_type", "New");
+            bus.addProperty("ConnectionStatus", panel.busStatusSpinner.getSelectedItem().toString());
+            bus.addProperty("Phase", "7");
+            JsonArray deviceArray = new JsonArray();
+            deviceArray.add(bus);
+
+            JsonObject dataItem = new JsonObject();
+            dataItem.add("Section", section);
+            dataItem.add("Device", deviceArray);
+            JsonArray dataArray = new JsonArray();
+            dataArray.add(dataItem);
+
+            JsonObject root = new JsonObject();
+            if (prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
+                root.addProperty("application_id", prefManager.getApplicationID());
+                root.addProperty("filename", prefManager.getFileName());
+                root.addProperty("user_id", prefManager.getUserType());
+                root.addProperty("finalize_status", "Pending");
+            }
+            root.add("Data", dataArray);
+
+            binding.map.getOverlays().remove(busPreview);
+            panel.getRoot().setVisibility(GONE);
+            addNewNSCSectionDevices("98", root);
+        });
+    }
+
+    // SLD: screenshot of the map and the lines / devices drawn in this scenario file (saved in PrefManager), opened for edit and upload
+    private void openSldUpload() {
+        Bitmap screenshot = Bitmap.createBitmap(binding.map.getWidth(), binding.map.getHeight(), Bitmap.Config.ARGB_8888);
+        binding.map.draw(new Canvas(screenshot));
+
+        LinkedHashMap<String, Map<String, Marker>> deviceMaps = new LinkedHashMap<>();
+        deviceMaps.put("Transformer", twoWindingTransformerSectionId);
+        deviceMaps.put("Fuse", fuseSectionId);
+        deviceMaps.put("Switch", switchSectionId);
+        deviceMaps.put("Breaker", breakerSectionId);
+        deviceMaps.put("Capacitor", shuntCapacitorSectionId);
+        deviceMaps.put("SpotLoad", spotloadSectionId);
+        deviceMaps.put("Sectionalizer", sectionalizerSectionIds);
+        deviceMaps.put("Reclosure", reclosureSectionId);
+        deviceMaps.put("Reactor", reactorSectionId);
+        deviceMaps.put("Wind", WindSectionId);
+        deviceMaps.put("Battery", batterySectionId);
+        deviceMaps.put("Photovoltaic", photoVolticSystemSectionId);
+        LinkedHashMap<String, Map<String, Polyline>> lineMaps = new LinkedHashMap<>();
+        lineMaps.put("Cable", cableSectionId);
+        lineMaps.put("Overhead", OhSectionId);
+        lineMaps.put("Unbalance", unBalancedSectionIds);
+        lineMaps.put("Bus", busSectionId);
+
+        List<SldUploadDialog.DrawnItem> drawnItems = new ArrayList<>();
+        HashSet<String> addedIds = new HashSet<>();
+        for (String drawnIds : prefManager.getSldDrawnIds(prefManager.getApplicationID() + "_" + prefManager.getFileName()).split(";")) {
+            for (String id : drawnIds.split(",")) {
+                if (id == null || id.trim().isEmpty() || addedIds.contains(id)) {
+                    continue;
+                }
+                Drawable icon = null;
+                String type = null;
+                for (Map.Entry<String, Map<String, Marker>> entry : deviceMaps.entrySet()) {
+                    Marker deviceMarker = entry.getValue().get(id);
+                    if (deviceMarker != null && deviceMarker.getIcon() != null && deviceMarker.getIcon().getConstantState() != null) {
+                        icon = deviceMarker.getIcon().getConstantState().newDrawable().mutate();
+                        type = entry.getKey();
+                        break;
+                    }
+                }
+                if (icon == null) {
+                    for (Map.Entry<String, Map<String, Polyline>> entry : lineMaps.entrySet()) {
+                        Polyline line = entry.getValue().get(id);
+                        if (line != null) {
+                            GradientDrawable lineIcon = new GradientDrawable();
+                            lineIcon.setColor(line.getOutlinePaint().getColor());
+                            lineIcon.setSize(48, 10);
+                            icon = lineIcon;
+                            type = entry.getKey();
+                            break;
+                        }
+                    }
+                }
+                if (icon != null) {
+                    addedIds.add(id);
+                    drawnItems.add(new SldUploadDialog.DrawnItem(icon, id, type));
+                    break;
+                }
+            }
+        }
+        SldUploadDialog.show(MapActivity.this, screenshot, drawnItems);
+    }
+
     private record navigationSection(String title, ArrayList<Object> children, int displayCount) {
         navigationSection(String title, ArrayList<Object> children) {
             this(title, children, children != null ? children.size() : 0);
@@ -15729,7 +15946,9 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                 double endX = toX_d;
                 double endY = toY_d;
 
-                if ("2".equals(kmlPlacemark.getExtendedData("Location"))) {
+                // Start from the node the spotload sits on, so it points outward along its section
+                if ("2".equals(kmlPlacemark.getExtendedData("Location")) || geoPoint.distanceToAsDouble(UTMConversion.convert(toX_d, toY_d, activeCoordinateZone))
+                        < geoPoint.distanceToAsDouble(UTMConversion.convert(fromX_d, fromY_d, activeCoordinateZone))) {
                     startX = toX_d;
                     startY = toY_d;
                     endX = fromX_d;
@@ -16623,6 +16842,29 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                         if (isTracing) {
                             ReSetColor();
                         }
+
+                        // Highlighted node can be converted to a Bus from this bubble; a touch anywhere else closes it and still reaches the map
+                        if (isEdit && marker1.isDraggable()) {
+                            TextView busBubbleTv = new TextView(mapView1.getContext());
+                            busBubbleTv.setText("Convert to Bus");
+                            busBubbleTv.setTextColor(Color.WHITE);
+                            busBubbleTv.setTextSize(12);
+                            busBubbleTv.setTypeface(busBubbleTv.getTypeface(), Typeface.BOLD);
+                            busBubbleTv.setBackgroundResource(R.drawable.bg_task_dialog_ok_btn);
+                            busBubbleTv.setPadding(28, 12, 28, 12);
+                            android.widget.PopupWindow busBubble = new android.widget.PopupWindow(busBubbleTv, ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, false);
+                            busBubble.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+                            busBubble.setOutsideTouchable(true);
+                            busBubbleTv.setOnClickListener(v -> {
+                                busBubble.dismiss();
+                                showBusConversion(markerNodeId, marker1.getPosition(), kmlPlacemark);
+                            });
+                            busBubbleTv.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED);
+                            Point bubblePoint = mapView1.getProjection().toPixels(marker1.getPosition(), null);
+                            int[] mapLocation = new int[2];
+                            mapView1.getLocationOnScreen(mapLocation);
+                            busBubble.showAtLocation(mapView1, Gravity.NO_GRAVITY, mapLocation[0] + bubblePoint.x - busBubbleTv.getMeasuredWidth() / 2, mapLocation[1] + bubblePoint.y + 30);
+                        }
                     }
 
                     Projection projection = mapView.getProjection();
@@ -16851,7 +17093,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                             sectionData.addProperty("FromNodeID", parts[0]);
                             sectionData.addProperty("ToNodeID", newNodeId);
                         }
-                        if (!prefManager.getEditMode().equalsIgnoreCase("SXST") || !prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
+                        if (!prefManager.getEditMode().equalsIgnoreCase("SXST") && !prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
                             sectionData.addProperty("CYMDBNET", prefManager.getDBName());
                         }
                         sectionData.add("X", xArray);
@@ -16929,7 +17171,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                             sectionData.addProperty("FromNodeID", fromNodeId);
                             sectionData.addProperty("ToNodeID", newNodeId);
                         }
-                        if (!prefManager.getEditMode().equalsIgnoreCase("SXST") || !prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
+                        if (!prefManager.getEditMode().equalsIgnoreCase("SXST") && !prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
                             sectionData.addProperty("CYMDBNET", prefManager.getDBName());
                         }
                         sectionData.add("X", xArray);
@@ -16979,7 +17221,10 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
             if (triggerApi && dataArray.size() > 0) {
                 JsonObject root = new JsonObject();
                 root.add("Data", dataArray);
-                if (prefManager.getEditMode().equalsIgnoreCase("SXST") || prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
+                if (prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
+                    root.addProperty("application_id", prefManager.getApplicationID());
+                    root.addProperty("filename", prefManager.getFileName());
+                } else if (prefManager.getEditMode().equalsIgnoreCase("SXST")) {
                     root.addProperty("id", currentSxstId);
                 }
                 progressBarLayout.setProcessText("Updating Connected Node...");
@@ -17323,7 +17568,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                         sectionData.addProperty("FromNodeID", fromNodeId);
                         sectionData.addProperty("ToNodeID", newNodeId);
                     }
-                    if (!prefManager.getEditMode().equalsIgnoreCase("SXST") || !prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
+                    if (!prefManager.getEditMode().equalsIgnoreCase("SXST") && !prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
                         sectionData.addProperty("CYMDBNET", prefManager.getDBName());
                     }
                     sectionData.add("X", xArray);
@@ -17366,7 +17611,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                 sectionData.addProperty("NetworkId", Objects.toString(nodePlacemark.getExtendedData("NetworkId"), ""));
                 sectionData.addProperty("FromNodeID", Objects.toString(nodePlacemark.getExtendedData("FromNodeId"), nodeId));
                 sectionData.addProperty("ToNodeID", Objects.toString(nodePlacemark.getExtendedData("ToNodeId"), nodeId));
-                if (!prefManager.getEditMode().equalsIgnoreCase("SXST") || !prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
+                if (!prefManager.getEditMode().equalsIgnoreCase("SXST") && !prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
                     sectionData.addProperty("CYMDBNET", prefManager.getDBName());
                 }
                 JsonArray xArray = new JsonArray();
@@ -17398,7 +17643,10 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
             if (triggerApi && dataArray.size() > 0) {
                 JsonObject root = new JsonObject();
                 root.add("Data", dataArray);
-                if (prefManager.getEditMode().equalsIgnoreCase("SXST") || prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
+                if (prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
+                    root.addProperty("application_id", prefManager.getApplicationID());
+                    root.addProperty("filename", prefManager.getFileName());
+                } else if (prefManager.getEditMode().equalsIgnoreCase("SXST")) {
                     root.addProperty("id", currentSxstId);
                 }
                 progressBarLayout.setProcessText("Updating Connected Node...");
@@ -17497,10 +17745,6 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
         private final String consumerID;
         private final boolean forceCreate;
 
-//        public CreateSxStDialog(@NonNull Context context, String application_id, String feederID, String dtr_id, String pole_no, String location_x, String location_y, String consumer_demand, String consumerID) {
-//            this(context, application_id, feederID, dtr_id, pole_no, location_x, location_y, consumer_demand, consumerID, false);
-//        }
-
         public CreateSxStDialog(@NonNull Context context, String application_id, String feederID, String dtr_id, String pole_no, String location_x, String location_y, String consumer_demand, String consumerID, boolean forceCreate) {
             super(context);
             this.application_id = application_id;
@@ -17523,6 +17767,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
             setContentView(binding.getRoot());
             setCanceledOnTouchOutside(false);
             setupWindowAttributes();
+            binding.closeCreateIcon.setOnClickListener(v -> dismiss());
             binding.applicationIdTxt.setText(safeText(application_id));
             binding.feederIdTxt.setText(safeText(feederID));
             binding.dtrIdTxt.setText(safeText(dtr_id));
@@ -17537,7 +17782,6 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                 binding.viewBtn.setVisibility(GONE);
                 binding.editBtn.setVisibility(GONE);
                 binding.fileNameLayout.setVisibility(VISIBLE);
-                binding.fileNameEdt.setText(generateFileName(application_id));
             } else if ("View".equalsIgnoreCase(Mode)) {
                 binding.viewBtn.setText("View");
                 binding.viewBtn.setVisibility(VISIBLE);
@@ -17603,7 +17847,8 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                     String poleNo = binding.poleNoEdt.getText().toString().trim();
                     double locationX = Double.parseDouble(binding.locationXEdt.getText().toString().trim());
                     double locationY = Double.parseDouble(binding.locationYEdt.getText().toString().trim());
-                    String fileName = binding.fileNameEdt.getText().toString().trim();
+                    // The field shows the fixed Scenario_ prefix, the user types only the name and number
+                    String fileName = "Scenario_" + binding.fileNameEdt.getText().toString().trim() + ".sxst";
                     sxstFileName = fileName;
                     double demand = Double.parseDouble(binding.demandEdt.getText().toString().trim());
                     if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(MapActivity.this)) {
@@ -17623,25 +17868,6 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                 }
             });
 
-/*            binding.viewBtn.setOnClickListener(v -> {
-                Intent scenarioListIntent = new Intent(MapActivity.this, SXSTListActivity.class);
-                scenarioListIntent.putExtra("ShowScenarioList", true);
-                scenarioListIntent.putExtra("Mode", Mode);
-                scenarioListIntent.putExtra("application_id", applicationId);
-                scenarioListIntent.putExtra("location_x", locationX);
-                scenarioListIntent.putExtra("location_y", locationY);
-                startActivity(scenarioListIntent);
-            });
-
-            binding.editBtn.setOnClickListener(v -> {
-                Intent scenarioListIntent = new Intent(MapActivity.this, SXSTListActivity.class);
-                scenarioListIntent.putExtra("ShowScenarioList", true);
-                scenarioListIntent.putExtra("Mode", Mode);
-                scenarioListIntent.putExtra("application_id", applicationId);
-                scenarioListIntent.putExtra("location_x", locationX);
-                scenarioListIntent.putExtra("location_y", locationY);
-                startActivity(scenarioListIntent);
-            });*/
 
         }
 
@@ -17651,21 +17877,17 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                 WindowManager.LayoutParams windowParams = new WindowManager.LayoutParams();
                 windowParams.copyFrom(window.getAttributes());
 
-                // Set width with margins
                 int margin = (int) (16 * getContext().getResources().getDisplayMetrics().density);
                 windowParams.width = getContext().getResources().getDisplayMetrics().widthPixels - (margin * 2);
 
-                // Let the ScrollView weight handle the dynamic height
                 windowParams.height = WindowManager.LayoutParams.WRAP_CONTENT;
                 windowParams.gravity = Gravity.CENTER;
 
                 window.setAttributes(windowParams);
                 window.setBackgroundDrawableResource(android.R.color.transparent);
 
-                // Ensure keyboard resizes the layout without overlapping
                 window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
 
-                // *** DELETED THE setConstraints LINE HERE ***
             }
         }
 
@@ -17676,33 +17898,8 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
             return "Undefined";
         }
 
-        private String generateFileName(String applicationId) {
-            String chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-            java.util.Random random = new java.util.Random();
-            StringBuilder sb = new StringBuilder(4);
-            for (int i = 0; i < 4; i++) {
-                sb.append(chars.charAt(random.nextInt(chars.length())));
-            }
-            int nextScenarioNumber = prefManager.getScenarioCount(applicationId) + 1;
-            return sb + "_Scenario" + nextScenarioNumber + ".sxst";
-        }
-
         public CreateSxstLayoutBinding getBinding() {
             return binding;
-        }
-    }
-
-    private void persistScenarioCount(String applicationId, String fileName) {
-        if (fileName == null) return;
-        java.util.regex.Matcher matcher = java.util.regex.Pattern.compile("_Scenario(\\d+)$").matcher(fileName);
-        if (matcher.find()) {
-            try {
-                int scenarioNumber = Integer.parseInt(matcher.group(1));
-                if (scenarioNumber > prefManager.getScenarioCount(applicationId)) {
-                    prefManager.setScenarioCount(applicationId, scenarioNumber);
-                }
-            } catch (NumberFormatException ignored) {
-            }
         }
     }
 
@@ -17725,7 +17922,6 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
             public void onResponse(@NonNull Call<CreateSXSTModel> call, @NonNull Response<CreateSXSTModel> response) {
                 if (response.code() == 200) {
                     Log.d("CreateSXST: ", "Sucess...");
-                    persistScenarioCount(applicationId, fileName);
                     CreateSXSTModel createSXSTModel = response.body();
                     assert createSXSTModel != null;
                     if (createSXSTModel.getMessage().equalsIgnoreCase("Export task started.")) {
@@ -17757,7 +17953,6 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
     }
 
     private void getPullingData(String taskId) {
-        Log.d("PollingData", "getpullingData: ");
         progressBarLayout.setProcessText("Creating SXST File...");
         progressBarLayout.setVisibility(VISIBLE);
         Call<SXSTStausModel> call = apiService.SXSTStaus(taskId);
@@ -17767,8 +17962,13 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                 if (sxstStausModel == null) return;
                 String currentState = sxstStausModel.getState();
                 if ("SUCCESS".equalsIgnoreCase(currentState)) {
-                    Log.d("PollingData", "SUCCESS: ");
-                    getNetworks(sxstStausModel.getResult().getWorkid(), sxstStausModel.getResult().getFilename(), prefManager.getUserType(), "sxst");
+                    SXSTStausModel.Result result = sxstStausModel.getResult();
+                    if (result != null && result.getWorkid() != null && result.getFilename() != null) {
+                        getNetworks(result.getWorkid(), result.getFilename(), prefManager.getUserType(), "sxst");
+                    } else {
+                        progressBarLayout.setVisibility(GONE);
+                        Snackbar.make(binding.getRoot(), result != null && result.getMessage() != null ? result.getMessage() : "SXST creation failed", Snackbar.LENGTH_LONG).show();
+                    }
                 } else if ("FAILED".equalsIgnoreCase(currentState)) {
                     progressBarLayout.setVisibility(GONE);
                     Snackbar.make(binding.getRoot(), "SXST creation failed", Snackbar.LENGTH_SHORT).show();
@@ -17799,15 +17999,15 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
         });
     }
 
-    private void getNetworks(String workid, String filename, String edit, String sxst) {
+    private void getNetworks(String app_id, String filename, String edit, String sxst) {
         Log.d("Networks", "Start: ");
         prefManager.setEditMode("NSC_SXST");
-        prefManager.setApplicationID(workid);
+        prefManager.setApplicationID(app_id);
         prefManager.setFileName(filename);
         progressBarLayout.setProcessText("Reading Networks Data...");
         progressBarLayout.setVisibility(VISIBLE);
         JsonObject jsonObject = new JsonObject();
-        jsonObject.addProperty("workid", workid);
+        jsonObject.addProperty("workid", app_id);
         jsonObject.addProperty("filename", filename);
         jsonObject.addProperty("UserType", edit);
         jsonObject.addProperty("type", sxst);
@@ -17827,7 +18027,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                                     && !Boolean.TRUE.equals(Args.getLoadFlowBeforeValidate().getValue())) {
                                 LoadFlowEdt(intent.getStringArrayListExtra("NetworkId"), prefManager.getUserType(), "Before", intent.getStringExtra("NearstConsumerNo"));
                             }
-                            getEqpModIfView(workid, filename);
+                            getEqpModIfView(app_id, filename);
                         }).execute();
                     } catch (Exception e) {
                         e.getLocalizedMessage();

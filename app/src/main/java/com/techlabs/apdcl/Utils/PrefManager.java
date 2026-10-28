@@ -40,6 +40,7 @@ public class PrefManager {
     private final String lastLogout = "lastLogout";
 
     private final String applicationID = "applicationID";
+    private final String requestNumber = "requestNumber_";
 
     private final String fileName = "fileName";
 
@@ -313,6 +314,26 @@ public class PrefManager {
 
     public void setApplicationID(String b) {
         this.editor.putString(applicationID, b);
+        this.editor.commit();
+    }
+
+    // DMS request number from save-samagra-data, kept per application id and sent on finalize
+    public String getRequestNumber(String applicationId) {
+        return this.pref.getString(requestNumber + applicationId, "");
+    }
+
+    public void setRequestNumber(String applicationId, String b) {
+        this.editor.putString(requestNumber + applicationId, b);
+        this.editor.commit();
+    }
+
+    // Lines / devices drawn in a SXST file, saved as "DeviceNumber,SectionId;" for the SLD Drawn Items list
+    public String getSldDrawnIds(String file) {
+        return this.pref.getString("SldDrawnIds_" + file, "");
+    }
+
+    public void setSldDrawnIds(String file, String ids) {
+        this.editor.putString("SldDrawnIds_" + file, ids);
         this.editor.commit();
     }
 

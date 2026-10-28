@@ -12,6 +12,7 @@ import android.os.Looper;
 import android.text.Editable;
 import android.text.TextUtils;
 import android.text.TextWatcher;
+import android.util.Log;
 import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -28,6 +29,7 @@ import androidx.annotation.Nullable;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.snackbar.Snackbar;
+import com.google.gson.Gson;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.techlabs.apdcl.R;
@@ -791,11 +793,9 @@ public class SamagraListAdapter extends RecyclerView.Adapter<SamagraListAdapter.
                 notifyItemChanged(position);
             });
 
+            // Highlighted (green) row is finalized only with the toggle, its button opens the map like the other rows
             boolean isViewOnly;
-            if (isHighlighted) {
-                binding.roleBtn.setText("Finalize");
-                isViewOnly = false;
-            } else if (Mode != null && Mode.equalsIgnoreCase("Edit")) {
+            if (Mode != null && Mode.equalsIgnoreCase("Edit")) {
                 binding.roleBtn.setText("Edit");
                 isViewOnly = false;
             } else {
@@ -825,7 +825,7 @@ public class SamagraListAdapter extends RecyclerView.Adapter<SamagraListAdapter.
                             return;
                         }
                     }
-                    ConfirmDialog.show(context, "Finalize Scenario", "Are you sure you want to finalize " + item.filename + "?", () -> {
+                    ConfirmDialog.show(context, newState ? "Finalize Scenario" : "Unfinalize Scenario", "Are you sure you want to " + (newState ? "finalize " : "unfinalize ") + item.filename + "?", () -> {
                         Runnable onApiSuccess = () -> {
                             currentState[0] = newState;
                             setToggleState(binding, currentState[0], true);
@@ -840,10 +840,6 @@ public class SamagraListAdapter extends RecyclerView.Adapter<SamagraListAdapter.
             }
 
             binding.roleBtn.setOnClickListener(v -> {
-                if (isHighlighted) {
-                    finalizeSXST(item, null);
-                    return;
-                }
                 if (item.filename == null || item.filename.trim().isEmpty()) {
                     return;
                 }
@@ -978,15 +974,22 @@ public class SamagraListAdapter extends RecyclerView.Adapter<SamagraListAdapter.
 
         private void finalizeSXST(ScenarioRow item, @Nullable Runnable onSuccess) {
             JsonObject jsonObject = new JsonObject();
-            jsonObject.addProperty("application_id", applicationId);
+            jsonObject.addProperty("workid", applicationId);
             jsonObject.addProperty("filename", item.filename);
             jsonObject.addProperty("finalize_status", "Done");
             jsonObject.addProperty("network_id", orumanet != null ? orumanet.getFeederId() : "");
             jsonObject.addProperty("user_id", prefManager.getUserType());
+            jsonObject.addProperty("request_number", prefManager.getRequestNumber(applicationId));
+            jsonObject.addProperty("requested_by", prefManager.getUserType());
+            // Finalize takes a few seconds (DMS upload), block the toggle so it is not sent again
+            binding.finalizeToggle.setEnabled(false);
+            binding.finalizeToggle.setAlpha(0.5f);
             ApiInterface apiInterface = RetrofitClient.getClient(context).create(ApiInterface.class);
             apiInterface.finalizeSXST(jsonObject).enqueue(new Callback<FinalizeSXSTModel>() {
                 @Override
                 public void onResponse(@NonNull Call<FinalizeSXSTModel> call, @NonNull Response<FinalizeSXSTModel> response) {
+                    binding.finalizeToggle.setEnabled(true);
+                    binding.finalizeToggle.setAlpha(1f);
                     if (response.code() == 200 && response.body() != null && response.body().getOutput() != null
                             && Boolean.TRUE.equals(response.body().getOutput().getSuccess())) {
                         showSuccessPopup(context, "Finalize status updated to 'Done'");
@@ -997,28 +1000,56 @@ public class SamagraListAdapter extends RecyclerView.Adapter<SamagraListAdapter.
                             onFinalizeSuccess.run();
                         }
                     }  else {
-                        Snackbar.make(binding.getRoot(), "You have already finalized for this application id", Snackbar.LENGTH_SHORT).show();
+                        Snackbar.make(binding.getRoot(), finalizeErrorMessage(response, "Finalize failed, please try again"), Snackbar.LENGTH_LONG).show();
                     }
                 }
 
                 @Override
                 public void onFailure(@NonNull Call<FinalizeSXSTModel> call, @NonNull Throwable t) {
+                    binding.finalizeToggle.setEnabled(true);
+                    binding.finalizeToggle.setAlpha(1f);
                     Snackbar.make(binding.getRoot(), context.getString(R.string.error_msg), Snackbar.LENGTH_SHORT).show();
                 }
             });
         }
 
+        // Reason sent by the server when finalize / unfinalize fails, e.g. the DMS upload timed out
+        private String finalizeErrorMessage(Response<FinalizeSXSTModel> response, String fallback) {
+            try {
+                FinalizeSXSTModel model = response.body();
+                if (model == null && response.errorBody() != null) {
+                    model = new Gson().fromJson(response.errorBody().charStream(), FinalizeSXSTModel.class);
+                }
+                if (model != null && model.getOutput() != null && model.getOutput().getDmsUploadResponse() != null
+                        && model.getOutput().getDmsUploadResponse().getMessage() != null) {
+                    return model.getOutput().getDmsUploadResponse().getMessage();
+                }
+                if (model != null && model.getMessage() != null) {
+                    return model.getMessage();
+                }
+            } catch (Exception e) {
+                Log.d("Finalize", String.valueOf(e.getMessage()));
+            }
+            return fallback;
+        }
+
         private void unFinalizeSXST(ScenarioRow item, @Nullable Runnable onSuccess) {
             JsonObject jsonObject = new JsonObject();
-            jsonObject.addProperty("application_id", applicationId);
+            jsonObject.addProperty("workid", applicationId);
             jsonObject.addProperty("filename", item.filename);
             jsonObject.addProperty("finalize_status", "Pending");
             jsonObject.addProperty("network_id", orumanet != null ? orumanet.getFeederId() : "");
             jsonObject.addProperty("user_id", prefManager.getUserType());
+            jsonObject.addProperty("request_number", prefManager.getRequestNumber(applicationId));
+            jsonObject.addProperty("requested_by", prefManager.getUserType());
+            binding.finalizeToggle.setEnabled(false);
+            binding.finalizeToggle.setAlpha(0.5f);
             ApiInterface apiInterface = RetrofitClient.getClient(context).create(ApiInterface.class);
             apiInterface.finalizeSXST(jsonObject).enqueue(new Callback<FinalizeSXSTModel>() {
                 @Override
                 public void onResponse(@NonNull Call<FinalizeSXSTModel> call, @NonNull Response<FinalizeSXSTModel> response) {
+                    binding.finalizeToggle.setEnabled(true);
+                    binding.finalizeToggle.setAlpha(1f);
                     if (response.code() == 200 && response.body() != null && response.body().getOutput() != null
                             && Boolean.TRUE.equals(response.body().getOutput().getSuccess())) {
                         showSuccessPopup(context, "Finalize status updated to 'Pending'");
@@ -1029,12 +1060,14 @@ public class SamagraListAdapter extends RecyclerView.Adapter<SamagraListAdapter.
                             onFinalizeSuccess.run();
                         }
                     }  else {
-                        Snackbar.make(binding.getRoot(), "You have already Unfinalized for this application id", Snackbar.LENGTH_SHORT).show();
+                        Snackbar.make(binding.getRoot(), finalizeErrorMessage(response, "Unfinalize failed, please try again"), Snackbar.LENGTH_LONG).show();
                     }
                 }
 
                 @Override
                 public void onFailure(@NonNull Call<FinalizeSXSTModel> call, @NonNull Throwable t) {
+                    binding.finalizeToggle.setEnabled(true);
+                    binding.finalizeToggle.setAlpha(1f);
                     Snackbar.make(binding.getRoot(), context.getString(R.string.error_msg), Snackbar.LENGTH_SHORT).show();
                 }
             });

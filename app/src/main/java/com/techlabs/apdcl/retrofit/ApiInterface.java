@@ -1,5 +1,6 @@
 package com.techlabs.apdcl.retrofit;
 
+import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.techlabs.apdcl.models.ConsumerModel;
 import com.techlabs.apdcl.models.CreateSXSTModel;
@@ -61,6 +62,7 @@ import com.techlabs.apdcl.models.sxst.GetLabourDataModel;
 import com.techlabs.apdcl.models.sxst.GetTaskStructureModel;
 import com.techlabs.apdcl.models.sxst.EqpModIfViewModel;
 import com.techlabs.apdcl.models.sxst.SaveLabourModel;
+import com.techlabs.apdcl.models.sxst.UploadedDocumentsModel;
 import com.techlabs.apdcl.models.sxst.SaveStructureModel;
 import com.techlabs.apdcl.models.sxst.SamagraListModel;
 import com.techlabs.apdcl.models.sxst.OrumanetNetworkListModel;
@@ -312,6 +314,16 @@ public interface ApiInterface {
     @POST("SXST/uploadSXST/")
     Call<ResponseBody> uploadSXSTFile(@Part MultipartBody.Part file);
 
+    @Multipart
+    @POST("SXST/upload_sld/")
+    Call<JsonObject> uploadSld(@Part MultipartBody.Part sld, @Part MultipartBody.Part filename, @Part MultipartBody.Part workid);
+
+    @GET("SXST/get_uploaded_documents/")
+    Call<UploadedDocumentsModel> getUploadedDocuments(@Query("workid") String workId);
+
+    @GET
+    Call<ResponseBody> downloadDocument(@Url String url);
+
     //pending
     @POST("SXST/SXSTDeviceUpdate/")
     Call<UpdateDeviceModel> getSXSTDeviceUpdate(@Body JsonObject jsonObject);
@@ -364,6 +376,8 @@ public interface ApiInterface {
     Call<EqpModIfViewModel> getEqpModIfView(@Body JsonObject jsonObject);
     @POST("AdminPanel/user/orumanet-landing/")
     Call<OrumanetLoginModel> orumanetLogin(@Body JsonObject jsonObject);
+    @POST("AdminPanel/user/save-samagra-data/")
+    Call<JsonObject> saveSamagraData(@Body JsonArray jsonArray);
 
     @GET("status/{userId}")
     Call<LoadFlowFesibilityModel> fesibility(@Path("userId") String taskId);
