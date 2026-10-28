@@ -6,8 +6,9 @@
     android:layout_height="wrap_content"
     app:cardBackgroundColor="@android:color/white"
     app:cardCornerRadius="14dp"
-    app:cardElevation="12dp"
-    app:cardUseCompatPadding="true">
+    app:cardElevation="8dp"
+    app:cardUseCompatPadding="true"
+    app:strokeWidth="0dp">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -15,20 +16,54 @@
         android:orientation="vertical">
 
         <!-- Header -->
-        <TextView
-            android:id="@+id/header_title"
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:background="@drawable/bg_dialog_header"
-            android:ellipsize="end"
-            android:gravity="center"
-            android:maxLines="1"
-            android:paddingHorizontal="16dp"
-            android:paddingVertical="14dp"
-            android:text="@string/new_application_details"
-            android:textColor="@android:color/white"
-            android:textSize="16sp"
-            android:textStyle="bold" />
+            android:background="@drawable/bg_task_dialog_header"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingVertical="12dp"
+            android:paddingStart="16dp"
+            android:paddingEnd="12dp">
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/header_title"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:text="@string/new_application_details"
+                    android:textColor="@android:color/white"
+                    android:textSize="16sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:alpha="0.85"
+                    android:text="Review the details and enter the file name"
+                    android:textColor="@android:color/white"
+                    android:textSize="11sp" />
+            </LinearLayout>
+
+            <ImageView
+                android:id="@+id/closeCreateIcon"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:layout_marginStart="8dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/close"
+                android:padding="2dp"
+                android:src="@drawable/close"
+                app:tint="@android:color/white" />
+        </LinearLayout>
 
         <ScrollView
             android:id="@+id/body_scroll"
@@ -43,280 +78,183 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:padding="16dp">
+                android:paddingHorizontal="16dp"
+                android:paddingTop="14dp"
+                android:paddingBottom="6dp">
 
-                <!-- Application ID (Read Only) -->
+                <TextView
+                    style="@style/CreateSxstSection"
+                    android:text="Application Details" />
+
                 <com.google.android.material.textfield.TextInputLayout
-                    style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox.Dense"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginBottom="12dp"
+                    style="@style/CreateSxstField"
                     android:hint="@string/application_id"
-                    app:boxBackgroundColor="#F3F4F6"
                     app:startIconDrawable="@drawable/ic_field_application">
 
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/application_id_txt"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
+                        style="@style/CreateSxstInput"
+                        android:enabled="false"
                         android:focusable="false"
-                        android:paddingVertical="10dp"
-                        android:text="@string/app_2026_9081"
-                        android:textColorHint="#4B5563"
-                        android:textColor="@color/black"
-                        android:textSize="15sp"
-                        android:enabled="false"/>
+                        android:text="@string/app_2026_9081" />
                 </com.google.android.material.textfield.TextInputLayout>
 
-                <!-- Feeder ID (Dropdown) -->
                 <com.google.android.material.textfield.TextInputLayout
-                    style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox.Dense.ExposedDropdownMenu"
                     android:id="@+id/feeder_card"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginBottom="12dp"
+                    style="@style/CreateSxstField"
                     android:hint="Feeder ID"
                     app:startIconDrawable="@drawable/ic_field_feeder">
 
                     <AutoCompleteTextView
                         android:id="@+id/feeder_id_txt"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:inputType="none"
-                        android:singleLine="true"
-                        android:maxLines="1"
+                        style="@style/CreateSxstInput"
                         android:ellipsize="end"
-                        android:paddingVertical="10dp"
-                        android:textSize="15sp"
-                        android:enabled="false"/>
+                        android:enabled="false"
+                        android:inputType="none"
+                        android:singleLine="true" />
                 </com.google.android.material.textfield.TextInputLayout>
 
-                <!-- DTR ID (Dropdown) -->
                 <com.google.android.material.textfield.TextInputLayout
-                    style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox.Dense.ExposedDropdownMenu"
                     android:id="@+id/dtr_card"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginBottom="12dp"
+                    style="@style/CreateSxstField"
                     android:hint="DTR ID"
                     app:startIconDrawable="@drawable/ic_field_dtr">
 
                     <AutoCompleteTextView
                         android:id="@+id/dtr_id_txt"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:inputType="none"
-                        android:singleLine="true"
-                        android:maxLines="1"
+                        style="@style/CreateSxstInput"
                         android:ellipsize="end"
-                        android:paddingVertical="10dp"
-                        android:textSize="15sp"
-                        android:enabled="false"/>
+                        android:enabled="false"
+                        android:inputType="none"
+                        android:singleLine="true" />
                 </com.google.android.material.textfield.TextInputLayout>
 
-                <!-- Pole No -->
+                <TextView
+                    style="@style/CreateSxstSection"
+                    android:layout_marginTop="6dp"
+                    android:text="Location" />
+
                 <com.google.android.material.textfield.TextInputLayout
-                    style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox.Dense"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginBottom="12dp"
+                    style="@style/CreateSxstField"
                     android:hint="Pole No."
                     app:startIconDrawable="@drawable/ic_field_pole">
 
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/pole_no_edt"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
+                        style="@style/CreateSxstInput"
+                        android:enabled="false"
                         android:imeOptions="actionNext"
-                        android:inputType="text"
-                        android:maxLines="1"
-                        android:paddingVertical="10dp"
-                        android:textColorHint="#4B5563"
-                        android:textColor="@color/black"
-                        android:textSize="15sp"
-                        android:enabled="false"/>
+                        android:inputType="text" />
                 </com.google.android.material.textfield.TextInputLayout>
 
-                <!-- Coordinates (X and Y side by side) -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:baselineAligned="false"
                     android:orientation="horizontal">
 
-                    <!-- Location X -->
                     <com.google.android.material.textfield.TextInputLayout
-                        style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox.Dense"
+                        style="@style/CreateSxstField"
                         android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_marginEnd="6dp"
+                        android:layout_marginEnd="5dp"
                         android:layout_weight="1"
-                        android:hint="Location X"
-                        app:startIconDrawable="@drawable/ic_field_location">
+                        android:hint="Location X">
 
                         <com.google.android.material.textfield.TextInputEditText
                             android:id="@+id/location_x_edt"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
+                            style="@style/CreateSxstInput"
+                            android:enabled="false"
                             android:imeOptions="actionNext"
-                            android:inputType="numberDecimal|numberSigned"
-                            android:paddingVertical="10dp"
-                            android:textColorHint="#4B5563"
-                            android:textColor="@color/black"
-                            android:textSize="15sp"
-                            android:enabled="false"/>
+                            android:inputType="numberDecimal|numberSigned" />
                     </com.google.android.material.textfield.TextInputLayout>
 
-                    <!-- Location Y -->
                     <com.google.android.material.textfield.TextInputLayout
-                        style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox.Dense"
+                        style="@style/CreateSxstField"
                         android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="6dp"
+                        android:layout_marginStart="5dp"
                         android:layout_weight="1"
                         android:hint="Location Y">
 
                         <com.google.android.material.textfield.TextInputEditText
                             android:id="@+id/location_y_edt"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
+                            style="@style/CreateSxstInput"
+                            android:enabled="false"
                             android:imeOptions="actionNext"
-                            android:inputType="numberDecimal|numberSigned"
-                            android:paddingVertical="10dp"
-                            android:textColorHint="#4B5563"
-                            android:textColor="@color/black"
-                            android:textSize="15sp"
-                            android:enabled="false"/>
+                            android:inputType="numberDecimal|numberSigned" />
                     </com.google.android.material.textfield.TextInputLayout>
                 </LinearLayout>
 
-                <!-- File Name Field -->
-                <com.google.android.material.textfield.TextInputLayout
-                    android:id="@+id/file_name_layout"
-                    style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox.Dense"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:layout_marginBottom="16dp"
-                    android:hint="File Name">
+                <TextView
+                    style="@style/CreateSxstSection"
+                    android:layout_marginTop="6dp"
+                    android:text="Scenario" />
 
-                    <com.google.android.material.textfield.TextInputEditText
-                        android:id="@+id/file_name_edt"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:imeOptions="actionNext"
-                        android:inputType="text"
-                        android:paddingVertical="10dp"
-                        android:textColorHint="#4B5563"
-                        android:textColor="@color/black"
-                        android:textSize="15sp" />
-                </com.google.android.material.textfield.TextInputLayout>
-
-                <!-- Demand -->
                 <com.google.android.material.textfield.TextInputLayout
-                    style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox.Dense"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginBottom="4dp"
+                    style="@style/CreateSxstField"
                     android:hint="Consumer Demand"
                     app:startIconDrawable="@drawable/ic_field_demand"
                     app:suffixText="kW">
 
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/demand_edt"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
+                        style="@style/CreateSxstInput"
+                        android:enabled="false"
                         android:imeOptions="actionDone"
-                        android:inputType="numberDecimal"
-                        android:paddingVertical="10dp"
-                        android:textColorHint="#4B5563"
-                        android:textColor="@color/black"
-                        android:textSize="15sp"
-                        android:enabled="false"/>
+                        android:inputType="numberDecimal" />
+                </com.google.android.material.textfield.TextInputLayout>
+
+                <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/file_name_layout"
+                    style="@style/CreateSxstField"
+                    android:hint="File Name"
+                    app:boxBackgroundColor="@android:color/white"
+                    app:expandedHintEnabled="false"
+                    app:placeholderText="FileName"
+                    android:textColorHint="@color/black"
+                    app:hintTextAppearance="@style/CreateSxstBoldHint"
+                    app:prefixText="Scenario_">
+
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/file_name_edt"
+                        style="@style/CreateSxstInput"
+                        android:digits="abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_"
+                        android:imeOptions="actionDone"
+                        android:inputType="text" />
                 </com.google.android.material.textfield.TextInputLayout>
 
             </LinearLayout>
         </ScrollView>
 
-       <!-- <com.google.android.material.button.MaterialButton
-            android:id="@+id/role_btn"
-            style="?attr/materialButtonStyle"
+        <View
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginHorizontal="16dp"
-            android:layout_marginTop="8dp"
-            android:layout_marginBottom="16dp"
-            android:minHeight="56dp"
-            android:text="Save"
-            android:textAllCaps="false"
-            android:textSize="16sp"
-            app:cornerRadius="12dp" />-->
+            android:layout_height="1dp"
+            android:background="@color/nav_divider" />
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:baselineAligned="false"
             android:orientation="horizontal"
-            android:paddingHorizontal="16dp"
-            android:paddingBottom="16dp"
-            android:paddingTop="8dp">
+            android:paddingHorizontal="12dp"
+            android:paddingVertical="12dp">
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/edit_btn"
-                style="@style/Widget.MaterialComponents.Button.TextButton"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginEnd="4dp"
-                android:layout_weight="1"
-                android:maxLines="1"
-                android:minHeight="48dp"
+                style="@style/CreateSxstButton"
                 android:text="Edit"
-                android:textAllCaps="false"
-                android:textColor="@color/white"
-                android:backgroundTint="@color/yellow"
-                android:textSize="13sp"
-                android:insetLeft="0dp"
-                android:insetRight="0dp"
-                android:paddingHorizontal="4dp"
-                app:cornerRadius="6dp" />
+                app:backgroundTint="#F59E0B" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/view_btn"
-                style="@style/Widget.MaterialComponents.Button.OutlinedButton"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="4dp"
-                android:layout_marginEnd="4dp"
-                android:layout_weight="1"
-                android:maxLines="1"
-                android:minHeight="48dp"
-                android:backgroundTint="@color/blue"
-                android:textColor="@color/white"
+                style="@style/CreateSxstButton"
                 android:text="View"
-                android:textAllCaps="false"
-                android:textSize="13sp"
-                android:insetLeft="0dp"
-                android:insetRight="0dp"
-                android:paddingHorizontal="4dp"
-                app:cornerRadius="6dp" />
+                app:backgroundTint="@color/blue" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/save_btn"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="4dp"
-                android:layout_weight="1"
-                android:maxLines="1"
-                android:minHeight="48dp"
+                style="@style/CreateSxstButton"
                 android:text="@string/create"
-                android:textAllCaps="false"
-                android:textColor="@android:color/white"
-                android:textSize="13sp"
-                android:insetLeft="0dp"
-                android:insetRight="0dp"
-                android:paddingHorizontal="4dp"
-                app:backgroundTint="#4CAF50"
-                app:cornerRadius="6dp" />
+                app:backgroundTint="#2E7D32" />
         </LinearLayout>
 
     </LinearLayout>

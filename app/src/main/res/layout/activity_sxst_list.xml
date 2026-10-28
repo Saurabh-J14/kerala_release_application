@@ -30,15 +30,38 @@
     <androidx.appcompat.widget.SearchView
         android:id="@+id/searchView"
         style="@style/AppSearchView"
-        android:layout_width="match_parent"
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_margin="8dp"
         android:background="@drawable/search_box_background"
         app:iconifiedByDefault="false"
+        app:queryBackground="@android:color/transparent"
         app:queryHint="@string/hint_search_mess"
         app:layout_constraintTop_toBottomOf="@+id/headerView"
-        app:layout_constraintLeft_toLeftOf="parent"
-        app:layout_constraintRight_toRightOf="parent"/>
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toStartOf="@id/uploadedDocsBtn"/>
+
+    <!-- Uploaded SLD / report documents of the application, right of the search -->
+    <TextView
+        android:id="@+id/uploadedDocsBtn"
+        android:layout_width="wrap_content"
+        android:layout_height="0dp"
+        android:layout_marginEnd="8dp"
+        android:background="@drawable/search_box_background"
+        android:backgroundTint="@color/blue"
+        android:drawableStart="@drawable/ic_sld_documents"
+        android:drawablePadding="4dp"
+        android:drawableTint="@color/white"
+        android:gravity="center_vertical"
+        android:paddingHorizontal="14dp"
+        android:text="Docs"
+        android:textColor="@color/white"
+        android:textSize="12sp"
+        android:textStyle="bold"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="@id/searchView"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="@id/searchView" />
 
     <com.google.android.material.tabs.TabLayout
         android:id="@+id/scenarioTabLayout"

@@ -42,7 +42,7 @@ public class Profile extends AppCompatActivity {
         setContentView(binding.getRoot());
         prefManager = new PrefManager(this);
         loadProfileData();
-        getEmployeeDetails();
+//        getEmployeeDetails();
 
         binding.btnLogout.setOnClickListener(v -> {
             if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(this)) {
@@ -120,7 +120,7 @@ public class Profile extends AppCompatActivity {
     }
 
     private void logout() {
-        KSEBSsoManager ksebSsoManager = new KSEBSsoManager(this);
+        /*KSEBSsoManager ksebSsoManager = new KSEBSsoManager(this);
         if (ksebSsoManager.loadAuthState() != null) {
             ksebSsoManager.logout(new KSEBSsoManager.LogoutCallback() {
                 @Override
@@ -133,7 +133,7 @@ public class Profile extends AppCompatActivity {
                     Log.e("KSEBSsoManager", "Failed to end KSEB SSO session: " + message);
                 }
             });
-        }
+        }*/
 
         JsonObject jsonObject = new JsonObject();
         jsonObject.addProperty("token", prefManager.getAccessToken());

@@ -26,7 +26,7 @@ import retrofit2.Response;
 
 public class WorkMeasurementActivity extends AppCompatActivity implements SwipeRefreshLayout.OnRefreshListener {
     //Pending - static Work ID until it is passed from Samagra
-    private static final String WORK_ID = "8";
+    private static final String WORK_ID = "12";
     private ActivitySxstListBinding binding;
     private PrefManager prefManager;
     private WorkMeasurementAdapter adapter;

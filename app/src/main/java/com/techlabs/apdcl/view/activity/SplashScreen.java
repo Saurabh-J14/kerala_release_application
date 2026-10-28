@@ -18,6 +18,7 @@ import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.google.android.material.snackbar.Snackbar;
+import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.techlabs.apdcl.R;
 import com.techlabs.apdcl.Utils.PrefManager;
@@ -216,6 +217,9 @@ public class SplashScreen extends AppCompatActivity {
                         prefManager.setAccessToken(orumanetLoginModel.getAccess());
                         prefManager.setName(orumanetLoginModel.getEmployee().getEmployeeName());
                         prefManager.setEmail(orumanetLoginModel.getEmployee().getMail());
+                        if ("Create".equalsIgnoreCase(type) || "Edit".equalsIgnoreCase(type)) {
+                            saveSamagraData(orumanetLoginModel.getApplicationId(), feederId);
+                        }
                         Intent intent = new Intent(SplashScreen.this, MapActivity.class);
                         intent.putExtra("feeder_id", feederId);
                         intent.putExtra("dtr_id", dtrId);
@@ -241,6 +245,43 @@ public class SplashScreen extends AppCompatActivity {
             @Override
             public void onFailure(@NonNull Call<OrumanetLoginModel> call, @NonNull Throwable t) {
                 Snackbar.make(binding.getRoot(), getString(R.string.error_msg), Snackbar.LENGTH_LONG).show();
+            }
+        });
+    }
+
+    private void saveSamagraData(String applicationId, String feederId) {
+        JsonObject createdBy = new JsonObject();
+        createdBy.addProperty("employeeCode", "");
+        createdBy.addProperty("employeeName", "");
+        JsonObject work = new JsonObject();
+        work.addProperty("workId", applicationId);
+        work.addProperty("workCode", applicationId);
+        work.addProperty("workTitle", "Feeder Line Survey");
+        work.addProperty("feederId", feederId);
+        work.addProperty("requested_by", "");
+        work.add("createdBy", createdBy);
+        work.add("tasks", new JsonArray());
+        work.addProperty("keyword", "");
+        work.addProperty("category_id", "");
+        work.addProperty("sub_category_id", "");
+        work.addProperty("valid_from", "");
+        work.addProperty("valid_to", "");
+        work.addProperty("notify_before_days", "");
+        work.addProperty("document_issued_by", "");
+        work.addProperty("description", "Android Developer");
+        work.addProperty("reference_id", "");
+        JsonArray payload = new JsonArray();
+        payload.add(work);
+        ApiInterface apiInterface = RetrofitClient.getClient(SplashScreen.this).create(ApiInterface.class);
+        apiInterface.saveSamagraData(payload).enqueue(new Callback<JsonObject>() {
+            @Override
+            public void onResponse(@NonNull Call<JsonObject> call, @NonNull Response<JsonObject> response) {
+                Log.d("saveSamagraData", response.code() + " " + response.body());
+            }
+
+            @Override
+            public void onFailure(@NonNull Call<JsonObject> call, @NonNull Throwable t) {
+                Log.e("saveSamagraData", String.valueOf(t.getMessage()));
             }
         });
     }

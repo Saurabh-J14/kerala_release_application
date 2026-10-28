@@ -71,6 +71,10 @@ public class FinalizeSXSTModel {
         @Expose
         private String xmlPath;
 
+        @SerializedName("dms_upload_response")
+        @Expose
+        private DmsUploadResponse dmsUploadResponse;
+
         public Boolean getSuccess() {
             return success;
         }
@@ -109,6 +113,37 @@ public class FinalizeSXSTModel {
 
         public String getXmlPath() {
             return xmlPath;
+        }
+
+        public DmsUploadResponse getDmsUploadResponse() {
+            return dmsUploadResponse;
+        }
+    }
+
+    public static class DmsUploadResponse {
+
+        @SerializedName("status")
+        @Expose
+        private String status;
+
+        @SerializedName("message")
+        @Expose
+        private String message;
+
+        @SerializedName("statusCode")
+        @Expose
+        private Integer statusCode;
+
+        public String getStatus() {
+            return status;
+        }
+
+        public String getMessage() {
+            return message;
+        }
+
+        public Integer getStatusCode() {
+            return statusCode;
         }
     }
 }

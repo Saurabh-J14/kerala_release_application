@@ -1,23 +1,31 @@
 package com.techlabs.apdcl.view.activity;
 
 import android.annotation.SuppressLint;
+import android.app.Dialog;
 import android.content.Intent;
 import android.database.Cursor;
+import android.graphics.Bitmap;
 import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
+import android.graphics.pdf.PdfRenderer;
 import android.net.Uri;
 import android.os.Bundle;
+import android.os.ParcelFileDescriptor;
 import android.provider.OpenableColumns;
+import android.util.Base64;
 import android.util.Log;
 import android.view.GestureDetector;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.view.MotionEvent;
 import android.view.View;
+import android.view.ViewGroup;
+import android.view.Window;
 import android.widget.Button;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
@@ -41,7 +49,11 @@ import com.techlabs.apdcl.adapters.SXSTAdapter;
 import com.techlabs.apdcl.adapters.SamagraListAdapter;
 import com.techlabs.apdcl.adapters.OrumanetListAdapter;
 import com.techlabs.apdcl.databinding.ActivitySxstListBinding;
+import com.techlabs.apdcl.databinding.DialogDocumentViewerBinding;
+import com.techlabs.apdcl.databinding.DialogUploadedDocumentsBinding;
+import com.techlabs.apdcl.databinding.ItemUploadedDocumentBinding;
 import com.techlabs.apdcl.models.sxst.SXSTListModel;
+import com.techlabs.apdcl.models.sxst.UploadedDocumentsModel;
 import com.techlabs.apdcl.models.sxst.SamagraListModel;
 import com.techlabs.apdcl.models.sxst.OrumanetNetworkListModel;
 import com.techlabs.apdcl.models.sxst.LabourMasterModel;
@@ -50,7 +62,9 @@ import com.techlabs.apdcl.models.sxst.StructureMasterModel;
 import com.techlabs.apdcl.retrofit.ApiInterface;
 import com.techlabs.apdcl.retrofit.RetrofitClient;
 
+import java.io.ByteArrayOutputStream;
 import java.io.File;
+import java.io.FileOutputStream;
 import java.util.List;
 import java.util.Locale;
 
@@ -125,6 +139,8 @@ public class SXSTListActivity extends AppCompatActivity implements SwipeRefreshL
             binding.emptyView.setText("No saved scenarios found");
         }
         if (showSamagraList) {
+            binding.uploadedDocsBtn.setVisibility(View.VISIBLE);
+            binding.uploadedDocsBtn.setOnClickListener(v -> showUploadedDocuments());
             binding.scenarioTabLayout.setVisibility(View.VISIBLE);
             binding.scenarioTabLayout.addTab(binding.scenarioTabLayout.newTab().setText("Samagra List"));
             binding.scenarioTabLayout.addTab(binding.scenarioTabLayout.newTab().setText("Orumanet List"));
@@ -496,6 +512,148 @@ public class SXSTListActivity extends AppCompatActivity implements SwipeRefreshL
         activeSnackbar = Snackbar.make(binding.getRoot(), message, Snackbar.LENGTH_INDEFINITE);
         activeSnackbar.setAction("Retry", v -> fetchList());
         activeSnackbar.show();
+    }
+
+    // Shows the SLD and report documents uploaded for this application
+    @SuppressLint("SetTextI18n")
+    private void showUploadedDocuments() {
+        String applicationId = intent.getStringExtra("application_id");
+        DialogUploadedDocumentsBinding docsBinding = DialogUploadedDocumentsBinding.inflate(getLayoutInflater());
+        docsBinding.docsAppIdTv.setText("Application ID: " + applicationId);
+
+        AlertDialog docsDialog = new AlertDialog.Builder(this)
+                .setView(docsBinding.getRoot())
+                .create();
+        docsDialog.show();
+        if (docsDialog.getWindow() != null) {
+            docsDialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+            int maxWidth = (int) (420 * getResources().getDisplayMetrics().density);
+            docsDialog.getWindow().setLayout(Math.min(maxWidth, getResources().getDisplayMetrics().widthPixels), ViewGroup.LayoutParams.WRAP_CONTENT);
+        }
+        docsBinding.closeDocsIcon.setOnClickListener(v -> docsDialog.dismiss());
+        docsBinding.closeDocsBtn.setOnClickListener(v -> docsDialog.dismiss());
+
+        ApiInterface apiInterface = RetrofitClient.getClient(this).create(ApiInterface.class);
+        apiInterface.getUploadedDocuments(applicationId).enqueue(new Callback<UploadedDocumentsModel>() {
+            @Override
+            public void onResponse(@NonNull Call<UploadedDocumentsModel> call, @NonNull Response<UploadedDocumentsModel> response) {
+                if (!docsDialog.isShowing()) return;
+                UploadedDocumentsModel body = response.body();
+                if (!response.isSuccessful() || body == null) {
+                    docsBinding.docsStatusTv.setText("Could not load documents");
+                    return;
+                }
+                addDocumentRows(docsBinding, body.getSld(), "SLD", R.drawable.pdf);
+                docsBinding.docsStatusTv.setText("No SLD uploaded yet");
+                docsBinding.docsStatusTv.setVisibility(docsBinding.docsContainer.getChildCount() == 0 ? View.VISIBLE : View.GONE);
+            }
+
+            @Override
+            public void onFailure(@NonNull Call<UploadedDocumentsModel> call, @NonNull Throwable t) {
+                Log.d("getUploadedDocuments", String.valueOf(t.getMessage()));
+                if (docsDialog.isShowing()) {
+                    docsBinding.docsStatusTv.setText(getString(R.string.error_msg));
+                }
+            }
+        });
+    }
+
+    private void addDocumentRows(DialogUploadedDocumentsBinding docsBinding, List<UploadedDocumentsModel.Document> docs, String type, int iconRes) {
+        if (docs == null) return;
+        for (UploadedDocumentsModel.Document doc : docs) {
+            ItemUploadedDocumentBinding row = ItemUploadedDocumentBinding.inflate(getLayoutInflater(), docsBinding.docsContainer, false);
+            row.docIconIv.setImageResource(iconRes);
+            row.docNameTv.setText(doc.getFilename());
+            row.docTypeTv.setText(type);
+            row.viewDocBtn.setOnClickListener(v -> {
+                if (doc.getUrl() != null && doc.getUrl().toLowerCase(Locale.ROOT).contains(".pdf")) {
+                    showDocumentViewer(doc, type);
+                    return;
+                }
+                try {
+                    startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(doc.getUrl())));
+                } catch (Exception e) {
+                    Toast.makeText(this, "Unable to open this document", Toast.LENGTH_SHORT).show();
+                }
+            });
+            docsBinding.docsContainer.addView(row.getRoot());
+        }
+    }
+
+    private void showDocumentViewer(UploadedDocumentsModel.Document doc, String type) {
+        DialogDocumentViewerBinding viewerBinding = DialogDocumentViewerBinding.inflate(getLayoutInflater());
+        viewerBinding.viewerTitleTv.setText(doc.getFilename());
+        viewerBinding.viewerTypeTv.setText(type);
+        viewerBinding.viewerWebView.getSettings().setBuiltInZoomControls(true);
+        viewerBinding.viewerWebView.getSettings().setDisplayZoomControls(false);
+
+        // Plain dialog so the layout gets the full screen, an AlertDialog wraps the empty WebView and only the header shows
+        Dialog viewerDialog = new Dialog(this);
+        viewerDialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
+        viewerDialog.setContentView(viewerBinding.getRoot());
+        viewerBinding.closeViewerIcon.setOnClickListener(v -> viewerDialog.dismiss());
+        viewerDialog.setOnDismissListener(d -> viewerBinding.viewerWebView.destroy());
+        viewerDialog.show();
+        if (viewerDialog.getWindow() != null) {
+            viewerDialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+            viewerDialog.getWindow().setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
+        }
+
+        ApiInterface apiInterface = RetrofitClient.getClient(this).create(ApiInterface.class);
+        apiInterface.downloadDocument(doc.getUrl()).enqueue(new Callback<ResponseBody>() {
+            @Override
+            public void onResponse(@NonNull Call<ResponseBody> call, @NonNull Response<ResponseBody> response) {
+                if (!viewerDialog.isShowing()) return;
+                viewerBinding.viewerProgressBar.setVisibility(View.GONE);
+                StringBuilder html = new StringBuilder("<html><body style='margin:0;background:#EEF1F6'>");
+                float contentRatio = 0;
+                int pageCount;
+                try {
+                    if (!response.isSuccessful() || response.body() == null) {
+                        throw new IllegalStateException("Download failed " + response.code());
+                    }
+                    File pdfFile = new File(getCacheDir(), "uploaded_document.pdf");
+                    try (FileOutputStream out = new FileOutputStream(pdfFile)) {
+                        out.write(response.body().bytes());
+                    }
+                    try (PdfRenderer renderer = new PdfRenderer(ParcelFileDescriptor.open(pdfFile, ParcelFileDescriptor.MODE_READ_ONLY))) {
+                        pageCount = renderer.getPageCount();
+                        for (int i = 0; i < pageCount; i++) {
+                            try (PdfRenderer.Page page = renderer.openPage(i)) {
+                                contentRatio += (float) page.getHeight() / page.getWidth();
+                                float scale = Math.min(2f, 2000f / page.getWidth());
+                                Bitmap bitmap = Bitmap.createBitmap((int) (page.getWidth() * scale), (int) (page.getHeight() * scale), Bitmap.Config.ARGB_8888);
+                                bitmap.eraseColor(Color.WHITE);
+                                page.render(bitmap, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY);
+                                ByteArrayOutputStream png = new ByteArrayOutputStream();
+                                bitmap.compress(Bitmap.CompressFormat.PNG, 100, png);
+                                html.append("<img style='width:100%;display:block;margin-bottom:").append(i < pageCount - 1 ? 8 : 0).append("px' src='data:image/png;base64,")
+                                        .append(Base64.encodeToString(png.toByteArray(), Base64.NO_WRAP)).append("'/>");
+                            }
+                        }
+                    }
+                } catch (Exception e) {
+                    Log.d("showDocumentViewer", String.valueOf(e.getMessage()));
+                    viewerBinding.viewerStatusTv.setText("Unable to open this document");
+                    viewerBinding.viewerStatusTv.setVisibility(View.VISIBLE);
+                    return;
+                }
+                viewerBinding.viewerWebView.loadDataWithBaseURL(null, html.append("</body></html>").toString(), "text/html", "utf-8", null);
+                int maxHeight = viewerBinding.getRoot().getHeight() - viewerBinding.getRoot().getPaddingTop() - viewerBinding.getRoot().getPaddingBottom() - viewerBinding.viewerHeaderLayout.getHeight();
+                int contentHeight = Math.round(viewerBinding.viewerBodyLayout.getWidth() * contentRatio + (pageCount - 1) * 8 * getResources().getDisplayMetrics().density);
+                viewerBinding.viewerBodyLayout.getLayoutParams().height = Math.min(maxHeight, contentHeight);
+                viewerBinding.viewerBodyLayout.requestLayout();
+            }
+
+            @Override
+            public void onFailure(@NonNull Call<ResponseBody> call, @NonNull Throwable t) {
+                Log.d("showDocumentViewer", String.valueOf(t.getMessage()));
+                if (!viewerDialog.isShowing()) return;
+                viewerBinding.viewerProgressBar.setVisibility(View.GONE);
+                viewerBinding.viewerStatusTv.setText(getString(R.string.error_msg));
+                viewerBinding.viewerStatusTv.setVisibility(View.VISIBLE);
+            }
+        });
     }
 
     @Override

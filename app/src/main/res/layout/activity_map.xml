@@ -313,6 +313,19 @@
                 android:visibility="gone"
                 app:tint="@color/white" />
 
+            <!-- SLD: screenshot of the drawn network to edit and upload (Edit mode) -->
+            <ImageButton
+                android:id="@+id/sldCaptureBtn"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="7dp"
+                android:background="@drawable/round_fab_bg"
+                android:contentDescription="SLD screenshot"
+                android:padding="7dp"
+                android:src="@drawable/ic_sld_camera"
+                android:visibility="gone"
+                app:tint="@color/white" />
+
         </LinearLayout>
 
         <LinearLayout
@@ -463,6 +476,15 @@
             android:layout_alignParentEnd="true"
             android:layout_alignParentBottom="true"
             android:gravity="bottom" />
+
+        <!-- Node to Bus conversion, opened from the Pending Node Updates dialog -->
+        <include
+            android:id="@+id/busConversionPanel"
+            layout="@layout/layout_bus_conversion"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_alignParentBottom="true"
+            android:visibility="gone" />
 
     </RelativeLayout>
 
