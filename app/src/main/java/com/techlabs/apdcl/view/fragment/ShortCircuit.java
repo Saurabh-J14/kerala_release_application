@@ -23,6 +23,7 @@ import com.google.android.material.snackbar.Snackbar;
 import com.google.android.material.tabs.TabLayout;
 import com.google.gson.JsonObject;
 import com.techlabs.apdcl.R;
+import com.techlabs.apdcl.view.activity.MapActivity;
 import com.techlabs.apdcl.Utils.ShortCircuitArgument;
 import com.techlabs.apdcl.adapters.analysis.ShortCircuitViewPagerAdapter;
 import com.techlabs.apdcl.databinding.ShortCircuitLayoutBinding;
@@ -97,10 +98,10 @@ public class ShortCircuit extends BottomSheetDialogFragment {
             }
         });
 
-        binding.tabLayout.addTab(binding.tabLayout.newTab().setCustomView(createTabView("Calculation")));
-        binding.tabLayout.addTab(binding.tabLayout.newTab().setCustomView(createTabView("Parameters")));
-        binding.tabLayout.addTab(binding.tabLayout.newTab().setCustomView(createTabView("Network")));
-        binding.tabLayout.addTab(binding.tabLayout.newTab().setCustomView(createTabView("ShortCircuitRating")));
+        binding.tabLayout.addTab(binding.tabLayout.newTab().setText("Calculation"));
+        binding.tabLayout.addTab(binding.tabLayout.newTab().setText("Parameters"));
+        binding.tabLayout.addTab(binding.tabLayout.newTab().setText("Network"));
+        binding.tabLayout.addTab(binding.tabLayout.newTab().setText("ShortCircuitRating"));
         FragmentManager fragmentManager = requireActivity().getSupportFragmentManager();
 
         if (bundle != null) {
@@ -132,11 +133,6 @@ public class ShortCircuit extends BottomSheetDialogFragment {
             public void onPageSelected(int position) {
                 binding.tabLayout.selectTab(binding.tabLayout.getTabAt(position));
                 binding.execution.setVisibility(View.VISIBLE);
-                /*if (position == 1 || position == 3) {
-                    binding.execution.setVisibility(View.GONE);
-                } else {
-                    binding.execution.setVisibility(View.VISIBLE);
-                }*/
             }
         });
 
@@ -181,13 +177,13 @@ public class ShortCircuit extends BottomSheetDialogFragment {
             }
         });
 
-    }
+        binding.loadFlowChip.setOnClickListener(v -> {
+            if (requireActivity() instanceof MapActivity) {
+                MapActivity activity = (MapActivity) requireActivity();
+                dismiss();
+                activity.openLoadFlow();
+            }
+        });
 
-    private View createTabView(String tabText) {
-        @SuppressLint("InflateParams")
-        View view = LayoutInflater.from(getContext()).inflate(R.layout.custom_tab, null);
-        TextView textView = view.findViewById(R.id.tabText);
-        textView.setText(tabText);
-        return view;
     }
 }

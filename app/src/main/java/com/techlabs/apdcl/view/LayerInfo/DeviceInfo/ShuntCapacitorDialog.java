@@ -146,6 +146,7 @@ public class ShuntCapacitorDialog extends Dialog {
                 @Override
                 public void onClick(View view) {
                     if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(getContext())) {
+                        dialog.dismiss();
                         getCapacitorInfo();
                     }
                 }
@@ -204,6 +205,7 @@ public class ShuntCapacitorDialog extends Dialog {
                         @Override
                         public void onClick(View view) {
                             if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(getContext())) {
+                                dialog.dismiss();
                                 getCableInfo();
                             }
                         }
@@ -233,6 +235,7 @@ public class ShuntCapacitorDialog extends Dialog {
                         @Override
                         public void onClick(View view) {
                             if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(getContext())) {
+                                dialog.dismiss();
                                 getOverheadInfo();
                             }
                         }
@@ -968,15 +971,6 @@ public class ShuntCapacitorDialog extends Dialog {
                                 binding.unnumberTv.setText(unbalanced.getOutput().getDeviceNumber());
                             }
 
-                            /*ArrayAdapter<String> statusAdapter = new ArrayAdapter<>(mainContext, R.layout.custom_spinner, statusList);
-                            statusAdapter.setDropDownViewResource(R.layout.custom_spinner);
-                            binding.unstatusTv.setAdapter(statusAdapter);
-                            if (unbalanced.getOutput().getStatus() != null) {
-                                String status = unbalanced.getOutput().getStatus() == 0 ? "Connected" : "Disconnected";
-                                binding.unstatusTv.setText(status, false);
-                            } else {
-                                binding.unstatusTv.setText("Connected", false);
-                            }*/
 
                             if (!unbalanced.getOutput().getLength().toString().isEmpty() && !unbalanced.getOutput().getLength().toString().equals("null") && unbalanced.getOutput().getLength() != null) {
                                 binding.unlengthTv.setText(unbalanced.getOutput().getLength().toString() + " " + "m");
@@ -1217,7 +1211,7 @@ public class ShuntCapacitorDialog extends Dialog {
             String deviceType = this.deviceType;
 
             if (networkId == null) {
-                Toast.makeText(mainContext, "Network ID is missing.", Toast.LENGTH_SHORT).show();
+                ResponseDataUtils.showSnackbar(binding != null ? binding.getRoot() : null, mainContext, "Network ID is missing.");
                 return;
             }
 

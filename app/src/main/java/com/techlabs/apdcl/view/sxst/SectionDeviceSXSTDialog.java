@@ -694,6 +694,7 @@ public class SectionDeviceSXSTDialog extends Dialog {
         call.enqueue(new Callback<PhaseStatus>() {
             @Override
             public void onResponse(@NonNull Call<PhaseStatus> call, @NonNull Response<PhaseStatus> response) {
+                if (binding == null) return;
                 if (response.code() == 200) {
                     try {
                         PhaseStatus phaseStatus = response.body();
@@ -760,6 +761,7 @@ public class SectionDeviceSXSTDialog extends Dialog {
 
             @Override
             public void onFailure(@NonNull Call<PhaseStatus> call, @NonNull Throwable t) {
+                if (binding == null) return;
                 Snackbar.make(binding.getRoot(), mainContext1.getString(R.string.error_msg), Snackbar.LENGTH_LONG).setAction("Retry", new View.OnClickListener() {
                     @Override
                     public void onClick(View v) {
@@ -870,6 +872,7 @@ public class SectionDeviceSXSTDialog extends Dialog {
 
     private void getSectionData() {
         Args.getSectionParameter().observe((LifecycleOwner) mainContext1, bundle -> {
+            if (binding == null) return;
             if (bundle != null && bundle.getString("DeviceNumber") != null && bundle.getString("DeviceType") != null && bundle.getString("CableID") != null && sectionObject1.isEmpty()) {
                 try {
                     if (!sectionData.isEmpty()) {
@@ -904,6 +907,7 @@ public class SectionDeviceSXSTDialog extends Dialog {
 
     private void getBreakerData() {
         Args.getBreakerParameter().observe((LifecycleOwner) mainContext1, bundle -> {
+            if (binding == null) return;
             if (bundle != null && bundle.getString("DeviceNumber") != null && bundle.getString("DeviceType") != null && bundle.getString("Location") != null && bundle.getString("ConnectionStatus") != null && bundle.getString("EquipmentId") != null && breakerObject.isEmpty()) {
                 try {
                     if (!sectionData.isEmpty()) {
@@ -958,6 +962,7 @@ public class SectionDeviceSXSTDialog extends Dialog {
 
     private void getSwitchData() {
         Args.getSwitchParameter().observe((LifecycleOwner) mainContext1, bundle -> {
+            if (binding == null) return;
             if (bundle != null && bundle.getString("DeviceNumber") != null && bundle.getString("DeviceType") != null && bundle.getString("Location") != null && bundle.getString("ConnectionStatus") != null && bundle.getString("EquipmentId") != null && switchObject.isEmpty()) {
                 try {
                     if (!sectionData.isEmpty()) {
@@ -990,6 +995,7 @@ public class SectionDeviceSXSTDialog extends Dialog {
 
     private void getFuseData() {
         Args.getFuseParameter().observe((LifecycleOwner) mainContext1, bundle -> {
+            if (binding == null) return;
             if (bundle != null && bundle.getString("DeviceNumber") != null && bundle.getString("DeviceType") != null && bundle.getString("Location") != null && bundle.getString("Status") != null && bundle.getString("EquipmentID") != null && fuseObject.isEmpty()) {
                 try {
                     if (!sectionData.isEmpty()) {
@@ -1022,6 +1028,7 @@ public class SectionDeviceSXSTDialog extends Dialog {
 
     private void getTransformerData() {
         Args.getTransformerParameter().observe((LifecycleOwner) mainContext1, bundle -> {
+            if (binding == null) return;
             if (bundle != null && bundle.getString("DeviceNumber") != null && bundle.getString("DeviceType") != null && bundle.getString("Location") != null && bundle.getString("Status") != null && bundle.getString("EquipmentID") != null && transformerObject.isEmpty()) {
                 try {
                     if (!sectionData.isEmpty()) {
@@ -1054,6 +1061,7 @@ public class SectionDeviceSXSTDialog extends Dialog {
 
     private void getCapacitorData() {
         Args.getCapacitorParameter().observe((LifecycleOwner) mainContext1, bundle -> {
+            if (binding == null) return;
             if (bundle != null && bundle.getString("DeviceNumber") != null && bundle.getString("DeviceType") != null && bundle.getString("Location") != null && bundle.getString("ConnectionStatus") != null && bundle.getString("EquipmentId") != null && capacitorObject.isEmpty()) {
                 try {
                     if (!sectionData.isEmpty()) {
@@ -1087,6 +1095,7 @@ public class SectionDeviceSXSTDialog extends Dialog {
 
     private void getSpotLoadData() {
         Args.getSpotloadParameter().observe((LifecycleOwner) mainContext1, bundle -> {
+            if (binding == null) return;
             if (bundle != null && bundle.getString("DeviceNumber") != null && bundle.getString("DeviceType") != null && bundle.getString("Location") != null && bundle.getString("PhaseType") != null && spotLoadObject.isEmpty()) {
                 try {
                     if (!sectionData.isEmpty()) {

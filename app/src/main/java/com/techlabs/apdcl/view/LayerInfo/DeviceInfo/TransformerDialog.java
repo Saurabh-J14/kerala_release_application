@@ -1229,7 +1229,7 @@ public class TransformerDialog extends Dialog {
 
             @Override
             public void onFailure(@NonNull Call<Cable> call, @NonNull Throwable t) {
-                binding.dtInfoLayout.setVisibility(View.VISIBLE);
+                binding.cableInfoLayout.setVisibility(View.VISIBLE);
                 binding.shimmerView.stopShimmer();
                 binding.shimmerView.setVisibility(View.GONE);
                 @SuppressLint("InflateParams")
@@ -1406,7 +1406,7 @@ public class TransformerDialog extends Dialog {
 
             @Override
             public void onFailure(@NonNull Call<Overhead> call, @NonNull Throwable t) {
-                binding.dtInfoLayout.setVisibility(View.VISIBLE);
+                binding.overheadInfoLayout.setVisibility(View.VISIBLE);
                 binding.shimmerView.stopShimmer();
                 binding.shimmerView.setVisibility(View.GONE);
                 @SuppressLint("InflateParams")

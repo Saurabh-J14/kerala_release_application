@@ -1,5 +1,7 @@
 package com.techlabs.apdcl.view.activity;
 
+
+import com.techlabs.apdcl.Utils.ResponseDataUtils;
 import android.content.pm.ActivityInfo;
 import android.graphics.pdf.PdfRenderer;
 import android.net.Uri;
@@ -7,7 +9,6 @@ import android.os.Bundle;
 import android.os.Environment;
 import android.os.ParcelFileDescriptor;
 import android.view.View;
-import android.widget.Toast;
 
 import androidx.activity.OnBackPressedCallback;
 import androidx.appcompat.app.AppCompatActivity;
@@ -77,7 +78,7 @@ public class PdfViewerActivity extends AppCompatActivity {
         pdfUris.clear();
         if (!folder.exists() || !folder.isDirectory()) {
             adapter.notifyDataSetChanged();
-            Toast.makeText(this, "AnalysisReport folder not found", Toast.LENGTH_SHORT).show();
+            ResponseDataUtils.showSnackbar(null, this, "AnalysisReport folder not found");
             return;
         }
 
@@ -112,7 +113,7 @@ public class PdfViewerActivity extends AppCompatActivity {
 
         } catch (Exception e) {
             e.printStackTrace();
-            Toast.makeText(this, "Failed to open PDF", Toast.LENGTH_SHORT).show();
+            ResponseDataUtils.showSnackbar(null, this, "Failed to open PDF");
         }
     }
 

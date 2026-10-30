@@ -7,7 +7,6 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
-import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
@@ -136,7 +135,7 @@ public class SXSTAdapter extends RecyclerView.Adapter<SXSTAdapter.ViewHolder> {
                 if (response.isSuccessful() && deleteSXSTModel != null && "200".equals(deleteSXSTModel.getStatus())) {
                     removeItemById(id);
                 } else {
-                    Toast.makeText(context, deleteFailedMessage(response, deleteSXSTModel), Toast.LENGTH_SHORT).show();
+                    ResponseDataUtils.showSnackbar(binding.getRoot(), context, deleteFailedMessage(response, deleteSXSTModel));
                 }
             }
 
@@ -145,7 +144,7 @@ public class SXSTAdapter extends RecyclerView.Adapter<SXSTAdapter.ViewHolder> {
                 binding.deleteProgress.setVisibility(View.GONE);
                 binding.deleteBtn.setVisibility(View.VISIBLE);
                 binding.deleteBtn.setEnabled(true);
-                Toast.makeText(context, context.getString(R.string.error_msg), Toast.LENGTH_SHORT).show();
+                ResponseDataUtils.showSnackbar(binding.getRoot(), context, context.getString(R.string.error_msg));
             }
         });
     }

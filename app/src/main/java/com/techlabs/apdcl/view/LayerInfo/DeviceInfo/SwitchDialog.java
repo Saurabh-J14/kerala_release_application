@@ -163,6 +163,7 @@ public class SwitchDialog extends Dialog {
                 @Override
                 public void onClick(View view) {
                     if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(getContext())) {
+                        dialog.dismiss();
                         getSwitchInfo();
                         if ("NSC".equalsIgnoreCase(prefManager.getEditMode()) || prefManager.getEditMode().equalsIgnoreCase("SXST")||prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
                             getEquipment(voltage);
@@ -222,6 +223,7 @@ public class SwitchDialog extends Dialog {
                         @Override
                         public void onClick(View view) {
                             if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(getContext())) {
+                                dialog.dismiss();
                                 if (!requestObject.toString().contains("{}")) {
                                     getCableInfo();
                                 }
@@ -252,6 +254,7 @@ public class SwitchDialog extends Dialog {
                         @Override
                         public void onClick(View view) {
                             if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(getContext())) {
+                                dialog.dismiss();
                                 getOverheadInfo();
                             }
                         }
@@ -281,6 +284,7 @@ public class SwitchDialog extends Dialog {
                         @Override
                         public void onClick(View view) {
                             if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(getContext())) {
+                                dialog.dismiss();
                                 getUnBalanceInfo();
                             }
                         }
@@ -494,13 +498,6 @@ public class SwitchDialog extends Dialog {
 
                             if (sw.getOutput().getDemandType() != null && sw.getOutput().getIsTotalDemand() != null) {
 
-                                    /*if (sw.getOutput().getMeterIndex() != null && !fuse.getOutput().getMeterIndex().isEmpty()) {
-                                        binding.meterIndex.setText(fuse.getOutput().getMeterIndex());
-                                    }
-
-                                    if (fuse.getOutput().getRefrenceTime() != null && !fuse.getOutput().getRefrenceTime().isEmpty()) {
-                                        binding.referenceTime.setText(fuse.getOutput().getRefrenceTime());
-                                    }*/
 
                                 if (sw.getOutput().getDemandType().equals("0") && sw.getOutput().getIsTotalDemand().equals("0")) {
                                     binding.kwKvarTv.setText("KVA-PF");
@@ -1110,15 +1107,6 @@ public class SwitchDialog extends Dialog {
                                 binding.unnumberTv.setText(unbalanced.getOutput().getDeviceNumber());
                             }
 
-                            /*ArrayAdapter<String> statusAdapter = new ArrayAdapter<>(mainContext, R.layout.custom_spinner, statusList);
-                            statusAdapter.setDropDownViewResource(R.layout.custom_spinner);
-                            binding.unstatusTv.setAdapter(statusAdapter);
-                            if (unbalanced.getOutput().getStatus() != null) {
-                                String status = unbalanced.getOutput().getStatus() == 0 ? "Connected" : "Disconnected";
-                                binding.unstatusTv.setText(status, false);
-                            } else {
-                                binding.unstatusTv.setText("Connected", false);
-                            }*/
 
                             if (!unbalanced.getOutput().getLength().toString().isEmpty() && !unbalanced.getOutput().getLength().toString().equals("null") && unbalanced.getOutput().getLength() != null) {
                                 binding.unlengthTv.setText(unbalanced.getOutput().getLength().toString() + " " + "m");
@@ -1358,8 +1346,9 @@ public class SwitchDialog extends Dialog {
         } else {
             id = binding.tyeTv.getText().toString().trim();
             ArrayAdapter<?> idAdapter = (ArrayAdapter<?>) binding.tyeTv.getAdapter();
-            boolean isValidId = false;
-            for (int i = 0; i < idAdapter.getCount(); i++) {
+            // No list when the equipment call failed, the current equipment ID is kept
+            boolean isValidId = idAdapter == null;
+            for (int i = 0; idAdapter != null && i < idAdapter.getCount(); i++) {
                 if (id.equals(idAdapter.getItem(i).toString())) {
                     isValidId = true;
                     break;

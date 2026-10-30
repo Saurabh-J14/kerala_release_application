@@ -9,16 +9,16 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:layout_marginLeft="5dp"
-        android:layout_marginRight="5dp">
+        android:layout_marginLeft="0dp"
+        android:layout_marginRight="0dp">
 
         <TextView
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:text="Pre Fault Voltage"
             android:textSize="13sp"
-            android:textColor="@color/red"
-            android:layout_marginLeft="5sp"
+            android:textColor="@color/blue"
+            android:layout_marginLeft="0dp"
             android:textStyle="bold"
             android:paddingTop="2sp"
             android:paddingBottom="2sp"/>
@@ -26,8 +26,8 @@
         <View
             android:layout_width="match_parent"
             android:layout_height="1dp"
-            android:background="#F67C7C"
-            android:layout_marginLeft="5sp"/>
+            android:background="#E2E8F0"
+            android:layout_marginLeft="0dp"/>
 
         <TextView
             android:layout_width="match_parent"
@@ -35,7 +35,7 @@
             android:text="Calculation Method"
             android:textSize="15sp"
             android:textColor="@color/black"
-            android:layout_marginLeft="5sp"
+            android:layout_marginLeft="0dp"
             android:paddingTop="2sp"
             android:paddingBottom="2sp"/>
 
@@ -43,10 +43,9 @@
             android:id="@+id/calculationSpinner"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_centerVertical="true"
             android:gravity="center_vertical"
             android:spinnerMode="dropdown"
-            style="@style/tag_spinner_style"
+            style="@style/analysis_spinner_style"
             android:prompt="@string/defaults"
             />
 
@@ -63,8 +62,8 @@
             android:layout_height="match_parent"
             android:text="Impedance Adjustments"
             android:textSize="13sp"
-            android:textColor="@color/red"
-            android:layout_marginLeft="5sp"
+            android:textColor="@color/blue"
+            android:layout_marginLeft="0dp"
             android:textStyle="bold"
             android:paddingBottom="2sp"
             android:paddingTop="2sp"/>
@@ -72,8 +71,8 @@
         <View
             android:layout_width="match_parent"
             android:layout_height="1dp"
-            android:background="#F67C7C"
-            android:layout_marginLeft="5sp"/>
+            android:background="#E2E8F0"
+            android:layout_marginLeft="0dp"/>
 
         <CheckBox
             android:id="@+id/adjustmentImpedence"
@@ -88,8 +87,8 @@
             android:layout_height="match_parent"
             android:text="Include Contrubution Form"
             android:textSize="13sp"
-            android:textColor="@color/red"
-            android:layout_marginLeft="5sp"
+            android:textColor="@color/blue"
+            android:layout_marginLeft="0dp"
             android:textStyle="bold"
             android:paddingBottom="2sp"
             android:paddingTop="2sp"/>
@@ -97,8 +96,8 @@
         <View
             android:layout_width="match_parent"
             android:layout_height="1dp"
-            android:background="#F67C7C"
-            android:layout_marginLeft="5sp"/>
+            android:background="#E2E8F0"
+            android:layout_marginLeft="0dp"/>
 
         <CheckBox
             android:id="@+id/synchronousGenerater"
@@ -111,8 +110,8 @@
         <View
             android:layout_width="match_parent"
             android:layout_height="1dp"
-            android:background="#cdcdcd"
-            android:layout_marginLeft="5sp"/>
+            android:background="#E2E8F0"
+            android:layout_marginLeft="0dp"/>
 
         <CheckBox
             android:id="@+id/weCs"
@@ -125,8 +124,8 @@
         <View
             android:layout_width="match_parent"
             android:layout_height="1dp"
-            android:background="#cdcdcd"
-            android:layout_marginLeft="5sp"/>
+            android:background="#E2E8F0"
+            android:layout_marginLeft="0dp"/>
 
         <CheckBox
             android:id="@+id/photoVoltaic"
@@ -139,14 +138,13 @@
         <LinearLayout
             android:visibility="gone"
             android:weightSum="3.0"
-            android:layout_below="@+id/args_layout"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="horizontal"
-            android:layout_marginLeft="7sp"
-            android:layout_marginRight="7sp"
+            android:layout_marginLeft="0dp"
+            android:layout_marginRight="0dp"
             android:gravity="center"
-            android:layout_marginTop="5sp">
+            android:layout_marginTop="10dp">
 
             <TextView
                 android:visibility="visible"
@@ -157,7 +155,7 @@
                 android:textStyle="bold"
                 android:textSize="15sp"
                 android:textAllCaps="false"
-                android:layout_marginLeft="5sp"
+                android:layout_marginLeft="0dp"
                 android:textColor="@color/black"
                 android:gravity="center"
                 android:paddingTop="8sp"
@@ -177,14 +175,14 @@
                 android:background="@drawable/custom_btn_blue"
                 android:paddingTop="8sp"
                 android:paddingBottom="8sp"
-                android:layout_marginLeft="7sp" />
+                android:layout_marginLeft="0dp" />
 
             <TextView
                 android:id="@+id/okBtn"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
-                android:layout_marginLeft="7sp"
-                android:layout_marginRight="7sp"
+                android:layout_marginLeft="0dp"
+                android:layout_marginRight="0dp"
                 android:layout_weight="1.10"
                 android:background="@drawable/custom_btn_blue"
                 android:gravity="center"
@@ -205,7 +203,7 @@
                 android:textStyle="bold"
                 android:textSize="15sp"
                 android:textAllCaps="false"
-                android:layout_marginLeft="5sp"
+                android:layout_marginLeft="0dp"
                 android:textColor="@color/black"
                 android:gravity="center"
                 android:background="@drawable/load_flow_btn_background"

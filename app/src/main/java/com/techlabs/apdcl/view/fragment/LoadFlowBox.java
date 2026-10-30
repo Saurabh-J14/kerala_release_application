@@ -66,7 +66,7 @@ public class LoadFlowBox extends Fragment {
         super.onViewCreated(view, savedInstanceState);
         prefManager = new PrefManager(mContext);
 
-        if (!equipId.isEmpty()) {
+        if (equipId != null && !equipId.isEmpty()) {
             binding.eqipLayout.setVisibility(View.VISIBLE);
             binding.equipId.setText(equipId);
         } else {
@@ -114,6 +114,7 @@ public class LoadFlowBox extends Fragment {
             @SuppressLint("ResourceType")
             @Override
             public void onResponse(@NonNull Call<LoadFlowBoxData> call, @NonNull Response<LoadFlowBoxData> response) {
+                if (!isAdded() || binding == null) return;
                 binding.shimmerView.stopShimmer();
                 binding.shimmerView.setVisibility(View.GONE);
                 binding.dataView.setVisibility(View.VISIBLE);
@@ -382,6 +383,7 @@ public class LoadFlowBox extends Fragment {
 
             @Override
             public void onFailure(@NonNull Call<LoadFlowBoxData> call, @NonNull Throwable t) {
+                if (!isAdded() || binding == null) return;
                 binding.shimmerView.stopShimmer();
                 binding.shimmerView.setVisibility(View.GONE);
                 binding.dataView.setVisibility(View.VISIBLE);

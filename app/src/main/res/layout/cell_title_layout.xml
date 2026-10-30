@@ -11,7 +11,8 @@
     <RelativeLayout
         android:visibility="visible"
         android:layout_width="match_parent"
-        android:layout_height="130dp"
+        android:layout_height="wrap_content"
+        android:minHeight="130dp"
         android:layout_weight="2"
         android:background="@color/blue"
         android:orientation="vertical"
@@ -73,8 +74,6 @@
                 android:id="@+id/equipmentNo"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_alignParentLeft="true"
-                android:layout_alignParentStart="true"
                 android:textColor="@android:color/white"
                 android:textSize="10sp"
                 android:text="Equipment No."
@@ -84,9 +83,6 @@
                 android:id="@+id/equipmentNoTv"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_alignParentBottom="true"
-                android:layout_alignParentLeft="true"
-                android:layout_alignParentStart="true"
                 android:textColor="@android:color/white"
                 android:textSize="10sp"
                 android:text="DT-182385_29999"
@@ -201,8 +197,6 @@
                 android:layout_weight="1.9"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_alignParentLeft="true"
-                android:layout_alignParentStart="true"
                 android:layout_marginRight="4dp"
                 android:layout_marginLeft="4dp"
                 android:src="@drawable/from_to_purple"
@@ -245,8 +239,6 @@
                     android:layout_height="1dp"
                     android:layout_marginBottom="5dp"
                     android:layout_marginTop="5dp"
-                    android:layout_toEndOf="@+id/title_from_to_dots"
-                    android:layout_toRightOf="@+id/title_from_to_dots"
                     android:src="@color/contentDividerLine" />
 
                 <LinearLayout

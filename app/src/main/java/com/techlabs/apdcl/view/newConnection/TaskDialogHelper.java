@@ -212,7 +212,6 @@ public class TaskDialogHelper {
                         }
                     });
                 } else if (position == 2 && labourPicker.optionListView.getTag() == null) {
-                    // Labour list does not depend on the task, so it is loaded once per dialog
                     labourPicker.optionListView.setTag(true);
                     labourPicker.emptyTv.setText("Loading labour...");
 
@@ -308,7 +307,6 @@ public class TaskDialogHelper {
                 });
                 rowBinding.qtyMinusBtn.setOnClickListener(x -> rowBinding.qtyEdt.setText(String.valueOf(Math.max(1, structure.getQty() - 1))));
                 rowBinding.qtyPlusBtn.setOnClickListener(x -> rowBinding.qtyEdt.setText(String.valueOf(structure.getQty() + 1)));
-                // Remove goes through the list item so the list check and the row stay in sync
                 rowBinding.removeStructureBtn.setOnClickListener(x -> {
                     if (!shownStructures.contains(structure)) {
                         structurePicker.searchEdt.setText("");
@@ -405,7 +403,6 @@ public class TaskDialogHelper {
                 taskPage.newTaskNameEdt.setError(Html.fromHtml("<font color='red'>Please Select Task</font>"));
                 return;
             }
-            // Selected structures are passed only when they were picked for the selected task
             JsonArray structuresArray = new JsonArray();
             if (selectedTask.equals(structurePicker.optionListView.getTag())) {
                 for (StructureListModel.Structure s : selectedStructures) {
@@ -414,9 +411,16 @@ public class TaskDialogHelper {
                         Snackbar.make(taskBinding.getRoot(), "Enter quantity for " + s.getStructureName(), Snackbar.LENGTH_SHORT).show();
                         return;
                     }
+                    int structureCode;
+                    try {
+                        structureCode = Integer.parseInt(s.getStructureCode().trim());
+                    } catch (Exception e) {
+                        Snackbar.make(taskBinding.getRoot(), "Invalid structure code for " + s.getStructureName(), Snackbar.LENGTH_SHORT).show();
+                        return;
+                    }
                     JsonObject structureJson = new JsonObject();
                     structureJson.addProperty("structure_name", s.getStructureName());
-                    structureJson.addProperty("structure_code", Integer.parseInt(s.getStructureCode()));
+                    structureJson.addProperty("structure_code", structureCode);
                     structureJson.addProperty("structure_quantity", s.getQty());
                     structureJson.addProperty("structure_unit", s.getStructureUom());
                     structuresArray.add(structureJson);

@@ -365,19 +365,6 @@ public class UnbalanceFragment extends Fragment {
                                 binding.lengthTv.setText(unbalanced.getOutput().getLength().toString() + " " + "m");
                             }
 
-                            /*String retrievedLineId = null;
-                            if (unbalanced.getOutput().getLineId() != null && !unbalanced.getOutput().getLineId().isEmpty() && !unbalanced.getOutput().getLineId().equals("null")) {
-                                retrievedLineId = unbalanced.getOutput().getLineId();
-                            } else if (unbalanced.getOutput().getEquipmentId() != null && !unbalanced.getOutput().getEquipmentId().isEmpty() && !unbalanced.getOutput().getEquipmentId().equals("null")) {
-                                retrievedLineId = unbalanced.getOutput().getEquipmentId();
-                            }
-
-                            if (retrievedLineId != null) {
-                                currentLineId = retrievedLineId;
-                                binding.unbalanceLineIdTv.setText(retrievedLineId, false);
-                            } else {
-                                currentLineId = "DEFAULT";
-                            }*/
                             if (unbalanced.getOutput().getLineId() != null && !unbalanced.getOutput().getLineId().isEmpty() && !unbalanced.getOutput().getLineId().equals("null")) {
                                 currentLineId = unbalanced.getOutput().getLineId();
                                 binding.unbalanceLineIdTv.setText(currentLineId, false);
@@ -416,7 +403,6 @@ public class UnbalanceFragment extends Fragment {
                                 binding.corTypeChk.setChecked(false);
                             }
 
-                            // Notify parent
                             if (sectionCallBack != null) {
                                 sectionCallBack.OnCableDataReceived(
                                         unbalanced.getOutput().getSectionId() != null ? unbalanced.getOutput().getSectionId() : "None",
@@ -741,7 +727,6 @@ public class UnbalanceFragment extends Fragment {
         });
     }
 
-    // Sends the task, structure and labour picked in the task dialog for this line
     private void sendTaskUpdate(ApiInterface apiInterface) {
         JsonObject taskDevice = new JsonObject();
         taskDevice.addProperty("DeviceNumber", deviceNumber);
@@ -772,13 +757,13 @@ public class UnbalanceFragment extends Fragment {
             @Override
             public void onResponse(@NonNull Call<JsonObject> call, @NonNull Response<JsonObject> response) {
                 if (response.code() != 200) {
-                    Toast.makeText(mainContext, "Task update failed: " + response.message() + " - " + response.code(), Toast.LENGTH_LONG).show();
+                    ResponseDataUtils.showSnackbar(binding != null ? binding.getRoot() : null, mainContext, "Task update failed: " + response.message() + " - " + response.code());
                 }
             }
 
             @Override
             public void onFailure(@NonNull Call<JsonObject> call, @NonNull Throwable t) {
-                Toast.makeText(mainContext, "Task update failed: " + (t.getMessage() != null ? t.getMessage() : mainContext.getString(R.string.error_msg)), Toast.LENGTH_LONG).show();
+                ResponseDataUtils.showSnackbar(binding != null ? binding.getRoot() : null, mainContext, "Task update failed: " + (t.getMessage() != null ? t.getMessage() : mainContext.getString(R.string.error_msg)));
             }
         });
     }
@@ -879,7 +864,7 @@ public class UnbalanceFragment extends Fragment {
                             dialog.dismiss();
                         }
                     } catch (Exception e) {
-                        Log.d("Exception", e.getMessage());
+                        Log.d("Exception", String.valueOf(e.getMessage()));
                     }
                 } else {
                     View anchor = binding != null ? binding.getRoot() : (dialog != null ? dialog.findViewById(android.R.id.content) : null);

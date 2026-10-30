@@ -115,6 +115,7 @@ public class ShortCircuitBox extends Fragment {
         call.enqueue(new Callback<ShortCircuitBoxModel>() {
             @Override
             public void onResponse(@NonNull Call<ShortCircuitBoxModel> call, @NonNull Response<ShortCircuitBoxModel> response) {
+                if (!isAdded() || binding == null) return;
                 if (response.code() == 200) {
                     try {
                         ShortCircuitBoxModel shortCircuitBoxModel = response.body();
@@ -168,7 +169,7 @@ public class ShortCircuitBox extends Fragment {
                             }
                         }
                     } catch (Exception e) {
-                        Log.d("Exception", e.getLocalizedMessage());;
+                        Log.d("Exception", String.valueOf(e.getLocalizedMessage()));;
                     }
                 } else {
                     Snackbar snack = Snackbar.make(getActivity().findViewById(android.R.id.content), response.message() + " - " + response.code(), Snackbar.LENGTH_LONG);
@@ -178,6 +179,7 @@ public class ShortCircuitBox extends Fragment {
 
             @Override
             public void onFailure(@NonNull Call<ShortCircuitBoxModel> call, @NonNull Throwable t) {
+                if (!isAdded() || binding == null) return;
                 Snackbar snack = Snackbar.make(getActivity().findViewById(android.R.id.content), requireContext().getString(R.string.error_msg), Snackbar.LENGTH_LONG);
                 snack.show();
             }

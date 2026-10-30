@@ -108,6 +108,7 @@ public class SwitchFragment extends Fragment {
             @SuppressLint("SetTextI18n")
             @Override
             public void onResponse(@NonNull Call<EquipmentModel> call, @NonNull Response<EquipmentModel> response) {
+                if (!isAdded() || binding == null) return;
                 if (response.code() == 200) {
                     EquipmentModel equipmentModel = response.body();
                     if (equipmentModel != null && equipmentModel.getEquipmentId() != null && !equipmentModel.getEquipmentId().isEmpty()) {
@@ -140,6 +141,7 @@ public class SwitchFragment extends Fragment {
 
             @Override
             public void onFailure(@NonNull Call<EquipmentModel> call, @NonNull Throwable t) {
+                if (!isAdded() || binding == null) return;
                 @SuppressLint("InflateParams")
                 View layout = LayoutInflater.from(requireContext()).inflate(R.layout.toast_layout, null);
                 TextView Ok = layout.findViewById(R.id.okBtn);

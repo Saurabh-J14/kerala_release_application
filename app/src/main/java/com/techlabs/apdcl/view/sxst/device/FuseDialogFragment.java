@@ -139,7 +139,11 @@ public class FuseDialogFragment extends Fragment {
         if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(requireContext())) {
             getFuseEquipment("Fuse", voltage);
         } else {
-            Snackbar.make(binding.getRoot(), "No Internet Connection", Snackbar.LENGTH_LONG).show();
+            binding.shimmerLayout.stopShimmer();
+            binding.shimmerLayout.setVisibility(View.GONE);
+            binding.cableInfoLayout.setVisibility(View.VISIBLE);
+            Snackbar.make(binding.getRoot(), "No Internet Connection", Snackbar.LENGTH_INDEFINITE)
+                    .setAction("Retry", v -> getFuseEquipment("Fuse", voltage)).show();
         }
 
         Args.getIsFuseValidate().observe(getViewLifecycleOwner(), new Observer<Boolean>() {
@@ -191,12 +195,13 @@ public class FuseDialogFragment extends Fragment {
             @SuppressLint("SetTextI18n")
             @Override
             public void onResponse(@NonNull Call<EquipmentModel> call, @NonNull Response<EquipmentModel> response) {
+                if (!isAdded() || binding == null) return;
                 if (response.code() == 200) {
                     binding.shimmerLayout.stopShimmer();
                     binding.shimmerLayout.setVisibility(View.GONE);
                     binding.cableInfoLayout.setVisibility(View.VISIBLE);
                     EquipmentModel equipmentModel = response.body();
-                    assert equipmentModel != null;
+                    if (equipmentModel == null) return;
                     java.util.List<String> equipmentId = null;
                     if (equipmentModel.getEquipmentId() != null && !equipmentModel.getEquipmentId().isEmpty()) {
                         equipmentId = equipmentModel.getEquipmentId();
@@ -208,10 +213,7 @@ public class FuseDialogFragment extends Fragment {
                         ArrayAdapter<String> adapters = new ArrayAdapter<>(requireContext(), R.layout.custom_spinner, equipmentId);
                         binding.equipIdSpinnerBar.setAdapter(adapters);
                         binding.equipIdSpinnerBar.setText(equipmentId.get(0), false);
-                    } /*else {
-                        String message = equipmentModel.getMessage();
-                        Toast.makeText(requireContext(), !TextUtils.isEmpty(message) ? message : "No EquipmentId found", Toast.LENGTH_SHORT).show();
-                    }*/
+                    }
                 } else {
                     binding.shimmerLayout.stopShimmer();
                     binding.shimmerLayout.setVisibility(View.GONE);
@@ -238,6 +240,7 @@ public class FuseDialogFragment extends Fragment {
 
             @Override
             public void onFailure(@NonNull Call<EquipmentModel> call, @NonNull Throwable t) {
+                if (!isAdded() || binding == null) return;
                 binding.shimmerLayout.stopShimmer();
                 binding.shimmerLayout.setVisibility(View.GONE);
                 binding.cableInfoLayout.setVisibility(View.VISIBLE);

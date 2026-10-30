@@ -12,7 +12,6 @@ import android.util.Log;
 import android.view.View;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
-import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.LinearLayoutManager;
@@ -136,7 +135,7 @@ public class CustomerDetailsDialog extends Dialog {
             customersAdapter = new CustomersAdapter(mainContext, customerData, deviceNumber, networkId);
             binding.recyclerView.setAdapter(customersAdapter);
         } else {
-            Toast.makeText(mainContext, "No customer data to display", Toast.LENGTH_SHORT).show();
+            ResponseDataUtils.showSnackbar(binding != null ? binding.getRoot() : null, mainContext, "No customer data to display");
         }
 
         if (binding.formatSpinner.getAdapter() != null && indexToSelect < binding.formatSpinner.getAdapter().getCount()) {
@@ -161,7 +160,7 @@ public class CustomerDetailsDialog extends Dialog {
 
             @Override
             public void onError(String message) {
-                Toast.makeText(getContext(), message, Toast.LENGTH_SHORT).show();
+                ResponseDataUtils.showSnackbar(binding != null ? binding.getRoot() : null, getContext(), message);
             }
         });
 

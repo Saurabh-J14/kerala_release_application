@@ -312,7 +312,7 @@
                     android:layout_height="wrap_content"
                     app:tabBackground="@color/white"
                     app:tabIndicatorColor="@color/blue"
-                    app:tabMode="fixed"
+                    app:tabMode="scrollable"
                     app:tabSelectedTextColor="@color/blue"
                     app:tabTextAppearance="@style/MyCustomTextAppearance"
                     app:tabTextColor="@color/blue" />

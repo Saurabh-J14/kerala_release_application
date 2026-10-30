@@ -1,11 +1,12 @@
 package com.techlabs.apdcl.view.fragment;
 
+
+import com.techlabs.apdcl.Utils.ResponseDataUtils;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ArrayAdapter;
-import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -125,7 +126,7 @@ public class ControlsFragment extends Fragment {
                 mListener.onJsonObjectReceived(jsonObject, dashBoardJsonObject, list);
             }
         } else {
-            Toast.makeText(getActivity(), "Please Select Network", Toast.LENGTH_SHORT).show();
+            ResponseDataUtils.showSnackbar(binding != null ? binding.getRoot() : null, getActivity(), "Please Select Network");
         }
     }
 

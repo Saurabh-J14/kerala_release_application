@@ -108,8 +108,7 @@ public class NewConnection extends AppCompatActivity implements SwipeRefreshLayo
                 if (response.code() == 200) {
                     binding.recyclerView.setVisibility(View.VISIBLE);
                     NewConnectionModel newConnectionModel = response.body();
-                    assert newConnectionModel != null;
-                    if (newConnectionModel.getOutput() != null && !newConnectionModel.getOutput().isEmpty()) {
+                    if (newConnectionModel != null && newConnectionModel.getOutput() != null && !newConnectionModel.getOutput().isEmpty()) {
                         List<NewConnectionModel.Output> filteredList = new ArrayList<>();
                         for (NewConnectionModel.Output item : newConnectionModel.getOutput()) {
                             if (item.getSanctionedLoad() != null) {

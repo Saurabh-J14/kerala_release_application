@@ -11,7 +11,6 @@ import android.view.Window;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 
@@ -275,7 +274,6 @@ public class WindDeviceInfoDialog extends Dialog {
                             binding.btnLayout.setWeightSum(2);
                         }
                     } else {
-                        // No line device — only Wind + Node
                         binding.cableBtn.setVisibility(View.GONE);
                         binding.btnLayout.setWeightSum(2);
                     }
@@ -414,7 +412,7 @@ public class WindDeviceInfoDialog extends Dialog {
                         getEquipment();
                     }
                 } else {
-                    Toast.makeText(mainContext, "Unable to load wind data", Toast.LENGTH_SHORT).show();
+                    ResponseDataUtils.showSnackbar(binding != null ? binding.getRoot() : null, mainContext, "Unable to load wind data");
                 }
             }
 
@@ -423,7 +421,7 @@ public class WindDeviceInfoDialog extends Dialog {
                 binding.shimmerView.stopShimmer();
                 binding.shimmerView.setVisibility(View.GONE);
                 binding.winddeviceinfo.setVisibility(View.VISIBLE);
-                Toast.makeText(mainContext, t.getMessage(), Toast.LENGTH_SHORT).show();
+                ResponseDataUtils.showSnackbar(binding != null ? binding.getRoot() : null, mainContext, t.getMessage() != null ? t.getMessage() : mainContext.getString(R.string.error_msg));
             }
         });
     }
@@ -481,7 +479,7 @@ public class WindDeviceInfoDialog extends Dialog {
                     }
 
                     if (output.getNumberOfCableInParallel() != null) {
-                        binding.cnbCablePhaseTv.setText(output.getNumberOfCableInParallel());
+                        binding.cnbCablePhaseTv.setText(output.getNumberOfCableInParallel() != null ? String.valueOf(output.getNumberOfCableInParallel()) : "");
                     }
 
                     if (output.getOperatingTemperature() != null) {
@@ -533,7 +531,7 @@ public class WindDeviceInfoDialog extends Dialog {
                                     || (output.getFromNodeId() != null && !output.getFromNodeId().equals("null")));
 
                 } else {
-                    Toast.makeText(mainContext, "Unable to load cable data", Toast.LENGTH_SHORT).show();
+                    ResponseDataUtils.showSnackbar(binding != null ? binding.getRoot() : null, mainContext, "Unable to load cable data");
                 }
             }
 
@@ -542,7 +540,7 @@ public class WindDeviceInfoDialog extends Dialog {
                 binding.cableInfoLayout.setVisibility(View.VISIBLE);
                 binding.shimmerView.stopShimmer();
                 binding.shimmerView.setVisibility(View.GONE);
-                Toast.makeText(mainContext, t.getMessage(), Toast.LENGTH_SHORT).show();
+                ResponseDataUtils.showSnackbar(binding != null ? binding.getRoot() : null, mainContext, t.getMessage() != null ? t.getMessage() : mainContext.getString(R.string.error_msg));
             }
         });
     }
@@ -631,7 +629,7 @@ public class WindDeviceInfoDialog extends Dialog {
                                     || (output.getToNodeId() != null && !output.getToNodeId().equals("null")));
 
                 } else {
-                    Toast.makeText(mainContext, "Unable to load balance data", Toast.LENGTH_SHORT).show();
+                    ResponseDataUtils.showSnackbar(binding != null ? binding.getRoot() : null, mainContext, "Unable to load balance data");
                 }
             }
 
@@ -640,7 +638,7 @@ public class WindDeviceInfoDialog extends Dialog {
                 binding.overheadInfoLayout.setVisibility(View.VISIBLE);
                 binding.shimmerView.stopShimmer();
                 binding.shimmerView.setVisibility(View.GONE);
-                Toast.makeText(mainContext, t.getMessage(), Toast.LENGTH_SHORT).show();
+                ResponseDataUtils.showSnackbar(binding != null ? binding.getRoot() : null, mainContext, t.getMessage() != null ? t.getMessage() : mainContext.getString(R.string.error_msg));
             }
         });
     }
@@ -713,7 +711,7 @@ public class WindDeviceInfoDialog extends Dialog {
                                     || (output.getFromNodeId() != null && !output.getFromNodeId().equals("null")));
 
                 } else {
-                    Toast.makeText(mainContext, "Unable to load unbalance data", Toast.LENGTH_SHORT).show();
+                    ResponseDataUtils.showSnackbar(binding != null ? binding.getRoot() : null, mainContext, "Unable to load unbalance data");
                 }
             }
 
@@ -722,7 +720,7 @@ public class WindDeviceInfoDialog extends Dialog {
                 binding.unbalanceInfoLayout.setVisibility(View.VISIBLE);
                 binding.shimmerView.stopShimmer();
                 binding.shimmerView.setVisibility(View.GONE);
-                Toast.makeText(mainContext, t.getMessage(), Toast.LENGTH_SHORT).show();
+                ResponseDataUtils.showSnackbar(binding != null ? binding.getRoot() : null, mainContext, t.getMessage() != null ? t.getMessage() : mainContext.getString(R.string.error_msg));
             }
         });
     }
@@ -896,7 +894,7 @@ public class WindDeviceInfoDialog extends Dialog {
             String deviceType = this.deviceType;
 
             if (networkId == null) {
-                Toast.makeText(mainContext, "Network ID is missing.", Toast.LENGTH_SHORT).show();
+                ResponseDataUtils.showSnackbar(binding != null ? binding.getRoot() : null, mainContext, "Network ID is missing.");
                 return;
             }
 

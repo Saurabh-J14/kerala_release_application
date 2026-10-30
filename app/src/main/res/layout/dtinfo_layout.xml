@@ -380,7 +380,6 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:textSize="12sp"
-                            android:layout_centerVertical="true"
                             android:gravity="center_vertical"
                             android:padding="2sp"
                             android:inputType="textNoSuggestions"
@@ -891,7 +890,7 @@
                             <TextView
                                 android:id="@+id/fuseAtNodekw_kvar_tv"
                                 android:layout_width="match_parent"
-                                android:layout_height="22dp"
+                                android:layout_height="wrap_content"
                                 android:layout_weight="1.0"
                                 android:padding="5sp"
                                 android:text="@string/kw_kvar"

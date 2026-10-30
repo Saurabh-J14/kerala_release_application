@@ -41,7 +41,6 @@
             android:textColor="@color/white"
             android:textSize="18sp"
             app:backgroundTint="@color/blue"
-            android:layout_below="@id/ll_layout"
             android:gravity="center"
             android:paddingLeft="24dp"
             android:paddingRight="24dp"

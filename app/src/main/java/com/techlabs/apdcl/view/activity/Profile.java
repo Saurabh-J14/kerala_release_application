@@ -42,7 +42,6 @@ public class Profile extends AppCompatActivity {
         setContentView(binding.getRoot());
         prefManager = new PrefManager(this);
         loadProfileData();
-//        getEmployeeDetails();
 
         binding.btnLogout.setOnClickListener(v -> {
             if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(this)) {
@@ -64,7 +63,8 @@ public class Profile extends AppCompatActivity {
             String name = prefManager.getName();
             binding.profileName.setText((name != null && !name.isBlank()) ? name : "");
 
-            String userType = prefManager.getUserType();
+            String designation = prefManager.getDesignation();
+            String userType = designation != null && !designation.isBlank() ? designation : prefManager.getUserType();
             String userName = prefManager.getUserName();
             if (userType != null && !userType.isBlank() && userName != null && !userName.isBlank()) {
                 binding.empProfileIdTv.setText(userType + " | ID: " + userName);
@@ -79,9 +79,16 @@ public class Profile extends AppCompatActivity {
 
             binding.mobileNoTv.setText("");
 
-            binding.placeWorkTv.setText("");
+            binding.placeWorkTv.setText(prefManager.getPlace_Of_Work());
 
-            binding.regionDivisionCircleTv.setText("");
+            StringBuilder area = new StringBuilder();
+            for (String part : new String[]{prefManager.getRegion(), prefManager.getZone(), prefManager.getCircle()}) {
+                if (part != null && !part.isBlank()) {
+                    if (area.length() > 0) area.append(" / ");
+                    area.append(part);
+                }
+            }
+            binding.regionDivisionCircleTv.setText(area.toString());
 
             String lastLogin = prefManager.getLastLogin();
             if (lastLogin != null && !lastLogin.isBlank()) {
@@ -90,50 +97,16 @@ public class Profile extends AppCompatActivity {
                 binding.tvLastLogin.setText("");
             }
 
-            binding.tvLastLogout.setText("");
+            String lastLogout = prefManager.getLastLogout();
+            binding.tvLastLogout.setText(lastLogout != null && !lastLogout.isBlank() ? ResponseDataUtils.formatDateTime(lastLogout) : "");
 
         } catch (Exception e) {
             Log.d("ProfileException", String.valueOf(e.getLocalizedMessage()));
         }
     }
 
-    private void getEmployeeDetails() {
-        KSEBSsoManager ksebSsoManager = new KSEBSsoManager(this);
-        if (ksebSsoManager.loadAuthState() == null) {
-            return;
-        }
-        ksebSsoManager.fetchUserInfo(prefManager.getAccessToken(), new KSEBSsoManager.UserInfoCallback() {
-            @Override
-            public void onSuccess(@NonNull JSONObject userInfo) {
-                Log.d("KSEBSsoManager", "Employee details: " + userInfo);
-                prefManager.setName(userInfo.optString("name", prefManager.getName()));
-                prefManager.setUserName(userInfo.optString("preferred_username", prefManager.getUserName()));
-                prefManager.setEmail(userInfo.optString("email", prefManager.getEmail()));
-                loadProfileData();
-            }
-
-            @Override
-            public void onFailure(@NonNull String message) {
-                Log.e("KSEBSsoManager", "Failed to fetch employee details: " + message);
-            }
-        });
-    }
 
     private void logout() {
-        /*KSEBSsoManager ksebSsoManager = new KSEBSsoManager(this);
-        if (ksebSsoManager.loadAuthState() != null) {
-            ksebSsoManager.logout(new KSEBSsoManager.LogoutCallback() {
-                @Override
-                public void onSuccess() {
-                    Log.d("KSEBSsoManager", "KSEB SSO session ended");
-                }
-
-                @Override
-                public void onFailure(@NonNull String message) {
-                    Log.e("KSEBSsoManager", "Failed to end KSEB SSO session: " + message);
-                }
-            });
-        }*/
 
         JsonObject jsonObject = new JsonObject();
         jsonObject.addProperty("token", prefManager.getAccessToken());
@@ -148,11 +121,11 @@ public class Profile extends AppCompatActivity {
                     assert logout != null;
                     if (logout.getMessage().equalsIgnoreCase("Logout successful")) {
                         clearPrefAndGoToLogin();
+                    } else {
+                        showErrorToast(logout.getMessage() != null ? logout.getMessage() : getString(R.string.error_msg));
                     }
                 } else if (response.code() == 401) {
-                    prefManager.setIsUserLogin(false);
-                    startActivity(new Intent(Profile.this, LoginActivity.class));
-                    finish();
+                    clearPrefAndGoToLogin();
                 } else {
                     showErrorToast(response.message() + " - " + response.code());
                 }
@@ -166,23 +139,25 @@ public class Profile extends AppCompatActivity {
     }
 
     private void clearPrefAndGoToLogin() {
-        prefManager.setIsUserLogin(false);
-        prefManager.setUserType(null);
-        prefManager.setOriginalUserType(null);
-        prefManager.setAccessToken(null);
-        prefManager.setUserName(null);
-        prefManager.setName(null);
-        prefManager.setDesignation(null);
-        prefManager.setEmail(null);
-        prefManager.setMobile(null);
-        prefManager.setDate_Joined(null);
-        prefManager.setPlace_Of_Work(null);
-        prefManager.setRegion(null);
-        prefManager.setZone(null);
-        prefManager.setCircle(null);
-        prefManager.setLastLogin(null);
-        prefManager.setLastLogout(null);
-        startActivity(new Intent(Profile.this, LoginActivity.class));
+        prefManager.clearLoginSession();
+        new KSEBSsoManager(this).logout(new KSEBSsoManager.LogoutCallback() {
+            @Override
+            public void onSuccess() {
+                goToLogin();
+            }
+
+            @Override
+            public void onFailure(@NonNull String message) {
+                Log.e("KSEBSsoManager", "Failed to end KSEB SSO session: " + message);
+                goToLogin();
+            }
+        });
+    }
+
+    private void goToLogin() {
+        Intent intent = new Intent(Profile.this, LoginActivity.class);
+        intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+        startActivity(intent);
         finish();
     }
 

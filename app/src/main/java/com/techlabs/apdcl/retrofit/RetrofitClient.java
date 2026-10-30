@@ -19,12 +19,12 @@ import retrofit2.converter.gson.GsonConverterFactory;
 
 public class RetrofitClient {
 
-    // Note: Since this is HTTP (not HTTPS), ensure android:usesCleartextTraffic="true"
-    // is set in your AndroidManifest.xml for Android 9+ (API 28+).
+    private static final String BASE_URL = "https://hris.kseb.in/ipdstest/api/ipds/gis/";
 //    private static final String BASE_URL = "http://103.98.39.76:3100/api/";
 //    private static final String BASE_URL = "http://192.168.1.57:2967/";
 //    private static final String BASE_URL = "http://192.168.1.194:3100/";
-    private static final String BASE_URL = "http://192.168.1.101:2951/";
+//    private static final String BASE_URL = "http://192.168.1.101:2951/";
+    private static final String KSEB_GATEWAY_HOST = "hris.kseb.in";
 
     private static volatile Retrofit retrofit = null;
 
@@ -57,7 +57,15 @@ public class RetrofitClient {
                             if (!isLoginApi && !isOrumanetApi) {
                                 String accessToken = pref.getAccessToken();
                                 if (accessToken != null && !accessToken.trim().isEmpty()) {
-                                    builder.header("Authorization", "Bearer " + accessToken);
+                                    builder.header("x-na-token", accessToken);
+                                }
+                            }
+
+                            if (KSEB_GATEWAY_HOST.equals(originalRequest.url().host())) {
+                                builder.header("x-api-key", BuildConfig.KSEB_GATEWAY_API_KEY);
+                                String ssoToken = pref.getKsebSsoAccessToken();
+                                if (ssoToken != null && !ssoToken.trim().isEmpty()) {
+                                    builder.header("Authorization", "Bearer " + ssoToken);
                                 }
                             }
 

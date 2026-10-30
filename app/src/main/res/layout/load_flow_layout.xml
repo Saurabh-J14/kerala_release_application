@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.coordinatorlayout.widget.CoordinatorLayout
-    xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/bottomSheetLayout"
     android:layout_width="match_parent"
@@ -10,168 +9,146 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical">
+        android:orientation="vertical"
+        android:paddingHorizontal="16dp"
+        android:paddingBottom="16dp">
 
+        <View
+            android:layout_width="36dp"
+            android:layout_height="4dp"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/bg_sheet_handle" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:text="Load Flow Analysis"
+            android:textColor="@color/blue"
+            android:textSize="18sp"
+            android:textStyle="bold" />
+
+        <!-- Switch between Load Flow and Short Circuit -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:background="@color/blue"
+            android:layout_marginTop="12dp"
+            android:background="@drawable/bg_segment_track"
             android:orientation="horizontal"
-            android:weightSum="2.0">
+            android:padding="4dp">
 
             <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_gravity="center"
-                android:layout_weight="0.30"
-                android:paddingLeft="15sp"
-                android:text="Load Flow Analysis"
+                android:id="@+id/loadFlowChip"
+                android:layout_width="0dp"
+                android:layout_height="36dp"
+                android:layout_weight="1"
+                android:background="@drawable/bg_segment_on"
+                android:gravity="center"
+                android:text="Load Flow"
                 android:textColor="@color/white"
-                android:textSize="16sp"
+                android:textSize="14sp"
                 android:textStyle="bold" />
 
-            <ImageView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_weight="1.70"
-                android:src="@drawable/close_btn"
-                android:visibility="invisible"
-                app:tint="@color/white" />
+            <TextView
+                android:id="@+id/shortCircuitChip"
+                android:layout_width="0dp"
+                android:layout_height="36dp"
+                android:layout_weight="1"
+                android:background="@null"
+                android:gravity="center"
+                android:text="Short Circuit"
+                android:textColor="#475569"
+                android:textSize="14sp"
+                android:textStyle="bold" />
 
         </LinearLayout>
 
-        <RelativeLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content">
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:letterSpacing="0.06"
+            android:text="CONFIGURATION"
+            android:textColor="#64748B"
+            android:textSize="11sp"
+            android:textStyle="bold" />
 
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical">
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginLeft="5sp"
-                    android:text="@string/configuration"
-                    android:textColor="@color/black"
-                    android:textSize="15sp" />
-
-                <Spinner
-                    android:id="@+id/configuration"
-                    style="@style/tag_spinner_style"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_centerVertical="true"
-                    android:gravity="center_vertical"
-                    android:paddingTop="5sp"
-                    android:prompt="@string/defaults"
-                    android:spinnerMode="dropdown" />
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:background="#fff"
-                    android:orientation="vertical">
-
-                    <com.google.android.material.tabs.TabLayout
-                        android:id="@+id/tab_layout"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:background="#fff"
-                        app:tabIndicatorColor="@color/blue"
-                        app:tabMode="fixed"
-                        app:tabSelectedTextColor="@color/blue"
-                        app:tabTextAppearance="@style/MyCustomTextAppearance"
-                        app:tabTextColor="@color/blue" />
-
-                    <androidx.viewpager2.widget.ViewPager2
-                        android:id="@+id/view_pager"
-                        android:layout_width="match_parent"
-                        android:layout_height="0dp"
-                        android:layout_weight="3"
-                        android:minHeight="300dp"
-                        android:background="#fff" />
-
-                </LinearLayout>
-
-            </LinearLayout>
-
-        </RelativeLayout>
-
-        <LinearLayout
-            android:weightSum="3.0"
+        <Spinner
+            android:id="@+id/configuration"
+            style="@style/analysis_spinner_style"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:layout_marginLeft="7sp"
-            android:layout_marginRight="7sp"
-            android:gravity="center"
-            android:layout_marginTop="5sp">
+            android:gravity="center_vertical"
+            android:prompt="@string/defaults"
+            android:spinnerMode="dropdown" />
+
+        <com.google.android.material.tabs.TabLayout
+            android:id="@+id/tab_layout"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:background="@color/white"
+            app:tabIndicatorColor="@color/blue"
+            app:tabIndicatorFullWidth="true"
+            app:tabIndicatorHeight="3dp"
+            app:tabMode="fixed"
+            app:tabRippleColor="#1A183883"
+            app:tabSelectedTextColor="@color/blue"
+            app:tabTextAppearance="@style/AnalysisTabText"
+            app:tabTextColor="#64748B" />
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:background="#E2E8F0" />
+
+        <androidx.viewpager2.widget.ViewPager2
+            android:id="@+id/view_pager"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="3"
+            android:background="@color/white"
+            android:minHeight="300dp" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:orientation="horizontal">
 
             <TextView
-                android:visibility="visible"
                 android:id="@+id/saveBtn"
-                android:layout_weight="1.0"
-                android:layout_width="match_parent"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:textStyle="bold"
-                android:textSize="15sp"
-                android:textAllCaps="false"
-                android:layout_marginStart="5sp"
-                android:textColor="@color/black"
-                android:gravity="center"
-                android:paddingTop="8sp"
-                android:paddingBottom="8sp"/>
+                android:visibility="gone" />
 
             <TextView
                 android:id="@+id/cancelBtn"
-                android:layout_weight="1.0"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="@string/cancel"
-                android:textStyle="normal"
-                android:textSize="12sp"
-                android:textAllCaps="false"
-                android:textColor="@color/white"
+                android:layout_width="0dp"
+                android:layout_height="46dp"
+                android:layout_weight="1"
+                android:background="@drawable/bg_btn_outline_blue"
                 android:gravity="center"
-                android:background="@drawable/custom_btn_blue"
-                android:paddingTop="8sp"
-                android:paddingBottom="8sp"
-                android:layout_marginStart="7sp" />
+                android:text="@string/cancel"
+                android:textAllCaps="false"
+                android:textColor="@color/blue"
+                android:textSize="15sp"
+                android:textStyle="bold" />
 
             <TextView
                 android:id="@+id/runBtn"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:layout_marginLeft="7sp"
-                android:layout_marginRight="7sp"
-                android:layout_weight="1.10"
-                android:background="@drawable/custom_btn_blue"
+                android:layout_width="0dp"
+                android:layout_height="46dp"
+                android:layout_marginStart="12dp"
+                android:layout_weight="1"
+                android:background="@drawable/bg_btn_filled_blue"
                 android:gravity="center"
-                android:paddingTop="8sp"
-                android:paddingBottom="8sp"
                 android:text="@string/run"
                 android:textAllCaps="false"
                 android:textColor="@color/white"
-                android:textSize="12sp"
-                android:textStyle="normal" />
-
-            <TextView
-                android:visibility="gone"
-                android:layout_weight="1.1"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="@string/ok"
-                android:textStyle="bold"
                 android:textSize="15sp"
-                android:textAllCaps="false"
-                android:layout_marginStart="5sp"
-                android:textColor="@color/black"
-                android:gravity="center"
-                android:background="@drawable/load_flow_btn_background"
-                android:paddingTop="8sp"
-                android:paddingBottom="8sp"/>
+                android:textStyle="bold" />
 
         </LinearLayout>
 

@@ -1,18 +1,20 @@
 package com.techlabs.apdcl.view.activity;
 
 
+import android.graphics.Color;
 import android.annotation.SuppressLint;
 import android.content.Intent;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.view.View;
-import android.view.WindowManager;
 import android.view.animation.Animation;
 import android.view.animation.ScaleAnimation;
 
 import android.util.Log;
 
+import androidx.core.view.WindowInsetsControllerCompat;
+import androidx.core.view.WindowCompat;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
@@ -49,7 +51,12 @@ public class SplashScreen extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         binding = ActivitySplashScreenBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
-        getWindow().addFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN);
+        WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
+        getWindow().setStatusBarColor(Color.TRANSPARENT);
+        getWindow().setNavigationBarColor(Color.TRANSPARENT);
+        WindowInsetsControllerCompat insetsController = WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
+        insetsController.setAppearanceLightStatusBars(true);
+        insetsController.setAppearanceLightNavigationBars(true);
         intent = getIntent();
         prefManager = new PrefManager(SplashScreen.this);
         boolean isFirstTimeUser = prefManager.getIsFirstTimeUser();
@@ -93,7 +100,7 @@ public class SplashScreen extends AppCompatActivity {
                 );
                 scaleAnimation.setDuration(3000);
                 scaleAnimation.setFillAfter(true);
-                binding.imgMainLogo.startAnimation(scaleAnimation);
+                binding.logoTile.startAnimation(scaleAnimation);
                 new Handler(Looper.getMainLooper()).postDelayed(new Runnable() {
                     @Override
                     public void run() {
@@ -106,12 +113,6 @@ public class SplashScreen extends AppCompatActivity {
                         String applicationId = intent.getStringExtra("application_id");
                         String consumerID = intent.getStringExtra("consumerID");
                         String accessToken = intent.getStringExtra("access_token");
-                        /*String ApplicationDate = intent.getStringExtra("ApplicationDate");
-                        String ConnectionID = intent.getStringExtra("ConnectionID");
-                        String EmployeeCode = intent.getStringExtra("EmployeeCode");
-                        String ConnectedLoad = intent.getStringExtra("ConnectedLoad");
-                        String SectionCode = intent.getStringExtra("SectionCode");
-                        String consumerID = intent.getStringExtra("consumerID");*/
                         String type = intent.getStringExtra("Type");
                         if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(SplashScreen.this)) {
                             loginOrumanet(applicationId, feederId, dtrId, poleNo, locationX, locationY, consumerDemand, type, consumerID, accessToken);
@@ -138,7 +139,7 @@ public class SplashScreen extends AppCompatActivity {
                     );
                     scaleAnimation.setDuration(500);
                     scaleAnimation.setFillAfter(true);
-                    binding.imgMainLogo.startAnimation(scaleAnimation);
+                    binding.logoTile.startAnimation(scaleAnimation);
                     new Handler(Looper.getMainLooper()).postDelayed(() -> {
                         startActivity(new Intent(SplashScreen.this, LoginActivity.class));
                         finish();
@@ -152,14 +153,7 @@ public class SplashScreen extends AppCompatActivity {
                     );
                     scaleAnimation.setDuration(2000);
                     scaleAnimation.setFillAfter(true);
-                    binding.imgMainLogo.startAnimation(scaleAnimation);
-                    /*new Handler(Looper.getMainLooper()).postDelayed(new Runnable() {
-                        @Override
-                        public void run() {
-                            startActivity(new Intent(SplashScreen.this, DropDownActivity.class));
-                            finish();
-                        }
-                    }, 2000);*/
+                    binding.logoTile.startAnimation(scaleAnimation);
                     new Handler(Looper.getMainLooper()).postDelayed(new Runnable() {
                         @Override
                         public void run() {
@@ -175,12 +169,14 @@ public class SplashScreen extends AppCompatActivity {
                                     @Override
                                     public void onFailure(@NonNull String message) {
                                         Log.e("SplashScreen", "KSEB SSO token refresh failed: " + message);
-                                        startActivity(new Intent(SplashScreen.this, DropDownActivity.class));
+                                        prefManager.setIsUserLogin(false);
+                                        startActivity(new Intent(SplashScreen.this, LoginActivity.class));
                                         finish();
                                     }
                                 });
                             } else {
-                                startActivity(new Intent(SplashScreen.this, DropDownActivity.class));
+                                prefManager.setIsUserLogin(false);
+                                startActivity(new Intent(SplashScreen.this, LoginActivity.class));
                                 finish();
                             }
                         }
@@ -210,8 +206,8 @@ public class SplashScreen extends AppCompatActivity {
             public void onResponse(@NonNull Call<OrumanetLoginModel> call, @NonNull Response<OrumanetLoginModel> response) {
                 if (response.code() == 200) {
                     OrumanetLoginModel orumanetLoginModel = response.body();
-                    assert orumanetLoginModel != null;
-                    if (orumanetLoginModel.getMsg().equalsIgnoreCase("ORUMANET data received successfully")) {
+                    if (orumanetLoginModel != null && orumanetLoginModel.getEmployee() != null
+                            && "ORUMANET data received successfully".equalsIgnoreCase(orumanetLoginModel.getMsg())) {
                         prefManager.setUserName(orumanetLoginModel.getEmployee().getEmployeeName());
                         prefManager.setUserType(orumanetLoginModel.getEmployee().getEmployeeCode());
                         prefManager.setAccessToken(orumanetLoginModel.getAccess());
@@ -234,17 +230,20 @@ public class SplashScreen extends AppCompatActivity {
                         startActivity(intent);
                         finish();
                     } else {
-                        Snackbar.make(binding.getRoot(), orumanetLoginModel.getMsg(), Snackbar.LENGTH_LONG).show();
+                        Snackbar.make(binding.getRoot(), orumanetLoginModel != null && orumanetLoginModel.getMsg() != null ? orumanetLoginModel.getMsg() : getString(R.string.error_msg), Snackbar.LENGTH_LONG).show();
                     }
                 } else {
-                    Snackbar snack = Snackbar.make(binding.getRoot(), response.message() + " - " + response.code(), Snackbar.LENGTH_INDEFINITE);
-                    snack.show();
+                    Snackbar.make(binding.getRoot(), response.message() + " - " + response.code(), Snackbar.LENGTH_INDEFINITE)
+                            .setAction("Retry", v -> loginOrumanet(applicationId, feederId, dtrId, poleNo, locationX, locationY, consumerDemand, type, consumerID, accessToken))
+                            .show();
                 }
             }
 
             @Override
             public void onFailure(@NonNull Call<OrumanetLoginModel> call, @NonNull Throwable t) {
-                Snackbar.make(binding.getRoot(), getString(R.string.error_msg), Snackbar.LENGTH_LONG).show();
+                Snackbar.make(binding.getRoot(), getString(R.string.error_msg), Snackbar.LENGTH_INDEFINITE)
+                        .setAction("Retry", v -> loginOrumanet(applicationId, feederId, dtrId, poleNo, locationX, locationY, consumerDemand, type, consumerID, accessToken))
+                        .show();
             }
         });
     }
