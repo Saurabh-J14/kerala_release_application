@@ -60,12 +60,13 @@
         app:layout_constraintTop_toBottomOf="@id/headerView">
 
         <ScrollView
+            android:id="@+id/dashboardScroll"
             android:layout_width="match_parent"
             android:layout_height="0dp"
             android:clipToPadding="false"
             android:paddingHorizontal="10dp"
             android:paddingTop="12dp"
-            android:paddingBottom="24dp"
+            android:paddingBottom="88dp"
             android:scrollbars="none"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintTop_toTopOf="@id/swipeRefresh">
@@ -123,10 +124,10 @@
                                     app:cardElevation="0dp">
 
                                     <ImageView
-                                        android:layout_width="20dp"
-                                        android:layout_height="20dp"
+                                        android:layout_width="22dp"
+                                        android:layout_height="22dp"
                                         android:layout_gravity="center"
-                                        android:src="@drawable/actual_kva"
+                                        android:src="@drawable/ic_dash_actual_load"
                                         app:tint="#183883" />
                                 </com.google.android.material.card.MaterialCardView>
 
@@ -174,10 +175,10 @@
                                     app:cardElevation="0dp">
 
                                     <ImageView
-                                        android:layout_width="20dp"
-                                        android:layout_height="20dp"
+                                        android:layout_width="22dp"
+                                        android:layout_height="22dp"
                                         android:layout_gravity="center"
-                                        android:src="@drawable/connected"
+                                        android:src="@drawable/ic_dash_connected_load"
                                         app:tint="#183883" />
                                 </com.google.android.material.card.MaterialCardView>
 
@@ -385,10 +386,10 @@
                                 app:cardElevation="0dp">
 
                                 <ImageView
-                                    android:layout_width="18dp"
-                                    android:layout_height="18dp"
+                                    android:layout_width="22dp"
+                                    android:layout_height="22dp"
                                     android:layout_gravity="center"
-                                    android:src="@drawable/transformer"
+                                    android:src="@drawable/ic_dash_power_transformer"
                                     app:tint="#183883" />
                             </com.google.android.material.card.MaterialCardView>
 
@@ -444,10 +445,10 @@
                                 app:cardElevation="0dp">
 
                                 <ImageView
-                                    android:layout_width="18dp"
-                                    android:layout_height="18dp"
+                                    android:layout_width="22dp"
+                                    android:layout_height="22dp"
                                     android:layout_gravity="center"
-                                    android:src="@drawable/transformer"
+                                    android:src="@drawable/ic_dash_distribution_transformer"
                                     app:tint="#183883" />
                             </com.google.android.material.card.MaterialCardView>
 
@@ -503,10 +504,10 @@
                                 app:cardElevation="0dp">
 
                                 <ImageView
-                                    android:layout_width="18dp"
-                                    android:layout_height="18dp"
+                                    android:layout_width="22dp"
+                                    android:layout_height="22dp"
                                     android:layout_gravity="center"
-                                    android:src="@drawable/fuse_icon"
+                                    android:src="@drawable/ic_dash_fuse"
                                     app:tint="#183883" />
                             </com.google.android.material.card.MaterialCardView>
 
@@ -562,10 +563,10 @@
                                 app:cardElevation="0dp">
 
                                 <ImageView
-                                    android:layout_width="18dp"
-                                    android:layout_height="18dp"
+                                    android:layout_width="22dp"
+                                    android:layout_height="22dp"
                                     android:layout_gravity="center"
-                                    android:src="@drawable/breaker"
+                                    android:src="@drawable/ic_dash_breaker"
                                     app:tint="#183883" />
                             </com.google.android.material.card.MaterialCardView>
 
@@ -621,10 +622,10 @@
                                 app:cardElevation="0dp">
 
                                 <ImageView
-                                    android:layout_width="18dp"
-                                    android:layout_height="18dp"
+                                    android:layout_width="22dp"
+                                    android:layout_height="22dp"
                                     android:layout_gravity="center"
-                                    android:src="@drawable/switch_icon"
+                                    android:src="@drawable/ic_dash_switch"
                                     app:tint="#183883" />
                             </com.google.android.material.card.MaterialCardView>
 
@@ -680,10 +681,10 @@
                                 app:cardElevation="0dp">
 
                                 <ImageView
-                                    android:layout_width="18dp"
-                                    android:layout_height="18dp"
+                                    android:layout_width="22dp"
+                                    android:layout_height="22dp"
                                     android:layout_gravity="center"
-                                    android:src="@drawable/cablel"
+                                    android:src="@drawable/ic_dash_cable"
                                     app:tint="#183883" />
                             </com.google.android.material.card.MaterialCardView>
 
@@ -739,10 +740,10 @@
                                 app:cardElevation="0dp">
 
                                 <ImageView
-                                    android:layout_width="18dp"
-                                    android:layout_height="18dp"
+                                    android:layout_width="22dp"
+                                    android:layout_height="22dp"
                                     android:layout_gravity="center"
-                                    android:src="@drawable/overhead"
+                                    android:src="@drawable/ic_dash_overhead"
                                     app:tint="#183883" />
                             </com.google.android.material.card.MaterialCardView>
 
@@ -798,10 +799,10 @@
                                 app:cardElevation="0dp">
 
                                 <ImageView
-                                    android:layout_width="18dp"
-                                    android:layout_height="18dp"
+                                    android:layout_width="22dp"
+                                    android:layout_height="22dp"
                                     android:layout_gravity="center"
-                                    android:src="@drawable/totalcable"
+                                    android:src="@drawable/ic_dash_total_length"
                                     app:tint="#183883" />
                             </com.google.android.material.card.MaterialCardView>
 

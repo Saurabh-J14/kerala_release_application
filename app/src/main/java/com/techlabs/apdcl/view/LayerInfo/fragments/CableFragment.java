@@ -798,13 +798,13 @@ public class CableFragment extends Fragment {
             @Override
             public void onResponse(@NonNull Call<JsonObject> call, @NonNull Response<JsonObject> response) {
                 if (response.code() != 200) {
-                    Toast.makeText(mainContext, "Task update failed: " + response.message() + " - " + response.code(), Toast.LENGTH_LONG).show();
+                    ResponseDataUtils.showSnackbar(binding != null ? binding.getRoot() : null, mainContext, "Task update failed: " + response.message() + " - " + response.code());
                 }
             }
 
             @Override
             public void onFailure(@NonNull Call<JsonObject> call, @NonNull Throwable t) {
-                Toast.makeText(mainContext, "Task update failed: " + (t.getMessage() != null ? t.getMessage() : mainContext.getString(R.string.error_msg)), Toast.LENGTH_LONG).show();
+                ResponseDataUtils.showSnackbar(binding != null ? binding.getRoot() : null, mainContext, "Task update failed: " + (t.getMessage() != null ? t.getMessage() : mainContext.getString(R.string.error_msg)));
             }
         });
     }
@@ -902,7 +902,7 @@ public class CableFragment extends Fragment {
                             dialog.dismiss();
                         }
                     } catch (Exception e) {
-                        Log.d("Exception", e.getMessage());
+                        Log.d("Exception", String.valueOf(e.getMessage()));
                     }
                 } else {
                     View anchor = binding != null ? binding.getRoot() : (dialog != null ? dialog.findViewById(android.R.id.content) : null);

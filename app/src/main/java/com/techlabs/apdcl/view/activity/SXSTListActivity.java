@@ -25,7 +25,6 @@ import android.widget.Button;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
@@ -56,9 +55,6 @@ import com.techlabs.apdcl.models.sxst.SXSTListModel;
 import com.techlabs.apdcl.models.sxst.UploadedDocumentsModel;
 import com.techlabs.apdcl.models.sxst.SamagraListModel;
 import com.techlabs.apdcl.models.sxst.OrumanetNetworkListModel;
-import com.techlabs.apdcl.models.sxst.LabourMasterModel;
-import com.techlabs.apdcl.models.sxst.TaskMasterModel;
-import com.techlabs.apdcl.models.sxst.StructureMasterModel;
 import com.techlabs.apdcl.retrofit.ApiInterface;
 import com.techlabs.apdcl.retrofit.RetrofitClient;
 
@@ -86,9 +82,6 @@ public class SXSTListActivity extends AppCompatActivity implements SwipeRefreshL
     private Call<SamagraListModel> samagraListCall;
     private OrumanetListAdapter ourmanetListAdapter;
     private Call<OrumanetNetworkListModel> ourmanetListCall;
-    private List<LabourMasterModel.Labour> labourMasterList;
-    private List<TaskMasterModel.Task> taskMasterList;
-    private List<StructureMasterModel.Structure> structureMasterList;
     private boolean showSamagraList;
     private boolean showOurmanetList;
     private Snackbar activeSnackbar;
@@ -234,6 +227,9 @@ public class SXSTListActivity extends AppCompatActivity implements SwipeRefreshL
     }
 
     private void fetchList() {
+        if (binding == null) return;
+        if (samagraListCall != null) samagraListCall.cancel();
+        if (ourmanetListCall != null) ourmanetListCall.cancel();
         if (showSamagraList) {
             if (showOurmanetList) {
                 getOurmanetList();
@@ -364,72 +360,6 @@ public class SXSTListActivity extends AppCompatActivity implements SwipeRefreshL
                 showError(getString(R.string.error_msg));
             }
         });
-
-        getLabourMaster();
-        getTaskMasterBySbuAndCategory(3);
-    }
-
-    private void getLabourMaster() {
-        ApiInterface apiInterface = RetrofitClient.getClient(this).create(ApiInterface.class);
-        apiInterface.getLabourMaster(false).enqueue(new Callback<LabourMasterModel>() {
-            @Override
-            public void onResponse(@NonNull Call<LabourMasterModel> call, @NonNull Response<LabourMasterModel> response) {
-                if (isFinishing() || binding == null) {
-                    return;
-                }
-                if (response.code() == 200 && response.body() != null && response.body().getResultData() != null) {
-                    labourMasterList = response.body().getResultData().getList();
-                }
-            }
-
-            @Override
-            public void onFailure(@NonNull Call<LabourMasterModel> call, @NonNull Throwable t) {
-                Log.d("Exception getLabourMaster: ", String.valueOf(t.getLocalizedMessage()));
-            }
-        });
-    }
-
-    private void getTaskMasterBySbuAndCategory(int categoryId) {
-        ApiInterface apiInterface = RetrofitClient.getClient(this).create(ApiInterface.class);
-        apiInterface.getTaskMasterBySbuAndCategory(categoryId, false).enqueue(new Callback<TaskMasterModel>() {
-            @Override
-            public void onResponse(@NonNull Call<TaskMasterModel> call, @NonNull Response<TaskMasterModel> response) {
-                if (isFinishing() || binding == null) {
-                    return;
-                }
-                if (response.code() == 200 && response.body() != null && response.body().getResultData() != null) {
-                    taskMasterList = response.body().getResultData().getList();
-                    if (taskMasterList != null && !taskMasterList.isEmpty() && taskMasterList.get(0).getId() != null) {
-                        getStructureMasterForTask(taskMasterList.get(0).getId());
-                    }
-                }
-            }
-
-            @Override
-            public void onFailure(@NonNull Call<TaskMasterModel> call, @NonNull Throwable t) {
-                Log.d("Exception getTaskMaster: ", String.valueOf(t.getLocalizedMessage()));
-            }
-        });
-    }
-
-    private void getStructureMasterForTask(int taskId) {
-        ApiInterface apiInterface = RetrofitClient.getClient(this).create(ApiInterface.class);
-        apiInterface.getStructureMasterForTask(taskId, false).enqueue(new Callback<StructureMasterModel>() {
-            @Override
-            public void onResponse(@NonNull Call<StructureMasterModel> call, @NonNull Response<StructureMasterModel> response) {
-                if (isFinishing() || binding == null) {
-                    return;
-                }
-                if (response.code() == 200 && response.body() != null && response.body().getResultData() != null) {
-                    structureMasterList = response.body().getResultData().getStructureMaster();
-                }
-            }
-
-            @Override
-            public void onFailure(@NonNull Call<StructureMasterModel> call, @NonNull Throwable t) {
-                Log.d("Exception getStructureMaster: ", String.valueOf(t.getLocalizedMessage()));
-            }
-        });
     }
 
     private void getOurmanetList() {
@@ -514,7 +444,6 @@ public class SXSTListActivity extends AppCompatActivity implements SwipeRefreshL
         activeSnackbar.show();
     }
 
-    // Shows the SLD and report documents uploaded for this application
     @SuppressLint("SetTextI18n")
     private void showUploadedDocuments() {
         String applicationId = intent.getStringExtra("application_id");
@@ -573,7 +502,7 @@ public class SXSTListActivity extends AppCompatActivity implements SwipeRefreshL
                 try {
                     startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(doc.getUrl())));
                 } catch (Exception e) {
-                    Toast.makeText(this, "Unable to open this document", Toast.LENGTH_SHORT).show();
+                    ResponseDataUtils.showSnackbar(null, this, "Unable to open this document");
                 }
             });
             docsBinding.docsContainer.addView(row.getRoot());
@@ -587,7 +516,6 @@ public class SXSTListActivity extends AppCompatActivity implements SwipeRefreshL
         viewerBinding.viewerWebView.getSettings().setBuiltInZoomControls(true);
         viewerBinding.viewerWebView.getSettings().setDisplayZoomControls(false);
 
-        // Plain dialog so the layout gets the full screen, an AlertDialog wraps the empty WebView and only the header shows
         Dialog viewerDialog = new Dialog(this);
         viewerDialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
         viewerDialog.setContentView(viewerBinding.getRoot());
@@ -627,12 +555,13 @@ public class SXSTListActivity extends AppCompatActivity implements SwipeRefreshL
                                 page.render(bitmap, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY);
                                 ByteArrayOutputStream png = new ByteArrayOutputStream();
                                 bitmap.compress(Bitmap.CompressFormat.PNG, 100, png);
+                                bitmap.recycle();
                                 html.append("<img style='width:100%;display:block;margin-bottom:").append(i < pageCount - 1 ? 8 : 0).append("px' src='data:image/png;base64,")
                                         .append(Base64.encodeToString(png.toByteArray(), Base64.NO_WRAP)).append("'/>");
                             }
                         }
                     }
-                } catch (Exception e) {
+                } catch (Exception | OutOfMemoryError e) {
                     Log.d("showDocumentViewer", String.valueOf(e.getMessage()));
                     viewerBinding.viewerStatusTv.setText("Unable to open this document");
                     viewerBinding.viewerStatusTv.setVisibility(View.VISIBLE);
@@ -659,13 +588,6 @@ public class SXSTListActivity extends AppCompatActivity implements SwipeRefreshL
     @Override
     public void onRefresh() {
         fetchList();
-    }
-
-    @SuppressLint("GestureBackNavigation")
-    @Override
-    public void onBackPressed() {
-        super.onBackPressed();
-        finishAffinity();
     }
 
     @Override

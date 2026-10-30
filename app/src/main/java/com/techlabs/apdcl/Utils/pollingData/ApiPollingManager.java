@@ -17,6 +17,8 @@ public class ApiPollingManager {
     private ScheduledExecutorService scheduler;
     private ScheduledFuture<?> scheduledTask;
     private boolean isPolling = false;
+    private int errorCount = 0;
+    private static final int MAX_ERRORS = 10;
 
     public ApiPollingManager() {
     }
@@ -26,6 +28,7 @@ public class ApiPollingManager {
 
         scheduler = Executors.newSingleThreadScheduledExecutor();
         isPolling = true;
+        errorCount = 0;
 
         scheduledTask = scheduler.scheduleWithFixedDelay(new Runnable() {
             @Override
@@ -35,6 +38,7 @@ public class ApiPollingManager {
 
                     if (response.isSuccessful() && response.body() != null) {
 
+                        errorCount = 0;
                         final T data = response.body();
 
                         mainThreadHandler.post(new Runnable() {
@@ -67,6 +71,8 @@ public class ApiPollingManager {
 
     private <T> void sendErrorToUI(final String errorMsg, final PollingCallback<T> callback) {
         Log.e("ApiPolling", errorMsg);
+        if (++errorCount < MAX_ERRORS) return;
+        stopPolling();
         mainThreadHandler.post(new Runnable() {
             @Override
             public void run() {

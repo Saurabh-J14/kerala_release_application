@@ -23,17 +23,17 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:layout_marginLeft="8sp"
-                android:layout_marginRight="8sp"
-                android:layout_marginTop="5sp">
+                android:layout_marginLeft="0dp"
+                android:layout_marginRight="0dp"
+                android:layout_marginTop="10dp">
 
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
                     android:text="Calculation Method"
                     android:textSize="12sp"
-                    android:textColor="@color/red"
-                    android:layout_marginLeft="7sp"
+                    android:textColor="@color/blue"
+                    android:layout_marginLeft="0dp"
                     android:textStyle="bold" />
 
                 <Spinner
@@ -42,23 +42,23 @@
                     android:layout_height="wrap_content"
                     android:gravity="center_vertical"
                     android:spinnerMode="dropdown"
-                    style="@style/tag_spinner_style"
+                    style="@style/analysis_spinner_style"
                     android:prompt="@string/defaults" />
 
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="@string/convergence_parameters"
-                    android:textColor="@color/red"
+                    android:textColor="@color/blue"
                     android:textSize="12sp"
                     android:textStyle="bold"
-                    android:layout_marginStart="7sp"/>
+                    android:layout_marginStart="0dp"/>
 
                 <View
                     android:layout_width="match_parent"
                     android:layout_height="1dp"
-                    android:background="#cdcdcd"
-                    android:layout_marginStart="7sp"
+                    android:background="#E2E8F0"
+                    android:layout_marginStart="0dp"
                     android:paddingTop="2sp"
                     android:paddingBottom="2sp" />
 
@@ -67,18 +67,21 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="horizontal"
-                    android:layout_marginStart="7sp"
-                    android:layout_marginTop="5sp">
+                    android:layout_marginStart="0dp"
+                    android:layout_marginTop="10dp">
 
                     <TextView
+                        android:gravity="center_vertical"
                         android:layout_weight="1.50"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:text="@string/tolerance"
-                        android:textColor="@color/black"
-                        android:textSize="12sp" />
+                        android:textColor="#334155"
+                        android:textSize="13sp" />
 
                     <EditText
+                        android:minHeight="42dp"
+                        android:textColor="@color/black"
                         android:id="@+id/tole_rance_edt"
                         android:layout_weight="1.50"
                         android:layout_width="match_parent"
@@ -91,7 +94,7 @@
                         android:paddingRight="8sp"
                         android:paddingTop="8sp"
                         android:paddingBottom="8sp"
-                        android:background="@drawable/edt_txt_background"/>
+                        android:background="@drawable/bg_analysis_field"/>
 
                 </LinearLayout>
 
@@ -100,18 +103,21 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="horizontal"
-                    android:layout_marginStart="7sp"
-                    android:layout_marginTop="5sp">
+                    android:layout_marginStart="0dp"
+                    android:layout_marginTop="10dp">
 
                     <TextView
+                        android:gravity="center_vertical"
                         android:layout_weight="1.50"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:text="@string/iterations"
-                        android:textColor="@color/black"
-                        android:textSize="12sp" />
+                        android:textColor="#334155"
+                        android:textSize="13sp" />
 
                     <EditText
+                        android:minHeight="42dp"
+                        android:textColor="@color/black"
                         android:id="@+id/itrations_edt"
                         android:layout_weight="1.50"
                         android:layout_width="match_parent"
@@ -126,7 +132,7 @@
                         android:paddingBottom="8sp"
                         android:focusable="true"
                         android:editable="true"
-                        android:background="@drawable/edt_txt_background"/>
+                        android:background="@drawable/bg_analysis_field"/>
 
                 </LinearLayout>
 
@@ -134,17 +140,17 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="@string/simulation_conditions"
-                    android:textColor="@color/red"
+                    android:textColor="@color/blue"
                     android:textSize="12sp"
                     android:textStyle="bold"
-                    android:layout_marginLeft="7sp"
-                    android:layout_marginTop="5dp"/>
+                    android:layout_marginLeft="0dp"
+                    android:layout_marginTop="10dp"/>
 
                 <View
                     android:layout_width="match_parent"
                     android:layout_height="1dp"
-                    android:background="#cdcdcd"
-                    android:layout_marginLeft="7sp"
+                    android:background="#E2E8F0"
+                    android:layout_marginLeft="0dp"
                     android:paddingTop="2sp"
                     android:paddingBottom="2sp" />
 
@@ -153,18 +159,21 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="horizontal"
-                    android:layout_marginStart="7sp"
-                    android:layout_marginTop="5sp">
+                    android:layout_marginStart="0dp"
+                    android:layout_marginTop="10dp">
 
                     <TextView
+                        android:gravity="center_vertical"
                         android:layout_weight="1.0"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:text="@string/ambient_temperature"
-                        android:textColor="@color/black"
-                        android:textSize="12sp" />
+                        android:textColor="#334155"
+                        android:textSize="13sp" />
 
                     <EditText
+                        android:minHeight="42dp"
+                        android:textColor="@color/black"
                         android:layout_weight="1.50"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
@@ -176,7 +185,7 @@
                         android:paddingRight="8sp"
                         android:paddingTop="8sp"
                         android:paddingBottom="8sp"
-                        android:background="@drawable/edt_txt_background"/>
+                        android:background="@drawable/bg_analysis_field"/>
 
                 </LinearLayout>
 
@@ -186,18 +195,21 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="horizontal"
-                    android:layout_marginLeft="7sp"
-                    android:layout_marginTop="5sp">
+                    android:layout_marginLeft="0dp"
+                    android:layout_marginTop="10dp">
 
                     <TextView
+                        android:gravity="center_vertical"
                         android:layout_weight="1.50"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:text="@string/time"
-                        android:textColor="@color/black"
-                        android:textSize="12sp" />
+                        android:textColor="#334155"
+                        android:textSize="13sp" />
 
                     <EditText
+                        android:minHeight="42dp"
+                        android:textColor="@color/black"
                         android:id="@+id/time_edt"
                         android:layout_weight="1.50"
                         android:layout_width="match_parent"
@@ -211,16 +223,16 @@
                         android:paddingTop="8sp"
                         android:paddingBottom="8sp"
                         android:focusable="false"
-                        android:background="@drawable/edt_txt_background"/>
+                        android:background="@drawable/bg_analysis_field"/>
 
                 </LinearLayout>
 
                 <View
                     android:layout_width="match_parent"
                     android:layout_height="1dp"
-                    android:background="#cdcdcd"
-                    android:layout_marginStart="7sp"
-                    android:layout_marginTop="5sp"
+                    android:background="#E2E8F0"
+                    android:layout_marginStart="0dp"
+                    android:layout_marginTop="10dp"
                     android:paddingTop="2sp"
                     android:paddingBottom="2sp" />
 
@@ -230,9 +242,9 @@
                     android:layout_height="match_parent"
                     android:text="@string/load_scaling_factor"
                     android:textSize="12sp"
-                    android:textColor="@color/red"
+                    android:textColor="@color/blue"
                     android:textStyle="bold"
-                    android:layout_marginStart="7sp"/>
+                    android:layout_marginStart="0dp"/>
 
                 <Spinner
                     android:visibility="gone"
@@ -241,8 +253,7 @@
                     android:layout_height="wrap_content"
                     android:gravity="center_vertical"
                     android:spinnerMode="dropdown"
-                    style="@style/tag_spinner_style"
-                    android:paddingTop="5sp"
+                    style="@style/analysis_spinner_style"
                     android:prompt="@string/defaults" />
 
                 <LinearLayout
@@ -251,7 +262,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="horizontal"
-                    android:layout_marginStart="7sp">
+                    android:layout_marginStart="0dp">
 
                     <TextView
                         android:layout_weight="1.2"
@@ -264,11 +275,13 @@
                         android:layout_gravity="center" />
 
                     <EditText
+                        android:minHeight="42dp"
+                        android:textColor="@color/black"
                         android:id="@+id/pEdt"
                         android:layout_width="match_parent"
                         android:layout_height="match_parent"
                         android:layout_weight="1.0"
-                        android:background="@drawable/edt_txt_background"
+                        android:background="@drawable/bg_analysis_field"
                         android:hint="@string/_100"
                         android:textColorHint="@color/black"
                         android:inputType="numberDecimal"
@@ -281,17 +294,19 @@
                         android:layout_height="wrap_content"
                         android:text="@string/q"
                         android:textSize="15sp"
-                        android:layout_marginStart="5sp"
+                        android:layout_marginStart="0dp"
                         android:paddingStart="1sp"
                         android:layout_gravity="center"
                         android:textColor="@color/black"/>
 
                     <EditText
+                        android:minHeight="42dp"
+                        android:textColor="@color/black"
                         android:id="@+id/QEdt"
                         android:layout_weight="1.0"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:background="@drawable/edt_txt_background"
+                        android:background="@drawable/bg_analysis_field"
                         android:hint="@string/_100"
                         android:textColorHint="@color/black"
                         android:inputType="numberDecimal"
@@ -307,10 +322,10 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="horizontal"
-                android:layout_marginLeft="7sp"
-                android:layout_marginRight="7sp"
+                android:layout_marginLeft="0dp"
+                android:layout_marginRight="0dp"
                 android:gravity="center"
-                android:layout_marginTop="5sp">
+                android:layout_marginTop="10dp">
 
                 <TextView
                     android:visibility="visible"
@@ -321,7 +336,7 @@
                     android:textStyle="bold"
                     android:textSize="15sp"
                     android:textAllCaps="false"
-                    android:layout_marginLeft="5sp"
+                    android:layout_marginLeft="0dp"
                     android:textColor="@color/black"
                     android:gravity="center"
                     android:paddingTop="8sp"
@@ -341,14 +356,14 @@
                     android:background="@drawable/custom_btn_blue"
                     android:paddingTop="8sp"
                     android:paddingBottom="8sp"
-                    android:layout_marginLeft="7sp" />
+                    android:layout_marginLeft="0dp" />
 
                 <TextView
                     android:id="@+id/okBtn"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
-                    android:layout_marginLeft="7sp"
-                    android:layout_marginRight="7sp"
+                    android:layout_marginLeft="0dp"
+                    android:layout_marginRight="0dp"
                     android:layout_weight="1.10"
                     android:background="@drawable/custom_btn_blue"
                     android:gravity="center"
@@ -369,7 +384,7 @@
                     android:textStyle="bold"
                     android:textSize="15sp"
                     android:textAllCaps="false"
-                    android:layout_marginLeft="5sp"
+                    android:layout_marginLeft="0dp"
                     android:textColor="@color/black"
                     android:gravity="center"
                     android:background="@drawable/load_flow_btn_background"

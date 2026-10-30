@@ -141,7 +141,10 @@ public class BreakerDialogFragment extends Fragment {
         if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(requireContext())) {
             getBreakerEquipment("Breaker", voltage);
         } else {
-            Snackbar.make(binding.getRoot(), "No Internet Connection", Snackbar.LENGTH_LONG).show();
+            binding.shimmerLayout.stopShimmer();
+            binding.shimmerLayout.setVisibility(View.GONE);
+            binding.cableInfoLayout.setVisibility(View.VISIBLE);
+            Snackbar.make(binding.getRoot(), "No Internet Connection", Snackbar.LENGTH_INDEFINITE).setAction("Retry", v -> getBreakerEquipment("Breaker", voltage)).show();
         }
 
         Args.getIsBreakerValidate().observe(getViewLifecycleOwner(), aBoolean -> {
@@ -191,12 +194,13 @@ public class BreakerDialogFragment extends Fragment {
             @SuppressLint("SetTextI18n")
             @Override
             public void onResponse(@NonNull Call<EquipmentModel> call, @NonNull Response<EquipmentModel> response) {
+                if (!isAdded() || binding == null) return;
                 if (response.code() == 200) {
                     binding.shimmerLayout.stopShimmer();
                     binding.shimmerLayout.setVisibility(View.GONE);
                     binding.cableInfoLayout.setVisibility(View.VISIBLE);
                     EquipmentModel equipmentModel = response.body();
-                    assert equipmentModel != null;
+                    if (equipmentModel == null) return;
                     java.util.List<String> equipmentId = null;
                     if (equipmentModel.getEquipmentId() != null && !equipmentModel.getEquipmentId().isEmpty()) {
                         equipmentId = equipmentModel.getEquipmentId();
@@ -235,6 +239,7 @@ public class BreakerDialogFragment extends Fragment {
 
             @Override
             public void onFailure(@NonNull Call<EquipmentModel> call, @NonNull Throwable t) {
+                if (!isAdded() || binding == null) return;
                 binding.shimmerLayout.stopShimmer();
                 binding.shimmerLayout.setVisibility(View.GONE);
                 binding.cableInfoLayout.setVisibility(View.VISIBLE);

@@ -11,9 +11,9 @@
        android:layout_width="match_parent"
        android:layout_height="wrap_content"
        android:orientation="vertical"
-       android:layout_marginLeft="8sp"
-       android:layout_marginRight="8sp"
-       android:layout_marginTop="5sp"
+       android:layout_marginLeft="0dp"
+       android:layout_marginRight="0dp"
+       android:layout_marginTop="10dp"
        tools:ignore="UselessParent">
 
       <TextView
@@ -21,8 +21,8 @@
           android:layout_height="match_parent"
           android:text="@string/transformertapmode"
           android:textSize="12sp"
-          android:textColor="@color/red"
-          android:layout_marginStart="7sp"
+          android:textColor="@color/blue"
+          android:layout_marginStart="0dp"
           android:textStyle="bold" />
 
       <Spinner
@@ -31,8 +31,7 @@
           android:layout_height="wrap_content"
           android:gravity="center_vertical"
           android:spinnerMode="dropdown"
-          style="@style/tag_spinner_style"
-          android:paddingTop="5sp"
+          style="@style/analysis_spinner_style"
           android:prompt="@string/defaults" />
 
       <TextView
@@ -40,10 +39,10 @@
           android:layout_width="match_parent"
           android:layout_height="wrap_content"
           android:text="@string/regular_tab_operation"
-          android:textColor="@color/red"
+          android:textColor="@color/blue"
           android:textSize="12sp"
           android:textStyle="bold"
-          android:layout_marginStart="7sp"/>
+          android:layout_marginStart="0dp"/>
 
       <Spinner
           android:visibility="visible"
@@ -52,8 +51,7 @@
           android:layout_height="wrap_content"
           android:gravity="center_vertical"
           android:spinnerMode="dropdown"
-          style="@style/tag_spinner_style"
-          android:paddingTop="5sp"
+          style="@style/analysis_spinner_style"
           android:prompt="@string/defaults"
           android:layout_marginBottom="5sp" />
 
@@ -62,10 +60,10 @@
           android:layout_width="match_parent"
           android:layout_height="wrap_content"
           android:orientation="horizontal"
-          android:layout_marginLeft="7sp"
-          android:layout_marginRight="7sp"
+          android:layout_marginLeft="0dp"
+          android:layout_marginRight="0dp"
           android:gravity="center"
-          android:layout_marginTop="5sp">
+          android:layout_marginTop="10dp">
 
          <TextView
              android:visibility="visible"
@@ -76,7 +74,7 @@
              android:textStyle="bold"
              android:textSize="15sp"
              android:textAllCaps="false"
-             android:layout_marginStart="5sp"
+             android:layout_marginStart="0dp"
              android:textColor="@color/black"
              android:gravity="center"
              android:paddingTop="8sp"
@@ -96,14 +94,14 @@
              android:background="@drawable/custom_btn_blue"
              android:paddingTop="8sp"
              android:paddingBottom="8sp"
-             android:layout_marginStart="7sp" />
+             android:layout_marginStart="0dp" />
 
          <TextView
              android:id="@+id/okBtn"
              android:layout_width="match_parent"
              android:layout_height="match_parent"
-             android:layout_marginLeft="7sp"
-             android:layout_marginRight="7sp"
+             android:layout_marginLeft="0dp"
+             android:layout_marginRight="0dp"
              android:layout_weight="1.10"
              android:background="@drawable/custom_btn_blue"
              android:gravity="center"
@@ -124,7 +122,7 @@
              android:textStyle="bold"
              android:textSize="15sp"
              android:textAllCaps="false"
-             android:layout_marginStart="5sp"
+             android:layout_marginStart="0dp"
              android:textColor="@color/black"
              android:gravity="center"
              android:background="@drawable/load_flow_btn_background"
@@ -164,7 +162,7 @@
              android:textStyle="bold"
              android:textSize="15sp"
              android:textAllCaps="false"
-             android:layout_marginLeft="5sp"
+             android:layout_marginLeft="0dp"
              android:textColor="@color/black"
              android:gravity="center"
              android:background="@drawable/load_flow_btn_background"
@@ -179,7 +177,7 @@
              android:textStyle="bold"
              android:textSize="15sp"
              android:textAllCaps="false"
-             android:layout_marginLeft="5sp"
+             android:layout_marginLeft="0dp"
              android:textColor="@color/black"
              android:gravity="center"
              android:background="@drawable/load_flow_btn_background"
@@ -194,7 +192,7 @@
              android:textStyle="bold"
              android:textSize="15sp"
              android:textAllCaps="false"
-             android:layout_marginLeft="5sp"
+             android:layout_marginLeft="0dp"
              android:textColor="@color/black"
              android:gravity="center"
              android:background="@drawable/load_flow_btn_background"

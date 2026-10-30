@@ -42,16 +42,9 @@ import retrofit2.Callback;
 import retrofit2.Response;
 import retrofit2.Retrofit;
 
-/**
- * Screenshot of the drawn network: edit it (crop / draw / arrow / text), see the lines and devices drawn
- * in this session, and upload it as a one page PDF to SXST/upload_sld/.
- */
 public class SldUploadDialog {
 
     public record DrawnItem(Drawable icon, String name, String type) {
-    }
-
-    private SldUploadDialog() {
     }
 
     @SuppressLint("SetTextI18n")
@@ -62,14 +55,12 @@ public class SldUploadDialog {
         AlertDialog dialog = new AlertDialog.Builder(activity).setView(binding.getRoot()).setCancelable(false).create();
         if (dialog.getWindow() != null) {
             dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
-            // Pan instead of resize, so the image does not move under the text box when the keyboard opens
             dialog.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_PAN);
         }
 
         binding.sldFileTv.setText("File: " + prefManager.getFileName() + "  |  App_Id: " + prefManager.getApplicationID());
         binding.sldEditor.setBitmap(screenshot);
 
-        // Text typed in the box is written into the image when the user taps elsewhere, presses done or picks another tool
         InputMethodManager imm = (InputMethodManager) activity.getSystemService(Context.INPUT_METHOD_SERVICE);
         Runnable writeText = () -> {
             String text = binding.sldTextEdt.getText().toString().trim();
@@ -94,7 +85,6 @@ public class SldUploadDialog {
             return true;
         });
 
-        // Tools: tapping the selected tool again turns it off so the image can be viewed without editing
         TextView[] toolButtons = {binding.cropToolBtn, binding.penToolBtn, binding.arrowToolBtn, binding.textToolBtn};
         int[] tools = {SldEditorView.TOOL_CROP, SldEditorView.TOOL_PEN, SldEditorView.TOOL_ARROW, SldEditorView.TOOL_TEXT};
         for (int i = 0; i < toolButtons.length; i++) {
@@ -112,7 +102,6 @@ public class SldUploadDialog {
             binding.sldEditor.undo();
         });
 
-        // Colour for draw, arrow and text, the selected one gets a black ring
         View[] colorButtons = {binding.redColorBtn, binding.greenColorBtn, binding.yellowColorBtn};
         int[] colors = {Color.RED, Color.parseColor("#00A651"), Color.parseColor("#FFD600")};
         float density = activity.getResources().getDisplayMetrics().density;
@@ -164,9 +153,7 @@ public class SldUploadDialog {
             binding.sldUploadingLayout.setVisibility(View.VISIBLE);
             MultipartBody.Part sldPart = MultipartBody.Part.createFormData("sld", pdfFile.getName(), RequestBody.create(MediaType.parse("application/pdf"), pdfFile));
             MultipartBody.Part fileNamePart = MultipartBody.Part.createFormData("filename", fileName);
-            // workid takes the application id
             MultipartBody.Part workIdPart = MultipartBody.Part.createFormData("workid", prefManager.getApplicationID());
-            // The server takes more than the default 30s to store the SLD, so only this upload waits up to 2 minutes
             Retrofit retrofit = RetrofitClient.getClient(activity);
             OkHttpClient uploadClient = ((OkHttpClient) retrofit.callFactory()).newBuilder()
                     .readTimeout(2, TimeUnit.MINUTES)
@@ -176,6 +163,7 @@ public class SldUploadDialog {
             apiInterface.uploadSld(sldPart, fileNamePart, workIdPart).enqueue(new Callback<JsonObject>() {
                 @Override
                 public void onResponse(@NonNull Call<JsonObject> call, @NonNull Response<JsonObject> response) {
+                    if (activity.isFinishing() || activity.isDestroyed()) return;
                     binding.sldUploadingLayout.setVisibility(View.GONE);
                     if (response.isSuccessful()) {
                         dialog.dismiss();
@@ -188,6 +176,7 @@ public class SldUploadDialog {
 
                 @Override
                 public void onFailure(@NonNull Call<JsonObject> call, @NonNull Throwable t) {
+                    if (activity.isFinishing() || activity.isDestroyed()) return;
                     binding.sldUploadingLayout.setVisibility(View.GONE);
                     String message = t instanceof SocketTimeoutException ? "Server did not respond in time. Please try again." : activity.getString(R.string.error_msg);
                     Snackbar.make(binding.getRoot(), message, Snackbar.LENGTH_LONG).show();

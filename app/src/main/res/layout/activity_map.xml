@@ -49,6 +49,8 @@
 
         <LinearLayout
             android:id="@+id/side_l_Layout"
+            android:clipChildren="false"
+            android:clipToPadding="false"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_alignParentEnd="true"
@@ -60,18 +62,21 @@
 
             <ImageButton
                 android:id="@+id/analysis_tools_btn"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
+                android:layout_width="36dp"
+                android:layout_height="36dp"
                 android:background="@drawable/round_fab_bg"
+                android:elevation="3dp"
+                android:padding="8dp"
+                android:scaleType="fitCenter"
                 android:clipToOutline="true"
                 android:contentDescription="Tools"
-                android:padding="6dp"
-                android:scaleType="centerInside"
                 android:src="@drawable/features"
                 app:tint="@color/white" />
 
             <LinearLayout
                 android:id="@+id/tools_container"
+                android:clipChildren="false"
+                android:clipToPadding="false"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="5dp"
@@ -81,23 +86,25 @@
 
                 <ImageButton
                     android:id="@+id/analysis_btn"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="7dp"
-                    android:background="@null"
-                    android:paddingLeft="2sp"
-                    android:paddingRight="2sp"
-                    android:src="@drawable/renewable"
-                    app:tint="@color/blue" />
+                    android:layout_width="36dp"
+                    android:layout_height="36dp"
+                    android:layout_marginTop="6dp"
+                    android:background="@drawable/round_fab_bg"
+                    android:elevation="3dp"
+                    android:padding="8dp"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/ic_analysis"
+                    app:tint="@color/white" />
 
                 <ImageButton
                     android:id="@+id/reportBtn"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="7dp"
-                    android:background="@null"
-                    android:paddingLeft="2sp"
-                    android:paddingRight="2sp"
+                    android:layout_width="36dp"
+                    android:layout_height="36dp"
+                    android:layout_marginTop="6dp"
+                    android:background="@drawable/bg_map_tool"
+                    android:elevation="3dp"
+                    android:padding="8dp"
+                    android:scaleType="fitCenter"
                     android:src="@drawable/report"
                     android:visibility="visible"
                     app:tint="@color/blue" />
@@ -106,19 +113,22 @@
 
             <ImageButton
                 android:id="@+id/nsc_btn"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:layout_marginTop="6dp"
                 android:background="@drawable/round_fab_bg"
+                android:elevation="3dp"
+                android:padding="8dp"
+                android:scaleType="fitCenter"
                 android:clipToOutline="true"
                 android:contentDescription="Tools"
-                android:padding="6dp"
-                android:scaleType="centerInside"
                 android:src="@drawable/nsc"
                 app:tint="@color/white" />
 
             <LinearLayout
                 android:id="@+id/nsc_container"
+                android:clipChildren="false"
+                android:clipToPadding="false"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="5dp"
@@ -128,59 +138,64 @@
 
                 <ImageButton
                     android:id="@+id/feasibility_analysis_btn"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="7dp"
-                    android:background="@drawable/add_section_background"
-                    android:paddingLeft="2sp"
-                    android:paddingRight="2sp"
+                    android:layout_width="36dp"
+                    android:layout_height="36dp"
+                    android:layout_marginTop="6dp"
+                    android:background="@drawable/bg_map_tool"
+                    android:elevation="3dp"
+                    android:padding="8dp"
+                    android:scaleType="fitCenter"
                     android:src="@drawable/feasibility_analysis"
                     android:visibility="visible"
                     app:tint="@color/blue" />
 
                 <ImageButton
                     android:id="@+id/feasibility_btn"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="7dp"
-                    android:background="@null"
-                    android:paddingLeft="2sp"
-                    android:paddingRight="2sp"
+                    android:layout_width="36dp"
+                    android:layout_height="36dp"
+                    android:layout_marginTop="6dp"
+                    android:background="@drawable/bg_map_tool"
+                    android:elevation="3dp"
+                    android:padding="8dp"
+                    android:scaleType="fitCenter"
                     android:src="@drawable/new_connection_loadflow"
                     android:visibility="visible"
                     app:tint="@color/blue" />
 
                 <ImageButton
                     android:id="@+id/deleteBtn"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="7dp"
-                    android:background="@null"
-                    android:paddingLeft="2sp"
-                    android:paddingRight="2sp"
+                    android:layout_width="36dp"
+                    android:layout_height="36dp"
+                    android:layout_marginTop="6dp"
+                    android:background="@drawable/bg_map_tool"
+                    android:elevation="3dp"
+                    android:padding="8dp"
+                    android:scaleType="fitCenter"
                     android:src="@drawable/delete"
                     android:visibility="visible"
                     app:tint="@color/blue" />
 
                 <ImageButton
                     android:id="@+id/draw_line"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="7dp"
-                    android:background="@drawable/add_section_background"
-                    android:padding="3dp"
-                    android:paddingLeft="2sp"
-                    android:paddingRight="2sp"
+                    android:layout_width="36dp"
+                    android:layout_height="36dp"
+                    android:layout_marginTop="6dp"
+                    android:background="@drawable/bg_map_tool"
+                    android:elevation="3dp"
+                    android:padding="8dp"
+                    android:scaleType="fitCenter"
                     android:src="@drawable/new_line"
                     android:visibility="visible" />
 
                 <ImageButton
                     android:id="@+id/nodeUpdate"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="7dp"
+                    android:layout_width="36dp"
+                    android:layout_height="36dp"
+                    android:layout_marginTop="6dp"
                     android:background="@drawable/round_fab_bg"
-                    android:padding="5dp"
+                    android:elevation="3dp"
+                    android:padding="8dp"
+                    android:scaleType="fitCenter"
                     android:src="@drawable/ic_node_update"
                     app:tint="@color/white" />
 
@@ -188,20 +203,23 @@
 
             <ImageButton
                 android:id="@+id/SXSTToggleBtn"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
+                android:layout_width="36dp"
+                android:layout_height="36dp"
                 android:layout_marginTop="6dp"
                 android:background="@drawable/round_fab_bg"
+                android:elevation="3dp"
+                android:padding="8dp"
+                android:scaleType="fitCenter"
                 android:clipToOutline="true"
                 android:contentDescription="Tools"
-                android:padding="8dp"
-                android:scaleType="centerInside"
                 android:src="@drawable/edit"
                 android:visibility="visible"
                 app:tint="@color/white" />
 
             <LinearLayout
                 android:id="@+id/tools_container_SXST"
+                android:clipChildren="false"
+                android:clipToPadding="false"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="5dp"
@@ -211,35 +229,38 @@
 
                 <ImageButton
                     android:id="@+id/sxst_deleteBtn"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="7dp"
-                    android:background="@null"
-                    android:paddingLeft="2sp"
-                    android:paddingRight="2sp"
+                    android:layout_width="36dp"
+                    android:layout_height="36dp"
+                    android:layout_marginTop="6dp"
+                    android:background="@drawable/bg_map_tool"
+                    android:elevation="3dp"
+                    android:padding="8dp"
+                    android:scaleType="fitCenter"
                     android:src="@drawable/delete"
                     android:visibility="visible"
                     app:tint="@color/blue" />
 
                 <ImageButton
                     android:id="@+id/sxst_draw_line"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="7dp"
-                    android:background="@drawable/add_section_background"
-                    android:padding="3dp"
-                    android:paddingLeft="2sp"
-                    android:paddingRight="2sp"
+                    android:layout_width="36dp"
+                    android:layout_height="36dp"
+                    android:layout_marginTop="6dp"
+                    android:background="@drawable/bg_map_tool"
+                    android:elevation="3dp"
+                    android:padding="8dp"
+                    android:scaleType="fitCenter"
                     android:src="@drawable/new_line"
                     android:visibility="visible" />
 
                 <ImageButton
                     android:id="@+id/sxst_nodeUpdate"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="7dp"
+                    android:layout_width="36dp"
+                    android:layout_height="36dp"
+                    android:layout_marginTop="6dp"
                     android:background="@drawable/round_fab_bg"
-                    android:padding="5dp"
+                    android:elevation="3dp"
+                    android:padding="8dp"
+                    android:scaleType="fitCenter"
                     android:src="@drawable/ic_node_update"
                     app:tint="@color/white" />
 
@@ -247,68 +268,74 @@
 
             <ImageButton
                 android:id="@+id/locate_network"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="7dp"
-                android:background="@null"
-                android:paddingLeft="2sp"
-                android:paddingRight="2sp"
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:layout_marginTop="6dp"
+                android:background="@drawable/bg_map_tool"
+                android:elevation="3dp"
+                android:padding="8dp"
+                android:scaleType="fitCenter"
                 android:src="@drawable/location_markers"
                 app:tint="@color/blue" />
 
             <ImageButton
                 android:id="@+id/upTracing"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="7dp"
-                android:background="@null"
-                android:paddingLeft="2sp"
-                android:paddingRight="2sp"
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:layout_marginTop="6dp"
+                android:background="@drawable/bg_map_tool"
+                android:elevation="3dp"
+                android:padding="8dp"
+                android:scaleType="fitCenter"
                 android:src="@drawable/up_tracing"
                 app:tint="@color/blue" />
 
             <ImageButton
                 android:id="@+id/downTracing"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="7dp"
-                android:background="@null"
-                android:paddingLeft="2sp"
-                android:paddingRight="2sp"
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:layout_marginTop="6dp"
+                android:background="@drawable/bg_map_tool"
+                android:elevation="3dp"
+                android:padding="8dp"
+                android:scaleType="fitCenter"
                 android:src="@drawable/down_tracing"
                 app:tint="@color/blue" />
 
             <ImageButton
                 android:id="@+id/zoom_out"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="7dp"
-                android:background="@null"
-                android:paddingLeft="2sp"
-                android:paddingRight="2sp"
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:layout_marginTop="6dp"
+                android:background="@drawable/bg_map_tool"
+                android:elevation="3dp"
+                android:padding="8dp"
+                android:scaleType="fitCenter"
                 android:src="@drawable/minimum"
                 app:tint="@color/blue" />
 
             <ImageButton
                 android:id="@+id/zoom_in"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="7dp"
-                android:layout_marginBottom="7dp"
-                android:background="@null"
-                android:paddingLeft="2sp"
-                android:paddingRight="2sp"
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:layout_marginTop="6dp"
+                android:background="@drawable/bg_map_tool"
+                android:elevation="3dp"
+                android:padding="8dp"
+                android:scaleType="fitCenter"
                 android:src="@drawable/maximum"
                 app:tint="@color/blue" />
 
             <ImageButton
                 android:id="@+id/createSxstBtn"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="7dp"
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:layout_marginTop="6dp"
                 android:background="@drawable/round_fab_bg"
+                android:elevation="3dp"
+                android:padding="8dp"
+                android:scaleType="fitCenter"
                 android:contentDescription="Create SXST"
-                android:padding="6dp"
                 android:src="@drawable/ic_sxst"
                 android:visibility="gone"
                 app:tint="@color/white" />
@@ -316,12 +343,14 @@
             <!-- SLD: screenshot of the drawn network to edit and upload (Edit mode) -->
             <ImageButton
                 android:id="@+id/sldCaptureBtn"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="7dp"
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:layout_marginTop="6dp"
                 android:background="@drawable/round_fab_bg"
+                android:elevation="3dp"
+                android:padding="8dp"
+                android:scaleType="fitCenter"
                 android:contentDescription="SLD screenshot"
-                android:padding="7dp"
                 android:src="@drawable/ic_sld_camera"
                 android:visibility="gone"
                 app:tint="@color/white" />
@@ -396,11 +425,10 @@
                     android:layout_height="wrap_content"
                     android:background="@color/blue"
                     android:elevation="3dp"
-                    android:orientation="horizontal"
-                    android:weightSum="4.2">
+                    android:orientation="horizontal">
 
                     <TextView
-                        android:layout_width="match_parent"
+                        android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_marginStart="2dp"
                         android:layout_weight="1.12"
@@ -410,7 +438,7 @@
                         android:textStyle="bold" />
 
                     <TextView
-                        android:layout_width="match_parent"
+                        android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_marginStart="2dp"
                         android:layout_weight="1.2"
@@ -420,7 +448,7 @@
                         android:textStyle="bold" />
 
                     <TextView
-                        android:layout_width="match_parent"
+                        android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_marginStart="12dp"
                         android:layout_weight="1"
@@ -431,11 +459,10 @@
 
                     <ImageView
                         android:id="@+id/closeBtn"
-                        android:layout_width="match_parent"
+                        android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_gravity="center_vertical|end"
-                        android:layout_marginStart="100dp"
-                        android:layout_weight=".85"
+                        android:layout_weight="0"
                         android:contentDescription="Close"
                         android:src="@drawable/close"
                         android:tint="@color/white"

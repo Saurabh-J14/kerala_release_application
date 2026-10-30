@@ -31,10 +31,7 @@ import com.techlabs.apdcl.models.dashboard.DatabaseModel;
 import com.techlabs.apdcl.retrofit.ApiInterface;
 import com.techlabs.apdcl.retrofit.RetrofitClient;
 import com.techlabs.apdcl.view.activity.LoginActivity;
-import com.techlabs.apdcl.view.activity.NewConnection;
 import com.techlabs.apdcl.view.activity.Profile;
-import com.techlabs.apdcl.view.activity.SXSTListActivity;
-import com.techlabs.apdcl.view.activity.WorkMeasurementActivity;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -69,20 +66,7 @@ public class DashboardFragment extends Fragment {
         binding.shimmerView.startShimmer();
 
         MenuItem profileItem = binding.toolbar.getMenu().findItem(R.id.menu_profile);
-        MenuItem featuresItem = binding.toolbar.getMenu().findItem(R.id.menu_features);
-        MenuItem surveyItem = binding.toolbar.getMenu().findItem(R.id.menu_survey);
-        MenuItem sxstItem = binding.toolbar.getMenu().findItem(R.id.menu_sxst);
-        // Every menu item stays visible for all user types (defaults come from dashboard_menu.xml).
-        // Do not hide items by index here - getItem(index) previously hid "Features" by mistake.
-        // Edit-only gating for New Connection lives in DropDownActivity's nav_nsc menu.
-
-        if (featuresItem != null && featuresItem.getIcon() != null) {
-            featuresItem.getIcon().setTint(getResources().getColor(R.color.white));
-        }
-
-        if (surveyItem != null && surveyItem.getIcon() != null) {
-            surveyItem.getIcon().setTint(getResources().getColor(R.color.white));
-        }
+        // SXST, Work Measurement, Network and Survey are on the bottom bar in DropDownActivity.
 
         if (profileItem != null) {
             profileItem.setActionView(R.layout.profile);
@@ -102,61 +86,22 @@ public class DashboardFragment extends Fragment {
             Log.e("DashboardFragment", "menu_profile item NOT FOUND");
         }
 
-        if (sxstItem != null && sxstItem.getIcon() != null) {
-            sxstItem.getIcon().setTint(getResources().getColor(R.color.white));
+        // Keep the last cards above the activity's bottom bar, which overlaps this screen
+        View bottomNav = requireActivity().findViewById(R.id.bottomNav);
+        if (bottomNav != null) {
+            bottomNav.post(() -> {
+                if (binding != null) {
+                    binding.dashboardScroll.setPadding(binding.dashboardScroll.getPaddingLeft(), binding.dashboardScroll.getPaddingTop(),
+                            binding.dashboardScroll.getPaddingRight(), bottomNav.getHeight() + (int) (16 * getResources().getDisplayMetrics().density));
+                }
+            });
         }
 
         binding.swipeRefresh.setColorSchemeResources(R.color.blue, R.color.fuse_color);
         binding.toolbar.setOnMenuItemClickListener(item -> {
-            int id = item.getItemId();
-
-            if (item.getItemId() == R.id.menu_features) {
-                Fragment fragment = requireActivity()
-                        .getSupportFragmentManager()
-                        .findFragmentById(R.id.main);
-
-                if (fragment != null) {
-                    requireActivity()
-                            .getSupportFragmentManager()
-                            .beginTransaction()
-                            .hide(fragment)
-                            .commit();
-                }
-
-                requireActivity().findViewById(R.id.loadNetworkBtn)
-                        .setVisibility(View.VISIBLE);
-
-                return true;
-            }
-
-            if (id == R.id.menu_profile) {
+            if (item.getItemId() == R.id.menu_profile) {
                 if (isAdded() && getContext() != null) {
                     startActivity(new Intent(requireActivity(), Profile.class));
-                }
-                return true;
-            }
-
-            if (id == R.id.menu_survey) {
-                if (isAdded() && getContext() != null) {
-                    Intent intent = new Intent(requireContext(), NewConnection.class);
-                    intent.putExtra("Type", "NSC");
-                    prefManager.setEditMode("NSC");
-                    prefManager.setDatabaseSurvey(prefManager.getDatabaseSurvey());
-                    startActivity(intent);
-                }
-                return true;
-            }
-
-            if (id == R.id.menu_sxst) {
-                if (isAdded() && getContext() != null) {
-                    startActivity(new Intent(requireActivity(), SXSTListActivity.class));
-                }
-                return true;
-            }
-
-            if (id == R.id.menu_measurement) {
-                if (isAdded() && getContext() != null) {
-                    startActivity(new Intent(requireActivity(), WorkMeasurementActivity.class));
                 }
                 return true;
             }
@@ -193,10 +138,11 @@ public class DashboardFragment extends Fragment {
         call.enqueue(new Callback<ProjectModel>() {
             @Override
             public void onResponse(@NonNull Call<ProjectModel> call, @NonNull Response<ProjectModel> response) {
+                if (!isAdded() || binding == null || prefManager == null) return;
                 if (response.code() == 200) {
                     ProjectModel projectModel = response.body();
                     if (projectModel != null) {
-                        List<ProjectModel.ProjectName> projectList = projectModel.getProjectName();
+                        List<ProjectModel.ProjectName> projectList = projectModel.getProjectName() != null ? projectModel.getProjectName() : new ArrayList<>();
                         for (ProjectModel.ProjectName project : projectList) {
                             if ("Propose".equalsIgnoreCase(project.getServerType())) {
                                 prefManager.setDatabaseSurvey(project.getDatabase());
@@ -214,13 +160,25 @@ public class DashboardFragment extends Fragment {
                     startActivity(intent);
                     requireActivity().finish();
                 } else {
-                    Snackbar.make(binding.getRoot(), response.code() + " - " + getString(R.string.error_msg), Snackbar.LENGTH_LONG).show();
+                    // Show the screen again with Retry, otherwise the shimmer stays
+                    binding.shimmerView.stopShimmer();
+                    binding.shimmerView.setVisibility(View.GONE);
+                    binding.dashboardLayout.setVisibility(View.VISIBLE);
+                    Snackbar.make(binding.getRoot(), "Server error (" + response.code() + "). Please try again.", Snackbar.LENGTH_INDEFINITE)
+                            .setAnchorView(requireActivity().findViewById(R.id.bottomNav))
+                            .setAction("Retry", v -> getProject()).show();
                 }
             }
 
             @Override
             public void onFailure(@NonNull Call<ProjectModel> call, @NonNull Throwable t) {
-                Snackbar.make(binding.getRoot(), getString(R.string.error_msg), Snackbar.LENGTH_LONG).show();
+                if (!isAdded() || binding == null) return;
+                binding.shimmerView.stopShimmer();
+                binding.shimmerView.setVisibility(View.GONE);
+                binding.dashboardLayout.setVisibility(View.VISIBLE);
+                Snackbar.make(binding.getRoot(), getString(R.string.error_msg), Snackbar.LENGTH_INDEFINITE)
+                        .setAnchorView(requireActivity().findViewById(R.id.bottomNav))
+                        .setAction("Retry", v -> getProject()).show();
             }
         });
     }
@@ -281,7 +239,7 @@ public class DashboardFragment extends Fragment {
                 } else if (response.code() == 401) {
                     handleLogout();
                 } else {
-                    Snackbar.make(binding.getRoot(), response.message() + " - " + response.code(), Snackbar.LENGTH_LONG).setAction("Retry", new View.OnClickListener() {
+                    Snackbar.make(binding.getRoot(), "Server error (" + response.code() + "). Please try again.", Snackbar.LENGTH_LONG).setAnchorView(requireActivity().findViewById(R.id.bottomNav)).setAction("Retry", new View.OnClickListener() {
                         @Override
                         public void onClick(View view) {
                             getDashboardData();
@@ -301,7 +259,7 @@ public class DashboardFragment extends Fragment {
                 binding.shimmerView.stopShimmer();
                 binding.shimmerView.setVisibility(View.GONE);
 
-                Snackbar.make(binding.getRoot(), "Something went wrong. Try again.", Snackbar.LENGTH_LONG).setAction("Retry", new View.OnClickListener() {
+                Snackbar.make(binding.getRoot(), "Something went wrong. Try again.", Snackbar.LENGTH_LONG).setAnchorView(requireActivity().findViewById(R.id.bottomNav)).setAction("Retry", new View.OnClickListener() {
                     @Override
                     public void onClick(View view) {
                         getDashboardData();

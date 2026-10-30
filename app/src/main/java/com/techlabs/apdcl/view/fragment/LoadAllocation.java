@@ -248,10 +248,11 @@ public class LoadAllocation extends BottomSheetDialogFragment {
             @SuppressLint("SetTextI18n")
             @Override
             public void onResponse(@NonNull Call<AnalysisInformationModel> call, @NonNull Response<AnalysisInformationModel> response) {
+                if (!isAdded() || binding == null) return;
                 if (response.code() == 200) {
                     AnalysisInformationModel analysisInformationModel = response.body();
 
-                    assert analysisInformationModel != null;
+                    if (analysisInformationModel == null || analysisInformationModel.getOutput() == null) return;
                     if (analysisInformationModel.getOutput().getA() != null) {
                         binding.dSA.setText(analysisInformationModel.getOutput().getA());
                     }
@@ -288,6 +289,7 @@ public class LoadAllocation extends BottomSheetDialogFragment {
 
             @Override
             public void onFailure(@NonNull Call<AnalysisInformationModel> call, @NonNull Throwable t) {
+                if (!isAdded() || binding == null) return;
                 @SuppressLint("InflateParams") View layout = LayoutInflater.from(getActivity()).inflate(R.layout.toast_layout, null);
                 TextView Ok = layout.findViewById(R.id.okBtn);
                 @SuppressLint({"MissingInflatedId", "LocalSuppress"}) TextView header = layout.findViewById(R.id.headerTv);
@@ -322,6 +324,7 @@ public class LoadAllocation extends BottomSheetDialogFragment {
                 @SuppressLint("SetTextI18n")
                 @Override
                 public void onResponse(@NonNull Call<ResponseBody> call, @NonNull Response<ResponseBody> response) {
+                    if (!isAdded() || binding == null) return;
                     if (response.code() == 200 && response.body() != null) {
                         SelectedFeedersModel selectedFeedersModel;
                         try {
@@ -350,25 +353,6 @@ public class LoadAllocation extends BottomSheetDialogFragment {
 
                         networksList.clear();
                         metersList.clear();
-                        /*if (selectedFeedersModel.getResult() != null) {
-                            List<SelectedFeedersModel.NetworkId> networkIdList = selectedFeedersModel.getResult().getNetworkId();
-                            if (networkIdList != null && !networkIdList.isEmpty()) {
-                                for (SelectedFeedersModel.NetworkId network : networkIdList) {
-                                    if (network.getNetworkId() != null) {
-                                        networksList.add(network.getNetworkId());
-                                    }
-                                }
-                            }
-                            List<SelectedFeedersModel.MeterDeviceNumber> meterList = selectedFeedersModel.getResult().getMeterDeviceNumber();
-                            if (meterList != null && !meterList.isEmpty()) {
-                                for (SelectedFeedersModel.MeterDeviceNumber meter : meterList) {
-                                    if (meter.getMeterDeviceNumber() != null) {
-                                        metersList.add(String.valueOf(meter.getMeterDeviceNumber()));
-
-                                    }
-                                }
-                            }
-                        }*/
                         if (selectedFeedersModel.getResult() != null) {
                             List<String> group3List = new ArrayList<>();
                             List<String> group2List = new ArrayList<>();
@@ -596,6 +580,7 @@ public class LoadAllocation extends BottomSheetDialogFragment {
 
                 @Override
                 public void onFailure(@NonNull Call<ResponseBody> call, @NonNull Throwable t) {
+                    if (!isAdded() || binding == null) return;
                     @SuppressLint("InflateParams")
                     View layout = LayoutInflater.from(getActivity()).inflate(R.layout.toast_layout, null);
                     TextView Ok = layout.findViewById(R.id.okBtn);

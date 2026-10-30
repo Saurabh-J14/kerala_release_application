@@ -162,6 +162,7 @@ public class ReclosureDialog extends Dialog {
                 @Override
                 public void onClick(View view) {
                     if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(getContext())) {
+                        dialog.dismiss();
                         getSwitchInfo();
                     }
                 }
@@ -224,6 +225,7 @@ public class ReclosureDialog extends Dialog {
                         @Override
                         public void onClick(View view) {
                             if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(getContext())) {
+                                dialog.dismiss();
                                 if (!requestObject.toString().contains("{}")) {
                                     getCableInfo();
                                 }
@@ -254,6 +256,7 @@ public class ReclosureDialog extends Dialog {
                         @Override
                         public void onClick(View view) {
                             if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(getContext())) {
+                                dialog.dismiss();
                                 getOverheadInfo();
                             }
                         }
@@ -283,6 +286,7 @@ public class ReclosureDialog extends Dialog {
                         @Override
                         public void onClick(View view) {
                             if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(getContext())) {
+                                dialog.dismiss();
                                 getUnBalanceInfo();
                             }
                         }
@@ -1210,8 +1214,9 @@ public class ReclosureDialog extends Dialog {
         } else {
             id = binding.tyeTv.getText().toString().trim();
             ArrayAdapter<?> idAdapter = (ArrayAdapter<?>) binding.tyeTv.getAdapter();
-            boolean isValidId = false;
-            for (int i = 0; i < idAdapter.getCount(); i++) {
+            // No list when the equipment call failed, the current equipment ID is kept
+            boolean isValidId = idAdapter == null;
+            for (int i = 0; idAdapter != null && i < idAdapter.getCount(); i++) {
                 if (id.equals(idAdapter.getItem(i).toString())) {
                     isValidId = true;
                     break;

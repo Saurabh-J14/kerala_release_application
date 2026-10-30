@@ -1,41 +1,24 @@
 <resources>
     <string name="app_name">UtilityNet App</string>
-    <string name="open">Open</string>
     <string name="close">Close</string>
-    <string name="analysis_fragment">Analysis fragment</string>
-    <string name="profile_fragment">Profile fragment</string>
-    <string name="retry">Retry</string>
     <string name="cancel">Cancel</string>
     <string name="error">Error!</string>
     <string name="success">Success</string>
     <string name="delete">Delete</string>
-    <string name="finalize">Finalize</string>
     <string name="do_you_want_augmentation">Do you want Augmentation!</string>
     <string name="yes">Augmentation</string>
     <string name="no">Finalize</string>
     <string name="error_msg">There is a technical issue. Please try again later.</string>
     <string name="need_to_access">We need to access</string>
     <string name="get_started">Let\'s Get Started</string>
-    <string name="sms">SMS</string>
-    <string name="sms_msg">To safely verify your phone number</string>
     <string name="location">Location</string>
     <string name="location_msg">To provide exclusive offers to you</string>
-    <string name="contacts">CONTACTS</string>
-    <string name="contacts_msg">To improve your app experience</string>
     <string name="storage">STORAGE</string>
     <string name="storage_msg">To easily and seamlessly access files</string>
-    <string name="get_account">GET ACCOUNT</string>
-    <string name="get_account_msg">To safely verify your email id.</string>
-    <string name="camera">CAMERA</string>
-    <string name="camera_msg">To easily and seamlessly capture images</string>
-    <string name="username">Username</string>
-    <string name="password">Password</string>
     <string name="sign_in">Sign in</string>
     <string name="t_labs_net">UtilityNet <font color="#183883">Analysis</font></string>
     <string name="tl_labs_net">UtilityNet Analysis</string>
-    <string name="analysis">Analysis</string>
     <string name="a_network_analysis_android_app_using_cyme">A Network Analysis Android App</string>
-    <string name="network">Network</string>
     <string name="load_network">Load Network</string>
     <string name="section">Section ID</string>
     <string name="circuit_breaker">Circuit Breaker</string>
@@ -73,12 +56,8 @@
     <string name="total">Total</string>
     <string name="shunt_capacitor">Shunt Capacitor</string>
     <string name="fixed">Fixed</string>
-    <string name="rated_voltage">Rated Voltage</string>
-    <string name="interrupting_rating">Interrupting Rating</string>
     <string name="configuration">Configuration</string>
     <string name="yg">YG</string>
-    <string name="rated_power">Rated Power</string>
-    <string name="losses">Losses</string>
     <string name="switched">Switch</string>
     <string name="spot_load">Spot Load</string>
     <string name="settings">Settings</string>
@@ -116,12 +95,9 @@
     <string name="length">Length</string>
     <string name="setting_configuration">Setting Configuration</string>
     <string name="work_task">Work &amp; Task</string>
-    <string name="work_details_and_tasks">Work Details &amp; Tasks</string>
     <string name="select_task">Select Task</string>
     <string name="add_new_task">Add new task</string>
-    <string name="replace_existing_task">Replace existing task</string>
     <string name="work_id">Application ID</string>
-    <string name="action_mode">Action Mode</string>
     <string name="task_label">Task</string>
     <string name="enter_task_name">Enter task name</string>
     <string name="task_update_structure">Structure</string>
@@ -129,9 +105,7 @@
     <string name="task_update_labour">Labour</string>
     <string name="task_usage_count">Show(%1$d)</string>
     <string name="cable_id">Cable ID</string>
-    <string name="nb_cables_phase">Nb Cables/Phase</string>
     <string name="operating_condition">Operating Condition</string>
-    <string name="cond_temperature">Cond. Temperature</string>
     <string name="overview">Overview</string>
     <string name="cable_type">Cable Type</string>
     <string name="conductor_material">Conductor Material</string>
@@ -148,8 +122,6 @@
     <string name="y_abc">Y[ABC] :-</string>
     <string name="distribution_transformer">Two Winding Transformer</string>
     <string name="transformer">Transformer</string>
-    <string name="nodes">Nodes</string>
-    <string name="fuse_atfrom_node">Fuse AtFromNode</string>
     <string name="two_winding_transformer_at_to_node">Two-Winding Transformer-At To Node</string>
     <string name="general_settings">General Settings</string>
     <string name="primary">Primary</string>
@@ -171,7 +143,6 @@
     <string name="amacity">Ampacity</string>
     <string name="hint_search_mess">Search here</string>
     <string name="tree_node">Tree Node</string>
-    <string name="load_flow_analysis">Load Flow Analysis</string>
 
     <string-array name="defaults">
         <item>Default</item>
@@ -184,39 +155,21 @@
         <item>kW &amp; kVAr</item>
     </string-array>
 
-    <string-array name="feeder">
-        <item>Feeder</item>
-    </string-array>
 
     <string name="convergence_parameters">Convergence Parameters</string>
-    <string name="limit_categories">Limit Categories</string>
-    <string name="equipment_ratings">Equipment Ratings</string>
-    <string name="protective_device_ratings">Protective Device Ratings</string>
 
-    <string name="parameter">Parameters</string>
     <string name="networks">Network</string>
-    <string name="controls">Controls</string>
-    <string name="loading_limits">Loading Limits</string>
     <string name="transformertapmode">Transformer Tap Operation</string>
-    <string name="load_flow">Load Flow</string>
     <string name="ok">Ok</string>
-    <string name="save">Save</string>
     <string name="run">Run</string>
-    <string name="reports">Reports</string>
-    <string name="input_data">Input Data</string>
-    <string name="complete_report">Complete Report</string>
     <string name="regular_tab_operation">Regulator Tab Operation</string>
     <string name="iterations">Iterations</string>
     <string name="simulation_conditions">Simulation conditions</string>
-    <string name="networkid">Network ID</string>
-    <string name="more">More</string>
     <string name="section_properties">Section Properties</string>
     <string name="new_connection">New Connection</string>
     <string name="logout">Logout</string>
-    <string name="expand">Expand All</string>
     <string name="breaker_type">Breaker Type</string>
     <string name="rated_current">Rated Current</string>
-    <string name="userdefined">UserDefined</string>
     <string name="meter_id">Meter ID</string>
     <string name="nominal_rating">Nominal Rating</string>
     <string name="ampacity">Ampacity</string>
@@ -233,16 +186,9 @@
     <string name="of_conductor_length">% of Conductor Length</string>
     <string name="fault_type">Fault Type</string>
     <string name="types">Type :</string>
-    <string name="add_section">Add Section</string>
-    <string name="add_device">Add Device</string>
     <string name="meters">Meters</string>
-    <string name="A">A</string>
-    <string name="zero">0</string>
     <string name="customer_load">Customer Load</string>
     <string name="Load_model">Load Model</string>
-    <string name="customers_number">Customer Number</string>
-    <string name="Zero">0\n</string>
-    <string name="Connected">Connected</string>
     <string name="customer_number">Customer Number</string>
     <string name="cust_type">Cust. Type</string>
     <string name="Locked">Locked</string>
@@ -256,31 +202,19 @@
     <string name="Kwh">Kwh</string>
     <string name="Cust">Cust.#</string>
     <string name="source">Source</string>
-    <string name="Networks">NETWORK</string>
-    <string name="sources">Source Type</string>
     <string name="source_node">Source Node</string>
     <string name="Name">Name</string>
     <string name="network_type">Network Type</string>
-    <string name="proximitys">Proximity:</string>
-    <string name="Network_grouping">Network Grouping:</string>
     <string name="area">Area</string>
-    <string name="voltage_level">Voltage Level:</string>
-    <string name="region">Region:</string>
-    <string name="travling_time">Traveling time hh:mm</string>
     <string name="network_grouping">Network Grouping</string>
     <string name="regions">Region</string>
-    <string name="source_type">Source Type</string>
     <string name="zones">Zone</string>
-    <string name="coordinates">X Coordinates</string>
-    <string name="latitude">Latitude</string>
-    <string name="longitude">Longitude</string>
     <string name="y_coordinates">Y coordinates</string>
     <string name="voltage_levels">Voltage Level</string>
     <string name="xcoordinates">X coordinates</string>
     <string name="latitudes">Latitude</string>
     <string name="longitudes">Longitude</string>
     <string name="source_network">Source Network</string>
-    <string name="proximity">Proximity</string>
     <string name="device_number">Device Number :-</string>
     <string name="short_circuit_box">Short-Circuit Box</string>
     <string name="lll">LLL</string>
@@ -289,18 +223,14 @@
     <string name="lg">LG</string>
     <string name="lg_min">LG min</string>
     <string name="two_winding_transformer">Two-Winding Transformer</string>
-    <string name="load_flow_box">Load Flow Box</string>
     <string name="equipment_id">Equipment Id :-</string>
     <string name="v_base">V base :</string>
     <string name="kvll">KvLL :</string>
     <string name="kvln">KvLN :</string>
     <string name="i_a">i(A) :</string>
-    <string name="kv_a">KVA :</string>
     <string name="kw">KW :</string>
     <string name="kvar">KvAr :</string>
-    <string name="collapse_all">Collapse All</string>
     <string name="application_id">Application ID</string>
-    <string name="dt">DT</string>
     <string name="openstreet_map">OpenStreet Map</string>
     <string name="no_map">No Map</string>
     <string name="google_map">Road Map</string>
@@ -338,9 +268,6 @@
         <item>Shunt Capacitor kVar(Controlled)</item>
     </string-array>
 
-    <string name="maharashtra_state_electricity_distribution_co_ltd">Maharashtra State Electricity Distribution Co. Ltd.</string>
-    <string name="search_here">Search here</string>
-    <string name="selected_network">Selected Network</string>
 
     <string name="overhaad">OverHaad</string>
     <string name="view_equipment">View Equipment</string>
@@ -399,7 +326,6 @@
     <string name="voltage">Voltage</string>
     <string name="tolerance">Tolerance</string>
     <string name="_0_01_v">0.01 %v</string>
-    <string name="_60">60</string>
     <string name="ambient_temperature">Ambient Temperature</string>
     <string name="_6_25">6 : 25</string>
     <string name="time">Time</string>
@@ -415,12 +341,6 @@
     <string name="service_cable_length">Service Cable Length :</string>
     <string name="sanc_category">Sanc Category :</string>
     <string name="select_the_feeder">Select the feeder</string>
-    <string name="default_color">Default Color</string>
-    <string name="layer_color">Layer Color</string>
-    <string name="phase_color">Phase Color</string>
-    <string name="system_color">System Voltage</string>
-    <string name="cols"> <font color="#183883" /></string>
-    <string name="hello_blank_fragment">Hello blank fragment</string>
     <string name="undefined">UNDEFINED</string>
     <string name="database_name">Database Name</string>
     <string name="database">Database</string>
@@ -439,8 +359,6 @@
     <string name="afters">After</string>
     <string name="feasibility_analysis">Feasibility</string>
     <string name="load_flow_result">Load Flow Result</string>
-    <string name="recloser">Recloser</string>
-    <string name="search">Search</string>
 
     <string name="contact_info">Contact Info</string>
 
@@ -453,9 +371,7 @@
         <item>COMMERCIAL</item>
     </string-array>
 
-    <string name="utilitynet_app">
-    <font color="#d1261e">UtilityNet</font> <font color="#183883">App</font>
-</string>
+    <string name="utilitynet_app"><font color="#d1261e">UtilityNet</font> <font color="#183883">App</font></string>
 
     <string name="no_internet_connection">No internet connection. Please try again later.</string>
     <string name="api_key">AIzaSyA9SW4RjNiewL-mH0vRJSGpqqmF0pIWeus</string>

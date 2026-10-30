@@ -108,6 +108,7 @@ public class SpotLoadDialog extends Dialog {
                 @Override
                 public void onClick(View view) {
                     if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(getContext())) {
+                        dialog.dismiss();
                         getSpotLoadInfo();
                     }
                 }
@@ -151,7 +152,7 @@ public class SpotLoadDialog extends Dialog {
                     if (!requestObject.toString().contains("{}")) {
                         getCableInfo();
                     } else {
-                        Toast.makeText(mainContext, "No Data", Toast.LENGTH_SHORT).show();
+                        ResponseDataUtils.showSnackbar(binding != null ? binding.getRoot() : null, mainContext, "No Data");
                     }
                 } else {
                     final Dialog dialog = new Dialog(getContext());
@@ -165,10 +166,11 @@ public class SpotLoadDialog extends Dialog {
                         @Override
                         public void onClick(View view) {
                             if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(getContext())) {
+                                dialog.dismiss();
                                 if (!requestObject.toString().contains("{}")) {
                                     getCableInfo();
                                 } else {
-                                    Toast.makeText(mainContext, "No Data", Toast.LENGTH_SHORT).show();
+                                    ResponseDataUtils.showSnackbar(binding != null ? binding.getRoot() : null, mainContext, "No Data");
                                 }
                             }
                         }
@@ -187,7 +189,7 @@ public class SpotLoadDialog extends Dialog {
                     if (!requestObject.toString().contains("{}")) {
                         getOverheadInfo();
                     } else {
-                        Toast.makeText(mainContext, "No Data", Toast.LENGTH_SHORT).show();
+                        ResponseDataUtils.showSnackbar(binding != null ? binding.getRoot() : null, mainContext, "No Data");
                     }
                 } else {
                     final Dialog dialog = new Dialog(getContext());
@@ -201,10 +203,11 @@ public class SpotLoadDialog extends Dialog {
                         @Override
                         public void onClick(View view) {
                             if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(getContext())) {
+                                dialog.dismiss();
                                 if (!requestObject.toString().contains("{}")) {
                                     getOverheadInfo();
                                 } else {
-                                    Toast.makeText(mainContext, "No Data", Toast.LENGTH_SHORT).show();
+                                    ResponseDataUtils.showSnackbar(binding != null ? binding.getRoot() : null, mainContext, "No Data");
                                 }
                             }
                         }
@@ -233,6 +236,7 @@ public class SpotLoadDialog extends Dialog {
                         @Override
                         public void onClick(View view) {
                             if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(getContext())) {
+                                dialog.dismiss();
                                 getUnBalanceInfo();
                             }
                         }
@@ -494,9 +498,6 @@ public class SpotLoadDialog extends Dialog {
                                         binding.spConnectedCapacityTv.setText(String.format("%.2f", Float.parseFloat(spotLoad.getOutput().get(0).getCustomerData().get(0).getConnectedKVA().get7().toString())) + " " + "kVA");
                                     }
 
-                                    /*if (spotLoad.getOutput().get(0).getCustomerData().get(0).getCustomerCount().get7() != null) {
-                                        binding.spCustomersTv.setText(spotLoad.getOutput().get(0).getCustomerData().get(0).getCustomerCount().get7().toString());
-                                    }*/
                                     if (spotLoad.getOutput().get(0).getCustomerData() != null) {
                                         String numberOfCustomer = spotLoad.getOutput().get(0).getNumberOfCustomer();
                                         double totalCount = 0.0d;
@@ -754,35 +755,6 @@ public class SpotLoadDialog extends Dialog {
                                     binding.insulationTypeTv.setText(cable.getOutput().getInsulationType());
                                 } else {binding.insulationTypeTv.setText("None");}
 
-                                   /* if (cable.getOutput().getFROMNodeId() != null && !cable.getOutput().getFROMNodeId().equals("null")) {
-                                        FromIdTv.setText(cable.getOutput().getFROMNodeId());
-                                    }
-
-                                    if (cable.getOutput().getFROMNodeIdX() != null && !cable.getOutput().getFROMNodeIdX().equals("null")) {
-                                        FromXTv.setText(cable.getOutput().getFROMNodeIdX().toString());
-                                    }
-
-                                    if (cable.getOutput().getFROMNodeIdY() != null && !cable.getOutput().getFROMNodeIdY().equals("null")) {
-                                        FromYTv.setText(cable.getOutput().getFROMNodeIdY().toString());
-                                    }
-
-                                    if (cable.getOutput().getTONodeId() != null && !cable.getOutput().getTONodeId().equals("null")) {
-                                        ToIdTv.setText(cable.getOutput().getTONodeId());
-                                    }
-
-                                    if (cable.getOutput().getTONodeIdX() != null && !cable.getOutput().getTONodeIdX().equals("null")) {
-                                        ToXTv.setText(cable.getOutput().getTONodeIdX().toString());
-                                    }
-
-                                    if (cable.getOutput().getTONodeIdY() != null && !cable.getOutput().getTONodeIdY().equals("null")) {
-                                        ToYTv.setText(cable.getOutput().getTONodeIdY().toString());
-                                    }
-
-                                    if (cable.getOutput().getToNodeId() != null || cable.getOutput().getFromNodeId() != null) {
-                                        xyChk.setChecked(true);
-                                    } else {
-                                        xyChk.setChecked(false);
-                                    }*/
 
                             }
                         }
@@ -951,35 +923,6 @@ public class SpotLoadDialog extends Dialog {
                                 binding.zeroSequenceSecondTv.setText(overhead.getOutput().getZeroSequenceReactance().toString() + " " + "G + jBµS/km");
                             }
 
-                                /*if (!overhead.getOutput().getFromNodeId().isEmpty() && !overhead.getOutput().getFromNodeId().equals("null") && overhead.getOutput().getFromNodeId() != null) {
-                                    FromIdTv.setText(overhead.getOutput().getFromNodeId());
-                                }
-
-                                if (overhead.getOutput().getFromNodeX() != null) {
-                                    FromXTv.setText(overhead.getOutput().getFromNodeX().toString());
-                                }
-
-                                if (overhead.getOutput().getFromNodeY() != null) {
-                                    FromYTv.setText(overhead.getOutput().getFromNodeY().toString());
-                                }
-
-                                if (!overhead.getOutput().getToNodeId().isEmpty() && !overhead.getOutput().getToNodeId().equals("null") && overhead.getOutput().getToNodeId() != null) {
-                                    ToIdTv.setText(overhead.getOutput().getToNodeId());
-                                }
-
-                                if (overhead.getOutput().getToNodeX() != null) {
-                                    ToXTv.setText(overhead.getOutput().getToNodeX().toString());
-                                }
-
-                                if (overhead.getOutput().getToNodeY() != null) {
-                                    ToYTv.setText(overhead.getOutput().getToNodeY().toString());
-                                }
-
-                                if (!overhead.getOutput().getFromNodeId().equals("null") || !overhead.getOutput().getFromNodeId().equals("null")) {
-                                    xyChk.setChecked(true);
-                                } else {
-                                    xyChk.setChecked(false);
-                                }*/
                         }
                     } catch (Exception e) {
                         e.printStackTrace();

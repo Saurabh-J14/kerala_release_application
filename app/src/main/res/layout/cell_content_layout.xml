@@ -27,9 +27,6 @@
                 android:id="@+id/codeSymbol"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_below="@+id/colorLayout"
-                android:layout_alignParentStart="true"
-                android:layout_alignParentLeft="true"
                 android:layout_weight="1.650"
                 android:gravity=""
                 android:src="@drawable/transformer" />
@@ -153,7 +150,6 @@
             android:id="@+id/node_layout"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_below="@+id/equipment_layout"
             android:layout_marginTop="5dp"
             android:orientation="horizontal"
             android:paddingLeft="2dp"
@@ -165,8 +161,6 @@
                 android:id="@+id/nodeImg"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_alignParentStart="true"
-                android:layout_alignParentLeft="true"
                 android:layout_gravity="center"
                 android:layout_marginLeft="4dp"
                 android:layout_marginRight="4dp"
@@ -211,8 +205,6 @@
                     android:layout_height="1dp"
                     android:layout_marginTop="5dp"
                     android:layout_marginBottom="5dp"
-                    android:layout_toEndOf="@+id/title_from_to_dots"
-                    android:layout_toRightOf="@+id/title_from_to_dots"
                     android:src="@color/contentDividerLine" />
 
                 <LinearLayout

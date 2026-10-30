@@ -1,5 +1,7 @@
 package com.techlabs.apdcl.adapters;
 
+
+import com.techlabs.apdcl.Utils.ResponseDataUtils;
 import android.content.Context;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -9,7 +11,6 @@ import android.widget.CheckBox;
 import android.widget.Filter;
 import android.widget.Filterable;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 
@@ -86,7 +87,7 @@ public class CustomAdapter extends ArrayAdapter<String> implements Filterable {
                     if (!selectedItems.contains(item)) {
                         if (currentDialogSelection >= 2) {
                             checkBox.setChecked(false);
-                            Toast.makeText(context, "You can only select 2 feeders in dialog", Toast.LENGTH_SHORT).show();
+                            ResponseDataUtils.showSnackbar(null, context, "You can only select 2 feeders in dialog");
                             return;
                         }
                         currentDialogSelection++;
@@ -102,7 +103,7 @@ public class CustomAdapter extends ArrayAdapter<String> implements Filterable {
                 if (isChecked) {
                     if (selectedItems.size() >= 3) {
                         checkBox.setChecked(false);
-                        Toast.makeText(context, "You can only select 3 feeders", Toast.LENGTH_SHORT).show();
+                        ResponseDataUtils.showSnackbar(null, context, "You can only select 3 feeders");
                         return;
                     }
                     selectedItems.add(item);

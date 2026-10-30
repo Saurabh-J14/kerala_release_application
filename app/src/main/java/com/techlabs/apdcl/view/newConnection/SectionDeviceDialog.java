@@ -954,10 +954,10 @@ public class SectionDeviceDialog extends Dialog {
             @SuppressLint("SetTextI18n")
             @Override
             public void onResponse(@NonNull Call<PhaseStatus> call, @NonNull Response<PhaseStatus> response) {
+                if (binding == null) return;
                 if (response.code() == 200) {
                     PhaseStatus phaseStatus = response.body();
-                    assert phaseStatus != null;
-                    if (phaseStatus.getPhase() != null) {
+                    if (phaseStatus != null && phaseStatus.getPhase() != null) {
                         switch (phaseStatus.getPhase()) {
                             case "1":
                                 binding.phaseA.setChecked(true);
@@ -1024,6 +1024,7 @@ public class SectionDeviceDialog extends Dialog {
 
             @Override
             public void onFailure(@NonNull Call<PhaseStatus> call, @NonNull Throwable t) {
+                if (binding == null) return;
                 @SuppressLint("InflateParams")
                 View layout = LayoutInflater.from(mainContext).inflate(R.layout.toast_layout, null);
                 TextView Ok = layout.findViewById(R.id.okBtn);
@@ -1400,6 +1401,11 @@ public class SectionDeviceDialog extends Dialog {
                         getSectionDeviceData();
                     }
                 } catch (Exception e) {
+                    // A wrong number left the object half filled and every next OK was refused, so start it again
+                    if (!devicesArrays.contains(busObject)) {
+                        for (String key : new ArrayList<>(busObject.keySet())) busObject.remove(key);
+                    }
+                    if (binding != null) Snackbar.make(binding.getRoot(), "Enter a valid number", Snackbar.LENGTH_LONG).show();
                     Log.d("Exception", String.valueOf(e.getLocalizedMessage()));
                 }
             } else {
@@ -1482,6 +1488,11 @@ public class SectionDeviceDialog extends Dialog {
                         getSectionDeviceData();
                     }
                 } catch (Exception e) {
+                    // A wrong number left the object half filled and every next OK was refused, so start it again
+                    if (!devicesArrays.contains(photovoltaicObject)) {
+                        for (String key : new ArrayList<>(photovoltaicObject.keySet())) photovoltaicObject.remove(key);
+                    }
+                    if (binding != null) Snackbar.make(binding.getRoot(), "Enter a valid number", Snackbar.LENGTH_LONG).show();
                     Log.d("Exception", String.valueOf(e.getLocalizedMessage()));
                 }
             } else {
@@ -1524,6 +1535,10 @@ public class SectionDeviceDialog extends Dialog {
                         getSectionDeviceData();
                     }
                 } catch (Exception e) {
+                    if (!devicesArrays.contains(batteryObject)) {
+                        for (String key : new ArrayList<>(batteryObject.keySet())) batteryObject.remove(key);
+                    }
+                    if (binding != null) Snackbar.make(binding.getRoot(), "Enter a valid number", Snackbar.LENGTH_LONG).show();
                     Log.d("Exception", String.valueOf(e.getLocalizedMessage()));
                 }
             } else {
@@ -1566,6 +1581,11 @@ public class SectionDeviceDialog extends Dialog {
                         getSectionDeviceData();
                     }
                 } catch (Exception e) {
+                    // A wrong number left the object half filled and every next OK was refused, so start it again
+                    if (!devicesArrays.contains(windObject)) {
+                        for (String key : new ArrayList<>(windObject.keySet())) windObject.remove(key);
+                    }
+                    if (binding != null) Snackbar.make(binding.getRoot(), "Enter a valid number", Snackbar.LENGTH_LONG).show();
                     Log.d("Exception", String.valueOf(e.getLocalizedMessage()));
                 }
             } else {
@@ -1607,6 +1627,10 @@ public class SectionDeviceDialog extends Dialog {
                         getSectionDeviceData();
                     }
                 } catch (Exception e) {
+                    if (!devicesArrays.contains(reactorObject)) {
+                        for (String key : new ArrayList<>(reactorObject.keySet())) reactorObject.remove(key);
+                    }
+                    if (binding != null) Snackbar.make(binding.getRoot(), "Enter a valid number", Snackbar.LENGTH_LONG).show();
                     Log.d("Exception", String.valueOf(e.getLocalizedMessage()));
                 }
             } else {
@@ -1661,6 +1685,7 @@ public class SectionDeviceDialog extends Dialog {
 
     private void getBreakerData() {
         Args.getBreakerParameter().observe((LifecycleOwner) mainContext, bundle -> {
+            if (binding == null) return;
             if (bundle != null && bundle.getString("DeviceNumber") != null && bundle.getString("DeviceType") != null && bundle.getString("Location") != null && bundle.getString("Status") != null && bundle.getString("EquipmentId") != null && breakerObject.isEmpty()) {
                 try {
                     if (!sectionData.isEmpty()) {
@@ -1701,6 +1726,7 @@ public class SectionDeviceDialog extends Dialog {
 
     private void getCapacitorData() {
         Args.getCapacitorParameter().observe((LifecycleOwner) mainContext, bundle -> {
+            if (binding == null) return;
             if (bundle != null && bundle.getString("DeviceNumber") != null && bundle.getString("DeviceType") != null && bundle.getString("Location") != null && bundle.getString("Status") != null && bundle.getString("EquipmentId") != null && capacitorObject.isEmpty()) {
                 try {
                     if (!sectionData.isEmpty()) {

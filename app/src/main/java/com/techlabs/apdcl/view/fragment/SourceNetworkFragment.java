@@ -176,7 +176,7 @@ public class SourceNetworkFragment extends Fragment {
             public void onResponse(@NonNull Call<DashboardModel> call, @NonNull Response<DashboardModel> response) {
                 if (response.code() == 200){
                     DashboardModel source = response.body();
-                    assert source != null;
+                    if (source == null || source.getOutput() == null) return;
                     if (source.getOutput().getNetworkId() != null && !source.getOutput().getNetworkId().isBlank()){
                         binding.networkName.setText(source.getOutput().getNetworkId());
                     }else {

@@ -373,7 +373,6 @@
                         style="@style/tag_spinner_style"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_centerVertical="true"
                         android:layout_weight="0.83"
                         android:gravity="center_vertical"
                         android:padding="2sp"

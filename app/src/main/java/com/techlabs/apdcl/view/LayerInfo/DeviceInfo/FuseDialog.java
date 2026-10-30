@@ -63,10 +63,6 @@ public class FuseDialog extends Dialog {
 
     private final boolean readOnly;
 
-    public FuseDialog(@NonNull Context context, String networkId, String voltage, String deviceNumber, String deviceType) {
-        this(context, networkId, voltage, deviceNumber, deviceType, false);
-    }
-
     public FuseDialog(@NonNull Context context, String networkId, String voltage, String deviceNumber, String deviceType, boolean readOnly) {
         super(context);
         this.mainContext = context;
@@ -168,6 +164,7 @@ public class FuseDialog extends Dialog {
                 @Override
                 public void onClick(View view) {
                     if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(getContext())) {
+                        dialog.dismiss();
                         getFuseInfo();
                         if ("NSC".equalsIgnoreCase(prefManager.getEditMode()) || prefManager.getEditMode().equalsIgnoreCase("SXST")||prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
                             getEquipment(voltage);
@@ -232,6 +229,7 @@ public class FuseDialog extends Dialog {
                         @Override
                         public void onClick(View view) {
                             if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(getContext())) {
+                                dialog.dismiss();
                                 getCableInfo();
                             }
                         }
@@ -261,6 +259,7 @@ public class FuseDialog extends Dialog {
                         @Override
                         public void onClick(View view) {
                             if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(getContext())) {
+                                dialog.dismiss();
                                 getOverheadInfo();
                             }
                         }
@@ -291,6 +290,7 @@ public class FuseDialog extends Dialog {
                         @Override
                         public void onClick(View view) {
                             if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(getContext())) {
+                                dialog.dismiss();
                                 getUnBalanceInfo();
                             }
                         }
@@ -1110,15 +1110,6 @@ public class FuseDialog extends Dialog {
                                 binding.unnumberTv.setText(unbalanced.getOutput().getDeviceNumber());
                             }
 
-                            /*ArrayAdapter<String> statusAdapter = new ArrayAdapter<>(mainContext, R.layout.custom_spinner, statusList);
-                            statusAdapter.setDropDownViewResource(R.layout.custom_spinner);
-                            binding.unstatusTv.setAdapter(statusAdapter);
-                            if (unbalanced.getOutput().getStatus() != null) {
-                                String status = unbalanced.getOutput().getStatus() == 0 ? "Connected" : "Disconnected";
-                                binding.unstatusTv.setText(status, false);
-                            } else {
-                                binding.unstatusTv.setText("Connected", false);
-                            }*/
 
                             if (!unbalanced.getOutput().getLength().toString().isEmpty() && !unbalanced.getOutput().getLength().toString().equals("null") && unbalanced.getOutput().getLength() != null) {
                                 binding.unlengthTv.setText(unbalanced.getOutput().getLength().toString() + " " + "m");
@@ -1358,8 +1349,8 @@ public class FuseDialog extends Dialog {
         } else {
             id = binding.tyeTv.getText().toString().trim();
             ArrayAdapter<?> idAdapter = (ArrayAdapter<?>) binding.tyeTv.getAdapter();
-            boolean isValidId = false;
-            for (int i = 0; i < idAdapter.getCount(); i++) {
+            boolean isValidId = idAdapter == null;
+            for (int i = 0; idAdapter != null && i < idAdapter.getCount(); i++) {
                 if (id.equals(idAdapter.getItem(i).toString())) {
                     isValidId = true;
                     break;

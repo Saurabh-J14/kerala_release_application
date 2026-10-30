@@ -11,7 +11,6 @@ import android.view.Window;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 
@@ -283,7 +282,6 @@ public class PhotoVoltaicSystemDialog extends Dialog {
                             binding.btnLayout.setWeightSum(2);
                         }
                     } else {
-                        // No line device — only Photovoltaic + Node
                         binding.cableBtn.setVisibility(View.GONE);
                         binding.btnLayout.setWeightSum(2);
                     }
@@ -404,9 +402,6 @@ public class PhotoVoltaicSystemDialog extends Dialog {
                     } else {
                         spinnerItems.add("Not Available");
                     }
-//                    android.widget.ArrayAdapter<String> adapter = new android.widget.ArrayAdapter<>(mainContext, android.R.layout.simple_spinner_item, spinnerItems);
-//                    adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
-//                    binding.mySpinner.setAdapter(adapter);
 
                     if (output.getFromnodeid() != null && !output.getFromnodeid().isEmpty() && !output.getFromnodeid().equals("null")) {
                         binding.idFromNodesTv.setText(output.getFromnodeid());
@@ -434,7 +429,7 @@ public class PhotoVoltaicSystemDialog extends Dialog {
                         getEquipment();
                     }
                 } else {
-                    Toast.makeText(mainContext, "Unable to load photovoltaic data", Toast.LENGTH_SHORT).show();
+                    ResponseDataUtils.showSnackbar(binding != null ? binding.getRoot() : null, mainContext, "Unable to load photovoltaic data");
                 }
             }
 
@@ -443,7 +438,7 @@ public class PhotoVoltaicSystemDialog extends Dialog {
                 binding.photoVoltaicInfoLayout.setVisibility(View.VISIBLE);
                 binding.shimmerView.stopShimmer();
                 binding.shimmerView.setVisibility(View.GONE);
-                Toast.makeText(mainContext, t.getMessage(), Toast.LENGTH_SHORT).show();
+                ResponseDataUtils.showSnackbar(binding != null ? binding.getRoot() : null, mainContext, t.getMessage() != null ? t.getMessage() : mainContext.getString(R.string.error_msg));
             }
         });
     }
@@ -505,7 +500,7 @@ public class PhotoVoltaicSystemDialog extends Dialog {
                     }
 
                     if (output.getNumberOfCableInParallel() != null) {
-                        binding.cnbCablePhaseTv.setText(output.getNumberOfCableInParallel());
+                        binding.cnbCablePhaseTv.setText(output.getNumberOfCableInParallel() != null ? String.valueOf(output.getNumberOfCableInParallel()) : "");
                     }
 
                     if (output.getOperatingTemperature() != null) {
@@ -556,7 +551,7 @@ public class PhotoVoltaicSystemDialog extends Dialog {
                     binding.corTypeChk.setChecked((output.getToNodeId() != null && !output.getToNodeId().equals("null"))
                             || (output.getFromNodeId() != null && !output.getFromNodeId().equals("null")));
                 } else {
-                    Toast.makeText(mainContext, "Unable to load cable data", Toast.LENGTH_SHORT).show();
+                    ResponseDataUtils.showSnackbar(binding != null ? binding.getRoot() : null, mainContext, "Unable to load cable data");
                 }
             }
 
@@ -565,7 +560,7 @@ public class PhotoVoltaicSystemDialog extends Dialog {
                 binding.cableInfoLayout.setVisibility(View.VISIBLE);
                 binding.shimmerView.stopShimmer();
                 binding.shimmerView.setVisibility(View.GONE);
-                Toast.makeText(mainContext, t.getMessage(), Toast.LENGTH_SHORT).show();
+                ResponseDataUtils.showSnackbar(binding != null ? binding.getRoot() : null, mainContext, t.getMessage() != null ? t.getMessage() : mainContext.getString(R.string.error_msg));
             }
         });
     }
@@ -625,9 +620,6 @@ public class PhotoVoltaicSystemDialog extends Dialog {
                     if (output.getNominalRating() != null) {
                         binding.ohNominalRating.setText(output.getNominalRating() + " A");
                     }
-//                    if (overhead.getOutput().getNominalRating() != null && !overhead.getOutput().getNominalRating().toString().isEmpty() && !overhead.getOutput().getNominalRating().equals("null")) {
-//                        binding.ohNominalRating.setText(overhead.getOutput().getNominalRating().toString() + " " + "A");
-//                    }
 
                     if (output.getPositiveSequenceResistance() != null) {
                         binding.positiveSequenceFirstTv.setText(output.getPositiveSequenceResistance() + " R + jXΩ/km");
@@ -656,7 +648,7 @@ public class PhotoVoltaicSystemDialog extends Dialog {
                     binding.corTypeChk.setChecked((output.getFromNodeId() != null && !output.getFromNodeId().equals("null"))
                             || (output.getToNodeId() != null && !output.getToNodeId().equals("null")));
                 } else {
-                    Toast.makeText(mainContext, "Unable to load balance data", Toast.LENGTH_SHORT).show();
+                    ResponseDataUtils.showSnackbar(binding != null ? binding.getRoot() : null, mainContext, "Unable to load balance data");
                 }
             }
 
@@ -665,7 +657,7 @@ public class PhotoVoltaicSystemDialog extends Dialog {
                 binding.overheadInfoLayout.setVisibility(View.VISIBLE);
                 binding.shimmerView.stopShimmer();
                 binding.shimmerView.setVisibility(View.GONE);
-                Toast.makeText(mainContext, t.getMessage(), Toast.LENGTH_SHORT).show();
+                ResponseDataUtils.showSnackbar(binding != null ? binding.getRoot() : null, mainContext, t.getMessage() != null ? t.getMessage() : mainContext.getString(R.string.error_msg));
             }
         });
     }
@@ -744,7 +736,7 @@ public class PhotoVoltaicSystemDialog extends Dialog {
                     binding.corTypeChk.setChecked((output.getToNodeId() != null && !output.getToNodeId().equals("null"))
                             || (output.getFromNodeId() != null && !output.getFromNodeId().equals("null")));
                 } else {
-                    Toast.makeText(mainContext, "Unable to load unbalance data", Toast.LENGTH_SHORT).show();
+                    ResponseDataUtils.showSnackbar(binding != null ? binding.getRoot() : null, mainContext, "Unable to load unbalance data");
                 }
             }
 
@@ -753,7 +745,7 @@ public class PhotoVoltaicSystemDialog extends Dialog {
                 binding.unbalanceInfoLayout.setVisibility(View.VISIBLE);
                 binding.shimmerView.stopShimmer();
                 binding.shimmerView.setVisibility(View.GONE);
-                Toast.makeText(mainContext, t.getMessage(), Toast.LENGTH_SHORT).show();
+                ResponseDataUtils.showSnackbar(binding != null ? binding.getRoot() : null, mainContext, t.getMessage() != null ? t.getMessage() : mainContext.getString(R.string.error_msg));
             }
         });
     }
@@ -927,7 +919,7 @@ public class PhotoVoltaicSystemDialog extends Dialog {
             String deviceType = this.deviceType;
 
             if (networkId == null) {
-                Toast.makeText(mainContext, "Network ID is missing.", Toast.LENGTH_SHORT).show();
+                ResponseDataUtils.showSnackbar(binding != null ? binding.getRoot() : null, mainContext, "Network ID is missing.");
                 return;
             }
 

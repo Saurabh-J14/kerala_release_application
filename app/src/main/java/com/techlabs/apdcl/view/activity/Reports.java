@@ -275,7 +275,8 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
             @Override
             public void onTextChanged(CharSequence s, int start, int before, int count) {
                 String newText = s.toString();
-                if (newText.length() >= 3 || newText.isEmpty()) {
+                if (newText.length() < 3 && !newText.isEmpty()) return;
+                try {
                     switch (selectedFilterType) {
                         case "Load Flow - Abnormal conditions":
                             AbnormalFilters(newText);
@@ -302,6 +303,8 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
                             faultFlowFilters(newText);
                             break;
                     }
+                } catch (Exception e) {
+                    Log.d("Exception", String.valueOf(e.getLocalizedMessage()));
                 }
 
             }
@@ -312,101 +315,6 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
             }
         });
 
-        /*binding.downloadReportBtn.setOnClickListener(v -> {
-            binding.downloadReportBtn.setVisibility(View.GONE);
-            binding.downloadProgress.setVisibility(View.VISIBLE);
-            try {
-                ActivityCompat.requestPermissions(this, new String[]{Manifest.permission.WRITE_EXTERNAL_STORAGE}, PackageManager.PERMISSION_GRANTED);
-                if (selectedReport != null) {
-                    if (selectedReport.contains("Load Flow - Abnormal conditions")) {
-                        if (abnormalReport != null && !abnormalReport.getOutput().getData().isEmpty()) {
-                            GeneratePdf();
-                        } else {
-                            binding.downloadReportBtn.setVisibility(View.VISIBLE);
-                            binding.downloadProgress.setVisibility(View.GONE);
-                            Snackbar.make(binding.getRoot(), "No Found Load Flow - Abnormal conditions", Snackbar.LENGTH_SHORT).show();
-                        }
-                    }
-
-                    if (selectedReport.contains("Load Flow - Detailed")) {
-                        if (detailedReport != null && !detailedReport.getOutput().getData().isEmpty()) {
-                            GeneratePdf();
-                        } else {
-                            binding.downloadReportBtn.setVisibility(View.VISIBLE);
-                            binding.downloadProgress.setVisibility(View.GONE);
-                            Snackbar.make(binding.getRoot(), "No Found Load Flow - Detailed", Snackbar.LENGTH_SHORT).show();
-                        }
-                    }
-
-                    if (selectedReport.contains("Load Flow - Overloaded conductors")) {
-                        if (overLoadConductorReport != null && !overLoadConductorReport.getOutput().getData().isEmpty()) {
-                            GeneratePdf();
-                        } else {
-                            binding.downloadReportBtn.setVisibility(View.VISIBLE);
-                            binding.downloadProgress.setVisibility(View.GONE);
-                            Snackbar.make(binding.getRoot(), "No Found Load Flow - Overloaded conductors", Snackbar.LENGTH_SHORT).show();
-                        }
-                    }
-
-                    if (selectedReport.contains("Load Flow - Overloaded lines and cables")) {
-                        if (overLoadLineAndCablesReport != null && !overLoadLineAndCablesReport.getOutput().getData().isEmpty()) {
-                            GeneratePdf();
-                        } else {
-                            binding.downloadReportBtn.setVisibility(View.VISIBLE);
-                            binding.downloadProgress.setVisibility(View.GONE);
-                            Snackbar.make(binding.getRoot(), "No Found Load Flow - Overloaded lines and cables", Snackbar.LENGTH_SHORT).show();
-                        }
-                    }
-
-                    if (selectedReport.contains("Load Flow - Overloaded transformers")) {
-                        if (overLoadTransformerReport != null && !overLoadTransformerReport.getOutput().getData().isEmpty()) {
-                            GeneratePdf();
-                        } else {
-                            binding.downloadReportBtn.setVisibility(View.VISIBLE);
-                            binding.downloadProgress.setVisibility(View.GONE);
-                            Snackbar.make(binding.getRoot(), "No Found Load Flow - Overloaded transformers", Snackbar.LENGTH_SHORT).show();
-                        }
-                    }
-
-                    if (selectedReport.contains("Load Flow - Transformers")) {
-                        if (transformerReport != null && !transformerReport.getOutput().getData().isEmpty()) {
-                            GeneratePdf();
-                        } else {
-                            binding.downloadReportBtn.setVisibility(View.VISIBLE);
-                            binding.downloadProgress.setVisibility(View.GONE);
-                            Snackbar.make(binding.getRoot(), "No Found Load Flow - Transformers", Snackbar.LENGTH_SHORT).show();
-                        }
-                    }
-
-                    if (selectedReport.contains("Short-Circuit - Detailed")) {
-                        if (shortCircuitDetailedModel != null && !shortCircuitDetailedModel.getOutput().getData().isEmpty()) {
-                            GeneratePdf();
-                        } else {
-                            binding.downloadReportBtn.setVisibility(View.VISIBLE);
-                            binding.downloadProgress.setVisibility(View.GONE);
-                            Snackbar.make(binding.getRoot(), "No Found Short-Circuit - Detailed", Snackbar.LENGTH_SHORT).show();
-                        }
-                    }
-
-                    if (selectedReport.contains("Short-Circuit - Fault Flow Detailed")) {
-                        if (faultFlowDetailedModel != null && !faultFlowDetailedModel.getOutput().getData().isEmpty()) {
-                            GeneratePdf();
-                        } else {
-                            binding.downloadReportBtn.setVisibility(View.VISIBLE);
-                            binding.downloadProgress.setVisibility(View.GONE);
-                            Snackbar.make(binding.getRoot(), "No Found Short-Circuit - Fault Flow Detailed", Snackbar.LENGTH_SHORT).show();
-                        }
-                    }
-                } else {
-                    binding.downloadReportBtn.setVisibility(View.VISIBLE);
-                    binding.downloadProgress.setVisibility(View.GONE);
-                    Snackbar.make(binding.getRoot(), "No Found Analysis Report", Snackbar.LENGTH_SHORT).show();
-                }
-
-            } catch (Exception e) {
-                Log.d("Exception", String.valueOf(e.getLocalizedMessage()));
-            }
-        });*/
 
     }
     public boolean onCreateOptionsMenu(Menu menu) {
@@ -578,367 +486,6 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
                 if (!directory.exists()) {
                     directory.mkdirs();
                 }
-
-                /*if (selectedReport.contains("Load Flow - Abnormal conditions")) {
-                    if (abnormalReport.getOutput().getData() != null) {
-                        String timeStamp = new SimpleDateFormat("yyyyMMdd_HHmmss", Locale.getDefault()).format(new Date());
-                        String fileName = "Load_Flow_Abnormal_conditions" + timeStamp + ".pdf";
-                        File file = new File(directory, fileName);
-
-                        PdfWriter writer = new PdfWriter(file);
-                        PdfDocument pdfDocument = new PdfDocument(writer);
-                        Document document = new Document(pdfDocument, new PageSize(PageSize.A3));
-
-                        String headerHexColor = "#183883";
-                        if (headerHexColor.startsWith("#")) {
-                            headerHexColor = headerHexColor.substring(1);
-                        }
-                        int hColor = (int) Long.parseLong(headerHexColor, 16);
-                        int a = (hColor >> 16) & 0xFF;
-                        int b = (hColor >> 8) & 0xFF;
-                        int c = hColor & 0xFF;
-                        DeviceRgb headerColor = new DeviceRgb(a, b, c);
-
-                        @SuppressLint("UseCompatLoadingForDrawables")
-                        Drawable drawable = getDrawable(R.drawable.ttpl_logo);
-                        Bitmap bitmap = ((BitmapDrawable) drawable).getBitmap();
-                        ByteArrayOutputStream stream = new ByteArrayOutputStream();
-                        bitmap.compress(Bitmap.CompressFormat.PNG, 100, stream);
-                        byte[] bitmapData = stream.toByteArray();
-                        ImageData imageData = ImageDataFactory.create(bitmapData);
-                        Image image = new Image(imageData);
-                        image.setWidth(70f);
-
-                        float[] columnWidth1 = {100, 660};
-                        Table table1 = new Table(columnWidth1);
-                        //Table1 _01
-                        table1.addCell(new Cell(1, 1).add(image).setBorder(Border.NO_BORDER));
-                        table1.addCell(new Cell().add(new Paragraph("Load Flow - Abnormal conditions Report").setUnderline().setFontSize(14f).setFontColor(Color.convertRgbToCmyk(headerColor)).setTextAlignment(TextAlignment.CENTER)).setBorder(Border.NO_BORDER));
-
-                        float[] columnWidth2 = {100, 560, 100};
-                        Table table2 = new Table(columnWidth2);
-
-                        Date currentDate = new Date();
-                        SimpleDateFormat dateFormat = new SimpleDateFormat("dd - MMM - yyyy, HH : mm : ss", Locale.getDefault());
-                        String formattedDate = dateFormat.format(currentDate);
-
-                        if (dashBoardModel.getOutput() != null) {
-                            StringBuilder Substaion = new StringBuilder();
-                            StringBuilder division = new StringBuilder();
-                            StringBuilder feeder = new StringBuilder();
-
-                            if (dashBoardModel.getOutput().getGroup2().size() >= 0) {
-                                for (int i = 0; i < dashBoardModel.getOutput().getGroup2().size(); i++) {
-                                    if (dashBoardModel.getOutput().getGroup2().get(i).getGroup2() != null) {
-                                        if (!Substaion.toString().contains(dashBoardModel.getOutput().getGroup2().get(i).getGroup2())) {
-                                            Substaion.append(",  ").append(dashBoardModel.getOutput().getGroup2().get(i).getGroup2());
-                                        }
-                                    } else {
-                                        if (!Substaion.toString().contains("None")) {
-                                            Substaion.append(",  ").append("None");
-                                        }
-                                    }
-
-                                }
-                            }
-
-                            if (dashBoardModel.getOutput().getGroup1().size() >= 0) {
-                                for (int i = 0; i < dashBoardModel.getOutput().getGroup1().size(); i++) {
-                                    if (dashBoardModel.getOutput().getGroup1().get(i).getGroup1() != null) {
-                                        if (!division.toString().contains(dashBoardModel.getOutput().getGroup1().get(i).getGroup1())) {
-                                            division.append(",  ").append(dashBoardModel.getOutput().getGroup1().get(i).getGroup1());
-                                        }
-                                    } else {
-                                        if (!division.toString().contains("None")) {
-                                            division.append(",  ").append("None");
-                                        }
-                                    }
-                                }
-                            }
-
-                            if (dashBoardModel.getOutput().getNetworkName().size() >= 0) {
-                                for (int i = 0; i < dashBoardModel.getOutput().getNetworkName().size(); i++) {
-                                    if (dashBoardModel.getOutput().getNetworkName().get(i).getNetworkId() != null) {
-                                        if (!feeder.toString().contains(dashBoardModel.getOutput().getNetworkName().get(i).getNetworkId())) {
-                                            feeder.append(",  ").append(dashBoardModel.getOutput().getNetworkName().get(i).getNetworkId());
-                                        }
-                                    } else {
-                                        if (!feeder.toString().contains("None")) {
-                                            feeder.append(",  ").append("None");
-                                        }
-                                    }
-                                }
-                            }
-
-                            //Table2 _02
-                            table2.addCell(new Cell().add(new Paragraph("User Name :- ").setFontSize(10f)).setTextAlignment(TextAlignment.LEFT).setBorder(Border.NO_BORDER));
-                            table2.addCell(new Cell().add(new Paragraph(prefManager.getUserName()).setFontSize(10f)).setTextAlignment(TextAlignment.LEFT).setBorder(Border.NO_BORDER));
-                            table2.addCell(new Cell().add(new Paragraph("").setFontSize(10f).setTextAlignment(TextAlignment.LEFT)).setBorder(Border.NO_BORDER));
-
-                            //Table1 _04
-                            table2.addCell(new Cell().add(new Paragraph("Date :- ").setFontSize(10f).setTextAlignment(TextAlignment.LEFT)).setBorder(Border.NO_BORDER));
-                            table2.addCell(new Cell().add(new Paragraph(formattedDate).setFontSize(10f).setTextAlignment(TextAlignment.LEFT)).setBorder(Border.NO_BORDER));
-                            table2.addCell(new Cell().add(new Paragraph("").setFontSize(10f).setTextAlignment(TextAlignment.LEFT)).setBorder(Border.NO_BORDER));
-
-                            //Table1 _05
-                            table2.addCell(new Cell().add(new Paragraph("Substation Name :- ").setFontSize(10f).setTextAlignment(TextAlignment.LEFT)).setBorder(Border.NO_BORDER));
-                            table2.addCell(new Cell().add(new Paragraph(Substaion.toString()).setFontSize(10f).setTextAlignment(TextAlignment.LEFT)).setBorder(Border.NO_BORDER));
-                            table2.addCell(new Cell().add(new Paragraph("").setFontSize(10f).setTextAlignment(TextAlignment.LEFT)).setBorder(Border.NO_BORDER));
-
-                            //Table1 _06
-                            table2.addCell(new Cell().add(new Paragraph("Division Name :- ").setFontSize(10f).setTextAlignment(TextAlignment.LEFT)).setBorder(Border.NO_BORDER));
-                            table2.addCell(new Cell().add(new Paragraph(division.toString()).setFontSize(10f).setTextAlignment(TextAlignment.LEFT)).setBorder(Border.NO_BORDER));
-                            table2.addCell(new Cell().add(new Paragraph("").setFontSize(10f).setTextAlignment(TextAlignment.LEFT)).setBorder(Border.NO_BORDER));
-
-                            //Table1 _07
-                            table2.addCell(new Cell().add(new Paragraph("Feeder Name :- ").setFontSize(10f).setTextAlignment(TextAlignment.LEFT)).setBorder(Border.NO_BORDER));
-                            table2.addCell(new Cell().add(new Paragraph(feeder.toString()).setFontSize(10f).setTextAlignment(TextAlignment.LEFT)).setBorder(Border.NO_BORDER));
-                            table2.addCell(new Cell().add(new Paragraph("").setFontSize(10f).setTextAlignment(TextAlignment.LEFT)).setBorder(Border.NO_BORDER));
-                        }
-
-                        float[] columnWidth3 = {100, 100, 100, 100, 70, 70, 70, 40, 40, 40};
-                        Table table3 = new Table(columnWidth3);
-
-                        table3.addHeaderCell("Feeder Id").setBackgroundColor(headerColor).setFontColor(ColorConstants.WHITE).setFontSize(10).setTextAlignment(TextAlignment.LEFT);
-                        table3.addHeaderCell("Section Id").setBackgroundColor(headerColor).setFontColor(ColorConstants.WHITE).setFontSize(10).setTextAlignment(TextAlignment.LEFT);
-                        table3.addHeaderCell("Equipment Id").setBackgroundColor(headerColor).setFontColor(ColorConstants.WHITE).setFontSize(10).setTextAlignment(TextAlignment.LEFT);
-                        table3.addHeaderCell("Code").setBackgroundColor(headerColor).setFontColor(ColorConstants.WHITE).setFontSize(10).setTextAlignment(TextAlignment.LEFT);
-                        table3.addHeaderCell("Loading A\n(%)").setBackgroundColor(headerColor).setFontColor(ColorConstants.WHITE).setFontSize(10).setTextAlignment(TextAlignment.LEFT);
-                        table3.addHeaderCell("Loading B\n(%)").setBackgroundColor(headerColor).setFontColor(ColorConstants.WHITE).setFontSize(10).setTextAlignment(TextAlignment.LEFT);
-                        table3.addHeaderCell("Loading C\n(%)").setBackgroundColor(headerColor).setFontColor(ColorConstants.WHITE).setFontSize(10).setTextAlignment(TextAlignment.LEFT);
-                        table3.addHeaderCell("VA\n(%)").setBackgroundColor(headerColor).setFontColor(ColorConstants.WHITE).setFontSize(10).setTextAlignment(TextAlignment.LEFT);
-                        table3.addHeaderCell("VB\n(%)").setBackgroundColor(headerColor).setFontColor(ColorConstants.WHITE).setFontSize(10).setTextAlignment(TextAlignment.LEFT);
-                        table3.addHeaderCell("VC\n(%)").setBackgroundColor(headerColor).setFontColor(ColorConstants.WHITE).setFontSize(10).setTextAlignment(TextAlignment.LEFT);
-
-                        for (int i = 0; i < abnormalReport.getOutput().getData().size(); i++) {
-
-                            if (abnormalReport.getOutput().getData().get(i).getFeederId() != null && !abnormalReport.getOutput().getData().get(i).getFeederId().equals("NULL")) {
-                                if (!abnormalReport.getOutput().getData().get(i).getFeederIdColor().isEmpty() && !abnormalReport.getOutput().getData().get(i).getFeederIdColor().contains("NULL")) {
-                                    String hexColor = abnormalReport.getOutput().getData().get(i).getFeederIdColor();
-                                    if (hexColor.startsWith("#")) {
-                                        hexColor = hexColor.substring(1);
-                                    }
-                                    int color = (int) Long.parseLong(hexColor, 16);
-                                    int red = (color >> 16) & 0xFF;
-                                    int green = (color >> 8) & 0xFF;
-                                    int blue = color & 0xFF;
-                                    DeviceRgb customColor = new DeviceRgb(red, green, blue);
-
-                                    table3.addCell(new Cell().setBackgroundColor(customColor).setFontColor(ColorConstants.BLACK).add(new Paragraph(abnormalReport.getOutput().getData().get(i).getFeederId())));
-                                } else {
-                                    table3.addCell(new Cell().setBackgroundColor(ColorConstants.WHITE).setFontColor(ColorConstants.BLACK).add(new Paragraph(abnormalReport.getOutput().getData().get(i).getFeederId())));
-                                }
-                            } else {
-                                table3.addCell(new Cell().setBackgroundColor(ColorConstants.WHITE).setFontColor(ColorConstants.BLACK).add(new Paragraph("")));
-                            }
-
-                            if (abnormalReport.getOutput().getData().get(i).getSectionId() != null && !abnormalReport.getOutput().getData().get(i).getSectionId().contains("NULL")) {
-                                if (!abnormalReport.getOutput().getData().get(i).getSectionIdColor().isEmpty() && !abnormalReport.getOutput().getData().get(i).getSectionIdColor().contains("NULL")) {
-                                    String hexColor = abnormalReport.getOutput().getData().get(i).getSectionIdColor();
-                                    if (hexColor.startsWith("#")) {
-                                        hexColor = hexColor.substring(1);
-                                    }
-                                    int color = (int) Long.parseLong(hexColor, 16);
-                                    int red = (color >> 16) & 0xFF;
-                                    int green = (color >> 8) & 0xFF;
-                                    int blue = color & 0xFF;
-                                    DeviceRgb customColor = new DeviceRgb(red, green, blue);
-                                    table3.addCell(new Cell().setBackgroundColor(customColor).setFontColor(ColorConstants.BLACK).add(new Paragraph(abnormalReport.getOutput().getData().get(i).getSectionId())));
-                                } else {
-                                    table3.addCell(new Cell().setBackgroundColor(ColorConstants.WHITE).setFontColor(ColorConstants.BLACK).add(new Paragraph(abnormalReport.getOutput().getData().get(i).getSectionId())));
-                                }
-                            } else {
-                                table3.addCell(new Cell().setBackgroundColor(ColorConstants.WHITE).setFontColor(ColorConstants.BLACK).add(new Paragraph("")));
-                            }
-
-                            if (abnormalReport.getOutput().getData().get(i).getEqId() != null && !abnormalReport.getOutput().getData().get(i).getFeederId().equals("NULL")) {
-                                if (!abnormalReport.getOutput().getData().get(i).getEqIdColor().isEmpty() && !abnormalReport.getOutput().getData().get(i).getEqIdColor().equals("NULL")) {
-                                    String hexColor = abnormalReport.getOutput().getData().get(i).getEqIdColor();
-                                    if (hexColor.startsWith("#")) {
-                                        hexColor = hexColor.substring(1);
-                                    }
-
-                                    int color = (int) Long.parseLong(hexColor, 16);
-                                    int red = (color >> 16) & 0xFF;
-                                    int green = (color >> 8) & 0xFF;
-                                    int blue = color & 0xFF;
-                                    DeviceRgb customColor = new DeviceRgb(red, green, blue);
-
-                                    table3.addCell(new Cell().setBackgroundColor(customColor).setFontColor(ColorConstants.BLACK).add(new Paragraph(abnormalReport.getOutput().getData().get(i).getEqId())));
-                                } else {
-                                    table3.addCell(new Cell().setBackgroundColor(ColorConstants.WHITE).setFontColor(ColorConstants.BLACK).add(new Paragraph(abnormalReport.getOutput().getData().get(i).getEqId())));
-                                }
-                            } else {
-                                table3.addCell(new Cell().setBackgroundColor(ColorConstants.WHITE).setFontColor(ColorConstants.BLACK).add(new Paragraph("")));
-                            }
-
-                            if (abnormalReport.getOutput().getData().get(i).getEqCode() != null && !abnormalReport.getOutput().getData().get(i).getEqCode().contains("NULL")) {
-                                if (!abnormalReport.getOutput().getData().get(i).getEqCodeColor().isEmpty() && !abnormalReport.getOutput().getData().get(i).getEqCodeColor().contains("NULL")) {
-                                    String hexColor = abnormalReport.getOutput().getData().get(i).getEqCodeColor();
-
-                                    if (hexColor.startsWith("#")) {
-                                        hexColor = hexColor.substring(1);
-                                    }
-
-                                    int color = (int) Long.parseLong(hexColor, 16);
-                                    int red = (color >> 16) & 0xFF;
-                                    int green = (color >> 8) & 0xFF;
-                                    int blue = color & 0xFF;
-                                    DeviceRgb customColor = new DeviceRgb(red, green, blue);
-
-                                    table3.addCell(new Cell().setBackgroundColor(customColor).setFontColor(ColorConstants.BLACK).add(new Paragraph(abnormalReport.getOutput().getData().get(i).getEqCode())));
-                                } else {
-                                    table3.addCell(new Cell().setBackgroundColor(ColorConstants.WHITE).setFontColor(ColorConstants.BLACK).add(new Paragraph(abnormalReport.getOutput().getData().get(i).getEqCode())));
-                                }
-                            } else {
-                                table3.addCell(new Cell().setBackgroundColor(ColorConstants.WHITE).setFontColor(ColorConstants.BLACK).add(new Paragraph("")));
-                            }
-
-                            if (abnormalReport.getOutput().getData().get(i).getLoadinga() != null && !abnormalReport.getOutput().getData().get(i).getLoadinga().contains("NULL")) {
-                                if (!abnormalReport.getOutput().getData().get(i).getLOADINGAColor().isEmpty() && !abnormalReport.getOutput().getData().get(i).getLOADINGAColor().contains("NULL")) {
-                                    String hexColor = abnormalReport.getOutput().getData().get(i).getLOADINGAColor();
-
-                                    if (hexColor.startsWith("#")) {
-                                        hexColor = hexColor.substring(1);
-                                    }
-
-                                    int color = (int) Long.parseLong(hexColor, 16);
-                                    int red = (color >> 16) & 0xFF;
-                                    int green = (color >> 8) & 0xFF;
-                                    int blue = color & 0xFF;
-                                    DeviceRgb customColor = new DeviceRgb(red, green, blue);
-
-                                    table3.addCell(new Cell().setBackgroundColor(customColor).setFontColor(ColorConstants.BLACK).add(new Paragraph(abnormalReport.getOutput().getData().get(i).getLoadinga())));
-                                } else {
-                                    table3.addCell(new Cell().setBackgroundColor(ColorConstants.WHITE).setFontColor(ColorConstants.BLACK).add(new Paragraph(abnormalReport.getOutput().getData().get(i).getLoadinga())));
-                                }
-                            } else {
-                                table3.addCell(new Cell().setBackgroundColor(ColorConstants.WHITE).setFontColor(ColorConstants.BLACK).add(new Paragraph("")));
-                            }
-
-                            if (abnormalReport.getOutput().getData().get(i).getLoadingb() != null && !abnormalReport.getOutput().getData().get(i).getLoadingb().contains("NULL")) {
-                                if (!abnormalReport.getOutput().getData().get(i).getLOADINGBColor().isEmpty() && !abnormalReport.getOutput().getData().get(i).getLOADINGBColor().contains("NULL")) {
-                                    String hexColor = abnormalReport.getOutput().getData().get(i).getLOADINGBColor();
-
-                                    if (hexColor.startsWith("#")) {
-                                        hexColor = hexColor.substring(1);
-                                    }
-
-                                    int color = (int) Long.parseLong(hexColor, 16);
-                                    int red = (color >> 16) & 0xFF;
-                                    int green = (color >> 8) & 0xFF;
-                                    int blue = color & 0xFF;
-                                    DeviceRgb customColor = new DeviceRgb(red, green, blue);
-
-                                    table3.addCell(new Cell().setBackgroundColor(customColor).setFontColor(ColorConstants.BLACK).add(new Paragraph(abnormalReport.getOutput().getData().get(i).getLoadingb())));
-                                } else {
-                                    table3.addCell(new Cell().setBackgroundColor(ColorConstants.WHITE).setFontColor(ColorConstants.BLACK).add(new Paragraph(abnormalReport.getOutput().getData().get(i).getLoadingb())));
-                                }
-                            } else {
-                                table3.addCell(new Cell().setBackgroundColor(ColorConstants.WHITE).setFontColor(ColorConstants.BLACK).add(new Paragraph("")));
-                            }
-
-                            if (abnormalReport.getOutput().getData().get(i).getLoadingc() != null && !abnormalReport.getOutput().getData().get(i).getLoadingc().contains("NULL")) {
-                                if (!abnormalReport.getOutput().getData().get(i).getLOADINGCColor().isEmpty() && !abnormalReport.getOutput().getData().get(i).getLOADINGCColor().contains("NULL")) {
-                                    String hexColor = abnormalReport.getOutput().getData().get(i).getLOADINGCColor();
-
-                                    if (hexColor.startsWith("#")) {
-                                        hexColor = hexColor.substring(1);
-                                    }
-
-                                    int color = (int) Long.parseLong(hexColor, 16);
-                                    int red = (color >> 16) & 0xFF;
-                                    int green = (color >> 8) & 0xFF;
-                                    int blue = color & 0xFF;
-                                    DeviceRgb customColor = new DeviceRgb(red, green, blue);
-
-                                    table3.addCell(new Cell().setBackgroundColor(customColor).setFontColor(ColorConstants.BLACK).add(new Paragraph(abnormalReport.getOutput().getData().get(i).getLoadingc())));
-                                } else {
-                                    table3.addCell(new Cell().setBackgroundColor(ColorConstants.WHITE).setFontColor(ColorConstants.BLACK).add(new Paragraph(abnormalReport.getOutput().getData().get(i).getLoadingc())));
-                                }
-                            } else {
-                                table3.addCell(new Cell().setBackgroundColor(ColorConstants.WHITE).setFontColor(ColorConstants.BLACK).add(new Paragraph("")));
-                            }
-
-                            if (abnormalReport.getOutput().getData().get(i).getVa() != null && !abnormalReport.getOutput().getData().get(i).getVa().contains("NULL")) {
-                                if (!abnormalReport.getOutput().getData().get(i).getVAColor().isEmpty() && !abnormalReport.getOutput().getData().get(i).getVAColor().contains("NULL")) {
-                                    String hexColor = abnormalReport.getOutput().getData().get(i).getVAColor();
-
-                                    if (hexColor.startsWith("#")) {
-                                        hexColor = hexColor.substring(1);
-                                    }
-
-                                    int color = (int) Long.parseLong(hexColor, 16);
-                                    int red = (color >> 16) & 0xFF;
-                                    int green = (color >> 8) & 0xFF;
-                                    int blue = color & 0xFF;
-                                    DeviceRgb customColor = new DeviceRgb(red, green, blue);
-
-                                    table3.addCell(new Cell().setBackgroundColor(customColor).setFontColor(ColorConstants.BLACK).add(new Paragraph(abnormalReport.getOutput().getData().get(i).getVa())));
-                                } else {
-                                    table3.addCell(new Cell().setBackgroundColor(ColorConstants.WHITE).setFontColor(ColorConstants.BLACK).add(new Paragraph(abnormalReport.getOutput().getData().get(i).getVa())));
-                                }
-                            } else {
-                                table3.addCell(new Cell().setBackgroundColor(ColorConstants.WHITE).setFontColor(ColorConstants.BLACK).add(new Paragraph("")));
-                            }
-
-                            if (abnormalReport.getOutput().getData().get(i).getVb() != null && !abnormalReport.getOutput().getData().get(i).getVb().contains("NULL")) {
-                                if (!abnormalReport.getOutput().getData().get(i).getVBColor().isEmpty() && !abnormalReport.getOutput().getData().get(i).getVBColor().contains("NULL")) {
-                                    String hexColor = abnormalReport.getOutput().getData().get(i).getVBColor();
-
-                                    if (hexColor.startsWith("#")) {
-                                        hexColor = hexColor.substring(1);
-                                    }
-
-                                    int color = (int) Long.parseLong(hexColor, 16);
-                                    int red = (color >> 16) & 0xFF;
-                                    int green = (color >> 8) & 0xFF;
-                                    int blue = color & 0xFF;
-                                    DeviceRgb customColor = new DeviceRgb(red, green, blue);
-
-                                    table3.addCell(new Cell().setBackgroundColor(customColor).setFontColor(ColorConstants.BLACK).add(new Paragraph(abnormalReport.getOutput().getData().get(i).getVb())));
-                                } else {
-                                    table3.addCell(new Cell().setBackgroundColor(ColorConstants.WHITE).setFontColor(ColorConstants.BLACK).add(new Paragraph(abnormalReport.getOutput().getData().get(i).getVb())));
-                                }
-                            } else {
-                                table3.addCell(new Cell().setBackgroundColor(ColorConstants.WHITE).setFontColor(ColorConstants.BLACK).add(new Paragraph("")));
-                            }
-
-                            if (abnormalReport.getOutput().getData().get(i).getVc() != null && !abnormalReport.getOutput().getData().get(i).getVc().contains("NULL")) {
-                                if (!abnormalReport.getOutput().getData().get(i).getVCColor().isEmpty() && !abnormalReport.getOutput().getData().get(i).getVCColor().contains("NULL")) {
-                                    String hexColor = abnormalReport.getOutput().getData().get(i).getVCColor();
-
-                                    if (hexColor.startsWith("#")) {
-                                        hexColor = hexColor.substring(1);
-                                    }
-
-                                    int color = (int) Long.parseLong(hexColor, 16);
-                                    int red = (color >> 16) & 0xFF;
-                                    int green = (color >> 8) & 0xFF;
-                                    int blue = color & 0xFF;
-                                    DeviceRgb customColor = new DeviceRgb(red, green, blue);
-
-                                    table3.addCell(new Cell().setBackgroundColor(customColor).setFontColor(ColorConstants.BLACK).add(new Paragraph(abnormalReport.getOutput().getData().get(i).getVc())));
-                                } else {
-                                    table3.addCell(new Cell().setBackgroundColor(ColorConstants.WHITE).setFontColor(ColorConstants.BLACK).add(new Paragraph(abnormalReport.getOutput().getData().get(i).getVc())));
-                                }
-                            } else {
-                                table2.addCell(new Cell().setBackgroundColor(ColorConstants.WHITE).setFontColor(ColorConstants.BLACK).add(new Paragraph("")));
-                            }
-
-                        }
-
-                        document.add(table1);
-                        document.add(new Paragraph("\n"));
-                        document.add(table2);
-                        document.add(new Paragraph("\n"));
-                        document.add(table3);
-                        document.close();
-                        status = "Download Report Successfully";
-                    } else {
-                        status = "No Report Found! Please try again later";
-                    }
-                }*/
 
                 if (selectedReport.contains("Load Flow - Abnormal conditions")) {
                     if (abnormalReport.getOutput().getData() != null) {
@@ -3856,7 +3403,7 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
                 }
 
             } catch (Exception e) {
-                Log.d("Exception", e.getLocalizedMessage());
+                Log.d("Exception", String.valueOf(e.getLocalizedMessage()));
             }
             return status;
         }
@@ -3902,8 +3449,7 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
             public void onResponse(@NonNull Call<ReportNameModel> call, @NonNull Response<ReportNameModel> response) {
                 if (response.code() == 200) {
                     ReportNameModel reportNameModel = response.body();
-                    assert reportNameModel != null;
-                    if (reportNameModel.getOutput() != null && !reportNameModel.getOutput().isEmpty()) {
+                    if (reportNameModel != null && reportNameModel.getOutput() != null && !reportNameModel.getOutput().isEmpty()) {
                         ArrayList<String> filtered = new ArrayList<>();
                         for (String item : reportNameModel.getOutput()) {
                             if (!"Load Flow - Summary Report".equals(item) && !"Load Flow - Loads".equals(item)) {
@@ -3919,12 +3465,18 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
                         ArrayAdapter<String> adapter = new ArrayAdapter<>(Reports.this, R.layout.custom_spinner, filtered);
                         binding.loadFlowValue.setAdapter(adapter);
                         binding.loadFlowValue.setSelection(0);
+                    } else {
+                        // No report names, nothing will be selected to load, so stop the shimmer
+                        binding.shimmerView.stopShimmer();
+                        binding.shimmerView.setVisibility(View.GONE);
                     }
                 } else if (response.code() == 401){
                     prefManager.setIsUserLogin(false);
                     startActivity(new Intent(Reports.this, LoginActivity.class));
                     finish();
                 }else {
+                    binding.shimmerView.stopShimmer();
+                    binding.shimmerView.setVisibility(View.GONE);
                     Snackbar snack = Snackbar.make(findViewById(android.R.id.content), response.message() + " - " + response.code(), Snackbar.LENGTH_LONG);
                     snack.show();
                 }
@@ -3932,6 +3484,8 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
 
             @Override
             public void onFailure(@NonNull Call<ReportNameModel> call, @NonNull Throwable t) {
+                binding.shimmerView.stopShimmer();
+                binding.shimmerView.setVisibility(View.GONE);
                 Snackbar snack = Snackbar.make(findViewById(android.R.id.content), getString(R.string.error_msg), Snackbar.LENGTH_LONG);
                 snack.show();
             }
@@ -3978,6 +3532,8 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
 
                 @Override
                 public void onFailure(@NonNull Call<AbnormalReport> call, @NonNull Throwable t) {
+                    binding.shimmerView.stopShimmer();
+                    binding.shimmerView.setVisibility(View.GONE);
                     Snackbar snack = Snackbar.make(findViewById(android.R.id.content), getString(R.string.error_msg), Snackbar.LENGTH_LONG);
                     snack.show();
                 }
@@ -4080,7 +3636,6 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
                                 String header = (headerRow.getCell(col) != null) ? headerRow.getCell(col).toString() : "";
                                 Cell headerCell = new Cell()
                                         .add(new Paragraph(header).setFontSize(8).setMultipliedLeading(1.0f).setNeutralRole().simulateBold()).setTextAlignment(TextAlignment.CENTER);
-//                                .setWidth(UnitValue.createPercentValue(100f / numColumns));
                                 table.addHeaderCell(headerCell);
                             }
 
@@ -4145,6 +3700,8 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
 
                 @Override
                 public void onFailure(@NonNull Call<ResponseBody> call, @NonNull Throwable t) {
+                    binding.shimmerView.stopShimmer();
+                    binding.shimmerView.setVisibility(View.GONE);
                     System.out.println("API call failed: " + t.getMessage());
                 }
             });
@@ -4193,6 +3750,8 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
 
                 @Override
                 public void onFailure(@NonNull Call<DetailedReport> call, @NonNull Throwable t) {
+                    binding.shimmerView.stopShimmer();
+                    binding.shimmerView.setVisibility(View.GONE);
                     Snackbar snack = Snackbar.make(findViewById(android.R.id.content), getString(R.string.error_msg), Snackbar.LENGTH_LONG);
                     snack.show();
                 }
@@ -4240,6 +3799,8 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
 
                 @Override
                 public void onFailure(@NonNull Call<OverLoadConductorReport> call, @NonNull Throwable t) {
+                    binding.shimmerView.stopShimmer();
+                    binding.shimmerView.setVisibility(View.GONE);
                     Snackbar snack = Snackbar.make(findViewById(android.R.id.content), getString(R.string.error_msg), Snackbar.LENGTH_LONG);
                     snack.show();
                 }
@@ -4288,6 +3849,8 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
 
                 @Override
                 public void onFailure(@NonNull Call<OverLoadLineAndCablesReport> call, @NonNull Throwable t) {
+                    binding.shimmerView.stopShimmer();
+                    binding.shimmerView.setVisibility(View.GONE);
                     Snackbar snack = Snackbar.make(findViewById(android.R.id.content), getString(R.string.error_msg), Snackbar.LENGTH_LONG);
                     snack.show();
                 }
@@ -4325,7 +3888,7 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
                                 }
                             }
                         } catch (Exception e) {
-                            Log.d("Exception", e.getLocalizedMessage());
+                            Log.d("Exception", String.valueOf(e.getLocalizedMessage()));
                         }
                     } else {
                         Snackbar snack = Snackbar.make(findViewById(android.R.id.content), response.message() + " - " + response.code(), Snackbar.LENGTH_LONG);
@@ -4335,6 +3898,8 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
 
                 @Override
                 public void onFailure(@NonNull Call<OverLoadTransformerReport> call, @NonNull Throwable t) {
+                    binding.shimmerView.stopShimmer();
+                    binding.shimmerView.setVisibility(View.GONE);
                     Snackbar snack = Snackbar.make(findViewById(android.R.id.content), getString(R.string.error_msg), Snackbar.LENGTH_LONG);
                     snack.show();
                 }
@@ -4384,6 +3949,8 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
 
                 @Override
                 public void onFailure(@NonNull Call<TransformerReport> call, @NonNull Throwable t) {
+                    binding.shimmerView.stopShimmer();
+                    binding.shimmerView.setVisibility(View.GONE);
                     Snackbar snack = Snackbar.make(findViewById(android.R.id.content), getString(R.string.error_msg), Snackbar.LENGTH_LONG);
                     snack.show();
                 }
@@ -4433,6 +4000,8 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
 
                 @Override
                 public void onFailure(@NonNull Call<ShortCircuitDetailedModel> call, @NonNull Throwable t) {
+                    binding.shimmerView.stopShimmer();
+                    binding.shimmerView.setVisibility(View.GONE);
                     Snackbar snack = Snackbar.make(findViewById(android.R.id.content), getString(R.string.error_msg), Snackbar.LENGTH_LONG);
                     snack.show();
                 }
@@ -4481,6 +4050,8 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
 
                 @Override
                 public void onFailure(@NonNull Call<FaultFlowDetailedModel> call, @NonNull Throwable t) {
+                    binding.shimmerView.stopShimmer();
+                    binding.shimmerView.setVisibility(View.GONE);
                     Snackbar snack = Snackbar.make(findViewById(android.R.id.content), getString(R.string.error_msg), Snackbar.LENGTH_LONG);
                     snack.show();
                 }
@@ -4665,6 +4236,8 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
 
                 @Override
                 public void onFailure(@NonNull Call<ResponseBody> call, @NonNull Throwable t) {
+                    binding.shimmerView.stopShimmer();
+                    binding.shimmerView.setVisibility(View.GONE);
                     System.out.println("API call failed: " + t.getMessage());
                 }
             });

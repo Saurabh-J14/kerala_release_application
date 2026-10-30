@@ -87,9 +87,6 @@ public class SectionFragment extends Fragment {
         Bundle bundle = this.getArguments();
         assert bundle != null;
 
-        /*if (bundle.getString("applicationId") != null) {
-            binding.deviceNumbersEdt.setText("CA_" + bundle.getString("applicationId"));
-        }*/
 
         binding.typeSpinnerBar.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
             @Override
@@ -172,6 +169,7 @@ public class SectionFragment extends Fragment {
             @SuppressLint("SetTextI18n")
             @Override
             public void onResponse(@NonNull Call<EquipmentModel> call, @NonNull Response<EquipmentModel> response) {
+                if (!isAdded()) return;
                 if (response.code() == 200) {
                     try {
                         EquipmentModel equipmentModel = response.body();
@@ -210,6 +208,7 @@ public class SectionFragment extends Fragment {
 
             @Override
             public void onFailure(@NonNull Call<EquipmentModel> call, @NonNull Throwable t) {
+                if (!isAdded()) return;
                 if (t.getMessage() != null && t.getMessage().contains("BEGIN_ARRAY")) {
                     Log.e("PARSE_ISSUE", "Model mismatch: Array aa raha hai");
                     cableIdList = new String[]{"DEFAULT"};

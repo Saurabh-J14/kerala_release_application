@@ -1,6 +1,7 @@
 package com.techlabs.apdcl.adapters;
 
 import android.annotation.SuppressLint;
+import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.Context;
 import android.content.Intent;
@@ -308,7 +309,9 @@ public class SamagraListAdapter extends RecyclerView.Adapter<SamagraListAdapter.
                     int position = items.indexOf(item);
                     if (position != -1) {
                         items.remove(position);
+                        expandedPositions.clear();
                         notifyItemRemoved(position);
+                        notifyItemRangeChanged(position, items.size() - position);
                     }
                     originalItems.remove(item);
                     Snackbar.make(binding.getRoot(), "SXST Deleted Successfully", Snackbar.LENGTH_SHORT).show();
@@ -621,9 +624,16 @@ public class SamagraListAdapter extends RecyclerView.Adapter<SamagraListAdapter.
                 Snackbar.make(dialogBinding.getRoot(), "Enter quantity for " + s.getStructureName(), Snackbar.LENGTH_SHORT).show();
                 return;
             }
+            int structureCode;
+            try {
+                structureCode = Integer.parseInt(s.getStructureCode().trim());
+            } catch (Exception e) {
+                Snackbar.make(dialogBinding.getRoot(), "Invalid structure code for " + s.getStructureName(), Snackbar.LENGTH_SHORT).show();
+                return;
+            }
             JsonObject structureJson = new JsonObject();
             structureJson.addProperty("structure_name", s.getStructureName());
-            structureJson.addProperty("structure_code", Integer.parseInt(s.getStructureCode()));
+            structureJson.addProperty("structure_code", structureCode);
             structureJson.addProperty("structure_quantity", s.getQty());
             structureJson.addProperty("structure_unit", s.getStructureUom());
             structuresArray.add(structureJson);
@@ -723,6 +733,7 @@ public class SamagraListAdapter extends RecyclerView.Adapter<SamagraListAdapter.
     }
 
     public static void showSuccessPopup(Context context, String message) {
+        if (context instanceof Activity && (((Activity) context).isFinishing() || ((Activity) context).isDestroyed())) return;
         DialogSuccessPopupBinding popupBinding = DialogSuccessPopupBinding.inflate(LayoutInflater.from(context));
         popupBinding.successMessageTv.setText(message != null ? message : "Saved successfully");
 
@@ -785,15 +796,16 @@ public class SamagraListAdapter extends RecyclerView.Adapter<SamagraListAdapter.
             }
 
             binding.foldedLayout.setOnClickListener(v -> {
-                if (expandedPositions.contains(position)) {
-                    expandedPositions.remove(position);
+                int currentPosition = getBindingAdapterPosition();
+                if (currentPosition == RecyclerView.NO_POSITION) return;
+                if (expandedPositions.contains(currentPosition)) {
+                    expandedPositions.remove(currentPosition);
                 } else {
-                    expandedPositions.add(position);
+                    expandedPositions.add(currentPosition);
                 }
-                notifyItemChanged(position);
+                notifyItemChanged(currentPosition);
             });
 
-            // Highlighted (green) row is finalized only with the toggle, its button opens the map like the other rows
             boolean isViewOnly;
             if (Mode != null && Mode.equalsIgnoreCase("Edit")) {
                 binding.roleBtn.setText("Edit");
@@ -981,7 +993,6 @@ public class SamagraListAdapter extends RecyclerView.Adapter<SamagraListAdapter.
             jsonObject.addProperty("user_id", prefManager.getUserType());
             jsonObject.addProperty("request_number", prefManager.getRequestNumber(applicationId));
             jsonObject.addProperty("requested_by", prefManager.getUserType());
-            // Finalize takes a few seconds (DMS upload), block the toggle so it is not sent again
             binding.finalizeToggle.setEnabled(false);
             binding.finalizeToggle.setAlpha(0.5f);
             ApiInterface apiInterface = RetrofitClient.getClient(context).create(ApiInterface.class);
@@ -1013,7 +1024,6 @@ public class SamagraListAdapter extends RecyclerView.Adapter<SamagraListAdapter.
             });
         }
 
-        // Reason sent by the server when finalize / unfinalize fails, e.g. the DMS upload timed out
         private String finalizeErrorMessage(Response<FinalizeSXSTModel> response, String fallback) {
             try {
                 FinalizeSXSTModel model = response.body();

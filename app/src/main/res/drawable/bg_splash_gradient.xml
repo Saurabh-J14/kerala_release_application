@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <!--  base diagonal gradient: white -> sky blue  -->
+    <item>
+        <shape android:shape="rectangle">
+            <gradient android:angle="135" android:startColor="@color/splash_bg_top" android:centerColor="@color/splash_bg_mid" android:endColor="@color/splash_bg_bottom" android:type="linear"/>
+        </shape>
+    </item>
+    <!--  soft sky-blue glow, upper right  -->
+    <item android:width="300dp" android:height="300dp" android:gravity="top|end" android:top="-70dp" android:end="-70dp">
+        <shape android:shape="oval">
+            <gradient android:type="radial" android:gradientRadius="150dp" android:startColor="@color/glow_blue" android:endColor="#00000000"/>
+        </shape>
+    </item>
+    <!--  faint white shimmer, lower left, keeps it from feeling flat  -->
+    <item android:width="280dp" android:height="280dp" android:gravity="bottom|start" android:bottom="-70dp" android:start="-70dp">
+        <shape android:shape="oval">
+            <gradient android:type="radial" android:gradientRadius="140dp" android:startColor="@color/glow_white" android:endColor="#00000000"/>
+        </shape>
+    </item>
+</layer-list>

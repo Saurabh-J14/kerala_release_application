@@ -74,12 +74,6 @@ public class KSEBSsoManager {
         );
     }
 
-    /**
-     * pkce-client8's redirect_uri is a plain http:// URL on our own backend, not a custom
-     * app scheme, so it can't be caught via an Android deep-link intent-filter. The login page
-     * is instead loaded in-app (see KSEBSsoWebViewActivity), which watches page navigations and
-     * intercepts the redirect before it ever loads.
-     */
     public AuthorizationRequest buildAuthRequest() {
         return new AuthorizationRequest.Builder(
                 serviceConfig(),
@@ -90,14 +84,6 @@ public class KSEBSsoManager {
                 .build();
     }
 
-    /**
-     * Call once the WebView has intercepted a navigation to KSEBSsoConfig.REDIRECT_URI.
-     * @param requestJson the serialized AuthorizationRequest from buildAuthRequest() (round-tripped
-     *                     through the WebView activity so the PKCE code_verifier survives)
-     * @param code the "code" query param from the intercepted redirect URL, or null
-     * @param state the "state" query param from the intercepted redirect URL, or null
-     * @param errorCode the "error" query param from the intercepted redirect URL, or null
-     */
     public void handleWebViewRedirect(@NonNull String requestJson, @Nullable String code, @Nullable String state,
                                        @Nullable String errorCode, @NonNull Callback callback) {
         if (errorCode != null) {
@@ -156,14 +142,12 @@ public class KSEBSsoManager {
                 return;
             }
             prefManager.setKsebSsoAuthState(authState.jsonSerializeString());
-            // Keep the GIS token (from the gateway login) for the GIS APIs, only the SSO token is refreshed here
             prefManager.setKsebSsoAccessToken(accessToken);
             storeAndLogAccessTokenClaims(accessToken);
             callback.onSuccess(authState, IdTokenClaims(idToken));
         });
     }
 
-    /** Decodes the access token's payload, stores it, and logs it (visible in Logcat for on-device testing). */
     private void storeAndLogAccessTokenClaims(@Nullable String accessToken) {
         JSONObject claims = IdTokenClaims(accessToken);
         if (claims == null) {

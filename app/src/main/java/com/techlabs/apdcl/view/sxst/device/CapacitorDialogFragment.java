@@ -158,6 +158,7 @@ public class CapacitorDialogFragment extends Fragment {
             @SuppressLint("SetTextI18n")
             @Override
             public void onResponse(@NonNull Call<EquipmentModel> call, @NonNull Response<EquipmentModel> response) {
+                if (!isAdded() || binding == null) return;
                 if (response.code() == 200) {
                     binding.shimmerLayout.stopShimmer();
                     binding.shimmerLayout.setVisibility(View.GONE);
@@ -204,6 +205,7 @@ public class CapacitorDialogFragment extends Fragment {
 
             @Override
             public void onFailure(@NonNull Call<EquipmentModel> call, @NonNull Throwable t) {
+                if (!isAdded() || binding == null) return;
                 binding.shimmerLayout.stopShimmer();
                 binding.shimmerLayout.setVisibility(View.GONE);
                 binding.cableInfoLayout.setVisibility(View.VISIBLE);

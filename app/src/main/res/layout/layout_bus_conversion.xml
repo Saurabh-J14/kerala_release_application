@@ -97,7 +97,8 @@
             android:orientation="horizontal">
 
             <TextView
-                android:layout_width="62dp"
+                android:layout_width="wrap_content"
+                android:minWidth="62dp"
                 android:layout_height="wrap_content"
                 android:text="Length"
                 android:textColor="@color/black"
@@ -129,7 +130,8 @@
             android:orientation="horizontal">
 
             <TextView
-                android:layout_width="62dp"
+                android:layout_width="wrap_content"
+                android:minWidth="62dp"
                 android:layout_height="wrap_content"
                 android:text="Rotation"
                 android:textColor="@color/black"

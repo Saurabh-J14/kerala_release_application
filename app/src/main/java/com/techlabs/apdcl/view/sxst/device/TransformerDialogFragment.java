@@ -125,7 +125,11 @@ public class TransformerDialogFragment extends Fragment {
         if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(requireActivity())) {
             getTransformerEquipment("Transformer", voltage);
         } else {
-            Snackbar.make(binding.getRoot(), "No Internet Connection", Snackbar.LENGTH_LONG).show();
+            binding.shimmerLayout.stopShimmer();
+            binding.shimmerLayout.setVisibility(View.GONE);
+            binding.dtInfoLayout.setVisibility(View.VISIBLE);
+            Snackbar.make(binding.getRoot(), "No Internet Connection", Snackbar.LENGTH_INDEFINITE)
+                    .setAction("Retry", v -> getTransformerEquipment("Transformer", voltage)).show();
         }
 
         Args.getIsTransformerValidate().observe(getViewLifecycleOwner(), new Observer<Boolean>() {
@@ -171,12 +175,13 @@ public class TransformerDialogFragment extends Fragment {
             @SuppressLint("SetTextI18n")
             @Override
             public void onResponse(@NonNull Call<EquipmentModel> call, @NonNull Response<EquipmentModel> response) {
+                if (!isAdded() || binding == null) return;
                 if (response.code() == 200) {
                     binding.shimmerLayout.stopShimmer();
                     binding.shimmerLayout.setVisibility(View.GONE);
                     binding.dtInfoLayout.setVisibility(View.VISIBLE);
                     EquipmentModel equipmentModel = response.body();
-                    assert equipmentModel != null;
+                    if (equipmentModel == null) return;
                     java.util.List<String> equipmentId = null;
                     if (equipmentModel.getEquipmentId() != null && !equipmentModel.getEquipmentId().isEmpty()) {
                         equipmentId = equipmentModel.getEquipmentId();
@@ -216,6 +221,7 @@ public class TransformerDialogFragment extends Fragment {
 
             @Override
             public void onFailure(@NonNull Call<EquipmentModel> call, @NonNull Throwable t) {
+                if (!isAdded() || binding == null) return;
                 binding.shimmerLayout.stopShimmer();
                 binding.shimmerLayout.setVisibility(View.GONE);
                 binding.dtInfoLayout.setVisibility(View.VISIBLE);
@@ -248,7 +254,7 @@ public class TransformerDialogFragment extends Fragment {
 
     @RequiresApi(api = Build.VERSION_CODES.VANILLA_ICE_CREAM)
     private void checkDetails() {
-        if (binding != null && binding.equipIdSpinnerBar.getText() != null /*&& !binding.equipIdSpinnerBar.getText().isEmpty()*/ && binding.deviceNumberEdt.getText() != null && binding.locationSpinnerBar.getText() != null && !TextUtils.isEmpty(binding.locationSpinnerBar.getText()) && binding.statusSpinnerBar.getText() != null && !TextUtils.isEmpty(binding.statusSpinnerBar.getText())) {
+        if (binding != null && binding.equipIdSpinnerBar.getText() != null && binding.deviceNumberEdt.getText() != null && binding.locationSpinnerBar.getText() != null && !TextUtils.isEmpty(binding.locationSpinnerBar.getText()) && binding.statusSpinnerBar.getText() != null && !TextUtils.isEmpty(binding.statusSpinnerBar.getText())) {
             Bundle bundle = new Bundle();
             bundle.putString("DeviceNumber", binding.deviceNumberEdt.getText().toString());
             bundle.putString("DeviceType", "Transformer");

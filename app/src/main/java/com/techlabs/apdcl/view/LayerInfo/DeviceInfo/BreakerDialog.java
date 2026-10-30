@@ -207,7 +207,7 @@ public class BreakerDialog extends Dialog {
                         @Override
                         public void onClick(View view) {
                             if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(getContext())) {
-                                dismiss();
+                                dialog.dismiss();
                                 getCableInfo();
                             }
                         }
@@ -240,6 +240,7 @@ public class BreakerDialog extends Dialog {
                         @Override
                         public void onClick(View view) {
                             if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(getContext())) {
+                                dialog.dismiss();
                                 getOverheadInfo();
                             }
                         }
@@ -273,6 +274,7 @@ public class BreakerDialog extends Dialog {
                         @Override
                         public void onClick(View view) {
                             if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(getContext())) {
+                                dialog.dismiss();
                                 getUnBalanceInfo();
                             }
                         }
@@ -698,6 +700,7 @@ public class BreakerDialog extends Dialog {
 
             @Override
             public void onFailure(@NonNull Call<Breaker> call, @NonNull Throwable t) {
+                if (binding == null) return;
                 binding.breakerInfoLayout.setVisibility(View.VISIBLE);
                 binding.shimmerView.stopShimmer();
                 binding.shimmerView.setVisibility(View.GONE);
@@ -732,6 +735,7 @@ public class BreakerDialog extends Dialog {
             @SuppressLint("SetTextI18n")
             @Override
             public void onResponse(@NonNull Call<Cable> call, @NonNull Response<Cable> response) {
+                if (binding == null) return;
                 binding.cableInfoLayout.setVisibility(View.VISIBLE);
                 binding.shimmerView.stopShimmer();
                 binding.shimmerView.setVisibility(View.GONE);
@@ -883,6 +887,7 @@ public class BreakerDialog extends Dialog {
 
             @Override
             public void onFailure(@NonNull Call<Cable> call, @NonNull Throwable t) {
+                if (binding == null) return;
                 binding.cableInfoLayout.setVisibility(View.VISIBLE);
                 binding.shimmerView.stopShimmer();
                 binding.shimmerView.setVisibility(View.GONE);
@@ -916,6 +921,7 @@ public class BreakerDialog extends Dialog {
             @SuppressLint("SetTextI18n")
             @Override
             public void onResponse(@NonNull Call<Overhead> call, @NonNull Response<Overhead> response) {
+                if (binding == null) return;
                 binding.overheadInfoLayout.setVisibility(View.VISIBLE);
                 binding.shimmerView.stopShimmer();
                 binding.shimmerView.setVisibility(View.GONE);
@@ -1055,6 +1061,7 @@ public class BreakerDialog extends Dialog {
 
             @Override
             public void onFailure(@NonNull Call<Overhead> call, @NonNull Throwable t) {
+                if (binding == null) return;
                 binding.overheadInfoLayout.setVisibility(View.VISIBLE);
                 binding.shimmerView.stopShimmer();
                 binding.shimmerView.setVisibility(View.GONE);
@@ -1087,6 +1094,7 @@ public class BreakerDialog extends Dialog {
         call.enqueue(new Callback<Unbalanced>() {
             @Override
             public void onResponse(Call<Unbalanced> call, Response<Unbalanced> response) {
+                if (binding == null) return;
                 binding.unbalanceInfoLayout.setVisibility(View.VISIBLE);
                 binding.shimmerView.stopShimmer();
                 binding.shimmerView.setVisibility(View.GONE);
@@ -1147,15 +1155,6 @@ public class BreakerDialog extends Dialog {
                                 binding.unnumberTv.setText(unbalanced.getOutput().getDeviceNumber());
                             }
 
-                            /*ArrayAdapter<String> statusAdapter = new ArrayAdapter<>(mainContext, R.layout.custom_spinner, statusList);
-                            statusAdapter.setDropDownViewResource(R.layout.custom_spinner);
-                            binding.unstatusTv.setAdapter(statusAdapter);
-                            if (unbalanced.getOutput().getStatus() != null) {
-                                String status = unbalanced.getOutput().getStatus() == 0 ? "Connected" : "Disconnected";
-                                binding.unstatusTv.setText(status, false);
-                            } else {
-                                binding.unstatusTv.setText("Connected", false);
-                            }*/
 
                             if (!unbalanced.getOutput().getLength().toString().isEmpty() && !unbalanced.getOutput().getLength().toString().equals("null") && unbalanced.getOutput().getLength() != null) {
                                 binding.unlengthTv.setText(unbalanced.getOutput().getLength().toString() + " " + "m");
@@ -1225,6 +1224,7 @@ public class BreakerDialog extends Dialog {
 
             @Override
             public void onFailure(Call<Unbalanced> call, Throwable t) {
+                if (binding == null) return;
                 binding.unbalanceInfoLayout.setVisibility(View.VISIBLE);
                 binding.shimmerView.stopShimmer();
                 binding.shimmerView.setVisibility(View.GONE);
@@ -1276,6 +1276,7 @@ public class BreakerDialog extends Dialog {
             @SuppressLint("SetTextI18n")
             @Override
             public void onResponse(@NonNull Call<EquipmentModel> call, @NonNull Response<EquipmentModel> response) {
+                if (binding == null) return;
                 if (response.code() == 200) {
                     try {
                         EquipmentModel equipmentModel = response.body();
@@ -1338,6 +1339,7 @@ public class BreakerDialog extends Dialog {
 
             @Override
             public void onFailure(@NonNull Call<EquipmentModel> call, @NonNull Throwable t) {
+                if (binding == null) return;
                 breakerIdList = new String[0];
                 ArrayAdapter<String> idAdapter = new ArrayAdapter<>(mainContext, R.layout.custom_spinner, breakerIdList);
                 idAdapter.setDropDownViewResource(R.layout.custom_spinner);
@@ -1394,8 +1396,8 @@ public class BreakerDialog extends Dialog {
         } else {
             id = binding.tyeTv.getText().toString().trim();
             ArrayAdapter<?> idAdapter = (ArrayAdapter<?>) binding.tyeTv.getAdapter();
-            boolean isValidId = false;
-            for (int i = 0; i < idAdapter.getCount(); i++) {
+            boolean isValidId = idAdapter == null;
+            for (int i = 0; idAdapter != null && i < idAdapter.getCount(); i++) {
                 if (id.equals(idAdapter.getItem(i).toString())) {
                     isValidId = true;
                     break;
@@ -1485,6 +1487,7 @@ public class BreakerDialog extends Dialog {
             @SuppressLint("SetTextI18n")
             @Override
             public void onResponse(@NonNull Call<UpdateDeviceModel> call, @NonNull Response<UpdateDeviceModel> response) {
+                if (binding == null) return;
                 if (response.code() == 200) {
                     if (prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")||prefManager.getEditMode().equalsIgnoreCase("SXST")) {
                         sendLocationUpdate(apiInterface);
@@ -1517,6 +1520,7 @@ public class BreakerDialog extends Dialog {
 
             @Override
             public void onFailure(@NonNull Call<UpdateDeviceModel> call, @NonNull Throwable t) {
+                if (binding == null) return;
                 progressBarLayout.setVisibility(View.GONE);
                 binding.shimmerView.stopShimmer();
                 binding.shimmerView.setVisibility(View.GONE);
@@ -1573,6 +1577,7 @@ public class BreakerDialog extends Dialog {
         locCall.enqueue(new Callback<JsonObject>() {
             @Override
             public void onResponse(@NonNull Call<JsonObject> call, @NonNull Response<JsonObject> response) {
+                if (binding == null) return;
                 progressBarLayout.setVisibility(View.GONE);
                 binding.shimmerView.stopShimmer();
                 binding.shimmerView.setVisibility(View.GONE);
@@ -1583,6 +1588,7 @@ public class BreakerDialog extends Dialog {
             }
             @Override
             public void onFailure(@NonNull Call<JsonObject> call, @NonNull Throwable t) {
+                if (binding == null) return;
                 progressBarLayout.setVisibility(View.GONE);
                 binding.shimmerView.stopShimmer();
                 binding.shimmerView.setVisibility(View.GONE);

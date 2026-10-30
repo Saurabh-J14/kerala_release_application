@@ -419,7 +419,7 @@ public class BatteryDeviceInfoDialog extends Dialog {
                     }
 
                 } else {
-                    Toast.makeText(mainContext, "Unable to load battery data", Toast.LENGTH_SHORT).show();
+                    ResponseDataUtils.showSnackbar(binding != null ? binding.getRoot() : null, mainContext, "Unable to load battery data");
                 }
             }
 
@@ -428,7 +428,7 @@ public class BatteryDeviceInfoDialog extends Dialog {
                 binding.shimmerView.stopShimmer();
                 binding.shimmerView.setVisibility(View.GONE);
                 binding.batteryInfoLayout.setVisibility(View.VISIBLE);
-                Toast.makeText(mainContext, t.getMessage(), Toast.LENGTH_SHORT).show();
+                ResponseDataUtils.showSnackbar(binding != null ? binding.getRoot() : null, mainContext, t.getMessage() != null ? t.getMessage() : mainContext.getString(R.string.error_msg));
             }
         });
     }
@@ -1102,7 +1102,7 @@ public class BatteryDeviceInfoDialog extends Dialog {
             String deviceType = this.deviceType;
 
             if (networkId == null) {
-                Toast.makeText(mainContext, "Network ID is missing.", Toast.LENGTH_SHORT).show();
+                ResponseDataUtils.showSnackbar(binding != null ? binding.getRoot() : null, mainContext, "Network ID is missing.");
                 return;
             }
 

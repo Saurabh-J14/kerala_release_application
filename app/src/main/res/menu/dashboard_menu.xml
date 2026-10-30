@@ -3,34 +3,6 @@
     xmlns:app="http://schemas.android.com/apk/res-auto">
 
     <item
-        android:id="@+id/menu_sxst"
-        android:icon="@drawable/ic_sxst"
-        android:title="SXST"
-        android:iconTint="@color/white"
-        app:showAsAction="always" />
-
-    <item
-        android:id="@+id/menu_measurement"
-        android:icon="@drawable/ic_task_structure"
-        android:title="Work Measurement"
-        android:iconTint="@color/white"
-        app:showAsAction="ifRoom" />
-
-    <item
-        android:id="@+id/menu_features"
-        android:icon="@drawable/ic_grid"
-        android:title="Features"
-        android:iconTint="@color/white"
-        app:showAsAction="always" />
-
-    <item
-        android:id="@+id/menu_survey"
-        android:icon="@drawable/ic_export"
-        android:iconTint="@color/white"
-        android:title="Survey"
-        app:showAsAction="always" />
-
-    <item
         android:id="@+id/menu_profile"
         android:actionLayout="@layout/profile"
         android:title="Profile"

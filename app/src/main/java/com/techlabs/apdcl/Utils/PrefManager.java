@@ -20,7 +20,6 @@ public class PrefManager {
     private  final String UserName = "UserName";
     private  final String UserType = "userType";
     private  final String AccessToken = "accessToken";
-    //private  final String type = "type";
     private  final String editMode = "editMode";
     private final String PREF_DATABASE_NAME = "DatabaseName";
     private final String PREF_DATABASE = "DatabaseName";
@@ -52,11 +51,6 @@ public class PrefManager {
     private final String KsebAccessTokenClaims = "ksebAccessTokenClaims";
     private final String KsebSsoAccessToken = "ksebSsoAccessToken";
 
-   /* public PrefManager(Context context) {
-        this.context = context;
-        this.pref = PreferenceManager.getDefaultSharedPreferences(this.context);
-        this.editor = this.pref.edit();
-    }*/
 
     public PrefManager(Context context) {
         this.context = context.getApplicationContext();
@@ -150,14 +144,6 @@ public class PrefManager {
         editor.apply();
     }
 
-   /* public void setType(String b) {
-        this.editor.putString(type, b);
-        this.editor.commit();
-    }
-
-    public String getType() {
-        return this.pref.getString(type, "");
-    }*/
 
     public void setEditMode(String b) {
         this.editor.putString(editMode, b);
@@ -306,7 +292,6 @@ public class PrefManager {
         this.editor.commit();
     }
 
-    //dsjbwd
 
     public String getApplicationID() {
         return this.pref.getString(applicationID, "");
@@ -317,9 +302,36 @@ public class PrefManager {
         this.editor.commit();
     }
 
-    // DMS request number from save-samagra-data, kept per application id and sent on finalize
     public String getRequestNumber(String applicationId) {
         return this.pref.getString(requestNumber + applicationId, "");
+    }
+
+    public void clearLoginSession() {
+        setIsUserLogin(false);
+        setUserType(null);
+        setOriginalUserType(null);
+        setAccessToken(null);
+        setUserName(null);
+        setName(null);
+        setDesignation(null);
+        setEmail(null);
+        setMobile(null);
+        setDate_Joined(null);
+        setPlace_Of_Work(null);
+        setRegion(null);
+        setZone(null);
+        setCircle(null);
+        setLastLogin(null);
+        setLastLogout(null);
+    }
+
+    public long getLastActiveTime() {
+        return this.pref.getLong("lastActiveTime", 0L);
+    }
+
+    public void setLastActiveTime(long time) {
+        this.editor.putLong("lastActiveTime", time);
+        this.editor.commit();
     }
 
     public void setRequestNumber(String applicationId, String b) {
@@ -327,7 +339,6 @@ public class PrefManager {
         this.editor.commit();
     }
 
-    // Lines / devices drawn in a SXST file, saved as "DeviceNumber,SectionId;" for the SLD Drawn Items list
     public String getSldDrawnIds(String file) {
         return this.pref.getString("SldDrawnIds_" + file, "");
     }

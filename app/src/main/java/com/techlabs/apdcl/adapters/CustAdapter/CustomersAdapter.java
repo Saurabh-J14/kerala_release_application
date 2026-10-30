@@ -1,6 +1,8 @@
 package com.techlabs.apdcl.adapters.CustAdapter;
 
 
+
+import com.techlabs.apdcl.Utils.ResponseDataUtils;
 import android.annotation.SuppressLint;
 import android.app.ProgressDialog;
 import android.content.Context;
@@ -10,7 +12,6 @@ import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.Toast;
 import android.app.AlertDialog;
 import android.text.InputType;
 import android.widget.EditText;
@@ -19,6 +20,7 @@ import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.gson.JsonObject;
+import com.techlabs.apdcl.R;
 import com.techlabs.apdcl.Utils.OnCustomer;
 import com.techlabs.apdcl.Utils.PrefManager;
 import com.techlabs.apdcl.adapters.DisplayItem;
@@ -40,6 +42,14 @@ import retrofit2.Callback;
 import retrofit2.Response;
 
 public class CustomersAdapter extends RecyclerView.Adapter<CustomersAdapter.ParentViewHolder> {
+    private RecyclerView attachedRecyclerView;
+
+    @Override
+    public void onAttachedToRecyclerView(@NonNull RecyclerView recyclerView) {
+        super.onAttachedToRecyclerView(recyclerView);
+        attachedRecyclerView = recyclerView;
+    }
+
 
     private final Context mainContext;
     private final PrefManager prefManager;
@@ -258,11 +268,11 @@ public class CustomersAdapter extends RecyclerView.Adapter<CustomersAdapter.Pare
         }
 
         if (selectedKeys.isEmpty()) {
-            Toast.makeText(mainContext, "Please select at least one customer", Toast.LENGTH_SHORT).show();
+            ResponseDataUtils.showSnackbar(attachedRecyclerView, mainContext, "Please select at least one customer");
             return true;
         }
         if (selectedKeys.size() >= customerDataList.size()) {
-            Toast.makeText(mainContext, "At least one customer is required", Toast.LENGTH_SHORT).show();
+            ResponseDataUtils.showSnackbar(attachedRecyclerView, mainContext, "At least one customer is required");
             return true;
         }
         ProgressDialog progressDialog = new ProgressDialog(mainContext);
@@ -302,13 +312,19 @@ public class CustomersAdapter extends RecyclerView.Adapter<CustomersAdapter.Pare
                 }else {
                     call = apiInterface.DeleteFeatures(jsonObject);
                 }
-                final int index = removeIndex;
                 call.enqueue(new Callback() {
                     @Override
                     public void onResponse(@NonNull Call call, @NonNull Response response) {
+                        progressDialog.dismiss();
                         if (response.code() == 200) {
-                            progressDialog.dismiss();
-                            if (index >= 0 && index < customerDataList.size()) {
+                            int index = -1;
+                            for (int i = 0; i < customerDataList.size(); i++) {
+                                if (customerDataList.get(i) != null && customerKey.equals(customerDataList.get(i).getCustomerNumber())) {
+                                    index = i;
+                                    break;
+                                }
+                            }
+                            if (index != -1) {
                                 customerDataList.remove(index);
                                 customerCommonDataMap.remove(customerKey);
                                 customerChildMap.remove(customerKey);
@@ -317,14 +333,14 @@ public class CustomersAdapter extends RecyclerView.Adapter<CustomersAdapter.Pare
                             }
                             return;
                         }
-                        Toast.makeText(mainContext, "Unable to delete customer (" + response.code() + ")", Toast.LENGTH_SHORT).show();
+                        ResponseDataUtils.showSnackbar(attachedRecyclerView, mainContext, "Unable to delete customer (" + response.code() + ")");
                     }
 
                     @Override
                     public void onFailure(@NonNull Call call, @NonNull Throwable t) {
                         progressDialog.dismiss();
                         Log.d("DeleteFeature", "failure=" + t.getLocalizedMessage(), t);
-                        Toast.makeText(mainContext, t.getLocalizedMessage(), Toast.LENGTH_SHORT).show();
+                        ResponseDataUtils.showSnackbar(attachedRecyclerView, mainContext, t.getLocalizedMessage() != null ? t.getLocalizedMessage() : mainContext.getString(R.string.error_msg));
                     }
                 });
             }
@@ -395,7 +411,7 @@ public class CustomersAdapter extends RecyclerView.Adapter<CustomersAdapter.Pare
                                     })
                                     .show();
                         } else {
-                            Toast.makeText(v.getContext(), "No customer types available from server", Toast.LENGTH_SHORT).show();
+                            ResponseDataUtils.showSnackbar(v, v.getContext(), "No customer types available from server");
                         }
                     });
 
@@ -484,33 +500,33 @@ public class CustomersAdapter extends RecyclerView.Adapter<CustomersAdapter.Pare
                 case 1:
                     binding.phase.setText("A");
                     if (item.getActualKW() != null && item.getActualKW().get1() != null) {
-                        binding.aKva.setText(String.format("%.2f", Float.parseFloat(item.getActualKW().get1())));
+                        binding.aKva.setText(formatTwoDecimals(item.getActualKW().get1()));
                         binding.aKva.addTextChangedListener(new SimpleTextWatcher(
                                 text -> item.getActualKW().set1(text)));
                         binding.aKva.setVisibility(View.VISIBLE);
                     }
 
                     if (item.getPowerFactor() != null && item.getPowerFactor().get1() != null) {
-                        binding.actualPF.setText(String.format("%.2f", Float.parseFloat(item.getPowerFactor().get1())));
+                        binding.actualPF.setText(formatTwoDecimals(item.getPowerFactor().get1()));
                         binding.actualPF.addTextChangedListener(new SimpleTextWatcher(
                                 text -> item.getPowerFactor().set1(text)));
                         binding.actualPF.setVisibility(View.VISIBLE);
                     }
 
                     if (item.getConnectedKVA() != null && item.getConnectedKVA().get1() != null) {
-                        binding.connectedKva.setText(String.format("%.2f", Float.parseFloat(item.getConnectedKVA().get1())));
+                        binding.connectedKva.setText(formatTwoDecimals(item.getConnectedKVA().get1()));
                         binding.connectedKva.addTextChangedListener(new SimpleTextWatcher(
                                 text -> item.getConnectedKVA().set1(text)));
                         binding.connectedKva.setVisibility(View.VISIBLE);
                     }
                     if (item.getKWH() != null && item.getKWH().get1() != null) {
-                        binding.kWh.setText(String.format("%.2f", Float.parseFloat(item.getKWH().get1())));
+                        binding.kWh.setText(formatTwoDecimals(item.getKWH().get1()));
                         binding.kWh.addTextChangedListener(new SimpleTextWatcher(
                                 text -> item.getKWH().set1(text)));
                         binding.kWh.setVisibility(View.VISIBLE);
                     }
                     if (item.getCustomerCount() != null && item.getCustomerCount().get1() != null) {
-                        binding.Cust.setText(String.format("%.2f", Float.parseFloat(item.getCustomerCount().get1())));
+                        binding.Cust.setText(formatTwoDecimals(item.getCustomerCount().get1()));
                         binding.Cust.addTextChangedListener(new SimpleTextWatcher(
                                 text -> item.getCustomerCount().set1(text)));
                         binding.Cust.setVisibility(View.VISIBLE);
@@ -519,35 +535,35 @@ public class CustomersAdapter extends RecyclerView.Adapter<CustomersAdapter.Pare
                 case 2:
                     binding.phase.setText("B");
                     if (item.getActualKW() != null && item.getActualKW().get2() != null) {
-                        binding.aKva.setText(String.format("%.2f", Float.parseFloat(item.getActualKW().get2())));
+                        binding.aKva.setText(formatTwoDecimals(item.getActualKW().get2()));
                         binding.aKva.addTextChangedListener(new SimpleTextWatcher(
                                 text -> item.getActualKW().set2(text)));
                         binding.aKva.setVisibility(View.VISIBLE);
                     }
 
                     if (item.getPowerFactor() != null && item.getPowerFactor().get2() != null) {
-                        binding.actualPF.setText(String.format("%.2f", Float.parseFloat(item.getPowerFactor().get2())));
+                        binding.actualPF.setText(formatTwoDecimals(item.getPowerFactor().get2()));
                         binding.actualPF.addTextChangedListener(new SimpleTextWatcher(
                                 text -> item.getPowerFactor().set2(text)));
                         binding.actualPF.setVisibility(View.VISIBLE);
                     }
 
                     if (item.getConnectedKVA() != null && item.getConnectedKVA().get2() != null) {
-                        binding.connectedKva.setText(String.format("%.2f", Float.parseFloat(item.getConnectedKVA().get2())));
+                        binding.connectedKva.setText(formatTwoDecimals(item.getConnectedKVA().get2()));
                         binding.connectedKva.addTextChangedListener(new SimpleTextWatcher(
                                 text -> item.getConnectedKVA().set2(text)));
                         binding.connectedKva.setVisibility(View.VISIBLE);
                     }
 
                     if (item.getKWH() != null && item.getKWH().get2() != null) {
-                        binding.kWh.setText(String.format("%.2f", Float.parseFloat(item.getKWH().get2())));
+                        binding.kWh.setText(formatTwoDecimals(item.getKWH().get2()));
                         binding.kWh.addTextChangedListener(new SimpleTextWatcher(
                                 text -> item.getKWH().set2(text)));
                         binding.kWh.setVisibility(View.VISIBLE);
                     }
 
                     if (item.getCustomerCount() != null && item.getCustomerCount().get2() != null) {
-                        binding.Cust.setText(String.format("%.2f", Float.parseFloat(item.getCustomerCount().get2())));
+                        binding.Cust.setText(formatTwoDecimals(item.getCustomerCount().get2()));
                         binding.Cust.addTextChangedListener(new SimpleTextWatcher(
                                 text -> item.getCustomerCount().set2(text)));
                         binding.Cust.setVisibility(View.VISIBLE);
@@ -556,31 +572,31 @@ public class CustomersAdapter extends RecyclerView.Adapter<CustomersAdapter.Pare
                 case 3:
                     binding.phase.setText("C");
                     if (item.getActualKW() != null && item.getActualKW().get3() != null) {
-                        binding.aKva.setText(String.format("%.2f", Float.parseFloat(item.getActualKW().get3())));
+                        binding.aKva.setText(formatTwoDecimals(item.getActualKW().get3()));
                         binding.aKva.addTextChangedListener(new SimpleTextWatcher(
                                 text -> item.getActualKW().set3(text)));
                         binding.aKva.setVisibility(View.VISIBLE);
                     }
                     if (item.getPowerFactor() != null && item.getPowerFactor().get3() != null) {
-                        binding.actualPF.setText(String.format("%.2f", Float.parseFloat(item.getPowerFactor().get3())));
+                        binding.actualPF.setText(formatTwoDecimals(item.getPowerFactor().get3()));
                         binding.actualPF.addTextChangedListener(new SimpleTextWatcher(
                                 text -> item.getPowerFactor().set3(text)));
                         binding.actualPF.setVisibility(View.VISIBLE);
                     }
                     if (item.getConnectedKVA() != null && item.getConnectedKVA().get3() != null) {
-                        binding.connectedKva.setText(String.format("%.2f", Float.parseFloat(item.getConnectedKVA().get3())));
+                        binding.connectedKva.setText(formatTwoDecimals(item.getConnectedKVA().get3()));
                         binding.connectedKva.addTextChangedListener(new SimpleTextWatcher(
                                 text -> item.getConnectedKVA().set3(text)));
                         binding.connectedKva.setVisibility(View.VISIBLE);
                     }
                     if (item.getKWH() != null && item.getKWH().get3() != null) {
-                        binding.kWh.setText(String.format("%.2f", Float.parseFloat(item.getKWH().get3())));
+                        binding.kWh.setText(formatTwoDecimals(item.getKWH().get3()));
                         binding.kWh.addTextChangedListener(new SimpleTextWatcher(
                                 text -> item.getKWH().set3(text)));
                         binding.kWh.setVisibility(View.VISIBLE);
                     }
                     if (item.getCustomerCount() != null && item.getCustomerCount().get3() != null) {
-                        binding.Cust.setText(String.format("%.2f", Float.parseFloat(item.getCustomerCount().get3())));
+                        binding.Cust.setText(formatTwoDecimals(item.getCustomerCount().get3()));
                         binding.Cust.addTextChangedListener(new SimpleTextWatcher(
                                 text -> item.getCustomerCount().set3(text)));
                         binding.Cust.setVisibility(View.VISIBLE);
@@ -589,31 +605,31 @@ public class CustomersAdapter extends RecyclerView.Adapter<CustomersAdapter.Pare
                 case 7:
                     binding.phase.setText("ABC");
                     if (item.getActualKW() != null && item.getActualKW().get7() != null) {
-                        binding.aKva.setText(String.format("%.2f", Float.parseFloat(item.getActualKW().get7())));
+                        binding.aKva.setText(formatTwoDecimals(item.getActualKW().get7()));
                         binding.aKva.addTextChangedListener(new SimpleTextWatcher(
                                 text -> item.getActualKW().set7(text)));
                         binding.aKva.setVisibility(View.VISIBLE);
                     }
                     if (item.getPowerFactor() != null && item.getPowerFactor().get7() != null) {
-                        binding.actualPF.setText(String.format("%.2f", Float.parseFloat(item.getPowerFactor().get7())));
+                        binding.actualPF.setText(formatTwoDecimals(item.getPowerFactor().get7()));
                         binding.actualPF.addTextChangedListener(new SimpleTextWatcher(
                                 text -> item.getPowerFactor().set7(text)));
                         binding.actualPF.setVisibility(View.VISIBLE);
                     }
                     if (item.getConnectedKVA() != null && item.getConnectedKVA().get7() != null) {
-                        binding.connectedKva.setText(String.format("%.2f", Float.parseFloat(item.getConnectedKVA().get7())));
+                        binding.connectedKva.setText(formatTwoDecimals(item.getConnectedKVA().get7()));
                         binding.connectedKva.addTextChangedListener(new SimpleTextWatcher(
                                 text -> item.getConnectedKVA().set7(text)));
                         binding.connectedKva.setVisibility(View.VISIBLE);
                     }
                     if (item.getKWH() != null && item.getKWH().get7() != null) {
-                        binding.kWh.setText(String.format("%.2f", Float.parseFloat(item.getKWH().get7())));
+                        binding.kWh.setText(formatTwoDecimals(item.getKWH().get7()));
                         binding.kWh.addTextChangedListener(new SimpleTextWatcher(
                                 text -> item.getKWH().set7(text)));
                         binding.kWh.setVisibility(View.VISIBLE);
                     }
                     if (item.getCustomerCount() != null && item.getCustomerCount().get7() != null) {
-                        binding.Cust.setText(String.format("%.2f", Float.parseFloat(item.getCustomerCount().get7())));
+                        binding.Cust.setText(formatTwoDecimals(item.getCustomerCount().get7()));
                         binding.Cust.addTextChangedListener(new SimpleTextWatcher(
                                 text -> item.getCustomerCount().set7(text)));
                         binding.Cust.setVisibility(View.VISIBLE);
@@ -623,6 +639,15 @@ public class CustomersAdapter extends RecyclerView.Adapter<CustomersAdapter.Pare
                     binding.phase.setText("N/A");
                     break;
             }
+        }
+    }
+
+    @SuppressLint("DefaultLocale")
+    private static String formatTwoDecimals(String value) {
+        try {
+            return String.format("%.2f", Float.parseFloat(value));
+        } catch (NumberFormatException e) {
+            return value;
         }
     }
 

@@ -2,6 +2,7 @@ package com.techlabs.apdcl.view.activity;
 
 import static com.techlabs.apdcl.Utils.Config.isTreeNode;
 
+import android.graphics.Color;
 import android.annotation.SuppressLint;
 import android.app.Dialog;
 import android.content.Intent;
@@ -99,6 +100,37 @@ public class DropDownActivity extends AppCompatActivity {
                     .commit();
         }
 
+        binding.bottomNav.setSelectedItemId(R.id.nav_home);
+        binding.bottomNav.setOnItemSelectedListener(item -> {
+            int id = item.getItemId();
+            Fragment dashboard = getSupportFragmentManager().findFragmentById(R.id.main);
+            if (id == R.id.nav_home) {
+                if (dashboard != null) getSupportFragmentManager().beginTransaction().show(dashboard).commit();
+                binding.loadNetworkBtn.setVisibility(View.GONE);
+                return true;
+            }
+            if (id == R.id.nav_network) {
+                if (dashboard != null) getSupportFragmentManager().beginTransaction().hide(dashboard).commit();
+                binding.loadNetworkBtn.setVisibility(View.VISIBLE);
+                return true;
+            }
+            // SXST, Work and Connection open their own screen; come back to the dashboard from them
+            if (dashboard != null) getSupportFragmentManager().beginTransaction().show(dashboard).commit();
+            binding.loadNetworkBtn.setVisibility(View.GONE);
+            binding.bottomNav.getMenu().findItem(R.id.nav_home).setChecked(true);
+            if (id == R.id.nav_sxst) {
+                startActivity(new Intent(this, SXSTListActivity.class));
+            } else if (id == R.id.nav_work) {
+                startActivity(new Intent(this, WorkMeasurementActivity.class));
+            } else if (id == R.id.nav_survey) {
+                Intent intent = new Intent(this, NewConnection.class);
+                intent.putExtra("Type", "NSC");
+                prefManager.setEditMode("NSC");
+                startActivity(intent);
+            }
+            return false;
+        });
+
         if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(DropDownActivity.this)) {
             new Handler(Looper.getMainLooper()).postDelayed(this::getDatabaseList, 3000);
         } else {
@@ -178,6 +210,7 @@ public class DropDownActivity extends AppCompatActivity {
                                     .commit();
 
                             binding.loadNetworkBtn.setVisibility(View.GONE);
+                            binding.bottomNav.getMenu().findItem(R.id.nav_home).setChecked(true);
                             return;
                         }
                         isTreeNode = false;
@@ -278,9 +311,9 @@ public class DropDownActivity extends AppCompatActivity {
                     binding.shimmerView.stopShimmer();
                     binding.shimmerView.setVisibility(View.GONE);
                     binding.swipeRefreshLayout.setRefreshing(false);
-                    List<String> databaseNames = response.body().getOutput().getDatabaseName();
+                    List<String> databaseNames = response.body().getOutput() != null ? response.body().getOutput().getDatabaseName() : null;
                     spinDb.clear();
-                    spinDb.addAll(databaseNames);
+                    if (databaseNames != null) spinDb.addAll(databaseNames);
                     adapter.notifyDataSetChanged();
                 } else if (response.code() == 401) {
                     binding.itemLayout.setVisibility(View.VISIBLE);
@@ -293,8 +326,11 @@ public class DropDownActivity extends AppCompatActivity {
                     binding.itemLayout.setVisibility(View.VISIBLE);
                     binding.shimmerView.stopShimmer();
                     binding.shimmerView.setVisibility(View.GONE);
-                    Snackbar snack = Snackbar.make(binding.getRoot(), response.message() + " - " + response.code(), Snackbar.LENGTH_INDEFINITE);
-                    snack.show();
+                    binding.swipeRefreshLayout.setRefreshing(false);
+                    Snackbar.make(binding.getRoot(), "Server error (" + response.code() + "). Please try again.", Snackbar.LENGTH_LONG)
+                            .setAnchorView(binding.loadNetworkBtn.getVisibility() == View.VISIBLE ? binding.loadNetworkBtn : binding.bottomNav)
+                            .setActionTextColor(Color.parseColor("#9DB4F0"))
+                            .setAction("Retry", v -> getDatabaseList()).show();
                 }
             }
 
@@ -420,8 +456,8 @@ public class DropDownActivity extends AppCompatActivity {
                     binding.itemLayout.setVisibility(View.VISIBLE);
                     binding.shimmerView.stopShimmer();
                     binding.shimmerView.setVisibility(View.GONE);
-                    Snackbar snack = Snackbar.make(binding.getRoot(), response.message() + " - " + response.code(), Snackbar.LENGTH_INDEFINITE);
-                    snack.show();
+                    Snackbar.make(binding.getRoot(), "Server error (" + response.code() + "). Please try again.", Snackbar.LENGTH_LONG)
+                            .setAnchorView(binding.loadNetworkBtn.getVisibility() == View.VISIBLE ? binding.loadNetworkBtn : binding.bottomNav).show();
                 }
             }
 
@@ -466,23 +502,28 @@ public class DropDownActivity extends AppCompatActivity {
                         snack.show();
                         return;
                     }
-                    if (response.body().getOutput().getGroup5().getGroup5() != null && !response.body().getOutput().getGroup5().getGroup5().isEmpty()) {
+                    List<String> group4Values = output.getGroup4() != null ? output.getGroup4().getGroup4() : null;
+                    List<String> group3Values = output.getGroup3() != null ? output.getGroup3().getGroup3() : null;
+                    List<String> group2Values = output.getGroup2() != null ? output.getGroup2().getGroup2() : null;
+                    List<String> group1Values = output.getGroup1() != null ? output.getGroup1().getGroup1() : null;
+                    List<String> networkIdValues = output.getNetworkName() != null ? output.getNetworkName().getNetworkId() : null;
+                    if (output.getGroup5() != null && output.getGroup5().getGroup5() != null && !output.getGroup5().getGroup5().isEmpty()) {
                         setSpinner(binding.regionSpin, region, false);
                     } else {
                         binding.regionSpin.setFocusable(false);
                     }
                     if (groupType.equals("Group5")) {
-                        setSpinner(binding.zoneSpin, response.body().getOutput().getGroup4().getGroup4(), false);
-                        setSpinner(binding.circleSpin, response.body().getOutput().getGroup3().getGroup3(), false);
-                        setSpinner(binding.divisionSpin, response.body().getOutput().getGroup2().getGroup2(), false);
-                        setSpinner(binding.subStnSpin, response.body().getOutput().getGroup1().getGroup1(), false);
-                        setSpinner(binding.feederIdSpin, response.body().getOutput().getNetworkName().getNetworkId(), true);
+                        setSpinner(binding.zoneSpin, group4Values, false);
+                        setSpinner(binding.circleSpin, group3Values, false);
+                        setSpinner(binding.divisionSpin, group2Values, false);
+                        setSpinner(binding.subStnSpin, group1Values, false);
+                        setSpinner(binding.feederIdSpin, networkIdValues, true);
                     }
                     if (groupType.equals("Group4")) {
-                        setSpinner(binding.circleSpin, response.body().getOutput().getGroup3().getGroup3(), false);
-                        setSpinner(binding.divisionSpin, response.body().getOutput().getGroup2().getGroup2(), false);
-                        setSpinner(binding.subStnSpin, response.body().getOutput().getGroup1().getGroup1(), false);
-                        setSpinner(binding.feederIdSpin, response.body().getOutput().getNetworkName().getNetworkId(), true);
+                        setSpinner(binding.circleSpin, group3Values, false);
+                        setSpinner(binding.divisionSpin, group2Values, false);
+                        setSpinner(binding.subStnSpin, group1Values, false);
+                        setSpinner(binding.feederIdSpin, networkIdValues, true);
                     }
                     if (groupType.equals("Group3")) {
                         List<String> group2List = output.getGroup2() != null ? output.getGroup2().getGroup2() : null;
@@ -500,15 +541,15 @@ public class DropDownActivity extends AppCompatActivity {
                         setSpinner(binding.divisionSpin, group2List, false);
                         binding.textDev.setVisibility(group2List.isEmpty() ? View.GONE : View.VISIBLE);
                         binding.divisionSpin.setVisibility(group2List.isEmpty() ? View.GONE : View.VISIBLE);
-                        setSpinner(binding.subStnSpin, response.body().getOutput().getGroup1().getGroup1(), false);
-                        setSpinner(binding.feederIdSpin, response.body().getOutput().getNetworkName().getNetworkId(), true);
+                        setSpinner(binding.subStnSpin, group1Values, false);
+                        setSpinner(binding.feederIdSpin, networkIdValues, true);
                     }
                     if (groupType.equals("Group2")) {
-                        setSpinner(binding.subStnSpin, response.body().getOutput().getGroup1().getGroup1(), false);
-                        setSpinner(binding.feederIdSpin, response.body().getOutput().getNetworkName().getNetworkId(), true);
+                        setSpinner(binding.subStnSpin, group1Values, false);
+                        setSpinner(binding.feederIdSpin, networkIdValues, true);
                     }
                     if (groupType.equals("Group1")) {
-                        setSpinner(binding.feederIdSpin, response.body().getOutput().getNetworkName().getNetworkId(), true);
+                        setSpinner(binding.feederIdSpin, networkIdValues, true);
                     }
 
                 } else if (response.code() == 401) {
@@ -522,8 +563,8 @@ public class DropDownActivity extends AppCompatActivity {
                     binding.itemLayout.setVisibility(View.VISIBLE);
                     binding.shimmerView.stopShimmer();
                     binding.shimmerView.setVisibility(View.GONE);
-                    Snackbar snack = Snackbar.make(binding.getRoot(), response.message() + " - " + response.code(), Snackbar.LENGTH_INDEFINITE);
-                    snack.show();
+                    Snackbar.make(binding.getRoot(), "Server error (" + response.code() + "). Please try again.", Snackbar.LENGTH_LONG)
+                            .setAnchorView(binding.loadNetworkBtn.getVisibility() == View.VISIBLE ? binding.loadNetworkBtn : binding.bottomNav).show();
                 }
             }
 
@@ -830,6 +871,7 @@ public class DropDownActivity extends AppCompatActivity {
 
             case R.id.nav_dashboard:
                 binding.loadNetworkBtn.setVisibility(View.GONE);
+                binding.bottomNav.getMenu().findItem(R.id.nav_home).setChecked(true);
                 Fragment fragment = getSupportFragmentManager().findFragmentById(R.id.main);
                 if (fragment != null) {
                     getSupportFragmentManager()
@@ -905,6 +947,7 @@ public class DropDownActivity extends AppCompatActivity {
                     .commit();
 
             binding.loadNetworkBtn.setVisibility(View.GONE);
+            binding.bottomNav.getMenu().findItem(R.id.nav_home).setChecked(true);
             return;
         }
 

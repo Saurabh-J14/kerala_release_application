@@ -25,7 +25,7 @@
           android:layout_width="match_parent"
           android:layout_height="wrap_content"
           android:text="@string/select_the_feeder"
-          android:textColor="@color/red"
+          android:textColor="@color/blue"
           android:textStyle="bold"
           android:paddingTop="5sp"
           android:layout_marginTop="-2dp"
@@ -115,7 +115,6 @@
       <LinearLayout
           android:visibility="gone"
           android:weightSum="4.0"
-          android:layout_below="@+id/args_layout"
           android:layout_width="match_parent"
           android:layout_height="wrap_content"
           android:orientation="horizontal"

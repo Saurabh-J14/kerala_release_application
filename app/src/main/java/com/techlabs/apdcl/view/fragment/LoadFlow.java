@@ -25,6 +25,7 @@ import com.google.android.material.snackbar.Snackbar;
 import com.google.android.material.tabs.TabLayout;
 import com.google.gson.JsonObject;
 import com.techlabs.apdcl.R;
+import com.techlabs.apdcl.view.activity.MapActivity;
 import com.techlabs.apdcl.Utils.LoadFlowArgument;
 import com.techlabs.apdcl.adapters.analysis.LoadFlowViewPagerAdapter;
 
@@ -187,6 +188,14 @@ public class LoadFlow extends BottomSheetDialogFragment {
             jsonObject.addProperty("isLoadFlow", false);
             if (mListener != null) {
                 mListener.onJsonObjectReceived(jsonObject, dashBoardJsonObject, list);
+            }
+        });
+
+        view.findViewById(R.id.shortCircuitChip).setOnClickListener(v -> {
+            if (requireActivity() instanceof MapActivity) {
+                MapActivity activity = (MapActivity) requireActivity();
+                dismiss();
+                activity.openShortCircuit();
             }
         });
 
