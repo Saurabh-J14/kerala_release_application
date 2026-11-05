@@ -56,6 +56,7 @@ import com.techlabs.apdcl.models.report.OverLoadConductorReport;
 import com.techlabs.apdcl.models.report.OverLoadLineAndCablesReport;
 import com.techlabs.apdcl.models.report.OverLoadTransformerReport;
 import com.techlabs.apdcl.models.report.TransformerReport;
+import com.techlabs.apdcl.models.sxst.CheckSldUploadedModel;
 import com.techlabs.apdcl.models.sxst.SXSTListModel;
 import com.techlabs.apdcl.models.sxst.FinalizeSXSTModel;
 import com.techlabs.apdcl.models.sxst.GetLabourDataModel;
@@ -96,7 +97,7 @@ public interface ApiInterface {
     Call<Logout> logout(@Body JsonObject jsonObject);
 
     @GET("Project/")
-    Call<ProjectModel> project(@Query("user_id") String userId);
+    Call<ProjectModel> project();
 
     @POST("dashboard/")
     Call<DashBoardModel> getDashboardData(@Body JsonObject jsonObject);
@@ -314,9 +315,8 @@ public interface ApiInterface {
     @POST("SXST/uploadSXST/")
     Call<ResponseBody> uploadSXSTFile(@Part MultipartBody.Part file);
 
-    @Multipart
     @POST("SXST/upload_sld/")
-    Call<JsonObject> uploadSld(@Part MultipartBody.Part sld, @Part MultipartBody.Part filename, @Part MultipartBody.Part workid);
+    Call<JsonObject> uploadSld(@Body JsonObject jsonObject);
 
     @GET("SXST/get_uploaded_documents/")
     Call<UploadedDocumentsModel> getUploadedDocuments(@Query("workid") String workId);
@@ -330,6 +330,9 @@ public interface ApiInterface {
 
     @POST("SXST/SXSTDelete/")
     Call<DeleteSXSTModel> deleteSXST(@Body JsonObject jsonObject);
+
+    @POST("SXST/check_sld_uploaded/")
+    Call<CheckSldUploadedModel> checkSldUploaded(@Body JsonObject jsonObject);
 
     @POST("SXST/sxst_finalize/")
     Call<FinalizeSXSTModel> finalizeSXST(@Body JsonObject jsonObject);
@@ -384,6 +387,9 @@ public interface ApiInterface {
 
     @POST("SXST/Samagratask_ourmanet_List/")
     Call<WorkMeasurementListModel> getMeasurementWorkList(@Body JsonObject jsonObject);
+
+    @GET("SXST/getSeatsForEmployeeCode/{employeeCode}")
+    Call<JsonObject> getSeatsForEmployeeCode(@Path("employeeCode") String employeeCode);
 
     @GET("SXST/getLabourMaster")
     Call<LabourMasterModel> getLabourMaster(@Query("use_local") boolean useLocal);

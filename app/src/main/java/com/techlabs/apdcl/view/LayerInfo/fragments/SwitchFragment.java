@@ -487,8 +487,9 @@ public class SwitchFragment extends Fragment {
     }
 
     private void updateDevice(String networkId, String deviceType, String deviceNumber, String id, String status, String cymdbnet) {
-        progressBarLayout.setProcessText("Updating Device...");
-        progressBarLayout.setVisibility(View.VISIBLE);
+        // progressBarLayout.setProcessText("Updating Device...");
+        // progressBarLayout.setVisibility(View.VISIBLE);
+        binding.updateProgressBar.setVisibility(View.VISIBLE);
         binding.shimmerView.setVisibility(View.VISIBLE);
         binding.switchInfoLayout.setVisibility(View.GONE);
         binding.shimmerView.startShimmer();
@@ -529,6 +530,7 @@ public class SwitchFragment extends Fragment {
                         sendLocationUpdate(apiInterface);
                     } else {
                         progressBarLayout.setVisibility(View.GONE);
+                        binding.updateProgressBar.setVisibility(View.GONE);
                         binding.shimmerView.stopShimmer();
                         binding.shimmerView.setVisibility(View.GONE);
                         binding.switchInfoLayout.setVisibility(View.VISIBLE);
@@ -548,6 +550,7 @@ public class SwitchFragment extends Fragment {
                     }
                 } else {
                     progressBarLayout.setVisibility(View.GONE);
+                    binding.updateProgressBar.setVisibility(View.GONE);
                     binding.shimmerView.stopShimmer();
                     binding.shimmerView.setVisibility(View.GONE);
                     binding.switchInfoLayout.setVisibility(View.VISIBLE);
@@ -558,6 +561,7 @@ public class SwitchFragment extends Fragment {
             @Override
             public void onFailure(@NonNull Call<UpdateDeviceModel> call, @NonNull Throwable t) {
                 progressBarLayout.setVisibility(View.GONE);
+                binding.updateProgressBar.setVisibility(View.GONE);
                 binding.shimmerView.stopShimmer();
                 binding.shimmerView.setVisibility(View.GONE);
                 binding.switchInfoLayout.setVisibility(View.VISIBLE);

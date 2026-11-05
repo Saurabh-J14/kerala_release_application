@@ -12,6 +12,13 @@
         android:title="Network" />
 
     <item
+        android:id="@+id/nav_profile"
+        android:icon="@drawable/ic_nav_profile"
+        android:title="Profile" />
+
+    <!-- Backup: previous tabs (Dashboard, Network, SXST, Work, Connection).
+         To restore, uncomment these, remove nav_profile above, and swap the listener block in DropDownActivity.
+    <item
         android:id="@+id/nav_sxst"
         android:icon="@drawable/ic_sxst"
         android:title="SXST" />
@@ -25,4 +32,5 @@
         android:id="@+id/nav_survey"
         android:icon="@drawable/ic_export"
         android:title="Connection" />
+    -->
 </menu>

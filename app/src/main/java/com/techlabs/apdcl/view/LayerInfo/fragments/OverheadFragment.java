@@ -674,8 +674,9 @@ public class OverheadFragment extends Fragment {
     }
 
     private void updateDevice(String networkId, String deviceType, String deviceNumber, String id, String status, String cymdbnet) {
-        progressBarLayout.setProcessText("Updating Device...");
-        progressBarLayout.setVisibility(View.VISIBLE);
+        // progressBarLayout.setProcessText("Updating Device...");
+        // progressBarLayout.setVisibility(View.VISIBLE);
+        binding.updateProgressBar.setVisibility(View.VISIBLE);
         binding.overheadInfoLayout.setVisibility(View.GONE);
         binding.shimmerView.setVisibility(View.VISIBLE);
         binding.shimmerView.startShimmer();
@@ -709,6 +710,7 @@ public class OverheadFragment extends Fragment {
             @Override
             public void onResponse(@NonNull Call<UpdateDeviceModel> call, @NonNull Response<UpdateDeviceModel> response) {
                 progressBarLayout.setVisibility(View.GONE);
+                binding.updateProgressBar.setVisibility(View.GONE);
                 binding.shimmerView.stopShimmer();
                 binding.shimmerView.setVisibility(View.GONE);
                 binding.overheadInfoLayout.setVisibility(View.VISIBLE);
@@ -746,6 +748,7 @@ public class OverheadFragment extends Fragment {
             @Override
             public void onFailure(@NonNull Call<UpdateDeviceModel> call, @NonNull Throwable t) {
                 progressBarLayout.setVisibility(View.GONE);
+                binding.updateProgressBar.setVisibility(View.GONE);
                 binding.shimmerView.stopShimmer();
                 binding.shimmerView.setVisibility(View.GONE);
                 binding.overheadInfoLayout.setVisibility(View.VISIBLE);
@@ -799,8 +802,9 @@ public class OverheadFragment extends Fragment {
     }
 
     private void updateLineType(String eqp, String deviceType, String deviceNumber, String dbName, String status, String sectionId, String phase, String location, String length) {
-        progressBarLayout.setProcessText("Updating Line Type...");
-        progressBarLayout.setVisibility(View.VISIBLE);
+        // progressBarLayout.setProcessText("Updating Line Type...");
+        // progressBarLayout.setVisibility(View.VISIBLE);
+        binding.updateProgressBar.setVisibility(View.VISIBLE);
         binding.overheadInfoLayout.setVisibility(View.GONE);
         binding.shimmerView.setVisibility(View.VISIBLE);
         binding.shimmerView.startShimmer();
@@ -857,6 +861,7 @@ public class OverheadFragment extends Fragment {
             @Override
             public void onResponse(@NonNull Call<UpdateDeviceModel> call, @NonNull Response<UpdateDeviceModel> response) {
                 progressBarLayout.setVisibility(View.GONE);
+                binding.updateProgressBar.setVisibility(View.GONE);
                 binding.shimmerView.stopShimmer();
                 binding.shimmerView.setVisibility(View.GONE);
                 binding.overheadInfoLayout.setVisibility(View.VISIBLE);
@@ -906,6 +911,7 @@ public class OverheadFragment extends Fragment {
             @Override
             public void onFailure(@NonNull Call<UpdateDeviceModel> call, @NonNull Throwable t) {
                 progressBarLayout.setVisibility(View.GONE);
+                binding.updateProgressBar.setVisibility(View.GONE);
                 binding.shimmerView.stopShimmer();
                 binding.shimmerView.setVisibility(View.GONE);
                 binding.overheadInfoLayout.setVisibility(View.VISIBLE);

@@ -17,30 +17,28 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:background="@color/blue"
-            android:gravity="center_vertical"
             android:orientation="horizontal"
+            android:gravity="center_vertical"
             android:paddingStart="16dp"
-            android:paddingTop="12dp"
-            android:paddingEnd="12dp"
-            android:paddingBottom="12dp">
+            android:paddingEnd="12dp">
 
             <TextView
                 android:id="@+id/header_title"
-                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
                 android:text="Shunt Reactor"
                 android:textColor="@color/white"
-                android:textSize="16sp"
-                android:textStyle="bold" />
+                android:textStyle="bold"
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:textSize="16sp" />
 
             <ImageView
                 android:id="@+id/imgClose"
-                android:layout_width="24dp"
-                android:layout_height="24dp"
                 android:contentDescription="@string/cancel"
                 android:src="@drawable/close_btn"
-                app:tint="@color/white" />
+                app:tint="@color/white"
+                android:layout_width="28dp"
+                android:layout_height="28dp" />
 
         </LinearLayout>
 
@@ -54,9 +52,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:paddingStart="12dp"
                 android:paddingTop="12dp"
-                android:paddingEnd="12dp"
                 android:paddingBottom="16dp">
 
                 <!-- Work & Task (NSC_SXST edit mode) -->
@@ -66,33 +62,35 @@
                     android:layout_height="wrap_content"
                     android:gravity="center_vertical"
                     android:orientation="horizontal"
-                    android:paddingHorizontal="5dp"
-                    android:visibility="gone">
+                    android:visibility="gone"
+                    android:paddingStart="12dp">
 
                     <TextView
                         android:id="@+id/workTaskTv"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:layout_margin="4dp"
-                        android:background="@drawable/edt_txt_background"
                         android:ellipsize="end"
                         android:gravity="start"
                         android:maxLines="1"
-                        android:padding="4sp"
                         android:textColor="@color/black"
-                        android:textSize="12sp" />
+                        android:textSize="12sp"
+                        android:background="@drawable/bg_form_field"
+                        android:layout_marginVertical="2dp"
+                        android:paddingHorizontal="10dp"
+                        android:paddingVertical="4dp" />
 
                     <ImageView
                         android:id="@+id/addTaskBtn"
-                        android:layout_width="24dp"
-                        android:layout_height="24dp"
                         android:layout_marginStart="8dp"
                         android:background="?attr/selectableItemBackgroundBorderless"
                         android:contentDescription="@string/add_new_task"
-                        android:padding="2dp"
                         android:src="@drawable/ic_add"
-                        app:tint="@color/black" />
+                        android:layout_width="32dp"
+                        android:layout_height="32dp"
+                        android:layout_marginEnd="12dp"
+                        android:padding="6dp"
+                        app:tint="@color/blue" />
 
                 </LinearLayout>
 
@@ -100,9 +98,7 @@
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:background="@drawable/bg_rounded_container"
-                    android:orientation="vertical"
-                    android:padding="10dp">
+                    android:orientation="vertical">
 
                     <LinearLayout
                         android:layout_width="match_parent"
@@ -113,26 +109,31 @@
                         <TextView
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
-                            android:layout_weight="1"
+                            android:layout_weight="0.6"
                             android:text="@string/section"
-                            android:textColor="#4B5563"
+                            android:textColor="#1F2A44"
                             android:textSize="12sp"
-                            android:textStyle="bold" />
+                            android:textStyle="bold"
+                            android:layout_gravity="center_vertical"
+                            android:paddingStart="12dp"
+                            android:paddingEnd="6dp"
+                            android:paddingVertical="4dp" />
 
                         <EditText
                             android:id="@+id/sectionIdEdt"
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1.4"
-                            android:background="@drawable/bg_value_box"
                             android:hint="-"
                             android:inputType="text"
-                            android:paddingStart="8dp"
-                            android:paddingTop="6dp"
-                            android:paddingEnd="8dp"
-                            android:paddingBottom="6dp"
                             android:textColor="@color/black"
-                            android:textSize="13sp" />
+                            android:textSize="13sp"
+                            android:gravity="center_vertical"
+                            android:background="@drawable/bg_form_field"
+                            android:layout_marginVertical="2dp"
+                            android:layout_marginEnd="12dp"
+                            android:paddingHorizontal="10dp"
+                            android:paddingVertical="4dp" />
 
                     </LinearLayout>
 
@@ -146,11 +147,13 @@
                         <TextView
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
-                            android:layout_weight="1"
+                            android:layout_weight="0.6"
                             android:text="@string/phase"
-                            android:textColor="#4B5563"
+                            android:textColor="#1F2A44"
                             android:textSize="12sp"
-                            android:textStyle="bold" />
+                            android:textStyle="bold"
+                            android:paddingStart="12dp"
+                            android:paddingEnd="6dp" />
 
                         <LinearLayout
                             android:layout_width="0dp"
@@ -165,9 +168,11 @@
                                 android:layout_weight="1"
                                 android:clickable="false"
                                 android:text="@string/a"
-                                android:textColor="@color/black"
+                                android:textColor="#1F2A44"
                                 android:textSize="13sp"
-                                android:textStyle="bold" />
+                                android:textStyle="bold"
+                                app:buttonTint="@color/blue"
+                                app:buttonIconTint="@color/white" />
 
                             <CheckBox
                                 android:id="@+id/b_chk_box"
@@ -176,9 +181,11 @@
                                 android:layout_weight="1"
                                 android:clickable="false"
                                 android:text="@string/b"
-                                android:textColor="@color/black"
+                                android:textColor="#1F2A44"
                                 android:textSize="13sp"
-                                android:textStyle="bold" />
+                                android:textStyle="bold"
+                                app:buttonTint="@color/blue"
+                                app:buttonIconTint="@color/white" />
 
                             <CheckBox
                                 android:id="@+id/c_chk_box"
@@ -187,9 +194,11 @@
                                 android:layout_weight="1"
                                 android:clickable="false"
                                 android:text="@string/c"
-                                android:textColor="@color/black"
+                                android:textColor="#1F2A44"
                                 android:textSize="13sp"
-                                android:textStyle="bold" />
+                                android:textStyle="bold"
+                                app:buttonTint="@color/blue"
+                                app:buttonIconTint="@color/white" />
 
                         </LinearLayout>
 
@@ -202,11 +211,12 @@
                     android:id="@+id/btn_layout"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
-                    android:layout_marginBottom="4dp"
                     android:background="@drawable/background_layout"
                     android:orientation="horizontal"
-                    android:weightSum="3">
+                    android:weightSum="3"
+                    android:layout_marginHorizontal="12dp"
+                    android:layout_marginTop="8dp"
+                    android:layout_marginBottom="6dp">
 
                     <TextView
                         android:id="@+id/reactor_btn"
@@ -216,7 +226,7 @@
                         android:layout_weight="1"
                         android:background="@drawable/pop_btn_background"
                         android:gravity="center"
-                        android:padding="10dp"
+                        android:paddingVertical="8dp"
                         android:text="Reactor"
                         android:textColor="@color/black"
                         android:textStyle="bold" />
@@ -229,7 +239,7 @@
                         android:layout_weight="1"
                         android:background="@drawable/pop_btn_background"
                         android:gravity="center"
-                        android:padding="10dp"
+                        android:paddingVertical="8dp"
                         android:text="@string/node"
                         android:textColor="@color/black"
                         android:textStyle="bold" />
@@ -242,7 +252,7 @@
                         android:layout_weight="1"
                         android:background="@drawable/pop_btn_background"
                         android:gravity="center"
-                        android:padding="10dp"
+                        android:paddingVertical="8dp"
                         android:text="@string/cable"
                         android:textColor="@color/black"
                         android:textStyle="bold" />
@@ -283,7 +293,8 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="8dp"
-                        android:layout_marginBottom="4dp"
+                        android:layout_marginBottom="2dp"
+                        android:paddingStart="12dp"
                         android:text="General"
                         android:textColor="@color/blue"
                         android:textSize="13sp"
@@ -292,9 +303,7 @@
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:background="@drawable/bg_rounded_container"
-                        android:orientation="vertical"
-                        android:padding="10dp">
+                        android:orientation="vertical">
 
                         <LinearLayout
                             android:layout_width="match_parent"
@@ -305,15 +314,19 @@
                             <TextView
                                 android:layout_width="0dp"
                                 android:layout_height="wrap_content"
-                                android:layout_weight="1"
+                                android:layout_weight="0.6"
                                 android:text="Equipment ID"
-                                android:textColor="#4B5563"
+                                android:textColor="#1F2A44"
                                 android:textSize="12sp"
-                                android:textStyle="bold" />
+                                android:textStyle="bold"
+                                android:layout_gravity="center_vertical"
+                                android:paddingStart="12dp"
+                                android:paddingEnd="6dp"
+                                android:paddingVertical="4dp" />
 
                             <AutoCompleteTextView
                                 android:id="@+id/shunt_id"
-                                style="@style/tag_spinner_style"
+                                style="@style/form_spinner_style"
                                 android:layout_width="0dp"
                                 android:layout_height="wrap_content"
                                 android:layout_weight="1.4"
@@ -339,47 +352,56 @@
                             <TextView
                                 android:layout_width="0dp"
                                 android:layout_height="wrap_content"
-                                android:layout_weight="1"
+                                android:layout_weight="0.6"
                                 android:text="Device Number"
-                                android:textColor="#4B5563"
+                                android:textColor="#1F2A44"
                                 android:textSize="12sp"
-                                android:textStyle="bold" />
+                                android:textStyle="bold"
+                                android:layout_gravity="center_vertical"
+                                android:paddingStart="12dp"
+                                android:paddingEnd="6dp"
+                                android:paddingVertical="4dp" />
 
                             <TextView
                                 android:id="@+id/Num_shunt"
                                 android:layout_width="0dp"
                                 android:layout_height="wrap_content"
                                 android:layout_weight="1.4"
-                                android:background="@drawable/bg_value_box"
                                 android:hint="-"
-                                android:paddingStart="8dp"
-                                android:paddingTop="6dp"
-                                android:paddingEnd="8dp"
-                                android:paddingBottom="6dp"
                                 android:textColor="@color/black"
-                                android:textSize="13sp" />
+                                android:textSize="13sp"
+                                android:gravity="center_vertical"
+                                android:background="@drawable/bg_form_field"
+                                android:layout_marginVertical="2dp"
+                                android:layout_marginEnd="12dp"
+                                android:paddingHorizontal="10dp"
+                                android:paddingVertical="4dp" />
 
                         </LinearLayout>
 
                         <LinearLayout
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="8dp"
+                            android:layout_marginTop="4dp"
                             android:gravity="center_vertical"
                             android:orientation="horizontal">
 
                             <TextView
                                 android:layout_width="0dp"
                                 android:layout_height="wrap_content"
-                                android:layout_weight="1"
+                                android:layout_weight="0.6"
                                 android:text="@string/Status"
-                                android:textColor="#4B5563"
+                                android:textColor="#1F2A44"
                                 android:textSize="12sp"
-                                android:textStyle="bold" />
+                                android:textStyle="bold"
+                                android:layout_gravity="center_vertical"
+                                android:paddingStart="12dp"
+                                android:paddingEnd="6dp"
+                                android:paddingVertical="4dp" />
 
                             <AutoCompleteTextView
                                 android:id="@+id/shunt_status"
-                                style="@style/tag_spinner_style"
+                                style="@style/form_spinner_style"
                                 android:layout_width="0dp"
                                 android:layout_height="wrap_content"
                                 android:layout_weight="1.4"
@@ -405,15 +427,19 @@
                             <TextView
                                 android:layout_width="0dp"
                                 android:layout_height="wrap_content"
-                                android:layout_weight="1"
+                                android:layout_weight="0.6"
                                 android:text="Location"
-                                android:textColor="#4B5563"
+                                android:textColor="#1F2A44"
                                 android:textSize="12sp"
-                                android:textStyle="bold" />
+                                android:textStyle="bold"
+                                android:layout_gravity="center_vertical"
+                                android:paddingStart="12dp"
+                                android:paddingEnd="6dp"
+                                android:paddingVertical="4dp" />
 
                             <AutoCompleteTextView
                                 android:id="@+id/shunt_location"
-                                style="@style/tag_spinner_style"
+                                style="@style/form_spinner_style"
                                 android:layout_width="0dp"
                                 android:layout_height="wrap_content"
                                 android:layout_weight="1.4"
@@ -440,25 +466,30 @@
                             <TextView
                                 android:layout_width="0dp"
                                 android:layout_height="wrap_content"
-                                android:layout_weight="1"
+                                android:layout_weight="0.6"
                                 android:text="Stage"
-                                android:textColor="#4B5563"
+                                android:textColor="#1F2A44"
                                 android:textSize="12sp"
-                                android:textStyle="bold" />
+                                android:textStyle="bold"
+                                android:layout_gravity="center_vertical"
+                                android:paddingStart="12dp"
+                                android:paddingEnd="6dp"
+                                android:paddingVertical="4dp" />
 
                             <TextView
                                 android:id="@+id/stage_shunt"
                                 android:layout_width="0dp"
                                 android:layout_height="wrap_content"
                                 android:layout_weight="1.4"
-                                android:background="@drawable/bg_value_box"
                                 android:hint="-"
-                                android:paddingStart="8dp"
-                                android:paddingTop="6dp"
-                                android:paddingEnd="8dp"
-                                android:paddingBottom="6dp"
                                 android:textColor="@color/black"
-                                android:textSize="13sp" />
+                                android:textSize="13sp"
+                                android:gravity="center_vertical"
+                                android:background="@drawable/bg_form_field"
+                                android:layout_marginVertical="2dp"
+                                android:layout_marginEnd="12dp"
+                                android:paddingHorizontal="10dp"
+                                android:paddingVertical="4dp" />
 
                         </LinearLayout>
 
@@ -468,8 +499,9 @@
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="12dp"
-                        android:layout_marginBottom="4dp"
+                        android:layout_marginTop="8dp"
+                        android:layout_marginBottom="2dp"
+                        android:paddingStart="12dp"
                         android:text="Ratings"
                         android:textColor="@color/blue"
                         android:textSize="13sp"
@@ -478,9 +510,7 @@
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:background="@drawable/bg_rounded_container"
-                        android:orientation="vertical"
-                        android:padding="10dp">
+                        android:orientation="vertical">
 
                         <LinearLayout
                             android:layout_width="match_parent"
@@ -491,249 +521,289 @@
                             <TextView
                                 android:layout_width="0dp"
                                 android:layout_height="wrap_content"
-                                android:layout_weight="1"
+                                android:layout_weight="0.6"
                                 android:text="Capacity"
-                                android:textColor="#4B5563"
+                                android:textColor="#1F2A44"
                                 android:textSize="12sp"
-                                android:textStyle="bold" />
+                                android:textStyle="bold"
+                                android:layout_gravity="center_vertical"
+                                android:paddingStart="12dp"
+                                android:paddingEnd="6dp"
+                                android:paddingVertical="4dp" />
 
                             <TextView
                                 android:id="@+id/reactor_capacity"
                                 android:layout_width="0dp"
                                 android:layout_height="wrap_content"
                                 android:layout_weight="1.4"
-                                android:background="@drawable/bg_value_box"
                                 android:hint="-"
-                                android:paddingStart="8dp"
-                                android:paddingTop="6dp"
-                                android:paddingEnd="8dp"
-                                android:paddingBottom="6dp"
                                 android:textColor="@color/black"
-                                android:textSize="13sp" />
+                                android:textSize="13sp"
+                                android:gravity="center_vertical"
+                                android:background="@drawable/bg_form_field"
+                                android:layout_marginVertical="2dp"
+                                android:layout_marginEnd="12dp"
+                                android:paddingHorizontal="10dp"
+                                android:paddingVertical="4dp" />
 
                         </LinearLayout>
 
                         <LinearLayout
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="8dp"
+                            android:layout_marginTop="4dp"
                             android:gravity="center_vertical"
                             android:orientation="horizontal">
 
                             <TextView
                                 android:layout_width="0dp"
                                 android:layout_height="wrap_content"
-                                android:layout_weight="1"
+                                android:layout_weight="0.6"
                                 android:text="Rated Voltage"
-                                android:textColor="#4B5563"
+                                android:textColor="#1F2A44"
                                 android:textSize="12sp"
-                                android:textStyle="bold" />
+                                android:textStyle="bold"
+                                android:layout_gravity="center_vertical"
+                                android:paddingStart="12dp"
+                                android:paddingEnd="6dp"
+                                android:paddingVertical="4dp" />
 
                             <TextView
                                 android:id="@+id/reactor_rated_voltage"
                                 android:layout_width="0dp"
                                 android:layout_height="wrap_content"
                                 android:layout_weight="1.4"
-                                android:background="@drawable/bg_value_box"
                                 android:hint="-"
-                                android:paddingStart="8dp"
-                                android:paddingTop="6dp"
-                                android:paddingEnd="8dp"
-                                android:paddingBottom="6dp"
                                 android:textColor="@color/black"
-                                android:textSize="13sp" />
+                                android:textSize="13sp"
+                                android:gravity="center_vertical"
+                                android:background="@drawable/bg_form_field"
+                                android:layout_marginVertical="2dp"
+                                android:layout_marginEnd="12dp"
+                                android:paddingHorizontal="10dp"
+                                android:paddingVertical="4dp" />
 
                         </LinearLayout>
 
                         <LinearLayout
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="8dp"
+                            android:layout_marginTop="4dp"
                             android:gravity="center_vertical"
                             android:orientation="horizontal">
 
                             <TextView
                                 android:layout_width="0dp"
                                 android:layout_height="wrap_content"
-                                android:layout_weight="1"
+                                android:layout_weight="0.6"
                                 android:text="Rated kVAR"
-                                android:textColor="#4B5563"
+                                android:textColor="#1F2A44"
                                 android:textSize="12sp"
-                                android:textStyle="bold" />
+                                android:textStyle="bold"
+                                android:layout_gravity="center_vertical"
+                                android:paddingStart="12dp"
+                                android:paddingEnd="6dp"
+                                android:paddingVertical="4dp" />
 
                             <TextView
                                 android:id="@+id/shunt_Rated"
                                 android:layout_width="0dp"
                                 android:layout_height="wrap_content"
                                 android:layout_weight="1.4"
-                                android:background="@drawable/bg_value_box"
                                 android:hint="-"
-                                android:paddingStart="8dp"
-                                android:paddingTop="6dp"
-                                android:paddingEnd="8dp"
-                                android:paddingBottom="6dp"
                                 android:textColor="@color/black"
-                                android:textSize="13sp" />
+                                android:textSize="13sp"
+                                android:gravity="center_vertical"
+                                android:background="@drawable/bg_form_field"
+                                android:layout_marginVertical="2dp"
+                                android:layout_marginEnd="12dp"
+                                android:paddingHorizontal="10dp"
+                                android:paddingVertical="4dp" />
 
                         </LinearLayout>
 
                         <LinearLayout
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="8dp"
+                            android:layout_marginTop="4dp"
                             android:gravity="center_vertical"
                             android:orientation="horizontal">
 
                             <TextView
                                 android:layout_width="0dp"
                                 android:layout_height="wrap_content"
-                                android:layout_weight="1"
+                                android:layout_weight="0.6"
                                 android:text="Connection Configuration"
-                                android:textColor="#4B5563"
+                                android:textColor="#1F2A44"
                                 android:textSize="12sp"
-                                android:textStyle="bold" />
+                                android:textStyle="bold"
+                                android:layout_gravity="center_vertical"
+                                android:paddingStart="12dp"
+                                android:paddingEnd="6dp"
+                                android:paddingVertical="4dp" />
 
                             <TextView
                                 android:id="@+id/reactor_connection_configuration"
                                 android:layout_width="0dp"
                                 android:layout_height="wrap_content"
                                 android:layout_weight="1.4"
-                                android:background="@drawable/bg_value_box"
                                 android:hint="-"
-                                android:paddingStart="8dp"
-                                android:paddingTop="6dp"
-                                android:paddingEnd="8dp"
-                                android:paddingBottom="6dp"
                                 android:textColor="@color/black"
-                                android:textSize="13sp" />
+                                android:textSize="13sp"
+                                android:gravity="center_vertical"
+                                android:background="@drawable/bg_form_field"
+                                android:layout_marginVertical="2dp"
+                                android:layout_marginEnd="12dp"
+                                android:paddingHorizontal="10dp"
+                                android:paddingVertical="4dp" />
 
                         </LinearLayout>
 
                         <LinearLayout
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="8dp"
+                            android:layout_marginTop="4dp"
                             android:gravity="center_vertical"
                             android:orientation="horizontal">
 
                             <TextView
                                 android:layout_width="0dp"
                                 android:layout_height="wrap_content"
-                                android:layout_weight="1"
+                                android:layout_weight="0.6"
                                 android:text="Reversible"
-                                android:textColor="#4B5563"
+                                android:textColor="#1F2A44"
                                 android:textSize="12sp"
-                                android:textStyle="bold" />
+                                android:textStyle="bold"
+                                android:layout_gravity="center_vertical"
+                                android:paddingStart="12dp"
+                                android:paddingEnd="6dp"
+                                android:paddingVertical="4dp" />
 
                             <TextView
                                 android:id="@+id/reactor_reversible"
                                 android:layout_width="0dp"
                                 android:layout_height="wrap_content"
                                 android:layout_weight="1.4"
-                                android:background="@drawable/bg_value_box"
                                 android:hint="-"
-                                android:paddingStart="8dp"
-                                android:paddingTop="6dp"
-                                android:paddingEnd="8dp"
-                                android:paddingBottom="6dp"
                                 android:textColor="@color/black"
-                                android:textSize="13sp" />
+                                android:textSize="13sp"
+                                android:gravity="center_vertical"
+                                android:background="@drawable/bg_form_field"
+                                android:layout_marginVertical="2dp"
+                                android:layout_marginEnd="12dp"
+                                android:paddingHorizontal="10dp"
+                                android:paddingVertical="4dp" />
 
                         </LinearLayout>
 
                         <LinearLayout
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="8dp"
+                            android:layout_marginTop="4dp"
                             android:gravity="center_vertical"
                             android:orientation="horizontal">
 
                             <TextView
                                 android:layout_width="0dp"
                                 android:layout_height="wrap_content"
-                                android:layout_weight="1"
+                                android:layout_weight="0.6"
                                 android:text="Primary Tap (KVLN)"
-                                android:textColor="#4B5563"
+                                android:textColor="#1F2A44"
                                 android:textSize="12sp"
-                                android:textStyle="bold" />
+                                android:textStyle="bold"
+                                android:layout_gravity="center_vertical"
+                                android:paddingStart="12dp"
+                                android:paddingEnd="6dp"
+                                android:paddingVertical="4dp" />
 
                             <TextView
                                 android:id="@+id/dtPrimaryTapA_tv"
                                 android:layout_width="0dp"
                                 android:layout_height="wrap_content"
                                 android:layout_weight="1.4"
-                                android:background="@drawable/bg_value_box"
                                 android:hint="-"
-                                android:paddingStart="8dp"
-                                android:paddingTop="6dp"
-                                android:paddingEnd="8dp"
-                                android:paddingBottom="6dp"
                                 android:textColor="@color/black"
-                                android:textSize="13sp" />
+                                android:textSize="13sp"
+                                android:gravity="center_vertical"
+                                android:background="@drawable/bg_form_field"
+                                android:layout_marginVertical="2dp"
+                                android:layout_marginEnd="12dp"
+                                android:paddingHorizontal="10dp"
+                                android:paddingVertical="4dp" />
 
                         </LinearLayout>
 
                         <LinearLayout
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="8dp"
+                            android:layout_marginTop="4dp"
                             android:gravity="center_vertical"
                             android:orientation="horizontal">
 
                             <TextView
                                 android:layout_width="0dp"
                                 android:layout_height="wrap_content"
-                                android:layout_weight="1"
+                                android:layout_weight="0.6"
                                 android:text="Interrupting Rating"
-                                android:textColor="#4B5563"
+                                android:textColor="#1F2A44"
                                 android:textSize="12sp"
-                                android:textStyle="bold" />
+                                android:textStyle="bold"
+                                android:layout_gravity="center_vertical"
+                                android:paddingStart="12dp"
+                                android:paddingEnd="6dp"
+                                android:paddingVertical="4dp" />
 
                             <TextView
                                 android:id="@+id/Shunt_Interrupting"
                                 android:layout_width="0dp"
                                 android:layout_height="wrap_content"
                                 android:layout_weight="1.4"
-                                android:background="@drawable/bg_value_box"
                                 android:hint="-"
-                                android:paddingStart="8dp"
-                                android:paddingTop="6dp"
-                                android:paddingEnd="8dp"
-                                android:paddingBottom="6dp"
                                 android:textColor="@color/black"
-                                android:textSize="13sp" />
+                                android:textSize="13sp"
+                                android:gravity="center_vertical"
+                                android:background="@drawable/bg_form_field"
+                                android:layout_marginVertical="2dp"
+                                android:layout_marginEnd="12dp"
+                                android:paddingHorizontal="10dp"
+                                android:paddingVertical="4dp" />
 
                         </LinearLayout>
 
                         <LinearLayout
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="8dp"
+                            android:layout_marginTop="4dp"
                             android:gravity="center_vertical"
                             android:orientation="horizontal">
 
                             <TextView
                                 android:layout_width="0dp"
                                 android:layout_height="wrap_content"
-                                android:layout_weight="1"
+                                android:layout_weight="0.6"
                                 android:text="Losses (kW)"
-                                android:textColor="#4B5563"
+                                android:textColor="#1F2A44"
                                 android:textSize="12sp"
-                                android:textStyle="bold" />
+                                android:textStyle="bold"
+                                android:layout_gravity="center_vertical"
+                                android:paddingStart="12dp"
+                                android:paddingEnd="6dp"
+                                android:paddingVertical="4dp" />
 
                             <TextView
                                 android:id="@+id/shunt_Losses"
                                 android:layout_width="0dp"
                                 android:layout_height="wrap_content"
                                 android:layout_weight="1.4"
-                                android:background="@drawable/bg_value_box"
                                 android:hint="-"
-                                android:paddingStart="8dp"
-                                android:paddingTop="6dp"
-                                android:paddingEnd="8dp"
-                                android:paddingBottom="6dp"
                                 android:textColor="@color/black"
-                                android:textSize="13sp" />
+                                android:textSize="13sp"
+                                android:gravity="center_vertical"
+                                android:background="@drawable/bg_form_field"
+                                android:layout_marginVertical="2dp"
+                                android:layout_marginEnd="12dp"
+                                android:paddingHorizontal="10dp"
+                                android:paddingVertical="4dp" />
 
                         </LinearLayout>
 
@@ -767,9 +837,11 @@
                                     android:layout_weight="1"
                                     android:clickable="false"
                                     android:text="@string/a"
-                                    android:textColor="@color/black"
+                                    android:textColor="#1F2A44"
                                     android:textSize="13sp"
-                                    android:textStyle="bold" />
+                                    android:textStyle="bold"
+                                    app:buttonTint="@color/blue"
+                                    app:buttonIconTint="@color/white" />
 
                                 <CheckBox
                                     android:id="@+id/b_chk_boxs"
@@ -778,9 +850,11 @@
                                     android:layout_weight="1"
                                     android:clickable="false"
                                     android:text="@string/b"
-                                    android:textColor="@color/black"
+                                    android:textColor="#1F2A44"
                                     android:textSize="13sp"
-                                    android:textStyle="bold" />
+                                    android:textStyle="bold"
+                                    app:buttonTint="@color/blue"
+                                    app:buttonIconTint="@color/white" />
 
                                 <CheckBox
                                     android:id="@+id/c_chk_boxs"
@@ -789,9 +863,11 @@
                                     android:layout_weight="1"
                                     android:clickable="false"
                                     android:text="@string/c"
-                                    android:textColor="@color/black"
+                                    android:textColor="#1F2A44"
                                     android:textSize="13sp"
-                                    android:textStyle="bold" />
+                                    android:textStyle="bold"
+                                    app:buttonTint="@color/blue"
+                                    app:buttonIconTint="@color/white" />
 
                             </LinearLayout>
 
@@ -810,94 +886,111 @@
 
                     <View
                         android:layout_width="match_parent"
-                        android:layout_height="2dp"
-                        android:background="#F67C7C" />
+                        android:layout_height="1dp"
+                        android:background="#E6EAF2" />
 
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:paddingLeft="5sp"
+                        android:paddingStart="12dp"
                         android:text="@string/from_nodes"
                         android:textColor="@color/red"
                         android:textSize="14sp"
-                        android:textStyle="bold" />
+                        android:textStyle="bold"
+                        android:layout_marginTop="6dp"
+                        android:paddingBottom="2dp" />
 
                     <View
                         android:layout_width="match_parent"
                         android:layout_height="1dp"
-                        android:background="#cdcdcd" />
+                        android:background="#E6EAF2" />
 
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:orientation="horizontal"
                         android:weightSum="2.0"
-                        android:layout_marginBottom="3dp"
-                        android:layout_marginTop="3dp">
+                        android:layout_marginBottom="4dp"
+                        android:layout_marginTop="4dp"
+                        android:gravity="center_vertical">
 
                         <TextView
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_weight="1.10"
-                            android:padding="5sp"
+                            android:layout_weight="1.40"
                             android:text="@string/id"
-                            android:textColor="@color/black"
+                            android:textColor="#1F2A44"
                             android:textSize="12sp"
-                            />
+                            android:textStyle="bold"
+                            android:layout_gravity="center_vertical"
+                            android:paddingStart="12dp"
+                            android:paddingEnd="6dp"
+                            android:paddingVertical="4dp" />
 
                         <TextView
                             android:id="@+id/id_fromNodes_tv"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_weight="0.92"
-                            android:padding="4sp"
+                            android:layout_weight="0.6"
                             android:text=""
-                            android:background="@drawable/edt_txt_background"
                             android:textColor="@color/black"
                             android:textSize="12sp"
-                            />
+                            android:gravity="center_vertical"
+                            android:background="@drawable/bg_form_field"
+                            android:layout_marginVertical="2dp"
+                            android:layout_marginEnd="12dp"
+                            android:paddingHorizontal="10dp"
+                            android:paddingVertical="4dp" />
 
                     </LinearLayout>
 
                     <View
                         android:layout_width="match_parent"
                         android:layout_height="1dp"
-                        android:background="#cdcdcd" />
+                        android:background="#E6EAF2" />
 
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:orientation="horizontal"
                         android:visibility="gone"
-                        android:weightSum="2.0">
+                        android:weightSum="2.0"
+                        android:gravity="center_vertical">
 
                         <TextView
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_weight="1.10"
-                            android:padding="5sp"
+                            android:layout_weight="1.40"
                             android:text="@string/x"
-                            android:textColor="@color/black"
+                            android:textColor="#1F2A44"
                             android:textSize="12sp"
-                            android:textStyle="bold" />
+                            android:textStyle="bold"
+                            android:layout_gravity="center_vertical"
+                            android:paddingStart="12dp"
+                            android:paddingEnd="6dp"
+                            android:paddingVertical="4dp" />
 
                         <TextView
                             android:id="@+id/x_fromNodes_tv"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_weight="0.89"
-                            android:padding="5sp"
+                            android:layout_weight="0.6"
                             android:text=""
                             android:textColor="@color/black"
                             android:textSize="12sp"
-                            />
+                            android:gravity="center_vertical"
+                            android:background="@drawable/bg_form_field"
+                            android:layout_marginVertical="2dp"
+                            android:layout_marginEnd="12dp"
+                            android:paddingHorizontal="10dp"
+                            android:paddingVertical="4dp" />
 
                     </LinearLayout>
 
                     <View
                         android:layout_width="match_parent"
                         android:layout_height="1dp"
-                        android:background="#cdcdcd"
+                        android:background="#E6EAF2"
                         android:visibility="gone" />
 
                     <LinearLayout
@@ -905,124 +998,149 @@
                         android:layout_height="wrap_content"
                         android:orientation="horizontal"
                         android:visibility="gone"
-                        android:weightSum="2.0">
+                        android:weightSum="2.0"
+                        android:gravity="center_vertical">
 
                         <TextView
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_weight="1.10"
-                            android:padding="5sp"
+                            android:layout_weight="1.40"
                             android:text="Y"
-                            android:textColor="@color/black"
+                            android:textColor="#1F2A44"
                             android:textSize="12sp"
-                            android:textStyle="bold" />
+                            android:textStyle="bold"
+                            android:layout_gravity="center_vertical"
+                            android:paddingStart="12dp"
+                            android:paddingEnd="6dp"
+                            android:paddingVertical="4dp" />
 
                         <TextView
                             android:id="@+id/y_fromNodes_tv"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_weight="0.89"
-                            android:padding="5sp"
+                            android:layout_weight="0.6"
                             android:text=""
                             android:textColor="@color/black"
                             android:textSize="12sp"
-                            />
+                            android:gravity="center_vertical"
+                            android:background="@drawable/bg_form_field"
+                            android:layout_marginVertical="2dp"
+                            android:layout_marginEnd="12dp"
+                            android:paddingHorizontal="10dp"
+                            android:paddingVertical="4dp" />
 
                     </LinearLayout>
 
                     <View
                         android:layout_width="match_parent"
-                        android:layout_height="2dp"
-                        android:background="#F67C7C" />
+                        android:layout_height="1dp"
+                        android:background="#E6EAF2" />
 
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:paddingLeft="5sp"
+                        android:paddingStart="12dp"
                         android:text="@string/to_nodes"
                         android:textColor="@color/red"
                         android:textSize="14sp"
-                        android:textStyle="bold" />
+                        android:textStyle="bold"
+                        android:layout_marginTop="6dp"
+                        android:paddingBottom="2dp" />
 
                     <View
                         android:layout_width="match_parent"
                         android:layout_height="1dp"
-                        android:background="#cdcdcd" />
+                        android:background="#E6EAF2" />
 
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:orientation="horizontal"
                         android:weightSum="2.0"
-                        android:layout_marginBottom="3dp"
-                        android:layout_marginTop="3dp">
+                        android:layout_marginBottom="4dp"
+                        android:layout_marginTop="4dp"
+                        android:gravity="center_vertical">
 
                         <TextView
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_weight="1.10"
-                            android:padding="5sp"
+                            android:layout_weight="1.40"
                             android:text="@string/id"
-                            android:textColor="@color/black"
+                            android:textColor="#1F2A44"
                             android:textSize="12sp"
-                            android:textStyle="bold" />
+                            android:textStyle="bold"
+                            android:layout_gravity="center_vertical"
+                            android:paddingStart="12dp"
+                            android:paddingEnd="6dp"
+                            android:paddingVertical="4dp" />
 
                         <TextView
                             android:id="@+id/id_toNode_tv"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_weight="0.92"
-                            android:padding="4sp"
+                            android:layout_weight="0.6"
                             android:text=""
                             android:maxLines="1"
                             android:ellipsize="end"
                             android:singleLine="true"
-                            android:background="@drawable/edt_txt_background"
                             android:textColor="@color/black"
                             android:textSize="12sp"
-                            />
+                            android:gravity="center_vertical"
+                            android:background="@drawable/bg_form_field"
+                            android:layout_marginVertical="2dp"
+                            android:layout_marginEnd="12dp"
+                            android:paddingHorizontal="10dp"
+                            android:paddingVertical="4dp" />
 
                     </LinearLayout>
 
                     <View
                         android:layout_width="match_parent"
                         android:layout_height="1dp"
-                        android:background="#cdcdcd" />
+                        android:background="#E6EAF2" />
 
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:orientation="horizontal"
                         android:visibility="gone"
-                        android:weightSum="2.0">
+                        android:weightSum="2.0"
+                        android:gravity="center_vertical">
 
                         <TextView
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_weight="1.10"
-                            android:padding="5sp"
+                            android:layout_weight="1.40"
                             android:text="@string/x"
-                            android:textColor="@color/black"
+                            android:textColor="#1F2A44"
                             android:textSize="12sp"
-                            android:textStyle="bold" />
+                            android:textStyle="bold"
+                            android:layout_gravity="center_vertical"
+                            android:paddingStart="12dp"
+                            android:paddingEnd="6dp"
+                            android:paddingVertical="4dp" />
 
                         <TextView
                             android:id="@+id/x_toNode_tv"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_weight="0.89"
-                            android:padding="5sp"
+                            android:layout_weight="0.6"
                             android:text=""
                             android:textColor="@color/black"
                             android:textSize="12sp"
-                            />
+                            android:gravity="center_vertical"
+                            android:background="@drawable/bg_form_field"
+                            android:layout_marginVertical="2dp"
+                            android:layout_marginEnd="12dp"
+                            android:paddingHorizontal="10dp"
+                            android:paddingVertical="4dp" />
 
                     </LinearLayout>
 
                     <View
                         android:layout_width="match_parent"
                         android:layout_height="1dp"
-                        android:background="#cdcdcd"
+                        android:background="#E6EAF2"
                         android:visibility="gone" />
 
                     <LinearLayout
@@ -1030,49 +1148,59 @@
                         android:layout_height="wrap_content"
                         android:orientation="horizontal"
                         android:visibility="gone"
-                        android:weightSum="2.0">
+                        android:weightSum="2.0"
+                        android:gravity="center_vertical">
 
                         <TextView
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_weight="1.10"
-                            android:padding="5sp"
+                            android:layout_weight="1.40"
                             android:text="@string/y"
-                            android:textColor="@color/black"
+                            android:textColor="#1F2A44"
                             android:textSize="12sp"
-                            android:textStyle="bold" />
+                            android:textStyle="bold"
+                            android:layout_gravity="center_vertical"
+                            android:paddingStart="12dp"
+                            android:paddingEnd="6dp"
+                            android:paddingVertical="4dp" />
 
                         <TextView
                             android:id="@+id/y_toNodes_tv"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_weight="0.89"
-                            android:padding="5sp"
+                            android:layout_weight="0.6"
                             android:text=""
                             android:textColor="@color/black"
                             android:textSize="12sp"
-                            />
+                            android:gravity="center_vertical"
+                            android:background="@drawable/bg_form_field"
+                            android:layout_marginVertical="2dp"
+                            android:layout_marginEnd="12dp"
+                            android:paddingHorizontal="10dp"
+                            android:paddingVertical="4dp" />
 
                     </LinearLayout>
 
                     <View
                         android:layout_width="match_parent"
-                        android:layout_height="2dp"
-                        android:background="#F67C7C" />
+                        android:layout_height="1dp"
+                        android:background="#E6EAF2" />
 
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:paddingLeft="5sp"
+                        android:paddingStart="12dp"
                         android:text="@string/coord_type"
                         android:textColor="@color/red"
                         android:textSize="14sp"
-                        android:textStyle="bold" />
+                        android:textStyle="bold"
+                        android:layout_marginTop="6dp"
+                        android:paddingBottom="2dp" />
 
                     <View
                         android:layout_width="match_parent"
                         android:layout_height="1dp"
-                        android:background="#cdcdcd" />
+                        android:background="#E6EAF2" />
 
                     <CheckBox
                         android:id="@+id/cor_type_chk"
@@ -1081,9 +1209,10 @@
                         android:clickable="false"
                         android:paddingLeft="15sp"
                         android:text="@string/xy"
-                        android:textColor="@color/black"
+                        android:textColor="#1F2A44"
                         android:textSize="12sp"
-                        />
+                        app:buttonTint="@color/blue"
+                        app:buttonIconTint="@color/white" />
 
                 </LinearLayout>
 
@@ -1100,521 +1229,624 @@
                         android:layout_height="wrap_content"
                         android:orientation="horizontal"
                         android:weightSum="2.0"
-                        android:layout_marginBottom="3dp"
-                        android:layout_marginTop="3dp">
+                        android:layout_marginBottom="4dp"
+                        android:layout_marginTop="4dp"
+                        android:gravity="center_vertical">
 
                         <TextView
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_weight="1.10"
-                            android:padding="5sp"
+                            android:layout_weight="1.40"
                             android:text="@string/type"
-                            android:textColor="@color/black"
+                            android:textColor="#1F2A44"
                             android:textSize="12sp"
-                            android:textStyle="bold" />
+                            android:textStyle="bold"
+                            android:layout_gravity="center_vertical"
+                            android:paddingStart="12dp"
+                            android:paddingEnd="6dp"
+                            android:paddingVertical="4dp" />
 
                         <TextView
                             android:id="@+id/type_tv"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_weight="0.92"
-                            android:padding="4sp"
+                            android:layout_weight="0.6"
                             android:text=""
-                            android:background="@drawable/edt_txt_background"
                             android:textColor="@color/black"
                             android:textSize="12sp"
-                            />
+                            android:gravity="center_vertical"
+                            android:background="@drawable/bg_form_field"
+                            android:layout_marginVertical="2dp"
+                            android:layout_marginEnd="12dp"
+                            android:paddingHorizontal="10dp"
+                            android:paddingVertical="4dp" />
 
                     </LinearLayout>
 
                     <View
                         android:layout_width="match_parent"
                         android:layout_height="1dp"
-                        android:background="#cdcdcd" />
+                        android:background="#E6EAF2" />
 
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:orientation="horizontal"
                         android:weightSum="2.0"
-                        android:layout_marginBottom="3dp"
-                        android:layout_marginTop="3dp">
+                        android:layout_marginBottom="4dp"
+                        android:layout_marginTop="4dp"
+                        android:gravity="center_vertical">
 
                         <TextView
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_weight="1.10"
-                            android:padding="5sp"
+                            android:layout_weight="1.40"
                             android:text="@string/number"
-                            android:textColor="@color/black"
+                            android:textColor="#1F2A44"
                             android:textSize="12sp"
-                            android:textStyle="bold" />
+                            android:textStyle="bold"
+                            android:layout_gravity="center_vertical"
+                            android:paddingStart="12dp"
+                            android:paddingEnd="6dp"
+                            android:paddingVertical="4dp" />
 
                         <TextView
                             android:id="@+id/cnumber_tv"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_weight="0.92"
-                            android:padding="4sp"
+                            android:layout_weight="0.6"
                             android:text=""
-                            android:background="@drawable/edt_txt_background"
                             android:textColor="@color/black"
                             android:textSize="12sp"
-                            />
+                            android:gravity="center_vertical"
+                            android:background="@drawable/bg_form_field"
+                            android:layout_marginVertical="2dp"
+                            android:layout_marginEnd="12dp"
+                            android:paddingHorizontal="10dp"
+                            android:paddingVertical="4dp" />
 
                     </LinearLayout>
 
                     <View
                         android:layout_width="match_parent"
                         android:layout_height="1dp"
-                        android:background="#cdcdcd" />
+                        android:background="#E6EAF2" />
 
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:orientation="horizontal"
                         android:weightSum="2.0"
-                        android:layout_marginBottom="3dp"
-                        android:layout_marginTop="3dp">
+                        android:layout_marginBottom="4dp"
+                        android:layout_marginTop="4dp"
+                        android:gravity="center_vertical">
 
                         <TextView
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_weight="1.10"
-                            android:padding="5sp"
+                            android:layout_weight="1.40"
                             android:text="@string/status"
-                            android:textColor="@color/black"
+                            android:textColor="#1F2A44"
                             android:textSize="12sp"
-                            android:textStyle="bold" />
+                            android:textStyle="bold"
+                            android:layout_gravity="center_vertical"
+                            android:paddingStart="12dp"
+                            android:paddingEnd="6dp"
+                            android:paddingVertical="4dp" />
 
                         <TextView
                             android:id="@+id/cstatus_tv"
                             android:layout_width="match_parent"
                             android:layout_height="match_parent"
-                            android:layout_weight="0.92"
-                            android:padding="4sp"
+                            android:layout_weight="0.6"
                             android:text=""
-                            android:background="@drawable/edt_txt_background"
                             android:textColor="@color/black"
                             android:textSize="12sp"
-                            />
+                            android:gravity="center_vertical"
+                            android:background="@drawable/bg_form_field"
+                            android:layout_marginVertical="2dp"
+                            android:layout_marginEnd="12dp"
+                            android:paddingHorizontal="10dp"
+                            android:paddingVertical="4dp" />
 
                     </LinearLayout>
 
                     <View
                         android:layout_width="match_parent"
                         android:layout_height="1dp"
-                        android:background="#cdcdcd" />
+                        android:background="#E6EAF2" />
 
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:orientation="horizontal"
                         android:weightSum="2.0"
-                        android:layout_marginBottom="3dp"
-                        android:layout_marginTop="3dp">
+                        android:layout_marginBottom="4dp"
+                        android:layout_marginTop="4dp"
+                        android:gravity="center_vertical">
 
                         <TextView
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_weight="1.10"
-                            android:padding="5sp"
+                            android:layout_weight="1.40"
                             android:text="@string/length"
-                            android:textColor="@color/black"
+                            android:textColor="#1F2A44"
                             android:textSize="12sp"
-                            android:textStyle="bold" />
+                            android:textStyle="bold"
+                            android:layout_gravity="center_vertical"
+                            android:paddingStart="12dp"
+                            android:paddingEnd="6dp"
+                            android:paddingVertical="4dp" />
 
                         <TextView
                             android:id="@+id/clength_tv"
                             android:layout_width="match_parent"
                             android:layout_height="match_parent"
-                            android:layout_weight="0.92"
-                            android:padding="4sp"
+                            android:layout_weight="0.6"
                             android:text=""
-                            android:background="@drawable/edt_txt_background"
                             android:textColor="@color/black"
                             android:textSize="12sp"
-                            />
+                            android:gravity="center_vertical"
+                            android:background="@drawable/bg_form_field"
+                            android:layout_marginVertical="2dp"
+                            android:layout_marginEnd="12dp"
+                            android:paddingHorizontal="10dp"
+                            android:paddingVertical="4dp" />
 
                     </LinearLayout>
 
                     <View
                         android:layout_width="match_parent"
                         android:layout_height="1dp"
-                        android:background="@color/bg" />
+                        android:background="#E6EAF2" />
 
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:orientation="horizontal"
                         android:weightSum="2.0"
-                        android:layout_marginBottom="3dp"
-                        android:layout_marginTop="3dp">
+                        android:layout_marginBottom="4dp"
+                        android:layout_marginTop="4dp"
+                        android:gravity="center_vertical">
 
                         <TextView
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_weight="1.10"
-                            android:padding="5sp"
+                            android:layout_weight="1.40"
                             android:text="@string/voltage"
-                            android:textColor="@color/black"
+                            android:textColor="#1F2A44"
                             android:textSize="12sp"
-                            android:textStyle="bold" />
+                            android:textStyle="bold"
+                            android:layout_gravity="center_vertical"
+                            android:paddingStart="12dp"
+                            android:paddingEnd="6dp"
+                            android:paddingVertical="4dp" />
 
                         <TextView
                             android:id="@+id/cable_voltage"
                             android:layout_width="match_parent"
                             android:layout_height="match_parent"
-                            android:layout_weight="0.92"
-                            android:padding="4sp"
+                            android:layout_weight="0.6"
                             android:text=""
                             android:textColor="@color/black"
                             android:textSize="12sp"
-                            android:background="@drawable/edt_txt_background" />
+                            android:gravity="center_vertical"
+                            android:background="@drawable/bg_form_field"
+                            android:layout_marginVertical="2dp"
+                            android:layout_marginEnd="12dp"
+                            android:paddingHorizontal="10dp"
+                            android:paddingVertical="4dp" />
 
                     </LinearLayout>
 
                     <View
                         android:layout_width="match_parent"
-                        android:layout_height="2dp"
-                        android:background="#F67C7C" />
+                        android:layout_height="1dp"
+                        android:background="#E6EAF2" />
 
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:paddingLeft="5sp"
+                        android:paddingStart="12dp"
                         android:text="@string/setting_configuration"
                         android:textColor="@color/red"
                         android:textSize="14sp"
-                        android:textStyle="bold" />
+                        android:textStyle="bold"
+                        android:layout_marginTop="6dp"
+                        android:paddingBottom="2dp" />
 
                     <View
                         android:layout_width="match_parent"
                         android:layout_height="1dp"
-                        android:background="#cdcdcd" />
+                        android:background="#E6EAF2" />
 
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:orientation="horizontal"
                         android:weightSum="2.0"
-                        android:layout_marginBottom="3dp"
-                        android:layout_marginTop="3dp">
+                        android:layout_marginBottom="4dp"
+                        android:layout_marginTop="4dp"
+                        android:gravity="center_vertical">
 
                         <TextView
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_weight="1.10"
-                            android:padding="5sp"
+                            android:layout_weight="1.40"
                             android:text="@string/cable_id"
-                            android:textColor="@color/black"
+                            android:textColor="#1F2A44"
                             android:textSize="12sp"
-                            android:textStyle="bold" />
+                            android:textStyle="bold"
+                            android:layout_gravity="center_vertical"
+                            android:paddingStart="12dp"
+                            android:paddingEnd="6dp"
+                            android:paddingVertical="4dp" />
 
                         <TextView
                             android:id="@+id/ccable_id_tv"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_weight="0.92"
-                            android:padding="4sp"
+                            android:layout_weight="0.6"
                             android:text=""
                             android:textColor="@color/black"
                             android:textSize="12sp"
-                            />
+                            android:gravity="center_vertical"
+                            android:background="@drawable/bg_form_field"
+                            android:layout_marginVertical="2dp"
+                            android:layout_marginEnd="12dp"
+                            android:paddingHorizontal="10dp"
+                            android:paddingVertical="4dp" />
 
                     </LinearLayout>
 
                     <View
                         android:layout_width="match_parent"
                         android:layout_height="1dp"
-                        android:background="#cdcdcd" />
+                        android:background="#E6EAF2" />
 
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:orientation="horizontal"
                         android:weightSum="2.0"
-                        android:layout_marginBottom="3dp"
-                        android:layout_marginTop="3dp">
+                        android:layout_marginBottom="4dp"
+                        android:layout_marginTop="4dp"
+                        android:gravity="center_vertical">
 
                         <TextView
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_weight="1.10"
-                            android:padding="5sp"
+                            android:layout_weight="1.40"
                             android:text="# In Parallel"
-                            android:textColor="@color/black"
+                            android:textColor="#1F2A44"
                             android:textSize="12sp"
-                            android:textStyle="bold" />
+                            android:textStyle="bold"
+                            android:layout_gravity="center_vertical"
+                            android:paddingStart="12dp"
+                            android:paddingEnd="6dp"
+                            android:paddingVertical="4dp" />
 
                         <TextView
                             android:id="@+id/cnb_cable_phase_tv"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_weight="0.92"
-                            android:padding="4sp"
+                            android:layout_weight="0.6"
                             android:text=""
-                            android:background="@drawable/edt_txt_background"
                             android:textColor="@color/black"
                             android:textSize="12sp"
-                            />
+                            android:gravity="center_vertical"
+                            android:background="@drawable/bg_form_field"
+                            android:layout_marginVertical="2dp"
+                            android:layout_marginEnd="12dp"
+                            android:paddingHorizontal="10dp"
+                            android:paddingVertical="4dp" />
 
                     </LinearLayout>
 
                     <View
                         android:layout_width="match_parent"
-                        android:layout_height="2dp"
-                        android:background="#F67C7C" />
+                        android:layout_height="1dp"
+                        android:background="#E6EAF2" />
 
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:paddingLeft="5sp"
+                        android:paddingStart="12dp"
                         android:text="@string/operating_condition"
                         android:textColor="@color/red"
                         android:textSize="14sp"
-                        android:textStyle="bold" />
+                        android:textStyle="bold"
+                        android:layout_marginTop="6dp"
+                        android:paddingBottom="2dp" />
 
                     <View
                         android:layout_width="match_parent"
                         android:layout_height="1dp"
-                        android:background="#cdcdcd" />
+                        android:background="#E6EAF2" />
 
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:orientation="horizontal"
                         android:weightSum="2.0"
-                        android:layout_marginBottom="3dp"
-                        android:layout_marginTop="3dp">
+                        android:layout_marginBottom="4dp"
+                        android:layout_marginTop="4dp"
+                        android:gravity="center_vertical">
 
                         <TextView
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_weight="1.10"
-                            android:padding="5sp"
+                            android:layout_weight="1.40"
                             android:text="Operating Temp"
-                            android:textColor="@color/black"
+                            android:textColor="#1F2A44"
                             android:textSize="12sp"
-                            android:textStyle="bold" />
+                            android:textStyle="bold"
+                            android:layout_gravity="center_vertical"
+                            android:paddingStart="12dp"
+                            android:paddingEnd="6dp"
+                            android:paddingVertical="4dp" />
 
                         <TextView
                             android:id="@+id/condTemp_tv"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_weight="0.92"
-                            android:padding="4sp"
+                            android:layout_weight="0.6"
                             android:text=""
-                            android:background="@drawable/edt_txt_background"
                             android:textColor="@color/black"
                             android:textSize="12sp"
-                            />
+                            android:gravity="center_vertical"
+                            android:background="@drawable/bg_form_field"
+                            android:layout_marginVertical="2dp"
+                            android:layout_marginEnd="12dp"
+                            android:paddingHorizontal="10dp"
+                            android:paddingVertical="4dp" />
 
                     </LinearLayout>
 
                     <View
                         android:layout_width="match_parent"
-                        android:layout_height="2dp"
-                        android:background="#F67C7C" />
+                        android:layout_height="1dp"
+                        android:background="#E6EAF2" />
 
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:paddingLeft="5sp"
+                        android:paddingStart="12dp"
                         android:text="Ampacity"
                         android:textColor="@color/red"
                         android:textSize="14sp"
-                        android:textStyle="bold" />
+                        android:textStyle="bold"
+                        android:layout_marginTop="6dp"
+                        android:paddingBottom="2dp" />
 
                     <View
                         android:layout_width="match_parent"
                         android:layout_height="1dp"
-                        android:background="#cdcdcd" />
+                        android:background="#E6EAF2" />
 
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:orientation="horizontal"
                         android:weightSum="2.0"
-                        android:layout_marginBottom="3dp"
-                        android:layout_marginTop="3dp">
+                        android:layout_marginBottom="4dp"
+                        android:layout_marginTop="4dp"
+                        android:gravity="center_vertical">
 
                         <TextView
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_weight="1.10"
-                            android:padding="5sp"
+                            android:layout_weight="1.40"
                             android:text="Nominal Rating"
-                            android:textColor="@color/black"
+                            android:textColor="#1F2A44"
                             android:textSize="12sp"
-                            android:textStyle="bold" />
+                            android:textStyle="bold"
+                            android:layout_gravity="center_vertical"
+                            android:paddingStart="12dp"
+                            android:paddingEnd="6dp"
+                            android:paddingVertical="4dp" />
 
                         <TextView
                             android:id="@+id/caNominalRating"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_weight="0.92"
-                            android:padding="4sp"
+                            android:layout_weight="0.6"
                             android:text=""
-                            android:background="@drawable/edt_txt_background"
                             android:textColor="@color/black"
                             android:textSize="12sp"
-                            />
+                            android:gravity="center_vertical"
+                            android:background="@drawable/bg_form_field"
+                            android:layout_marginVertical="2dp"
+                            android:layout_marginEnd="12dp"
+                            android:paddingHorizontal="10dp"
+                            android:paddingVertical="4dp" />
 
                     </LinearLayout>
 
                     <View
                         android:layout_width="match_parent"
-                        android:layout_height="2dp"
-                        android:background="#F67C7C" />
+                        android:layout_height="1dp"
+                        android:background="#E6EAF2" />
 
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:paddingLeft="5sp"
+                        android:paddingStart="12dp"
                         android:text="@string/overview"
                         android:textColor="@color/red"
                         android:textSize="14sp"
-                        android:textStyle="bold" />
+                        android:textStyle="bold"
+                        android:layout_marginTop="6dp"
+                        android:paddingBottom="2dp" />
 
                     <View
                         android:layout_width="match_parent"
                         android:layout_height="1dp"
-                        android:background="#cdcdcd" />
+                        android:background="#E6EAF2" />
 
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:orientation="horizontal"
                         android:weightSum="2.0"
-                        android:layout_marginBottom="3dp"
-                        android:layout_marginTop="3dp">
+                        android:layout_marginBottom="4dp"
+                        android:layout_marginTop="4dp"
+                        android:gravity="center_vertical">
 
                         <TextView
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_weight="1.10"
-                            android:padding="5sp"
+                            android:layout_weight="1.40"
                             android:text="@string/cable_type"
-                            android:textColor="@color/black"
+                            android:textColor="#1F2A44"
                             android:textSize="12sp"
-                            android:textStyle="bold" />
+                            android:textStyle="bold"
+                            android:layout_gravity="center_vertical"
+                            android:paddingStart="12dp"
+                            android:paddingEnd="6dp"
+                            android:paddingVertical="4dp" />
 
                         <TextView
                             android:id="@+id/cableType_tv"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_weight="0.92"
-                            android:padding="4sp"
+                            android:layout_weight="0.6"
                             android:text=""
-                            android:background="@drawable/edt_txt_background"
                             android:textColor="@color/black"
                             android:textSize="12sp"
-                            />
+                            android:gravity="center_vertical"
+                            android:background="@drawable/bg_form_field"
+                            android:layout_marginVertical="2dp"
+                            android:layout_marginEnd="12dp"
+                            android:paddingHorizontal="10dp"
+                            android:paddingVertical="4dp" />
 
                     </LinearLayout>
 
                     <View
                         android:layout_width="match_parent"
                         android:layout_height="1dp"
-                        android:background="#cdcdcd" />
+                        android:background="#E6EAF2" />
 
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:orientation="horizontal"
-                        android:weightSum="2.0">
+                        android:weightSum="2.0"
+                        android:gravity="center_vertical">
 
                         <TextView
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_weight="1.10"
-                            android:padding="5sp"
+                            android:layout_weight="1.40"
                             android:text="@string/conductor_material"
-                            android:textColor="@color/black"
+                            android:textColor="#1F2A44"
                             android:textSize="12sp"
-                            android:textStyle="bold" />
+                            android:textStyle="bold"
+                            android:layout_gravity="center_vertical"
+                            android:paddingStart="12dp"
+                            android:paddingEnd="6dp"
+                            android:paddingVertical="4dp" />
 
                         <TextView
                             android:id="@+id/conductorMaterial_tv"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_weight="0.92"
-                            android:padding="4sp"
+                            android:layout_weight="0.6"
                             android:text=""
                             android:textColor="@color/black"
                             android:textSize="12sp"
-                            android:textStyle="bold" />
+                            android:textStyle="bold"
+                            android:gravity="center_vertical"
+                            android:background="@drawable/bg_form_field"
+                            android:layout_marginVertical="2dp"
+                            android:layout_marginEnd="12dp"
+                            android:paddingHorizontal="10dp"
+                            android:paddingVertical="4dp" />
 
                     </LinearLayout>
 
                     <View
                         android:layout_width="match_parent"
                         android:layout_height="1dp"
-                        android:background="#cdcdcd" />
+                        android:background="#E6EAF2" />
 
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:orientation="horizontal"
-                        android:weightSum="2.0">
+                        android:weightSum="2.0"
+                        android:gravity="center_vertical">
 
                         <TextView
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_weight="1.10"
-                            android:padding="5sp"
+                            android:layout_weight="1.40"
                             android:text="@string/conductor_size"
-                            android:textColor="@color/black"
+                            android:textColor="#1F2A44"
                             android:textSize="12sp"
-                            android:textStyle="bold" />
+                            android:textStyle="bold"
+                            android:layout_gravity="center_vertical"
+                            android:paddingStart="12dp"
+                            android:paddingEnd="6dp"
+                            android:paddingVertical="4dp" />
 
                         <TextView
                             android:id="@+id/conductorSize_tv"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_weight="0.92"
-                            android:padding="4sp"
+                            android:layout_weight="0.6"
                             android:text=""
-                            android:background="@drawable/edt_txt_background"
                             android:textColor="@color/black"
                             android:textSize="12sp"
-                            />
+                            android:gravity="center_vertical"
+                            android:background="@drawable/bg_form_field"
+                            android:layout_marginVertical="2dp"
+                            android:layout_marginEnd="12dp"
+                            android:paddingHorizontal="10dp"
+                            android:paddingVertical="4dp" />
 
                     </LinearLayout>
 
                     <View
                         android:layout_width="match_parent"
                         android:layout_height="1dp"
-                        android:background="#cdcdcd" />
+                        android:background="#E6EAF2" />
 
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:orientation="horizontal"
-                        android:weightSum="2.0">
+                        android:weightSum="2.0"
+                        android:gravity="center_vertical">
 
                         <TextView
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_weight="1.10"
-                            android:padding="5sp"
+                            android:layout_weight="1.40"
                             android:text="@string/insulation_type"
-                            android:textColor="@color/black"
+                            android:textColor="#1F2A44"
                             android:textSize="12sp"
-                            android:textStyle="bold" />
+                            android:textStyle="bold"
+                            android:layout_gravity="center_vertical"
+                            android:paddingStart="12dp"
+                            android:paddingEnd="6dp"
+                            android:paddingVertical="4dp" />
 
                         <TextView
                             android:id="@+id/insulationType_tv"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_weight="0.92"
-                            android:padding="4sp"
+                            android:layout_weight="0.6"
                             android:text=""
-                            android:background="@drawable/edt_txt_background"
                             android:textColor="@color/black"
                             android:textSize="12sp"
-                            />
+                            android:gravity="center_vertical"
+                            android:background="@drawable/bg_form_field"
+                            android:layout_marginVertical="2dp"
+                            android:layout_marginEnd="12dp"
+                            android:paddingHorizontal="10dp"
+                            android:paddingVertical="4dp" />
 
                     </LinearLayout>
 
@@ -1633,300 +1865,356 @@
                         android:layout_height="wrap_content"
                         android:orientation="horizontal"
                         android:weightSum="2.0"
-                        android:layout_marginBottom="3dp"
-                        android:layout_marginTop="3dp">
+                        android:layout_marginBottom="4dp"
+                        android:layout_marginTop="4dp"
+                        android:gravity="center_vertical">
 
                         <TextView
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_weight="1.10"
-                            android:padding="5sp"
+                            android:layout_weight="1.40"
                             android:text="@string/type"
-                            android:textColor="@color/black"
+                            android:textColor="#1F2A44"
                             android:textSize="12sp"
-                            android:textStyle="bold" />
+                            android:textStyle="bold"
+                            android:layout_gravity="center_vertical"
+                            android:paddingStart="12dp"
+                            android:paddingEnd="6dp"
+                            android:paddingVertical="4dp" />
 
                         <TextView
                             android:id="@+id/overheadTye_tv"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_weight="0.92"
-                            android:padding="4sp"
+                            android:layout_weight="0.6"
                             android:text=""
-                            android:background="@drawable/edt_txt_background"
                             android:textColor="@color/black"
                             android:textSize="12sp"
-                            />
+                            android:gravity="center_vertical"
+                            android:background="@drawable/bg_form_field"
+                            android:layout_marginVertical="2dp"
+                            android:layout_marginEnd="12dp"
+                            android:paddingHorizontal="10dp"
+                            android:paddingVertical="4dp" />
 
                     </LinearLayout>
 
                     <View
                         android:layout_width="match_parent"
                         android:layout_height="1dp"
-                        android:background="#cdcdcd" />
+                        android:background="#E6EAF2" />
 
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:orientation="horizontal"
                         android:weightSum="2.0"
-                        android:layout_marginBottom="3dp"
-                        android:layout_marginTop="3dp">
+                        android:layout_marginBottom="4dp"
+                        android:layout_marginTop="4dp"
+                        android:gravity="center_vertical">
 
                         <TextView
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_weight="1.10"
-                            android:padding="5sp"
+                            android:layout_weight="1.40"
                             android:text="@string/number"
-                            android:textColor="@color/black"
+                            android:textColor="#1F2A44"
                             android:textSize="12sp"
-                            android:textStyle="bold" />
+                            android:textStyle="bold"
+                            android:layout_gravity="center_vertical"
+                            android:paddingStart="12dp"
+                            android:paddingEnd="6dp"
+                            android:paddingVertical="4dp" />
 
                         <TextView
                             android:id="@+id/overheadNumber_tv"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_weight="0.92"
-                            android:padding="4sp"
+                            android:layout_weight="0.6"
                             android:text=""
-                            android:background="@drawable/edt_txt_background"
                             android:textColor="@color/black"
                             android:textSize="12sp"
-                            />
+                            android:gravity="center_vertical"
+                            android:background="@drawable/bg_form_field"
+                            android:layout_marginVertical="2dp"
+                            android:layout_marginEnd="12dp"
+                            android:paddingHorizontal="10dp"
+                            android:paddingVertical="4dp" />
 
                     </LinearLayout>
 
                     <View
                         android:layout_width="match_parent"
                         android:layout_height="1dp"
-                        android:background="#cdcdcd" />
+                        android:background="#E6EAF2" />
 
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:orientation="horizontal"
                         android:weightSum="2.0"
-                        android:layout_marginBottom="3dp"
-                        android:layout_marginTop="3dp">
+                        android:layout_marginBottom="4dp"
+                        android:layout_marginTop="4dp"
+                        android:gravity="center_vertical">
 
                         <TextView
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_weight="1.10"
-                            android:padding="5sp"
+                            android:layout_weight="1.40"
                             android:text="@string/status"
-                            android:textColor="@color/black"
+                            android:textColor="#1F2A44"
                             android:textSize="12sp"
-                            android:textStyle="bold" />
+                            android:textStyle="bold"
+                            android:layout_gravity="center_vertical"
+                            android:paddingStart="12dp"
+                            android:paddingEnd="6dp"
+                            android:paddingVertical="4dp" />
 
                         <TextView
                             android:id="@+id/overheadStatus_tv"
                             android:layout_width="match_parent"
                             android:layout_height="match_parent"
-                            android:layout_weight="0.92"
-                            android:padding="4sp"
+                            android:layout_weight="0.6"
                             android:text=""
-                            android:background="@drawable/edt_txt_background"
                             android:textColor="@color/black"
                             android:textSize="12sp"
-                            />
+                            android:gravity="center_vertical"
+                            android:background="@drawable/bg_form_field"
+                            android:layout_marginVertical="2dp"
+                            android:layout_marginEnd="12dp"
+                            android:paddingHorizontal="10dp"
+                            android:paddingVertical="4dp" />
 
                     </LinearLayout>
 
                     <View
                         android:layout_width="match_parent"
                         android:layout_height="1dp"
-                        android:background="#cdcdcd" />
+                        android:background="#E6EAF2" />
 
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:orientation="horizontal"
                         android:weightSum="2.0"
-                        android:layout_marginBottom="3dp"
-                        android:layout_marginTop="3dp">
+                        android:layout_marginBottom="4dp"
+                        android:layout_marginTop="4dp"
+                        android:gravity="center_vertical">
 
                         <TextView
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_weight="1.10"
-                            android:padding="5sp"
+                            android:layout_weight="1.40"
                             android:text="@string/length"
-                            android:textColor="@color/black"
+                            android:textColor="#1F2A44"
                             android:textSize="12sp"
-                            android:textStyle="bold" />
+                            android:textStyle="bold"
+                            android:layout_gravity="center_vertical"
+                            android:paddingStart="12dp"
+                            android:paddingEnd="6dp"
+                            android:paddingVertical="4dp" />
 
                         <TextView
                             android:id="@+id/overheadLength_tv"
                             android:layout_width="match_parent"
                             android:layout_height="match_parent"
-                            android:layout_weight="0.92"
-                            android:padding="4sp"
+                            android:layout_weight="0.6"
                             android:text=""
-                            android:background="@drawable/edt_txt_background"
                             android:textColor="@color/black"
                             android:textSize="12sp"
-                            />
+                            android:gravity="center_vertical"
+                            android:background="@drawable/bg_form_field"
+                            android:layout_marginVertical="2dp"
+                            android:layout_marginEnd="12dp"
+                            android:paddingHorizontal="10dp"
+                            android:paddingVertical="4dp" />
 
                     </LinearLayout>
 
                     <View
                         android:layout_width="match_parent"
                         android:layout_height="1dp"
-                        android:background="@color/bg" />
+                        android:background="#E6EAF2" />
 
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:orientation="horizontal"
                         android:weightSum="2.0"
-                        android:layout_marginBottom="3dp"
-                        android:layout_marginTop="3dp">
+                        android:layout_marginBottom="4dp"
+                        android:layout_marginTop="4dp"
+                        android:gravity="center_vertical">
 
                         <TextView
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_weight="1.10"
-                            android:padding="5sp"
+                            android:layout_weight="1.40"
                             android:text="@string/voltage"
-                            android:textColor="@color/black"
+                            android:textColor="#1F2A44"
                             android:textSize="12sp"
-                            android:textStyle="bold" />
+                            android:textStyle="bold"
+                            android:layout_gravity="center_vertical"
+                            android:paddingStart="12dp"
+                            android:paddingEnd="6dp"
+                            android:paddingVertical="4dp" />
 
                         <TextView
                             android:id="@+id/overhead_voltage"
                             android:layout_width="match_parent"
                             android:layout_height="match_parent"
-                            android:layout_weight="0.92"
-                            android:padding="4sp"
+                            android:layout_weight="0.6"
                             android:text=""
                             android:textColor="@color/black"
                             android:textSize="12sp"
-                            android:background="@drawable/edt_txt_background" />
+                            android:gravity="center_vertical"
+                            android:background="@drawable/bg_form_field"
+                            android:layout_marginVertical="2dp"
+                            android:layout_marginEnd="12dp"
+                            android:paddingHorizontal="10dp"
+                            android:paddingVertical="4dp" />
 
                     </LinearLayout>
 
                     <View
                         android:layout_width="match_parent"
-                        android:layout_height="2dp"
-                        android:background="#F67C7C" />
+                        android:layout_height="1dp"
+                        android:background="#E6EAF2" />
 
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:paddingLeft="5sp"
+                        android:paddingStart="12dp"
                         android:text="@string/setting_configuration"
                         android:textColor="@color/red"
                         android:textSize="14sp"
-                        android:textStyle="bold" />
+                        android:textStyle="bold"
+                        android:layout_marginTop="6dp"
+                        android:paddingBottom="2dp" />
 
                     <View
                         android:layout_width="match_parent"
                         android:layout_height="1dp"
-                        android:background="#cdcdcd" />
+                        android:background="#E6EAF2" />
 
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:orientation="horizontal"
                         android:weightSum="2.0"
-                        android:layout_marginBottom="3dp"
-                        android:layout_marginTop="3dp">
+                        android:layout_marginBottom="4dp"
+                        android:layout_marginTop="4dp"
+                        android:gravity="center_vertical">
 
                         <TextView
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_weight="1.10"
-                            android:padding="5sp"
+                            android:layout_weight="1.40"
                             android:text="@string/length_id"
-                            android:textColor="@color/black"
+                            android:textColor="#1F2A44"
                             android:textSize="12sp"
-                            android:textStyle="bold" />
+                            android:textStyle="bold"
+                            android:layout_gravity="center_vertical"
+                            android:paddingStart="12dp"
+                            android:paddingEnd="6dp"
+                            android:paddingVertical="4dp" />
 
                         <TextView
                             android:id="@+id/overheadLengthId_tv"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_weight="0.92"
-                            android:padding="4sp"
+                            android:layout_weight="0.6"
                             android:text=""
-                            android:background="@drawable/edt_txt_background"
                             android:textColor="@color/black"
                             android:textSize="12sp"
-                            />
+                            android:gravity="center_vertical"
+                            android:background="@drawable/bg_form_field"
+                            android:layout_marginVertical="2dp"
+                            android:layout_marginEnd="12dp"
+                            android:paddingHorizontal="10dp"
+                            android:paddingVertical="4dp" />
 
                     </LinearLayout>
 
                     <View
                         android:layout_width="match_parent"
-                        android:layout_height="2dp"
-                        android:background="#F67C7C" />
+                        android:layout_height="1dp"
+                        android:background="#E6EAF2" />
 
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:paddingLeft="5sp"
+                        android:paddingStart="12dp"
                         android:text="Ampacity"
                         android:textColor="@color/red"
                         android:textSize="14sp"
-                        android:textStyle="bold" />
+                        android:textStyle="bold"
+                        android:layout_marginTop="6dp"
+                        android:paddingBottom="2dp" />
 
                     <View
                         android:layout_width="match_parent"
                         android:layout_height="1dp"
-                        android:background="#cdcdcd" />
+                        android:background="#E6EAF2" />
 
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:orientation="horizontal"
                         android:weightSum="2.0"
-                        android:layout_marginBottom="3dp"
-                        android:layout_marginTop="3dp">
+                        android:layout_marginBottom="4dp"
+                        android:layout_marginTop="4dp"
+                        android:gravity="center_vertical">
 
                         <TextView
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_weight="1.10"
-                            android:padding="5sp"
+                            android:layout_weight="1.40"
                             android:text="Nominal Rating"
-                            android:textColor="@color/black"
+                            android:textColor="#1F2A44"
                             android:textSize="12sp"
-                            android:textStyle="bold" />
+                            android:textStyle="bold"
+                            android:layout_gravity="center_vertical"
+                            android:paddingStart="12dp"
+                            android:paddingEnd="6dp"
+                            android:paddingVertical="4dp" />
 
                         <TextView
                             android:id="@+id/ohNominalRating"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_weight="0.92"
-                            android:padding="4sp"
+                            android:layout_weight="0.6"
                             android:text=""
-                            android:background="@drawable/edt_txt_background"
                             android:textColor="@color/black"
                             android:textSize="12sp"
-                            />
+                            android:gravity="center_vertical"
+                            android:background="@drawable/bg_form_field"
+                            android:layout_marginVertical="2dp"
+                            android:layout_marginEnd="12dp"
+                            android:paddingHorizontal="10dp"
+                            android:paddingVertical="4dp" />
 
                     </LinearLayout>
 
                     <View
                         android:layout_width="match_parent"
-                        android:layout_height="2dp"
-                        android:background="#F67C7C" />
+                        android:layout_height="1dp"
+                        android:background="#E6EAF2" />
 
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:paddingLeft="5sp"
+                        android:paddingStart="12dp"
                         android:text="@string/equivalent_impedances"
                         android:textColor="@color/red"
                         android:textSize="14sp"
-                        android:textStyle="bold" />
+                        android:textStyle="bold"
+                        android:layout_marginTop="6dp"
+                        android:paddingBottom="2dp" />
 
                     <View
                         android:layout_width="match_parent"
                         android:layout_height="1dp"
-                        android:background="#cdcdcd" />
+                        android:background="#E6EAF2" />
 
                     <LinearLayout
                         android:layout_width="match_parent"
@@ -1951,32 +2239,34 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_weight="1.10"
-                            android:padding="4sp"
+                            android:paddingHorizontal="8dp"
+                            android:paddingVertical="4dp"
                             android:text=""
-                            android:background="@drawable/edt_txt_background"
+                            android:background="@drawable/bg_form_field"
                             android:textColor="@color/black"
                             android:textSize="12sp"
-                            />
+                            android:gravity="center_vertical" />
 
                         <TextView
                             android:id="@+id/positiveSequenceSecondTv"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_weight="1.10"
-                            android:padding="4sp"
+                            android:paddingHorizontal="8dp"
+                            android:paddingVertical="4dp"
                             android:text=""
                             android:layout_marginLeft="5dp"
-                            android:background="@drawable/edt_txt_background"
+                            android:background="@drawable/bg_form_field"
                             android:textColor="@color/black"
                             android:textSize="12sp"
-                            />
+                            android:gravity="center_vertical" />
 
                     </LinearLayout>
 
                     <View
                         android:layout_width="match_parent"
                         android:layout_height="1dp"
-                        android:background="#cdcdcd" />
+                        android:background="#E6EAF2" />
 
                     <LinearLayout
                         android:layout_width="match_parent"
@@ -2002,25 +2292,27 @@
                             android:layout_height="match_parent"
                             android:layout_marginLeft="5dp"
                             android:layout_weight="1.10"
-                            android:background="@drawable/edt_txt_background"
-                            android:padding="4sp"
+                            android:background="@drawable/bg_form_field"
+                            android:paddingHorizontal="8dp"
+                            android:paddingVertical="4dp"
                             android:text=""
                             android:textColor="@color/black"
                             android:textSize="12sp"
-                            />
+                            android:gravity="center_vertical" />
 
                         <TextView
                             android:id="@+id/zeroSequenceSecondTv"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_weight="1.10"
-                            android:padding="4sp"
+                            android:paddingHorizontal="8dp"
+                            android:paddingVertical="4dp"
                             android:text=""
                             android:layout_marginLeft="5dp"
-                            android:background="@drawable/edt_txt_background"
+                            android:background="@drawable/bg_form_field"
                             android:textColor="@color/black"
                             android:textSize="12sp"
-                            />
+                            android:gravity="center_vertical" />
 
                     </LinearLayout>
 
@@ -2038,199 +2330,243 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:orientation="horizontal"
-                        android:weightSum="2.0">
+                        android:weightSum="2.0"
+                        android:gravity="center_vertical">
 
                         <TextView
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_weight="1.10"
-                            android:padding="5sp"
+                            android:layout_weight="1.40"
                             android:text="@string/type"
-                            android:textColor="@color/black"
+                            android:textColor="#1F2A44"
                             android:textSize="12sp"
-                            android:textStyle="bold" />
+                            android:textStyle="bold"
+                            android:layout_gravity="center_vertical"
+                            android:paddingStart="12dp"
+                            android:paddingEnd="6dp"
+                            android:paddingVertical="4dp" />
 
                         <TextView
                             android:id="@+id/untye_tv"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_weight="0.89"
-                            android:padding="5sp"
+                            android:layout_weight="0.6"
                             android:text=""
                             android:textColor="@color/black"
                             android:textSize="12sp"
-                            />
+                            android:gravity="center_vertical"
+                            android:background="@drawable/bg_form_field"
+                            android:layout_marginVertical="2dp"
+                            android:layout_marginEnd="12dp"
+                            android:paddingHorizontal="10dp"
+                            android:paddingVertical="4dp" />
 
                     </LinearLayout>
 
                     <View
                         android:layout_width="match_parent"
                         android:layout_height="1dp"
-                        android:background="#cdcdcd" />
+                        android:background="#E6EAF2" />
 
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:orientation="horizontal"
-                        android:weightSum="2.0">
+                        android:weightSum="2.0"
+                        android:gravity="center_vertical">
 
                         <TextView
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_weight="1.10"
-                            android:padding="5sp"
+                            android:layout_weight="1.40"
                             android:text="@string/number"
-                            android:textColor="@color/black"
+                            android:textColor="#1F2A44"
                             android:textSize="12sp"
-                            android:textStyle="bold" />
+                            android:textStyle="bold"
+                            android:layout_gravity="center_vertical"
+                            android:paddingStart="12dp"
+                            android:paddingEnd="6dp"
+                            android:paddingVertical="4dp" />
 
                         <TextView
                             android:id="@+id/unnumber_tv"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_weight="0.89"
-                            android:padding="5sp"
+                            android:layout_weight="0.6"
                             android:text=""
                             android:textColor="@color/black"
                             android:textSize="12sp"
-                            />
+                            android:gravity="center_vertical"
+                            android:background="@drawable/bg_form_field"
+                            android:layout_marginVertical="2dp"
+                            android:layout_marginEnd="12dp"
+                            android:paddingHorizontal="10dp"
+                            android:paddingVertical="4dp" />
 
                     </LinearLayout>
 
                     <View
                         android:layout_width="match_parent"
                         android:layout_height="1dp"
-                        android:background="#cdcdcd" />
+                        android:background="#E6EAF2" />
 
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:orientation="horizontal"
-                        android:weightSum="2.0">
+                        android:weightSum="2.0"
+                        android:gravity="center_vertical">
 
                         <TextView
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_weight="1.10"
-                            android:padding="5sp"
+                            android:layout_weight="1.40"
                             android:text="@string/status"
-                            android:textColor="@color/black"
+                            android:textColor="#1F2A44"
                             android:textSize="12sp"
-                            android:textStyle="bold" />
+                            android:textStyle="bold"
+                            android:layout_gravity="center_vertical"
+                            android:paddingStart="12dp"
+                            android:paddingEnd="6dp"
+                            android:paddingVertical="4dp" />
 
                         <TextView
                             android:id="@+id/unstatus_tv"
                             android:layout_width="match_parent"
                             android:layout_height="match_parent"
-                            android:layout_weight="0.89"
-                            android:padding="5sp"
+                            android:layout_weight="0.6"
                             android:text=""
                             android:textColor="@color/black"
                             android:textSize="12sp"
-                            />
+                            android:gravity="center_vertical"
+                            android:background="@drawable/bg_form_field"
+                            android:layout_marginVertical="2dp"
+                            android:layout_marginEnd="12dp"
+                            android:paddingHorizontal="10dp"
+                            android:paddingVertical="4dp" />
 
                     </LinearLayout>
 
                     <View
                         android:layout_width="match_parent"
                         android:layout_height="1dp"
-                        android:background="#cdcdcd" />
+                        android:background="#E6EAF2" />
 
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:orientation="horizontal"
-                        android:weightSum="2.0">
+                        android:weightSum="2.0"
+                        android:gravity="center_vertical">
 
                         <TextView
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_weight="1.10"
-                            android:padding="5sp"
+                            android:layout_weight="1.40"
                             android:text="@string/length"
-                            android:textColor="@color/black"
+                            android:textColor="#1F2A44"
                             android:textSize="12sp"
-                            android:textStyle="bold" />
+                            android:textStyle="bold"
+                            android:layout_gravity="center_vertical"
+                            android:paddingStart="12dp"
+                            android:paddingEnd="6dp"
+                            android:paddingVertical="4dp" />
 
                         <TextView
                             android:id="@+id/unlength_tv"
                             android:layout_width="match_parent"
                             android:layout_height="match_parent"
-                            android:layout_weight="0.89"
-                            android:padding="5sp"
+                            android:layout_weight="0.6"
                             android:text=""
                             android:textColor="@color/black"
                             android:textSize="12sp"
-                            />
+                            android:gravity="center_vertical"
+                            android:background="@drawable/bg_form_field"
+                            android:layout_marginVertical="2dp"
+                            android:layout_marginEnd="12dp"
+                            android:paddingHorizontal="10dp"
+                            android:paddingVertical="4dp" />
 
                     </LinearLayout>
 
                     <View
                         android:layout_width="match_parent"
-                        android:layout_height="2dp"
-                        android:background="#F67C7C" />
+                        android:layout_height="1dp"
+                        android:background="#E6EAF2" />
 
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:paddingLeft="5sp"
+                        android:paddingStart="12dp"
                         android:text="@string/setting_configuration"
                         android:textColor="@color/red"
                         android:textSize="14sp"
-                        android:textStyle="bold" />
+                        android:textStyle="bold"
+                        android:layout_marginTop="6dp"
+                        android:paddingBottom="2dp" />
 
                     <View
                         android:layout_width="match_parent"
                         android:layout_height="1dp"
-                        android:background="#cdcdcd" />
+                        android:background="#E6EAF2" />
 
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:orientation="horizontal"
-                        android:weightSum="2.0">
+                        android:weightSum="2.0"
+                        android:gravity="center_vertical">
 
                         <TextView
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_weight="1.10"
-                            android:padding="5sp"
+                            android:layout_weight="1.40"
                             android:text="@string/line_id"
-                            android:textColor="@color/black"
+                            android:textColor="#1F2A44"
                             android:textSize="12sp"
-                            android:textStyle="bold" />
+                            android:textStyle="bold"
+                            android:layout_gravity="center_vertical"
+                            android:paddingStart="12dp"
+                            android:paddingEnd="6dp"
+                            android:paddingVertical="4dp" />
 
                         <TextView
                             android:id="@+id/unbalanceLineId_tv"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_weight="0.89"
-                            android:padding="5sp"
+                            android:layout_weight="0.6"
                             android:text=""
                             android:textColor="@color/black"
                             android:textSize="12sp"
-                            />
+                            android:gravity="center_vertical"
+                            android:background="@drawable/bg_form_field"
+                            android:layout_marginVertical="2dp"
+                            android:layout_marginEnd="12dp"
+                            android:paddingHorizontal="10dp"
+                            android:paddingVertical="4dp" />
 
                     </LinearLayout>
 
                     <View
                         android:layout_width="match_parent"
-                        android:layout_height="2dp"
-                        android:background="#F67C7C" />
+                        android:layout_height="1dp"
+                        android:background="#E6EAF2" />
 
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:paddingLeft="5sp"
+                        android:paddingStart="12dp"
                         android:text="@string/equivalent_impedances_z_abc"
                         android:textColor="@color/red"
                         android:textSize="14sp"
-                        android:textStyle="bold" />
+                        android:textStyle="bold"
+                        android:layout_marginTop="6dp"
+                        android:paddingBottom="2dp" />
 
                     <View
                         android:layout_width="match_parent"
                         android:layout_height="1dp"
-                        android:background="#cdcdcd" />
+                        android:background="#E6EAF2" />
 
                     <LinearLayout
                         android:layout_width="match_parent"
@@ -2242,11 +2578,14 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_weight="1.0"
-                            android:padding="5sp"
+                            android:paddingStart="12dp"
+                            android:paddingEnd="6dp"
+                            android:paddingVertical="4dp"
                             android:text="@string/z_abc"
-                            android:textColor="@color/black"
+                            android:textColor="#1F2A44"
                             android:textSize="12sp"
-                            android:textStyle="bold" />
+                            android:textStyle="bold"
+                            android:layout_gravity="center_vertical" />
 
                         <TextView
                             android:id="@+id/zaFirstTv"
@@ -2256,8 +2595,7 @@
                             android:padding="5sp"
                             android:text=""
                             android:textColor="@color/black"
-                            android:textSize="12sp"
-                            />
+                            android:textSize="12sp" />
 
                         <TextView
                             android:id="@+id/zaSecondTv"
@@ -2267,8 +2605,7 @@
                             android:padding="5sp"
                             android:text=""
                             android:textColor="@color/black"
-                            android:textSize="12sp"
-                            />
+                            android:textSize="12sp" />
 
                         <TextView
                             android:id="@+id/zaThirdTv"
@@ -2278,15 +2615,14 @@
                             android:padding="5sp"
                             android:text=""
                             android:textColor="@color/black"
-                            android:textSize="12sp"
-                            />
+                            android:textSize="12sp" />
 
                     </LinearLayout>
 
                     <View
                         android:layout_width="match_parent"
                         android:layout_height="1dp"
-                        android:background="#cdcdcd" />
+                        android:background="#E6EAF2" />
 
                     <LinearLayout
                         android:layout_width="match_parent"
@@ -2298,11 +2634,14 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_weight="1.0"
-                            android:padding="5sp"
+                            android:paddingStart="12dp"
+                            android:paddingEnd="6dp"
+                            android:paddingVertical="4dp"
                             android:text="@string/z_abc"
-                            android:textColor="@color/black"
+                            android:textColor="#1F2A44"
                             android:textSize="12sp"
-                            android:textStyle="bold" />
+                            android:textStyle="bold"
+                            android:layout_gravity="center_vertical" />
 
                         <TextView
                             android:id="@+id/zbFirstTv"
@@ -2312,8 +2651,7 @@
                             android:padding="5sp"
                             android:text=""
                             android:textColor="@color/black"
-                            android:textSize="12sp"
-                            />
+                            android:textSize="12sp" />
 
                         <TextView
                             android:id="@+id/zbSecondTv"
@@ -2323,8 +2661,7 @@
                             android:padding="5sp"
                             android:text=""
                             android:textColor="@color/black"
-                            android:textSize="12sp"
-                            />
+                            android:textSize="12sp" />
 
                         <TextView
                             android:id="@+id/zbThirdTv"
@@ -2334,15 +2671,14 @@
                             android:padding="5sp"
                             android:text=""
                             android:textColor="@color/black"
-                            android:textSize="12sp"
-                            />
+                            android:textSize="12sp" />
 
                     </LinearLayout>
 
                     <View
                         android:layout_width="match_parent"
                         android:layout_height="1dp"
-                        android:background="#cdcdcd" />
+                        android:background="#E6EAF2" />
 
                     <LinearLayout
                         android:layout_width="match_parent"
@@ -2354,11 +2690,14 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_weight="1.0"
-                            android:padding="5sp"
+                            android:paddingStart="12dp"
+                            android:paddingEnd="6dp"
+                            android:paddingVertical="4dp"
                             android:text="@string/z_abc"
-                            android:textColor="@color/black"
+                            android:textColor="#1F2A44"
                             android:textSize="12sp"
-                            android:textStyle="bold" />
+                            android:textStyle="bold"
+                            android:layout_gravity="center_vertical" />
 
                         <TextView
                             android:id="@+id/zcFirstTv"
@@ -2368,8 +2707,7 @@
                             android:padding="5sp"
                             android:text=""
                             android:textColor="@color/black"
-                            android:textSize="12sp"
-                            />
+                            android:textSize="12sp" />
 
                         <TextView
                             android:id="@+id/zcSecondTv"
@@ -2379,8 +2717,7 @@
                             android:padding="5sp"
                             android:text=""
                             android:textColor="@color/black"
-                            android:textSize="12sp"
-                            />
+                            android:textSize="12sp" />
 
                         <TextView
                             android:id="@+id/zcThirdTv"
@@ -2390,15 +2727,14 @@
                             android:padding="5sp"
                             android:text=""
                             android:textColor="@color/black"
-                            android:textSize="12sp"
-                            />
+                            android:textSize="12sp" />
 
                     </LinearLayout>
 
                     <View
                         android:layout_width="match_parent"
                         android:layout_height="1dp"
-                        android:background="#cdcdcd" />
+                        android:background="#E6EAF2" />
 
                     <LinearLayout
                         android:layout_width="match_parent"
@@ -2410,11 +2746,14 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_weight="1.0"
-                            android:padding="5sp"
+                            android:paddingStart="12dp"
+                            android:paddingEnd="6dp"
+                            android:paddingVertical="4dp"
                             android:text="@string/z_abc"
-                            android:textColor="@color/black"
+                            android:textColor="#1F2A44"
                             android:textSize="12sp"
-                            android:textStyle="bold" />
+                            android:textStyle="bold"
+                            android:layout_gravity="center_vertical" />
 
                         <TextView
                             android:id="@+id/zdFirstTv"
@@ -2424,8 +2763,7 @@
                             android:padding="5sp"
                             android:text=""
                             android:textColor="@color/black"
-                            android:textSize="12sp"
-                            />
+                            android:textSize="12sp" />
 
                         <TextView
                             android:id="@+id/zdSecondTv"
@@ -2435,8 +2773,7 @@
                             android:padding="5sp"
                             android:text=""
                             android:textColor="@color/black"
-                            android:textSize="12sp"
-                            />
+                            android:textSize="12sp" />
 
                         <TextView
                             android:id="@+id/zdThirdTv"
@@ -2446,29 +2783,30 @@
                             android:padding="5sp"
                             android:text=""
                             android:textColor="@color/black"
-                            android:textSize="12sp"
-                            />
+                            android:textSize="12sp" />
 
                     </LinearLayout>
 
                     <View
                         android:layout_width="match_parent"
-                        android:layout_height="2dp"
-                        android:background="#F67C7C" />
+                        android:layout_height="1dp"
+                        android:background="#E6EAF2" />
 
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:paddingLeft="5sp"
+                        android:paddingStart="12dp"
                         android:text="@string/equivalent_impedances_y_abc"
                         android:textColor="@color/red"
                         android:textSize="14sp"
-                        android:textStyle="bold" />
+                        android:textStyle="bold"
+                        android:layout_marginTop="6dp"
+                        android:paddingBottom="2dp" />
 
                     <View
                         android:layout_width="match_parent"
                         android:layout_height="1dp"
-                        android:background="#cdcdcd" />
+                        android:background="#E6EAF2" />
 
                     <LinearLayout
                         android:layout_width="match_parent"
@@ -2480,11 +2818,14 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_weight="1.0"
-                            android:padding="5sp"
+                            android:paddingStart="12dp"
+                            android:paddingEnd="6dp"
+                            android:paddingVertical="4dp"
                             android:text="@string/y_abc"
-                            android:textColor="@color/black"
+                            android:textColor="#1F2A44"
                             android:textSize="12sp"
-                            android:textStyle="bold" />
+                            android:textStyle="bold"
+                            android:layout_gravity="center_vertical" />
 
                         <TextView
                             android:id="@+id/yaFirstTv"
@@ -2494,8 +2835,7 @@
                             android:padding="5sp"
                             android:text=""
                             android:textColor="@color/black"
-                            android:textSize="12sp"
-                            />
+                            android:textSize="12sp" />
 
                         <TextView
                             android:id="@+id/yaSecondTv"
@@ -2505,8 +2845,7 @@
                             android:padding="5sp"
                             android:text=""
                             android:textColor="@color/black"
-                            android:textSize="12sp"
-                            />
+                            android:textSize="12sp" />
 
                         <TextView
                             android:id="@+id/yaThirdTv"
@@ -2516,15 +2855,14 @@
                             android:padding="5sp"
                             android:text=""
                             android:textColor="@color/black"
-                            android:textSize="12sp"
-                            />
+                            android:textSize="12sp" />
 
                     </LinearLayout>
 
                     <View
                         android:layout_width="match_parent"
                         android:layout_height="1dp"
-                        android:background="#cdcdcd" />
+                        android:background="#E6EAF2" />
 
                     <LinearLayout
                         android:layout_width="match_parent"
@@ -2536,11 +2874,14 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_weight="1.0"
-                            android:padding="5sp"
+                            android:paddingStart="12dp"
+                            android:paddingEnd="6dp"
+                            android:paddingVertical="4dp"
                             android:text="@string/y_abc"
-                            android:textColor="@color/black"
+                            android:textColor="#1F2A44"
                             android:textSize="12sp"
-                            android:textStyle="bold" />
+                            android:textStyle="bold"
+                            android:layout_gravity="center_vertical" />
 
                         <TextView
                             android:id="@+id/ybFirstTv"
@@ -2550,8 +2891,7 @@
                             android:padding="5sp"
                             android:text=""
                             android:textColor="@color/black"
-                            android:textSize="12sp"
-                            />
+                            android:textSize="12sp" />
 
                         <TextView
                             android:id="@+id/ybSecondTv"
@@ -2561,8 +2901,7 @@
                             android:padding="5sp"
                             android:text=""
                             android:textColor="@color/black"
-                            android:textSize="12sp"
-                            />
+                            android:textSize="12sp" />
 
                         <TextView
                             android:id="@+id/ybThirdTv"
@@ -2572,15 +2911,14 @@
                             android:padding="5sp"
                             android:text=""
                             android:textColor="@color/black"
-                            android:textSize="12sp"
-                            />
+                            android:textSize="12sp" />
 
                     </LinearLayout>
 
                     <View
                         android:layout_width="match_parent"
                         android:layout_height="1dp"
-                        android:background="#cdcdcd" />
+                        android:background="#E6EAF2" />
 
                     <LinearLayout
                         android:layout_width="match_parent"
@@ -2592,11 +2930,14 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_weight="1.0"
-                            android:padding="5sp"
+                            android:paddingStart="12dp"
+                            android:paddingEnd="6dp"
+                            android:paddingVertical="4dp"
                             android:text="@string/y_abc"
-                            android:textColor="@color/black"
+                            android:textColor="#1F2A44"
                             android:textSize="12sp"
-                            android:textStyle="bold" />
+                            android:textStyle="bold"
+                            android:layout_gravity="center_vertical" />
 
                         <TextView
                             android:id="@+id/ycFirstTv"
@@ -2606,8 +2947,7 @@
                             android:padding="5sp"
                             android:text=""
                             android:textColor="@color/black"
-                            android:textSize="12sp"
-                            />
+                            android:textSize="12sp" />
 
                         <TextView
                             android:id="@+id/ycSecondTv"
@@ -2617,8 +2957,7 @@
                             android:padding="5sp"
                             android:text=""
                             android:textColor="@color/black"
-                            android:textSize="12sp"
-                            />
+                            android:textSize="12sp" />
 
                         <TextView
                             android:id="@+id/ycThirdTv"
@@ -2628,15 +2967,14 @@
                             android:padding="5sp"
                             android:text=""
                             android:textColor="@color/black"
-                            android:textSize="12sp"
-                            />
+                            android:textSize="12sp" />
 
                     </LinearLayout>
 
                     <View
                         android:layout_width="match_parent"
                         android:layout_height="1dp"
-                        android:background="#cdcdcd" />
+                        android:background="#E6EAF2" />
 
                     <LinearLayout
                         android:layout_width="match_parent"
@@ -2648,11 +2986,14 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_weight="1.0"
-                            android:padding="5sp"
+                            android:paddingStart="12dp"
+                            android:paddingEnd="6dp"
+                            android:paddingVertical="4dp"
                             android:text="@string/y_abc"
-                            android:textColor="@color/black"
+                            android:textColor="#1F2A44"
                             android:textSize="12sp"
-                            android:textStyle="bold" />
+                            android:textStyle="bold"
+                            android:layout_gravity="center_vertical" />
 
                         <TextView
                             android:id="@+id/ydFirstTv"
@@ -2662,8 +3003,7 @@
                             android:padding="5sp"
                             android:text=""
                             android:textColor="@color/black"
-                            android:textSize="12sp"
-                            />
+                            android:textSize="12sp" />
 
                         <TextView
                             android:id="@+id/ydSecondTv"
@@ -2673,8 +3013,7 @@
                             android:padding="5sp"
                             android:text=""
                             android:textColor="@color/black"
-                            android:textSize="12sp"
-                            />
+                            android:textSize="12sp" />
 
                         <TextView
                             android:id="@+id/ydThirdTv"
@@ -2684,8 +3023,7 @@
                             android:padding="5sp"
                             android:text=""
                             android:textColor="@color/black"
-                            android:textSize="12sp"
-                            />
+                            android:textSize="12sp" />
 
                     </LinearLayout>
 
@@ -2705,36 +3043,31 @@
 
                     <TextView
                         android:id="@+id/canclebtns"
-                        android:layout_weight="1.0"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
                         android:text="@string/cancel"
-                        android:textStyle="normal"
-                        android:textSize="15sp"
                         android:textAllCaps="false"
-                        android:textColor="@color/white"
                         android:gravity="center"
-                        android:background="@drawable/custom_btn_blue"
-                        android:paddingTop="8sp"
-                        android:paddingBottom="8sp"
-                        android:layout_marginLeft="25sp" />
+                        android:layout_width="0dp"
+                        android:layout_height="36dp"
+                        android:layout_weight="1"
+                        android:layout_marginEnd="6dp"
+                        android:background="@drawable/bg_btn_outline_blue"
+                        android:textColor="@color/blue"
+                        android:textSize="15sp"
+                        android:textStyle="bold" />
 
                     <TextView
                         android:id="@+id/okbtns"
-                        android:layout_width="match_parent"
-                        android:layout_height="match_parent"
-                        android:layout_marginLeft="7sp"
-                        android:layout_marginRight="15sp"
-                        android:layout_weight="1.10"
-                        android:background="@drawable/custom_btn_blue"
                         android:gravity="center"
-                        android:paddingTop="8sp"
-                        android:paddingBottom="8sp"
                         android:text="@string/ok"
                         android:textAllCaps="false"
+                        android:layout_width="0dp"
+                        android:layout_height="36dp"
+                        android:layout_weight="1"
+                        android:layout_marginStart="6dp"
+                        android:background="@drawable/bg_btn_filled_blue"
                         android:textColor="@color/white"
-                        android:textSize="18sp"
-                        android:textStyle="normal" />
+                        android:textSize="15sp"
+                        android:textStyle="bold" />
                 </LinearLayout>
 
 
@@ -2746,5 +3079,19 @@
 
 
     </RelativeLayout>
+
+
+    <!-- Loader while SXST/SXSTDeviceUpdate runs (same as the document viewer) -->
+    <ProgressBar
+        android:id="@+id/updateProgressBar"
+        android:layout_width="60dp"
+        android:layout_height="60dp"
+        android:layout_centerInParent="true"
+        android:layout_gravity="center"
+        android:indeterminate="true"
+        android:indeterminateDrawable="@drawable/dots_loader"
+        android:indeterminateDuration="1000"
+        android:indeterminateTint="@color/blue"
+        android:visibility="gone" />
 
 </RelativeLayout>

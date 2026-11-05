@@ -1452,8 +1452,9 @@ public class BreakerDialog extends Dialog {
     }
 
     private void updateDevice(String networkId, String deviceType, String deviceNumber, String id, String status, String cymdbnet) {
-        progressBarLayout.setProcessText("Updating Device...");
-        progressBarLayout.setVisibility(View.VISIBLE);
+        // progressBarLayout.setProcessText("Updating Device...");
+        // progressBarLayout.setVisibility(View.VISIBLE);
+        binding.updateProgressBar.setVisibility(View.VISIBLE);
         binding.breakerInfoLayout.setVisibility(View.GONE);
         binding.shimmerView.setVisibility(View.VISIBLE);
         JsonObject deviceObject = new JsonObject();
@@ -1493,6 +1494,7 @@ public class BreakerDialog extends Dialog {
                         sendLocationUpdate(apiInterface);
                     } else {
                         progressBarLayout.setVisibility(View.GONE);
+                        binding.updateProgressBar.setVisibility(View.GONE);
                         binding.shimmerView.stopShimmer();
                         binding.shimmerView.setVisibility(View.GONE);
                         binding.breakerInfoLayout.setVisibility(View.VISIBLE);
@@ -1512,6 +1514,7 @@ public class BreakerDialog extends Dialog {
                     }
                 } else {
                     progressBarLayout.setVisibility(View.GONE);
+                    binding.updateProgressBar.setVisibility(View.GONE);
                     binding.shimmerView.stopShimmer();
                     binding.shimmerView.setVisibility(View.GONE);
                     binding.breakerInfoLayout.setVisibility(View.VISIBLE);                    Snackbar.make(findViewById(android.R.id.content), response.message() + " - " + response.code(), Snackbar.LENGTH_SHORT).show();
@@ -1522,6 +1525,7 @@ public class BreakerDialog extends Dialog {
             public void onFailure(@NonNull Call<UpdateDeviceModel> call, @NonNull Throwable t) {
                 if (binding == null) return;
                 progressBarLayout.setVisibility(View.GONE);
+                binding.updateProgressBar.setVisibility(View.GONE);
                 binding.shimmerView.stopShimmer();
                 binding.shimmerView.setVisibility(View.GONE);
                 binding.breakerInfoLayout.setVisibility(View.VISIBLE);

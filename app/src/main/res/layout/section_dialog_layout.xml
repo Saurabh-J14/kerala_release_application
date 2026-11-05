@@ -17,25 +17,26 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:background="@color/blue"
+            android:gravity="center_vertical"
+            android:minHeight="42dp"
             android:orientation="horizontal"
-            android:weightSum="2.0">
+            android:paddingStart="16dp"
+            android:paddingEnd="12dp">
 
             <TextView
                 android:id="@+id/header_title"
-                android:layout_width="match_parent"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_gravity="center"
-                android:layout_weight="0.20"
-                android:paddingStart="15sp"
+                android:layout_weight="1"
                 android:text="@string/section_properties"
                 android:textColor="@color/white"
+                android:textSize="16sp"
                 android:textStyle="bold" />
 
             <ImageView
                 android:id="@+id/imgClose"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_weight="1.83"
+                android:layout_width="28dp"
+                android:layout_height="28dp"
                 android:src="@drawable/close_btn"
                 app:tint="@color/white"
                 android:visibility="invisible"/>
@@ -46,7 +47,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_below="@+id/header_layout"
-            android:paddingTop="5dp"
+            android:paddingTop="6dp"
             android:paddingBottom="10dp"
             android:scrollbars="vertical">
 
@@ -55,20 +56,23 @@
                 android:layout_height="wrap_content"
                 android:orientation="vertical">
 
+                <!-- Label column matches the tab pages below (weights 1.50 / 0.5) -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginBottom="3dp"
+                    android:gravity="center_vertical"
                     android:orientation="horizontal"
                     android:weightSum="2.0">
 
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_weight="1.45"
-                        android:padding="5sp"
+                        android:layout_weight="1.40"
+                        android:paddingStart="12dp"
+                        android:paddingEnd="6dp"
+                        android:paddingVertical="4dp"
                         android:text="Work &amp; Task"
-                        android:textColor="@color/black"
+                        android:textColor="#1F2A44"
                         android:textSize="12sp"
                         android:textStyle="bold" />
 
@@ -76,37 +80,36 @@
                         android:id="@+id/idWorkTask"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_weight="0.58"
-                        android:background="@drawable/edt_txt_background"
+                        android:layout_weight="0.6"
+                        android:layout_marginVertical="2dp"
+                        android:layout_marginEnd="12dp"
+                        android:background="@drawable/bg_form_field"
                         android:inputType="numberDecimal"
-                        android:paddingLeft="5sp"
-                        android:paddingTop="5dp"
-                        android:paddingBottom="5dp"
+                        android:minHeight="32dp"
+                        android:paddingHorizontal="10dp"
+                        android:paddingVertical="4dp"
                         android:textColor="@color/black"
                         android:textSize="14sp"
                         android:textStyle="bold" />
 
                 </LinearLayout>
 
-                <View
-                    android:layout_width="match_parent"
-                    android:layout_height="2dp"
-                    android:background="#F67C7C" />
-
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginBottom="3dp"
+                    android:gravity="center_vertical"
                     android:orientation="horizontal"
                     android:weightSum="2.0">
 
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_weight="1.45"
-                        android:padding="5sp"
+                        android:layout_weight="1.40"
+                        android:paddingStart="12dp"
+                        android:paddingEnd="6dp"
+                        android:paddingVertical="4dp"
                         android:text="@string/section"
-                        android:textColor="@color/black"
+                        android:textColor="#1F2A44"
                         android:textSize="12sp"
                         android:textStyle="bold" />
 
@@ -114,82 +117,84 @@
                         android:id="@+id/sectionIdEdt"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_weight="0.58"
-                        android:background="@drawable/edt_txt_background"
+                        android:layout_weight="0.6"
+                        android:layout_marginVertical="2dp"
+                        android:layout_marginEnd="12dp"
+                        android:background="@drawable/bg_form_field"
                         android:inputType="numberDecimal"
-                        android:paddingLeft="5sp"
-                        android:paddingTop="5dp"
-                        android:paddingBottom="5dp"
+                        android:minHeight="32dp"
+                        android:paddingHorizontal="10dp"
+                        android:paddingVertical="4dp"
                         android:textColor="@color/black"
                         android:textSize="14sp"
                         android:textStyle="bold" />
 
                 </LinearLayout>
 
-                <View
-                    android:layout_width="match_parent"
-                    android:layout_height="2dp"
-                    android:background="#F67C7C" />
-
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:paddingLeft="5sp"
+                    android:layout_marginTop="6dp"
+                    android:paddingStart="12dp"
+                    android:paddingBottom="2dp"
                     android:text="@string/phase"
                     android:textColor="@color/red"
                     android:textSize="14sp"
                     android:textStyle="bold" />
 
-                <View
-                    android:layout_width="match_parent"
-                    android:layout_height="1dp"
-                    android:background="#cdcdcd" />
-
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="horizontal"
-                    android:weightSum="2.0">
+                    android:paddingStart="6dp"
+                    android:paddingEnd="12dp"
+                    android:weightSum="3.0">
 
                     <CheckBox
                         android:id="@+id/phaseA"
-                        android:layout_width="match_parent"
+                        android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1.0"
-                        android:buttonTint="@color/blue"
+                        app:buttonTint="@color/blue"
+                        app:buttonIconTint="@color/white"
                         android:checked="true"
                         android:clickable="true"
-                        android:paddingStart="8sp"
+                        android:minHeight="32dp"
+                        android:paddingStart="6dp"
                         android:text="@string/a"
-                        android:textColor="@color/black"
+                        android:textColor="#1F2A44"
                         android:textSize="14sp"
                         android:textStyle="bold" />
 
                     <CheckBox
                         android:id="@+id/phaseB"
-                        android:layout_width="match_parent"
+                        android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1.0"
-                        android:buttonTint="@color/blue"
+                        app:buttonTint="@color/blue"
+                        app:buttonIconTint="@color/white"
                         android:checked="true"
                         android:clickable="true"
-                        android:paddingStart="8sp"
+                        android:minHeight="32dp"
+                        android:paddingStart="6dp"
                         android:text="@string/b"
-                        android:textColor="@color/black"
+                        android:textColor="#1F2A44"
                         android:textSize="14sp"
                         android:textStyle="bold" />
 
                     <CheckBox
                         android:id="@+id/phaseC"
-                        android:layout_width="127dp"
-                        android:layout_height="match_parent"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
                         android:layout_weight="1.0"
-                        android:buttonTint="@color/blue"
+                        app:buttonTint="@color/blue"
+                        app:buttonIconTint="@color/white"
                         android:checked="true"
                         android:clickable="true"
-                        android:paddingStart="8sp"
+                        android:minHeight="32dp"
+                        android:paddingStart="6dp"
                         android:text="@string/c"
-                        android:textColor="@color/black"
+                        android:textColor="#1F2A44"
                         android:textSize="14sp"
                         android:textStyle="bold" />
 
@@ -198,23 +203,25 @@
                 <View
                     android:layout_width="match_parent"
                     android:layout_height="1dp"
-                    android:background="#cdcdcd" />
+                    android:background="#E6EAF2" />
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="3dp"
-                    android:layout_marginBottom="3dp"
+                    android:layout_marginTop="2dp"
+                    android:gravity="center_vertical"
                     android:orientation="horizontal"
                     android:weightSum="2.0">
 
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_weight="1.45"
-                        android:padding="5sp"
+                        android:layout_weight="1.40"
+                        android:paddingStart="12dp"
+                        android:paddingEnd="6dp"
+                        android:paddingVertical="4dp"
                         android:text="@string/zone"
-                        android:textColor="@color/black"
+                        android:textColor="#1F2A44"
                         android:textSize="12sp"
                         android:textStyle="bold" />
 
@@ -222,9 +229,13 @@
                         android:id="@+id/zone_tv"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_weight="0.58"
-                        android:background="@drawable/edt_txt_background"
-                        android:padding="5sp"
+                        android:layout_weight="0.6"
+                        android:layout_marginVertical="2dp"
+                        android:layout_marginEnd="12dp"
+                        android:background="@drawable/bg_form_field"
+                        android:minHeight="32dp"
+                        android:paddingHorizontal="10dp"
+                        android:paddingVertical="4dp"
                         android:text="@string/undefined"
                         android:textColor="@color/black"
                         android:textSize="14sp"
@@ -232,90 +243,74 @@
 
                 </LinearLayout>
 
-                <View
-                    android:layout_width="match_parent"
-                    android:layout_height="1dp"
-                    android:background="@color/bg" />
-
-                <androidx.constraintlayout.widget.ConstraintLayout
+                <!-- Add / Remove device: equal width, icon inside the button -->
+                <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="5dp">
+                    android:layout_marginTop="6dp"
+                    android:orientation="horizontal"
+                    android:paddingHorizontal="12dp">
 
                     <TextView
                         android:id="@+id/addDevice"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="16dp"
-                        android:background="@drawable/custom_btn_blue"
+                        android:layout_width="0dp"
+                        android:layout_height="36dp"
+                        android:layout_marginEnd="6dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/bg_btn_filled_blue"
+                        android:drawableStart="@drawable/plus_icon"
+                        android:drawablePadding="8dp"
+                        android:drawableTint="@color/white"
                         android:gravity="center"
-                        android:paddingHorizontal="52dp"
-                        android:paddingVertical="12dp"
+                        android:paddingHorizontal="16dp"
                         android:text="Add"
                         android:textColor="@color/white"
-                        android:textSize="12sp"
-                        android:textStyle="bold"
-                        app:layout_constraintBottom_toBottomOf="parent"
-                        app:layout_constraintStart_toStartOf="parent"
-                        app:layout_constraintTop_toTopOf="parent" />
+                        android:textSize="14sp"
+                        android:textStyle="bold" />
 
                     <TextView
                         android:id="@+id/removeDevice"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginEnd="18dp"
-                        android:background="@drawable/custom_btn_blue"
+                        android:layout_width="0dp"
+                        android:layout_height="36dp"
+                        android:layout_marginStart="6dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/bg_btn_filled_blue"
+                        android:drawableStart="@drawable/ic_minus_center"
+                        android:drawablePadding="8dp"
                         android:drawableTint="@color/white"
                         android:gravity="center"
-                        android:paddingHorizontal="43dp"
-                        android:paddingVertical="12dp"
+                        android:paddingHorizontal="16dp"
                         android:text="Remove"
                         android:textColor="@color/white"
-                        android:textSize="12sp"
-                        android:textStyle="bold"
-                        app:layout_constraintBottom_toBottomOf="parent"
-                        app:layout_constraintEnd_toEndOf="parent"
-                        app:layout_constraintTop_toTopOf="parent" />
+                        android:textSize="14sp"
+                        android:textStyle="bold" />
 
-                    <ImageView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="18dp"
-                        android:src="@drawable/plus_icon"
-                        app:layout_constraintBottom_toBottomOf="@id/addDevice"
-                        app:layout_constraintStart_toStartOf="@id/addDevice"
-                        app:layout_constraintTop_toTopOf="@id/addDevice"
-                        app:tint="@color/white" />
-
-                    <ImageView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="14dp"
-                        android:layout_marginBottom="14dp"
-                        android:src="@drawable/minus_icon"
-                        app:layout_constraintBottom_toBottomOf="@id/removeDevice"
-                        app:layout_constraintStart_toStartOf="@id/removeDevice"
-                        app:layout_constraintTop_toTopOf="@id/removeDevice"
-                        app:tint="@color/white" />
-
-                </androidx.constraintlayout.widget.ConstraintLayout>
-
-                <View
-                    android:layout_width="match_parent"
-                    android:layout_height="1dp"
-                    android:layout_marginTop="5dp"
-                    android:background="@color/bg" />
+                </LinearLayout>
 
                 <com.google.android.material.tabs.TabLayout
                     android:id="@+id/tablayout"
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    app:tabBackground="@color/white"
+                    android:layout_height="36dp"
+                    android:layout_marginTop="6dp"
+                    android:background="@color/white"
+                    app:tabBackground="@android:color/transparent"
+                    app:tabGravity="center"
+                    app:tabIndicator="@drawable/bg_form_tab_indicator"
                     app:tabIndicatorColor="@color/blue"
+                    app:tabIndicatorFullWidth="true"
+                    app:tabIndicatorHeight="3dp"
+                    app:tabMinWidth="88dp"
                     app:tabMode="scrollable"
+                    app:tabPaddingEnd="16dp"
+                    app:tabPaddingStart="16dp"
                     app:tabSelectedTextColor="@color/blue"
-                    app:tabTextAppearance="@style/MyCustomTextAppearance"
-                    app:tabTextColor="@color/blue" />
+                    app:tabTextAppearance="@style/FormTabTextAppearance"
+                    app:tabTextColor="#6B7A99" />
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:background="#E6EAF2" />
 
                 <androidx.viewpager2.widget.ViewPager2
                     android:id="@+id/view_pager"
@@ -323,47 +318,44 @@
                     android:layout_height="match_parent"
                     android:layout_weight="1" />
 
+                <!-- Cancel (outline) and Ok (filled), same size -->
                 <LinearLayout
                     android:id="@+id/edit_breaker_layout"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
                     android:gravity="center"
                     android:orientation="horizontal"
-                    android:padding="5dp"
-                    android:weightSum="2.0">
+                    android:paddingHorizontal="12dp"
+                    android:paddingVertical="4dp">
 
                     <TextView
                         android:id="@+id/canclebtn"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="25sp"
-                        android:layout_weight="1.0"
-                        android:background="@drawable/custom_btn_blue"
+                        android:layout_width="0dp"
+                        android:layout_height="36dp"
+                        android:layout_marginEnd="6dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/bg_btn_outline_blue"
                         android:gravity="center"
-                        android:paddingTop="8sp"
-                        android:paddingBottom="8sp"
                         android:text="@string/cancel"
                         android:textAllCaps="false"
-                        android:textColor="@color/white"
+                        android:textColor="@color/blue"
                         android:textSize="15sp"
-                        android:textStyle="normal" />
+                        android:textStyle="bold" />
 
                     <TextView
                         android:id="@+id/okbtn"
-                        android:layout_width="match_parent"
-                        android:layout_height="match_parent"
-                        android:layout_marginStart="7sp"
-                        android:layout_marginEnd="15sp"
-                        android:layout_weight="1.10"
-                        android:background="@drawable/custom_btn_blue"
+                        android:layout_width="0dp"
+                        android:layout_height="36dp"
+                        android:layout_marginStart="6dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/bg_btn_filled_blue"
                         android:gravity="center"
-                        android:paddingTop="8sp"
-                        android:paddingBottom="8sp"
                         android:text="@string/ok"
                         android:textAllCaps="false"
                         android:textColor="@color/white"
-                        android:textSize="18sp"
-                        android:textStyle="normal" />
+                        android:textSize="15sp"
+                        android:textStyle="bold" />
                 </LinearLayout>
 
             </LinearLayout>

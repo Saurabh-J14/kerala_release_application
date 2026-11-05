@@ -27,6 +27,26 @@
             app:titleTextColor="@color/white" />
     </com.google.android.material.appbar.AppBarLayout>
 
+    <!-- Work ID picker, shown only in WorkMeasurementActivity -->
+    <AutoCompleteTextView
+        android:id="@+id/workIdSpinner"
+        style="@style/form_spinner_style"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="8dp"
+        android:layout_marginTop="8dp"
+        android:cursorVisible="false"
+        android:focusable="false"
+        android:focusableInTouchMode="false"
+        android:hint="Select Work ID"
+        android:inputType="none"
+        android:textColor="@color/black"
+        android:textSize="14sp"
+        android:visibility="gone"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/headerView" />
+
     <androidx.appcompat.widget.SearchView
         android:id="@+id/searchView"
         style="@style/AppSearchView"
@@ -37,7 +57,7 @@
         app:iconifiedByDefault="false"
         app:queryBackground="@android:color/transparent"
         app:queryHint="@string/hint_search_mess"
-        app:layout_constraintTop_toBottomOf="@+id/headerView"
+        app:layout_constraintTop_toBottomOf="@+id/workIdSpinner"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toStartOf="@id/uploadedDocsBtn"/>
 

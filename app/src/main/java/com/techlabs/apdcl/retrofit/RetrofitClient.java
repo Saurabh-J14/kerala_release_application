@@ -6,7 +6,16 @@ import androidx.annotation.NonNull;
 import com.techlabs.apdcl.BuildConfig; // Ensure this is imported for the debug check
 import com.techlabs.apdcl.Utils.PrefManager;
 
+import androidx.annotation.Nullable;
+
+import com.techlabs.apdcl.Utils.sso.KSEBSsoManager;
+
+import net.openid.appauth.AuthState;
+
+import org.json.JSONObject;
+
 import java.io.IOException;
+import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 
 import okhttp3.Interceptor;
@@ -73,6 +82,17 @@ public class RetrofitClient {
                         }
                     });
 
+                    httpClient.authenticator((route, response) -> {
+                        if (!KSEB_GATEWAY_HOST.equals(response.request().url().host()) || response.priorResponse() != null) {
+                            return null;
+                        }
+                        String newToken = refreshSsoToken(appContext, pref, response.request().header("Authorization"));
+                        if (newToken == null) {
+                            return null;
+                        }
+                        return response.request().newBuilder().header("Authorization", "Bearer " + newToken).build();
+                    });
+
                     if (BuildConfig.DEBUG) {
                         HttpLoggingInterceptor loggingInterceptor = new HttpLoggingInterceptor();
                         loggingInterceptor.setLevel(HttpLoggingInterceptor.Level.BODY);
@@ -88,5 +108,35 @@ public class RetrofitClient {
             }
         }
         return retrofit;
+    }
+
+    private static synchronized String refreshSsoToken(Context context, PrefManager pref, String failedAuthHeader) {
+        String current = pref.getKsebSsoAccessToken();
+        if (current != null && !current.isEmpty() && !("Bearer " + current).equals(failedAuthHeader)) {
+            return current;
+        }
+        final String[] token = {null};
+        CountDownLatch latch = new CountDownLatch(1);
+        KSEBSsoManager ssoManager = new KSEBSsoManager(context);
+        ssoManager.refreshToken(new KSEBSsoManager.Callback() {
+            @Override
+            public void onSuccess(@NonNull AuthState authState, @Nullable JSONObject idTokenClaims) {
+                token[0] = pref.getKsebSsoAccessToken();
+                latch.countDown();
+            }
+
+            @Override
+            public void onFailure(@NonNull String message) {
+                latch.countDown();
+            }
+        });
+        try {
+            latch.await(20, TimeUnit.SECONDS);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        } finally {
+            ssoManager.dispose();
+        }
+        return token[0];
     }
 }

@@ -246,6 +246,16 @@ public class PrefManager {
         this.editor.commit();
     }
 
+    // Main seat from getSeatsForEmployeeCode (JSON object), shown on Profile
+    public String getEmployeeSeat() {
+        return this.pref.getString("EmployeeSeat", "");
+    }
+
+    public void setEmployeeSeat(String b) {
+        this.editor.putString("EmployeeSeat", b);
+        this.editor.commit();
+    }
+
     public String getRegion() {
         return this.pref.getString(Region, "");
     }
@@ -318,6 +328,7 @@ public class PrefManager {
         setMobile(null);
         setDate_Joined(null);
         setPlace_Of_Work(null);
+        setEmployeeSeat(null);
         setRegion(null);
         setZone(null);
         setCircle(null);

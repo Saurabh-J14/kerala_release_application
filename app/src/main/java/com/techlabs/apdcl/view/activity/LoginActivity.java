@@ -24,6 +24,7 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import com.bumptech.glide.Glide;
 import com.google.android.material.snackbar.Snackbar;
+import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.techlabs.apdcl.BuildConfig;
 import com.techlabs.apdcl.R;
@@ -103,6 +104,7 @@ public class LoginActivity extends AppCompatActivity {
 
         if (!BuildConfig.KSEB_GIS_USER_ID.isEmpty() && !BuildConfig.KSEB_GIS_PASSWORD.isEmpty()) {
             binding.mainCard.setVisibility(View.GONE);
+            binding.splashOverlay.setVisibility(View.VISIBLE);
         }
 
         if (savedInstanceState == null) {
@@ -131,6 +133,7 @@ public class LoginActivity extends AppCompatActivity {
             SendLoginData(BuildConfig.KSEB_GIS_USER_ID, BuildConfig.KSEB_GIS_PASSWORD);
         } else {
             binding.mainCard.setVisibility(View.VISIBLE);
+            binding.splashOverlay.setVisibility(View.GONE);
             Snackbar.make(binding.getRoot(), "KSEB SSO login successful, enter your user ID and password", Snackbar.LENGTH_LONG).setAnchorView(binding.linearLayout3).show();
             binding.userNameEdtTxt.requestFocus();
         }
@@ -141,6 +144,7 @@ public class LoginActivity extends AppCompatActivity {
             Snackbar.make(binding.getRoot(), message, Snackbar.LENGTH_INDEFINITE).setAnchorView(binding.linearLayout3).setAction("Retry", v -> autoLogin()).show();
         } else {
             binding.mainCard.setVisibility(View.VISIBLE);
+            binding.splashOverlay.setVisibility(View.GONE);
             Snackbar.make(binding.getRoot(), message, Snackbar.LENGTH_LONG).setAnchorView(binding.linearLayout3).show();
         }
     }
@@ -193,6 +197,44 @@ public class LoginActivity extends AppCompatActivity {
             @Override
             public void onFailure(@NonNull String message) {
                 Snackbar.make(binding.getRoot(), "KSEB SSO login failed: " + message, Snackbar.LENGTH_INDEFINITE).setAnchorView(binding.linearLayout3).setAction("Retry", v -> startKsebSso()).show();
+            }
+        });
+    }
+
+    // Employee details for Profile (also called from Profile when nothing is saved yet): employee code = "preferred_username" of the KSEB SSO (web view) login
+    static void getEmployeeSeats(Context context, PrefManager prefManager, Runnable onSaved) {
+        String employeeCode = "";
+        try {
+            employeeCode = new JSONObject(prefManager.getKsebAccessTokenClaims()).optString("preferred_username", "");
+        } catch (Exception ignored) {
+        }
+        if (employeeCode.isEmpty()) return;
+        ApiInterface apiInterface = RetrofitClient.getClient(context.getApplicationContext()).create(ApiInterface.class);
+        apiInterface.getSeatsForEmployeeCode(employeeCode).enqueue(new Callback<JsonObject>() {
+            @Override
+            public void onResponse(@NonNull Call<JsonObject> call, @NonNull Response<JsonObject> response) {
+                JsonObject body = response.body();
+                if (!response.isSuccessful() || body == null || !body.has("result_data") || !body.get("result_data").isJsonArray()
+                        || body.getAsJsonArray("result_data").size() == 0) return;
+                // Main seat (category_flag = 1), else the first one
+                JsonObject seat = body.getAsJsonArray("result_data").get(0).getAsJsonObject();
+                for (JsonElement element : body.getAsJsonArray("result_data")) {
+                    JsonObject item = element.getAsJsonObject();
+                    if (item.has("category_flag") && !item.get("category_flag").isJsonNull() && item.get("category_flag").getAsInt() == 1) {
+                        seat = item;
+                        break;
+                    }
+                }
+                if (seat.has("employee_name") && !seat.get("employee_name").isJsonNull()) prefManager.setName(seat.get("employee_name").getAsString().trim());
+                if (seat.has("designation") && !seat.get("designation").isJsonNull()) prefManager.setDesignation(seat.get("designation").getAsString().trim());
+                if (seat.has("office_name") && !seat.get("office_name").isJsonNull()) prefManager.setPlace_Of_Work(seat.get("office_name").getAsString().trim());
+                prefManager.setEmployeeSeat(seat.toString());
+                if (onSaved != null) onSaved.run();
+            }
+
+            @Override
+            public void onFailure(@NonNull Call<JsonObject> call, @NonNull Throwable t) {
+                Log.d("EmployeeSeats", String.valueOf(t.getMessage()));
             }
         });
     }
@@ -272,6 +314,7 @@ public class LoginActivity extends AppCompatActivity {
                                 prefManager.setRegion(loginModel.getRegion() != null ? String.valueOf(loginModel.getRegion()) : "");
                                 prefManager.setZone(loginModel.getZone() != null ? String.valueOf(loginModel.getZone()) : "");
                                 prefManager.setCircle(loginModel.getCircle() != null ? String.valueOf(loginModel.getCircle()) : "");
+                                getEmployeeSeats(getApplicationContext(), prefManager, null);
                                 startActivity(new Intent(LoginActivity.this, SplashScreen.class));
                                 finish();
                             } else {

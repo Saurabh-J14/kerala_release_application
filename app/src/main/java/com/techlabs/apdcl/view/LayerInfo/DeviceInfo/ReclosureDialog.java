@@ -1271,8 +1271,9 @@ public class ReclosureDialog extends Dialog {
     }
 
     private void updateDevice(String networkId, String deviceType, String deviceNumber, String id, String status, String cymdbnet) {
-        progressBarLayout.setProcessText("Updating Device...");
-        progressBarLayout.setVisibility(View.VISIBLE);
+        // progressBarLayout.setProcessText("Updating Device...");
+        // progressBarLayout.setVisibility(View.VISIBLE);
+        binding.updateProgressBar.setVisibility(View.VISIBLE);
         JsonObject deviceObject = new JsonObject();
         deviceObject.addProperty("NetworkId", networkId);
         deviceObject.addProperty("DeviceType", deviceType);
@@ -1313,6 +1314,7 @@ public class ReclosureDialog extends Dialog {
                         sendLocationUpdate(apiInterface);
                     } else {
                         progressBarLayout.setVisibility(View.GONE);
+                        binding.updateProgressBar.setVisibility(View.GONE);
                         try {
                             UpdateDeviceModel updateDeviceModel = response.body();
                             assert updateDeviceModel != null;
@@ -1329,6 +1331,7 @@ public class ReclosureDialog extends Dialog {
                     }
                 } else {
                     progressBarLayout.setVisibility(View.GONE);
+                    binding.updateProgressBar.setVisibility(View.GONE);
                     Snackbar.make(findViewById(android.R.id.content), response.message() + " - " + response.code(), Snackbar.LENGTH_LONG).show();
                 }
             }
@@ -1336,6 +1339,7 @@ public class ReclosureDialog extends Dialog {
             @Override
             public void onFailure(@NonNull Call<UpdateDeviceModel> call, @NonNull Throwable t) {
                 progressBarLayout.setVisibility(View.GONE);
+                binding.updateProgressBar.setVisibility(View.GONE);
                 Snackbar.make(findViewById(android.R.id.content), t.getMessage() != null ? t.getMessage() : "Request failed", Snackbar.LENGTH_LONG).show();
             }
         });

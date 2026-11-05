@@ -23,17 +23,20 @@
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_weight="1.50"
-                android:padding="5sp"
+                android:layout_gravity="center_vertical"
+                android:layout_weight="1.40"
+                android:paddingStart="12dp"
+                android:paddingEnd="6dp"
+                android:paddingVertical="4dp"
                 android:text="@string/work_task"
-                android:textColor="@color/black"
+                android:textColor="#1F2A44"
                 android:textSize="12sp"
                 android:textStyle="bold" />
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_weight="0.53"
+                android:layout_weight="0.6"
                 android:gravity="center_vertical"
                 android:orientation="horizontal">
 
@@ -41,28 +44,32 @@
                     android:id="@+id/workTaskTv"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_weight="0.5"
+                    android:layout_weight="0.6"
                     android:ellipsize="end"
                     android:gravity="start"
                     android:maxLines="1"
-                    android:background="@drawable/edt_txt_background"
-                    android:padding="4sp"
-                    android:layout_margin="4dp"
+                    android:background="@drawable/bg_form_field"
+                    android:paddingHorizontal="10dp"
+                    android:paddingVertical="4dp"
+                    android:layout_marginVertical="2dp"
+                    android:layout_marginEnd="0dp"
                     android:textColor="@color/black"
-                    android:textSize="12sp"
+                    android:textSize="13sp"
                     tools:text=""
-                    tools:ignore="NestedWeights" />
+                    tools:ignore="NestedWeights"
+                    android:minHeight="32dp" />
 
                 <ImageView
                     android:id="@+id/addTaskBtn"
-                    android:layout_width="24dp"
-                    android:layout_height="24dp"
+                    android:layout_width="32dp"
+                    android:layout_height="32dp"
                     android:layout_marginStart="8dp"
+                    android:layout_marginEnd="12dp"
                     android:background="?attr/selectableItemBackgroundBorderless"
                     android:contentDescription="@string/add_new_task"
-                    android:padding="2dp"
+                    android:padding="6dp"
                     android:src="@drawable/ic_add"
-                    app:tint="@color/black" />
+                    app:tint="@color/blue" />
 
             </LinearLayout>
 
@@ -71,7 +78,7 @@
         <View
             android:layout_width="match_parent"
             android:layout_height="1dp"
-            android:background="@color/bg" />
+            android:background="#E6EAF2" />
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -83,21 +90,23 @@
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_weight="1.50"
-                android:padding="5sp"
+                android:layout_gravity="center_vertical"
+                android:layout_weight="1.40"
+                android:paddingStart="12dp"
+                android:paddingEnd="6dp"
+                android:paddingVertical="4dp"
                 android:text="@string/type"
-                android:textColor="@color/black"
+                android:textColor="#1F2A44"
                 android:textSize="12sp"
                 android:textStyle="bold" />
 
             <Spinner
                 android:id="@+id/typeSpinnerBar"
-                style="@style/tag_spinner_style"
+                style="@style/form_spinner_style"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_weight="0.5"
+                android:layout_weight="0.6"
                 android:gravity="center_vertical"
-                android:padding="4sp"
                 android:prompt="@string/defaults"
                 android:spinnerMode="dropdown" />
 
@@ -106,23 +115,26 @@
         <View
             android:layout_width="match_parent"
             android:layout_height="1dp"
-            android:background="@color/bg" />
+            android:background="#E6EAF2" />
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="3dp"
-            android:layout_marginBottom="3dp"
+            android:layout_marginTop="4dp"
+            android:layout_marginBottom="4dp"
             android:orientation="horizontal"
             android:weightSum="2.0">
 
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_weight="1.50"
-                android:padding="5sp"
+                android:layout_gravity="center_vertical"
+                android:layout_weight="1.40"
+                android:paddingStart="12dp"
+                android:paddingEnd="6dp"
+                android:paddingVertical="4dp"
                 android:text="@string/number"
-                android:textColor="@color/black"
+                android:textColor="#1F2A44"
                 android:textSize="12sp"
                 android:textStyle="bold" />
 
@@ -130,49 +142,54 @@
                 android:id="@+id/deviceNumbersEdt"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_weight="0.5"
-                android:background="@drawable/edt_txt_background"
+                android:layout_weight="0.6"
+                android:background="@drawable/bg_form_field"
                 android:inputType="numberDecimal"
-                android:padding="4sp"
-                android:layout_margin="4dp"
+                android:paddingHorizontal="10dp"
+                android:paddingVertical="4dp"
+                android:layout_marginVertical="2dp"
+                android:layout_marginEnd="12dp"
                 android:text="ca"
                 android:textColor="@color/black"
-                android:textSize="12sp"
-                android:textStyle="normal" />
+                android:textSize="13sp"
+                android:textStyle="normal"
+                android:minHeight="32dp" />
 
         </LinearLayout>
 
         <View
             android:layout_width="match_parent"
             android:layout_height="1dp"
-            android:background="@color/bg" />
+            android:background="#E6EAF2" />
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="3dp"
-            android:layout_marginBottom="3dp"
+            android:layout_marginTop="4dp"
+            android:layout_marginBottom="4dp"
             android:orientation="horizontal"
             android:weightSum="2.0">
 
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_weight="1.50"
-                android:padding="5sp"
+                android:layout_gravity="center_vertical"
+                android:layout_weight="1.40"
+                android:paddingStart="12dp"
+                android:paddingEnd="6dp"
+                android:paddingVertical="4dp"
                 android:text="@string/status"
-                android:textColor="@color/black"
+                android:textColor="#1F2A44"
                 android:textSize="12sp"
                 android:textStyle="bold" />
 
             <Spinner
                 android:id="@+id/statusSpinnersBar"
-                style="@style/tag_spinner_style"
+                style="@style/form_spinner_style"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_weight="0.5"
+                android:layout_weight="0.6"
                 android:gravity="center_vertical"
-                android:padding="4sp"
                 android:prompt="@string/defaults"
                 android:spinnerMode="dropdown" />
 
@@ -181,22 +198,24 @@
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:paddingStart="5sp"
+            android:paddingStart="12dp"
             android:text="@string/setting_configuration"
             android:textColor="@color/red"
             android:textSize="12sp"
-            android:textStyle="bold" />
+            android:textStyle="bold"
+            android:layout_marginTop="8dp"
+            android:paddingBottom="4dp" />
 
         <View
             android:layout_width="match_parent"
             android:layout_height="1dp"
-            android:background="@color/bg" />
+            android:background="#E6EAF2" />
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="3dp"
-            android:layout_marginBottom="3dp"
+            android:layout_marginTop="4dp"
+            android:layout_marginBottom="4dp"
             android:orientation="horizontal"
             android:weightSum="2.0">
 
@@ -204,21 +223,23 @@
                 android:id="@+id/id_tv"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_weight="1.50"
-                android:padding="5sp"
+                android:layout_gravity="center_vertical"
+                android:layout_weight="1.40"
+                android:paddingStart="12dp"
+                android:paddingEnd="6dp"
+                android:paddingVertical="4dp"
                 android:text="@string/cable_id"
-                android:textColor="@color/black"
+                android:textColor="#1F2A44"
                 android:textSize="12sp"
                 android:textStyle="bold" />
 
             <Spinner
                 android:id="@+id/cableIdSpinnerBar"
-                style="@style/tag_spinner_style"
+                style="@style/form_spinner_style"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_weight="0.5"
+                android:layout_weight="0.6"
                 android:gravity="center_vertical"
-                android:padding="4sp"
                 android:prompt="@string/defaults"
                 android:spinnerMode="dropdown" />
 
@@ -227,7 +248,7 @@
         <View
             android:layout_width="match_parent"
             android:layout_height="1dp"
-            android:background="@color/bg" />
+            android:background="#E6EAF2" />
 
     </LinearLayout>
 

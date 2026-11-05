@@ -42,6 +42,11 @@ public class Profile extends AppCompatActivity {
         setContentView(binding.getRoot());
         prefManager = new PrefManager(this);
         loadProfileData();
+        if (prefManager.getEmployeeSeat() == null || prefManager.getEmployeeSeat().isBlank()) {
+            LoginActivity.getEmployeeSeats(this, prefManager, () -> {
+                if (!isFinishing() && !isDestroyed()) loadProfileData();
+            });
+        }
 
         binding.btnLogout.setOnClickListener(v -> {
             if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(this)) {
@@ -60,49 +65,69 @@ public class Profile extends AppCompatActivity {
     @SuppressLint("SetTextI18n")
     private void loadProfileData() {
         try {
-            String name = prefManager.getName();
-            binding.profileName.setText((name != null && !name.isBlank()) ? name : "");
+            JSONObject seat = new JSONObject();
+            String seatJson = prefManager.getEmployeeSeat();
+            if (seatJson != null && !seatJson.isBlank()) seat = new JSONObject(seatJson);
+            String employeeCode = "";
+            try {
+                employeeCode = new JSONObject(prefManager.getKsebAccessTokenClaims()).optString("preferred_username", "");
+            } catch (Exception ignored) {
+            }
 
-            String designation = prefManager.getDesignation();
-            String userType = designation != null && !designation.isBlank() ? designation : prefManager.getUserType();
-            String userName = prefManager.getUserName();
-            if (userType != null && !userType.isBlank() && userName != null && !userName.isBlank()) {
-                binding.empProfileIdTv.setText(userType + " | ID: " + userName);
-            } else if (userName != null && !userName.isBlank()) {
-                binding.empProfileIdTv.setText("ID: " + userName);
+            binding.profileName.setText(seat.optString("employee_name", "").trim());
+            String designation = seat.optString("designation", "").trim();
+            if (!employeeCode.isEmpty()) {
+                binding.empProfileIdTv.setText((designation.isEmpty() ? "" : designation + " | ") + "Emp Code: " + employeeCode);
             } else {
-                binding.empProfileIdTv.setText("");
+                binding.empProfileIdTv.setText(designation);
             }
 
-            String email = prefManager.getEmail();
-            binding.emailTv.setText((email != null && !email.isBlank()) ? email : "");
+            binding.emailTv.setText(seat.optString("email", "").trim());
+            binding.mobileNoTv.setText(seat.optString("mobile", "").trim());
 
-            binding.mobileNoTv.setText("");
-
-            binding.placeWorkTv.setText(prefManager.getPlace_Of_Work());
-
-            StringBuilder area = new StringBuilder();
-            for (String part : new String[]{prefManager.getRegion(), prefManager.getZone(), prefManager.getCircle()}) {
-                if (part != null && !part.isBlank()) {
-                    if (area.length() > 0) area.append(" / ");
-                    area.append(part);
-                }
+            binding.placeWorkTv.setText(seat.optString("office_name", "").trim());
+            binding.officeGroupTv.setText(seat.optString("office_group", "").trim());
+            binding.roleTv.setText(seat.optString("role_description", "").trim());
+            binding.seatCodeTv.setText(seat.optString("seat_code", "").trim());
+            String assignDate = seat.optString("assign_date", "").trim();
+            try {
+                binding.assignDateTv.setText(assignDate.isEmpty() ? "" : ResponseDataUtils.formatDateTime(assignDate));
+            } catch (Exception e) {
+                binding.assignDateTv.setText(assignDate);
             }
-            binding.regionDivisionCircleTv.setText(area.toString());
-
-            String lastLogin = prefManager.getLastLogin();
-            if (lastLogin != null && !lastLogin.isBlank()) {
-                binding.tvLastLogin.setText(ResponseDataUtils.formatDateTime(lastLogin));
-            } else {
-                binding.tvLastLogin.setText("");
-            }
-
-            String lastLogout = prefManager.getLastLogout();
-            binding.tvLastLogout.setText(lastLogout != null && !lastLogout.isBlank() ? ResponseDataUtils.formatDateTime(lastLogout) : "");
-
         } catch (Exception e) {
             Log.d("ProfileException", String.valueOf(e.getLocalizedMessage()));
         }
+
+        /* Backup: previous profile data from the 905 app login (Region row and Session card are hidden in the layout)
+         String name = prefManager.getName();
+         binding.profileName.setText((name != null && !name.isBlank()) ? name : "");
+         String designation = prefManager.getDesignation();
+         String userType = designation != null && !designation.isBlank() ? designation : prefManager.getUserType();
+         String userName = prefManager.getUserName();
+         if (userType != null && !userType.isBlank() && userName != null && !userName.isBlank()) {
+             binding.empProfileIdTv.setText(userType + " | ID: " + userName);
+         } else if (userName != null && !userName.isBlank()) {
+             binding.empProfileIdTv.setText("ID: " + userName);
+         } else {
+             binding.empProfileIdTv.setText("");
+         }
+         String email = prefManager.getEmail();
+         binding.emailTv.setText((email != null && !email.isBlank()) ? email : "");
+         binding.mobileNoTv.setText("");
+         binding.placeWorkTv.setText(prefManager.getPlace_Of_Work());
+         StringBuilder area = new StringBuilder();
+         for (String part : new String[]{prefManager.getRegion(), prefManager.getZone(), prefManager.getCircle()}) {
+             if (part != null && !part.isBlank()) {
+                 if (area.length() > 0) area.append(" / ");
+                 area.append(part);
+             }
+         }
+         binding.regionDivisionCircleTv.setText(area.toString());
+         String lastLogin = prefManager.getLastLogin();
+         binding.tvLastLogin.setText(lastLogin != null && !lastLogin.isBlank() ? ResponseDataUtils.formatDateTime(lastLogin) : "");
+         String lastLogout = prefManager.getLastLogout();
+         binding.tvLastLogout.setText(lastLogout != null && !lastLogout.isBlank() ? ResponseDataUtils.formatDateTime(lastLogout) : "");*/
     }
 
 
@@ -119,7 +144,7 @@ public class Profile extends AppCompatActivity {
                 if (response.code() == 200) {
                     Logout logout = response.body();
                     assert logout != null;
-                    if (logout.getMessage().equalsIgnoreCase("Logout successful")) {
+                    if (logout.getMessage().equalsIgnoreCase("Logout successful")||logout.getMessage().equalsIgnoreCase("Already logged out")) {
                         clearPrefAndGoToLogin();
                     } else {
                         showErrorToast(logout.getMessage() != null ? logout.getMessage() : getString(R.string.error_msg));

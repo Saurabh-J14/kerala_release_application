@@ -952,6 +952,7 @@ public class PhotoVoltaicSystemDialog extends Dialog {
         binding.editReactorLayout.setVisibility(View.GONE);
         binding.shimmerView.setVisibility(View.VISIBLE);
         binding.shimmerView.startShimmer();
+        binding.updateProgressBar.setVisibility(View.VISIBLE);
         JsonObject deviceObject = new JsonObject();
         deviceObject.addProperty("NetworkId", networkId);
         deviceObject.addProperty("DeviceType", deviceType);
@@ -980,6 +981,7 @@ public class PhotoVoltaicSystemDialog extends Dialog {
                     sendLocationUpdate(apiInterface);
                 } else {
                     binding.shimmerView.stopShimmer();
+                    binding.updateProgressBar.setVisibility(View.GONE);
                     binding.shimmerView.setVisibility(View.GONE);
                     binding.photoVoltaicInfoLayout.setVisibility(View.VISIBLE);
                     binding.editReactorLayout.setVisibility(View.VISIBLE);
@@ -990,6 +992,7 @@ public class PhotoVoltaicSystemDialog extends Dialog {
             @Override
             public void onFailure(@NonNull Call<UpdateDeviceModel> call, @NonNull Throwable t) {
                 binding.shimmerView.stopShimmer();
+                binding.updateProgressBar.setVisibility(View.GONE);
                 binding.shimmerView.setVisibility(View.GONE);
                 binding.photoVoltaicInfoLayout.setVisibility(View.VISIBLE);
                 binding.editReactorLayout.setVisibility(View.VISIBLE);

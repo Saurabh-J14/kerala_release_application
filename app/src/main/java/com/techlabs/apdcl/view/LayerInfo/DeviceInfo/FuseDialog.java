@@ -1405,8 +1405,9 @@ public class FuseDialog extends Dialog {
     }
 
     private void updateDevice(String networkId, String deviceType, String deviceNumber, String id, String status, String cymdbnet) {
-        progressBarLayout.setProcessText("Updating Device...");
-        progressBarLayout.setVisibility(View.VISIBLE);
+        // progressBarLayout.setProcessText("Updating Device...");
+        // progressBarLayout.setVisibility(View.VISIBLE);
+        binding.updateProgressBar.setVisibility(View.VISIBLE);
         binding.fuseInfoLayout.setVisibility(View.GONE);
         binding.shimmerView.setVisibility(View.VISIBLE);
         binding.shimmerView.startShimmer();
@@ -1446,6 +1447,7 @@ public class FuseDialog extends Dialog {
                         sendLocationUpdate(apiInterface);
                     } else {
                         progressBarLayout.setVisibility(View.GONE);
+                        binding.updateProgressBar.setVisibility(View.GONE);
                         binding.shimmerView.stopShimmer();
                         binding.shimmerView.setVisibility(View.GONE);
                         binding.fuseInfoLayout.setVisibility(View.VISIBLE);
@@ -1465,6 +1467,7 @@ public class FuseDialog extends Dialog {
                     }
                 } else {
                     progressBarLayout.setVisibility(View.GONE);
+                    binding.updateProgressBar.setVisibility(View.GONE);
                     binding.shimmerView.stopShimmer();
                     binding.shimmerView.setVisibility(View.GONE);
                     binding.fuseInfoLayout.setVisibility(View.VISIBLE);
@@ -1475,6 +1478,7 @@ public class FuseDialog extends Dialog {
             @Override
             public void onFailure(@NonNull Call<UpdateDeviceModel> call, @NonNull Throwable t) {
                 progressBarLayout.setVisibility(View.GONE);
+                binding.updateProgressBar.setVisibility(View.GONE);
                 binding.shimmerView.stopShimmer();
                 binding.shimmerView.setVisibility(View.GONE);
                 binding.fuseInfoLayout.setVisibility(View.VISIBLE);

@@ -91,20 +91,66 @@
         <item name="android:textColor">@color/black</item>
     </style>
 
+    <!-- Section / device dialog (New Connection) -->
+    <style name="form_spinner_style" parent="tag_spinner_style">
+        <item name="android:background">@drawable/bg_form_spinner</item>
+        <item name="android:minHeight">32dp</item>
+        <item name="android:layout_marginLeft">0dp</item>
+        <item name="android:layout_marginRight">12dp</item>
+        <item name="android:layout_marginTop">2dp</item>
+        <item name="android:layout_marginBottom">2dp</item>
+        <item name="android:paddingLeft">10dp</item>
+        <item name="android:paddingRight">32dp</item>
+    </style>
+
+    <!-- Add-device dropdown: rounded white list with compact rows -->
+    <style name="ThemeOverlay.FormPopup" parent="">
+        <item name="popupMenuStyle">@style/FormPopupMenu</item>
+        <item name="android:popupMenuStyle">@style/FormPopupMenu</item>
+        <item name="textAppearanceLargePopupMenu">@style/FormPopupText</item>
+        <item name="textAppearanceSmallPopupMenu">@style/FormPopupText</item>
+        <item name="android:textAppearanceLargePopupMenu">@style/FormPopupText</item>
+        <item name="android:textAppearanceSmallPopupMenu">@style/FormPopupText</item>
+        <item name="listPreferredItemHeightSmall">42dp</item>
+        <item name="android:listPreferredItemHeightSmall">42dp</item>
+        <item name="listPreferredItemPaddingLeft">16dp</item>
+        <item name="listPreferredItemPaddingRight">16dp</item>
+    </style>
+
+    <style name="FormPopupMenu" parent="Widget.Material3.PopupMenu">
+        <item name="android:popupBackground">@drawable/bg_analysis_popup</item>
+        <item name="android:popupElevation">8dp</item>
+        <item name="android:dropDownVerticalOffset">4dp</item>
+        <item name="overlapAnchor">false</item>
+        <item name="android:overlapAnchor">false</item>
+    </style>
+
+    <style name="FormPopupText" parent="TextAppearance.AppCompat.Widget.PopupMenu.Large">
+        <item name="android:textSize">14sp</item>
+        <item name="android:textColor">#1F2A44</item>
+    </style>
+
+    <style name="FormTabTextAppearance" parent="TextAppearance.Design.Tab">
+        <item name="textAllCaps">false</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
     <!-- Analysis sheets (Load Flow / Short Circuit) -->
     <style name="analysis_spinner_style" parent="tag_spinner_style">
         <item name="android:layout_width">match_parent</item>
         <item name="android:background">@drawable/bg_analysis_spinner</item>
-        <item name="android:minHeight">44dp</item>
+        <item name="android:minHeight">30dp</item>
         <item name="android:layout_marginLeft">0dp</item>
         <item name="android:layout_marginRight">0dp</item>
-        <item name="android:layout_marginTop">6dp</item>
-        <item name="android:layout_marginBottom">4dp</item>
+        <item name="android:layout_marginTop">4dp</item>
+        <item name="android:layout_marginBottom">2dp</item>
         <item name="android:paddingLeft">10dp</item>
         <item name="android:paddingRight">36dp</item>
-        <item name="android:paddingTop">8dp</item>
-        <item name="android:paddingBottom">8dp</item>
-        <item name="android:popupBackground">@color/white</item>
+        <item name="android:paddingTop">4dp</item>
+        <item name="android:paddingBottom">4dp</item>
+        <item name="android:popupBackground">@drawable/bg_analysis_popup</item>
     </style>
 
     <style name="AnalysisTabText" parent="TextAppearance.Design.Tab">

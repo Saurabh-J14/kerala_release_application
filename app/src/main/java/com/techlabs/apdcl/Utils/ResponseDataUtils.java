@@ -280,6 +280,21 @@ public class ResponseDataUtils {
         }
     }
 
+    /** Sizes the analysis ViewPager2 to the content of the page at position, up to 60% of the screen. */
+    public static void fitPagerToPage(androidx.viewpager2.widget.ViewPager2 pager, int position) {
+        androidx.recyclerview.widget.RecyclerView.ViewHolder holder =
+                ((androidx.recyclerview.widget.RecyclerView) pager.getChildAt(0)).findViewHolderForAdapterPosition(position);
+        if (holder == null || pager.getWidth() == 0) return;
+        holder.itemView.measure(View.MeasureSpec.makeMeasureSpec(pager.getWidth(), View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
+        int height = Math.min(holder.itemView.getMeasuredHeight(), (int) (pager.getResources().getDisplayMetrics().heightPixels * 0.6f));
+        android.view.ViewGroup.LayoutParams params = pager.getLayoutParams();
+        if (height > 0 && params.height != height) {
+            params.height = height;
+            pager.setLayoutParams(params);
+        }
+    }
+
 
     public static abstract class BaseKmlStyler implements KmlFeature.Styler {
         @Override

@@ -14,51 +14,53 @@
         android:layout_height="wrap_content"
         android:background="@color/blue"
         android:orientation="horizontal"
-        android:weightSum="2.0">
+        android:gravity="center_vertical"
+        android:paddingStart="16dp"
+        android:paddingEnd="12dp">
 
         <TextView
             android:id="@+id/header_title"
-            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_weight="0.20"
-            android:paddingStart="10sp"
-            android:layout_marginTop="5dp"
-            android:layout_marginBottom="5dp"
-            android:textSize="15sp"
             android:text="@string/source"
             android:textColor="@color/white"
-            android:textStyle="bold" />
+            android:textStyle="bold"
+            android:layout_width="0dp"
+            android:layout_weight="1"
+            android:textSize="16sp" />
 
         <ImageView
             android:id="@+id/imgClose"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_weight="1.83"
-            android:layout_marginTop="5dp"
-            android:layout_marginBottom="5dp"
             android:src="@drawable/close"
-            app:tint="@color/white" />
+            app:tint="@color/white"
+            android:layout_width="28dp"
+            android:layout_height="28dp" />
 
     </LinearLayout>
 
     <com.google.android.material.tabs.TabLayout
         android:id="@+id/tablayout"
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
+        android:layout_height="36dp"
+        android:background="@color/white"
+        app:tabBackground="@android:color/transparent"
+        app:tabGravity="center"
+        app:tabIndicator="@drawable/bg_form_tab_indicator"
         app:tabIndicatorColor="@color/blue"
-        app:tabBackground="@color/white"
-        app:tabMode="fixed"
+        app:tabIndicatorFullWidth="true"
+        app:tabIndicatorHeight="3dp"
+        app:tabMinWidth="88dp"
+        app:tabMode="scrollable"
+        app:tabPaddingEnd="16dp"
+        app:tabPaddingStart="16dp"
         app:tabSelectedTextColor="@color/blue"
-        app:tabTextAppearance="@style/MyCustomTextAppearance"
-        app:tabTextColor="@color/blue"
-        android:paddingRight="10dp"
-        android:paddingLeft="10dp"/>
+        app:tabTextAppearance="@style/FormTabTextAppearance"
+        app:tabTextColor="#6B7A99" />
 
     <androidx.viewpager2.widget.ViewPager2
         android:id="@+id/view_pager"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:paddingRight="10dp"
-        android:paddingLeft="10dp"/>
+        android:paddingLeft="10dp" />
 
 </LinearLayout>

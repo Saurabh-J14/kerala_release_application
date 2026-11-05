@@ -927,6 +927,7 @@ public class WindDeviceInfoDialog extends Dialog {
         binding.editReactorLayout.setVisibility(View.GONE);
         binding.shimmerView.setVisibility(View.VISIBLE);
         binding.shimmerView.startShimmer();
+        binding.updateProgressBar.setVisibility(View.VISIBLE);
         JsonObject deviceObject = new JsonObject();
         deviceObject.addProperty("NetworkId", networkId);
         deviceObject.addProperty("DeviceType", deviceType);
@@ -955,6 +956,7 @@ public class WindDeviceInfoDialog extends Dialog {
                     sendLocationUpdate(apiInterface);
                 } else {
                     binding.shimmerView.stopShimmer();
+                    binding.updateProgressBar.setVisibility(View.GONE);
                     binding.shimmerView.setVisibility(View.GONE);
                     binding.winddeviceinfo.setVisibility(View.VISIBLE);
                     binding.editReactorLayout.setVisibility(View.VISIBLE);
@@ -965,6 +967,7 @@ public class WindDeviceInfoDialog extends Dialog {
             @Override
             public void onFailure(@NonNull Call<UpdateDeviceModel> call, @NonNull Throwable t) {
                 binding.shimmerView.stopShimmer();
+                binding.updateProgressBar.setVisibility(View.GONE);
                 binding.shimmerView.setVisibility(View.GONE);
                 binding.winddeviceinfo.setVisibility(View.VISIBLE);
                 binding.editReactorLayout.setVisibility(View.VISIBLE);

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Dropdown in the section/device dialog: field box with the arrow on the right -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@drawable/bg_form_field" />
+    <item android:right="10dp">
+        <bitmap
+            android:gravity="end|center_vertical"
+            android:src="@drawable/arrowsppiner" />
+    </item>
+</layer-list>
