@@ -46,9 +46,12 @@ public class PdfAdapter extends RecyclerView.Adapter<PdfAdapter.ViewHolder> {
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
         Uri uri = pdfUris.get(position);
-        holder.name.setText(getFileName(uri));
+        // holder.name.setText(getFileName(uri));
+        // holder.date.setText(getFileDateTime(uri));
+        holder.name.setText(getReportTitle(getFileName(uri)));
         holder.date.setText(getFileDateTime(uri));
         holder.eye.setOnClickListener(v -> listener.onPdfClick(uri));
+        holder.itemView.setOnClickListener(v -> listener.onPdfClick(uri));
     }
 
     @Override
@@ -78,6 +81,13 @@ public class PdfAdapter extends RecyclerView.Adapter<PdfAdapter.ViewHolder> {
         }
         return fallback;
     }
+    // "Load_Flow_Abnormal_conditions20261105_153012.pdf" -> "Load Flow Abnormal conditions"
+    public static String getReportTitle(String fileName) {
+        String title = fileName.replaceAll("(?i)\\.pdf$", "").replaceAll("_?\\d{8}_\\d{6}$", "");
+        title = title.replaceAll("[_-]+", " ").replaceAll("\\s+", " ").trim();
+        return title.isEmpty() ? fileName : title;
+    }
+
     private String getFileDateTime(Uri uri) {
         try {
             String fileName = getFileName(uri);
@@ -85,8 +95,10 @@ public class PdfAdapter extends RecyclerView.Adapter<PdfAdapter.ViewHolder> {
             File file = new File(documentsDir, ROOT_FOLDER + "/" + ANALYSIS_REPORT_FOLDER + "/" + fileName);
             if (file.exists()) {
                 java.text.SimpleDateFormat sdf =
-                        new java.text.SimpleDateFormat("dd MMM yyyy | hh:mm a");
-                return sdf.format(new java.util.Date(file.lastModified()));
+                        new java.text.SimpleDateFormat("dd MMM yyyy, hh:mm a");
+                long kb = Math.max(1, file.length() / 1024);
+                String size = kb >= 1024 ? String.format(java.util.Locale.getDefault(), "%.1f MB", kb / 1024f) : kb + " KB";
+                return sdf.format(new java.util.Date(file.lastModified())) + "  •  " + size;
             }
         } catch (Exception e) {
             e.printStackTrace();

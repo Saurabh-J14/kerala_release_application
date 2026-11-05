@@ -348,6 +348,7 @@
             </LinearLayout>
 
             <TextView
+                android:id="@+id/augmentationQuestionTv"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:gravity="center"
@@ -358,6 +359,7 @@
                 android:textStyle="bold" />
 
             <LinearLayout
+                android:id="@+id/augmentationBtnRow"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="10dp"

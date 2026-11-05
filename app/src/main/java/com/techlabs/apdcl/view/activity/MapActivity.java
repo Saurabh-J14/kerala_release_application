@@ -381,6 +381,10 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
     private boolean isEnabled = false;
     private AlertDialog feasibilityDialog;
     private boolean isFeasibilityDialogRequested = false;
+    // Last After LoadFlow feasibility dialog, re-opened from feasibilityBtn
+    private AlertDialog lastFeasibilityResultDialog;
+    // task_id of the last After LoadFlow, used by loadFlowEditReportBtn
+    private String loadFlowEditTaskId;
     private SelectedFeedersAdapter rvAdapter;
     private int feederNavigationCount = 0;
     private final Map<String, Polyline> secNodeSectionId = new HashMap<>();
@@ -1331,8 +1335,36 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
             popupMenu.show();
         });
 
+        // Reports of the last After LoadFlow
+        binding.loadFlowEditReportBtn.setOnClickListener(v -> {
+            showButtonTooltip(v, "LoadFlow Report");
+            if (TextUtils.isEmpty(loadFlowEditTaskId)) return;
+            Intent reportIntent = new Intent(this, Reports.class);
+            // Same networks as LoadFlowEdt: SXST and NSC_SXST (Samagra) use NetworkList, the intent has no NetworkId there
+            boolean sxstNetwork = prefManager.getEditMode().equalsIgnoreCase("SXST") || prefManager.getEditMode().equalsIgnoreCase("NSC_SXST");
+            ArrayList<String> networkList = sxstNetwork ? new ArrayList<>(ResponseDataUtils.NetworkList) : intent.getStringArrayListExtra("NetworkId");
+            if (networkList == null) networkList = new ArrayList<>();
+            reportIntent.putStringArrayListExtra("NetworkId", networkList);
+            reportIntent.putExtra("Type", "loadflowedit");
+            reportIntent.putExtra("isSxstMode", sxstNetwork);
+            reportIntent.putExtra("State", "After");
+            reportIntent.putExtra("task_id", loadFlowEditTaskId);
+            reportIntent.putExtra("workid", workMeasurementWorkId);
+            reportIntent.putExtra("filename", prefManager.getFileName());
+            startActivityForResult(reportIntent, REQUEST_CODE_CHILD_ACTIVITY);
+        });
+
         binding.feasibilityBtn.setOnClickListener(v -> {
             showButtonTooltip(v, "Feasibility");
+            if (lastFeasibilityResultDialog != null) {
+                if (lastFeasibilityResultDialog.isShowing()) {
+                    lastFeasibilityResultDialog.dismiss();
+                } else {
+                    lastFeasibilityResultDialog.show();
+                    binding.feasibilityBtn.setColorFilter(getColor(R.color.green));
+                }
+                return;
+            }
             if (isFeasibilityDialogRequested || (feasibilityDialog != null && feasibilityDialog.isShowing())) {
                 isFeasibilityDialogRequested = false;
                 if (feasibilityDialog != null && feasibilityDialog.isShowing()) {
@@ -1407,7 +1439,6 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                 Args.setNSCIsSpotloadValidate(false);
                 Args.setNSCIsTransformerValidate(false);
                 clearVertexNode();
-                // stopStudySession();
 
             } else {
                 if (isExpanded[0]) {
@@ -4878,7 +4909,9 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                     try {
                         progressBarLayout.setVisibility(GONE);
                         LoadFlowEditModel loadFlowEditModel = response.body();
-                        pullFeasibilityData(loadFlowEditModel.getData().getTaskId() + "/", state);
+                        // pullFeasibilityData(loadFlowEditModel.getData().getTaskId() + "/", state);
+                        // "status/{userId}/" already ends with "/"; an extra "/" in the path value is sent as %2F
+                        pullFeasibilityData(loadFlowEditModel.getData().getTaskId(), state);
                     } catch (Exception e) {
                         Log.e("Exception", String.valueOf(e.getLocalizedMessage()));
                     }
@@ -4940,10 +4973,42 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                     LoadFlowFesibilityModel.Result result = flowFeasibilityModel.getResult();
                     LoadFlowFesibilityModel.Result.Data data = result != null ? result.getData() : null;
 
+                    if (data != null) {
+                        try {
+                            JsonObject dataJson = new Gson().toJsonTree(data).getAsJsonObject();
+                            dataJson.remove("Message"); // different shape in LoadFlowModel, not needed for colouring
+                            JsonObject loadFlowModelJson = new JsonObject();
+                            loadFlowModelJson.add("output", dataJson);
+                            LoadFlowModel loadFlowModel = new Gson().fromJson(loadFlowModelJson, LoadFlowModel.class);
+                            if (loadFlowModel != null && loadFlowModel.getOutput() != null) {
+                                runOnUiThread(() -> {
+                                    if (isFinishing() || isDestroyed()) return;
+                                    if (cablePolylines != null) {
+                                        for (int j = 0; j < cablePolylines.size(); j++) cablePolylines.get(j).getPaint().setColor(Color.BLACK);
+                                    }
+                                    if (overheadPolylines != null) {
+                                        for (int j = 0; j < overheadPolylines.size(); j++) overheadPolylines.get(j).getPaint().setColor(Color.BLACK);
+                                    }
+                                    if (unBalancedPolylines != null) {
+                                        for (int j = 0; j < unBalancedPolylines.size(); j++) unBalancedPolylines.get(j).getPaint().setColor(Color.BLACK);
+                                    }
+                                    new LoadFlowAnalysis(loadFlowModel).execute();
+                                });
+                            }
+                        } catch (Exception e) {
+                            Log.e("FeasibilityColour", String.valueOf(e.getLocalizedMessage()));
+                        }
+                    }
+
                     if ("Before".equalsIgnoreCase(state)) {
                         Args.setLoadFlowBeforeValidate(true);
                         JsonObject statusObject = new JsonObject();
-                        statusObject.addProperty("application_id", prefManager.getApplicationID());
+
+                        if (!TextUtils.isEmpty(workMeasurementWorkId)) {
+                            statusObject.addProperty("work_id", workMeasurementWorkId);
+                        } else {
+                            statusObject.addProperty("application_id", prefManager.getApplicationID());
+                        }
                         statusObject.addProperty("filename", prefManager.getFileName());
                         statusObject.addProperty("status", true);
                         apiService.loadFlowStatus(statusObject).enqueue(new Callback<UpdateScenarioLoadflowStatusModel>() {
@@ -4989,6 +5054,22 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                             final AlertDialog dialog = builder.create();
                             feasibilityDialog = dialog;
                             feasibilityBinding.closeBtn.setOnClickListener(v -> dialog.dismiss());
+
+                            // Keep the result so the user can re-open it after dismissing
+                            lastFeasibilityResultDialog = dialog;
+                            // binding.feasibilityResultBtn.setVisibility(VISIBLE);
+                            binding.feasibilityBtn.setVisibility(VISIBLE);
+                            binding.feasibilityBtn.setColorFilter(getColor(R.color.green));
+                            // After LoadFlow reports
+                            loadFlowEditTaskId = taskId;
+                            binding.loadFlowEditReportBtn.setVisibility(VISIBLE);
+                            binding.loadFlowEditReportBtn.setColorFilter(getColor(R.color.white)); // white icon on the green highlight
+
+                            // WorkMeasurement: no Finalize / Augmentation
+                            if (!TextUtils.isEmpty(workMeasurementWorkId)) {
+                                feasibilityBinding.augmentationQuestionTv.setVisibility(GONE);
+                                feasibilityBinding.augmentationBtnRow.setVisibility(GONE);
+                            }
 
                             feasibilityBinding.augmentationYesBtn.setOnClickListener(v -> {
                                 dialog.dismiss();
@@ -17817,7 +17898,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                         return;
                     }
                     if (createSXSTModel.getMessage().equalsIgnoreCase("Export task started.") && createSXSTModel.getData() != null) {
-                        getPullingData(createSXSTModel.getData().getTaskId() + "/");
+                        getPullingData(createSXSTModel.getData().getTaskId());
                     } else {
                         MessageExtractor.ExtractedInfo info = MessageExtractor.extractFileAndWorkId(createSXSTModel.getMessage());
                         if (info != null) {

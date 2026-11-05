@@ -326,6 +326,36 @@
                 android:src="@drawable/maximum"
                 app:tint="@color/blue" />
 
+            <!-- Backup: not needed, feasibility_btn re-opens the After LoadFlow result
+            <ImageButton
+                android:id="@+id/feasibilityResultBtn"
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:layout_marginTop="6dp"
+                android:background="@drawable/bg_map_tool"
+                android:elevation="3dp"
+                android:padding="8dp"
+                android:scaleType="fitCenter"
+                android:contentDescription="Feasibility result"
+                android:src="@drawable/feasibility_analysis"
+                android:visibility="gone"
+                app:tint="@color/blue" /> -->
+
+            <!-- Reports of the last After LoadFlow (highlighted, shown after an After run) -->
+            <ImageButton
+                android:id="@+id/loadFlowEditReportBtn"
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:layout_marginTop="6dp"
+                android:background="@drawable/selected_bg"
+                android:elevation="3dp"
+                android:padding="6dp"
+                android:scaleType="fitCenter"
+                android:contentDescription="LoadFlow report"
+                android:src="@drawable/report"
+                android:visibility="gone"
+                app:tint="@color/white" />
+
             <ImageButton
                 android:id="@+id/createSxstBtn"
                 android:layout_width="36dp"
@@ -504,6 +534,7 @@
             android:id="@+id/bottomContainer"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:elevation="8dp"
             android:layout_alignParentStart="true"
             android:layout_alignParentEnd="true"
             android:layout_alignParentBottom="true"

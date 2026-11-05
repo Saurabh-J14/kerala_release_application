@@ -78,12 +78,14 @@ public class PdfViewerActivity extends AppCompatActivity {
         pdfUris.clear();
         if (!folder.exists() || !folder.isDirectory()) {
             adapter.notifyDataSetChanged();
+            showListHeader();
             ResponseDataUtils.showSnackbar(null, this, "AnalysisReport folder not found");
             return;
         }
 
         File[] files = folder.listFiles((dir, name) -> name != null && name.toLowerCase().endsWith(".pdf"));
         if (files != null) {
+            java.util.Arrays.sort(files, (f1, f2) -> Long.compare(f2.lastModified(), f1.lastModified()));
             for (File file : files) {
                 Uri fileUri = FileProvider.getUriForFile(this, FILE_PROVIDER_AUTHORITY, file);
                 pdfUris.add(fileUri);
@@ -91,23 +93,50 @@ public class PdfViewerActivity extends AppCompatActivity {
         }
 
         adapter.notifyDataSetChanged();
+        showListHeader();
+    }
+
+    private void showListHeader() {
+        binding.toolbar.setTitle("Analysis Reports");
+        binding.toolbar.setSubtitle(pdfUris.isEmpty() ? null : pdfUris.size() + (pdfUris.size() == 1 ? " report" : " reports"));
+        binding.emptyView.setVisibility(pdfUris.isEmpty() ? View.VISIBLE : View.GONE);
+        binding.pageIndicator.setVisibility(View.GONE);
     }
 
     private void openPdf(Uri uri) {
         try {
-            setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE);
+            // setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE);
 
             ParcelFileDescriptor fd = getContentResolver().openFileDescriptor(uri, "r");
             PdfRenderer renderer = new PdfRenderer(fd);
 
             PdfPageAdapter pageAdapter = new PdfPageAdapter(this, renderer);
 
-            binding.toolbar.setVisibility(View.GONE);
+            // binding.toolbar.setVisibility(View.GONE);
+            int pageCount = renderer.getPageCount();
+            String fileName = uri.getLastPathSegment() != null ? uri.getLastPathSegment().substring(uri.getLastPathSegment().lastIndexOf('/') + 1) : "Report";
+            binding.toolbar.setTitle(PdfAdapter.getReportTitle(fileName));
+            binding.toolbar.setSubtitle(pageCount + (pageCount == 1 ? " page" : " pages"));
+            binding.emptyView.setVisibility(View.GONE);
 
-            binding.pdfRecyclerView.setLayoutManager(
-                    new LinearLayoutManager(this, RecyclerView.VERTICAL, false)
-            );
+            LinearLayoutManager pageLayoutManager = new LinearLayoutManager(this, RecyclerView.VERTICAL, false);
+            binding.pdfRecyclerView.setLayoutManager(pageLayoutManager);
             binding.pdfRecyclerView.setAdapter(pageAdapter);
+            binding.pdfRecyclerView.setZoomEnabled(true);
+            binding.pageIndicator.setText("Page 1 / " + pageCount);
+            binding.pageIndicator.setVisibility(View.VISIBLE);
+            binding.pdfRecyclerView.clearOnScrollListeners();
+            binding.pdfRecyclerView.addOnScrollListener(new RecyclerView.OnScrollListener() {
+                @Override
+                public void onScrolled(RecyclerView recyclerView, int dx, int dy) {
+                    // int first = pageLayoutManager.findFirstVisibleItemPosition();
+                    View middle = recyclerView.findChildViewUnder(recyclerView.getWidth() / 2f, recyclerView.getHeight() / 2f);
+                    int first = middle != null ? recyclerView.getChildAdapterPosition(middle) : pageLayoutManager.findFirstVisibleItemPosition();
+                    if (first != RecyclerView.NO_POSITION) {
+                        binding.pageIndicator.setText("Page " + (first + 1) + " / " + pageCount);
+                    }
+                }
+            });
 
             isPdfViewVisible = true;
 
@@ -120,7 +149,10 @@ public class PdfViewerActivity extends AppCompatActivity {
     private void exitPdfViewer() {
         setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_PORTRAIT);
         binding.toolbar.setVisibility(View.VISIBLE);
+        binding.pdfRecyclerView.clearOnScrollListeners();
+        binding.pdfRecyclerView.setZoomEnabled(false);
         setupListRecycler();
+        showListHeader();
         isPdfViewVisible = false;
     }
 

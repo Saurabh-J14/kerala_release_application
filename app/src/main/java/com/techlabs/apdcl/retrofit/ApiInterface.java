@@ -337,7 +337,7 @@ public interface ApiInterface {
     @POST("SXST/sxst_finalize/")
     Call<FinalizeSXSTModel> finalizeSXST(@Body JsonObject jsonObject);
 
-    @GET("status/{taskId}")
+    @GET("status/{taskId}/")
     Call<JsonObject> getLoadFlowStatus(@Path("taskId") String taskId);
 
     @POST("SXST/SXSTDeleteFeature/")
@@ -355,7 +355,7 @@ public interface ApiInterface {
     @POST("LayermodelInfo/")
     Call<FindDeviceModel> FindDevice(@Body JsonObject jsonObject);
 
-    @GET("status/{userId}")
+    @GET("status/{userId}/")
     Call<SXSTStausModel> SXSTStaus(@Path("userId") String taskId);
 
     @POST("SXST/export_feeders_new/")
@@ -382,7 +382,7 @@ public interface ApiInterface {
     @POST("AdminPanel/user/save-samagra-data/")
     Call<JsonObject> saveSamagraData(@Body JsonArray jsonArray);
 
-    @GET("status/{userId}")
+    @GET("status/{userId}/")
     Call<LoadFlowFesibilityModel> fesibility(@Path("userId") String taskId);
 
     @POST("SXST/Samagratask_ourmanet_List/")

@@ -168,22 +168,21 @@ public class Profile extends AppCompatActivity {
         new KSEBSsoManager(this).logout(new KSEBSsoManager.LogoutCallback() {
             @Override
             public void onSuccess() {
-                goToLogin();
+                Intent intent = new Intent(Profile.this, LoginActivity.class);
+                intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                startActivity(intent);
+                finish();
             }
 
             @Override
             public void onFailure(@NonNull String message) {
                 Log.e("KSEBSsoManager", "Failed to end KSEB SSO session: " + message);
-                goToLogin();
+                Intent intent = new Intent(Profile.this, LoginActivity.class);
+                intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                startActivity(intent);
+                finish();
             }
         });
-    }
-
-    private void goToLogin() {
-        Intent intent = new Intent(Profile.this, LoginActivity.class);
-        intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
-        startActivity(intent);
-        finish();
     }
 
     @SuppressLint("InflateParams")

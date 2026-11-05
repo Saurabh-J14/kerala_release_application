@@ -21,6 +21,14 @@ public class PdfPageAdapter extends RecyclerView.Adapter<PdfPageAdapter.PageHold
     @Override
     public PageHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
         PdfPageView view = new PdfPageView(context);
+        // Page look: side/bottom margin, white paper with a light shadow
+        int margin = (int) (10 * context.getResources().getDisplayMetrics().density);
+        RecyclerView.LayoutParams params = new RecyclerView.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        params.setMargins(margin, margin, margin, 0);
+        view.setLayoutParams(params);
+        view.setHorizontalInset(margin);
+        view.setBackgroundColor(android.graphics.Color.WHITE);
+        view.setElevation(3 * context.getResources().getDisplayMetrics().density);
         return new PageHolder(view);
     }
 

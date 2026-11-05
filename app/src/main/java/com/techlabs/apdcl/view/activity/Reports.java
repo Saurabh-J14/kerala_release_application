@@ -51,6 +51,7 @@ import com.techlabs.apdcl.Utils.DataCallback;
 import com.techlabs.apdcl.Utils.DeviceArgument;
 import com.techlabs.apdcl.Utils.ExcelDownloadManager;
 import com.techlabs.apdcl.Utils.PrefManager;
+import com.techlabs.apdcl.Utils.custom.ReportPdfTemplate;
 import com.techlabs.apdcl.adapters.report.AbnormalConditionAdapter;
 import com.techlabs.apdcl.adapters.report.DetailedReportAdapter;
 import com.techlabs.apdcl.adapters.report.FaultFlowDetailedAdapter;
@@ -118,6 +119,7 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
     private FaultFlowDetailedAdapter faultFlowDetailedAdapter;
     private PrefManager prefManager;
     private boolean isSXSTMode = false;
+    private String loadFlowEditTaskId, loadFlowEditState, loadFlowEditWorkId, loadFlowEditFileName;
     private DashBoardModel dashBoardModel;
     private ExcelDownloadManager downloadManager;
     private String selectedFilterType = "Load Flow - Abnormal conditions";
@@ -136,6 +138,10 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
 
         Intent intent = getIntent();
         isSXSTMode = intent.getBooleanExtra("isSxstMode", false);
+        loadFlowEditTaskId = intent.getStringExtra("task_id");
+        loadFlowEditState = intent.getStringExtra("State");
+        loadFlowEditWorkId = intent.getStringExtra("workid");
+        loadFlowEditFileName = intent.getStringExtra("filename");
         if (intent.getStringExtra("Type") != null) {
             if (Objects.requireNonNull(intent.getStringExtra("Type")).contains("loadflow")) {
                 getLoadFlowReportName(intent.getStringArrayListExtra("NetworkId"), intent.getStringExtra("Type"));
@@ -414,6 +420,36 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
         selectedFilterType = filterType;
     }
 
+    private String[][] pdfInfoRows() {
+        ArrayList<String[]> rows = new ArrayList<>();
+        ArrayList<String> feeders = getIntent().getStringArrayListExtra("NetworkId");
+        rows.add(new String[]{"Feeder", feeders != null && !feeders.isEmpty() ? String.join(", ", feeders) : "-"});
+        if (dashBoardModel != null && dashBoardModel.getOutput() != null) {
+            ArrayList<String> substation = new ArrayList<>();
+            ArrayList<String> division = new ArrayList<>();
+            if (dashBoardModel.getOutput().getGroup2() != null) {
+                for (int i = 0; i < dashBoardModel.getOutput().getGroup2().size(); i++) {
+                    String name = dashBoardModel.getOutput().getGroup2().get(i).getGroup2();
+                    if (name != null && !substation.contains(name)) substation.add(name);
+                }
+            }
+            if (dashBoardModel.getOutput().getGroup1() != null) {
+                for (int i = 0; i < dashBoardModel.getOutput().getGroup1().size(); i++) {
+                    String name = dashBoardModel.getOutput().getGroup1().get(i).getGroup1();
+                    if (name != null && !division.contains(name)) division.add(name);
+                }
+            }
+            if (!substation.isEmpty()) rows.add(new String[]{"Substation", String.join(", ", substation)});
+            if (!division.isEmpty()) rows.add(new String[]{"Division", String.join(", ", division)});
+        }
+        if (loadFlowEditState != null) rows.add(new String[]{"Load Flow", loadFlowEditState});
+        if (loadFlowEditWorkId != null) rows.add(new String[]{"Work ID", loadFlowEditWorkId});
+        if (loadFlowEditFileName != null) rows.add(new String[]{"Scenario", loadFlowEditFileName.replaceAll("(?i)\\.sxst$", "")});
+        rows.add(new String[]{"Prepared By", prefManager.getUserName()});
+        rows.add(new String[]{"Date", new SimpleDateFormat("dd MMM yyyy, hh:mm a", Locale.getDefault()).format(new Date())});
+        return rows.toArray(new String[0][]);
+    }
+
     private void GeneratePdf() {
         try {
             JsonObject jsonObject = new JsonObject();
@@ -495,7 +531,7 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
 
                         PdfWriter writer = new PdfWriter(file);
                         PdfDocument pdfDocument = new PdfDocument(writer);
-                        Document document = new Document(pdfDocument, new PageSize(PageSize.A3));
+                        Document document = new Document(pdfDocument, new PageSize(PageSize.A3), false); // immediateFlush off for the page footer
 
                         String headerHexColor = "#183883";
                         if (headerHexColor.startsWith("#")) {
@@ -811,11 +847,13 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
                             }
                         }
 
+                        /* Backup: previous PDF layout
                         document.add(table1);
                         document.add(new Paragraph("\n"));
                         document.add(table2);
                         document.add(new Paragraph("\n"));
-                        document.add(table3);
+                        document.add(table3);*/
+                        ReportPdfTemplate.write(Reports.this, document, selectedReport, pdfInfoRows(), table3);
                         document.close();
                         status = "Download Report Successfully";
                     } else {
@@ -831,7 +869,7 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
 
                         PdfWriter writer = new PdfWriter(file);
                         PdfDocument pdfDocument = new PdfDocument(writer);
-                        Document document = new Document(pdfDocument, new PageSize(PageSize.A4));
+                        Document document = new Document(pdfDocument, new PageSize(PageSize.A4), false); // immediateFlush off for the page footer
 
                         String headerHexColor = "#183883";
                         if (headerHexColor.startsWith("#")) {
@@ -1125,11 +1163,13 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
 
                         }
 
+                        /* Backup: previous PDF layout
                         document.add(table1);
                         document.add(new Paragraph("\n"));
                         document.add(table2);
                         document.add(new Paragraph("\n"));
-                        document.add(table3);
+                        document.add(table3);*/
+                        ReportPdfTemplate.write(Reports.this, document, selectedReport, pdfInfoRows(), table3);
                         document.close();
                         status = "Download Report Successfully";
                     } else {
@@ -1145,7 +1185,7 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
 
                         PdfWriter writer = new PdfWriter(file);
                         PdfDocument pdfDocument = new PdfDocument(writer);
-                        Document document = new Document(pdfDocument, new PageSize(PageSize.A4));
+                        Document document = new Document(pdfDocument, new PageSize(PageSize.A4), false); // immediateFlush off for the page footer
 
                         String headerHexColor = "#183883";
                         if (headerHexColor.startsWith("#")) {
@@ -1416,11 +1456,13 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
                             }
                         }
 
+                        /* Backup: previous PDF layout
                         document.add(table1);
                         document.add(new Paragraph("\n"));
                         document.add(table2);
                         document.add(new Paragraph("\n"));
-                        document.add(table3);
+                        document.add(table3);*/
+                        ReportPdfTemplate.write(Reports.this, document, selectedReport, pdfInfoRows(), table3);
                         document.close();
                         status = "Download Report Successfully";
                     } else {
@@ -1437,7 +1479,7 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
 
                         PdfWriter writer = new PdfWriter(file);
                         PdfDocument pdfDocument = new PdfDocument(writer);
-                        Document document = new Document(pdfDocument, new PageSize(PageSize.A4));
+                        Document document = new Document(pdfDocument, new PageSize(PageSize.A4), false); // immediateFlush off for the page footer
 
                         String headerHexColor = "#183883";
                         if (headerHexColor.startsWith("#")) {
@@ -1687,11 +1729,13 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
 
                         }
 
+                        /* Backup: previous PDF layout
                         document.add(table1);
                         document.add(new Paragraph("\n"));
                         document.add(table2);
                         document.add(new Paragraph("\n"));
-                        document.add(table3);
+                        document.add(table3);*/
+                        ReportPdfTemplate.write(Reports.this, document, selectedReport, pdfInfoRows(), table3);
                         document.close();
                         status = "Download Report Successfully";
                     } else {
@@ -1707,7 +1751,7 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
 
                         PdfWriter writer = new PdfWriter(file);
                         PdfDocument pdfDocument = new PdfDocument(writer);
-                        Document document = new Document(pdfDocument, new PageSize(PageSize.A4));
+                        Document document = new Document(pdfDocument, new PageSize(PageSize.A4), false); // immediateFlush off for the page footer
 
                         String headerHexColor = "#183883";
                         if (headerHexColor.startsWith("#")) {
@@ -1934,11 +1978,13 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
 
                         }
 
+                        /* Backup: previous PDF layout
                         document.add(table1);
                         document.add(new Paragraph("\n"));
                         document.add(table2);
                         document.add(new Paragraph("\n"));
-                        document.add(table3);
+                        document.add(table3);*/
+                        ReportPdfTemplate.write(Reports.this, document, selectedReport, pdfInfoRows(), table3);
                         document.close();
                         status = "Download Report Successfully";
                     } else {
@@ -1954,7 +2000,7 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
 
                         PdfWriter writer = new PdfWriter(file);
                         PdfDocument pdfDocument = new PdfDocument(writer);
-                        Document document = new Document(pdfDocument, new PageSize(PageSize.A0));
+                        Document document = new Document(pdfDocument, new PageSize(PageSize.A0), false); // immediateFlush off for the page footer
 
                         String headerHexColor = "#183883";
                         if (headerHexColor.startsWith("#")) {
@@ -2513,11 +2559,13 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
 
                         }
 
+                        /* Backup: previous PDF layout
                         document.add(table1);
                         document.add(new Paragraph("\n"));
                         document.add(table2);
                         document.add(new Paragraph("\n"));
-                        document.add(table3);
+                        document.add(table3);*/
+                        ReportPdfTemplate.write(Reports.this, document, selectedReport, pdfInfoRows(), table3);
                         document.close();
                         status = "Download Report Successfully";
                     } else {
@@ -2533,7 +2581,7 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
 
                         PdfWriter writer = new PdfWriter(file);
                         PdfDocument pdfDocument = new PdfDocument(writer);
-                        Document document = new Document(pdfDocument, new PageSize(PageSize.A0));
+                        Document document = new Document(pdfDocument, new PageSize(PageSize.A0), false); // immediateFlush off for the page footer
 
                         String headerHexColor = "#183883";
                         if (headerHexColor.startsWith("#")) {
@@ -3161,11 +3209,13 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
                             }
                         }
 
+                        /* Backup: previous PDF layout
                         document.add(table1);
                         document.add(new Paragraph("\n"));
                         document.add(table2);
                         document.add(new Paragraph("\n"));
-                        document.add(table3);
+                        document.add(table3);*/
+                        ReportPdfTemplate.write(Reports.this, document, selectedReport, pdfInfoRows(), table3);
                         document.close();
                         status = "Download Report Successfully";
                     } else {
@@ -3181,7 +3231,7 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
 
                         PdfWriter writer = new PdfWriter(file);
                         PdfDocument pdfDocument = new PdfDocument(writer);
-                        Document document = new Document(pdfDocument, new PageSize(PageSize.A0));
+                        Document document = new Document(pdfDocument, new PageSize(PageSize.A0), false); // immediateFlush off for the page footer
 
                         String headerHexColor = "#183883";
                         if (headerHexColor.startsWith("#")) {
@@ -3390,11 +3440,13 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
                             }
                         }
 
+                        /* Backup: previous PDF layout
                         document.add(table1);
                         document.add(new Paragraph("\n"));
                         document.add(table2);
                         document.add(new Paragraph("\n"));
-                        document.add(table3);
+                        document.add(table3);*/
+                        ReportPdfTemplate.write(Reports.this, document, selectedReport, pdfInfoRows(), table3);
                         document.close();
                         status = "Download Report Successfully";
                     } else {
@@ -3442,6 +3494,14 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
             jsonObject.addProperty("CYMDBNET", prefManager.getDBName());
         }
         jsonObject.addProperty("task_id", Config.loadFlowTaskId);
+        // LoadFlow Edit (After) from the map: its own task_id plus user_id/State/workid/filename
+        if (loadFlowEditTaskId != null) {
+            jsonObject.addProperty("task_id", loadFlowEditTaskId);
+            jsonObject.addProperty("user_id", prefManager.getUserName());
+            jsonObject.addProperty("State", loadFlowEditState);
+            jsonObject.addProperty("workid", loadFlowEditWorkId);
+            jsonObject.addProperty("filename", loadFlowEditFileName);
+        }
         ApiInterface apiInterface = RetrofitClient.getClient(this).create(ApiInterface.class);
         Call<ReportNameModel> call = apiInterface.getReportName(jsonObject);
         call.enqueue(new Callback<ReportNameModel>() {
@@ -3502,6 +3562,14 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
             jsonObject.addProperty("ReportName", loadFlowArgument);
             jsonObject.addProperty("Type", intent.getStringExtra("Type"));
             jsonObject.addProperty("task_id", Config.loadFlowTaskId);
+            // LoadFlow Edit (After) from the map: its own task_id plus user_id/State/workid/filename
+            if (loadFlowEditTaskId != null) {
+                jsonObject.addProperty("task_id", loadFlowEditTaskId);
+                jsonObject.addProperty("user_id", prefManager.getUserName());
+                jsonObject.addProperty("State", loadFlowEditState);
+                jsonObject.addProperty("workid", loadFlowEditWorkId);
+                jsonObject.addProperty("filename", loadFlowEditFileName);
+            }
             ApiInterface apiInterface = RetrofitClient.getClient(this).create(ApiInterface.class);
             Call<AbnormalReport> call = apiInterface.getAbnormalReport(jsonObject);
             call.enqueue(new Callback<AbnormalReport>() {
@@ -3553,6 +3621,14 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
             jsonObject.addProperty("ReportName", selectedReport);
             jsonObject.addProperty("Type", intent.getStringExtra("Type"));
             jsonObject.addProperty("task_id", Config.loadFlowTaskId);
+            // LoadFlow Edit (After) from the map: its own task_id plus user_id/State/workid/filename
+            if (loadFlowEditTaskId != null) {
+                jsonObject.addProperty("task_id", loadFlowEditTaskId);
+                jsonObject.addProperty("user_id", prefManager.getUserName());
+                jsonObject.addProperty("State", loadFlowEditState);
+                jsonObject.addProperty("workid", loadFlowEditWorkId);
+                jsonObject.addProperty("filename", loadFlowEditFileName);
+            }
             downloadManager.downloadExcel(jsonObject, new Callback<ResponseBody>() {
                 @Override
                 public void onResponse(@NonNull Call<ResponseBody> call, @NonNull Response<ResponseBody> response) {
@@ -3577,7 +3653,7 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
 
                             PdfWriter writer = new PdfWriter(new FileOutputStream(pdfFile));
                             com.itextpdf.kernel.pdf.PdfDocument pdfDoc = new com.itextpdf.kernel.pdf.PdfDocument(writer);
-                            Document document = new Document(pdfDoc, com.itextpdf.kernel.geom.PageSize.A4.rotate());
+                            Document document = new Document(pdfDoc, com.itextpdf.kernel.geom.PageSize.A4.rotate(), false); // immediateFlush off for the page footer
 
                             Workbook workbook = WorkbookFactory.create(byteArrayInputStream);
                             Sheet sheet = workbook.getSheetAt(0);
@@ -3678,7 +3754,8 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
                                 }
                             }
 
-                            document.add(table);
+                            // document.add(table);
+                            ReportPdfTemplate.write(Reports.this, document, selectedReport, pdfInfoRows(), table);
                             document.close();
                             workbook.close();
 
@@ -3718,6 +3795,14 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
             jsonObject.addProperty("ReportName", loadFlowArgument);
             jsonObject.addProperty("Type", intent.getStringExtra("Type"));
             jsonObject.addProperty("task_id", Config.loadFlowTaskId);
+            // LoadFlow Edit (After) from the map: its own task_id plus user_id/State/workid/filename
+            if (loadFlowEditTaskId != null) {
+                jsonObject.addProperty("task_id", loadFlowEditTaskId);
+                jsonObject.addProperty("user_id", prefManager.getUserName());
+                jsonObject.addProperty("State", loadFlowEditState);
+                jsonObject.addProperty("workid", loadFlowEditWorkId);
+                jsonObject.addProperty("filename", loadFlowEditFileName);
+            }
             ApiInterface apiInterface = RetrofitClient.getClient(this).create(ApiInterface.class);
             Call<DetailedReport> call = apiInterface.getDetailedReport(jsonObject);
             call.enqueue(new Callback<DetailedReport>() {
@@ -3769,6 +3854,14 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
             jsonObject.addProperty("ReportName", loadFlowArgument);
             jsonObject.addProperty("Type", intent.getStringExtra("Type"));
             jsonObject.addProperty("task_id", Config.loadFlowTaskId);
+            // LoadFlow Edit (After) from the map: its own task_id plus user_id/State/workid/filename
+            if (loadFlowEditTaskId != null) {
+                jsonObject.addProperty("task_id", loadFlowEditTaskId);
+                jsonObject.addProperty("user_id", prefManager.getUserName());
+                jsonObject.addProperty("State", loadFlowEditState);
+                jsonObject.addProperty("workid", loadFlowEditWorkId);
+                jsonObject.addProperty("filename", loadFlowEditFileName);
+            }
             ApiInterface apiInterface = RetrofitClient.getClient(this).create(ApiInterface.class);
             Call<OverLoadConductorReport> call = apiInterface.getOverLoadConductorReport(jsonObject);
             call.enqueue(new Callback<OverLoadConductorReport>() {
@@ -3818,6 +3911,14 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
             jsonObject.addProperty("ReportName", loadFlowArgument);
             jsonObject.addProperty("Type", intent.getStringExtra("Type"));
             jsonObject.addProperty("task_id", Config.loadFlowTaskId);
+            // LoadFlow Edit (After) from the map: its own task_id plus user_id/State/workid/filename
+            if (loadFlowEditTaskId != null) {
+                jsonObject.addProperty("task_id", loadFlowEditTaskId);
+                jsonObject.addProperty("user_id", prefManager.getUserName());
+                jsonObject.addProperty("State", loadFlowEditState);
+                jsonObject.addProperty("workid", loadFlowEditWorkId);
+                jsonObject.addProperty("filename", loadFlowEditFileName);
+            }
             ApiInterface apiInterface = RetrofitClient.getClient(this).create(ApiInterface.class);
             Call<OverLoadLineAndCablesReport> call = apiInterface.getOverLoadLineAndCablesReport(jsonObject);
             call.enqueue(new Callback<OverLoadLineAndCablesReport>() {
@@ -3868,6 +3969,14 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
             jsonObject.addProperty("ReportName", loadFlowArgument);
             jsonObject.addProperty("Type", intent.getStringExtra("Type"));
             jsonObject.addProperty("task_id", Config.loadFlowTaskId);
+            // LoadFlow Edit (After) from the map: its own task_id plus user_id/State/workid/filename
+            if (loadFlowEditTaskId != null) {
+                jsonObject.addProperty("task_id", loadFlowEditTaskId);
+                jsonObject.addProperty("user_id", prefManager.getUserName());
+                jsonObject.addProperty("State", loadFlowEditState);
+                jsonObject.addProperty("workid", loadFlowEditWorkId);
+                jsonObject.addProperty("filename", loadFlowEditFileName);
+            }
             ApiInterface apiInterface = RetrofitClient.getClient(this).create(ApiInterface.class);
             Call<OverLoadTransformerReport> call = apiInterface.getOverLoadTransformerReport(jsonObject);
             call.enqueue(new Callback<OverLoadTransformerReport>() {
@@ -3917,6 +4026,14 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
             jsonObject.addProperty("ReportName", loadFlowArgument);
             jsonObject.addProperty("Type", intent.getStringExtra("Type"));
             jsonObject.addProperty("task_id", Config.loadFlowTaskId);
+            // LoadFlow Edit (After) from the map: its own task_id plus user_id/State/workid/filename
+            if (loadFlowEditTaskId != null) {
+                jsonObject.addProperty("task_id", loadFlowEditTaskId);
+                jsonObject.addProperty("user_id", prefManager.getUserName());
+                jsonObject.addProperty("State", loadFlowEditState);
+                jsonObject.addProperty("workid", loadFlowEditWorkId);
+                jsonObject.addProperty("filename", loadFlowEditFileName);
+            }
             ApiInterface apiInterface = RetrofitClient.getClient(this).create(ApiInterface.class);
             Call<TransformerReport> call = apiInterface.getTransformerReport(jsonObject);
             call.enqueue(new Callback<TransformerReport>() {
@@ -4093,7 +4210,7 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
 
                             PdfWriter writer = new PdfWriter(new FileOutputStream(pdfFile));
                             com.itextpdf.kernel.pdf.PdfDocument pdfDoc = new com.itextpdf.kernel.pdf.PdfDocument(writer);
-                            Document document = new Document(pdfDoc, com.itextpdf.kernel.geom.PageSize.A4.rotate());
+                            Document document = new Document(pdfDoc, com.itextpdf.kernel.geom.PageSize.A4.rotate(), false); // immediateFlush off for the page footer
 
                             Workbook workbook = WorkbookFactory.create(byteArrayInputStream);
                             Sheet sheet = workbook.getSheetAt(0);
@@ -4214,7 +4331,8 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
                                 }
                             }
 
-                            document.add(table);
+                            // document.add(table);
+                            ReportPdfTemplate.write(Reports.this, document, selectedReport, pdfInfoRows(), table);
                             document.close();
                             workbook.close();
 
