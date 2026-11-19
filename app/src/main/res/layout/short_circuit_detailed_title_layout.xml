@@ -1,339 +1,100 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- Short-Circuit Detailed item (folded view): same card look as the Load Flow report items.
+     Same ids as before; tap still unfolds short_circuit_detailed_content_layout. -->
+<androidx.cardview.widget.CardView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/cellTitleView"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="@color/white"
-    android:baselineAligned="false"
-    android:orientation="horizontal">
+    app:cardCornerRadius="8dp"
+    app:cardElevation="2dp"
+    app:cardPreventCornerOverlap="false"
+    app:contentPadding="0dp">
 
-    <RelativeLayout
+    <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="160dp"
-        android:layout_weight="12"
-        android:background="@color/blue"
-        android:orientation="vertical"
-        android:paddingLeft="10dp"
-        android:paddingTop="10dp"
-        android:paddingRight="10dp"
-        android:paddingBottom="20dp"
-        android:visibility="visible">
+        android:layout_height="wrap_content"
+        android:background="@color/white"
+        android:orientation="vertical">
+
+        <!-- Header -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@color/blue"
+            android:paddingHorizontal="10dp"
+            android:paddingVertical="5dp"
+            android:text="Short-Circuit"
+            android:textColor="@android:color/white"
+            android:textSize="12sp"
+            android:textStyle="bold" />
 
         <LinearLayout
-            android:layout_width="wrap_content"
-            android:layout_height="match_parent"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:gravity="center"
-            android:visibility="visible">
+            android:paddingTop="6dp"
+            android:paddingBottom="6dp">
 
-            <View
-                android:id="@+id/overLoad"
-                android:layout_width="match_parent"
-                android:layout_height="15dp"
-                android:layout_marginTop="5dp"
-                android:layout_marginBottom="5dp"/>
+            <!-- Full-width rows -->
+            <LinearLayout style="@style/ReportItemRow">
 
-            <View
-                android:id="@+id/overVoltage"
-                android:layout_width="match_parent"
-                android:layout_height="15dp"
-                android:layout_marginTop="5dp"
-                android:layout_marginBottom="5dp"/>
+                <TextView style="@style/ReportItemLabel" android:layout_weight="0.9" android:text="@string/feeder_id" />
 
-            <View
-                android:id="@+id/underVoltage"
-                android:layout_width="match_parent"
-                android:layout_height="15dp"
-                android:layout_marginTop="5dp"
-                android:layout_marginBottom="5dp"/>
+                <TextView android:id="@+id/feederID" style="@style/ReportItemValue" android:layout_weight="2.1" android:text="@string/defaults" />
+            </LinearLayout>
 
-        </LinearLayout>
+            <ImageView style="@style/ReportItemDivider" />
 
-    </RelativeLayout>
+            <LinearLayout style="@style/ReportItemRow">
 
-    <RelativeLayout
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:layout_weight="1"
-        android:background="@color/bgTitleRight"
-        android:paddingTop="2dp">
+                <TextView style="@style/ReportItemLabel" android:layout_weight="0.9" android:text="@string/node_id" />
 
-        <LinearLayout
-            android:id="@+id/equipment_layout"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:paddingStart="5dp"
-            android:paddingTop="5dp"
-            android:paddingBottom="5dp"
-            android:weightSum="2.0">
+                <TextView android:id="@+id/nodeID" style="@style/ReportItemValue" android:layout_weight="2.1" android:text="@string/defaults" />
+            </LinearLayout>
 
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_weight="0.2"
-                android:orientation="vertical">
+            <ImageView style="@style/ReportItemDivider" />
 
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="horizontal"
-                    android:weightSum="2.0">
+            <!-- Two values per row -->
+            <LinearLayout style="@style/ReportItemRow">
 
-                    <TextView
-                        android:id="@+id/equipmentId"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1.60"
-                        android:text="@string/feeder_id"
-                        android:textColor="@color/black"
-                        android:textSize="12sp"
-                        android:textStyle="bold" />
+                <TextView style="@style/ReportItemLabel" android:layout_weight="1.05" android:text="Phase :" />
 
-                    <TextView
-                        android:id="@+id/feederID"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="0.42"
-                        android:textColor="@color/black"
-                        android:textSize="12sp"
-                        android:textStyle="normal" />
+                <TextView android:id="@+id/phase" style="@style/ReportItemValue" android:layout_weight="0.95" android:text="" />
 
-                </LinearLayout>
+                <TextView style="@style/ReportItemLabel" android:layout_weight="1.05" android:text="KVLN :" />
 
-                <ImageView
-                    android:id="@+id/title_from_to_dots_divider"
-                    android:layout_width="match_parent"
-                    android:layout_height="1dp"
-                    android:layout_marginTop="5dp"
-                    android:layout_marginEnd="5dp"
-                    android:layout_marginBottom="5dp"
-                    android:src="@color/contentDividerLine" />
+                <TextView android:id="@+id/kvln" style="@style/ReportItemValue" android:layout_weight="0.95" android:text="" />
+            </LinearLayout>
 
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="horizontal"
-                    android:weightSum="2.0">
+            <ImageView style="@style/ReportItemDivider" />
 
-                    <TextView
-                        android:id="@+id/code"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1.60"
-                        android:text="@string/node_id"
-                        android:textColor="@color/black"
-                        android:textSize="12sp"
-                        android:textStyle="bold" />
+            <LinearLayout style="@style/ReportItemRow">
 
-                    <TextView
-                        android:id="@+id/nodeID"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="0.42"
-                        android:textColor="@color/black"
-                        android:textSize="12sp"
-                        android:textStyle="normal" />
+                <TextView style="@style/ReportItemLabel" android:layout_weight="1.05" android:text="LLL (A) :" />
 
-                </LinearLayout>
+                <TextView android:id="@+id/lllA" style="@style/ReportItemValue" android:layout_weight="0.95" android:text="" />
 
+                <TextView style="@style/ReportItemLabel" android:layout_weight="1.05" android:text="LLL Kmax (A) :" />
+
+                <TextView android:id="@+id/lllKmaxA" style="@style/ReportItemValue" android:layout_weight="0.95" android:text="" />
+            </LinearLayout>
+
+            <ImageView style="@style/ReportItemDivider" />
+
+            <LinearLayout style="@style/ReportItemRow">
+
+                <TextView style="@style/ReportItemLabel" android:layout_weight="1.05" android:text="LLL Kmax Z (A) :" />
+
+                <TextView android:id="@+id/llKmaxZA" style="@style/ReportItemValue" android:layout_weight="0.95" android:text="" />
+
+                <TextView style="@style/ReportItemLabel" android:layout_weight="1.05" android:text="LLL Kmin (A) :" />
+
+                <TextView android:id="@+id/lllKMinA" style="@style/ReportItemValue" android:layout_weight="0.95" android:text="" />
             </LinearLayout>
 
         </LinearLayout>
 
-        <ImageView
-            android:layout_width="match_parent"
-            android:layout_height="1dp"
-            android:layout_below="@+id/equipment_layout"
-            android:layout_marginLeft="5dp"
-            android:layout_marginTop="5dp"
-            android:layout_marginRight="5dp"
-            android:layout_marginBottom="5dp"
-            android:src="@color/contentDividerLine" />
+    </LinearLayout>
 
-        <LinearLayout
-            android:id="@+id/node_layout"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_below="@+id/equipment_layout"
-            android:layout_marginStart="2dp"
-            android:layout_marginTop="10dp"
-            android:orientation="horizontal"
-            android:paddingTop="5dp"
-            android:weightSum="2.0">
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_weight="0.2"
-                android:orientation="vertical">
-
-                <LinearLayout
-                    android:id="@+id/valLayoutA"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="2dp"
-                    android:orientation="horizontal"
-                    android:weightSum="4.0">
-
-                    <TextView
-                        android:id="@+id/capNomKva"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1.0"
-                        android:text="@string/phase"
-                        android:textColor="@color/black"
-                        android:textSize="12sp"
-                        android:textStyle="bold" />
-
-                    <TextView
-                        android:id="@+id/phase"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1.0"
-                        android:textColor="@color/black"
-                        android:textSize="12sp"
-                        android:textStyle="normal"
-                        android:paddingStart="5dp"/>
-
-                    <TextView
-                        android:id="@+id/primVoltKvl"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1.0"
-                        android:text="@string/kvln_kvln"
-                        android:textColor="@color/black"
-                        android:textSize="12sp"
-                        android:textStyle="bold" />
-
-                    <TextView
-                        android:id="@+id/kvln"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1.0"
-                        android:textSize="12sp"
-                        android:textStyle="normal"
-                        android:paddingStart="5dp"/>
-
-                </LinearLayout>
-
-                <ImageView
-                    android:layout_width="match_parent"
-                    android:layout_height="1dp"
-                    android:layout_marginStart="2dp"
-                    android:layout_marginTop="5dp"
-                    android:layout_marginEnd="5dp"
-                    android:layout_marginBottom="5dp"
-                    android:src="@color/contentDividerLine" />
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="2dp"
-                    android:orientation="horizontal"
-                    android:weightSum="4.0">
-
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1.0"
-                        android:text="@string/lll_a"
-                        android:textColor="@color/black"
-                        android:textSize="12sp"
-                        android:textStyle="bold" />
-
-                    <TextView
-                        android:id="@+id/lllA"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1.0"
-                        android:textColor="@color/black"
-                        android:textSize="12sp"
-                        android:textStyle="normal"
-                        android:paddingStart="5dp"/>
-
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1.0"
-                        android:text="@string/lll_kmax_a"
-                        android:textColor="@color/black"
-                        android:textSize="12sp"
-                        android:textStyle="bold" />
-
-                    <TextView
-                        android:id="@+id/lllKmaxA"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1.0"
-                        android:textSize="12sp"
-                        android:textStyle="normal"
-                        android:paddingStart="5dp"/>
-
-                </LinearLayout>
-
-                <ImageView
-                    android:layout_width="match_parent"
-                    android:layout_height="1dp"
-                    android:layout_marginStart="2dp"
-                    android:layout_marginTop="5dp"
-                    android:layout_marginEnd="5dp"
-                    android:layout_marginBottom="5dp"
-                    android:src="@color/contentDividerLine" />
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="2dp"
-                    android:orientation="horizontal"
-                    android:weightSum="4.0">
-
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1.0"
-                        android:text="@string/lll_kmax_z_a"
-                        android:textColor="@color/black"
-                        android:textSize="12sp"
-                        android:textStyle="bold" />
-
-                    <TextView
-                        android:id="@+id/llKmaxZA"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1.0"
-                        android:textColor="@color/black"
-                        android:textSize="12sp"
-                        android:textStyle="normal"
-                        android:paddingStart="5dp"/>
-
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1.0"
-                        android:text="@string/lll_kmin_a"
-                        android:textColor="@color/black"
-                        android:textSize="12sp"
-                        android:textStyle="bold" />
-
-                    <TextView
-                        android:id="@+id/lllKMinA"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1.0"
-                        android:textSize="12sp"
-                        android:textStyle="normal"
-                        android:paddingStart="5dp"/>
-
-                </LinearLayout>
-
-            </LinearLayout>
-
-        </LinearLayout>
-
-    </RelativeLayout>
-
-</LinearLayout>
-
-
-
+</androidx.cardview.widget.CardView>

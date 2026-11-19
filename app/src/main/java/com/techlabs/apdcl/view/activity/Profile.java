@@ -7,11 +7,15 @@ import android.util.Log;
 import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
 
 import com.google.android.material.snackbar.Snackbar;
 import com.google.gson.JsonObject;
@@ -41,6 +45,16 @@ public class Profile extends AppCompatActivity {
         binding = ActivityProfileBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
         prefManager = new PrefManager(this);
+
+        int logoutMargin = ((ViewGroup.MarginLayoutParams) binding.btnLogout.getLayoutParams()).bottomMargin;
+        ViewCompat.setOnApplyWindowInsetsListener(binding.getRoot(), (v, insets) -> {
+            Insets bars = insets.getInsets(WindowInsetsCompat.Type.navigationBars());
+            ViewGroup.MarginLayoutParams lp = (ViewGroup.MarginLayoutParams) binding.btnLogout.getLayoutParams();
+            lp.bottomMargin = logoutMargin + bars.bottom;
+            binding.btnLogout.setLayoutParams(lp);
+            return insets;
+        });
+
         loadProfileData();
         if (prefManager.getEmployeeSeat() == null || prefManager.getEmployeeSeat().isBlank()) {
             LoginActivity.getEmployeeSeats(this, prefManager, () -> {

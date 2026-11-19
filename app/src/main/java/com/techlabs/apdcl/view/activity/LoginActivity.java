@@ -315,7 +315,7 @@ public class LoginActivity extends AppCompatActivity {
                                 prefManager.setZone(loginModel.getZone() != null ? String.valueOf(loginModel.getZone()) : "");
                                 prefManager.setCircle(loginModel.getCircle() != null ? String.valueOf(loginModel.getCircle()) : "");
                                 getEmployeeSeats(getApplicationContext(), prefManager, null);
-                                startActivity(new Intent(LoginActivity.this, SplashScreen.class));
+                                startActivity(new Intent(LoginActivity.this, ModuleSelectActivity.class));
                                 finish();
                             } else {
                                 loginFailed(loginModel.getMsg() != null ? loginModel.getMsg() : getString(R.string.error_msg));

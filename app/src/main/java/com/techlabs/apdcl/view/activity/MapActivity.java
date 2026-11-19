@@ -362,6 +362,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
     private List<String> shortCircuitList = new ArrayList<>();
     private ArrayList<String> selectedFeeder = new ArrayList<>();
     private boolean isBounding = false;
+    private BoundingBox feederBoundingBox;
     private boolean isTopology = false;
     private String currentSxstId;
     private String applicationId;
@@ -1099,6 +1100,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
 
         binding.locateNetwork.setOnClickListener(view -> {
             showButtonTooltip(view, "Locate Network");
+            /* Backup: animated zoom could stop at setZoom(7.0) on slower phones
             if (CableKml != null) {
                 BoundingBox boundingBox = CableKml.mKmlRoot.getBoundingBox();
                 binding.map.zoomToBoundingBox(boundingBox, true);
@@ -1114,6 +1116,13 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                 binding.map.getController().setZoom(7.0);
                 binding.map.getController().setCenter(boundingBox.getCenter());
                 binding.map.zoomToBoundingBox(boundingBox.increaseByScale(1.3f), true);
+                binding.map.invalidate();
+            } else */
+            if (CableKml != null || overheadKml != null) {
+                // Same box as the load zoom (fitted to the drawn lines)
+                BoundingBox feederBox = feederBoundingBox != null ? feederBoundingBox
+                        : (CableKml != null ? CableKml : overheadKml).mKmlRoot.getBoundingBox().increaseByScale(1.3f);
+                binding.map.zoomToBoundingBox(feederBox, false);
                 binding.map.invalidate();
             } else {
                 binding.map.getController().animateTo(sourcePoint, 25.0, 0L);
@@ -4890,6 +4899,13 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
         }
 
         jsonObject.addProperty("user_id", userName);
+        if (!TextUtils.isEmpty(workMeasurementWorkId)) {
+            try {
+                String ssoEmployeeCode = new JSONObject(prefManager.getKsebAccessTokenClaims()).optString("preferred_username", "");
+                if (!ssoEmployeeCode.isEmpty()) jsonObject.addProperty("user_id", ssoEmployeeCode);
+            } catch (Exception ignored) {
+            }
+        }
         jsonObject.addProperty("State", state);
         if (prefManager.getEditMode().equalsIgnoreCase("NSC_SXST") || prefManager.getEditMode().equalsIgnoreCase("SXST")) {
             jsonObject.addProperty("Loadflowtype", "SXST");
@@ -5323,6 +5339,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
         SourceOverLay = null;
         sourcePoint = null;
         isBounding = false;
+        feederBoundingBox = null;
         isTopology = false;
     }
 
@@ -10564,6 +10581,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                     locateNearstPole(locationX, locationY);
                 }else {
                     if (!isBounding) {
+                        /* Backup: animated zoom was interrupted on slower phones and left the map at setZoom(7.0)
                         if (CableKml != null) {
                             BoundingBox boundingBox = CableKml.mKmlRoot.getBoundingBox();
                             mMapView.zoomToBoundingBox(boundingBox, true);
@@ -10582,6 +10600,31 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                             mMapView.zoomToBoundingBox(boundingBox.increaseByScale(1.3f), true);
                             isBounding = true;
                             mMapView.invalidate();
+                        } else */
+                        if (CableKml != null || overheadKml != null) {
+                            // Fit the lines drawn on the map (the KML box can include items that are not drawn); KML box only as fallback
+                            double north = -90, south = 90, east = -180, west = 180;
+                            List<Polyline> drawnLines = new ArrayList<>(cablePolylines);
+                            drawnLines.addAll(overheadPolylines);
+                            drawnLines.addAll(unBalancedPolylines);
+                            for (Polyline line : drawnLines) {
+                                BoundingBox b = line.getBounds();
+                                if (b == null) continue;
+                                north = Math.max(north, b.getLatNorth());
+                                south = Math.min(south, b.getLatSouth());
+                                east = Math.max(east, b.getLonEast());
+                                west = Math.min(west, b.getLonWest());
+                            }
+                            feederBoundingBox = north >= south
+                                    ? new BoundingBox(north, east, south, west).increaseByScale(1.3f)
+                                    : (CableKml != null ? CableKml : overheadKml).mKmlRoot.getBoundingBox().increaseByScale(1.3f);
+                            // Zoom once the map has laid out, without animation
+                            final BoundingBox feederBox = feederBoundingBox;
+                            mMapView.post(() -> {
+                                mMapView.zoomToBoundingBox(feederBox, false);
+                                mMapView.invalidate();
+                            });
+                            isBounding = true;
                         } else if (sourcePoint != null) {
                             final GeoPoint zoomTarget = sourcePoint;
                             mMapView.post(() -> {

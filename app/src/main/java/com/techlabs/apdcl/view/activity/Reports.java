@@ -120,6 +120,7 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
     private PrefManager prefManager;
     private boolean isSXSTMode = false;
     private String loadFlowEditTaskId, loadFlowEditState, loadFlowEditWorkId, loadFlowEditFileName;
+    private String loadFlowEditUserId = "";
     private DashBoardModel dashBoardModel;
     private ExcelDownloadManager downloadManager;
     private String selectedFilterType = "Load Flow - Abnormal conditions";
@@ -142,6 +143,10 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
         loadFlowEditState = intent.getStringExtra("State");
         loadFlowEditWorkId = intent.getStringExtra("workid");
         loadFlowEditFileName = intent.getStringExtra("filename");
+        try {
+            loadFlowEditUserId = new org.json.JSONObject(prefManager.getKsebAccessTokenClaims()).optString("preferred_username", "");
+        } catch (Exception ignored) {
+        }
         if (intent.getStringExtra("Type") != null) {
             if (Objects.requireNonNull(intent.getStringExtra("Type")).contains("loadflow")) {
                 getLoadFlowReportName(intent.getStringArrayListExtra("NetworkId"), intent.getStringExtra("Type"));
@@ -3487,17 +3492,20 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
     private void getLoadFlowReportName(ArrayList<String> networkId, String type) {
         JsonObject jsonObject = new JsonObject();
         JsonArray jsonArray = new Gson().toJsonTree(networkId).getAsJsonArray();
-        jsonObject.addProperty("Username", prefManager.getUserName());
+        // jsonObject.addProperty("Username", prefManager.getUserName());
+        if (loadFlowEditTaskId == null) {
+            jsonObject.addProperty("Username", prefManager.getUserName());
+        }
         jsonObject.add("NetworkId", jsonArray);
         jsonObject.addProperty("Type", type);
         if (!isSXSTMode) {
             jsonObject.addProperty("CYMDBNET", prefManager.getDBName());
         }
         jsonObject.addProperty("task_id", Config.loadFlowTaskId);
-        // LoadFlow Edit (After) from the map: its own task_id plus user_id/State/workid/filename
         if (loadFlowEditTaskId != null) {
             jsonObject.addProperty("task_id", loadFlowEditTaskId);
-            jsonObject.addProperty("user_id", prefManager.getUserName());
+            // jsonObject.addProperty("user_id", prefManager.getUserName());
+            jsonObject.addProperty("user_id", loadFlowEditUserId);
             jsonObject.addProperty("State", loadFlowEditState);
             jsonObject.addProperty("workid", loadFlowEditWorkId);
             jsonObject.addProperty("filename", loadFlowEditFileName);
@@ -3562,10 +3570,11 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
             jsonObject.addProperty("ReportName", loadFlowArgument);
             jsonObject.addProperty("Type", intent.getStringExtra("Type"));
             jsonObject.addProperty("task_id", Config.loadFlowTaskId);
-            // LoadFlow Edit (After) from the map: its own task_id plus user_id/State/workid/filename
             if (loadFlowEditTaskId != null) {
                 jsonObject.addProperty("task_id", loadFlowEditTaskId);
-                jsonObject.addProperty("user_id", prefManager.getUserName());
+                // jsonObject.addProperty("user_id", prefManager.getUserName());
+                jsonObject.addProperty("user_id", loadFlowEditUserId);
+                jsonObject.addProperty("Username", loadFlowEditUserId);
                 jsonObject.addProperty("State", loadFlowEditState);
                 jsonObject.addProperty("workid", loadFlowEditWorkId);
                 jsonObject.addProperty("filename", loadFlowEditFileName);
@@ -3621,10 +3630,11 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
             jsonObject.addProperty("ReportName", selectedReport);
             jsonObject.addProperty("Type", intent.getStringExtra("Type"));
             jsonObject.addProperty("task_id", Config.loadFlowTaskId);
-            // LoadFlow Edit (After) from the map: its own task_id plus user_id/State/workid/filename
             if (loadFlowEditTaskId != null) {
                 jsonObject.addProperty("task_id", loadFlowEditTaskId);
-                jsonObject.addProperty("user_id", prefManager.getUserName());
+                // jsonObject.addProperty("user_id", prefManager.getUserName());
+                jsonObject.addProperty("user_id", loadFlowEditUserId);
+                jsonObject.addProperty("Username", loadFlowEditUserId);
                 jsonObject.addProperty("State", loadFlowEditState);
                 jsonObject.addProperty("workid", loadFlowEditWorkId);
                 jsonObject.addProperty("filename", loadFlowEditFileName);
@@ -3795,10 +3805,11 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
             jsonObject.addProperty("ReportName", loadFlowArgument);
             jsonObject.addProperty("Type", intent.getStringExtra("Type"));
             jsonObject.addProperty("task_id", Config.loadFlowTaskId);
-            // LoadFlow Edit (After) from the map: its own task_id plus user_id/State/workid/filename
             if (loadFlowEditTaskId != null) {
                 jsonObject.addProperty("task_id", loadFlowEditTaskId);
-                jsonObject.addProperty("user_id", prefManager.getUserName());
+                // jsonObject.addProperty("user_id", prefManager.getUserName());
+                jsonObject.addProperty("user_id", loadFlowEditUserId);
+                jsonObject.addProperty("Username", loadFlowEditUserId);
                 jsonObject.addProperty("State", loadFlowEditState);
                 jsonObject.addProperty("workid", loadFlowEditWorkId);
                 jsonObject.addProperty("filename", loadFlowEditFileName);
@@ -3854,10 +3865,11 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
             jsonObject.addProperty("ReportName", loadFlowArgument);
             jsonObject.addProperty("Type", intent.getStringExtra("Type"));
             jsonObject.addProperty("task_id", Config.loadFlowTaskId);
-            // LoadFlow Edit (After) from the map: its own task_id plus user_id/State/workid/filename
             if (loadFlowEditTaskId != null) {
                 jsonObject.addProperty("task_id", loadFlowEditTaskId);
-                jsonObject.addProperty("user_id", prefManager.getUserName());
+                // jsonObject.addProperty("user_id", prefManager.getUserName());
+                jsonObject.addProperty("user_id", loadFlowEditUserId);
+                jsonObject.addProperty("Username", loadFlowEditUserId);
                 jsonObject.addProperty("State", loadFlowEditState);
                 jsonObject.addProperty("workid", loadFlowEditWorkId);
                 jsonObject.addProperty("filename", loadFlowEditFileName);
@@ -3911,10 +3923,11 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
             jsonObject.addProperty("ReportName", loadFlowArgument);
             jsonObject.addProperty("Type", intent.getStringExtra("Type"));
             jsonObject.addProperty("task_id", Config.loadFlowTaskId);
-            // LoadFlow Edit (After) from the map: its own task_id plus user_id/State/workid/filename
             if (loadFlowEditTaskId != null) {
                 jsonObject.addProperty("task_id", loadFlowEditTaskId);
-                jsonObject.addProperty("user_id", prefManager.getUserName());
+                // jsonObject.addProperty("user_id", prefManager.getUserName());
+                jsonObject.addProperty("user_id", loadFlowEditUserId);
+                jsonObject.addProperty("Username", loadFlowEditUserId);
                 jsonObject.addProperty("State", loadFlowEditState);
                 jsonObject.addProperty("workid", loadFlowEditWorkId);
                 jsonObject.addProperty("filename", loadFlowEditFileName);
@@ -3969,10 +3982,11 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
             jsonObject.addProperty("ReportName", loadFlowArgument);
             jsonObject.addProperty("Type", intent.getStringExtra("Type"));
             jsonObject.addProperty("task_id", Config.loadFlowTaskId);
-            // LoadFlow Edit (After) from the map: its own task_id plus user_id/State/workid/filename
             if (loadFlowEditTaskId != null) {
                 jsonObject.addProperty("task_id", loadFlowEditTaskId);
-                jsonObject.addProperty("user_id", prefManager.getUserName());
+                // jsonObject.addProperty("user_id", prefManager.getUserName());
+                jsonObject.addProperty("user_id", loadFlowEditUserId);
+                jsonObject.addProperty("Username", loadFlowEditUserId);
                 jsonObject.addProperty("State", loadFlowEditState);
                 jsonObject.addProperty("workid", loadFlowEditWorkId);
                 jsonObject.addProperty("filename", loadFlowEditFileName);
@@ -4026,10 +4040,11 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
             jsonObject.addProperty("ReportName", loadFlowArgument);
             jsonObject.addProperty("Type", intent.getStringExtra("Type"));
             jsonObject.addProperty("task_id", Config.loadFlowTaskId);
-            // LoadFlow Edit (After) from the map: its own task_id plus user_id/State/workid/filename
             if (loadFlowEditTaskId != null) {
                 jsonObject.addProperty("task_id", loadFlowEditTaskId);
-                jsonObject.addProperty("user_id", prefManager.getUserName());
+                // jsonObject.addProperty("user_id", prefManager.getUserName());
+                jsonObject.addProperty("user_id", loadFlowEditUserId);
+                jsonObject.addProperty("Username", loadFlowEditUserId);
                 jsonObject.addProperty("State", loadFlowEditState);
                 jsonObject.addProperty("workid", loadFlowEditWorkId);
                 jsonObject.addProperty("filename", loadFlowEditFileName);

@@ -8,10 +8,16 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.os.Environment;
 import android.os.ParcelFileDescriptor;
+import android.view.Menu;
+import android.view.MenuItem;
 import android.view.View;
 
 import androidx.activity.OnBackPressedCallback;
+import androidx.annotation.NonNull;
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
+
+import com.techlabs.apdcl.R;
 import androidx.core.content.FileProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
@@ -55,6 +61,7 @@ public class PdfViewerActivity extends AppCompatActivity {
 
     private void setupListRecycler() {
         adapter = new PdfAdapter(this, pdfUris, this::openPdf);
+        adapter.setOnSelectionChanged(this::onSelectionChanged);
         binding.pdfRecyclerView.setLayoutManager(new LinearLayoutManager(this));
         binding.pdfRecyclerView.setAdapter(adapter);
     }
@@ -65,6 +72,9 @@ public class PdfViewerActivity extends AppCompatActivity {
             public void handleOnBackPressed() {
                 if (isPdfViewVisible) {
                     exitPdfViewer();
+                } else if (adapter != null && adapter.isSelectionMode()) {
+                    // Back leaves selection without deleting
+                    adapter.clearSelection();
                 } else {
                     setEnabled(false);
                     onBackPressed();
@@ -94,6 +104,64 @@ public class PdfViewerActivity extends AppCompatActivity {
 
         adapter.notifyDataSetChanged();
         showListHeader();
+    }
+
+    // Selection mode: "n selected" in the toolbar with Select all / Delete
+    private void onSelectionChanged() {
+        if (adapter.isSelectionMode()) {
+            int count = adapter.getSelectedUris().size();
+            binding.toolbar.setTitle(count + " selected");
+            binding.toolbar.setSubtitle(null);
+        } else {
+            showListHeader();
+        }
+        invalidateOptionsMenu();
+    }
+
+    @Override
+    public boolean onCreateOptionsMenu(Menu menu) {
+        if (!isPdfViewVisible && adapter != null && adapter.isSelectionMode()) {
+            getMenuInflater().inflate(R.menu.pdf_select_menu, menu);
+        }
+        return true;
+    }
+
+    @Override
+    public boolean onOptionsItemSelected(@NonNull MenuItem item) {
+        if (item.getItemId() == R.id.action_select_all) {
+            adapter.selectAll();
+            return true;
+        } else if (item.getItemId() == R.id.action_delete_reports) {
+            confirmDeleteReports();
+            return true;
+        }
+        return super.onOptionsItemSelected(item);
+    }
+
+    private void confirmDeleteReports() {
+        int count = adapter.getSelectedUris().size();
+        new AlertDialog.Builder(this)
+                .setTitle("Delete " + count + (count == 1 ? " report?" : " reports?"))
+                .setMessage("This permanently removes the PDF " + (count == 1 ? "file" : "files") + " from this phone. This can't be undone.")
+                .setNegativeButton("Cancel", null)
+                .setPositiveButton("Delete", (d, w) -> deleteSelectedReports())
+                .show();
+    }
+
+    // Permanently deletes the selected PDFs from Documents/T-LABS-NetAnalysis/AnalysisReport
+    private void deleteSelectedReports() {
+        File folder = new File(new File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOCUMENTS), ROOT_FOLDER), ANALYSIS_REPORT_FOLDER);
+        int deleted = 0, failed = 0;
+        for (Uri uri : new ArrayList<>(adapter.getSelectedUris())) {
+            File file = new File(folder, PdfAdapter.getFileName(uri));
+            if (file.exists() && file.delete()) deleted++;
+            else failed++;
+        }
+        adapter.getSelectedUris().clear();
+        invalidateOptionsMenu();
+        loadPdfsFromFolder(folder);
+        String msg = deleted + (deleted == 1 ? " report deleted" : " reports deleted") + (failed > 0 ? ", " + failed + " could not be deleted" : "");
+        ResponseDataUtils.showSnackbar(null, this, msg);
     }
 
     private void showListHeader() {
