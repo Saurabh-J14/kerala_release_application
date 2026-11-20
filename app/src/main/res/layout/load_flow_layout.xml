@@ -1,9 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/bottomSheetLayout"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
+    android:layout_height="wrap_content"
     android:background="@color/white">
 
     <LinearLayout
@@ -67,7 +68,7 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
+            android:layout_marginTop="6dp"
             android:letterSpacing="0.06"
             android:text="CONFIGURATION"
             android:textColor="#64748B"
@@ -87,11 +88,11 @@
             android:id="@+id/tab_layout"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
+            android:layout_marginTop="4dp"
             android:background="@color/white"
             app:tabIndicatorColor="@color/blue"
             app:tabIndicatorFullWidth="true"
-            app:tabIndicatorHeight="3dp"
+            app:tabIndicatorHeight="2dp"
             app:tabMode="fixed"
             app:tabRippleColor="#1A183883"
             app:tabSelectedTextColor="@color/blue"
@@ -106,10 +107,8 @@
         <androidx.viewpager2.widget.ViewPager2
             android:id="@+id/view_pager"
             android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_weight="3"
-            android:background="@color/white"
-            android:minHeight="300dp" />
+            android:layout_height="300dp"
+            android:background="@color/white" />
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -121,12 +120,13 @@
                 android:id="@+id/saveBtn"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:visibility="gone" />
+                android:visibility="gone"
+                tools:ignore="Suspicious0dp" />
 
             <TextView
                 android:id="@+id/cancelBtn"
                 android:layout_width="0dp"
-                android:layout_height="46dp"
+                android:layout_height="36dp"
                 android:layout_weight="1"
                 android:background="@drawable/bg_btn_outline_blue"
                 android:gravity="center"
@@ -139,7 +139,7 @@
             <TextView
                 android:id="@+id/runBtn"
                 android:layout_width="0dp"
-                android:layout_height="46dp"
+                android:layout_height="36dp"
                 android:layout_marginStart="12dp"
                 android:layout_weight="1"
                 android:background="@drawable/bg_btn_filled_blue"

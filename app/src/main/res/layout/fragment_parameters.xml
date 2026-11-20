@@ -80,7 +80,7 @@
                         android:textSize="13sp" />
 
                     <EditText
-                        android:minHeight="42dp"
+                        android:minHeight="32dp"
                         android:textColor="@color/black"
                         android:id="@+id/tole_rance_edt"
                         android:layout_weight="1.50"
@@ -116,7 +116,7 @@
                         android:textSize="13sp" />
 
                     <EditText
-                        android:minHeight="42dp"
+                        android:minHeight="32dp"
                         android:textColor="@color/black"
                         android:id="@+id/itrations_edt"
                         android:layout_weight="1.50"
@@ -172,7 +172,7 @@
                         android:textSize="13sp" />
 
                     <EditText
-                        android:minHeight="42dp"
+                        android:minHeight="32dp"
                         android:textColor="@color/black"
                         android:layout_weight="1.50"
                         android:layout_width="match_parent"
@@ -208,7 +208,7 @@
                         android:textSize="13sp" />
 
                     <EditText
-                        android:minHeight="42dp"
+                        android:minHeight="32dp"
                         android:textColor="@color/black"
                         android:id="@+id/time_edt"
                         android:layout_weight="1.50"
@@ -253,7 +253,8 @@
                     android:layout_height="wrap_content"
                     android:gravity="center_vertical"
                     android:spinnerMode="dropdown"
-                    style="@style/analysis_spinner_style"
+                    style="@style/analysis_spinner_style"
+
                     android:prompt="@string/defaults" />
 
                 <LinearLayout

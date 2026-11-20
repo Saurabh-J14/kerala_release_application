@@ -114,20 +114,23 @@ public class DropDownActivity extends AppCompatActivity {
                 binding.loadNetworkBtn.setVisibility(View.VISIBLE);
                 return true;
             }
-            // SXST, Work and Connection open their own screen; come back to the dashboard from them
             if (dashboard != null) getSupportFragmentManager().beginTransaction().show(dashboard).commit();
             binding.loadNetworkBtn.setVisibility(View.GONE);
             binding.bottomNav.getMenu().findItem(R.id.nav_home).setChecked(true);
-            if (id == R.id.nav_sxst) {
-                startActivity(new Intent(this, SXSTListActivity.class));
-            } else if (id == R.id.nav_work) {
-                startActivity(new Intent(this, WorkMeasurementActivity.class));
-            } else if (id == R.id.nav_survey) {
-                Intent intent = new Intent(this, NewConnection.class);
-                intent.putExtra("Type", "NSC");
-                prefManager.setEditMode("NSC");
-                startActivity(intent);
+            if (id == R.id.nav_profile) {
+                startActivity(new Intent(this, Profile.class));
             }
+            // Backup: previous SXST / Work / Connection tabs (uncomment with the items in bottom_nav_menu.xml)
+            /* if (id == R.id.nav_sxst) {
+                 startActivity(new Intent(this, SXSTListActivity.class));
+             } else if (id == R.id.nav_work) {
+                 startActivity(new Intent(this, WorkMeasurementActivity.class));
+             } else if (id == R.id.nav_survey) {
+                 Intent intent = new Intent(this, NewConnection.class);
+                 intent.putExtra("Type", "NSC");
+                 prefManager.setEditMode("NSC");
+                 startActivity(intent);
+             }*/
             return false;
         });
 
@@ -948,6 +951,11 @@ public class DropDownActivity extends AppCompatActivity {
 
             binding.loadNetworkBtn.setVisibility(View.GONE);
             binding.bottomNav.getMenu().findItem(R.id.nav_home).setChecked(true);
+            return;
+        }
+
+        if (!isTaskRoot()) {
+            finish();
             return;
         }
 

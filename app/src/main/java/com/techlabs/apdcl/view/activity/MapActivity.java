@@ -362,9 +362,12 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
     private List<String> shortCircuitList = new ArrayList<>();
     private ArrayList<String> selectedFeeder = new ArrayList<>();
     private boolean isBounding = false;
+    private BoundingBox feederBoundingBox;
     private boolean isTopology = false;
     private String currentSxstId;
     private String applicationId;
+    // Set only when the file is loaded from WorkMeasurementActivity
+    private String workMeasurementWorkId;
     private String sxstFileName;
     private String selectedNodeID;
     private final List<GeoPoint> newSectionGeoPointList = new ArrayList<>();
@@ -379,6 +382,10 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
     private boolean isEnabled = false;
     private AlertDialog feasibilityDialog;
     private boolean isFeasibilityDialogRequested = false;
+    // Last After LoadFlow feasibility dialog, re-opened from feasibilityBtn
+    private AlertDialog lastFeasibilityResultDialog;
+    // task_id of the last After LoadFlow, used by loadFlowEditReportBtn
+    private String loadFlowEditTaskId;
     private SelectedFeedersAdapter rvAdapter;
     private int feederNavigationCount = 0;
     private final Map<String, Polyline> secNodeSectionId = new HashMap<>();
@@ -1093,6 +1100,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
 
         binding.locateNetwork.setOnClickListener(view -> {
             showButtonTooltip(view, "Locate Network");
+            /* Backup: animated zoom could stop at setZoom(7.0) on slower phones
             if (CableKml != null) {
                 BoundingBox boundingBox = CableKml.mKmlRoot.getBoundingBox();
                 binding.map.zoomToBoundingBox(boundingBox, true);
@@ -1108,6 +1116,13 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                 binding.map.getController().setZoom(7.0);
                 binding.map.getController().setCenter(boundingBox.getCenter());
                 binding.map.zoomToBoundingBox(boundingBox.increaseByScale(1.3f), true);
+                binding.map.invalidate();
+            } else */
+            if (CableKml != null || overheadKml != null) {
+                // Same box as the load zoom (fitted to the drawn lines)
+                BoundingBox feederBox = feederBoundingBox != null ? feederBoundingBox
+                        : (CableKml != null ? CableKml : overheadKml).mKmlRoot.getBoundingBox().increaseByScale(1.3f);
+                binding.map.zoomToBoundingBox(feederBox, false);
                 binding.map.invalidate();
             } else {
                 binding.map.getController().animateTo(sourcePoint, 25.0, 0L);
@@ -1329,8 +1344,36 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
             popupMenu.show();
         });
 
+        // Reports of the last After LoadFlow
+        binding.loadFlowEditReportBtn.setOnClickListener(v -> {
+            showButtonTooltip(v, "LoadFlow Report");
+            if (TextUtils.isEmpty(loadFlowEditTaskId)) return;
+            Intent reportIntent = new Intent(this, Reports.class);
+            // Same networks as LoadFlowEdt: SXST and NSC_SXST (Samagra) use NetworkList, the intent has no NetworkId there
+            boolean sxstNetwork = prefManager.getEditMode().equalsIgnoreCase("SXST") || prefManager.getEditMode().equalsIgnoreCase("NSC_SXST");
+            ArrayList<String> networkList = sxstNetwork ? new ArrayList<>(ResponseDataUtils.NetworkList) : intent.getStringArrayListExtra("NetworkId");
+            if (networkList == null) networkList = new ArrayList<>();
+            reportIntent.putStringArrayListExtra("NetworkId", networkList);
+            reportIntent.putExtra("Type", "loadflowedit");
+            reportIntent.putExtra("isSxstMode", sxstNetwork);
+            reportIntent.putExtra("State", "After");
+            reportIntent.putExtra("task_id", loadFlowEditTaskId);
+            reportIntent.putExtra("workid", workMeasurementWorkId);
+            reportIntent.putExtra("filename", prefManager.getFileName());
+            startActivityForResult(reportIntent, REQUEST_CODE_CHILD_ACTIVITY);
+        });
+
         binding.feasibilityBtn.setOnClickListener(v -> {
             showButtonTooltip(v, "Feasibility");
+            if (lastFeasibilityResultDialog != null) {
+                if (lastFeasibilityResultDialog.isShowing()) {
+                    lastFeasibilityResultDialog.dismiss();
+                } else {
+                    lastFeasibilityResultDialog.show();
+                    binding.feasibilityBtn.setColorFilter(getColor(R.color.green));
+                }
+                return;
+            }
             if (isFeasibilityDialogRequested || (feasibilityDialog != null && feasibilityDialog.isShowing())) {
                 isFeasibilityDialogRequested = false;
                 if (feasibilityDialog != null && feasibilityDialog.isShowing()) {
@@ -1405,7 +1448,6 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                 Args.setNSCIsSpotloadValidate(false);
                 Args.setNSCIsTransformerValidate(false);
                 clearVertexNode();
-                // stopStudySession();
 
             } else {
                 if (isExpanded[0]) {
@@ -1560,6 +1602,10 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
             }
             if (!TextUtils.isEmpty(intent.getStringExtra("WorkId")) && !TextUtils.isEmpty(intent.getStringExtra("FileName"))) {
                 applicationId = intent.getStringExtra("WorkId");
+                if (intent.getBooleanExtra("FromWorkMeasurement", false)) {
+                    workMeasurementWorkId = intent.getStringExtra("WorkId");
+                    binding.analysisToolsBtn.setVisibility(GONE);
+                }
                 sxstFileName = intent.getStringExtra("FileName");
                 feederId = intent.getStringExtra("feeder_id");
                 dtrId = intent.getStringExtra("dtr_id");
@@ -3227,6 +3273,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                                             }
 
                                             if (nodeOverLay.getItems().contains(NodeId.get(findDeviceModel.getOutput().get(i).getToNodeId()))) {
+
                                                 nodeOverLay.getItems().remove(NodeId.get(findDeviceModel.getOutput().get(i).getToNodeId()));
                                                 binding.map.invalidate();
                                             }
@@ -4852,6 +4899,13 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
         }
 
         jsonObject.addProperty("user_id", userName);
+        if (!TextUtils.isEmpty(workMeasurementWorkId)) {
+            try {
+                String ssoEmployeeCode = new JSONObject(prefManager.getKsebAccessTokenClaims()).optString("preferred_username", "");
+                if (!ssoEmployeeCode.isEmpty()) jsonObject.addProperty("user_id", ssoEmployeeCode);
+            } catch (Exception ignored) {
+            }
+        }
         jsonObject.addProperty("State", state);
         if (prefManager.getEditMode().equalsIgnoreCase("NSC_SXST") || prefManager.getEditMode().equalsIgnoreCase("SXST")) {
             jsonObject.addProperty("Loadflowtype", "SXST");
@@ -4871,7 +4925,9 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                     try {
                         progressBarLayout.setVisibility(GONE);
                         LoadFlowEditModel loadFlowEditModel = response.body();
-                        pullFeasibilityData(loadFlowEditModel.getData().getTaskId() + "/", state);
+                        // pullFeasibilityData(loadFlowEditModel.getData().getTaskId() + "/", state);
+                        // "status/{userId}/" already ends with "/"; an extra "/" in the path value is sent as %2F
+                        pullFeasibilityData(loadFlowEditModel.getData().getTaskId(), state);
                     } catch (Exception e) {
                         Log.e("Exception", String.valueOf(e.getLocalizedMessage()));
                     }
@@ -4933,10 +4989,42 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                     LoadFlowFesibilityModel.Result result = flowFeasibilityModel.getResult();
                     LoadFlowFesibilityModel.Result.Data data = result != null ? result.getData() : null;
 
+                    if (data != null) {
+                        try {
+                            JsonObject dataJson = new Gson().toJsonTree(data).getAsJsonObject();
+                            dataJson.remove("Message"); // different shape in LoadFlowModel, not needed for colouring
+                            JsonObject loadFlowModelJson = new JsonObject();
+                            loadFlowModelJson.add("output", dataJson);
+                            LoadFlowModel loadFlowModel = new Gson().fromJson(loadFlowModelJson, LoadFlowModel.class);
+                            if (loadFlowModel != null && loadFlowModel.getOutput() != null) {
+                                runOnUiThread(() -> {
+                                    if (isFinishing() || isDestroyed()) return;
+                                    if (cablePolylines != null) {
+                                        for (int j = 0; j < cablePolylines.size(); j++) cablePolylines.get(j).getPaint().setColor(Color.BLACK);
+                                    }
+                                    if (overheadPolylines != null) {
+                                        for (int j = 0; j < overheadPolylines.size(); j++) overheadPolylines.get(j).getPaint().setColor(Color.BLACK);
+                                    }
+                                    if (unBalancedPolylines != null) {
+                                        for (int j = 0; j < unBalancedPolylines.size(); j++) unBalancedPolylines.get(j).getPaint().setColor(Color.BLACK);
+                                    }
+                                    new LoadFlowAnalysis(loadFlowModel).execute();
+                                });
+                            }
+                        } catch (Exception e) {
+                            Log.e("FeasibilityColour", String.valueOf(e.getLocalizedMessage()));
+                        }
+                    }
+
                     if ("Before".equalsIgnoreCase(state)) {
                         Args.setLoadFlowBeforeValidate(true);
                         JsonObject statusObject = new JsonObject();
-                        statusObject.addProperty("application_id", prefManager.getApplicationID());
+
+                        if (!TextUtils.isEmpty(workMeasurementWorkId)) {
+                            statusObject.addProperty("work_id", workMeasurementWorkId);
+                        } else {
+                            statusObject.addProperty("application_id", prefManager.getApplicationID());
+                        }
                         statusObject.addProperty("filename", prefManager.getFileName());
                         statusObject.addProperty("status", true);
                         apiService.loadFlowStatus(statusObject).enqueue(new Callback<UpdateScenarioLoadflowStatusModel>() {
@@ -4982,6 +5070,22 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                             final AlertDialog dialog = builder.create();
                             feasibilityDialog = dialog;
                             feasibilityBinding.closeBtn.setOnClickListener(v -> dialog.dismiss());
+
+                            // Keep the result so the user can re-open it after dismissing
+                            lastFeasibilityResultDialog = dialog;
+                            // binding.feasibilityResultBtn.setVisibility(VISIBLE);
+                            binding.feasibilityBtn.setVisibility(VISIBLE);
+                            binding.feasibilityBtn.setColorFilter(getColor(R.color.green));
+                            // After LoadFlow reports
+                            loadFlowEditTaskId = taskId;
+                            binding.loadFlowEditReportBtn.setVisibility(VISIBLE);
+                            binding.loadFlowEditReportBtn.setColorFilter(getColor(R.color.white)); // white icon on the green highlight
+
+                            // WorkMeasurement: no Finalize / Augmentation
+                            if (!TextUtils.isEmpty(workMeasurementWorkId)) {
+                                feasibilityBinding.augmentationQuestionTv.setVisibility(GONE);
+                                feasibilityBinding.augmentationBtnRow.setVisibility(GONE);
+                            }
 
                             feasibilityBinding.augmentationYesBtn.setOnClickListener(v -> {
                                 dialog.dismiss();
@@ -5235,6 +5339,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
         SourceOverLay = null;
         sourcePoint = null;
         isBounding = false;
+        feederBoundingBox = null;
         isTopology = false;
     }
 
@@ -5691,7 +5796,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                                 Config.loadFlowTaskId = taskId;
                                 boolean taskFinished = false;
                                 int attempts = 0;
-                                int maxAttempts = 120; // 4 minutes
+                                int maxAttempts = 45; // 1.5 minutes (polled every 2 s)
 
                                 while (attempts < maxAttempts && !taskFinished) {
                                     try {
@@ -5812,6 +5917,16 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                                                     });
                                                 }
                                             }
+                                        } else if (statusResponse.code() >= 400) {
+                                            taskFinished = true;
+                                            final int code = statusResponse.code();
+                                            runOnUiThread(() -> {
+                                                Config.isLoadFlow = false;
+                                                binding.reportBtn.setVisibility(GONE);
+                                                progressBarLayout.setVisibility(GONE);
+                                                Snackbar.make(binding.getRoot(), "Load flow status failed (" + code + "). Please try again.", Snackbar.LENGTH_LONG)
+                                                        .setAction("Retry", v -> LoadFlowAnalysis(jsonObject)).setDuration(10000).show();
+                                            });
                                         }
                                     } catch (Exception e) {
                                         Log.e("LoadFlowPolling", "Error polling status", e);
@@ -5823,7 +5938,8 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                                         Config.isLoadFlow = false;
                                         binding.reportBtn.setVisibility(GONE);
                                         progressBarLayout.setVisibility(GONE);
-                                        Snackbar.make(binding.getRoot(), "Load flow analysis timed out.", Snackbar.LENGTH_LONG).show();
+                                        Snackbar.make(binding.getRoot(), "Load flow analysis timed out.", Snackbar.LENGTH_LONG)
+                                                .setAction("Retry", v -> LoadFlowAnalysis(jsonObject)).setDuration(10000).show();
                                     });
                                 }
                             } else {
@@ -5902,7 +6018,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                                 Config.shortCircuitTaskId = taskId;
                                 boolean taskFinished = false;
                                 int attempts = 0;
-                                int maxAttempts = 120; // 4 minutes
+                                int maxAttempts = 45; // 1.5 minutes (polled every 2 s)
 
                                 while (attempts < maxAttempts && !taskFinished) {
                                     try {
@@ -6050,6 +6166,17 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                                                     });
                                                 }
                                             }
+                                        } else if (statusResponse.code() >= 400) {
+                                            // Status call failed (e.g. 400): stop polling and close the progress
+                                            taskFinished = true;
+                                            final int code = statusResponse.code();
+                                            runOnUiThread(() -> {
+                                                Config.isShortCircuit = false;
+                                                binding.reportBtn.setVisibility(GONE);
+                                                progressBarLayout.setVisibility(GONE);
+                                                Snackbar.make(binding.getRoot(), "Short circuit status failed (" + code + "). Please try again.", Snackbar.LENGTH_LONG)
+                                                        .setAction("Retry", v -> ShortCircuitAnalysis(jsonObject)).setDuration(10000).show();
+                                            });
                                         }
                                     } catch (Exception e) {
                                         Log.e("ShortCircuitPolling", "Error polling status", e);
@@ -6061,7 +6188,8 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                                         Config.isShortCircuit = false;
                                         binding.reportBtn.setVisibility(GONE);
                                         progressBarLayout.setVisibility(GONE);
-                                        Snackbar.make(binding.getRoot(), "Short circuit analysis timed out.", Snackbar.LENGTH_LONG).show();
+                                        Snackbar.make(binding.getRoot(), "Short circuit analysis timed out.", Snackbar.LENGTH_LONG)
+                                                .setAction("Retry", v -> ShortCircuitAnalysis(jsonObject)).setDuration(10000).show();
                                     });
                                 }
                             } else {
@@ -6300,6 +6428,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                 sxstSectionDialog.show();
             } else if ("Create".equalsIgnoreCase(Mode) || "LoadEdit".equalsIgnoreCase(Mode)) {
                 sectionDialog = new SectionDeviceDialog(MapActivity.this, newSectionGeoPointList, networkId, selectedNodeID, prefManager.getApplicationID(), nodeIdX, nodeIdY, voltage, Mode);
+                sectionDialog.setWorkId(workMeasurementWorkId);
                 sectionDialog.setCancelable(false);
                 sectionDialog.show();
             }
@@ -10452,6 +10581,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                     locateNearstPole(locationX, locationY);
                 }else {
                     if (!isBounding) {
+                        /* Backup: animated zoom was interrupted on slower phones and left the map at setZoom(7.0)
                         if (CableKml != null) {
                             BoundingBox boundingBox = CableKml.mKmlRoot.getBoundingBox();
                             mMapView.zoomToBoundingBox(boundingBox, true);
@@ -10470,6 +10600,53 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                             mMapView.zoomToBoundingBox(boundingBox.increaseByScale(1.3f), true);
                             isBounding = true;
                             mMapView.invalidate();
+                        } else */
+                        if (CableKml != null || overheadKml != null) {
+                            // Fit the lines drawn on the map (the KML box can include items that are not drawn); KML box only as fallback
+                            double north = -90, south = 90, east = -180, west = 180;
+                            List<Polyline> drawnLines = new ArrayList<>(cablePolylines);
+                            drawnLines.addAll(overheadPolylines);
+                            drawnLines.addAll(unBalancedPolylines);
+                            List<Double> centreLats = new ArrayList<>();
+                            List<Double> centreLons = new ArrayList<>();
+                            for (Polyline line : drawnLines) {
+                                BoundingBox b = line.getBounds();
+                                if (b == null) continue;
+                                centreLats.add(b.getCenterLatitude());
+                                centreLons.add(b.getCenterLongitude());
+                            }
+                            java.util.Collections.sort(centreLats);
+                            java.util.Collections.sort(centreLons);
+                            double midLat = centreLats.isEmpty() ? 0 : centreLats.get(centreLats.size() / 2);
+                            double midLon = centreLons.isEmpty() ? 0 : centreLons.get(centreLons.size() / 2);
+                            List<Double> distances = new ArrayList<>();
+                            for (Polyline line : drawnLines) {
+                                BoundingBox b = line.getBounds();
+                                if (b == null) continue;
+                                distances.add(Math.hypot(b.getCenterLatitude() - midLat, b.getCenterLongitude() - midLon));
+                            }
+                            java.util.Collections.sort(distances);
+                            double limit = Math.max(0.02, 4 * (distances.isEmpty() ? 0 : distances.get(distances.size() / 2)));
+                            for (Polyline line : drawnLines) {
+                                BoundingBox b = line.getBounds();
+                                if (b == null) continue;
+                                // if (Math.abs(b.getCenterLatitude() - midLat) > 0.45 || Math.abs(b.getCenterLongitude() - midLon) > 0.45) continue;
+                                if (Math.hypot(b.getCenterLatitude() - midLat, b.getCenterLongitude() - midLon) > limit) continue;
+                                north = Math.max(north, b.getLatNorth());
+                                south = Math.min(south, b.getLatSouth());
+                                east = Math.max(east, b.getLonEast());
+                                west = Math.min(west, b.getLonWest());
+                            }
+                            feederBoundingBox = north >= south
+                                    ? new BoundingBox(north, east, south, west).increaseByScale(1.3f)
+                                    : (CableKml != null ? CableKml : overheadKml).mKmlRoot.getBoundingBox().increaseByScale(1.3f);
+                            // Zoom once the map has laid out, without animation
+                            final BoundingBox feederBox = feederBoundingBox;
+                            mMapView.post(() -> {
+                                mMapView.zoomToBoundingBox(feederBox, false);
+                                mMapView.invalidate();
+                            });
+                            isBounding = true;
                         } else if (sourcePoint != null) {
                             final GeoPoint zoomTarget = sourcePoint;
                             mMapView.post(() -> {
@@ -13393,6 +13570,9 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                 root.addProperty("filename", prefManager.getFileName());
                 root.addProperty("user_id", prefManager.getUserType());
                 root.addProperty("finalize_status", "Pending");
+                if (!TextUtils.isEmpty(workMeasurementWorkId)) {
+                    root.addProperty("workid", workMeasurementWorkId);
+                }
             }
             root.add("Data", dataArray);
 
@@ -16691,7 +16871,8 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                             ReSetColor();
                         }
 
-                        if (isEdit && marker1.isDraggable()) {
+                        // Samagra opens the SXST as LoadEdit, where the SXST edit toggle (isEdit) is hidden
+                        if ((isEdit || "LoadEdit".equalsIgnoreCase(Mode)) && marker1.isDraggable()) {
                             TextView busBubbleTv = new TextView(mapView1.getContext());
                             busBubbleTv.setText("Convert to Bus");
                             busBubbleTv.setTextColor(Color.WHITE);
@@ -17782,7 +17963,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                         return;
                     }
                     if (createSXSTModel.getMessage().equalsIgnoreCase("Export task started.") && createSXSTModel.getData() != null) {
-                        getPullingData(createSXSTModel.getData().getTaskId() + "/");
+                        getPullingData(createSXSTModel.getData().getTaskId());
                     } else {
                         MessageExtractor.ExtractedInfo info = MessageExtractor.extractFileAndWorkId(createSXSTModel.getMessage());
                         if (info != null) {

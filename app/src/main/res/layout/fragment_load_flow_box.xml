@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Load Flow Box: floating card over the map (elevation above the map buttons). Same ids as before. -->
 <androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
@@ -8,656 +9,242 @@
     android:background="@android:color/transparent"
     tools:context=".view.fragment.LoadFlowBox">
 
-    <androidx.core.widget.NestedScrollView
+    <com.google.android.material.card.MaterialCardView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="#F0F0F0">
+        android:layout_marginHorizontal="8dp"
+        android:layout_marginBottom="8dp"
+        app:cardBackgroundColor="@color/white"
+        app:cardCornerRadius="16dp"
+        app:cardElevation="12dp"
+        app:strokeColor="#E3E8F0"
+        app:strokeWidth="1dp">
 
-        <LinearLayout
-            android:id="@+id/bottom_sheet"
+        <androidx.core.widget.NestedScrollView
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:padding="2dp">
-
-            <RelativeLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:paddingBottom="2dp">
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_centerVertical="true"
-                    android:paddingStart="4dp"
-                    android:text="Load Flow Box"
-                    android:textColor="#333333"
-                    android:textSize="12sp" />
-
-                <ImageView
-                    android:id="@+id/imgClose"
-                    android:layout_width="28dp"
-                    android:layout_height="28dp"
-                    android:layout_alignParentEnd="true"
-                    android:background="#C94C4C"
-                    android:padding="6dp"
-                    android:src="@android:drawable/ic_menu_close_clear_cancel"
-                    app:tint="@color/white" />
-            </RelativeLayout>
-
-            <View
-                android:layout_width="match_parent"
-                android:layout_height="1dp"
-                android:background="#cdcdcd" />
+            android:layout_height="wrap_content">
 
             <LinearLayout
+                android:id="@+id/bottom_sheet"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:gravity="center_vertical"
-                android:orientation="horizontal"
-                android:paddingVertical="4dp">
+                android:orientation="vertical"
+                android:padding="14dp">
 
-                <TextView
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1.30"
-                    android:paddingStart="8dp"
-                    android:text="@string/device_number"
-                    android:textColor="@color/black"
-                    android:textSize="12sp"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:id="@+id/deviceNumber"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="0.7"
-                    android:textColor="@color/black"
-                    android:textSize="12sp" />
-
-                <ImageView
-                    android:layout_width="24dp"
-                    android:layout_height="24dp"
-                    android:src="@android:drawable/ic_lock_idle_lock"
-                    app:tint="#D2A644" />
-            </LinearLayout>
-
-            <View
-                android:layout_width="match_parent"
-                android:layout_height="1dp"
-                android:background="#cdcdcd" />
-
-            <LinearLayout
-                android:id="@+id/eqipLayout"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:paddingVertical="4dp"
-                android:weightSum="2.0">
-
-                <TextView
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1.30"
-                    android:paddingStart="8dp"
-                    android:text="@string/equipment_id"
-                    android:textColor="@color/black"
-                    android:textSize="12sp"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:id="@+id/equipId"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="0.7"
-                    android:textColor="@color/black"
-                    android:textSize="12sp" />
-            </LinearLayout>
-
-            <com.facebook.shimmer.ShimmerFrameLayout
-                android:id="@+id/shimmer_view"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:visibility="gone"
-                app:shimmer_auto_start="true"
-                app:shimmer_direction="left_to_right"
-                app:shimmer_duration="1000">
-
-                <include layout="@layout/lf_box" />
-            </com.facebook.shimmer.ShimmerFrameLayout>
-
-            <HorizontalScrollView
-                android:id="@+id/dataView"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:fillViewport="true"
-                android:scrollbars="horizontal">
-
-                <TableLayout
-                    android:id="@+id/data_table"
+                <!-- Header: caption + device number, lock, close -->
+                <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:background="#CCCCCC"
-                    android:stretchColumns="*">
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
 
-                    <TableRow>
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="match_parent"
-                            android:layout_margin="0.5dp"
-                            android:background="#F0F0F0"
-                            android:padding="6dp" />
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
 
                         <TextView
                             android:layout_width="wrap_content"
-                            android:layout_height="match_parent"
-                            android:layout_margin="0.5dp"
-                            android:background="#F0F0F0"
-                            android:gravity="center"
-                            android:padding="6dp"
-                            android:text="@string/v_base"
-                            android:textColor="#333"
+                            android:layout_height="wrap_content"
+                            android:letterSpacing="0.06"
+                            android:text="LOAD FLOW BOX"
+                            android:textColor="#6B7687"
                             android:textSize="11sp"
                             android:textStyle="bold" />
 
                         <TextView
+                            android:id="@+id/deviceNumber"
                             android:layout_width="wrap_content"
-                            android:layout_height="match_parent"
-                            android:layout_margin="0.5dp"
-                            android:background="#F0F0F0"
-                            android:gravity="center"
-                            android:padding="6dp"
-                            android:text="@string/kvll"
-                            android:textColor="#333"
-                            android:textSize="11sp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:ellipsize="end"
+                            android:maxLines="2"
+                            android:textColor="@color/blue"
+                            android:textSize="16sp"
                             android:textStyle="bold" />
+                    </LinearLayout>
 
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="match_parent"
-                            android:layout_margin="0.5dp"
-                            android:background="#F0F0F0"
-                            android:gravity="center"
-                            android:padding="6dp"
-                            android:text="@string/kvln"
-                            android:textColor="#333"
-                            android:textSize="11sp"
-                            android:textStyle="bold" />
+                    <ImageView
+                        android:layout_width="22dp"
+                        android:layout_height="22dp"
+                        android:layout_marginHorizontal="8dp"
+                        android:contentDescription="Locked"
+                        android:src="@android:drawable/ic_lock_idle_lock"
+                        app:tint="#D2A644" />
 
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="match_parent"
-                            android:layout_margin="0.5dp"
-                            android:background="#F0F0F0"
-                            android:gravity="center"
-                            android:padding="6dp"
-                            android:text="@string/i_a"
-                            android:textColor="#333"
-                            android:textSize="11sp"
-                            android:textStyle="bold" />
+                    <ImageView
+                        android:id="@+id/imgClose"
+                        android:layout_width="32dp"
+                        android:layout_height="32dp"
+                        android:background="@drawable/bg_lf_close"
+                        android:contentDescription="Close"
+                        android:padding="7dp"
+                        android:src="@android:drawable/ic_menu_close_clear_cancel"
+                        app:tint="#C94C4C" />
+                </LinearLayout>
 
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="match_parent"
-                            android:layout_margin="0.5dp"
-                            android:background="#F0F0F0"
-                            android:gravity="center"
-                            android:padding="6dp"
-                            android:text="@string/kva"
-                            android:textColor="#333"
-                            android:textSize="11sp"
-                            android:textStyle="bold" />
+                <!-- Equipment -->
+                <LinearLayout
+                    android:id="@+id/eqipLayout"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:background="@drawable/bg_lf_chip"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingHorizontal="12dp"
+                    android:paddingVertical="8dp">
 
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="match_parent"
-                            android:layout_margin="0.5dp"
-                            android:background="#F0F0F0"
-                            android:gravity="center"
-                            android:padding="6dp"
-                            android:text="@string/kw"
-                            android:textColor="#333"
-                            android:textSize="11sp"
-                            android:textStyle="bold" />
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Equipment"
+                        android:textColor="#6B7687"
+                        android:textSize="12sp" />
 
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="match_parent"
-                            android:layout_margin="0.5dp"
-                            android:background="#F0F0F0"
-                            android:gravity="center"
-                            android:padding="6dp"
-                            android:text="@string/kvar"
-                            android:textColor="#333"
-                            android:textSize="11sp"
-                            android:textStyle="bold" />
-                    </TableRow>
+                    <TextView
+                        android:id="@+id/equipId"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="12dp"
+                        android:layout_weight="1"
+                        android:ellipsize="end"
+                        android:gravity="end"
+                        android:maxLines="1"
+                        android:textColor="#1B2A44"
+                        android:textSize="13sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
 
-                    <TableRow>
+                <com.facebook.shimmer.ShimmerFrameLayout
+                    android:id="@+id/shimmer_view"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:visibility="gone"
+                    app:shimmer_auto_start="true"
+                    app:shimmer_direction="left_to_right"
+                    app:shimmer_duration="1000">
 
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="match_parent"
-                            android:layout_margin="0.5dp"
-                            android:background="#F5F5F5"
-                            android:gravity="center"
-                            android:padding="8dp"
-                            android:text="@string/a"
-                            android:textColor="#333"
-                            android:textSize="12sp"
-                            android:textStyle="bold" />
+                    <include layout="@layout/lf_box" />
+                </com.facebook.shimmer.ShimmerFrameLayout>
 
-                        <TextView
-                            android:id="@+id/vBaseA"
-                            android:layout_width="wrap_content"
-                            android:layout_height="match_parent"
-                            android:layout_margin="0.5dp"
-                            android:background="@color/white"
-                            android:gravity="center"
-                            android:maxLines="1"
-                            android:padding="8dp"
-                            android:text="@string/_0_0"
-                            android:textColor="#333"
-                            android:textSize="12sp" />
+                <!-- Phase table -->
+                <HorizontalScrollView
+                    android:id="@+id/dataView"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:fillViewport="true"
+                    android:scrollbars="none">
 
-                        <TextView
-                            android:id="@+id/kvLiA"
-                            android:layout_width="wrap_content"
-                            android:layout_height="match_parent"
-                            android:layout_margin="0.5dp"
-                            android:background="@color/white"
-                            android:gravity="center"
-                            android:maxLines="1"
-                            android:padding="8dp"
-                            android:text="@string/_0_0"
-                            android:textColor="#333"
-                            android:textSize="12sp" />
+                    <TableLayout
+                        android:id="@+id/data_table"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:background="#DCE2EC"
+                        android:padding="0.5dp"
+                        android:stretchColumns="*">
 
-                        <TextView
-                            android:id="@+id/kvLnA"
-                            android:layout_width="wrap_content"
-                            android:layout_height="match_parent"
-                            android:layout_margin="0.5dp"
-                            android:background="@color/white"
-                            android:gravity="center"
-                            android:maxLines="1"
-                            android:padding="8dp"
-                            android:text="@string/_0_0"
-                            android:textColor="#333"
-                            android:textSize="12sp" />
+                        <TableRow>
 
-                        <TextView
-                            android:id="@+id/iA"
-                            android:layout_width="wrap_content"
-                            android:layout_height="match_parent"
-                            android:layout_margin="0.5dp"
-                            android:background="@color/white"
-                            android:gravity="center"
-                            android:maxLines="1"
-                            android:padding="8dp"
-                            android:text="@string/_0_0"
-                            android:textColor="#333"
-                            android:textSize="12sp" />
+                            <TextView style="@style/LfBoxHeadCell" android:text="Phase" />
 
-                        <TextView
-                            android:id="@+id/kvaA"
-                            android:layout_width="wrap_content"
-                            android:layout_height="match_parent"
-                            android:layout_margin="0.5dp"
-                            android:background="@color/white"
-                            android:gravity="center"
-                            android:maxLines="1"
-                            android:padding="8dp"
-                            android:text="@string/_0_0"
-                            android:textColor="#333"
-                            android:textSize="12sp" />
+                            <TextView style="@style/LfBoxHeadCell" android:text="V base" />
 
-                        <TextView
-                            android:id="@+id/kwA"
-                            android:layout_width="wrap_content"
-                            android:layout_height="match_parent"
-                            android:layout_margin="0.5dp"
-                            android:background="@color/white"
-                            android:gravity="center"
-                            android:maxLines="1"
-                            android:padding="8dp"
-                            android:text="@string/_0_0"
-                            android:textColor="#333"
-                            android:textSize="12sp" />
+                            <TextView style="@style/LfBoxHeadCell" android:text="kV LL" />
 
-                        <TextView
-                            android:id="@+id/kvArA"
-                            android:layout_width="wrap_content"
-                            android:layout_height="match_parent"
-                            android:layout_margin="0.5dp"
-                            android:background="@color/white"
-                            android:gravity="center"
-                            android:maxLines="1"
-                            android:padding="8dp"
-                            android:text="@string/_0_0"
-                            android:textColor="#333"
-                            android:textSize="12sp" />
-                    </TableRow>
+                            <TextView style="@style/LfBoxHeadCell" android:text="kV LN" />
 
-                    <TableRow>
+                            <TextView style="@style/LfBoxHeadCell" android:text="I (A)" />
 
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="match_parent"
-                            android:layout_margin="0.5dp"
-                            android:background="#F5F5F5"
-                            android:gravity="center"
-                            android:padding="8dp"
-                            android:text="@string/b"
-                            android:textColor="#333"
-                            android:textSize="12sp"
-                            android:textStyle="bold" />
+                            <TextView style="@style/LfBoxHeadCell" android:text="kVA" />
 
-                        <TextView
-                            android:id="@+id/vBaseB"
-                            android:layout_width="wrap_content"
-                            android:layout_height="match_parent"
-                            android:layout_margin="0.5dp"
-                            android:background="@color/white"
-                            android:gravity="center"
-                            android:maxLines="1"
-                            android:padding="8dp"
-                            android:text="@string/_0_0"
-                            android:textColor="#333"
-                            android:textSize="12sp" />
+                            <TextView style="@style/LfBoxHeadCell" android:text="kW" />
 
-                        <TextView
-                            android:id="@+id/kvLiB"
-                            android:layout_width="wrap_content"
-                            android:layout_height="match_parent"
-                            android:layout_margin="0.5dp"
-                            android:background="@color/white"
-                            android:gravity="center"
-                            android:maxLines="1"
-                            android:padding="8dp"
-                            android:text="@string/_0_0"
-                            android:textColor="#333"
-                            android:textSize="12sp" />
+                            <TextView style="@style/LfBoxHeadCell" android:text="kVAR" />
+                        </TableRow>
 
-                        <TextView
-                            android:id="@+id/kvLnB"
-                            android:layout_width="wrap_content"
-                            android:layout_height="match_parent"
-                            android:layout_margin="0.5dp"
-                            android:background="@color/white"
-                            android:gravity="center"
-                            android:maxLines="1"
-                            android:padding="8dp"
-                            android:text="@string/_0_0"
-                            android:textColor="#333"
-                            android:textSize="12sp" />
+                        <TableRow>
 
-                        <TextView
-                            android:id="@+id/iB"
-                            android:layout_width="wrap_content"
-                            android:layout_height="match_parent"
-                            android:layout_margin="0.5dp"
-                            android:background="@color/white"
-                            android:gravity="center"
-                            android:maxLines="1"
-                            android:padding="8dp"
-                            android:text="@string/_0_0"
-                            android:textColor="#333"
-                            android:textSize="12sp" />
+                            <TextView style="@style/LfBoxLabelCell" android:text="@string/a" />
 
-                        <TextView
-                            android:id="@+id/kvaB"
-                            android:layout_width="wrap_content"
-                            android:layout_height="match_parent"
-                            android:layout_margin="0.5dp"
-                            android:background="@color/white"
-                            android:gravity="center"
-                            android:maxLines="1"
-                            android:padding="8dp"
-                            android:text="@string/_0_0"
-                            android:textColor="#333"
-                            android:textSize="12sp" />
+                            <TextView android:id="@+id/vBaseA" style="@style/LfBoxValueCell" android:text="@string/_0_0" />
 
-                        <TextView
-                            android:id="@+id/kwB"
-                            android:layout_width="wrap_content"
-                            android:layout_height="match_parent"
-                            android:layout_margin="0.5dp"
-                            android:background="@color/white"
-                            android:gravity="center"
-                            android:maxLines="1"
-                            android:padding="8dp"
-                            android:text="@string/_0_0"
-                            android:textColor="#333"
-                            android:textSize="12sp" />
+                            <TextView android:id="@+id/kvLiA" style="@style/LfBoxValueCell" android:text="@string/_0_0" />
 
-                        <TextView
-                            android:id="@+id/kvArB"
-                            android:layout_width="wrap_content"
-                            android:layout_height="match_parent"
-                            android:layout_margin="0.5dp"
-                            android:background="@color/white"
-                            android:gravity="center"
-                            android:maxLines="1"
-                            android:padding="8dp"
-                            android:text="@string/_0_0"
-                            android:textColor="#333"
-                            android:textSize="12sp" />
-                    </TableRow>
+                            <TextView android:id="@+id/kvLnA" style="@style/LfBoxValueCell" android:text="@string/_0_0" />
 
-                    <TableRow>
+                            <TextView android:id="@+id/iA" style="@style/LfBoxValueCell" android:text="@string/_0_0" />
 
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="match_parent"
-                            android:layout_margin="0.5dp"
-                            android:background="#F5F5F5"
-                            android:gravity="center"
-                            android:padding="8dp"
-                            android:text="@string/c"
-                            android:textColor="#333"
-                            android:textSize="12sp"
-                            android:textStyle="bold" />
+                            <TextView android:id="@+id/kvaA" style="@style/LfBoxValueCell" android:text="@string/_0_0" />
 
-                        <TextView
-                            android:id="@+id/vBaseC"
-                            android:layout_width="wrap_content"
-                            android:layout_height="match_parent"
-                            android:layout_margin="0.5dp"
-                            android:background="@color/white"
-                            android:gravity="center"
-                            android:maxLines="1"
-                            android:padding="8dp"
-                            android:text="@string/_0_0"
-                            android:textColor="#333"
-                            android:textSize="12sp" />
+                            <TextView android:id="@+id/kwA" style="@style/LfBoxValueCell" android:text="@string/_0_0" />
 
-                        <TextView
-                            android:id="@+id/kvLiC"
-                            android:layout_width="wrap_content"
-                            android:layout_height="match_parent"
-                            android:layout_margin="0.5dp"
-                            android:background="@color/white"
-                            android:gravity="center"
-                            android:maxLines="1"
-                            android:padding="8dp"
-                            android:text="@string/_0_0"
-                            android:textColor="#333"
-                            android:textSize="12sp" />
+                            <TextView android:id="@+id/kvArA" style="@style/LfBoxValueCell" android:text="@string/_0_0" />
+                        </TableRow>
 
-                        <TextView
-                            android:id="@+id/kvLnC"
-                            android:layout_width="wrap_content"
-                            android:layout_height="match_parent"
-                            android:layout_margin="0.5dp"
-                            android:background="@color/white"
-                            android:gravity="center"
-                            android:maxLines="1"
-                            android:padding="8dp"
-                            android:text="@string/_0_0"
-                            android:textColor="#333"
-                            android:textSize="12sp" />
+                        <TableRow>
 
-                        <TextView
-                            android:id="@+id/iC"
-                            android:layout_width="wrap_content"
-                            android:layout_height="match_parent"
-                            android:layout_margin="0.5dp"
-                            android:background="@color/white"
-                            android:gravity="center"
-                            android:maxLines="1"
-                            android:padding="8dp"
-                            android:text="@string/_0_0"
-                            android:textColor="#333"
-                            android:textSize="12sp" />
+                            <TextView style="@style/LfBoxLabelCell" android:text="@string/b" />
 
-                        <TextView
-                            android:id="@+id/kvaC"
-                            android:layout_width="wrap_content"
-                            android:layout_height="match_parent"
-                            android:layout_margin="0.5dp"
-                            android:background="@color/white"
-                            android:gravity="center"
-                            android:maxLines="1"
-                            android:padding="8dp"
-                            android:text="@string/_0_0"
-                            android:textColor="#333"
-                            android:textSize="12sp" />
+                            <TextView android:id="@+id/vBaseB" style="@style/LfBoxValueCell" android:text="@string/_0_0" />
 
-                        <TextView
-                            android:id="@+id/kwC"
-                            android:layout_width="wrap_content"
-                            android:layout_height="match_parent"
-                            android:layout_margin="0.5dp"
-                            android:background="@color/white"
-                            android:gravity="center"
-                            android:maxLines="1"
-                            android:padding="8dp"
-                            android:text="@string/_0_0"
-                            android:textColor="#333"
-                            android:textSize="12sp" />
+                            <TextView android:id="@+id/kvLiB" style="@style/LfBoxValueCell" android:text="@string/_0_0" />
 
-                        <TextView
-                            android:id="@+id/kvArC"
-                            android:layout_width="wrap_content"
-                            android:layout_height="match_parent"
-                            android:layout_margin="0.5dp"
-                            android:background="@color/white"
-                            android:gravity="center"
-                            android:maxLines="1"
-                            android:padding="8dp"
-                            android:text="@string/_0_0"
-                            android:textColor="#333"
-                            android:textSize="12sp" />
-                    </TableRow>
+                            <TextView android:id="@+id/kvLnB" style="@style/LfBoxValueCell" android:text="@string/_0_0" />
 
-                    <TableRow>
+                            <TextView android:id="@+id/iB" style="@style/LfBoxValueCell" android:text="@string/_0_0" />
 
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="match_parent"
-                            android:layout_margin="0.5dp"
-                            android:background="#F5F5F5"
-                            android:gravity="center"
-                            android:padding="8dp"
-                            android:text="Loading(%)"
-                            android:textColor="#333"
-                            android:textSize="12sp" />
+                            <TextView android:id="@+id/kvaB" style="@style/LfBoxValueCell" android:text="@string/_0_0" />
 
-                        <TextView
-                            android:id="@+id/loading_data"
-                            android:layout_width="wrap_content"
-                            android:layout_height="match_parent"
-                            android:layout_margin="0.5dp"
-                            android:background="@color/white"
-                            android:gravity="center"
-                            android:maxLines="1"
-                            android:padding="8dp"
-                            android:text="@string/_0_0"
-                            android:textColor="#333"
-                            android:textSize="12sp" />
+                            <TextView android:id="@+id/kwB" style="@style/LfBoxValueCell" android:text="@string/_0_0" />
 
-                        <TextView
-                            android:id="@+id/vr_tv"
-                            android:layout_width="wrap_content"
-                            android:layout_height="match_parent"
-                            android:layout_margin="0.5dp"
-                            android:background="@color/white"
-                            android:gravity="center"
-                            android:maxLines="1"
-                            android:padding="8dp"
-                            android:text="@string/vr"
-                            android:textColor="#333"
-                            android:textSize="12sp" />
+                            <TextView android:id="@+id/kvArB" style="@style/LfBoxValueCell" android:text="@string/_0_0" />
+                        </TableRow>
 
-                        <TextView
-                            android:id="@+id/vr_data"
-                            android:layout_width="wrap_content"
-                            android:layout_height="match_parent"
-                            android:layout_margin="0.5dp"
-                            android:background="@color/white"
-                            android:gravity="center"
-                            android:maxLines="1"
-                            android:padding="8dp"
-                            android:text="@string/_0_0"
-                            android:textColor="#333"
-                            android:textSize="12sp" />
+                        <TableRow>
 
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="match_parent"
-                            android:layout_margin="0.5dp"
-                            android:background="@color/white"
-                            android:gravity="center"
-                            android:maxLines="1"
-                            android:padding="8dp"
-                            android:text="@string/total"
-                            android:textColor="#333"
-                            android:textSize="12sp" />
+                            <TextView style="@style/LfBoxLabelCell" android:text="@string/c" />
 
-                        <TextView
-                            android:id="@+id/kvaTotal"
-                            android:layout_width="wrap_content"
-                            android:layout_height="match_parent"
-                            android:layout_margin="0.5dp"
-                            android:background="@color/white"
-                            android:gravity="center"
-                            android:maxLines="1"
-                            android:padding="8dp"
-                            android:text="@string/_0_0"
-                            android:textColor="#333"
-                            android:textSize="12sp" />
+                            <TextView android:id="@+id/vBaseC" style="@style/LfBoxValueCell" android:text="@string/_0_0" />
 
-                        <TextView
-                            android:id="@+id/kwTotal"
-                            android:layout_width="wrap_content"
-                            android:layout_height="match_parent"
-                            android:layout_margin="0.5dp"
-                            android:background="@color/white"
-                            android:gravity="center"
-                            android:maxLines="1"
-                            android:padding="8dp"
-                            android:text="@string/_0_0"
-                            android:textColor="#333"
-                            android:textSize="12sp" />
+                            <TextView android:id="@+id/kvLiC" style="@style/LfBoxValueCell" android:text="@string/_0_0" />
 
-                        <TextView
-                            android:id="@+id/kvArTotal"
-                            android:layout_width="wrap_content"
-                            android:layout_height="match_parent"
-                            android:layout_margin="0.5dp"
-                            android:background="@color/white"
-                            android:gravity="center"
-                            android:maxLines="1"
-                            android:padding="8dp"
-                            android:text="@string/_0_0"
-                            android:textColor="#333"
-                            android:textSize="12sp" />
-                    </TableRow>
+                            <TextView android:id="@+id/kvLnC" style="@style/LfBoxValueCell" android:text="@string/_0_0" />
 
-                </TableLayout>
-            </HorizontalScrollView>
-        </LinearLayout>
-    </androidx.core.widget.NestedScrollView>
+                            <TextView android:id="@+id/iC" style="@style/LfBoxValueCell" android:text="@string/_0_0" />
+
+                            <TextView android:id="@+id/kvaC" style="@style/LfBoxValueCell" android:text="@string/_0_0" />
+
+                            <TextView android:id="@+id/kwC" style="@style/LfBoxValueCell" android:text="@string/_0_0" />
+
+                            <TextView android:id="@+id/kvArC" style="@style/LfBoxValueCell" android:text="@string/_0_0" />
+                        </TableRow>
+
+                        <!-- Summary: loading, %VR and totals -->
+                        <TableRow>
+
+                            <TextView style="@style/LfBoxLabelCell" android:text="Loading %" />
+
+                            <TextView android:id="@+id/loading_data" style="@style/LfBoxValueCell" android:text="@string/_0_0" android:textStyle="bold" />
+
+                            <TextView android:id="@+id/vr_tv" style="@style/LfBoxLabelCell" android:text="%VR" />
+
+                            <TextView android:id="@+id/vr_data" style="@style/LfBoxValueCell" android:text="@string/_0_0" android:textStyle="bold" />
+
+                            <TextView style="@style/LfBoxLabelCell" android:text="Total" />
+
+                            <TextView android:id="@+id/kvaTotal" style="@style/LfBoxValueCell" android:text="@string/_0_0" android:textStyle="bold" />
+
+                            <TextView android:id="@+id/kwTotal" style="@style/LfBoxValueCell" android:text="@string/_0_0" android:textStyle="bold" />
+
+                            <TextView android:id="@+id/kvArTotal" style="@style/LfBoxValueCell" android:text="@string/_0_0" android:textStyle="bold" />
+                        </TableRow>
+
+                    </TableLayout>
+                </HorizontalScrollView>
+            </LinearLayout>
+        </androidx.core.widget.NestedScrollView>
+    </com.google.android.material.card.MaterialCardView>
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

@@ -149,7 +149,7 @@ public class SectionFragment extends Fragment {
         jsonObject.addProperty("Type", "Voltage");
         jsonObject.addProperty("Subtype", eqType);
         jsonObject.addProperty("UserType", prefManager.getUserType());
-        jsonObject.addProperty("Voltage", bundle.getString("Voltage"));
+        jsonObject.addProperty("Voltage", /*bundle.getString("Voltage")*/"11");
         if (prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")){
             jsonObject.addProperty("application_id", prefManager.getApplicationID());
             jsonObject.addProperty("filename", prefManager.getFileName());

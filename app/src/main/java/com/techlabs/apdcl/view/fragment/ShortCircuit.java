@@ -1,18 +1,14 @@
 package com.techlabs.apdcl.view.fragment;
 
-import android.annotation.SuppressLint;
 import android.app.Dialog;
 import android.content.Context;
-import android.content.res.Resources;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.coordinatorlayout.widget.CoordinatorLayout;
 import androidx.fragment.app.FragmentManager;
 import androidx.viewpager2.widget.ViewPager2;
 
@@ -22,7 +18,7 @@ import com.google.android.material.bottomsheet.BottomSheetDialogFragment;
 import com.google.android.material.snackbar.Snackbar;
 import com.google.android.material.tabs.TabLayout;
 import com.google.gson.JsonObject;
-import com.techlabs.apdcl.R;
+import com.techlabs.apdcl.Utils.ResponseDataUtils;
 import com.techlabs.apdcl.view.activity.MapActivity;
 import com.techlabs.apdcl.Utils.ShortCircuitArgument;
 import com.techlabs.apdcl.adapters.analysis.ShortCircuitViewPagerAdapter;
@@ -75,11 +71,8 @@ public class ShortCircuit extends BottomSheetDialogFragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
         bottomSheetBehavior = BottomSheetBehavior.from((View) view.getParent());
-        bottomSheetBehavior.setState(BottomSheetBehavior.STATE_COLLAPSED);
-
-        CoordinatorLayout layout = dialog.findViewById(R.id.bottomSheetLayout);
-        assert layout != null;
-        layout.setMinimumHeight(Resources.getSystem().getDisplayMetrics().heightPixels);
+        bottomSheetBehavior.setSkipCollapsed(true);
+        bottomSheetBehavior.setState(BottomSheetBehavior.STATE_EXPANDED);
         Bundle bundle = this.getArguments();
 
         bottomSheetBehavior.addBottomSheetCallback(new BottomSheetBehavior.BottomSheetCallback() {
@@ -110,6 +103,7 @@ public class ShortCircuit extends BottomSheetDialogFragment {
             binding.viewPager.setAdapter(adapter);
             binding.viewPager.setOffscreenPageLimit(2);
             binding.viewPager.post(() -> adapter.notifyDataSetChanged());
+            binding.viewPager.postDelayed(() -> ResponseDataUtils.fitPagerToPage(binding.viewPager, binding.viewPager.getCurrentItem()), 300);
         }
 
 
@@ -133,6 +127,7 @@ public class ShortCircuit extends BottomSheetDialogFragment {
             public void onPageSelected(int position) {
                 binding.tabLayout.selectTab(binding.tabLayout.getTabAt(position));
                 binding.execution.setVisibility(View.VISIBLE);
+                binding.viewPager.postDelayed(() -> ResponseDataUtils.fitPagerToPage(binding.viewPager, position), 150);
             }
         });
 

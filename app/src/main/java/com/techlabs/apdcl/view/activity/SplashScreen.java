@@ -162,7 +162,11 @@ public class SplashScreen extends AppCompatActivity {
                                 ksebSsoManager.refreshToken(new KSEBSsoManager.Callback() {
                                     @Override
                                     public void onSuccess(@NonNull AuthState authState, @Nullable JSONObject idTokenClaims) {
-                                        startActivity(new Intent(SplashScreen.this, DropDownActivity.class));
+                                        // Uncomment to bring back the SSO / Samagra choice page (it opens the dashboard on SSO):
+                                         startActivity(new Intent(SplashScreen.this, ModuleSelectActivity.class));
+                                        // Original flow, straight to the dashboard:
+                                        // startActivity(new Intent(SplashScreen.this, DropDownActivity.class));
+//                                        startActivity(new Intent(SplashScreen.this, WorkMeasurementActivity.class));
                                         finish();
                                     }
 

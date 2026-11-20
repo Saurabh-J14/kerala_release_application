@@ -1,360 +1,127 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- Short-Circuit Fault Flow item: same card look as the Load Flow report items. Same ids as before. -->
+<androidx.cardview.widget.CardView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/cellContentView"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="@color/white"
-    android:orientation="vertical"
-    android:visibility="visible">
+    app:cardCornerRadius="8dp"
+    app:cardElevation="2dp"
+    app:cardPreventCornerOverlap="false"
+    app:contentPadding="0dp">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@color/blue"
-        android:orientation="horizontal"
-        android:paddingLeft="12dp"
-        android:paddingTop="4dp"
-        android:paddingRight="12dp"
-        android:paddingBottom="4dp">
+        android:background="@color/white"
+        android:orientation="vertical">
 
+        <!-- Header: equipment code -->
         <TextView
             android:id="@+id/codeTvc"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_gravity="center"
+            android:background="@color/blue"
+            android:paddingHorizontal="10dp"
+            android:paddingVertical="5dp"
             android:text="@string/two_winding_transformer"
-            android:textColor="@color/white"
+            android:textColor="@android:color/white"
             android:textSize="12sp"
             android:textStyle="bold" />
 
-    </LinearLayout>
-
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="5dp"
-        android:orientation="vertical"
-        android:paddingLeft="5dp">
-
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:weightSum="2.0">
+            android:orientation="vertical"
+            android:paddingTop="6dp"
+            android:paddingBottom="6dp">
 
-            <TextView
-                android:id="@+id/equipmentId"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_weight="1.60"
-                android:text="@string/feeder_id"
-                android:textColor="@color/black"
-                android:textSize="12sp"
-                android:textStyle="bold" />
+            <!-- Full-width rows: label 30%, value 70% -->
+            <LinearLayout style="@style/ReportItemRow">
 
-            <TextView
-                android:id="@+id/feederID"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_weight="0.42"
-                android:textColor="@color/black"
-                android:textSize="12sp"
-                android:textStyle="normal" />
+                <TextView style="@style/ReportItemLabel" android:layout_weight="0.9" android:text="@string/feeder_id" />
 
-        </LinearLayout>
+                <TextView android:id="@+id/feederID" style="@style/ReportItemValue" android:layout_weight="2.1" android:text="@string/defaults" />
+            </LinearLayout>
 
-        <ImageView
-            android:id="@+id/title_from_to_dots_divider"
-            android:layout_width="match_parent"
-            android:layout_height="1dp"
-            android:layout_marginTop="5dp"
-            android:layout_marginEnd="5dp"
-            android:layout_marginBottom="5dp"
-            android:src="@color/contentDividerLine" />
+            <ImageView style="@style/ReportItemDivider" />
 
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:weightSum="2.0">
+            <LinearLayout style="@style/ReportItemRow">
 
-            <TextView
-                android:id="@+id/code"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_weight="1.60"
-                android:text="Section Id:"
-                android:textColor="@color/black"
-                android:textSize="12sp"
-                android:textStyle="bold" />
+                <TextView style="@style/ReportItemLabel" android:layout_weight="0.9" android:text="@string/section_id" />
 
-            <TextView
-                android:id="@+id/sectionID"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_weight="0.42"
-                android:textColor="@color/black"
-                android:textSize="12sp"
-                android:textStyle="normal" />
+                <TextView android:id="@+id/sectionID" style="@style/ReportItemValue" android:layout_weight="2.1" android:text="@string/defaults" />
+            </LinearLayout>
 
-        </LinearLayout>
+            <ImageView style="@style/ReportItemDivider" />
 
-        <ImageView
-            android:layout_width="match_parent"
-            android:layout_height="1dp"
-            android:layout_marginTop="5dp"
-            android:layout_marginEnd="5dp"
-            android:layout_marginBottom="5dp"
-            android:src="@color/contentDividerLine" />
+            <LinearLayout style="@style/ReportItemRow">
 
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:weightSum="2.0">
+                <TextView style="@style/ReportItemLabel" android:layout_weight="0.9" android:text="Faulted Item :" />
 
-            <TextView
-                android:id="@+id/faultedItem"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_weight="1.50"
-                android:text="Faluted Item:"
-                android:textColor="@color/black"
-                android:textSize="12sp"
-                android:textStyle="bold" />
+                <TextView android:id="@+id/faultedId" style="@style/ReportItemValue" android:layout_weight="2.1" android:text="@string/defaults" />
+            </LinearLayout>
 
-            <TextView
-                android:id="@+id/faultedId"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_weight="0.52"
-                android:textColor="@color/black"
-                android:textSize="12sp"
-                android:textStyle="normal" />
+            <ImageView style="@style/ReportItemDivider" />
 
-        </LinearLayout>
+            <LinearLayout style="@style/ReportItemRow">
 
-        <ImageView
-            android:layout_width="match_parent"
-            android:layout_height="1dp"
-            android:layout_marginTop="5dp"
-            android:layout_marginEnd="5dp"
-            android:layout_marginBottom="5dp"
-            android:src="@color/contentDividerLine" />
+                <TextView style="@style/ReportItemLabel" android:layout_weight="0.9" android:text="Equipment Id :" />
 
-        <LinearLayout
-            android:id="@+id/valLayoutA"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="2dp"
-            android:orientation="horizontal"
-            android:weightSum="4.0">
+                <TextView android:id="@+id/equipID" style="@style/ReportItemValue" android:layout_weight="2.1" android:text="@string/defaults" />
+            </LinearLayout>
 
-            <TextView
-                android:id="@+id/capNomKva"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_weight="1.0"
-                android:text="Fault Phase:"
-                android:textColor="@color/black"
-                android:textSize="12sp"
-                android:textStyle="bold" />
+            <ImageView style="@style/ReportItemDivider" />
 
-            <TextView
-                android:id="@+id/phase"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_weight="1.0"
-                android:textColor="@color/black"
-                android:textSize="12sp"
-                android:textStyle="normal"
-                android:paddingStart="5dp"/>
+            <LinearLayout style="@style/ReportItemRow">
 
-            <TextView
-                android:id="@+id/primVoltKvl"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_weight="1.0"
-                android:text="Fault Type:"
-                android:textColor="@color/black"
-                android:textSize="12sp"
-                android:textStyle="bold" />
+                <TextView style="@style/ReportItemLabel" android:layout_weight="0.9" android:text="Equipment No :" />
 
-            <TextView
-                android:id="@+id/type"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_weight="1.0"
-                android:textSize="12sp"
-                android:textStyle="normal"
-                android:paddingStart="5dp"/>
+                <TextView android:id="@+id/eqpNum" style="@style/ReportItemValue" android:layout_weight="2.1" android:text="" />
+            </LinearLayout>
 
-        </LinearLayout>
+            <ImageView style="@style/ReportItemDivider" />
 
-        <ImageView
-            android:layout_width="match_parent"
-            android:layout_height="1dp"
-            android:layout_marginTop="5dp"
-            android:layout_marginEnd="5dp"
-            android:layout_marginBottom="5dp"
-            android:src="@color/contentDividerLine" />
+            <!-- Two values per row -->
+            <LinearLayout style="@style/ReportItemRow">
 
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="2dp"
-            android:orientation="horizontal"
-            android:weightSum="4.0">
+                <TextView style="@style/ReportItemLabel" android:layout_weight="1.05" android:text="Fault Phase :" />
 
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_weight="1.0"
-                android:text="Equipment Id:"
-                android:textColor="@color/black"
-                android:textSize="12sp"
-                android:textStyle="bold" />
+                <TextView android:id="@+id/phase" style="@style/ReportItemValue" android:layout_weight="0.95" android:text="" />
 
-            <TextView
-                android:id="@+id/equipID"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_weight="1.0"
-                android:textColor="@color/black"
-                android:textSize="12sp"
-                android:textStyle="normal"
-                android:paddingStart="5dp"/>
+                <TextView style="@style/ReportItemLabel" android:layout_weight="1.05" android:text="Fault Type :" />
 
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_weight="1.0"
-                android:text="Loading A(%):"
-                android:textColor="@color/black"
-                android:textSize="12sp"
-                android:textStyle="bold" />
+                <TextView android:id="@+id/type" style="@style/ReportItemValue" android:layout_weight="0.95" android:text="" />
+            </LinearLayout>
 
-            <TextView
-                android:id="@+id/loading"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_weight="1.0"
-                android:textSize="12sp"
-                android:textStyle="normal"
-                android:paddingStart="5dp"/>
+            <ImageView style="@style/ReportItemDivider" />
 
-        </LinearLayout>
+            <LinearLayout style="@style/ReportItemRow">
 
-        <ImageView
-            android:layout_width="match_parent"
-            android:layout_height="1dp"
-            android:layout_marginTop="5dp"
-            android:layout_marginEnd="5dp"
-            android:layout_marginBottom="5dp"
-            android:src="@color/contentDividerLine" />
+                <TextView style="@style/ReportItemLabel" android:layout_weight="1.05" android:text="Loading A (%) :" />
 
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="2dp"
-            android:orientation="horizontal"
-            android:weightSum="4.0">
+                <TextView android:id="@+id/loading" style="@style/ReportItemValue" android:layout_weight="0.95" android:text="" />
 
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_weight=".95"
-                android:text="Thru Power A(kW):"
-                android:textColor="@color/black"
-                android:textSize="12sp"
-                android:textStyle="bold" />
+                <TextView style="@style/ReportItemLabel" android:layout_weight="1.05" android:text="VA (%) :" />
 
-            <TextView
-                android:id="@+id/thruPow"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_weight="1.05"
-                android:textColor="@color/black"
-                android:textSize="12sp"
-                android:textStyle="normal"
-                android:paddingStart="5dp"/>
+                <TextView android:id="@+id/va" style="@style/ReportItemValue" android:layout_weight="0.95" android:text="" />
+            </LinearLayout>
 
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_weight=".95"
-                android:text="Thru Power A(kvar):"
-                android:textColor="@color/black"
-                android:textSize="12sp"
-                android:textStyle="bold" />
+            <ImageView style="@style/ReportItemDivider" />
 
-            <TextView
-                android:id="@+id/powerKvar"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_weight="1.08"
-                android:textSize="12sp"
-                android:textStyle="normal"
-                android:paddingStart="5dp"/>
+            <LinearLayout style="@style/ReportItemRow">
 
-        </LinearLayout>
+                <TextView style="@style/ReportItemLabel" android:layout_weight="1.05" android:text="Thru Power A (kW) :" />
 
-        <ImageView
-            android:layout_width="match_parent"
-            android:layout_height="1dp"
-            android:layout_marginTop="5dp"
-            android:layout_marginEnd="5dp"
-            android:layout_marginBottom="5dp"
-            android:src="@color/contentDividerLine" />
+                <TextView android:id="@+id/thruPow" style="@style/ReportItemValue" android:layout_weight="0.95" android:text="" />
 
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:weightSum="4.0"
-            android:layout_marginBottom="3dp">
+                <TextView style="@style/ReportItemLabel" android:layout_weight="1.05" android:text="Thru Power A (kvar) :" />
 
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_weight="1.0"
-                android:text="VA(%):"
-                android:textColor="@color/black"
-                android:textSize="12sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:id="@+id/va"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_weight="1.0"
-                android:paddingStart="5dp"
-                android:textColor="@color/black"
-                android:textSize="12sp"
-                android:textStyle="normal" />
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_weight="1.0"
-                android:text="Equipment No:"
-                android:textColor="@color/black"
-                android:textSize="12sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:id="@+id/eqpNum"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_weight="1.0"
-                android:paddingStart="5dp"
-                android:textSize="12sp"
-                android:textStyle="normal" />
+                <TextView android:id="@+id/powerKvar" style="@style/ReportItemValue" android:layout_weight="0.95" android:text="" />
+            </LinearLayout>
 
         </LinearLayout>
 
     </LinearLayout>
 
-</LinearLayout>
+</androidx.cardview.widget.CardView>

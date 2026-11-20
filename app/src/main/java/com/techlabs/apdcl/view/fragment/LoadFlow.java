@@ -3,7 +3,6 @@ package com.techlabs.apdcl.view.fragment;
 import android.annotation.SuppressLint;
 import android.app.Dialog;
 import android.content.Context;
-import android.content.res.Resources;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -14,7 +13,6 @@ import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.coordinatorlayout.widget.CoordinatorLayout;
 import androidx.fragment.app.FragmentManager;
 import androidx.viewpager2.widget.ViewPager2;
 
@@ -25,6 +23,7 @@ import com.google.android.material.snackbar.Snackbar;
 import com.google.android.material.tabs.TabLayout;
 import com.google.gson.JsonObject;
 import com.techlabs.apdcl.R;
+import com.techlabs.apdcl.Utils.ResponseDataUtils;
 import com.techlabs.apdcl.view.activity.MapActivity;
 import com.techlabs.apdcl.Utils.LoadFlowArgument;
 import com.techlabs.apdcl.adapters.analysis.LoadFlowViewPagerAdapter;
@@ -82,12 +81,8 @@ public class LoadFlow extends BottomSheetDialogFragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
         bottomSheetBehavior = BottomSheetBehavior.from((View) view.getParent());
-        bottomSheetBehavior.setState(BottomSheetBehavior.STATE_HALF_EXPANDED + 2);
-        bottomSheetBehavior.setState(BottomSheetBehavior.STATE_COLLAPSED);
-
-        CoordinatorLayout layout = dialog.findViewById(R.id.bottomSheetLayout);
-        assert layout != null;
-        layout.setMinimumHeight(Resources.getSystem().getDisplayMetrics().heightPixels);
+        bottomSheetBehavior.setSkipCollapsed(true);
+        bottomSheetBehavior.setState(BottomSheetBehavior.STATE_EXPANDED);
 
         Spinner spinner = dialog.findViewById(R.id.configuration);
 
@@ -131,6 +126,7 @@ public class LoadFlow extends BottomSheetDialogFragment {
             viewPager2.setAdapter(adapter);
             viewPager2.setOffscreenPageLimit(2);
             viewPager2.post(() -> adapter.notifyDataSetChanged());
+            viewPager2.postDelayed(() -> ResponseDataUtils.fitPagerToPage(viewPager2, viewPager2.getCurrentItem()), 300);
         }
 
         tabLayout.addOnTabSelectedListener(new TabLayout.OnTabSelectedListener() {
@@ -152,6 +148,7 @@ public class LoadFlow extends BottomSheetDialogFragment {
             @Override
             public void onPageSelected(int position) {
                 tabLayout.selectTab(tabLayout.getTabAt(position));
+                viewPager2.postDelayed(() -> ResponseDataUtils.fitPagerToPage(viewPager2, position), 150);
             }
         });
 

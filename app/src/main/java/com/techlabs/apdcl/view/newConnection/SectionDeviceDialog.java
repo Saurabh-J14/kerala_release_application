@@ -92,6 +92,12 @@ public class SectionDeviceDialog extends Dialog {
     private boolean isThreePhase;
     private boolean isByPhase;
     private final String Mode;
+    // Only set when the file was loaded from WorkMeasurementActivity
+    private String workId;
+
+    public void setWorkId(String workId) {
+        this.workId = workId;
+    }
 
     public SectionDeviceDialog(@NonNull Context context, List<GeoPoint> newSectionGeoPointList, String networkId, String nodeId, String applicationId, String nodeIdX, String nodeIdY, String equipVoltage, String Mode) {
         super(context);
@@ -233,6 +239,12 @@ public class SectionDeviceDialog extends Dialog {
 
         ViewPager2 viewPager = binding.viewPager;
         TabLayout tabLayout = binding.tablayout;
+        // Tabs re-centre when one is added or removed; move the blue indicator under the selected tab again
+        tabLayout.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> tabLayout.post(() -> {
+            if (tabLayout.getSelectedTabPosition() >= 0) {
+                tabLayout.setScrollPosition(tabLayout.getSelectedTabPosition(), 0f, false);
+            }
+        }));
 
         SectionFragment sectionNSCFragment = new SectionFragment();
         Bundle bundle = new Bundle();
@@ -287,7 +299,7 @@ public class SectionDeviceDialog extends Dialog {
                 phase = "1";
             }
 
-            PopupMenu popupMenu = new PopupMenu(mainContext, v);
+            PopupMenu popupMenu = new PopupMenu(new android.view.ContextThemeWrapper(mainContext, R.style.ThemeOverlay_FormPopup), v);
             popupMenu.getMenuInflater().inflate(R.menu.add_device_menu, popupMenu.getMenu());
             popupMenu.setForceShowIcon(true);
 
@@ -312,7 +324,9 @@ public class SectionDeviceDialog extends Dialog {
             }
             MenuItem busMenuItem = popupMenu.getMenu().findItem(R.id.bus_menu);
             if (busMenuItem != null) {
-                busMenuItem.setVisible(isAugmentationFlow || isEditMode || !beforeLoad);
+                // Bus is no longer added from here (the node is converted instead)
+                // busMenuItem.setVisible(isAugmentationFlow || isEditMode || !beforeLoad);
+                busMenuItem.setVisible(false);
             }
             MenuItem sectionalizerMenuItem = popupMenu.getMenu().findItem(R.id.sectionalizer_menu);
             if (sectionalizerMenuItem != null) {
@@ -1941,6 +1955,9 @@ public class SectionDeviceDialog extends Dialog {
                 jsonObject.addProperty("filename", prefManager.getFileName());
                 jsonObject.addProperty("user_id", prefManager.getUserType());
                 jsonObject.addProperty("finalize_status", "Pending");
+                if (workId != null && !workId.trim().isEmpty()) {
+                    jsonObject.addProperty("workid", workId);
+                }
                 jsonObject.add("Data", jsonArray);
             } else {
                 JsonObject jsonObject1 = new JsonObject();

@@ -901,8 +901,9 @@ public class TransformerDialog extends Dialog {
     }
 
     private void updateDevice(String networkId, String deviceType, String deviceNumber, String id, String status, String cymdbnet) {
-        progressBarLayout.setProcessText("Updating Device...");
-        progressBarLayout.setVisibility(View.VISIBLE);
+        // progressBarLayout.setProcessText("Updating Device...");
+        // progressBarLayout.setVisibility(View.VISIBLE);
+        binding.updateProgressBar.setVisibility(View.VISIBLE);
         binding.dtInfoLayout.setVisibility(View.GONE);
         binding.shimmerView.setVisibility(View.VISIBLE);
         binding.shimmerView.startShimmer();
@@ -940,6 +941,7 @@ public class TransformerDialog extends Dialog {
                         sendLocationUpdate(apiInterface);
                     } else {
                         progressBarLayout.setVisibility(View.GONE);
+                        binding.updateProgressBar.setVisibility(View.GONE);
                         binding.shimmerView.stopShimmer();
                         binding.shimmerView.setVisibility(View.GONE);
                         binding.dtInfoLayout.setVisibility(View.VISIBLE);
@@ -959,6 +961,7 @@ public class TransformerDialog extends Dialog {
                     }
                 } else {
                     progressBarLayout.setVisibility(View.GONE);
+                    binding.updateProgressBar.setVisibility(View.GONE);
                     binding.shimmerView.stopShimmer();
                     binding.shimmerView.setVisibility(View.GONE);
                     binding.dtInfoLayout.setVisibility(View.VISIBLE);
@@ -969,6 +972,7 @@ public class TransformerDialog extends Dialog {
             @Override
             public void onFailure(@NonNull Call<UpdateDeviceModel> call, @NonNull Throwable t) {
                 progressBarLayout.setVisibility(View.GONE);
+                binding.updateProgressBar.setVisibility(View.GONE);
                 binding.shimmerView.stopShimmer();
                 binding.shimmerView.setVisibility(View.GONE);
                 binding.dtInfoLayout.setVisibility(View.VISIBLE);

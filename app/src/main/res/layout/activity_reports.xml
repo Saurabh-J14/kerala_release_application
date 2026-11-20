@@ -1,11 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Reports: filter card (report type, download, search) above the report list. Same ids as before. -->
 <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#EFEFEF"
+    android:background="#EEF1F6"
     tools:context=".view.activity.Reports">
+
     <com.google.android.material.appbar.AppBarLayout
         android:id="@+id/headerView"
         android:layout_width="match_parent"
@@ -27,51 +29,107 @@
 
     </com.google.android.material.appbar.AppBarLayout>
 
-
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:orientation="vertical"
+        app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/headerView">
 
-        <LinearLayout
-            android:id="@+id/search_layout"
+        <!-- Filter card -->
+        <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8sp"
-            android:orientation="horizontal"
-            android:weightSum="2.0"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent">
+            android:layout_marginHorizontal="12dp"
+            android:layout_marginTop="8dp"
+            app:cardBackgroundColor="@color/white"
+            app:cardCornerRadius="12dp"
+            app:cardElevation="2dp"
+            app:strokeColor="#E3E8F0"
+            app:strokeWidth="1dp">
 
-            <androidx.cardview.widget.CardView
-                android:id="@+id/searchFilter"
+            <LinearLayout
                 android:layout_width="match_parent"
-                android:layout_height="45dp"
-                android:layout_weight="0.30"
-                android:layout_marginHorizontal="12dp"
-                android:elevation="3dp"
-                app:cardCornerRadius="8dp"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintStart_toStartOf="parent">
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="10dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:letterSpacing="0.06"
+                    android:text="REPORT TYPE"
+                    android:textColor="#6B7687"
+                    android:textSize="11sp"
+                    android:textStyle="bold" />
 
                 <LinearLayout
+                    android:id="@+id/search_layout"
                     android:layout_width="match_parent"
-                    android:layout_height="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <Spinner
+                        android:id="@+id/loadFlowValue"
+                        android:layout_width="0dp"
+                        android:layout_height="38dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/bg_analysis_spinner"
+                        android:gravity="center_vertical"
+                        android:paddingStart="4dp"
+                        android:paddingEnd="36dp"
+                        android:popupBackground="@color/white"
+                        android:prompt="@string/defaults"
+                        android:spinnerMode="dropdown" />
+
+                    <ImageButton
+                        android:id="@+id/downloadReportBtn"
+                        android:layout_width="38dp"
+                        android:layout_height="38dp"
+                        android:layout_marginStart="10dp"
+                        android:background="@drawable/bg_report_download_btn"
+                        android:contentDescription="Download PDF"
+                        android:padding="9dp"
+                        android:scaleType="fitCenter"
+                        android:src="@drawable/download"
+                        android:visibility="gone"
+                        app:tint="@color/white" />
+
+                    <!-- Same dots loader as the device update (dots_loader) while the PDF is generated -->
+                    <ProgressBar
+                        android:id="@+id/downloadProgress"
+                        android:layout_width="56dp"
+                        android:layout_height="38dp"
+                        android:layout_marginStart="8dp"
+                        android:indeterminate="true"
+                        android:indeterminateDrawable="@drawable/dots_loader"
+                        android:indeterminateDuration="1000"
+                        android:indeterminateTint="@color/blue"
+                        android:visibility="gone" />
+
+                </LinearLayout>
+
+                <!-- Search inside the selected report -->
+                <LinearLayout
+                    android:id="@+id/searchFilter"
+                    android:layout_width="match_parent"
+                    android:layout_height="38dp"
+                    android:layout_marginTop="8dp"
+                    android:background="@drawable/bg_analysis_field"
                     android:gravity="center_vertical"
                     android:orientation="horizontal"
                     android:paddingHorizontal="12dp">
 
                     <ImageView
-                        android:layout_width="24dp"
-                        android:layout_height="24dp"
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
                         android:contentDescription="@string/search_icon"
                         android:src="@android:drawable/ic_menu_search"
-                        app:tint="@android:color/black" />
+                        app:tint="#6B7687" />
 
                     <EditText
                         android:id="@+id/search"
@@ -80,89 +138,51 @@
                         android:layout_weight="1"
                         android:background="@android:color/transparent"
                         android:hint="@string/seach_here"
+                        android:importantForAutofill="no"
                         android:inputType="text"
                         android:paddingHorizontal="8dp"
-                        android:textColor="@android:color/black"
-                        android:textSize="16sp" />
+                        android:textColor="#1B2A44"
+                        android:textColorHint="#9AA4B2"
+                        android:textSize="14sp" />
 
                 </LinearLayout>
 
-            </androidx.cardview.widget.CardView>
+            </LinearLayout>
 
-            <ImageButton
-                android:id="@+id/downloadReportBtn"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_gravity="center_vertical"
-                android:layout_marginBottom="10dp"
-                android:layout_weight="1.7"
-                android:backgroundTint="@android:color/transparent"
-                android:src="@drawable/download"
-                android:visibility="gone"
-                app:tint="@color/blue" />
-
-            <ProgressBar
-                android:id="@+id/downloadProgress"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_weight="1.7"
-                android:visibility="gone" />
-
-        </LinearLayout>
-
-        <Spinner
-            android:id="@+id/loadFlowValue"
-            style="@style/tag_spinner_style"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginLeft="12dp"
-            android:layout_marginRight="12dp"
-            android:layout_marginTop="4dp"
-            android:gravity="center_vertical"
-            android:popupBackground="@color/white"
-            android:prompt="@string/defaults"
-            android:spinnerMode="dropdown"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/search_layout" />
+        </com.google.android.material.card.MaterialCardView>
 
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/analysisReport"
             android:layout_width="match_parent"
             android:layout_height="0dp"
             android:layout_weight="1"
-            android:layout_marginBottom="20dp"
             android:clipChildren="false"
             android:clipToPadding="false"
-            android:divider="@android:color/transparent"
-            android:dividerHeight="5dp"
-            android:paddingLeft="5dp"
-            android:paddingTop="5dp"
-            android:paddingRight="5dp"
-            android:paddingBottom="5dp"
+            android:paddingHorizontal="8dp"
+            android:paddingTop="8dp"
+            android:paddingBottom="16dp"
             android:scrollbars="none"
             android:visibility="gone"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/loadFlowValue"
             tools:listitem="@layout/abnormal_condition_report_layout" />
+
         <com.facebook.shimmer.ShimmerFrameLayout
             android:id="@+id/shimmer_view"
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="4sp"
-            android:layout_marginBottom="20dp"
+            android:layout_marginHorizontal="4dp"
+            android:layout_marginTop="8dp"
             android:visibility="visible"
             app:shimmer_auto_start="true"
-            app:shimmer_duration="1200"
             app:shimmer_direction="left_to_right"
-            app:shimmer_intensity="0.">
+            app:shimmer_duration="1200">
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical">
+
                 <include layout="@layout/simmer" />
+
                 <include layout="@layout/simmer" />
 
             </LinearLayout>

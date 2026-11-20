@@ -8,7 +8,7 @@ import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
-import android.graphics.pdf.PdfDocument;
+import android.util.Base64;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.WindowManager;
@@ -27,16 +27,14 @@ import com.techlabs.apdcl.databinding.ItemSldDrawnBinding;
 import com.techlabs.apdcl.retrofit.ApiInterface;
 import com.techlabs.apdcl.retrofit.RetrofitClient;
 
-import java.io.File;
-import java.io.FileOutputStream;
+import java.io.ByteArrayOutputStream;
 import java.net.SocketTimeoutException;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
 
-import okhttp3.MediaType;
-import okhttp3.MultipartBody;
+import org.json.JSONObject;
+
 import okhttp3.OkHttpClient;
-import okhttp3.RequestBody;
 import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
@@ -134,33 +132,33 @@ public class SldUploadDialog {
         binding.cancelSldBtn.setOnClickListener(v -> dialog.dismiss());
         binding.uploadSldBtn.setOnClickListener(v -> {
             writeText.run();
-            String fileName = prefManager.getFileName() != null ? prefManager.getFileName() : "";
-            File pdfFile = new File(activity.getCacheDir(), fileName.replace(".sxst", "") + "_sld.pdf");
             Bitmap bitmap = binding.sldEditor.getBitmap();
-            PdfDocument pdf = new PdfDocument();
-            PdfDocument.Page page = pdf.startPage(new PdfDocument.PageInfo.Builder(bitmap.getWidth(), bitmap.getHeight(), 1).create());
-            page.getCanvas().drawBitmap(bitmap, 0, 0, null);
-            pdf.finishPage(page);
-            try (FileOutputStream out = new FileOutputStream(pdfFile)) {
-                pdf.writeTo(out);
-            } catch (Exception e) {
-                Snackbar.make(binding.getRoot(), activity.getString(R.string.error_msg), Snackbar.LENGTH_SHORT).show();
-                return;
-            } finally {
-                pdf.close();
+            ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream();
+            bitmap.compress(Bitmap.CompressFormat.PNG, 100, byteArrayOutputStream);
+            String base64Sld = Base64.encodeToString(byteArrayOutputStream.toByteArray(), Base64.NO_WRAP);
+
+            String fileName = prefManager.getFileName() != null ? prefManager.getFileName() : "";
+            String workId = prefManager.getApplicationID();
+            String employeeCode = "";
+            try {
+                employeeCode = new JSONObject(prefManager.getKsebAccessTokenClaims()).optString("preferred_username", "");
+            } catch (Exception ignored) {
             }
 
+            JsonObject jsonObject = new JsonObject();
+            jsonObject.addProperty("workid", workId);
+            jsonObject.addProperty("filename", fileName);
+            jsonObject.addProperty("sld", base64Sld);
+            jsonObject.addProperty("employeecode", employeeCode);
+
             binding.sldUploadingLayout.setVisibility(View.VISIBLE);
-            MultipartBody.Part sldPart = MultipartBody.Part.createFormData("sld", pdfFile.getName(), RequestBody.create(MediaType.parse("application/pdf"), pdfFile));
-            MultipartBody.Part fileNamePart = MultipartBody.Part.createFormData("filename", fileName);
-            MultipartBody.Part workIdPart = MultipartBody.Part.createFormData("workid", prefManager.getApplicationID());
             Retrofit retrofit = RetrofitClient.getClient(activity);
             OkHttpClient uploadClient = ((OkHttpClient) retrofit.callFactory()).newBuilder()
                     .readTimeout(2, TimeUnit.MINUTES)
                     .writeTimeout(2, TimeUnit.MINUTES)
                     .build();
             ApiInterface apiInterface = retrofit.newBuilder().client(uploadClient).build().create(ApiInterface.class);
-            apiInterface.uploadSld(sldPart, fileNamePart, workIdPart).enqueue(new Callback<JsonObject>() {
+            apiInterface.uploadSld(jsonObject).enqueue(new Callback<JsonObject>() {
                 @Override
                 public void onResponse(@NonNull Call<JsonObject> call, @NonNull Response<JsonObject> response) {
                     if (activity.isFinishing() || activity.isDestroyed()) return;

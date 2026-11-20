@@ -36,6 +36,7 @@ import com.google.gson.JsonObject;
 import com.techlabs.apdcl.R;
 import com.techlabs.apdcl.Utils.ConfirmDialog;
 import com.techlabs.apdcl.Utils.PrefManager;
+import com.techlabs.apdcl.Utils.ResponseDataUtils;
 import com.techlabs.apdcl.databinding.DialogMeasurementLabourBinding;
 import com.techlabs.apdcl.databinding.DialogMeasurementStructureBinding;
 import com.techlabs.apdcl.databinding.DialogSuccessPopupBinding;
@@ -45,6 +46,7 @@ import com.techlabs.apdcl.databinding.ItemMeasurementStructureRowBinding;
 import com.techlabs.apdcl.databinding.ItemScenarioListBinding;
 import com.techlabs.apdcl.databinding.ItemTaskUsageRowBinding;
 import com.techlabs.apdcl.models.DeleteSXSTModel;
+import com.techlabs.apdcl.models.sxst.CheckSldUploadedModel;
 import com.techlabs.apdcl.models.sxst.FinalizeSXSTModel;
 import com.techlabs.apdcl.models.sxst.GetLabourDataModel;
 import com.techlabs.apdcl.models.sxst.GetTaskStructureModel;
@@ -836,18 +838,20 @@ public class SamagraListAdapter extends RecyclerView.Adapter<SamagraListAdapter.
                             Snackbar.make(binding.getRoot(), "You have already finalized for this application id", Snackbar.LENGTH_SHORT).show();
                             return;
                         }
-                    }
-                    ConfirmDialog.show(context, newState ? "Finalize Scenario" : "Unfinalize Scenario", "Are you sure you want to " + (newState ? "finalize " : "unfinalize ") + item.filename + "?", () -> {
-                        Runnable onApiSuccess = () -> {
-                            currentState[0] = newState;
-                            setToggleState(binding, currentState[0], true);
-                        };
-                        if (newState) {
-                            finalizeSXST(item, onApiSuccess);
-                        } else {
-                            unFinalizeSXST(item, onApiSuccess);
+                        if (!ResponseDataUtils.checkInternetConnectionAndInternetAccess(context)) {
+                            Snackbar.make(binding.getRoot(), context.getString(R.string.no_internet_connection), Snackbar.LENGTH_SHORT).show();
+                            return;
                         }
-                    });
+                        checkSldUploadedAndFinalize(item, binding, currentState);
+                    } else {
+                        ConfirmDialog.show(context, "Unfinalize Scenario", "Are you sure you want to unfinalize " + item.filename + "?", () -> {
+                            Runnable onApiSuccess = () -> {
+                                currentState[0] = false;
+                                setToggleState(binding, currentState[0], true);
+                            };
+                            unFinalizeSXST(item, onApiSuccess);
+                        });
+                    }
                 });
             }
 
@@ -979,6 +983,65 @@ public class SamagraListAdapter extends RecyclerView.Adapter<SamagraListAdapter.
 
                 @Override
                 public void onFailure(@NonNull Call<LabourListModel> call, @NonNull Throwable t) {
+                    Snackbar.make(binding.getRoot(), context.getString(R.string.error_msg), Snackbar.LENGTH_SHORT).show();
+                }
+            });
+        }
+
+        private void checkSldUploadedAndFinalize(ScenarioRow item, ItemScenarioListBinding binding, boolean[] currentState) {
+            binding.finalizeToggle.setEnabled(false);
+            binding.finalizeToggle.setAlpha(0.5f);
+
+            JsonObject jsonObject = new JsonObject();
+            jsonObject.addProperty("workid", applicationId);
+            jsonObject.addProperty("filename", item.filename);
+
+            ApiInterface apiInterface = RetrofitClient.getClient(context).create(ApiInterface.class);
+            apiInterface.checkSldUploaded(jsonObject).enqueue(new Callback<CheckSldUploadedModel>() {
+                @Override
+                public void onResponse(@NonNull Call<CheckSldUploadedModel> call, @NonNull Response<CheckSldUploadedModel> response) {
+                    binding.finalizeToggle.setEnabled(true);
+                    binding.finalizeToggle.setAlpha(1f);
+
+                    if (response.code() == 200 && response.body() != null) {
+                        CheckSldUploadedModel model = response.body();
+                        if (model.isUploaded()) {
+                            ConfirmDialog.show(context, "Finalize Scenario", "Are you sure you want to finalize " + item.filename + "?", () -> {
+                                Runnable onApiSuccess = () -> {
+                                    currentState[0] = true;
+                                    setToggleState(binding, currentState[0], true);
+                                };
+                                finalizeSXST(item, onApiSuccess);
+                            });
+                        } else {
+                            String message = model.getMessage();
+                            if (message == null || message.trim().isEmpty()) {
+                                message = "No SLD document uploaded for workid '" + applicationId + "' and filename '" + item.filename + "'.";
+                            }
+                            ConfirmDialog.show(context, "SLD Upload Required", message, () -> {});
+                        }
+                    } else {
+                        String errorMsg = "Unable to verify SLD upload status. Please try again.";
+                        try {
+                            if (response.errorBody() != null) {
+                                JsonObject err = new Gson().fromJson(response.errorBody().charStream(), JsonObject.class);
+                                if (err != null && err.has("message") && !err.get("message").getAsString().trim().isEmpty()) {
+                                    errorMsg = err.get("message").getAsString();
+                                } else if (err != null && err.has("error") && !err.get("error").getAsString().trim().isEmpty()) {
+                                    // Gateway 500: {"error":"Internal Server Error","message":""}
+                                    errorMsg = err.get("error").getAsString();
+                                }
+                            }
+                        } catch (Exception ignored) {
+                        }
+                        Snackbar.make(binding.getRoot(), errorMsg, Snackbar.LENGTH_LONG).show();
+                    }
+                }
+
+                @Override
+                public void onFailure(@NonNull Call<CheckSldUploadedModel> call, @NonNull Throwable t) {
+                    binding.finalizeToggle.setEnabled(true);
+                    binding.finalizeToggle.setAlpha(1f);
                     Snackbar.make(binding.getRoot(), context.getString(R.string.error_msg), Snackbar.LENGTH_SHORT).show();
                 }
             });

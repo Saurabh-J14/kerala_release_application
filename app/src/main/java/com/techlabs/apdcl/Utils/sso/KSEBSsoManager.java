@@ -1,6 +1,6 @@
 package com.techlabs.apdcl.Utils.sso;
 
-import android.app.Activity;
+import android.content.Context;
 import android.net.Uri;
 import android.os.Handler;
 import android.os.Looper;
@@ -60,9 +60,9 @@ public class KSEBSsoManager {
     private final OkHttpClient httpClient = new OkHttpClient();
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
 
-    public KSEBSsoManager(Activity activity) {
-        this.prefManager = new PrefManager(activity);
-        this.authService = new AuthorizationService(activity);
+    public KSEBSsoManager(Context context) {
+        this.prefManager = new PrefManager(context);
+        this.authService = new AuthorizationService(context);
     }
 
     private AuthorizationServiceConfiguration serviceConfig() {

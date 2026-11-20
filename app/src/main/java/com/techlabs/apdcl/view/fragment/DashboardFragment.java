@@ -78,7 +78,7 @@ public class DashboardFragment extends Fragment {
             userLetter.setText(name != null && !name.isEmpty() ? name.substring(0, 1).toUpperCase() : "U");
             profileView.setOnClickListener(v -> {
                 if (isAdded() && getContext() != null) {
-                    startActivity(new Intent(requireActivity(), Profile.class));
+//                    startActivity(new Intent(requireActivity(), Profile.class));
                 }
             });
 
@@ -134,7 +134,7 @@ public class DashboardFragment extends Fragment {
         binding.shimmerView.startShimmer();
         Retrofit retrofit = RetrofitClient.getClient(requireActivity());
         ApiInterface apiInterface = retrofit.create(ApiInterface.class);
-        Call<ProjectModel> call = apiInterface.project(prefManager.getUserName());
+        Call<ProjectModel> call = apiInterface.project();
         call.enqueue(new Callback<ProjectModel>() {
             @Override
             public void onResponse(@NonNull Call<ProjectModel> call, @NonNull Response<ProjectModel> response) {
@@ -234,7 +234,7 @@ public class DashboardFragment extends Fragment {
                     valueAnimator(binding.txtOverHeadLength, overheadLength, 1000);
                     valueAnimator(binding.txtTotalLength, totalLength, 1000);
 
-                    updatePoleChart(data.getNetworkinfo() != null ? data.getNetworkinfo().getVoltageWise() : null);
+//                    updatePoleChart(data.getNetworkinfo() != null ? data.getNetworkinfo().getVoltageWise() : null);
 
                 } else if (response.code() == 401) {
                     handleLogout();
@@ -324,14 +324,17 @@ public class DashboardFragment extends Fragment {
         if (v132_33 != null) ordered.add(v132_33);
         if (v33 != null) ordered.add(v33);
         if (v33_11 != null) ordered.add(v33_11);
-        if (v11 != null) ordered.add(v11);
+        // Only 132/33, 33 and 33/11 are shown; uncomment to show the 11 kV donut again
+        // if (v11 != null) ordered.add(v11);
 
-        for (DatabaseModel.VoltageWise item : voltageWise) {
-            if (item == null || item.getGroup2() == null) continue;
-            if (!ordered.contains(item)) {
-                ordered.add(item);
-            }
-        }
+        // Only the voltage levels above are shown. The API also returns office/zone groups
+        // (BREB, DPDC, PGCB, SND01...), which were appended here; uncomment to show them again.
+        // for (DatabaseModel.VoltageWise item : voltageWise) {
+        //     if (item == null || item.getGroup2() == null) continue;
+        //     if (!ordered.contains(item)) {
+        //         ordered.add(item);
+        //     }
+        // }
 
         for (DatabaseModel.VoltageWise item : ordered) {
             if (item == null || item.getGroup2() == null) continue;

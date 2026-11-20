@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="360dp"
+    android:height="640dp"
+    android:viewportWidth="360"
+    android:viewportHeight="640">
+
+    <!-- Base -->
+    <path
+        android:fillColor="#D6EEFA"
+        android:pathData="M0,0h360v640h-360z" />
+
+    <!-- Land parcels -->
+    <path
+        android:fillColor="#BFE3F6"
+        android:pathData="M20,40 L150,30 L170,150 L40,170 Z M200,60 L330,50 L340,200 L210,190 Z M30,230 L160,220 L150,380 L20,390 Z M190,250 L340,240 L350,420 L200,430 Z M40,450 L170,440 L180,600 L30,610 Z M210,470 L340,460 L330,610 L220,620 Z" />
+
+    <!-- River -->
+    <path
+        android:strokeColor="#6CB8EC"
+        android:strokeWidth="10"
+        android:strokeLineCap="round"
+        android:pathData="M-10,200 C60,180 90,260 170,240 S280,180 370,220" />
+
+    <!-- Map grid -->
+    <path
+        android:strokeColor="#A9D4EE"
+        android:strokeWidth="0.6"
+        android:pathData="M0,80h360 M0,160h360 M0,240h360 M0,320h360 M0,400h360 M0,480h360 M0,560h360 M60,0v640 M120,0v640 M180,0v640 M240,0v640 M300,0v640" />
+
+    <!-- Roads -->
+    <path
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="4"
+        android:strokeLineCap="round"
+        android:pathData="M0,420 L360,400 M185,0 L175,640 M0,110 L360,140" />
+
+    <!-- 11kV feeder (orange) -->
+    <path
+        android:strokeColor="#FF9F1C"
+        android:strokeWidth="2.5"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M30,560 L90,500 L120,420 L180,360 L250,330 L300,260 L330,180" />
+
+    <!-- LT lines (green) -->
+    <path
+        android:strokeColor="#2EC4B6"
+        android:strokeWidth="2"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M120,420 L60,360 L40,290 M180,360 L200,470 L270,520 M250,330 L230,240 L250,90 M300,260 L340,330" />
+
+    <!-- 33kV line (red) -->
+    <path
+        android:strokeColor="#E63946"
+        android:strokeWidth="2.5"
+        android:strokeLineCap="round"
+        android:pathData="M10,60 L110,90 L230,70 L350,100" />
+
+    <!-- Poles / transformers -->
+    <path
+        android:fillColor="#183883"
+        android:pathData="M90,500m-4,0a4,4 0,1 1,8 0a4,4 0,1 1,-8 0 M120,420m-4,0a4,4 0,1 1,8 0a4,4 0,1 1,-8 0 M180,360m-4,0a4,4 0,1 1,8 0a4,4 0,1 1,-8 0 M250,330m-4,0a4,4 0,1 1,8 0a4,4 0,1 1,-8 0 M300,260m-4,0a4,4 0,1 1,8 0a4,4 0,1 1,-8 0 M60,360m-3,0a3,3 0,1 1,6 0a3,3 0,1 1,-6 0 M40,290m-3,0a3,3 0,1 1,6 0a3,3 0,1 1,-6 0 M200,470m-3,0a3,3 0,1 1,6 0a3,3 0,1 1,-6 0 M270,520m-3,0a3,3 0,1 1,6 0a3,3 0,1 1,-6 0 M230,240m-3,0a3,3 0,1 1,6 0a3,3 0,1 1,-6 0 M250,90m-3,0a3,3 0,1 1,6 0a3,3 0,1 1,-6 0 M340,330m-3,0a3,3 0,1 1,6 0a3,3 0,1 1,-6 0 M110,90m-4,0a4,4 0,1 1,8 0a4,4 0,1 1,-8 0 M230,70m-4,0a4,4 0,1 1,8 0a4,4 0,1 1,-8 0" />
+
+    <!-- Substations -->
+    <path
+        android:fillColor="#FFD166"
+        android:pathData="M22,552h16v16h-16z M322,172h16v16h-16z" />
+</vector>

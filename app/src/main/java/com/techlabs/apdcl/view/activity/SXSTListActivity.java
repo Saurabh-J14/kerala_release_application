@@ -5,6 +5,7 @@ import android.app.Dialog;
 import android.content.Intent;
 import android.database.Cursor;
 import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.pdf.PdfRenderer;
@@ -495,7 +496,8 @@ public class SXSTListActivity extends AppCompatActivity implements SwipeRefreshL
             row.docNameTv.setText(doc.getFilename());
             row.docTypeTv.setText(type);
             row.viewDocBtn.setOnClickListener(v -> {
-                if (doc.getUrl() != null && doc.getUrl().toLowerCase(Locale.ROOT).contains(".pdf")) {
+                String url = doc.getUrl() != null ? doc.getUrl().toLowerCase(Locale.ROOT) : "";
+                if (url.contains(".pdf") || url.contains(".png") || url.contains(".jpg") || url.contains(".jpeg")) {
                     showDocumentViewer(doc, type);
                     return;
                 }
@@ -540,24 +542,36 @@ public class SXSTListActivity extends AppCompatActivity implements SwipeRefreshL
                     if (!response.isSuccessful() || response.body() == null) {
                         throw new IllegalStateException("Download failed " + response.code());
                     }
-                    File pdfFile = new File(getCacheDir(), "uploaded_document.pdf");
-                    try (FileOutputStream out = new FileOutputStream(pdfFile)) {
-                        out.write(response.body().bytes());
-                    }
-                    try (PdfRenderer renderer = new PdfRenderer(ParcelFileDescriptor.open(pdfFile, ParcelFileDescriptor.MODE_READ_ONLY))) {
-                        pageCount = renderer.getPageCount();
-                        for (int i = 0; i < pageCount; i++) {
-                            try (PdfRenderer.Page page = renderer.openPage(i)) {
-                                contentRatio += (float) page.getHeight() / page.getWidth();
-                                float scale = Math.min(2f, 2000f / page.getWidth());
-                                Bitmap bitmap = Bitmap.createBitmap((int) (page.getWidth() * scale), (int) (page.getHeight() * scale), Bitmap.Config.ARGB_8888);
-                                bitmap.eraseColor(Color.WHITE);
-                                page.render(bitmap, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY);
-                                ByteArrayOutputStream png = new ByteArrayOutputStream();
-                                bitmap.compress(Bitmap.CompressFormat.PNG, 100, png);
-                                bitmap.recycle();
-                                html.append("<img style='width:100%;display:block;margin-bottom:").append(i < pageCount - 1 ? 8 : 0).append("px' src='data:image/png;base64,")
-                                        .append(Base64.encodeToString(png.toByteArray(), Base64.NO_WRAP)).append("'/>");
+                    byte[] bytes = response.body().bytes();
+                    Bitmap imageBitmap = BitmapFactory.decodeByteArray(bytes, 0, bytes.length);
+                    if (imageBitmap != null) {
+                        pageCount = 1;
+                        contentRatio = (float) imageBitmap.getHeight() / imageBitmap.getWidth();
+                        ByteArrayOutputStream png = new ByteArrayOutputStream();
+                        imageBitmap.compress(Bitmap.CompressFormat.PNG, 100, png);
+                        imageBitmap.recycle();
+                        html.append("<img style='width:100%;display:block;' src='data:image/png;base64,")
+                                .append(Base64.encodeToString(png.toByteArray(), Base64.NO_WRAP)).append("'/>");
+                    } else {
+                        File pdfFile = new File(getCacheDir(), "uploaded_document.pdf");
+                        try (FileOutputStream out = new FileOutputStream(pdfFile)) {
+                            out.write(bytes);
+                        }
+                        try (PdfRenderer renderer = new PdfRenderer(ParcelFileDescriptor.open(pdfFile, ParcelFileDescriptor.MODE_READ_ONLY))) {
+                            pageCount = renderer.getPageCount();
+                            for (int i = 0; i < pageCount; i++) {
+                                try (PdfRenderer.Page page = renderer.openPage(i)) {
+                                    contentRatio += (float) page.getHeight() / page.getWidth();
+                                    float scale = Math.min(2f, 2000f / page.getWidth());
+                                    Bitmap bitmap = Bitmap.createBitmap((int) (page.getWidth() * scale), (int) (page.getHeight() * scale), Bitmap.Config.ARGB_8888);
+                                    bitmap.eraseColor(Color.WHITE);
+                                    page.render(bitmap, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY);
+                                    ByteArrayOutputStream png = new ByteArrayOutputStream();
+                                    bitmap.compress(Bitmap.CompressFormat.PNG, 100, png);
+                                    bitmap.recycle();
+                                    html.append("<img style='width:100%;display:block;margin-bottom:").append(i < pageCount - 1 ? 8 : 0).append("px' src='data:image/png;base64,")
+                                            .append(Base64.encodeToString(png.toByteArray(), Base64.NO_WRAP)).append("'/>");
+                                }
                             }
                         }
                     }

@@ -267,6 +267,7 @@
                     android:text="NETWORK DISTRIBUTION"
                     android:textColor="#9E9E9E"
                     android:textSize="11sp"
+                    android:visibility="gone"
                     android:textStyle="bold" />
 
                 <com.google.android.material.card.MaterialCardView
@@ -276,6 +277,7 @@
                     android:layout_marginTop="4dp"
                     app:cardBackgroundColor="@color/white"
                     app:cardCornerRadius="16dp"
+                    android:visibility="gone"
                     app:cardElevation="8dp">
 
                     <androidx.constraintlayout.widget.ConstraintLayout

@@ -121,6 +121,14 @@ public class WorkMeasurementListModel {
         @Expose
         private String empCode;
 
+        @SerializedName("dms_request_number")
+        @Expose
+        private String dmsRequestNumber;
+
+        public String getDmsRequestNumber() {
+            return dmsRequestNumber;
+        }
+
         public Integer getId() {
             return id;
         }

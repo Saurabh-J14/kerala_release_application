@@ -90,7 +90,7 @@ public class SwitchFragment extends Fragment {
         jsonObject.addProperty("Type", "Voltage");
         jsonObject.addProperty("Subtype", switched);
         jsonObject.addProperty("UserType", prefManager.getUserType());
-        jsonObject.addProperty("Voltage", voltage.trim());
+        jsonObject.addProperty("Voltage", /*voltage.trim()*/"11");
         if (prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")){
             jsonObject.addProperty("application_id", prefManager.getApplicationID());
             jsonObject.addProperty("filename", prefManager.getFileName());
