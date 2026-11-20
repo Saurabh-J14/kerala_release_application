@@ -10607,9 +10607,31 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                             List<Polyline> drawnLines = new ArrayList<>(cablePolylines);
                             drawnLines.addAll(overheadPolylines);
                             drawnLines.addAll(unBalancedPolylines);
+                            List<Double> centreLats = new ArrayList<>();
+                            List<Double> centreLons = new ArrayList<>();
                             for (Polyline line : drawnLines) {
                                 BoundingBox b = line.getBounds();
                                 if (b == null) continue;
+                                centreLats.add(b.getCenterLatitude());
+                                centreLons.add(b.getCenterLongitude());
+                            }
+                            java.util.Collections.sort(centreLats);
+                            java.util.Collections.sort(centreLons);
+                            double midLat = centreLats.isEmpty() ? 0 : centreLats.get(centreLats.size() / 2);
+                            double midLon = centreLons.isEmpty() ? 0 : centreLons.get(centreLons.size() / 2);
+                            List<Double> distances = new ArrayList<>();
+                            for (Polyline line : drawnLines) {
+                                BoundingBox b = line.getBounds();
+                                if (b == null) continue;
+                                distances.add(Math.hypot(b.getCenterLatitude() - midLat, b.getCenterLongitude() - midLon));
+                            }
+                            java.util.Collections.sort(distances);
+                            double limit = Math.max(0.02, 4 * (distances.isEmpty() ? 0 : distances.get(distances.size() / 2)));
+                            for (Polyline line : drawnLines) {
+                                BoundingBox b = line.getBounds();
+                                if (b == null) continue;
+                                // if (Math.abs(b.getCenterLatitude() - midLat) > 0.45 || Math.abs(b.getCenterLongitude() - midLon) > 0.45) continue;
+                                if (Math.hypot(b.getCenterLatitude() - midLat, b.getCenterLongitude() - midLon) > limit) continue;
                                 north = Math.max(north, b.getLatNorth());
                                 south = Math.min(south, b.getLatSouth());
                                 east = Math.max(east, b.getLonEast());
