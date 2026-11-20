@@ -149,9 +149,39 @@ public class WorkMeasurementActivity extends AppCompatActivity implements SwipeR
                     updateEmptyState(true);
                     return;
                 }
-                binding.workIdSpinner.setAdapter(new ArrayAdapter<>(WorkMeasurementActivity.this, R.layout.custom_spinner, workIds));
+                // binding.workIdSpinner.setAdapter(new ArrayAdapter<>(WorkMeasurementActivity.this, R.layout.custom_spinner, workIds));
+                // binding.workIdSpinner.setOnItemClickListener((parent, view, position, id) -> selectWork(works.get(position)));
+                ArrayAdapter<String> workAdapter = new ArrayAdapter<>(WorkMeasurementActivity.this, R.layout.item_work_id_dropdown, workIds);
+                binding.workIdSpinner.setAdapter(workAdapter);
                 binding.workIdSpinner.setVisibility(View.VISIBLE);
-                binding.workIdSpinner.setOnItemClickListener((parent, view, position, id) -> selectWork(works.get(position)));
+                // Pick by work id, not list position (the list can be filtered)
+                binding.workIdSpinner.setOnItemClickListener((parent, view, position, id) -> {
+                    String pickedId = String.valueOf(parent.getItemAtPosition(position));
+                    for (WorkMeasurementListModel.Samagra work : works) {
+                        if (pickedId.equals(work.getWorkId())) {
+                            selectWork(work);
+                            break;
+                        }
+                    }
+                });
+                // Tap always shows every work id, not only the ones matching the selected text
+                // binding.workIdSpinner.setOnClickListener(v -> workAdapter.getFilter().filter(null, count -> binding.workIdSpinner.showDropDown()));
+                // Toggle: close if open, otherwise reset the filter and open (avoids close-then-reopen flicker)
+                // The list closes on the touch-down of the same tap; remember when, so that tap doesn't reopen it
+                final long[] lastDismiss = {0L};
+                binding.workIdSpinner.setOnDismissListener(() -> lastDismiss[0] = android.os.SystemClock.uptimeMillis());
+                binding.workIdSpinner.setOnClickListener(v -> {
+                    if (android.os.SystemClock.uptimeMillis() - lastDismiss[0] < 300) return;
+                    if (binding.workIdSpinner.isPopupShowing()) {
+                        binding.workIdSpinner.dismissDropDown();
+                    } else {
+                        workAdapter.getFilter().filter(null, count -> {
+                            if (!isFinishing() && !binding.workIdSpinner.isPopupShowing()) {
+                                binding.workIdSpinner.showDropDown();
+                            }
+                        });
+                    }
+                });
                 selectWork(works.get(0));
             }
 

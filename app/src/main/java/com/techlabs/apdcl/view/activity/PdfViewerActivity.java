@@ -73,7 +73,6 @@ public class PdfViewerActivity extends AppCompatActivity {
                 if (isPdfViewVisible) {
                     exitPdfViewer();
                 } else if (adapter != null && adapter.isSelectionMode()) {
-                    // Back leaves selection without deleting
                     adapter.clearSelection();
                 } else {
                     setEnabled(false);
@@ -106,7 +105,6 @@ public class PdfViewerActivity extends AppCompatActivity {
         showListHeader();
     }
 
-    // Selection mode: "n selected" in the toolbar with Select all / Delete
     private void onSelectionChanged() {
         if (adapter.isSelectionMode()) {
             int count = adapter.getSelectedUris().size();
@@ -148,7 +146,6 @@ public class PdfViewerActivity extends AppCompatActivity {
                 .show();
     }
 
-    // Permanently deletes the selected PDFs from Documents/T-LABS-NetAnalysis/AnalysisReport
     private void deleteSelectedReports() {
         File folder = new File(new File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOCUMENTS), ROOT_FOLDER), ANALYSIS_REPORT_FOLDER);
         int deleted = 0, failed = 0;
@@ -180,7 +177,6 @@ public class PdfViewerActivity extends AppCompatActivity {
 
             PdfPageAdapter pageAdapter = new PdfPageAdapter(this, renderer);
 
-            // binding.toolbar.setVisibility(View.GONE);
             int pageCount = renderer.getPageCount();
             String fileName = uri.getLastPathSegment() != null ? uri.getLastPathSegment().substring(uri.getLastPathSegment().lastIndexOf('/') + 1) : "Report";
             binding.toolbar.setTitle(PdfAdapter.getReportTitle(fileName));
