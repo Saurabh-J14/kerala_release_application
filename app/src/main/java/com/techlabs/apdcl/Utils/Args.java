@@ -421,6 +421,7 @@ public class Args {
     public static void setNSCTaskSelection(String key, JsonObject selection) {nscTaskSelections.put(key, selection);}
     public static JsonArray getNSCSelectedStructures(String key) {return nscTaskSelections.containsKey(key) ? nscTaskSelections.get(key).getAsJsonArray("Structure") : new JsonArray();}
     public static JsonArray getNSCSelectedLabours(String key) {return nscTaskSelections.containsKey(key) ? nscTaskSelections.get(key).getAsJsonArray("Labour") : new JsonArray();}
+    public static JsonArray getNSCSelectedMaterials(String key) {return nscTaskSelections.containsKey(key) && nscTaskSelections.get(key).has("Material") ? nscTaskSelections.get(key).getAsJsonArray("Material") : new JsonArray();}
     public static void clearNSCTaskSelections() {nscTaskSelections.clear();}
 
     public static boolean addNSCTaskSelection(JsonObject device, String key) {

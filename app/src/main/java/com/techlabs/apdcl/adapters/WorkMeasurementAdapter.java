@@ -10,17 +10,23 @@ import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
 import android.text.Editable;
 import android.text.TextWatcher;
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.LinearLayout;
 
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.snackbar.Snackbar;
 import com.google.gson.Gson;
+import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.techlabs.apdcl.R;
+import com.techlabs.apdcl.databinding.ItemMeasurementStructureRowBinding;
+import com.google.gson.JsonArray;
+import com.techlabs.apdcl.models.sxst.MaterialModel;
 import com.techlabs.apdcl.Utils.ConfirmDialog;
 import com.techlabs.apdcl.Utils.PrefManager;
 import com.techlabs.apdcl.Utils.ResponseDataUtils;
@@ -45,6 +51,7 @@ import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
 
 import retrofit2.Call;
@@ -361,10 +368,9 @@ public class WorkMeasurementAdapter extends RecyclerView.Adapter<WorkMeasurement
                 ItemMeasurementDeviceRowBinding deviceRowBinding = ItemMeasurementDeviceRowBinding.inflate(inflater, dialogBinding.deviceListContainer, false);
                 deviceRowBinding.deviceIndexTv.setText(String.valueOf(i + 1));
                 deviceRowBinding.deviceNameTv.setText(device);
-                deviceRowBinding.structureBtn.setOnClickListener(v -> getStructureList(taskName, device, filename, dialogBinding));
-                deviceRowBinding.materialBtn.setOnClickListener(v ->
-                        Snackbar.make(dialogBinding.getRoot(), device + " - Material", Snackbar.LENGTH_SHORT).show());
-                deviceRowBinding.labourBtn.setOnClickListener(v -> getLabourList(taskName, device, filename, dialogBinding));
+                deviceRowBinding.structureBtn.setOnClickListener(v -> getStructureList(taskName, device, filename, dialogBinding, deviceRowBinding));
+                deviceRowBinding.materialBtn.setOnClickListener(v -> getMaterialList(taskName, device, filename, dialogBinding, deviceRowBinding));
+                deviceRowBinding.labourBtn.setOnClickListener(v -> getLabourList(taskName, device, filename, dialogBinding, deviceRowBinding));
                 dialogBinding.deviceListContainer.addView(deviceRowBinding.getRoot());
                 deviceRows.add(deviceRowBinding);
             }
@@ -400,7 +406,8 @@ public class WorkMeasurementAdapter extends RecyclerView.Adapter<WorkMeasurement
             dialog.show();
         }
 
-        private void getStructureList(String taskName, String device, String filename, DialogMeasurementDevicesBinding devicesBinding) {
+        private void getMaterialList(String taskName, String device, String filename, DialogMeasurementDevicesBinding devicesBinding, ItemMeasurementDeviceRowBinding row) {
+            SamagraListAdapter.setDeviceRowLoading(row.deviceLoader, true, row.structureBtn, row.materialBtn, row.labourBtn);
             ApiInterface apiInterface = RetrofitClient.getClient(context).create(ApiInterface.class);
             JsonObject taskJson = new JsonObject();
             taskJson.addProperty("type", "task");
@@ -408,6 +415,7 @@ public class WorkMeasurementAdapter extends RecyclerView.Adapter<WorkMeasurement
                 @Override
                 public void onResponse(@NonNull Call<TaskListModel> call, @NonNull Response<TaskListModel> response) {
                     if (response.code() != 200 || response.body() == null || response.body().getOutput() == null) {
+                        SamagraListAdapter.setDeviceRowLoading(row.deviceLoader, false, row.structureBtn, row.materialBtn, row.labourBtn);
                         Snackbar.make(devicesBinding.getRoot(), context.getString(R.string.error_msg), Snackbar.LENGTH_SHORT).show();
                         return;
                     }
@@ -419,6 +427,72 @@ public class WorkMeasurementAdapter extends RecyclerView.Adapter<WorkMeasurement
                         }
                     }
                     if (taskId == null) {
+                        SamagraListAdapter.setDeviceRowLoading(row.deviceLoader, false, row.structureBtn, row.materialBtn, row.labourBtn);
+                        Snackbar.make(devicesBinding.getRoot(), "Task not found in task master", Snackbar.LENGTH_SHORT).show();
+                        return;
+                    }
+                    String materialTaskId = taskId;
+                    apiInterface.getMaterials(null).enqueue(new Callback<JsonObject>() {
+                        @Override
+                        public void onResponse(@NonNull Call<JsonObject> call, @NonNull Response<JsonObject> response) {
+                            SamagraListAdapter.setDeviceRowLoading(row.deviceLoader, false, row.structureBtn, row.materialBtn, row.labourBtn);
+                            if (response.code() != 200 || response.body() == null) {
+                                Snackbar.make(devicesBinding.getRoot(), context.getString(R.string.error_msg), Snackbar.LENGTH_SHORT).show();
+                                return;
+                            }
+                            JsonObject body = response.body();
+                            JsonObject source = body.has("result_data") && body.get("result_data").isJsonObject() ? body.getAsJsonObject("result_data") : body;
+                            List<MaterialModel.Material> materials = new ArrayList<>();
+                            Gson gson = new Gson();
+                            for (Map.Entry<String, JsonElement> entry : source.entrySet()) {
+                                if (entry.getValue().isJsonArray()) {
+                                    for (JsonElement element : entry.getValue().getAsJsonArray()) {
+                                        if (element.isJsonObject()) materials.add(gson.fromJson(element, MaterialModel.Material.class));
+                                    }
+                                    break;
+                                }
+                            }
+                            SamagraListAdapter.materialDialog(context, taskName, materialTaskId, device, filename, workId, materials);
+                        }
+
+                        @Override
+                        public void onFailure(@NonNull Call<JsonObject> call, @NonNull Throwable t) {
+                            SamagraListAdapter.setDeviceRowLoading(row.deviceLoader, false, row.structureBtn, row.materialBtn, row.labourBtn);
+                            Snackbar.make(devicesBinding.getRoot(), context.getString(R.string.error_msg), Snackbar.LENGTH_SHORT).show();
+                        }
+                    });
+                }
+
+                @Override
+                public void onFailure(@NonNull Call<TaskListModel> call, @NonNull Throwable t) {
+                    SamagraListAdapter.setDeviceRowLoading(row.deviceLoader, false, row.structureBtn, row.materialBtn, row.labourBtn);
+                    Snackbar.make(devicesBinding.getRoot(), context.getString(R.string.error_msg), Snackbar.LENGTH_SHORT).show();
+                }
+            });
+        }
+
+        private void getStructureList(String taskName, String device, String filename, DialogMeasurementDevicesBinding devicesBinding, ItemMeasurementDeviceRowBinding row) {
+            SamagraListAdapter.setDeviceRowLoading(row.deviceLoader, true, row.structureBtn, row.materialBtn, row.labourBtn);
+            ApiInterface apiInterface = RetrofitClient.getClient(context).create(ApiInterface.class);
+            JsonObject taskJson = new JsonObject();
+            taskJson.addProperty("type", "task");
+            apiInterface.getTaskList(taskJson).enqueue(new Callback<TaskListModel>() {
+                @Override
+                public void onResponse(@NonNull Call<TaskListModel> call, @NonNull Response<TaskListModel> response) {
+                    if (response.code() != 200 || response.body() == null || response.body().getOutput() == null) {
+                        SamagraListAdapter.setDeviceRowLoading(row.deviceLoader, false, row.structureBtn, row.materialBtn, row.labourBtn);
+                        Snackbar.make(devicesBinding.getRoot(), context.getString(R.string.error_msg), Snackbar.LENGTH_SHORT).show();
+                        return;
+                    }
+                    String taskId = null;
+                    for (TaskListModel.Task task : response.body().getOutput()) {
+                        if (task.getTaskName() != null && task.getTaskName().trim().equalsIgnoreCase(taskName)) {
+                            taskId = task.getTaskId();
+                            break;
+                        }
+                    }
+                    if (taskId == null) {
+                        SamagraListAdapter.setDeviceRowLoading(row.deviceLoader, false, row.structureBtn, row.materialBtn, row.labourBtn);
                         Snackbar.make(devicesBinding.getRoot(), "Task not found in task master", Snackbar.LENGTH_SHORT).show();
                         return;
                     }
@@ -429,6 +503,7 @@ public class WorkMeasurementAdapter extends RecyclerView.Adapter<WorkMeasurement
                     apiInterface.getStructureList(structureJson).enqueue(new Callback<StructureListModel>() {
                         @Override
                         public void onResponse(@NonNull Call<StructureListModel> call, @NonNull Response<StructureListModel> response) {
+                            SamagraListAdapter.setDeviceRowLoading(row.deviceLoader, false, row.structureBtn, row.materialBtn, row.labourBtn);
                             if (response.code() != 200 || response.body() == null || response.body().getOutput() == null) {
                                 Snackbar.make(devicesBinding.getRoot(), context.getString(R.string.error_msg), Snackbar.LENGTH_SHORT).show();
                                 return;
@@ -438,6 +513,7 @@ public class WorkMeasurementAdapter extends RecyclerView.Adapter<WorkMeasurement
 
                         @Override
                         public void onFailure(@NonNull Call<StructureListModel> call, @NonNull Throwable t) {
+                            SamagraListAdapter.setDeviceRowLoading(row.deviceLoader, false, row.structureBtn, row.materialBtn, row.labourBtn);
                             Snackbar.make(devicesBinding.getRoot(), context.getString(R.string.error_msg), Snackbar.LENGTH_SHORT).show();
                         }
                     });
@@ -445,12 +521,14 @@ public class WorkMeasurementAdapter extends RecyclerView.Adapter<WorkMeasurement
 
                 @Override
                 public void onFailure(@NonNull Call<TaskListModel> call, @NonNull Throwable t) {
+                    SamagraListAdapter.setDeviceRowLoading(row.deviceLoader, false, row.structureBtn, row.materialBtn, row.labourBtn);
                     Snackbar.make(devicesBinding.getRoot(), context.getString(R.string.error_msg), Snackbar.LENGTH_SHORT).show();
                 }
             });
         }
 
-        private void getLabourList(String taskName, String device, String filename, DialogMeasurementDevicesBinding devicesBinding) {
+        private void getLabourList(String taskName, String device, String filename, DialogMeasurementDevicesBinding devicesBinding, ItemMeasurementDeviceRowBinding row) {
+            SamagraListAdapter.setDeviceRowLoading(row.deviceLoader, true, row.structureBtn, row.materialBtn, row.labourBtn);
             ApiInterface apiInterface = RetrofitClient.getClient(context).create(ApiInterface.class);
             JsonObject taskJson = new JsonObject();
             taskJson.addProperty("type", "task");
@@ -458,6 +536,7 @@ public class WorkMeasurementAdapter extends RecyclerView.Adapter<WorkMeasurement
                 @Override
                 public void onResponse(@NonNull Call<TaskListModel> call, @NonNull Response<TaskListModel> response) {
                     if (response.code() != 200 || response.body() == null || response.body().getOutput() == null) {
+                        SamagraListAdapter.setDeviceRowLoading(row.deviceLoader, false, row.structureBtn, row.materialBtn, row.labourBtn);
                         Snackbar.make(devicesBinding.getRoot(), context.getString(R.string.error_msg), Snackbar.LENGTH_SHORT).show();
                         return;
                     }
@@ -469,6 +548,7 @@ public class WorkMeasurementAdapter extends RecyclerView.Adapter<WorkMeasurement
                         }
                     }
                     if (taskId == null) {
+                        SamagraListAdapter.setDeviceRowLoading(row.deviceLoader, false, row.structureBtn, row.materialBtn, row.labourBtn);
                         Snackbar.make(devicesBinding.getRoot(), "Task not found in task master", Snackbar.LENGTH_SHORT).show();
                         return;
                     }
@@ -478,6 +558,7 @@ public class WorkMeasurementAdapter extends RecyclerView.Adapter<WorkMeasurement
                     apiInterface.getLabourList(labourJson).enqueue(new Callback<LabourListModel>() {
                         @Override
                         public void onResponse(@NonNull Call<LabourListModel> call, @NonNull Response<LabourListModel> response) {
+                            SamagraListAdapter.setDeviceRowLoading(row.deviceLoader, false, row.structureBtn, row.materialBtn, row.labourBtn);
                             if (response.code() != 200 || response.body() == null || response.body().getOutput() == null) {
                                 Snackbar.make(devicesBinding.getRoot(), context.getString(R.string.error_msg), Snackbar.LENGTH_SHORT).show();
                                 return;
@@ -487,6 +568,7 @@ public class WorkMeasurementAdapter extends RecyclerView.Adapter<WorkMeasurement
 
                         @Override
                         public void onFailure(@NonNull Call<LabourListModel> call, @NonNull Throwable t) {
+                            SamagraListAdapter.setDeviceRowLoading(row.deviceLoader, false, row.structureBtn, row.materialBtn, row.labourBtn);
                             Snackbar.make(devicesBinding.getRoot(), context.getString(R.string.error_msg), Snackbar.LENGTH_SHORT).show();
                         }
                     });
@@ -494,6 +576,7 @@ public class WorkMeasurementAdapter extends RecyclerView.Adapter<WorkMeasurement
 
                 @Override
                 public void onFailure(@NonNull Call<TaskListModel> call, @NonNull Throwable t) {
+                    SamagraListAdapter.setDeviceRowLoading(row.deviceLoader, false, row.structureBtn, row.materialBtn, row.labourBtn);
                     Snackbar.make(devicesBinding.getRoot(), context.getString(R.string.error_msg), Snackbar.LENGTH_SHORT).show();
                 }
             });

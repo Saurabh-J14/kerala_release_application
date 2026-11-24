@@ -1,6 +1,8 @@
 package com.techlabs.apdcl.view.activity;
 
 import android.annotation.SuppressLint;
+import android.content.res.ColorStateList;
+import android.widget.CheckBox;
 import android.app.AlertDialog;
 import android.app.Dialog;
 import android.content.Intent;
@@ -26,7 +28,11 @@ import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
 import com.google.android.material.snackbar.Snackbar;
+import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
+import com.techlabs.apdcl.adapters.SamagraListAdapter;
+
+import org.json.JSONObject;
 import com.techlabs.apdcl.R;
 import com.techlabs.apdcl.Utils.PrefManager;
 import com.techlabs.apdcl.Utils.ResponseDataUtils;
@@ -34,9 +40,11 @@ import com.techlabs.apdcl.adapters.WorkMeasurementAdapter;
 import com.techlabs.apdcl.databinding.ActivitySxstListBinding;
 import com.techlabs.apdcl.databinding.DialogDocumentViewerBinding;
 import com.techlabs.apdcl.databinding.DialogUploadedDocumentsBinding;
+import com.techlabs.apdcl.databinding.DialogDeleteDocumentsBinding;
 import com.techlabs.apdcl.databinding.ItemUploadedDocumentBinding;
 import com.techlabs.apdcl.models.measurement.WorkMeasurementListModel;
 import com.techlabs.apdcl.models.sxst.UploadedDocumentsModel;
+import com.techlabs.apdcl.models.sxst.DmsRequestNumberModel;
 import com.techlabs.apdcl.retrofit.ApiInterface;
 import com.techlabs.apdcl.retrofit.RetrofitClient;
 import java.io.ByteArrayOutputStream;
@@ -320,6 +328,14 @@ public class WorkMeasurementActivity extends AppCompatActivity implements SwipeR
                 addDocumentRows(docsBinding, body.getSld(), "SLD", R.drawable.pdf);
                 docsBinding.docsStatusTv.setText("No SLD uploaded yet");
                 docsBinding.docsStatusTv.setVisibility(docsBinding.docsContainer.getChildCount() == 0 ? View.VISIBLE : View.GONE);
+                docsBinding.deleteDocsBtn.setVisibility(docsBinding.docsContainer.getChildCount() == 0 ? View.GONE : View.VISIBLE);
+                /* docsBinding.deleteDocsBtn.setOnClickListener(v -> new AlertDialog.Builder(WorkMeasurementActivity.this)
+                        .setTitle("Delete documents")
+                        .setMessage("All uploaded documents of work " + workId + " will be deleted from DMS. This cannot be undone.")
+                        .setNegativeButton("Cancel", null)
+                        .setPositiveButton("Delete", (d, w) -> deleteUploadedDocuments(docsDialog, docsBinding))
+                        .show()); */
+                if (docsBinding.docsContainer.getChildCount() > 0) loadDocsRequestNumber(docsDialog, docsBinding);
             }
 
             @Override
@@ -328,6 +344,196 @@ public class WorkMeasurementActivity extends AppCompatActivity implements SwipeR
                 if (docsDialog.isShowing()) {
                     docsBinding.docsStatusTv.setText(getString(R.string.error_msg));
                 }
+            }
+        });
+    }
+
+    // When the documents appear: getRequestNumber (workid + SSO employee code).
+    // Rows get their own checkbox + document id (by upload order); Select all = delete by request number, some = by document id.
+    @SuppressLint("SetTextI18n")
+    private void loadDocsRequestNumber(AlertDialog docsDialog, DialogUploadedDocumentsBinding docsBinding) {
+        String empCode = "";
+        try {
+            empCode = new JSONObject(prefManager.getKsebAccessTokenClaims()).optString("preferred_username", "");
+        } catch (Exception ignored) {
+        }
+        JsonObject requestJson = new JsonObject();
+        requestJson.addProperty("workid", workId);
+        requestJson.addProperty("emp_code", empCode);
+
+        ApiInterface apiInterface = RetrofitClient.getClient(this).create(ApiInterface.class);
+        apiInterface.getDmsRequestNumber(requestJson).enqueue(new Callback<DmsRequestNumberModel>() {
+            @Override
+            public void onResponse(@NonNull Call<DmsRequestNumberModel> call, @NonNull Response<DmsRequestNumberModel> response) {
+                if (!docsDialog.isShowing()) return;
+                // JsonObject body = response.body();
+                DmsRequestNumberModel body = response.body();
+                // JsonObject data = body != null && body.has("data") && body.get("data").isJsonObject() ? body.getAsJsonObject("data") : null;
+                // String requestNumber = data != null && data.has("request_number") && !data.get("request_number").isJsonNull() ? data.get("request_number").getAsString() : "";
+                // response: { success, message, request_number, document_id: { documentids, total } }
+                // String requestNumber = body != null && body.has("request_number") && !body.get("request_number").isJsonNull() ? body.get("request_number").getAsString() : "";
+                String requestNumber = body != null && body.getRequestNumber() != null ? body.getRequestNumber() : "";
+                // document ids under this request (getRequestNumber -> document_id.documentids)
+                List<String> documentIds = body != null && body.getDocumentId() != null ? body.getDocumentId().getDocumentIds() : new ArrayList<>();
+                if (!response.isSuccessful() || requestNumber.isEmpty()) return; // no request number: selection stays off, Delete stays grey
+
+                int total = docsBinding.docsContainer.getChildCount();
+                /* OLD: one request number for all files -> tick one = tick all, delete everything
+                docsBinding.docsRequestTv.setText("DMS request " + requestNumber + "  •  all " + total + " files are deleted together");
+                (each row ticked all rows; Delete (total) sent the request number) */
+
+                // document ids sorted ascending = upload order; paired with the file rows only when the counts match
+                List<String> sortedIds = new ArrayList<>(documentIds);
+                sortedIds.sort((a, b) -> {
+                    try {
+                        return Long.compare(Long.parseLong(a.trim()), Long.parseLong(b.trim()));
+                    } catch (NumberFormatException e) {
+                        return a.compareTo(b);
+                    }
+                });
+                boolean idPerFile = !sortedIds.isEmpty() && sortedIds.size() == total;
+                docsBinding.docsRequestTv.setText(idPerFile
+                        ? "DMS request " + requestNumber + "  •  tick files to delete by document ID, or Select all to delete the whole request"
+                        : "DMS request " + requestNumber + "  •  document IDs do not match the files, only Select all (whole request) is possible");
+                docsBinding.docsRequestTv.setVisibility(View.VISIBLE);
+                docsBinding.selectAllDocsCb.setVisibility(View.VISIBLE);
+
+                boolean[] syncing = {false};
+                Runnable updateDeleteBtn = () -> {
+                    int checked = 0;
+                    if (idPerFile) {
+                        for (int i = 0; i < total; i++) {
+                            if (ItemUploadedDocumentBinding.bind(docsBinding.docsContainer.getChildAt(i)).docSelectCb.isChecked()) checked++;
+                        }
+                    } else if (docsBinding.selectAllDocsCb.isChecked()) {
+                        checked = total;
+                    }
+                    boolean all = checked == total;
+                    docsBinding.deleteDocsBtn.setEnabled(checked > 0);
+                    docsBinding.deleteDocsBtn.setBackgroundTintList(ColorStateList.valueOf(Color.parseColor(checked > 0 ? "#D32F2F" : "#BDBDBD")));
+                    docsBinding.deleteDocsBtn.setText(checked == 0 ? "Delete" : all ? "Delete all (" + total + ")" : "Delete (" + checked + ")");
+                };
+
+                for (int i = 0; i < total; i++) {
+                    ItemUploadedDocumentBinding row = ItemUploadedDocumentBinding.bind(docsBinding.docsContainer.getChildAt(i));
+                    if (!idPerFile) continue; // no safe id for this file: only Select all
+                    row.docTypeTv.setText(row.docTypeTv.getText() + "  •  Doc ID " + sortedIds.get(i));
+                    row.docSelectCb.setVisibility(View.VISIBLE);
+                    row.docSelectCb.setOnCheckedChangeListener((buttonView, isChecked) -> {
+                        if (syncing[0]) return;
+                        syncing[0] = true;
+                        int checked = 0;
+                        for (int j = 0; j < total; j++) {
+                            if (ItemUploadedDocumentBinding.bind(docsBinding.docsContainer.getChildAt(j)).docSelectCb.isChecked()) checked++;
+                        }
+                        docsBinding.selectAllDocsCb.setChecked(checked == total);
+                        syncing[0] = false;
+                        updateDeleteBtn.run();
+                    });
+                }
+                docsBinding.selectAllDocsCb.setOnCheckedChangeListener((buttonView, isChecked) -> {
+                    if (syncing[0]) return;
+                    syncing[0] = true;
+                    if (idPerFile) {
+                        for (int j = 0; j < total; j++) {
+                            ItemUploadedDocumentBinding.bind(docsBinding.docsContainer.getChildAt(j)).docSelectCb.setChecked(isChecked);
+                        }
+                    }
+                    syncing[0] = false;
+                    updateDeleteBtn.run();
+                });
+
+                docsBinding.deleteDocsBtn.setOnClickListener(v -> {
+                    // ticked files and their document ids
+                    List<String> selectedIds = new ArrayList<>();
+                    StringBuilder selectedFiles = new StringBuilder();
+                    if (idPerFile) {
+                        for (int j = 0; j < total; j++) {
+                            ItemUploadedDocumentBinding row = ItemUploadedDocumentBinding.bind(docsBinding.docsContainer.getChildAt(j));
+                            if (row.docSelectCb.isChecked()) {
+                                selectedIds.add(sortedIds.get(j));
+                                selectedFiles.append("\n• ").append(row.docNameTv.getText()).append("  (Doc ID ").append(sortedIds.get(j)).append(")");
+                            }
+                        }
+                    }
+                    // all files (or Select all) -> by request number; some files -> by document id
+                    boolean all = docsBinding.selectAllDocsCb.isChecked() || selectedIds.size() == total;
+
+                    // custom delete confirmation (dialog_delete_documents)
+                    DialogDeleteDocumentsBinding confirmBinding = DialogDeleteDocumentsBinding.inflate(getLayoutInflater());
+                    confirmBinding.deleteMessageTv.setText(all
+                            ? "All " + total + " uploaded documents of DMS request " + requestNumber + " will be permanently deleted."
+                            : "These documents will be permanently deleted:" + selectedFiles);
+                    confirmBinding.deleteWorkIdTv.setText("Work ID  " + workId);
+                    AlertDialog confirmDialog = new AlertDialog.Builder(WorkMeasurementActivity.this)
+                            .setView(confirmBinding.getRoot())
+                            .setCancelable(true)
+                            .create();
+                    if (confirmDialog.getWindow() != null) {
+                        confirmDialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+                    }
+                    confirmBinding.deleteCancelBtn.setOnClickListener(x -> confirmDialog.dismiss());
+                    confirmBinding.deleteConfirmBtn.setOnClickListener(x -> {
+                        confirmDialog.dismiss();
+                        if (all) {
+                            deleteUploadedDocuments(requestNumber, new ArrayList<>(), docsDialog, docsBinding);
+                        } else {
+                            deleteUploadedDocuments(null, selectedIds, docsDialog, docsBinding);
+                        }
+                    });
+                    confirmDialog.show();
+                });
+            }
+
+            @Override
+            public void onFailure(@NonNull Call<DmsRequestNumberModel> call, @NonNull Throwable t) {
+            }
+        });
+    }
+
+    // dms_document_deletion with the work's request number -> reload list
+    private void deleteUploadedDocuments(String requestNumber, List<String> documentIds, AlertDialog docsDialog, DialogUploadedDocumentsBinding docsBinding) {
+        JsonObject deleteJson = new JsonObject();
+        if (requestNumber != null) {
+            // whole request: {"request_numbers": ["DMS00009239"]}
+            JsonArray requestNumbers = new JsonArray();
+            requestNumbers.add(requestNumber);
+            deleteJson.add("request_numbers", requestNumbers);
+        } else {
+            // only the ticked files: {"document_ids": [6524]}
+            JsonArray documentIdArray = new JsonArray();
+            for (String id : documentIds) {
+                try {
+                    documentIdArray.add(Long.parseLong(id.trim()));
+                } catch (NumberFormatException e) {
+                    documentIdArray.add(id);
+                }
+            }
+            deleteJson.add("document_ids", documentIdArray);
+        }
+
+        docsBinding.deleteDocsBtn.setEnabled(false);
+        ApiInterface apiInterface = RetrofitClient.getClient(this).create(ApiInterface.class);
+        apiInterface.deleteDmsDocuments(deleteJson).enqueue(new Callback<JsonObject>() {
+            @Override
+            public void onResponse(@NonNull Call<JsonObject> call, @NonNull Response<JsonObject> response) {
+                docsBinding.deleteDocsBtn.setEnabled(true);
+                JsonObject result = response.body();
+                boolean failed = result == null || (result.has("success") && !result.get("success").isJsonNull() && !result.get("success").getAsBoolean());
+                if (!response.isSuccessful() || failed) {
+                    Snackbar.make(docsBinding.getRoot(), getString(R.string.error_msg), Snackbar.LENGTH_SHORT).show();
+                    return;
+                }
+                docsDialog.dismiss();
+                SamagraListAdapter.showSuccessPopup(WorkMeasurementActivity.this,
+                        result.has("message") && !result.get("message").isJsonNull() ? result.get("message").getAsString() : "Documents deleted");
+                showUploadedDocuments();
+            }
+
+            @Override
+            public void onFailure(@NonNull Call<JsonObject> call, @NonNull Throwable t) {
+                docsBinding.deleteDocsBtn.setEnabled(true);
+                Snackbar.make(docsBinding.getRoot(), getString(R.string.error_msg), Snackbar.LENGTH_SHORT).show();
             }
         });
     }
