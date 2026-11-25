@@ -212,6 +212,8 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
     final boolean[] isSXST = {false};
     private ActivityMapBinding binding;
     private JSONObject object = new JSONObject();
+    // source point of every loaded feeder (object above only holds the last networkdata/ response)
+    private final HashMap<String, GeoPoint> feederSourcePoints = new HashMap<>();
     private JSONObject cableObject;
     private KmlDocument CableKml = null;
     private FolderOverlay cableOverlay = null;
@@ -1523,11 +1525,15 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
             if (intent.getStringArrayListExtra("NetworkId") != null && !Objects.requireNonNull(intent.getStringArrayListExtra("NetworkId")).isEmpty()) {
                 if (!intent.getStringArrayListExtra("NetworkId").get(0).trim().isEmpty()) {
                     if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(MapActivity.this)) {
+                        ResponseDataUtils.NetworkList.clear(); // new selection: start a fresh feeder list
+                        feederSourcePoints.clear();
                         getNetworkData(intent.getStringArrayListExtra("NetworkId").get(0).trim());
                         getConsumerData();
                     } else {
                         Snackbar.make(binding.getRoot(), getString(R.string.no_internet_connection), Snackbar.LENGTH_INDEFINITE).setAction("Retry", view -> {
                             if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(MapActivity.this)) {
+                                ResponseDataUtils.NetworkList.clear(); // new selection: start a fresh feeder list
+                                feederSourcePoints.clear();
                                 getNetworkData(intent.getStringArrayListExtra("NetworkId").get(0).trim());
                                 getConsumerData();
                             }
@@ -1649,6 +1655,8 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                         }
                     }
                     if (selectedFeeder != null && !selectedFeeder.isEmpty() && selectedFeeder.get(0) != null) {
+                        ResponseDataUtils.NetworkList.clear(); // new selection: start a fresh feeder list
+                        feederSourcePoints.clear();
                         getNetworkData(selectedFeeder.get(0).trim());
                     }
                 } else {
@@ -1657,6 +1665,8 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                         ArrayList<String> networkIds = intent.getStringArrayListExtra("NetworkId");
                         if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(this) && networkIds != null && !networkIds.isEmpty() && networkIds.get(0) != null) {
                             snackbar.dismiss();
+                            ResponseDataUtils.NetworkList.clear(); // new selection: start a fresh feeder list
+                            feederSourcePoints.clear();
                             getNetworkData(networkIds.get(0).trim());
                         }
                     });
@@ -5523,16 +5533,19 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                         try {
                             progressBarLayout.setVisibility(GONE);
                             JsonObject jsonObject1 = response.body();
-                            while (!ResponseDataUtils.NetworkList.isEmpty()) {
-                                ResponseDataUtils.NetworkList.clear();
-                            }
+                            // cleared once when a new selection starts (before the first getNetworkData), so every loaded feeder stays in the list
+                            // while (!ResponseDataUtils.NetworkList.isEmpty()) {
+                            //     ResponseDataUtils.NetworkList.clear();
+                            // }
 
                             assert jsonObject1 != null;
                             JSONObject jsonObject2 = new JSONObject(jsonObject1.toString());
                             new AddGeoJsonData(binding.map, jsonObject2).execute();
                             if (!"NSC".equals(Mode)) {
                                 if (!selectedFeeder.isEmpty()) {
-                                    selectedFeeder.remove(feederId);
+                                    // selectedFeeder.remove(feederId);
+                                    // ignore spaces so the loaded feeder is always removed (next-feeder loading can't repeat it)
+                                    selectedFeeder.removeIf(f -> f == null || f.trim().equals(feederId.trim()));
                                 }
                             }
                         } catch (JSONException e) {
@@ -6598,7 +6611,16 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
             try {
                 progressBarLayout.setVisibility(GONE);
                 boolean isSourceLocated = false;
-                if (object != null && object.optJSONObject("HEADNODE") != null && object.optJSONObject("HEADNODE").optJSONArray("features") != null) {
+                // any loaded feeder (object only holds the last networkdata/ response, so the search below finds only the last feeder)
+                GeoPoint feederPoint = feederSourcePoints.get(deviceNumber.trim());
+                if (feederPoint != null) {
+                    binding.map.getController().animateTo(feederPoint, 27.0, 0L);
+                    binding.map.getController().setCenter(feederPoint);
+                    binding.map.invalidate();
+                    isSourceLocated = true;
+                }
+                // if (object != null && object.optJSONObject("HEADNODE") != null && object.optJSONObject("HEADNODE").optJSONArray("features") != null) {
+                if (!isSourceLocated && object != null && object.optJSONObject("HEADNODE") != null && object.optJSONObject("HEADNODE").optJSONArray("features") != null) {
                     JSONArray features = object.optJSONObject("HEADNODE").optJSONArray("features");
                     for (int i = 0; i < features.length(); i++) {
                         JSONObject feature = features.optJSONObject(i);
@@ -9848,6 +9870,11 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                                 double fromX = Double.parseDouble(object.getJSONObject("HEADNODE").getJSONArray("features").getJSONObject(0).getJSONObject("properties").getString("fromX"));
                                 GeoPoint latLon = UTMConversion.convert(fromX, fromY);
                                 sourcePoint = new GeoPoint(latLon.getLatitude(), latLon.getLongitude());
+                                // remember each feeder's source point so a feeder tap can locate any loaded feeder
+                                for (int fsp = 0; fsp < object.getJSONObject("HEADNODE").getJSONArray("features").length(); fsp++) {
+                                    JSONObject headProps = object.getJSONObject("HEADNODE").getJSONArray("features").getJSONObject(fsp).getJSONObject("properties");
+                                    feederSourcePoints.put(headProps.getString("NetworkId").trim(), UTMConversion.convert(headProps.getDouble("fromX"), headProps.getDouble("fromy")));
+                                }
 
                                 for (int i = 0; i < sideBarDeviceNumberList.size(); i++) {
                                     if (sideBarDeviceNumberList.get(i).getName().contains("Feeder ID")) {
@@ -9868,6 +9895,11 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                                 double fromX = Double.parseDouble(object.getJSONObject("HEADNODE").getJSONArray("features").getJSONObject(0).getJSONObject("properties").getString("fromX"));
                                 GeoPoint latLon = UTMConversion.convert(fromX, fromY);
                                 sourcePoint = new GeoPoint(latLon.getLatitude(), latLon.getLongitude());
+                                // remember each feeder's source point so a feeder tap can locate any loaded feeder
+                                for (int fsp = 0; fsp < object.getJSONObject("HEADNODE").getJSONArray("features").length(); fsp++) {
+                                    JSONObject headProps = object.getJSONObject("HEADNODE").getJSONArray("features").getJSONObject(fsp).getJSONObject("properties");
+                                    feederSourcePoints.put(headProps.getString("NetworkId").trim(), UTMConversion.convert(headProps.getDouble("fromX"), headProps.getDouble("fromy")));
+                                }
 
                                 ArrayList<DType> list = new ArrayList<>();
                                 DType type;
@@ -10666,6 +10698,10 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                 /*if (!selectedFeeder.isEmpty()) {
                     getNetworkData(selectedFeeder.get(0));
                 }*/
+                // networkdata/ takes one "NetworkName": load the next selected feeder (each response removes its own from selectedFeeder)
+                if (!"NSC".equals(Mode) && selectedFeeder != null && !selectedFeeder.isEmpty() && selectedFeeder.get(0) != null) {
+                    getNetworkData(selectedFeeder.get(0).trim());
+                }
 
                 if (!isTopology) {
                     if (intent.getStringArrayListExtra("NetworkId") != null) {

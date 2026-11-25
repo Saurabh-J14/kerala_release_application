@@ -368,6 +368,16 @@ public class LoadFlowBox extends Fragment {
                                 binding.loadingData.setText("0.0");
                             }
 
+                            // average power factor
+                            if (loadFlowBoxData.getOutput().get(0).getPfAvg() != null && !loadFlowBoxData.getOutput().get(0).getPfAvg().equals("null") && !loadFlowBoxData.getOutput().get(0).getPfAvg().isEmpty()) {
+                                binding.pfAvgData.setText(loadFlowBoxData.getOutput().get(0).getPfAvg());
+                                if (loadFlowBoxData.getOutput().get(0).getPfAvgColor() != null && !loadFlowBoxData.getOutput().get(0).getPfAvgColor().contains("#fff")) {
+                                    binding.pfAvgData.setBackgroundColor(Color.parseColor(loadFlowBoxData.getOutput().get(0).getPfAvgColor()));
+                                }
+                            } else {
+                                binding.pfAvgData.setText("0.0");
+                            }
+
                         } else {
                             Snackbar snack = Snackbar.make(requireActivity().findViewById(android.R.id.content), "No Result", Snackbar.LENGTH_LONG);
                             snack.show();

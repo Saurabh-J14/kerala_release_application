@@ -120,6 +120,75 @@ public class NetworksFragment extends Fragment implements NetworkIdAdapter.OnNet
             jsonObject.addProperty("TransformerTapOperationMode", "Normal");
             jsonObject.addProperty("EquipmentRatings", "0");
             jsonObject.addProperty("ProtectiveDeviceRatings", "0");
+            JsonObject loadflowParams = new JsonObject();
+            JsonObject loadScaling = new JsonObject();
+            loadScaling.addProperty("Mode", "Global");
+            loadScaling.addProperty("P", 100.0);
+            loadScaling.addProperty("Q", 100.0);
+            loadflowParams.add("LoadFlowLoadScalingFactors", loadScaling);
+            JsonObject motorScaling = new JsonObject();
+            motorScaling.addProperty("Mode", "UserIndividualSettings");
+            loadflowParams.add("LoadFlowMotorScalingFactors", motorScaling);
+            JsonObject generationScaling = new JsonObject();
+            generationScaling.addProperty("Mode", "UserIndividualSettings");
+            loadflowParams.add("LoadFlowGenerationScalingFactors", generationScaling);
+            loadflowParams.addProperty("FixedCapStatus", true);
+            loadflowParams.addProperty("VoltageCapStatus", true);
+            loadflowParams.addProperty("CurrentCapStatus", true);
+            loadflowParams.addProperty("ReactiveCurrentCapStatus", true);
+            loadflowParams.addProperty("KVARCapStatus", true);
+            loadflowParams.addProperty("PowerFactorCapStatus", true);
+            loadflowParams.addProperty("TemperatureCapStatus", true);
+            loadflowParams.addProperty("TimeCapStatus", true);
+            loadflowParams.addProperty("PythonScriptCapStatus", true);
+            loadflowParams.addProperty("MultiStageSwitchableShuntStatus", true);
+            loadflowParams.addProperty("SVCStatus", true);
+            loadflowParams.addProperty("VARCompensatorStatus", true);
+            loadflowParams.addProperty("InductionGeneratorStatus", true);
+            loadflowParams.addProperty("SynchronousGeneratorStatus", true);
+            loadflowParams.addProperty("ElectronicallyCoupledGeneratorStatus", true);
+            loadflowParams.addProperty("WecsStatus", true);
+            loadflowParams.addProperty("SofcStatus", true);
+            loadflowParams.addProperty("PhotovoltaicStatus", true);
+            loadflowParams.addProperty("MicroTurbineStatus", true);
+            loadflowParams.addProperty("BESSStatus", true);
+            loadflowParams.addProperty("InductionMotorStatus", true);
+            loadflowParams.addProperty("SynchronousMotorStatus", true);
+            loadflowParams.addProperty("RatingType", "Level1");
+            loadflowParams.addProperty("ApplyLoadingLimitsFactors", false);
+            String[] equipmentTypes = {"Conductor", "Cable", "Source", "Regulator", "Transformer", "Auto Transformer",
+                    "Phase-Shifting Trasformer", "Grounding Transformer", "Synchronous Generator", "Induction Generator",
+                    "Electronically Coupled Generator", "Photovoltaic", "Mirco-turbine", "SOFC", "Induction Motor", "Synchronous Motor",
+                    "WECS", "BESS", "Series Capacitor/Reactor", "Shunt Capacitor/Reactor", "Fuse", "Recloser", "LVCB", "Breaker",
+                    "Switch", "Sectionalizer", "Network Protector", "Miscellaneous", "Busway", "Spot/Distributed Load", "Nodes/ Buses"};
+            JsonArray loadingLimits = new JsonArray();
+            for (String equipmentType : equipmentTypes) {
+                JsonObject limit = new JsonObject();
+                limit.addProperty("EquipmentType", equipmentType);
+                limit.addProperty("Enable", true);
+                limit.addProperty("Value", 100.0);
+                loadingLimits.add(limit);
+            }
+            loadflowParams.add("LoadingLimits", loadingLimits);
+            loadflowParams.addProperty("UseGlobalVoltageLimits", false);
+            double[][] voltageRanges = {{1.0, 105.0, 95.0}, {100.0, 105.0, 97.5}, {1000.0, 105.0, 97.5}};
+            JsonArray voltageRangeLimits = new JsonArray();
+            for (double[] range : voltageRanges) {
+                JsonObject overLimit = new JsonObject();
+                overLimit.addProperty("VoltageRangeUpperLimit", range[0]);
+                overLimit.addProperty("Condition", "Over-Voltage");
+                overLimit.addProperty("Enable", true);
+                overLimit.addProperty("Value", range[1]);
+                voltageRangeLimits.add(overLimit);
+                JsonObject underLimit = new JsonObject();
+                underLimit.addProperty("VoltageRangeUpperLimit", range[0]);
+                underLimit.addProperty("Condition", "Under-Voltage");
+                underLimit.addProperty("Enable", true);
+                underLimit.addProperty("Value", range[2]);
+                voltageRangeLimits.add(underLimit);
+            }
+            loadflowParams.add("VoltageRangeLimits", voltageRangeLimits);
+            jsonObject.add("LoadflowParams", loadflowParams);
             if (mListener != null) {
                 mListener.onJsonObjectReceived(jsonObject, dashBoardJsonObject, selectedNetworks);
             }

@@ -45,6 +45,8 @@ public class LoadFlow extends BottomSheetDialogFragment {
    private ParametersFragment parametersFragment;
    private NetworksFragment networksFragment;
    private ControlsFragment controlsFragment;
+   private LoadingLimitsFragment loadingLimitsFragment;
+   private VoltageLimitsFragment voltageLimitsFragment;
     private final Context context;
     private final String[] Configuration = {"DEFAULT"};
 
@@ -115,6 +117,8 @@ public class LoadFlow extends BottomSheetDialogFragment {
         tabLayout.addTab(tabLayout.newTab().setText("Parameters"));
         tabLayout.addTab(tabLayout.newTab().setText("Networks"));
         tabLayout.addTab(tabLayout.newTab().setText("Controls"));
+        tabLayout.addTab(tabLayout.newTab().setText("Loading Limits"));
+        tabLayout.addTab(tabLayout.newTab().setText("Voltage Limits"));
         FragmentManager fragmentManager = requireActivity().getSupportFragmentManager();
 
         if (bundle != null) {
@@ -124,7 +128,7 @@ public class LoadFlow extends BottomSheetDialogFragment {
             }
             adapter = new LoadFlowViewPagerAdapter(fragmentManager, getLifecycle(), context, list);
             viewPager2.setAdapter(adapter);
-            viewPager2.setOffscreenPageLimit(2);
+            viewPager2.setOffscreenPageLimit(4);
             viewPager2.post(() -> adapter.notifyDataSetChanged());
             viewPager2.postDelayed(() -> ResponseDataUtils.fitPagerToPage(viewPager2, viewPager2.getCurrentItem()), 300);
         }
@@ -156,6 +160,8 @@ public class LoadFlow extends BottomSheetDialogFragment {
             parametersFragment = adapter.getParametersFragment();
             networksFragment = adapter.getNetworksFragment();
             controlsFragment = adapter.getControlsFragment();
+            loadingLimitsFragment = adapter.getLoadingLimitsFragment();
+            voltageLimitsFragment = adapter.getVoltageLimitsFragment();
             if (networksFragment == null || !networksFragment.hasValidData()) {
                 Snackbar.make(view1, "Please select the feeder!", Snackbar.LENGTH_LONG).show();
                 return;
@@ -173,6 +179,16 @@ public class LoadFlow extends BottomSheetDialogFragment {
                 case 2:
                     if (controlsFragment != null && controlsFragment.hasValidData()) {
                         controlsFragment.sendJsonObjectToActivity();
+                    }
+                    break;
+                case 3:
+                    if (loadingLimitsFragment != null) {
+                        loadingLimitsFragment.sendJsonObjectToActivity();
+                    }
+                    break;
+                case 4:
+                    if (voltageLimitsFragment != null) {
+                        voltageLimitsFragment.sendJsonObjectToActivity();
                     }
                     break;
             }

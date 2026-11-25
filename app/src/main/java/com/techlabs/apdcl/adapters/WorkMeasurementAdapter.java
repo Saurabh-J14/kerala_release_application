@@ -94,7 +94,12 @@ public class WorkMeasurementAdapter extends RecyclerView.Adapter<WorkMeasurement
             }
             String taskName = scenario.getTaskUpdatedName() != null ? scenario.getTaskUpdatedName().trim() : "";
             if ("used".equalsIgnoreCase(scenario.getTaskStatus()) && !taskName.isEmpty() && !taskName.equalsIgnoreCase(row.filename)) {
-                row.usedTasks.putIfAbsent(taskName, scenario.getDeviceNumbers() != null ? scenario.getDeviceNumbers() : new ArrayList<>());
+                List<String> devices = row.usedTasks.computeIfAbsent(taskName, k -> new ArrayList<>());
+                if (scenario.getDeviceNumbers() != null) {
+                    for (String device : scenario.getDeviceNumbers()) {
+                        if (!devices.contains(device)) devices.add(device);
+                    }
+                }
             }
         }
 

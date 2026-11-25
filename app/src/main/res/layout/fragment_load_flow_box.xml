@@ -242,6 +242,14 @@
                             <TextView android:id="@+id/kvArTotal" style="@style/LfBoxValueCell" android:text="@string/_0_0" android:textStyle="bold" />
                         </TableRow>
 
+                        <!-- Average power factor (PFavg) -->
+                        <TableRow>
+
+                            <TextView style="@style/LfBoxLabelCell" android:text="PF Avg %" />
+
+                            <TextView android:id="@+id/pfAvgData" style="@style/LfBoxValueCell" android:text="@string/_0_0" android:textStyle="bold" />
+                        </TableRow>
+
                     </TableLayout>
                 </HorizontalScrollView>
             </LinearLayout>
