@@ -47,6 +47,7 @@ import com.techlabs.apdcl.models.device.SpotLoad;
 import com.techlabs.apdcl.models.device.Switch;
 import com.techlabs.apdcl.models.device.Transformer;
 import com.techlabs.apdcl.models.device.Wind;
+import com.techlabs.apdcl.models.device.Bus;
 import com.techlabs.apdcl.models.loadflow.LoadFlowBoxData;
 import com.techlabs.apdcl.models.measurement.WorkMeasurementListModel;
 import com.techlabs.apdcl.models.nsc.NewConnectionModel;
@@ -71,6 +72,8 @@ import com.techlabs.apdcl.models.sxst.StructureListModel;
 import com.techlabs.apdcl.models.sxst.TaskListModel;
 import com.techlabs.apdcl.models.sxst.LabourMasterModel;
 import com.techlabs.apdcl.models.sxst.LabourListModel;
+import com.techlabs.apdcl.models.sxst.DmsRequestNumberModel;
+import com.techlabs.apdcl.models.sxst.MaterialModel;
 import com.techlabs.apdcl.models.sxst.TaskMasterModel;
 import com.techlabs.apdcl.models.sxst.StructureMasterModel;
 import com.techlabs.apdcl.models.trace.Tracing;
@@ -81,6 +84,7 @@ import okhttp3.ResponseBody;
 import retrofit2.Call;
 import retrofit2.http.Body;
 import retrofit2.http.GET;
+import retrofit2.http.Header;
 import retrofit2.http.Multipart;
 import retrofit2.http.POST;
 import retrofit2.http.Part;
@@ -149,6 +153,9 @@ public interface ApiInterface {
 
     @POST("LayermodelInfo/")
     Call<Wind> getWindData(@Body JsonObject jsonObject);
+
+    @POST("LayermodelInfo/")
+    Call<Bus> getBusData(@Body JsonObject jsonObject);
 
     @POST("LayermodelInfo/")
     Call<PhotoVoltaic> getPhotoVoltaicData(@Body JsonObject jsonObject);
@@ -274,6 +281,9 @@ public interface ApiInterface {
     @POST("SXST/SSXT_LayermodelInfo/")
     Call<Wind> getSXSTWindData(@Body JsonObject jsonObject);
 
+    @POST("SXST/SSXT_LayermodelInfo/")
+    Call<Bus> getSXSTBusData(@Body JsonObject jsonObject);
+
     //Pending
     @POST("SXST/SSXT_LayermodelInfo/")
     Call<PhotoVoltaic> getSXSTPhotoVoltaicData(@Body JsonObject jsonObject);
@@ -320,6 +330,12 @@ public interface ApiInterface {
 
     @GET("SXST/get_uploaded_documents/")
     Call<UploadedDocumentsModel> getUploadedDocuments(@Query("workid") String workId);
+
+    @POST("AdminPanel/user/getRequestNumber/")
+    Call<DmsRequestNumberModel> getDmsRequestNumber(@Body JsonObject jsonObject);
+
+    @POST("SXST/dms_document_deletion/")
+    Call<JsonObject> deleteDmsDocuments(@Body JsonObject jsonObject);
 
     @GET
     Call<ResponseBody> downloadDocument(@Url String url);
@@ -397,5 +413,15 @@ public interface ApiInterface {
     Call<TaskMasterModel> getTaskMasterBySbuAndCategory(@Path("category_id") int categoryId, @Query("use_local") boolean useLocal);
     @GET("SXST/getStructureMasterForTask/{task_id}")
     Call<StructureMasterModel> getStructureMasterForTask(@Path("task_id") int taskId, @Query("use_local") boolean useLocal);
+
+    @GET("SXST/get_materials/")
+    Call<JsonObject> getMaterials(@Query("material_id") Integer materialId);
+
+    @POST("SXST/save_material/")
+    Call<JsonObject> saveMaterial(@Body JsonObject jsonObject);
+
+     @GET("SXST/save_material/")
+     Call<JsonObject> getSavedMaterials(@Query("devicenumber") String deviceNumber);
+
 
 }

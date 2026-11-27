@@ -213,19 +213,36 @@ public class LoadFlowBoxData {
         @SerializedName("VBase_color")
         @Expose
         private String vBaseColor;
-        @SerializedName("aDvAbs")
+        // @SerializedName("aDvAbs")
+        @SerializedName("aDvvAbs") // response key has two "v"
         @Expose
         private String aDvabs;
         @SerializedName("LOADING")
         @Expose
         private String loading;
 
-        @SerializedName("aDvAbs_color")
+        // @SerializedName("aDvAbs_color")
+        @SerializedName("aDvvAbs_color")
         @Expose
         private String aDvAbsColor;
         @SerializedName("LOADING_color")
         @Expose
         private String LOADINGColor;
+        // average power factor (%)
+        @SerializedName("PFavg")
+        @Expose
+        private String pfAvg;
+        @SerializedName("PFavg_color")
+        @Expose
+        private String pfAvgColor;
+
+        public String getPfAvg() {
+            return pfAvg;
+        }
+
+        public String getPfAvgColor() {
+            return pfAvgColor;
+        }
 
         public String getEqNo() {
             return eqNo;

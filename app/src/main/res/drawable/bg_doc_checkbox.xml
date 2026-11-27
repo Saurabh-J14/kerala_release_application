@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Docs dialog checkbox: white tick on red when checked, red outline otherwise -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@drawable/ic_doc_check_on" android:state_checked="true" />
+    <item android:drawable="@drawable/ic_doc_check_off" />
+</selector>

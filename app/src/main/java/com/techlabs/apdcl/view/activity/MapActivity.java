@@ -112,6 +112,7 @@ import com.techlabs.apdcl.databinding.CreateSxstLayoutBinding;
 import com.techlabs.apdcl.databinding.FeasibilityBinding;
 import com.techlabs.apdcl.databinding.LayoutBusConversionBinding;
 import com.techlabs.apdcl.databinding.NodePopLayoutBinding;
+import com.techlabs.apdcl.models.del.UpdateDeviceModel;
 import com.techlabs.apdcl.models.ConsumerModel;
 import com.techlabs.apdcl.models.Continent;
 import com.techlabs.apdcl.models.CreateSXSTModel;
@@ -144,12 +145,12 @@ import com.techlabs.apdcl.view.LayerInfo.DeviceInfo.ShuntCapacitorDialog;
 import com.techlabs.apdcl.view.LayerInfo.DeviceInfo.SourceDialog;
 import com.techlabs.apdcl.view.LayerInfo.DeviceInfo.SpotLoadDialog;
 import com.techlabs.apdcl.view.LayerInfo.DeviceInfo.SwitchDialog;
+import com.techlabs.apdcl.view.LayerInfo.DeviceInfo.BusDialog;
 import com.techlabs.apdcl.view.LayerInfo.DeviceInfo.TransformerDialog;
 import com.techlabs.apdcl.view.LayerInfo.DeviceInfo.WindDeviceInfoDialog;
 import com.techlabs.apdcl.view.LayerInfo.LineInfo.CableMoreInfoDialog;
 import com.techlabs.apdcl.view.LayerInfo.LineInfo.OverHeadMoreInfoDialog;
 import com.techlabs.apdcl.view.LayerInfo.LineInfo.UnbalanceMoreInfoDialog;
-import com.techlabs.apdcl.view.fragment.LoadAllocation;
 import com.techlabs.apdcl.view.fragment.LoadFlow;
 import com.techlabs.apdcl.view.fragment.LoadFlowBox;
 import com.techlabs.apdcl.view.fragment.ShortCircuit;
@@ -166,7 +167,6 @@ import org.osmdroid.bonuspack.kml.KmlFeature;
 import org.osmdroid.bonuspack.kml.KmlLineString;
 import org.osmdroid.bonuspack.kml.KmlPlacemark;
 import org.osmdroid.bonuspack.kml.KmlPoint;
-import org.osmdroid.bonuspack.kml.KmlPolygon;
 import org.osmdroid.config.Configuration;
 import org.osmdroid.events.MapEventsReceiver;
 import org.osmdroid.events.MapListener;
@@ -181,7 +181,6 @@ import org.osmdroid.views.overlay.FolderOverlay;
 import org.osmdroid.views.overlay.Overlay;
 import org.osmdroid.views.overlay.MapEventsOverlay;
 import org.osmdroid.views.overlay.Marker;
-import org.osmdroid.views.overlay.Polygon;
 import org.osmdroid.views.overlay.Polyline;
 
 import java.lang.reflect.Type;
@@ -212,6 +211,8 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
     final boolean[] isSXST = {false};
     private ActivityMapBinding binding;
     private JSONObject object = new JSONObject();
+    // source point of every loaded feeder (object above only holds the last networkdata/ response)
+    private final HashMap<String, GeoPoint> feederSourcePoints = new HashMap<>();
     private JSONObject cableObject;
     private KmlDocument CableKml = null;
     private FolderOverlay cableOverlay = null;
@@ -1523,11 +1524,15 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
             if (intent.getStringArrayListExtra("NetworkId") != null && !Objects.requireNonNull(intent.getStringArrayListExtra("NetworkId")).isEmpty()) {
                 if (!intent.getStringArrayListExtra("NetworkId").get(0).trim().isEmpty()) {
                     if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(MapActivity.this)) {
+                        ResponseDataUtils.NetworkList.clear(); // new selection: start a fresh feeder list
+                        feederSourcePoints.clear();
                         getNetworkData(intent.getStringArrayListExtra("NetworkId").get(0).trim());
                         getConsumerData();
                     } else {
                         Snackbar.make(binding.getRoot(), getString(R.string.no_internet_connection), Snackbar.LENGTH_INDEFINITE).setAction("Retry", view -> {
                             if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(MapActivity.this)) {
+                                ResponseDataUtils.NetworkList.clear(); // new selection: start a fresh feeder list
+                                feederSourcePoints.clear();
                                 getNetworkData(intent.getStringArrayListExtra("NetworkId").get(0).trim());
                                 getConsumerData();
                             }
@@ -1649,6 +1654,8 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                         }
                     }
                     if (selectedFeeder != null && !selectedFeeder.isEmpty() && selectedFeeder.get(0) != null) {
+                        ResponseDataUtils.NetworkList.clear(); // new selection: start a fresh feeder list
+                        feederSourcePoints.clear();
                         getNetworkData(selectedFeeder.get(0).trim());
                     }
                 } else {
@@ -1657,6 +1664,8 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                         ArrayList<String> networkIds = intent.getStringArrayListExtra("NetworkId");
                         if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(this) && networkIds != null && !networkIds.isEmpty() && networkIds.get(0) != null) {
                             snackbar.dismiss();
+                            ResponseDataUtils.NetworkList.clear(); // new selection: start a fresh feeder list
+                            feederSourcePoints.clear();
                             getNetworkData(networkIds.get(0).trim());
                         }
                     });
@@ -4790,7 +4799,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                                     geometry.put("coordinates", new JSONArray().put(latLon.getLongitude()).put(latLon.getLatitude()));
                                 }
                             }
-                            KmlFeature.Styler styler = new BussKmlStyler(Color.BLUE, binding.map);
+                            KmlFeature.Styler styler = new BusKmlStyler(Color.BLUE, binding.map);
                             if (bussKml != null) {
                                 bussKml.parseGeoJSON(busObject.toString());
                                 FolderOverlay folderOverlay = (FolderOverlay) bussKml.mKmlRoot.buildOverlay(binding.map, null, styler, bussKml);
@@ -4799,7 +4808,10 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                                 for (int i = 0; i < sideBarDeviceNumberList.size(); i++) {
                                     if (sideBarDeviceNumberList.get(i).getName().contains("Bus")) {
                                         for (int j = 0; j < busObject.getJSONArray("features").length(); j++) {
-                                            DType type = new DType(busObject.getJSONArray("features").getJSONObject(j).getJSONObject("properties").optString("DeviceNumber"), safeParseInt(busObject.getJSONArray("features").getJSONObject(j).getJSONObject("properties").optString("DeviceType")));
+                                            // DType type = new DType(busObject.getJSONArray("features").getJSONObject(j).getJSONObject("properties").optString("DeviceNumber"), safeParseInt(busObject.getJSONArray("features").getJSONObject(j).getJSONObject("properties").optString("DeviceType")));
+                                            JSONObject busRowProps = busObject.getJSONArray("features").getJSONObject(j).getJSONObject("properties");
+                                            // bus has no DeviceNumber from the server: show its NodeId
+                                            DType type = new DType(!busRowProps.optString("DeviceNumber").isEmpty() ? busRowProps.optString("DeviceNumber") : busRowProps.optString("NodeId"), safeParseInt(busObject.getJSONArray("features").getJSONObject(j).getJSONObject("properties").optString("DeviceType")));
                                             sideBarDeviceNumberList.get(i).getDeviceList().add(type);
                                             sideBarDeviceNumberList.get(i).setName("Bus" + " " + "(" + sideBarDeviceNumberList.get(i).getDeviceList().size() + ")");
                                         }
@@ -4813,7 +4825,10 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                                 ArrayList<DType> list = new ArrayList<>();
                                 DType type;
                                 for (int i = 0; i < busObject.getJSONArray("features").length(); i++) {
-                                    type = new DType(busObject.getJSONArray("features").getJSONObject(i).getJSONObject("properties").optString("DeviceNumber"), safeParseInt(busObject.getJSONArray("features").getJSONObject(i).getJSONObject("properties").optString("DeviceType")));
+                                    // type = new DType(busObject.getJSONArray("features").getJSONObject(i).getJSONObject("properties").optString("DeviceNumber"), safeParseInt(busObject.getJSONArray("features").getJSONObject(i).getJSONObject("properties").optString("DeviceType")));
+                                    JSONObject busRowProps = busObject.getJSONArray("features").getJSONObject(i).getJSONObject("properties");
+                                    // bus has no DeviceNumber from the server: show its NodeId
+                                    type = new DType(!busRowProps.optString("DeviceNumber").isEmpty() ? busRowProps.optString("DeviceNumber") : busRowProps.optString("NodeId"), safeParseInt(busObject.getJSONArray("features").getJSONObject(i).getJSONObject("properties").optString("DeviceType")));
                                     list.add(type);
                                 }
                                 Continent continent = new Continent("Bus" + " " + "(" + list.size() + ")", list);
@@ -5523,16 +5538,19 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                         try {
                             progressBarLayout.setVisibility(GONE);
                             JsonObject jsonObject1 = response.body();
-                            while (!ResponseDataUtils.NetworkList.isEmpty()) {
-                                ResponseDataUtils.NetworkList.clear();
-                            }
+                            // cleared once when a new selection starts (before the first getNetworkData), so every loaded feeder stays in the list
+                            // while (!ResponseDataUtils.NetworkList.isEmpty()) {
+                            //     ResponseDataUtils.NetworkList.clear();
+                            // }
 
                             assert jsonObject1 != null;
                             JSONObject jsonObject2 = new JSONObject(jsonObject1.toString());
                             new AddGeoJsonData(binding.map, jsonObject2).execute();
                             if (!"NSC".equals(Mode)) {
                                 if (!selectedFeeder.isEmpty()) {
-                                    selectedFeeder.remove(feederId);
+                                    // selectedFeeder.remove(feederId);
+                                    // ignore spaces so the loaded feeder is always removed (next-feeder loading can't repeat it)
+                                    selectedFeeder.removeIf(f -> f == null || f.trim().equals(feederId.trim()));
                                 }
                             }
                         } catch (JSONException e) {
@@ -6593,12 +6611,30 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
         binding.drawerLayout.closeDrawer(GravityCompat.START);
         progressBarLayout.setProcessText("Device Zoom To Center...");
         progressBarLayout.setVisibility(VISIBLE);
+        // Bus from the side menu: zoom to its line on the map and open its properties
+        Polyline busLine = busSectionId.get(deviceNumber);
+        if (busLine != null && !busLine.getActualPoints().isEmpty()) {
+            progressBarLayout.setVisibility(GONE);
+            binding.map.zoomToBoundingBox(BoundingBox.fromGeoPoints(busLine.getActualPoints()), true, 150);
+            binding.map.invalidate();
+            new BusDialog(MapActivity.this, deviceNumber).show();
+            return;
+        }
         if (num.equalsIgnoreCase("43")) {
             binding.drawerLayout.closeDrawer(GravityCompat.START);
             try {
                 progressBarLayout.setVisibility(GONE);
                 boolean isSourceLocated = false;
-                if (object != null && object.optJSONObject("HEADNODE") != null && object.optJSONObject("HEADNODE").optJSONArray("features") != null) {
+                // any loaded feeder (object only holds the last networkdata/ response, so the search below finds only the last feeder)
+                GeoPoint feederPoint = feederSourcePoints.get(deviceNumber.trim());
+                if (feederPoint != null) {
+                    binding.map.getController().animateTo(feederPoint, 27.0, 0L);
+                    binding.map.getController().setCenter(feederPoint);
+                    binding.map.invalidate();
+                    isSourceLocated = true;
+                }
+                // if (object != null && object.optJSONObject("HEADNODE") != null && object.optJSONObject("HEADNODE").optJSONArray("features") != null) {
+                if (!isSourceLocated && object != null && object.optJSONObject("HEADNODE") != null && object.optJSONObject("HEADNODE").optJSONArray("features") != null) {
                     JSONArray features = object.optJSONObject("HEADNODE").optJSONArray("features");
                     for (int i = 0; i < features.length(); i++) {
                         JSONObject feature = features.optJSONObject(i);
@@ -9674,6 +9710,44 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                 if (!jsonObject.toString().isEmpty() && !jsonObject.toString().trim().equals("null")) {
                     object = jsonObject.getJSONObject("output");
 
+                    // each Bus gets 3 node points (start X1/Y1, end X2/Y2, middle = its NodeId) in the Bus layer;
+                    // BusKmlStyler.onPoint draws them and lets a line / device be drawn from the bus
+                    JSONObject busLayer = object.optJSONObject("Bus");
+                    if (busLayer != null && busLayer.optJSONArray("features") != null) {
+                        JSONArray busFeatures = busLayer.getJSONArray("features");
+                        HashSet<String> nodeIds = new HashSet<>();
+                        JSONArray nodeFeatures = object.optJSONObject("Node") != null ? object.optJSONObject("Node").optJSONArray("features") : null;
+                        for (int n = 0; nodeFeatures != null && n < nodeFeatures.length(); n++) {
+                            JSONObject nodeProps = nodeFeatures.optJSONObject(n) != null ? nodeFeatures.optJSONObject(n).optJSONObject("properties") : null;
+                            if (nodeProps != null) nodeIds.add(nodeProps.optString("NodeId")); // already a normal node marker
+                        }
+                        int busCount = busFeatures.length();
+                        for (int b = 0; b < busCount; b++) {
+                            JSONObject busProps = busFeatures.optJSONObject(b) != null ? busFeatures.optJSONObject(b).optJSONObject("properties") : null;
+                            if (busProps == null || !busProps.has("X1") || !busProps.has("Y1") || !busProps.has("X2") || !busProps.has("Y2")) continue;
+                            double x1 = busProps.optDouble("X1"), y1 = busProps.optDouble("Y1"), x2 = busProps.optDouble("X2"), y2 = busProps.optDouble("Y2");
+                            String[] busNodeIds = {x1 + "_" + y1, x2 + "_" + y2, busProps.optString("NodeId")};
+                            double[][] busNodePoints = {{x1, y1}, {x2, y2}, {(x1 + x2) / 2, (y1 + y2) / 2}};
+                            for (int p = 0; p < 3; p++) {
+                                if (busNodeIds[p].isEmpty() || nodeIds.contains(busNodeIds[p])) continue;
+                                JSONObject geometry = new JSONObject();
+                                geometry.put("type", "Point");
+                                geometry.put("coordinates", new JSONArray().put(busNodePoints[p][0]).put(busNodePoints[p][1]));
+                                JSONObject properties = new JSONObject();
+                                properties.put("NetworkId", busProps.optString("NetworkId"));
+                                properties.put("NodeId", busNodeIds[p]);
+                                properties.put("fromX", busNodePoints[p][0]);
+                                properties.put("fromy", busNodePoints[p][1]);
+                                JSONObject feature = new JSONObject();
+                                feature.put("type", "Feature");
+                                feature.put("geometry", geometry);
+                                feature.put("properties", properties);
+                                busFeatures.put(feature);
+                                nodeIds.add(busNodeIds[p]);
+                            }
+                        }
+                    }
+
                     if (object.has("Source")) {
                         JSONObject sourceObj = object.optJSONObject("Source");
                         if (sourceObj != null) {
@@ -9848,6 +9922,11 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                                 double fromX = Double.parseDouble(object.getJSONObject("HEADNODE").getJSONArray("features").getJSONObject(0).getJSONObject("properties").getString("fromX"));
                                 GeoPoint latLon = UTMConversion.convert(fromX, fromY);
                                 sourcePoint = new GeoPoint(latLon.getLatitude(), latLon.getLongitude());
+                                // remember each feeder's source point so a feeder tap can locate any loaded feeder
+                                for (int fsp = 0; fsp < object.getJSONObject("HEADNODE").getJSONArray("features").length(); fsp++) {
+                                    JSONObject headProps = object.getJSONObject("HEADNODE").getJSONArray("features").getJSONObject(fsp).getJSONObject("properties");
+                                    feederSourcePoints.put(headProps.getString("NetworkId").trim(), UTMConversion.convert(headProps.getDouble("fromX"), headProps.getDouble("fromy")));
+                                }
 
                                 for (int i = 0; i < sideBarDeviceNumberList.size(); i++) {
                                     if (sideBarDeviceNumberList.get(i).getName().contains("Feeder ID")) {
@@ -9868,6 +9947,11 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                                 double fromX = Double.parseDouble(object.getJSONObject("HEADNODE").getJSONArray("features").getJSONObject(0).getJSONObject("properties").getString("fromX"));
                                 GeoPoint latLon = UTMConversion.convert(fromX, fromY);
                                 sourcePoint = new GeoPoint(latLon.getLatitude(), latLon.getLongitude());
+                                // remember each feeder's source point so a feeder tap can locate any loaded feeder
+                                for (int fsp = 0; fsp < object.getJSONObject("HEADNODE").getJSONArray("features").length(); fsp++) {
+                                    JSONObject headProps = object.getJSONObject("HEADNODE").getJSONArray("features").getJSONObject(fsp).getJSONObject("properties");
+                                    feederSourcePoints.put(headProps.getString("NetworkId").trim(), UTMConversion.convert(headProps.getDouble("fromX"), headProps.getDouble("fromy")));
+                                }
 
                                 ArrayList<DType> list = new ArrayList<>();
                                 DType type;
@@ -10027,7 +10111,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                         if (object.has("Bus") && !object.getJSONObject("Bus").getJSONArray("features").toString().equals("[]")) {
                             if (bussKml != null) {
                                 bussKml.parseGeoJSON(object.getJSONObject("Bus").toString());
-                                KmlFeature.Styler styler = new BussKmlStyler(Color.BLUE, binding.map);
+                                KmlFeature.Styler styler = new BusKmlStyler(Color.BLUE, binding.map);
 
                                 FolderOverlay folderOverlay = (FolderOverlay) bussKml.mKmlRoot.buildOverlay(binding.map, null, styler, bussKml);
                                 bussOverLay.add(folderOverlay);
@@ -10035,7 +10119,12 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                                 for (int i = 0; i < sideBarDeviceNumberList.size(); i++) {
                                     if (sideBarDeviceNumberList.get(i).getName().contains("Bus")) {
                                         for (int j = 0; j < object.getJSONObject("Bus").getJSONArray("features").length(); j++) {
-                                            DType type = new DType(object.getJSONObject("Bus").getJSONArray("features").getJSONObject(j).getJSONObject("properties").optString("DeviceNumber"), safeParseInt(object.getJSONObject("Bus").getJSONArray("features").getJSONObject(j).getJSONObject("properties").optString("DeviceType")));
+                                            // bus node points (BusKmlStyler.onPoint) are not listed as buses
+                                            if ("Point".equals(object.getJSONObject("Bus").getJSONArray("features").getJSONObject(j).getJSONObject("geometry").optString("type"))) continue;
+                                            // DType type = new DType(object.getJSONObject("Bus").getJSONArray("features").getJSONObject(j).getJSONObject("properties").optString("DeviceNumber"), safeParseInt(object.getJSONObject("Bus").getJSONArray("features").getJSONObject(j).getJSONObject("properties").optString("DeviceType")));
+                                            JSONObject busRowProps = object.getJSONObject("Bus").getJSONArray("features").getJSONObject(j).getJSONObject("properties");
+                                            // bus has no DeviceNumber from the server: show its NodeId
+                                            DType type = new DType(!busRowProps.optString("DeviceNumber").isEmpty() ? busRowProps.optString("DeviceNumber") : busRowProps.optString("NodeId"), safeParseInt(object.getJSONObject("Bus").getJSONArray("features").getJSONObject(j).getJSONObject("properties").optString("DeviceType")));
                                             sideBarDeviceNumberList.get(i).getDeviceList().add(type);
                                             sideBarDeviceNumberList.get(i).setName("Bus" + " " + "(" + sideBarDeviceNumberList.get(i).getDeviceList().size() + ")");
                                         }
@@ -10044,13 +10133,18 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                             } else {
                                 bussKml = new KmlDocument();
                                 bussKml.parseGeoJSON(object.getJSONObject("Bus").toString());
-                                KmlFeature.Styler styler = new BussKmlStyler(Color.BLUE, binding.map);
+                                KmlFeature.Styler styler = new BusKmlStyler(Color.BLUE, binding.map);
                                 bussOverLay = (FolderOverlay) bussKml.mKmlRoot.buildOverlay(binding.map, null, styler, bussKml);
 
                                 ArrayList<DType> list = new ArrayList<>();
                                 DType type;
                                 for (int i = 0; i < object.getJSONObject("Bus").getJSONArray("features").length(); i++) {
-                                    type = new DType(object.getJSONObject("Bus").getJSONArray("features").getJSONObject(i).getJSONObject("properties").optString("DeviceNumber"), safeParseInt(object.getJSONObject("Bus").getJSONArray("features").getJSONObject(i).getJSONObject("properties").optString("DeviceType")));
+                                    // bus node points (BusKmlStyler.onPoint) are not listed as buses
+                                    if ("Point".equals(object.getJSONObject("Bus").getJSONArray("features").getJSONObject(i).getJSONObject("geometry").optString("type"))) continue;
+                                    // type = new DType(object.getJSONObject("Bus").getJSONArray("features").getJSONObject(i).getJSONObject("properties").optString("DeviceNumber"), safeParseInt(object.getJSONObject("Bus").getJSONArray("features").getJSONObject(i).getJSONObject("properties").optString("DeviceType")));
+                                    JSONObject busRowProps = object.getJSONObject("Bus").getJSONArray("features").getJSONObject(i).getJSONObject("properties");
+                                    // bus has no DeviceNumber from the server: show its NodeId
+                                    type = new DType(!busRowProps.optString("DeviceNumber").isEmpty() ? busRowProps.optString("DeviceNumber") : busRowProps.optString("NodeId"), safeParseInt(object.getJSONObject("Bus").getJSONArray("features").getJSONObject(i).getJSONObject("properties").optString("DeviceType")));
                                     list.add(type);
                                 }
                                 Continent continent = new Continent("Bus" + " " + "(" + list.size() + ")", list);
@@ -10666,6 +10760,10 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                 /*if (!selectedFeeder.isEmpty()) {
                     getNetworkData(selectedFeeder.get(0));
                 }*/
+                // networkdata/ takes one "NetworkName": load the next selected feeder (each response removes its own from selectedFeeder)
+                if (!"NSC".equals(Mode) && selectedFeeder != null && !selectedFeeder.isEmpty() && selectedFeeder.get(0) != null) {
+                    getNetworkData(selectedFeeder.get(0).trim());
+                }
 
                 if (!isTopology) {
                     if (intent.getStringArrayListExtra("NetworkId") != null) {
@@ -13505,7 +13603,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
         panel.busVerticalBtn.setOnClickListener(v -> panel.busAngleSeek.setProgress(90));
 
         panel.busNodeTv.setText(busNodeId);
-        panel.busNumberEdt.setText("BUS_");
+        // panel.busNumberEdt.setText("BUS_"); // generated by the server
         panel.busWidthEdt.setText("2.0");
         panel.busStatusSpinner.setAdapter(new ArrayAdapter<>(MapActivity.this, R.layout.custom_spinner, new String[]{"Connected", "DisConnected"}));
         panel.busLengthSeek.setProgress(19);
@@ -13521,21 +13619,24 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
         });
 
         panel.busConvertBtn.setOnClickListener(v -> {
-            String busNumber = panel.busNumberEdt.getText().toString().trim();
+            // Bus No. is generated by the server, so it is not entered or sent any more
+            // String busNumber = panel.busNumberEdt.getText().toString().trim();
             String busWidth = panel.busWidthEdt.getText().toString().trim();
-            if (busNumber.isEmpty() || busNumber.equalsIgnoreCase("BUS_")) {
-                panel.busNumberEdt.setError("Enter Bus No.");
-                return;
-            }
+            // if (busNumber.isEmpty() || busNumber.equalsIgnoreCase("BUS_")) {
+            //     panel.busNumberEdt.setError("Enter Bus No.");
+            //     return;
+            // }
             if (busWidth.isEmpty()) {
                 panel.busWidthEdt.setError("Enter Width");
                 return;
             }
 
+            /* OLD: saved as a new section + Bus device (addNewNSCSectionDevices 98) - kept as backup
             JsonObject section = new JsonObject();
             section.addProperty("Username", prefManager.getUserName());
             section.addProperty("NetworkId", busNetworkId);
-            section.addProperty("SectionId", busNumber);
+            // section.addProperty("SectionId", busNumber);
+            section.addProperty("SectionId", "BUS_"); // server generates the full bus name from this
             section.addProperty("FromNodeID", busEnds[0] + "_" + busEnds[1]);
             section.addProperty("ToNodeID", busEnds[2] + "_" + busEnds[3]);
             section.addProperty("Phase", "7");
@@ -13549,7 +13650,8 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
             section.add("Y", yArray);
 
             JsonObject bus = new JsonObject();
-            bus.addProperty("DeviceNumber", busNumber);
+            // bus.addProperty("DeviceNumber", busNumber);
+            bus.addProperty("DeviceNumber", "BUS_"); // server generates the full bus name from this
             bus.addProperty("DeviceType", "Bus");
             bus.addProperty("Width", Double.parseDouble(busWidth));
             bus.addProperty("task_type", "New");
@@ -13579,6 +13681,53 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
             binding.map.getOverlays().remove(busPreview);
             panel.getRoot().setVisibility(GONE);
             addNewNSCSectionDevices("98", root);
+            */
+            // node -> bus: SXST/SXSTDeviceUpdate/ (the node keeps its id; DeviceType 44 = Bus)
+            JsonObject bus = new JsonObject();
+            bus.addProperty("NetworkId", busNetworkId);
+            bus.addProperty("DeviceNumber", busNodeId);
+            bus.addProperty("DeviceType", "44");
+            bus.addProperty("NodeId", busNodeId);
+            bus.addProperty("X1", busEnds[0]);
+            bus.addProperty("Y1", busEnds[1]);
+            bus.addProperty("X2", busEnds[2]);
+            bus.addProperty("Y2", busEnds[3]);
+            bus.addProperty("Width", Double.parseDouble(busWidth));
+            JsonArray dataArray = new JsonArray();
+            dataArray.add(bus);
+            JsonObject root = new JsonObject();
+            try {
+                root.addProperty("workid", Long.parseLong(prefManager.getApplicationID().trim()));
+            } catch (Exception e) {
+                root.addProperty("workid", prefManager.getApplicationID());
+            }
+            root.addProperty("id", prefManager.getFileName());
+            root.addProperty("filename", prefManager.getFileName());
+            root.add("Data", dataArray);
+
+            panel.busConvertBtn.setEnabled(false);
+            ApiInterface apiInterface = RetrofitClient.getClient(MapActivity.this).create(ApiInterface.class);
+            apiInterface.getSXSTDeviceUpdate(root).enqueue(new Callback<UpdateDeviceModel>() {
+                @Override
+                public void onResponse(@NonNull Call<UpdateDeviceModel> call, @NonNull Response<UpdateDeviceModel> response) {
+                    panel.busConvertBtn.setEnabled(true);
+                    if (response.code() == 200) {
+                        binding.map.getOverlays().remove(busPreview);
+                        panel.getRoot().setVisibility(GONE);
+                        Snackbar.make(binding.getRoot(), "Node converted to bus", Snackbar.LENGTH_SHORT).show();
+                        // reload the study so the new bus is drawn
+                        getNetworks(prefManager.getApplicationID(), prefManager.getFileName(), prefManager.getUserType(), "sxst");
+                    } else {
+                        Snackbar.make(binding.getRoot(), response.message() + " - " + response.code(), Snackbar.LENGTH_SHORT).show();
+                    }
+                }
+
+                @Override
+                public void onFailure(@NonNull Call<UpdateDeviceModel> call, @NonNull Throwable t) {
+                    panel.busConvertBtn.setEnabled(true);
+                    Snackbar.make(binding.getRoot(), getString(R.string.error_msg), Snackbar.LENGTH_SHORT).show();
+                }
+            });
         });
     }
 
@@ -14778,14 +14927,62 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
 
     }
 
-    public class BussKmlStyler extends ResponseDataUtils.BaseKmlStyler {
+    public class BusKmlStyler extends ResponseDataUtils.BaseKmlStyler {
 
         private final int mColor;
         private final MapView mapView;
 
-        public BussKmlStyler(int mColor, MapView mapView) {
+        public BusKmlStyler(int mColor, MapView mapView) {
             this.mColor = mColor;
             this.mapView = mapView;
+        }
+
+        @Override
+        public void onPoint(Marker marker, KmlPlacemark kmlPlacemark, KmlPoint kmlPoint) {
+            try {
+                int i = kmlPlacemark.mGeometry.mCoordinates.size() - 1;
+                GeoPoint geoPoint = new GeoPoint(kmlPoint.mCoordinates.get(i).getLatitude(), kmlPoint.mCoordinates.get(i).getLongitude());
+                marker.setPosition(geoPoint);
+                marker.setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_CENTER);
+                @SuppressLint("UseCompatLoadingForDrawables") Drawable drawable = mapView.getContext().getResources().getDrawable(R.drawable.dot);
+                marker.setIcon(new BitmapDrawable(mapView.getContext().getResources(), drawableToBitmap(drawable)));
+
+                String busNodeId = kmlPlacemark.getExtendedData("NodeId");
+                marker.setId(busNodeId);
+                NodeId.put(busNodeId, marker);
+
+                marker.setOnMarkerClickListener((marker1, mapView1) -> {
+                    networkId = kmlPlacemark.getExtendedData("NetworkId");
+                    nodeId = busNodeId;
+                    selectedNodeID = busNodeId;
+                    nodeIdX = kmlPlacemark.getExtendedData("fromX");
+                    nodeIdY = kmlPlacemark.getExtendedData("fromy");
+                    selectedNodeVoltage = null;
+
+                    newSectionGeoPointList.clear();
+                    coordinateList.clear();
+                    newSectionGeoPointList.add(marker1.getPosition());
+                    coordinateList.add(marker1.getPosition());
+                    if (nodeIdX != null && !nodeIdX.trim().isEmpty() && nodeIdY != null && !nodeIdY.trim().isEmpty()) {
+                        newConnectionGeoPoint.add(new GeoPoint(Double.parseDouble(nodeIdY), Double.parseDouble(nodeIdX)));
+                    } else {
+                        newConnectionGeoPoint.add(marker1.getPosition());
+                    }
+                    selectedNode = marker1;
+
+                    if (!isEdit) {
+                        if (prefManager.getUserType().contains("Analysis") || prefManager.getUserType().contains("Admin")) {
+                            NodeSelected nodeSelected = new NodeSelected(mapView1.getContext(), busNodeId, marker1);
+                            nodeSelected.show();
+                        }
+                    }
+                    highlightDevice(marker1, "99", busNodeId, "0");
+                    binding.map.invalidate();
+                    return true;
+                });
+            } catch (Exception e) {
+                Log.d("Exception", String.valueOf(e.getLocalizedMessage()));
+            }
         }
 
         @Override
@@ -14796,8 +14993,15 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
             if (kmlPlacemark.getExtendedData("SectionId") != null && !kmlPlacemark.getExtendedData("SectionId").isEmpty()) {
                 busSectionId.put(kmlPlacemark.getExtendedData("SectionId"), polyline);
             }
+            // side menu lists a bus by its NodeId (no DeviceNumber from the server)
+            if (kmlPlacemark.getExtendedData("NodeId") != null && !kmlPlacemark.getExtendedData("NodeId").isEmpty()) {
+                busSectionId.put(kmlPlacemark.getExtendedData("NodeId"), polyline);
+            }
 
             polyline.setOnClickListener((polyline1, mapView, eventPos) -> {
+                String busNumber = kmlPlacemark.getExtendedData("DeviceNumber");
+                if (busNumber == null || busNumber.isEmpty()) busNumber = kmlPlacemark.getExtendedData("NodeId");
+                new BusDialog(MapActivity.this, busNumber).show();
                 return true;
             });
         }

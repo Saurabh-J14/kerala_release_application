@@ -1263,6 +1263,7 @@ public class SectionDeviceDialog extends Dialog {
                             sectionObject1.addProperty("old_task", "");
                             sectionObject1.add("Structure", Args.getNSCSelectedStructures(Args.getNSCSelectedType().getValue()));
                             sectionObject1.add("Labour", Args.getNSCSelectedLabours(Args.getNSCSelectedType().getValue()));
+                            sectionObject1.add("Material", Args.getNSCSelectedMaterials(Args.getNSCSelectedType().getValue()));
                         }
 
                         devicesArrays.add(sectionObject1);
@@ -1300,6 +1301,7 @@ public class SectionDeviceDialog extends Dialog {
                             transformerObject.addProperty("old_task", "");
                             transformerObject.add("Structure", Args.getNSCSelectedStructures("Transformer"));
                             transformerObject.add("Labour", Args.getNSCSelectedLabours("Transformer"));
+                            transformerObject.add("Material", Args.getNSCSelectedMaterials("Transformer"));
                         }
                         devicesArrays.add(transformerObject);
                         sendData();
@@ -1337,6 +1339,7 @@ public class SectionDeviceDialog extends Dialog {
                             fuseObject.addProperty("old_task", "");
                             fuseObject.add("Structure", Args.getNSCSelectedStructures("Fuse"));
                             fuseObject.add("Labour", Args.getNSCSelectedLabours("Fuse"));
+                            fuseObject.add("Material", Args.getNSCSelectedMaterials("Fuse"));
                         }
                         devicesArrays.add(fuseObject);
                         sendData();
@@ -1374,6 +1377,7 @@ public class SectionDeviceDialog extends Dialog {
                             switchObject.addProperty("old_task", "");
                             switchObject.add("Structure", Args.getNSCSelectedStructures("Switch"));
                             switchObject.add("Labour", Args.getNSCSelectedLabours("Switch"));
+                            switchObject.add("Material", Args.getNSCSelectedMaterials("Switch"));
                         }
                         devicesArrays.add(switchObject);
                         sendData();
@@ -1408,6 +1412,7 @@ public class SectionDeviceDialog extends Dialog {
                             busObject.addProperty("old_task", "");
                             busObject.add("Structure", Args.getNSCSelectedStructures("Bus"));
                             busObject.add("Labour", Args.getNSCSelectedLabours("Bus"));
+                            busObject.add("Material", Args.getNSCSelectedMaterials("Bus"));
                         }
                         devicesArrays.add(busObject);
                         sendData();
@@ -1454,6 +1459,7 @@ public class SectionDeviceDialog extends Dialog {
                             sectionalizerObject.addProperty("old_task", "");
                             sectionalizerObject.add("Structure", Args.getNSCSelectedStructures("Sectionalizer"));
                             sectionalizerObject.add("Labour", Args.getNSCSelectedLabours("Sectionalizer"));
+                            sectionalizerObject.add("Material", Args.getNSCSelectedMaterials("Sectionalizer"));
                         }
                         devicesArrays.add(sectionalizerObject);
                         sendData();
@@ -1495,6 +1501,7 @@ public class SectionDeviceDialog extends Dialog {
                             photovoltaicObject.addProperty("old_task", "");
                             photovoltaicObject.add("Structure", Args.getNSCSelectedStructures("Photovoltaic"));
                             photovoltaicObject.add("Labour", Args.getNSCSelectedLabours("Photovoltaic"));
+                            photovoltaicObject.add("Material", Args.getNSCSelectedMaterials("Photovoltaic"));
                         }
                         devicesArrays.add(photovoltaicObject);
                         sendData();
@@ -1542,6 +1549,7 @@ public class SectionDeviceDialog extends Dialog {
                             batteryObject.addProperty("old_task", "");
                             batteryObject.add("Structure", Args.getNSCSelectedStructures("Battery"));
                             batteryObject.add("Labour", Args.getNSCSelectedLabours("Battery"));
+                            batteryObject.add("Material", Args.getNSCSelectedMaterials("Battery"));
                         }
                         devicesArrays.add(batteryObject);
                         sendData();
@@ -1588,6 +1596,7 @@ public class SectionDeviceDialog extends Dialog {
                             windObject.addProperty("old_task", "");
                             windObject.add("Structure", Args.getNSCSelectedStructures("Wind"));
                             windObject.add("Labour", Args.getNSCSelectedLabours("Wind"));
+                            windObject.add("Material", Args.getNSCSelectedMaterials("Wind"));
                         }
                         devicesArrays.add(windObject);
                         sendData();
@@ -1634,6 +1643,7 @@ public class SectionDeviceDialog extends Dialog {
                             reactorObject.addProperty("old_task", "");
                             reactorObject.add("Structure", Args.getNSCSelectedStructures("Reactor"));
                             reactorObject.add("Labour", Args.getNSCSelectedLabours("Reactor"));
+                            reactorObject.add("Material", Args.getNSCSelectedMaterials("Reactor"));
                         }
                         devicesArrays.add(reactorObject);
                         sendData();
@@ -1679,6 +1689,7 @@ public class SectionDeviceDialog extends Dialog {
                             reclosureObject.addProperty("old_task", "");
                             reclosureObject.add("Structure", Args.getNSCSelectedStructures("Reclosure"));
                             reclosureObject.add("Labour", Args.getNSCSelectedLabours("Reclosure"));
+                            reclosureObject.add("Material", Args.getNSCSelectedMaterials("Reclosure"));
                         }
                         devicesArrays.add(reclosureObject);
                         sendData();
@@ -1720,6 +1731,7 @@ public class SectionDeviceDialog extends Dialog {
                             breakerObject.addProperty("old_task", "");
                             breakerObject.add("Structure", Args.getNSCSelectedStructures("Breaker"));
                             breakerObject.add("Labour", Args.getNSCSelectedLabours("Breaker"));
+                            breakerObject.add("Material", Args.getNSCSelectedMaterials("Breaker"));
                         }
                         devicesArrays.add(breakerObject);
                         sendData();
@@ -1759,6 +1771,7 @@ public class SectionDeviceDialog extends Dialog {
                             capacitorObject.addProperty("old_task", "");
                             capacitorObject.add("Structure", Args.getNSCSelectedStructures("Capacitor"));
                             capacitorObject.add("Labour", Args.getNSCSelectedLabours("Capacitor"));
+                            capacitorObject.add("Material", Args.getNSCSelectedMaterials("Capacitor"));
                         }
                         devicesArrays.add(capacitorObject);
                         sendData();
@@ -1807,6 +1820,7 @@ public class SectionDeviceDialog extends Dialog {
                                 spotLoadObject.addProperty("old_task", "");
                                 spotLoadObject.add("Structure", Args.getNSCSelectedStructures("SpotLoad"));
                                 spotLoadObject.add("Labour", Args.getNSCSelectedLabours("SpotLoad"));
+                                spotLoadObject.add("Material", Args.getNSCSelectedMaterials("SpotLoad"));
                             }
                             devicesArrays.add(spotLoadObject);
                             sendData();

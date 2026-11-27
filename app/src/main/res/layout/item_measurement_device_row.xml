@@ -39,6 +39,18 @@
                 android:textColor="@color/black"
                 android:textSize="14sp"
                 android:textStyle="bold" />
+
+            <!-- dots loader while the Structure / Material / Labour API is running -->
+            <ProgressBar
+                android:id="@+id/deviceLoader"
+                android:layout_width="26dp"
+                android:layout_height="26dp"
+                android:layout_marginStart="8dp"
+                android:indeterminate="true"
+                android:indeterminateDrawable="@drawable/dots_loader"
+                android:indeterminateDuration="1000"
+                android:indeterminateTint="@color/blue"
+                android:visibility="gone" />
         </LinearLayout>
 
         <LinearLayout

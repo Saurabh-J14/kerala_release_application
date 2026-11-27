@@ -1,5 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Uploaded SLD and report documents of the application -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
@@ -75,6 +74,37 @@
                 android:textColor="@color/black"
                 android:textSize="13sp" />
 
+            <TextView
+                android:id="@+id/docsRequestTv"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="14dp"
+                android:layout_marginTop="10dp"
+                android:background="@drawable/bg_task_dialog_field"
+                android:backgroundTint="#FFF4E5"
+                android:paddingHorizontal="10dp"
+                android:paddingVertical="6dp"
+                android:textColor="#B85C00"
+                android:textSize="11sp"
+                android:visibility="gone" />
+
+            <CheckBox
+                android:id="@+id/selectAllDocsCb"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="10dp"
+                android:layout_marginTop="6dp"
+                android:button="@drawable/bg_doc_checkbox"
+                app:buttonTint="@null"
+                app:useMaterialThemeColors="false"
+                android:paddingStart="8dp"
+                android:minHeight="0dp"
+                android:text="Select all"
+                android:textColor="@color/black"
+                android:textSize="12sp"
+                android:textStyle="bold"
+                android:visibility="gone" />
+
             <androidx.constraintlayout.widget.ConstraintLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content">
@@ -104,17 +134,40 @@
                 android:layout_height="1dp"
                 android:background="@color/nav_divider" />
 
-            <TextView
-                android:id="@+id/closeDocsBtn"
+            <LinearLayout
                 android:layout_width="match_parent"
-                android:layout_height="40dp"
+                android:layout_height="wrap_content"
                 android:layout_margin="12dp"
-                android:background="@drawable/bg_task_dialog_close_btn"
-                android:gravity="center"
-                android:text="@string/close"
-                android:textColor="@color/task_dialog_close_orange"
-                android:textSize="14sp"
-                android:textStyle="bold" />
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/deleteDocsBtn"
+                    android:layout_width="0dp"
+                    android:layout_height="40dp"
+                    android:layout_marginEnd="10dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_task_dialog_close_btn"
+                    android:backgroundTint="#BDBDBD"
+                    android:enabled="false"
+                    android:gravity="center"
+                    android:text="Delete"
+                    android:textColor="@color/white"
+                    android:textSize="14sp"
+                    android:textStyle="bold"
+                    android:visibility="gone" />
+
+                <TextView
+                    android:id="@+id/closeDocsBtn"
+                    android:layout_width="0dp"
+                    android:layout_height="40dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_task_dialog_close_btn"
+                    android:gravity="center"
+                    android:text="@string/close"
+                    android:textColor="@color/task_dialog_close_orange"
+                    android:textSize="14sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
         </LinearLayout>
     </com.google.android.material.card.MaterialCardView>
 

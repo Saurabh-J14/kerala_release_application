@@ -102,6 +102,7 @@ public class LoginActivity extends AppCompatActivity {
             binding.passwordEdtTxt.setSelection(binding.passwordEdtTxt.getText().length());
         });
 
+//         testing: SSO off, show the normal login form
         if (!BuildConfig.KSEB_GIS_USER_ID.isEmpty() && !BuildConfig.KSEB_GIS_PASSWORD.isEmpty()) {
             binding.mainCard.setVisibility(View.GONE);
             binding.splashOverlay.setVisibility(View.VISIBLE);
@@ -263,9 +264,10 @@ public class LoginActivity extends AppCompatActivity {
 
         if (isCancel) {
             focusView.requestFocus();
-        } else if (prefManager.getKsebSsoAccessToken().isEmpty()) {
-            Snackbar.make(binding.getRoot(), "Login with KSEB SSO first", Snackbar.LENGTH_LONG).setAnchorView(binding.linearLayout3).show();
-            startKsebSso();
+//            testing: SSO off, show the normal login form
+         } else if (prefManager.getKsebSsoAccessToken().isEmpty()) {
+             Snackbar.make(binding.getRoot(), "Login with KSEB SSO first", Snackbar.LENGTH_LONG).setAnchorView(binding.linearLayout3).show();
+             startKsebSso();
         } else {
             if (ResponseDataUtils.checkInternetConnectionAndInternetAccess(LoginActivity.this)) {
                 SendLoginData(binding.userNameEdtTxt.getText().toString().trim(), binding.passwordEdtTxt.getText().toString().trim());
@@ -328,8 +330,10 @@ public class LoginActivity extends AppCompatActivity {
                         loginFailed(getString(R.string.error_msg));
                     }
                 } else if (response.code() == 401) {
-                    prefManager.setKsebSsoAccessToken("");
-                    startKsebSso();
+                    // SSO turned off for API testing:
+                     prefManager.setKsebSsoAccessToken("");
+                     startKsebSso();
+                    loginFailed(response.message() + " - " + response.code());
                 } else {
                     loginFailed(response.message() + " - " + response.code());
                 }

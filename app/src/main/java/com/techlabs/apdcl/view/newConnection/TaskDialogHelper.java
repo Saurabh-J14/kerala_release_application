@@ -22,8 +22,11 @@ import androidx.viewpager2.widget.ViewPager2;
 import com.google.android.material.snackbar.Snackbar;
 import com.google.android.material.tabs.TabLayout;
 import com.google.android.material.tabs.TabLayoutMediator;
+import com.google.gson.Gson;
 import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import com.techlabs.apdcl.models.sxst.MaterialModel;
 import com.techlabs.apdcl.R;
 import com.techlabs.apdcl.Utils.Args;
 import com.techlabs.apdcl.Utils.PrefManager;
@@ -43,6 +46,7 @@ import com.techlabs.apdcl.retrofit.RetrofitClient;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 
 import retrofit2.Call;
 import retrofit2.Callback;
@@ -64,6 +68,7 @@ public class TaskDialogHelper {
         LayoutTaskDialogTaskPageBinding taskPage = LayoutTaskDialogTaskPageBinding.inflate(inflater);
         LayoutTaskDialogPickerBinding structurePicker = LayoutTaskDialogPickerBinding.inflate(inflater);
         LayoutTaskDialogPickerBinding labourPicker = LayoutTaskDialogPickerBinding.inflate(inflater);
+        LayoutTaskDialogPickerBinding materialPicker = LayoutTaskDialogPickerBinding.inflate(inflater);
 
         AlertDialog dialog = new AlertDialog.Builder(context)
                 .setView(taskBinding.getRoot())
@@ -89,6 +94,10 @@ public class TaskDialogHelper {
         List<LabourMasterModel.Labour> shownLabours = new ArrayList<>();
         List<String> shownLabourNames = new ArrayList<>();
         List<LabourMasterModel.Labour> selectedLabours = new ArrayList<>();
+        List<MaterialModel.Material> materials = new ArrayList<>();
+        List<MaterialModel.Material> shownMaterials = new ArrayList<>();
+        List<String> shownMaterialNames = new ArrayList<>();
+        List<MaterialModel.Material> selectedMaterials = new ArrayList<>();
         String[] savedTaskName = {""};
         Runnable selectSavedTask = () -> {
             for (TaskListModel.Task task : fetchedTasks) {
@@ -109,8 +118,13 @@ public class TaskDialogHelper {
         labourPicker.optionListView.setEmptyView(labourPicker.emptyTv);
         labourPicker.searchEdt.setHint("Search labour by name...");
 
-        View[] pages = {taskPage.getRoot(), structurePicker.getRoot(), labourPicker.getRoot()};
-        int[] pageTitles = {R.string.task_label, R.string.task_update_structure, R.string.task_update_labour};
+        ArrayAdapter<String> materialAdapter = new ArrayAdapter<>(context, R.layout.item_task_dialog_option, shownMaterialNames);
+        materialPicker.optionListView.setAdapter(materialAdapter);
+        materialPicker.optionListView.setEmptyView(materialPicker.emptyTv);
+        materialPicker.searchEdt.setHint("Search material by name or code...");
+
+        View[] pages = {taskPage.getRoot(), structurePicker.getRoot(), labourPicker.getRoot(), materialPicker.getRoot()};
+        int[] pageTitles = {R.string.task_label, R.string.task_update_structure, R.string.task_update_labour, R.string.task_update_material};
         taskBinding.taskViewPager.setOffscreenPageLimit(pages.length - 1);
         taskBinding.taskViewPager.setAdapter(new RecyclerView.Adapter<RecyclerView.ViewHolder>() {
             @NonNull
@@ -137,7 +151,6 @@ public class TaskDialogHelper {
             }
         });
         new TabLayoutMediator(taskBinding.taskTabLayout, taskBinding.taskViewPager, (tab, position) -> tab.setText(pageTitles[position])).attach();
-        // Task tab only has Application ID and Task, so the pager wraps it; Structure / Labour keep room for their lists
         float density = context.getResources().getDisplayMetrics().density;
         int dialogWidth = Math.min((int) (336 * density), context.getResources().getDisplayMetrics().widthPixels);
         taskPage.getRoot().measure(View.MeasureSpec.makeMeasureSpec(dialogWidth - (int) (24 * density), View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
@@ -236,6 +249,42 @@ public class TaskDialogHelper {
                             if (!dialog.isShowing()) return;
                             labourPicker.optionListView.setTag(null);
                             labourPicker.emptyTv.setText("No labour found");
+                            Snackbar.make(taskBinding.getRoot(), context.getString(R.string.error_msg), Snackbar.LENGTH_LONG).show();
+                        }
+                    });
+                } else if (position == 3 && materialPicker.optionListView.getTag() == null) {
+                    materialPicker.optionListView.setTag(true);
+                    materialPicker.emptyTv.setText("Loading materials...");
+                    ApiInterface apiInterface = RetrofitClient.getClient(context).create(ApiInterface.class);
+                    apiInterface.getMaterials(null).enqueue(new Callback<JsonObject>() {
+                        @Override
+                        public void onResponse(@NonNull Call<JsonObject> call, @NonNull Response<JsonObject> response) {
+                            if (!dialog.isShowing()) return;
+                            if (response.code() == 200 && response.body() != null) {
+                                JsonObject body = response.body();
+                                JsonObject source = body.has("result_data") && body.get("result_data").isJsonObject()
+                                        ? body.getAsJsonObject("result_data") : body;
+                                Gson gson = new Gson();
+                                for (Map.Entry<String, JsonElement> entry : source.entrySet()) {
+                                    if (entry.getValue().isJsonArray()) {
+                                        for (JsonElement element : entry.getValue().getAsJsonArray()) {
+                                            if (element.isJsonObject()) materials.add(gson.fromJson(element, MaterialModel.Material.class));
+                                        }
+                                        break;
+                                    }
+                                }
+                            } else {
+                                materialPicker.optionListView.setTag(null);
+                            }
+                            materialPicker.emptyTv.setText("No materials found");
+                            materialPicker.searchEdt.setText("");
+                        }
+
+                        @Override
+                        public void onFailure(@NonNull Call<JsonObject> call, @NonNull Throwable t) {
+                            if (!dialog.isShowing()) return;
+                            materialPicker.optionListView.setTag(null);
+                            materialPicker.emptyTv.setText("No materials found");
                             Snackbar.make(taskBinding.getRoot(), context.getString(R.string.error_msg), Snackbar.LENGTH_LONG).show();
                         }
                     });
@@ -395,6 +444,81 @@ public class TaskDialogHelper {
             labourPicker.selectedCountTv.setText(selectedLabours.size() + " selected");
         });
 
+        materialPicker.searchEdt.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+            }
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+            }
+
+            @Override
+            public void afterTextChanged(Editable s) {
+                String query = s.toString().trim().toLowerCase(Locale.US);
+                shownMaterials.clear();
+                shownMaterialNames.clear();
+                for (MaterialModel.Material material : materials) {
+                    String name = material.getMaterialName() != null ? material.getMaterialName() : "";
+                    String code = material.getMaterialCode() != null ? material.getMaterialCode() : "";
+                    if (name.toLowerCase(Locale.US).contains(query) || code.toLowerCase(Locale.US).contains(query)) {
+                        shownMaterials.add(material);
+                        shownMaterialNames.add(name);
+                    }
+                }
+                materialAdapter.notifyDataSetChanged();
+                materialPicker.optionListView.clearChoices();
+                for (int i = 0; i < shownMaterials.size(); i++) {
+                    if (selectedMaterials.contains(shownMaterials.get(i))) {
+                        materialPicker.optionListView.setItemChecked(i, true);
+                    }
+                }
+            }
+        });
+
+        materialPicker.optionListView.setOnItemClickListener((parent, view, position, id) -> {
+            MaterialModel.Material material = shownMaterials.get(position);
+            LinearLayout selectedContainer = materialPicker.selectedContainer;
+            if (materialPicker.optionListView.isItemChecked(position)) {
+                selectedMaterials.add(material);
+                ItemMeasurementStructureRowBinding rowBinding = ItemMeasurementStructureRowBinding.inflate(inflater, selectedContainer, false);
+                rowBinding.structureIndexTv.setVisibility(View.GONE);
+                rowBinding.structureNameTv.setText(material.getMaterialName());
+                rowBinding.structureUomTv.setText(material.getMstStockUom() != null && material.getMstStockUom().getUomCode() != null
+                        ? material.getMstStockUom().getUomCode().toUpperCase(Locale.US) : "");
+                rowBinding.qtyEdt.setText(String.valueOf(material.getQty()));
+                rowBinding.qtyEdt.addTextChangedListener(new TextWatcher() {
+                    @Override
+                    public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+                    }
+
+                    @Override
+                    public void onTextChanged(CharSequence s, int start, int before, int count) {
+                    }
+
+                    @Override
+                    public void afterTextChanged(Editable s) {
+                        material.setQty(s.toString().isEmpty() ? 0 : Integer.parseInt(s.toString()));
+                    }
+                });
+                rowBinding.qtyMinusBtn.setOnClickListener(x -> rowBinding.qtyEdt.setText(String.valueOf(Math.max(1, material.getQty() - 1))));
+                rowBinding.qtyPlusBtn.setOnClickListener(x -> rowBinding.qtyEdt.setText(String.valueOf(material.getQty() + 1)));
+                rowBinding.removeStructureBtn.setOnClickListener(x -> {
+                    if (!shownMaterials.contains(material)) {
+                        materialPicker.searchEdt.setText("");
+                    }
+                    int shownPosition = shownMaterials.indexOf(material);
+                    materialPicker.optionListView.performItemClick(null, shownPosition, shownPosition);
+                });
+                rowBinding.getRoot().setTag(material);
+                selectedContainer.addView(rowBinding.getRoot());
+            } else {
+                selectedMaterials.remove(material);
+                selectedContainer.removeView(selectedContainer.findViewWithTag(material));
+            }
+            materialPicker.selectedCountTv.setText(selectedMaterials.size() + " selected");
+        });
+
         taskBinding.okTaskBtn.setOnClickListener(v -> {
             String selectedTask = taskPage.newTaskNameEdt.getText() != null
                     ? taskPage.newTaskNameEdt.getText().toString().trim() : "";
@@ -440,11 +564,39 @@ public class TaskDialogHelper {
                 labourJson.addProperty("rate", l.getRate());
                 laboursArray.add(labourJson);
             }
+            JsonArray materialsArray = new JsonArray();
+            for (MaterialModel.Material m : selectedMaterials) {
+                if (m.getQty() <= 0) {
+                    taskBinding.taskTabLayout.selectTab(taskBinding.taskTabLayout.getTabAt(3));
+                    Snackbar.make(taskBinding.getRoot(), "Enter quantity for " + m.getMaterialName(), Snackbar.LENGTH_SHORT).show();
+                    return;
+                }
+                Double rate = null;
+                try {
+                    if (m.getRate() != null) rate = Double.parseDouble(m.getRate());
+                } catch (NumberFormatException ignored) {
+                }
+                MaterialModel.MaterialGroup group = m.getMstMaterialGroup();
+                JsonObject materialJson = new JsonObject();
+                materialJson.addProperty("material_id", m.getId());
+                materialJson.addProperty("material_code", m.getMaterialCode());
+                materialJson.addProperty("material_name", m.getMaterialName());
+                materialJson.addProperty("material_descr", m.getMaterialDescr());
+                materialJson.addProperty("quantity", m.getQty());
+                materialJson.addProperty("unit", m.getMstStockUom() != null ? m.getMstStockUom().getUomCode() : null);
+                materialJson.addProperty("rate", rate);
+                materialJson.addProperty("rate_source", m.getRateSource());
+                materialJson.addProperty("material_group_id", m.getMstMaterialGroupId());
+                materialJson.addProperty("material_group_code", group != null ? group.getMaterialGroupCode() : null);
+                materialJson.addProperty("material_group_name", group != null ? group.getMaterialGroupName() : null);
+                materialsArray.add(materialJson);
+            }
             JsonObject taskSelection = new JsonObject();
             taskSelection.addProperty("task_name", selectedTask);
             taskSelection.addProperty("old_task", savedTaskName[0]);
             taskSelection.add("Structure", structuresArray);
             taskSelection.add("Labour", laboursArray);
+            taskSelection.add("Material", materialsArray);
             Args.setNSCSelectedTaskName(selectedTask);
             Args.setNSCTaskSelection(deviceNumber != null ? deviceNumber : deviceTypeLabel, taskSelection);
             for (TaskListModel.Task task : fetchedTasks) {
@@ -520,6 +672,46 @@ public class TaskDialogHelper {
                 public void onFailure(@NonNull Call<GetLabourDataModel> call, @NonNull Throwable t) {
                 }
             });
+             savedApiInterface.getSavedMaterials(deviceNumber).enqueue(new Callback<JsonObject>() {
+                @Override
+                public void onResponse(@NonNull Call<JsonObject> call, @NonNull Response<JsonObject> response) {
+                    if (!dialog.isShowing() || response.code() != 200 || response.body() == null
+                            || !response.body().has("output") || !response.body().get("output").isJsonArray()) {
+                        return;
+                    }
+                    JsonArray savedMaterials = response.body().getAsJsonArray("output");
+                    int count = 0;
+                    for (JsonElement element : savedMaterials) {
+                        if (!element.isJsonObject()) continue;
+                        JsonObject saved = element.getAsJsonObject();
+                        String name = saved.has("material_name") && !saved.get("material_name").isJsonNull() ? saved.get("material_name").getAsString() : "-";
+                        double quantity = saved.has("quantity") && !saved.get("quantity").isJsonNull() ? saved.get("quantity").getAsDouble() : 0;
+                        String unit = saved.has("unit") && !saved.get("unit").isJsonNull() ? saved.get("unit").getAsString() : "";
+                        ItemMeasurementStructureRowBinding rowBinding = ItemMeasurementStructureRowBinding.inflate(inflater, materialPicker.savedContainer, false);
+                        rowBinding.structureIndexTv.setVisibility(View.GONE);
+                        rowBinding.structureNameTv.setText(name);
+                        rowBinding.savedQtyTv.setText(quantity % 1 == 0 ? String.valueOf((long) quantity) : String.valueOf(quantity));
+                        rowBinding.savedQtyTv.setVisibility(View.VISIBLE);
+                        rowBinding.qtyStepperLayout.setVisibility(View.GONE);
+                        rowBinding.structureUomTv.setText(unit.toUpperCase(Locale.US));
+                        rowBinding.removeStructureBtn.setVisibility(View.GONE);
+                        materialPicker.savedContainer.addView(rowBinding.getRoot());
+                        if (savedTaskName[0].isEmpty() && saved.has("task_name") && !saved.get("task_name").isJsonNull()
+                                && !saved.get("task_name").getAsString().isEmpty()) {
+                            savedTaskName[0] = saved.get("task_name").getAsString();
+                        }
+                        count++;
+                    }
+                    if (count == 0) return;
+                    materialPicker.savedCountTv.setText(count + " saved");
+                    materialPicker.savedLayout.setVisibility(View.VISIBLE);
+                    selectSavedTask.run();
+                }
+
+                @Override
+                public void onFailure(@NonNull Call<JsonObject> call, @NonNull Throwable t) {
+                }
+            });
         }
 
         taskBinding.taskShimmerLayout.startShimmer();
@@ -549,7 +741,6 @@ public class TaskDialogHelper {
                 taskPage.newTaskNameEdt.setAdapter(taskAdapter);
                 taskPage.newTaskNameEdt.setThreshold(0);
                 int maxDropDownHeightPx = (int) (280 * density);
-                // Dropdown wraps a short list and scrolls inside 280dp for a long one
                 taskPage.newTaskNameEdt.setDropDownHeight(taskNames.size() > 6 ? maxDropDownHeightPx : ViewGroup.LayoutParams.WRAP_CONTENT);
                 taskPage.newTaskNameEdt.setDropDownBackgroundResource(R.drawable.bg_task_dialog_field);
                 taskPage.newTaskNameEdt.setDropDownVerticalOffset((int) (4 * density));
@@ -572,8 +763,6 @@ public class TaskDialogHelper {
         });
 
         dialog.show();
-        // AlertDialog makes the custom view match_parent of a wrap_content window, so the 336dp of the layout is lost and
-        // ViewPager2 measures its pages to their content width. A fixed window width keeps every page full width.
         if (dialog.getWindow() != null) {
             dialog.getWindow().setLayout(dialogWidth, WindowManager.LayoutParams.WRAP_CONTENT);
         }

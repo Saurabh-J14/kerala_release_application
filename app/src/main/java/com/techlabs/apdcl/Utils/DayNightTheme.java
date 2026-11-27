@@ -36,6 +36,7 @@ public class DayNightTheme extends Application implements Application.ActivityLi
 
     @Override
     public void onActivityResumed(@NonNull Activity activity) {
+        if (!(activity instanceof SplashScreen)) AppUpdateChecker.check(activity);
         if (isLoginScreen(activity)) return;
         PrefManager prefManager = new PrefManager(activity);
         long lastActive = prefManager.getLastActiveTime();

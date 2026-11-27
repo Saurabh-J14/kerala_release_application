@@ -1,6 +1,8 @@
 package com.techlabs.apdcl.view.activity;
 
 import android.annotation.SuppressLint;
+import android.content.res.ColorStateList;
+import android.widget.CheckBox;
 import android.app.Dialog;
 import android.content.Intent;
 import android.database.Cursor;
@@ -40,7 +42,10 @@ import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
 
 import com.google.android.material.snackbar.Snackbar;
 import com.google.android.material.tabs.TabLayout;
+import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
+
+import org.json.JSONObject;
 import com.techlabs.apdcl.R;
 import com.techlabs.apdcl.Utils.FileUtil;
 import com.techlabs.apdcl.Utils.PrefManager;
@@ -51,9 +56,11 @@ import com.techlabs.apdcl.adapters.OrumanetListAdapter;
 import com.techlabs.apdcl.databinding.ActivitySxstListBinding;
 import com.techlabs.apdcl.databinding.DialogDocumentViewerBinding;
 import com.techlabs.apdcl.databinding.DialogUploadedDocumentsBinding;
+import com.techlabs.apdcl.databinding.DialogDeleteDocumentsBinding;
 import com.techlabs.apdcl.databinding.ItemUploadedDocumentBinding;
 import com.techlabs.apdcl.models.sxst.SXSTListModel;
 import com.techlabs.apdcl.models.sxst.UploadedDocumentsModel;
+import com.techlabs.apdcl.models.sxst.DmsRequestNumberModel;
 import com.techlabs.apdcl.models.sxst.SamagraListModel;
 import com.techlabs.apdcl.models.sxst.OrumanetNetworkListModel;
 import com.techlabs.apdcl.retrofit.ApiInterface;
@@ -62,6 +69,7 @@ import com.techlabs.apdcl.retrofit.RetrofitClient;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileOutputStream;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
@@ -476,6 +484,8 @@ public class SXSTListActivity extends AppCompatActivity implements SwipeRefreshL
                 addDocumentRows(docsBinding, body.getSld(), "SLD", R.drawable.pdf);
                 docsBinding.docsStatusTv.setText("No SLD uploaded yet");
                 docsBinding.docsStatusTv.setVisibility(docsBinding.docsContainer.getChildCount() == 0 ? View.VISIBLE : View.GONE);
+                docsBinding.deleteDocsBtn.setVisibility(docsBinding.docsContainer.getChildCount() == 0 ? View.GONE : View.VISIBLE);
+                if (docsBinding.docsContainer.getChildCount() > 0) loadDocsRequestNumber(applicationId, docsDialog, docsBinding);
             }
 
             @Override
@@ -487,6 +497,179 @@ public class SXSTListActivity extends AppCompatActivity implements SwipeRefreshL
             }
         });
     }
+
+    @SuppressLint("SetTextI18n")
+    private void loadDocsRequestNumber(String applicationId, AlertDialog docsDialog, DialogUploadedDocumentsBinding docsBinding) {
+        String empCode = "";
+        try {
+            empCode = new JSONObject(prefManager.getKsebAccessTokenClaims()).optString("preferred_username", "");
+        } catch (Exception ignored) {
+        }
+        JsonObject requestJson = new JsonObject();
+        requestJson.addProperty("workid", applicationId);
+        requestJson.addProperty("emp_code", empCode);
+
+        ApiInterface apiInterface = RetrofitClient.getClient(this).create(ApiInterface.class);
+        apiInterface.getDmsRequestNumber(requestJson).enqueue(new Callback<DmsRequestNumberModel>() {
+            @Override
+            public void onResponse(@NonNull Call<DmsRequestNumberModel> call, @NonNull Response<DmsRequestNumberModel> response) {
+                if (!docsDialog.isShowing()) return;
+                DmsRequestNumberModel body = response.body();
+                String requestNumber = body != null && body.getRequestNumber() != null ? body.getRequestNumber() : "";
+                List<String> documentIds = body != null && body.getDocumentId() != null ? body.getDocumentId().getDocumentIds() : new ArrayList<>();
+                if (!response.isSuccessful() || requestNumber.isEmpty()) return;
+
+                int total = docsBinding.docsContainer.getChildCount();
+
+                List<String> sortedIds = new ArrayList<>(documentIds);
+                sortedIds.sort((a, b) -> {
+                    try {
+                        return Long.compare(Long.parseLong(a.trim()), Long.parseLong(b.trim()));
+                    } catch (NumberFormatException e) {
+                        return a.compareTo(b);
+                    }
+                });
+                boolean idPerFile = !sortedIds.isEmpty() && sortedIds.size() == total;
+                docsBinding.docsRequestTv.setText(idPerFile
+                        ? "DMS request " + requestNumber + "  • files to delete by document ID, or Select all to delete the whole request"
+                        : "DMS request " + requestNumber + "  •  document IDs do not match the files, only Select all  is possible");
+                docsBinding.docsRequestTv.setVisibility(View.VISIBLE);
+                docsBinding.selectAllDocsCb.setVisibility(View.VISIBLE);
+
+                boolean[] syncing = {false};
+                Runnable updateDeleteBtn = () -> {
+                    int checked = 0;
+                    if (idPerFile) {
+                        for (int i = 0; i < total; i++) {
+                            if (ItemUploadedDocumentBinding.bind(docsBinding.docsContainer.getChildAt(i)).docSelectCb.isChecked()) checked++;
+                        }
+                    } else if (docsBinding.selectAllDocsCb.isChecked()) {
+                        checked = total;
+                    }
+                    boolean all = checked == total;
+                    docsBinding.deleteDocsBtn.setEnabled(checked > 0);
+                    docsBinding.deleteDocsBtn.setBackgroundTintList(ColorStateList.valueOf(Color.parseColor(checked > 0 ? "#D32F2F" : "#BDBDBD")));
+                    docsBinding.deleteDocsBtn.setText(checked == 0 ? "Delete" : all ? "Delete all (" + total + ")" : "Delete (" + checked + ")");
+                };
+
+                for (int i = 0; i < total; i++) {
+                    ItemUploadedDocumentBinding row = ItemUploadedDocumentBinding.bind(docsBinding.docsContainer.getChildAt(i));
+                    if (!idPerFile) continue;
+                    row.docTypeTv.setText(row.docTypeTv.getText() + "  •  Doc ID " + sortedIds.get(i));
+                    row.docSelectCb.setVisibility(View.VISIBLE);
+                    row.docSelectCb.setOnCheckedChangeListener((buttonView, isChecked) -> {
+                        if (syncing[0]) return;
+                        syncing[0] = true;
+                        int checked = 0;
+                        for (int j = 0; j < total; j++) {
+                            if (ItemUploadedDocumentBinding.bind(docsBinding.docsContainer.getChildAt(j)).docSelectCb.isChecked()) checked++;
+                        }
+                        docsBinding.selectAllDocsCb.setChecked(checked == total);
+                        syncing[0] = false;
+                        updateDeleteBtn.run();
+                    });
+                }
+                docsBinding.selectAllDocsCb.setOnCheckedChangeListener((buttonView, isChecked) -> {
+                    if (syncing[0]) return;
+                    syncing[0] = true;
+                    if (idPerFile) {
+                        for (int j = 0; j < total; j++) {
+                            ItemUploadedDocumentBinding.bind(docsBinding.docsContainer.getChildAt(j)).docSelectCb.setChecked(isChecked);
+                        }
+                    }
+                    syncing[0] = false;
+                    updateDeleteBtn.run();
+                });
+
+                docsBinding.deleteDocsBtn.setOnClickListener(v -> {
+                    List<String> selectedIds = new ArrayList<>();
+                    StringBuilder selectedFiles = new StringBuilder();
+                    if (idPerFile) {
+                        for (int j = 0; j < total; j++) {
+                            ItemUploadedDocumentBinding row = ItemUploadedDocumentBinding.bind(docsBinding.docsContainer.getChildAt(j));
+                            if (row.docSelectCb.isChecked()) {
+                                selectedIds.add(sortedIds.get(j));
+                                selectedFiles.append("\n• ").append(row.docNameTv.getText()).append("  (Doc ID ").append(sortedIds.get(j)).append(")");
+                            }
+                        }
+                    }
+                    boolean all = docsBinding.selectAllDocsCb.isChecked() || selectedIds.size() == total;
+
+                    DialogDeleteDocumentsBinding confirmBinding = DialogDeleteDocumentsBinding.inflate(getLayoutInflater());
+                    confirmBinding.deleteMessageTv.setText(all
+                            ? "All " + total + " uploaded documents of DMS request " + requestNumber + " will be permanently deleted."
+                            : "These documents will be permanently deleted:" + selectedFiles);
+                    confirmBinding.deleteWorkIdTv.setText("Work ID  " + applicationId);
+                    AlertDialog confirmDialog = new AlertDialog.Builder(SXSTListActivity.this)
+                            .setView(confirmBinding.getRoot())
+                            .setCancelable(true)
+                            .create();
+                    if (confirmDialog.getWindow() != null) {
+                        confirmDialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+                    }
+                    confirmBinding.deleteCancelBtn.setOnClickListener(x -> confirmDialog.dismiss());
+                    confirmBinding.deleteConfirmBtn.setOnClickListener(x -> {
+                        confirmDialog.dismiss();
+                        if (all) {
+                            deleteUploadedDocuments(requestNumber, new ArrayList<>(), docsDialog, docsBinding);
+                        } else {
+                            deleteUploadedDocuments(null, selectedIds, docsDialog, docsBinding);
+                        }
+                    });
+                    confirmDialog.show();
+                });
+            }
+
+            @Override
+            public void onFailure(@NonNull Call<DmsRequestNumberModel> call, @NonNull Throwable t) {
+            }
+        });
+    }
+
+    private void deleteUploadedDocuments(String requestNumber, List<String> documentIds, AlertDialog docsDialog, DialogUploadedDocumentsBinding docsBinding) {
+        JsonObject deleteJson = new JsonObject();
+        if (requestNumber != null) {
+            JsonArray requestNumbers = new JsonArray();
+            requestNumbers.add(requestNumber);
+            deleteJson.add("request_numbers", requestNumbers);
+        } else {
+            JsonArray documentIdArray = new JsonArray();
+            for (String id : documentIds) {
+                try {
+                    documentIdArray.add(Long.parseLong(id.trim()));
+                } catch (NumberFormatException e) {
+                    documentIdArray.add(id);
+                }
+            }
+            deleteJson.add("document_ids", documentIdArray);
+        }
+
+        docsBinding.deleteDocsBtn.setEnabled(false);
+        ApiInterface apiInterface = RetrofitClient.getClient(this).create(ApiInterface.class);
+        apiInterface.deleteDmsDocuments(deleteJson).enqueue(new Callback<JsonObject>() {
+            @Override
+            public void onResponse(@NonNull Call<JsonObject> call, @NonNull Response<JsonObject> response) {
+                docsBinding.deleteDocsBtn.setEnabled(true);
+                JsonObject result = response.body();
+                boolean failed = result == null || (result.has("success") && !result.get("success").isJsonNull() && !result.get("success").getAsBoolean());
+                if (!response.isSuccessful() || failed) {
+                    Snackbar.make(docsBinding.getRoot(), getString(R.string.error_msg), Snackbar.LENGTH_SHORT).show();
+                    return;
+                }
+                docsDialog.dismiss();
+                SamagraListAdapter.showSuccessPopup(SXSTListActivity.this,
+                        result.has("message") && !result.get("message").isJsonNull() ? result.get("message").getAsString() : "Documents deleted");
+                showUploadedDocuments();
+            }
+
+            @Override
+            public void onFailure(@NonNull Call<JsonObject> call, @NonNull Throwable t) {
+                docsBinding.deleteDocsBtn.setEnabled(true);
+                Snackbar.make(docsBinding.getRoot(), getString(R.string.error_msg), Snackbar.LENGTH_SHORT).show();
+            }
+        });
+    }
+
 
     private void addDocumentRows(DialogUploadedDocumentsBinding docsBinding, List<UploadedDocumentsModel.Document> docs, String type, int iconRes) {
         if (docs == null) return;

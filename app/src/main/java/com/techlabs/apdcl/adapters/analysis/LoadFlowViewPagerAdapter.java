@@ -10,6 +10,8 @@ import androidx.lifecycle.Lifecycle;
 import androidx.viewpager2.adapter.FragmentStateAdapter;
 
 import com.techlabs.apdcl.view.fragment.ControlsFragment;
+import com.techlabs.apdcl.view.fragment.LoadingLimitsFragment;
+import com.techlabs.apdcl.view.fragment.VoltageLimitsFragment;
 import com.techlabs.apdcl.view.fragment.NetworksFragment;
 import com.techlabs.apdcl.view.fragment.ParametersFragment;
 
@@ -23,6 +25,8 @@ public class LoadFlowViewPagerAdapter extends FragmentStateAdapter {
     private ParametersFragment parametersFragment;
     private NetworksFragment networksFragment;
     private ControlsFragment controlsFragment;
+    private LoadingLimitsFragment loadingLimitsFragment;
+    private VoltageLimitsFragment voltageLimitsFragment;
 
     public LoadFlowViewPagerAdapter(@NonNull FragmentManager fragmentManager, @NonNull Lifecycle lifecycle, Context context, List<String> list) {
         super(fragmentManager, lifecycle);
@@ -53,6 +57,18 @@ public class LoadFlowViewPagerAdapter extends FragmentStateAdapter {
                 bundle2.putStringArrayList("Network", (ArrayList<String>) list);
                 controlsFragment.setArguments(bundle2);
                 return controlsFragment;
+            case 3:
+                loadingLimitsFragment = new LoadingLimitsFragment();
+                Bundle bundle3 = new Bundle();
+                bundle3.putStringArrayList("Network", (ArrayList<String>) list);
+                loadingLimitsFragment.setArguments(bundle3);
+                return loadingLimitsFragment;
+            case 4:
+                voltageLimitsFragment = new VoltageLimitsFragment();
+                Bundle bundle4 = new Bundle();
+                bundle4.putStringArrayList("Network", (ArrayList<String>) list);
+                voltageLimitsFragment.setArguments(bundle4);
+                return voltageLimitsFragment;
             default:
                 return null;
         }
@@ -61,7 +77,7 @@ public class LoadFlowViewPagerAdapter extends FragmentStateAdapter {
 
     @Override
     public int getItemCount() {
-        return 3;
+        return 5;
     }
 
     public NetworksFragment getNetworksFragment() {
@@ -69,6 +85,12 @@ public class LoadFlowViewPagerAdapter extends FragmentStateAdapter {
     }
     public ParametersFragment getParametersFragment() {
         return parametersFragment;
+    }
+    public LoadingLimitsFragment getLoadingLimitsFragment() {
+        return loadingLimitsFragment;
+    }
+    public VoltageLimitsFragment getVoltageLimitsFragment() {
+        return voltageLimitsFragment;
     }
     public ControlsFragment getControlsFragment() {
         return controlsFragment;

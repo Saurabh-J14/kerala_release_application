@@ -253,6 +253,14 @@
                                         android:textStyle="bold" />
                                 </LinearLayout>
 
+                                <!-- selected items right under the header, so they show with the dropdown open too -->
+                                <LinearLayout
+                                    android:id="@+id/selectedLabourContainer"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:background="@color/nav_badge_surface"
+                                    android:orientation="vertical" />
+
                                 <LinearLayout
                                     android:layout_width="match_parent"
                                     android:layout_height="wrap_content"
@@ -316,12 +324,7 @@
                                     </LinearLayout>
                                 </LinearLayout>
 
-                                <LinearLayout
-                                    android:id="@+id/selectedLabourContainer"
-                                    android:layout_width="match_parent"
-                                    android:layout_height="wrap_content"
-                                    android:background="@color/nav_badge_surface"
-                                    android:orientation="vertical" />
+                                <!-- selectedLabourContainer moved above the dropdown (visible while the list is open) -->
                             </LinearLayout>
                         </com.google.android.material.card.MaterialCardView>
                     </LinearLayout>

@@ -32,12 +32,14 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.google.android.material.snackbar.Snackbar;
 import com.google.gson.Gson;
 import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.techlabs.apdcl.R;
 import com.techlabs.apdcl.Utils.ConfirmDialog;
 import com.techlabs.apdcl.Utils.PrefManager;
 import com.techlabs.apdcl.Utils.ResponseDataUtils;
 import com.techlabs.apdcl.databinding.DialogMeasurementLabourBinding;
+import com.techlabs.apdcl.databinding.DialogMeasurementMaterialBinding;
 import com.techlabs.apdcl.databinding.DialogMeasurementStructureBinding;
 import com.techlabs.apdcl.databinding.DialogSuccessPopupBinding;
 import com.techlabs.apdcl.databinding.DialogTaskDevicesBinding;
@@ -52,10 +54,12 @@ import com.techlabs.apdcl.models.sxst.GetLabourDataModel;
 import com.techlabs.apdcl.models.sxst.GetTaskStructureModel;
 import com.techlabs.apdcl.models.sxst.LabourListModel;
 import com.techlabs.apdcl.models.sxst.LabourMasterModel;
+import com.techlabs.apdcl.models.sxst.MaterialModel;
 import com.techlabs.apdcl.models.sxst.SaveLabourModel;
 import com.techlabs.apdcl.models.sxst.SaveStructureModel;
 import com.techlabs.apdcl.models.sxst.SamagraListModel;
 import com.techlabs.apdcl.models.sxst.StructureListModel;
+import com.techlabs.apdcl.models.sxst.TaskListModel;
 import com.techlabs.apdcl.retrofit.ApiInterface;
 import com.techlabs.apdcl.retrofit.RetrofitClient;
 import com.techlabs.apdcl.view.activity.MapActivity;
@@ -342,6 +346,7 @@ public class SamagraListAdapter extends RecyclerView.Adapter<SamagraListAdapter.
         dialogBinding.structureDropdownTv.setText("Select structures");
         dialogBinding.pendingCountTv.setText("0 new structures to save");
         dialogBinding.noStructuresTv.setVisibility(structures.isEmpty() ? View.VISIBLE : View.GONE);
+        dialogBinding.structureDropdownContainer.setVisibility(View.VISIBLE);
 
         dialogBinding.structureDropdownTv.setOnClickListener(v -> {
             boolean isOpen = dialogBinding.structureDropdownContainer.getVisibility() == View.VISIBLE;
@@ -455,6 +460,7 @@ public class SamagraListAdapter extends RecyclerView.Adapter<SamagraListAdapter.
         dialogBinding.labourDropdownTv.setText("Select labour");
         dialogBinding.pendingCountTv.setText("0 new labour to save");
         dialogBinding.noLabourTv.setVisibility(labours.isEmpty() ? View.VISIBLE : View.GONE);
+        dialogBinding.labourDropdownContainer.setVisibility(View.VISIBLE);
 
         dialogBinding.labourDropdownTv.setOnClickListener(v -> {
             boolean isOpen = dialogBinding.labourDropdownContainer.getVisibility() == View.VISIBLE;
@@ -733,6 +739,217 @@ public class SamagraListAdapter extends RecyclerView.Adapter<SamagraListAdapter.
             }
         });
     }
+    @SuppressLint("SetTextI18n")
+    public static void materialDialog(Context context, String taskName, String taskId, String device, String filename, String workId, List<MaterialModel.Material> materials) {
+        DialogMeasurementMaterialBinding dialogBinding = DialogMeasurementMaterialBinding.inflate(LayoutInflater.from(context));
+        dialogBinding.taskNameTv.setText(taskName);
+        dialogBinding.deviceChipTv.setText("Device  " + device);
+        dialogBinding.fileNameTv.setText(filename);
+        dialogBinding.selectedCountTv.setText("0 selected");
+        dialogBinding.materialDropdownTv.setText("Select materials");
+        dialogBinding.pendingCountTv.setText("0 new materials to save");
+        dialogBinding.materialProgress.setVisibility(View.GONE);
+        dialogBinding.noMaterialsTv.setVisibility(materials.isEmpty() ? View.VISIBLE : View.GONE);
+        dialogBinding.materialDropdownContainer.setVisibility(View.VISIBLE);
+
+        dialogBinding.materialDropdownTv.setOnClickListener(v -> {
+            boolean isOpen = dialogBinding.materialDropdownContainer.getVisibility() == View.VISIBLE;
+            dialogBinding.materialDropdownContainer.setVisibility(isOpen ? View.GONE : View.VISIBLE);
+        });
+
+        List<MaterialModel.Material> selectedMaterials = new ArrayList<>();
+        LayoutInflater inflater = LayoutInflater.from(context);
+        MaterialOptionAdapter[] adapterRef = new MaterialOptionAdapter[1];
+        MaterialOptionAdapter.OnToggleListener onToggle = (material, checked) -> {
+            LinearLayout selectedContainer = dialogBinding.selectedMaterialsContainer;
+            if (checked) {
+                selectedMaterials.add(material);
+                ItemMeasurementStructureRowBinding rowBinding = ItemMeasurementStructureRowBinding.inflate(inflater, selectedContainer, false);
+                rowBinding.structureNameTv.setText(material.getMaterialName());
+                String uom = material.getMstStockUom() != null ? material.getMstStockUom().getUomCode() : null;
+                rowBinding.structureUomTv.setText(uom != null ? uom.toUpperCase(Locale.US) : "");
+                rowBinding.qtyEdt.setText(String.valueOf(material.getQty()));
+                rowBinding.qtyEdt.addTextChangedListener(new TextWatcher() {
+                    @Override
+                    public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+                    }
+
+                    @Override
+                    public void onTextChanged(CharSequence s, int start, int before, int count) {
+                    }
+
+                    @Override
+                    public void afterTextChanged(Editable s) {
+                        material.setQty(s.toString().isEmpty() ? 0 : Integer.parseInt(s.toString()));
+                    }
+                });
+                rowBinding.qtyMinusBtn.setOnClickListener(x -> rowBinding.qtyEdt.setText(String.valueOf(Math.max(1, material.getQty() - 1))));
+                rowBinding.qtyPlusBtn.setOnClickListener(x -> rowBinding.qtyEdt.setText(String.valueOf(material.getQty() + 1)));
+                rowBinding.removeStructureBtn.setOnClickListener(x -> adapterRef[0].setChecked(material, false));
+                rowBinding.getRoot().setTag(material);
+                selectedContainer.addView(rowBinding.getRoot());
+            } else {
+                selectedMaterials.remove(material);
+                for (int i = 0; i < selectedContainer.getChildCount(); i++) {
+                    if (selectedContainer.getChildAt(i).getTag() == material) {
+                        selectedContainer.removeViewAt(i);
+                        break;
+                    }
+                }
+            }
+            for (int i = 0; i < selectedContainer.getChildCount(); i++) {
+                ItemMeasurementStructureRowBinding.bind(selectedContainer.getChildAt(i)).structureIndexTv.setText(String.valueOf(i + 1));
+            }
+            int count = selectedMaterials.size();
+            dialogBinding.selectedCountTv.setText(count + " selected");
+            dialogBinding.materialDropdownTv.setText(count == 0 ? "Select materials" : count + " materials selected");
+            dialogBinding.pendingCountTv.setText(count + " new materials to save");
+        };
+
+        MaterialOptionAdapter adapter = new MaterialOptionAdapter(materials, onToggle);
+        adapterRef[0] = adapter;
+        dialogBinding.materialOptionsRecycler.setAdapter(adapter);
+
+        dialogBinding.materialSearchEdt.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+            }
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+            }
+
+            @Override
+            public void afterTextChanged(Editable s) {
+                int shown = adapter.filter(s.toString());
+                dialogBinding.noMaterialsTv.setVisibility(shown == 0 ? View.VISIBLE : View.GONE);
+            }
+        });
+
+        AlertDialog dialog = new AlertDialog.Builder(context)
+                .setView(dialogBinding.getRoot())
+                .setCancelable(true)
+                .create();
+        if (dialog.getWindow() != null) {
+            dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+        }
+        dialogBinding.backDialogIcon.setOnClickListener(v -> dialog.dismiss());
+        dialogBinding.closeDialogIcon.setOnClickListener(v -> dialog.dismiss());
+        dialogBinding.cancelMaterialBtn.setOnClickListener(v -> dialog.dismiss());
+        dialogBinding.saveMaterialBtn.setOnClickListener(v -> saveMaterials(context, device, filename, workId, selectedMaterials, adapter, dialogBinding));
+        dialog.show();
+        loadSavedMaterials(context, device, filename, dialogBinding);
+    }
+
+    private static void saveMaterials(Context context, String device, String filename, String workId, List<MaterialModel.Material> selectedMaterials, MaterialOptionAdapter adapter, DialogMeasurementMaterialBinding dialogBinding) {
+        if (selectedMaterials.isEmpty()) {
+            Snackbar.make(dialogBinding.getRoot(), "Select at least one material", Snackbar.LENGTH_SHORT).show();
+            return;
+        }
+
+        JsonObject jsonObject = new JsonObject();
+        jsonObject.addProperty("devicenumber", device);
+        jsonObject.addProperty("devicetype", device.contains("_") ? device.substring(0, device.lastIndexOf('_')) : device);
+        jsonObject.addProperty("filename", filename);
+        try {
+            jsonObject.addProperty("workid", Long.parseLong(workId.trim()));
+        } catch (Exception e) {
+            jsonObject.addProperty("workid", workId);
+        }
+        JsonArray materialsArray = new JsonArray();
+        for (MaterialModel.Material m : selectedMaterials) {
+            if (m.getQty() <= 0) {
+                Snackbar.make(dialogBinding.getRoot(), "Enter quantity for " + m.getMaterialName(), Snackbar.LENGTH_SHORT).show();
+                return;
+            }
+            JsonObject materialJson = new JsonObject();
+            materialJson.addProperty("material_code", m.getMaterialCode());
+            materialJson.addProperty("material_name", m.getMaterialName());
+            materialJson.addProperty("quantity", m.getQty());
+            Double rate = null;
+            try {
+                if (m.getRate() != null) rate = Double.parseDouble(m.getRate());
+            } catch (NumberFormatException ignored) {
+            }
+            materialJson.addProperty("rate", rate);
+            materialJson.addProperty("uom_code", m.getMstStockUom() != null ? m.getMstStockUom().getUomCode() : null);
+            materialJson.addProperty("remarks", "");
+            materialsArray.add(materialJson);
+        }
+        jsonObject.add("materials", materialsArray);
+
+        dialogBinding.saveMaterialBtn.setEnabled(false);
+        ApiInterface apiInterface = RetrofitClient.getClient(context).create(ApiInterface.class);
+        apiInterface.saveMaterial(jsonObject).enqueue(new Callback<JsonObject>() {
+            @Override
+            public void onResponse(@NonNull Call<JsonObject> call, @NonNull Response<JsonObject> response) {
+                dialogBinding.saveMaterialBtn.setEnabled(true);
+                JsonObject body = response.body();
+                boolean failed = body != null && body.has("success") && !body.get("success").isJsonNull() && !body.get("success").getAsBoolean();
+                if ((response.code() == 200 || response.code() == 201) && body != null && !failed) {
+                    adapter.clearSelection();
+                    dialogBinding.savedMaterialsContainer.removeAllViews();
+                    loadSavedMaterials(context, device, filename, dialogBinding);
+                    showSuccessPopup(context, body.has("message") && !body.get("message").isJsonNull() ? body.get("message").getAsString() : "Materials saved");
+                } else {
+                    Snackbar.make(dialogBinding.getRoot(), context.getString(R.string.error_msg), Snackbar.LENGTH_SHORT).show();
+                }
+            }
+
+            @Override
+            public void onFailure(@NonNull Call<JsonObject> call, @NonNull Throwable t) {
+                dialogBinding.saveMaterialBtn.setEnabled(true);
+                Snackbar.make(dialogBinding.getRoot(), context.getString(R.string.error_msg), Snackbar.LENGTH_SHORT).show();
+            }
+        });
+    }
+
+    @SuppressLint("SetTextI18n")
+    private static void loadSavedMaterials(Context context, String device, String filename, DialogMeasurementMaterialBinding dialogBinding) {
+        ApiInterface apiInterface = RetrofitClient.getClient(context).create(ApiInterface.class);
+        apiInterface.getSavedMaterials(device).enqueue(new Callback<JsonObject>() {
+            @Override
+            public void onResponse(@NonNull Call<JsonObject> call, @NonNull Response<JsonObject> response) {
+                if (response.code() != 200 || response.body() == null || !response.body().has("output") || !response.body().get("output").isJsonArray()) {
+                    return;
+                }
+                JsonArray savedMaterials = response.body().getAsJsonArray("output");
+                if (savedMaterials.size() == 0) return;
+                LayoutInflater inflater = LayoutInflater.from(context);
+                dialogBinding.savedMaterialsContainer.removeAllViews();
+                for (int i = 0; i < savedMaterials.size(); i++) {
+                    if (!savedMaterials.get(i).isJsonObject()) continue;
+                    JsonObject saved = savedMaterials.get(i).getAsJsonObject();
+                    String name = saved.has("material_name") && !saved.get("material_name").isJsonNull() ? saved.get("material_name").getAsString() : "-";
+                    String qty = saved.has("quantity") && !saved.get("quantity").isJsonNull() ? saved.get("quantity").getAsString() : "0";
+                    if (qty.endsWith(".0")) qty = qty.substring(0, qty.length() - 2);
+                    String uom = saved.has("unit") && !saved.get("unit").isJsonNull() ? saved.get("unit").getAsString() : "";
+                    ItemMeasurementStructureRowBinding rowBinding = ItemMeasurementStructureRowBinding.inflate(inflater, dialogBinding.savedMaterialsContainer, false);
+                    rowBinding.structureIndexTv.setText(String.valueOf(i + 1));
+                    rowBinding.structureNameTv.setText(name);
+                    rowBinding.savedQtyTv.setText(qty);
+                    rowBinding.savedQtyTv.setVisibility(View.VISIBLE);
+                    rowBinding.qtyStepperLayout.setVisibility(View.GONE);
+                    rowBinding.structureUomTv.setText(uom.toUpperCase(Locale.US));
+                    rowBinding.removeStructureBtn.setVisibility(View.GONE);
+                    dialogBinding.savedMaterialsContainer.addView(rowBinding.getRoot());
+                }
+                dialogBinding.savedMaterialsSection.setVisibility(View.VISIBLE);
+            }
+
+            @Override
+            public void onFailure(@NonNull Call<JsonObject> call, @NonNull Throwable t) {
+            }
+        });
+    }
+
+    public static void setDeviceRowLoading(View loader, boolean loading, View... buttons) {
+        loader.setVisibility(loading ? View.VISIBLE : View.GONE);
+        for (View button : buttons) {
+            button.setEnabled(!loading);
+            button.setAlpha(loading ? 0.6f : 1f);
+        }
+    }
 
     public static void showSuccessPopup(Context context, String message) {
         if (context instanceof Activity && (((Activity) context).isFinishing() || ((Activity) context).isDestroyed())) return;
@@ -925,7 +1142,7 @@ public class SamagraListAdapter extends RecyclerView.Adapter<SamagraListAdapter.
                         getStructureList(task.taskName, deviceRowBinding, filename);
                     });
                     deviceRowBinding.materialBtn.setOnClickListener(v -> {
-                        Snackbar.make(dialogBinding.getRoot(), device + " - Material", Snackbar.LENGTH_SHORT).show();
+                        getMaterialList(task.taskName, deviceRowBinding, filename);
                     });
                     deviceRowBinding.labourBtn.setOnClickListener(v -> {
                         getLabourList(task.taskName, deviceRowBinding, filename);
@@ -946,6 +1163,7 @@ public class SamagraListAdapter extends RecyclerView.Adapter<SamagraListAdapter.
         }
 
         private void getStructureList(String taskName, ItemDeviceRowBinding deviceRowBinding, String filename) {
+            setDeviceRowLoading(deviceRowBinding.deviceLoader, true, deviceRowBinding.structureBtn, deviceRowBinding.materialBtn, deviceRowBinding.labourBtn);
             JsonObject jsonObject = new JsonObject();
             jsonObject.addProperty("type", "structure");
             jsonObject.addProperty("task_id", prefManager.getStructureTaskId());
@@ -953,6 +1171,7 @@ public class SamagraListAdapter extends RecyclerView.Adapter<SamagraListAdapter.
             apiInterface.getStructureList(jsonObject).enqueue(new Callback<StructureListModel>() {
                 @Override
                 public void onResponse(@NonNull Call<StructureListModel> call, @NonNull Response<StructureListModel> response) {
+                    setDeviceRowLoading(deviceRowBinding.deviceLoader, false, deviceRowBinding.structureBtn, deviceRowBinding.materialBtn, deviceRowBinding.labourBtn);
                     if (response.code() != 200 || response.body() == null || response.body().getOutput() == null) {
                         Snackbar.make(binding.getRoot(), context.getString(R.string.error_msg), Snackbar.LENGTH_SHORT).show();
                         return;
@@ -962,18 +1181,21 @@ public class SamagraListAdapter extends RecyclerView.Adapter<SamagraListAdapter.
 
                 @Override
                 public void onFailure(@NonNull Call<StructureListModel> call, @NonNull Throwable t) {
+                    setDeviceRowLoading(deviceRowBinding.deviceLoader, false, deviceRowBinding.structureBtn, deviceRowBinding.materialBtn, deviceRowBinding.labourBtn);
                     Snackbar.make(binding.getRoot(), context.getString(R.string.error_msg), Snackbar.LENGTH_SHORT).show();
                 }
             });
         }
 
         private void getLabourList(String taskName, ItemDeviceRowBinding deviceRowBinding, String filename) {
+            setDeviceRowLoading(deviceRowBinding.deviceLoader, true, deviceRowBinding.structureBtn, deviceRowBinding.materialBtn, deviceRowBinding.labourBtn);
             JsonObject jsonObject = new JsonObject();
             jsonObject.addProperty("type", "labour");
             ApiInterface apiInterface = RetrofitClient.getClient(context).create(ApiInterface.class);
             apiInterface.getLabourList(jsonObject).enqueue(new Callback<LabourListModel>() {
                 @Override
                 public void onResponse(@NonNull Call<LabourListModel> call, @NonNull Response<LabourListModel> response) {
+                    setDeviceRowLoading(deviceRowBinding.deviceLoader, false, deviceRowBinding.structureBtn, deviceRowBinding.materialBtn, deviceRowBinding.labourBtn);
                     if (response.code() != 200 || response.body() == null || response.body().getOutput() == null) {
                         Snackbar.make(binding.getRoot(), context.getString(R.string.error_msg), Snackbar.LENGTH_SHORT).show();
                         return;
@@ -983,6 +1205,41 @@ public class SamagraListAdapter extends RecyclerView.Adapter<SamagraListAdapter.
 
                 @Override
                 public void onFailure(@NonNull Call<LabourListModel> call, @NonNull Throwable t) {
+                    setDeviceRowLoading(deviceRowBinding.deviceLoader, false, deviceRowBinding.structureBtn, deviceRowBinding.materialBtn, deviceRowBinding.labourBtn);
+                    Snackbar.make(binding.getRoot(), context.getString(R.string.error_msg), Snackbar.LENGTH_SHORT).show();
+                }
+            });
+        }
+
+        private void getMaterialList(String taskName, ItemDeviceRowBinding deviceRowBinding, String filename) {
+            setDeviceRowLoading(deviceRowBinding.deviceLoader, true, deviceRowBinding.structureBtn, deviceRowBinding.materialBtn, deviceRowBinding.labourBtn);
+            ApiInterface apiInterface = RetrofitClient.getClient(context).create(ApiInterface.class);
+            apiInterface.getMaterials(null).enqueue(new Callback<JsonObject>() {
+                @Override
+                public void onResponse(@NonNull Call<JsonObject> call, @NonNull Response<JsonObject> response) {
+                    setDeviceRowLoading(deviceRowBinding.deviceLoader, false, deviceRowBinding.structureBtn, deviceRowBinding.materialBtn, deviceRowBinding.labourBtn);
+                    if (response.code() != 200 || response.body() == null) {
+                        Snackbar.make(binding.getRoot(), context.getString(R.string.error_msg), Snackbar.LENGTH_SHORT).show();
+                        return;
+                    }
+                    JsonObject body = response.body();
+                    JsonObject source = body.has("result_data") && body.get("result_data").isJsonObject() ? body.getAsJsonObject("result_data") : body;
+                    List<MaterialModel.Material> materials = new ArrayList<>();
+                    Gson gson = new Gson();
+                    for (Map.Entry<String, JsonElement> entry : source.entrySet()) {
+                        if (entry.getValue().isJsonArray()) {
+                            for (JsonElement element : entry.getValue().getAsJsonArray()) {
+                                if (element.isJsonObject()) materials.add(gson.fromJson(element, MaterialModel.Material.class));
+                            }
+                            break;
+                        }
+                    }
+                    materialDialog(context, taskName, prefManager.getStructureTaskId(), deviceRowBinding.deviceNameTv.getText().toString(), filename, applicationId, materials);
+                }
+
+                @Override
+                public void onFailure(@NonNull Call<JsonObject> call, @NonNull Throwable t) {
+                    setDeviceRowLoading(deviceRowBinding.deviceLoader, false, deviceRowBinding.structureBtn, deviceRowBinding.materialBtn, deviceRowBinding.labourBtn);
                     Snackbar.make(binding.getRoot(), context.getString(R.string.error_msg), Snackbar.LENGTH_SHORT).show();
                 }
             });
