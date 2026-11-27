@@ -89,7 +89,7 @@ public class SourceNetworkFragment extends Fragment {
         jsonObject.addProperty("UserType", prefManager.getUserType());
         jsonObject.addProperty("CYMDBNET", prefManager.getDBName());
         ApiInterface apiInterface = RetrofitClient.getClient(requireContext()).create(ApiInterface.class);
-        if (prefManager.getEditMode().equalsIgnoreCase("SXST")) {
+        if (prefManager.getEditMode().equalsIgnoreCase("SXST") || prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
             jsonObject.addProperty("type", "ssxt");
             jsonObject.addProperty("application_id", prefManager.getApplicationID());
             jsonObject.addProperty("filename", prefManager.getFileName());

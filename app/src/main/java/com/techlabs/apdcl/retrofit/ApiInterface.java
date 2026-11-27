@@ -47,6 +47,7 @@ import com.techlabs.apdcl.models.device.SpotLoad;
 import com.techlabs.apdcl.models.device.Switch;
 import com.techlabs.apdcl.models.device.Transformer;
 import com.techlabs.apdcl.models.device.Wind;
+import com.techlabs.apdcl.models.device.Bus;
 import com.techlabs.apdcl.models.loadflow.LoadFlowBoxData;
 import com.techlabs.apdcl.models.measurement.WorkMeasurementListModel;
 import com.techlabs.apdcl.models.nsc.NewConnectionModel;
@@ -152,6 +153,9 @@ public interface ApiInterface {
 
     @POST("LayermodelInfo/")
     Call<Wind> getWindData(@Body JsonObject jsonObject);
+
+    @POST("LayermodelInfo/")
+    Call<Bus> getBusData(@Body JsonObject jsonObject);
 
     @POST("LayermodelInfo/")
     Call<PhotoVoltaic> getPhotoVoltaicData(@Body JsonObject jsonObject);
@@ -276,6 +280,9 @@ public interface ApiInterface {
     //Pending
     @POST("SXST/SSXT_LayermodelInfo/")
     Call<Wind> getSXSTWindData(@Body JsonObject jsonObject);
+
+    @POST("SXST/SSXT_LayermodelInfo/")
+    Call<Bus> getSXSTBusData(@Body JsonObject jsonObject);
 
     //Pending
     @POST("SXST/SSXT_LayermodelInfo/")
