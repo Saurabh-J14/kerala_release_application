@@ -350,6 +350,15 @@ public class PrefManager {
         this.editor.commit();
     }
 
+    public String getDmsDocumentId(String documentName) {
+        return this.pref.getString("dmsDocumentId_" + documentName, null);
+    }
+
+    public void setDmsDocumentId(String documentName, String documentId) {
+        this.editor.putString("dmsDocumentId_" + documentName, documentId);
+        this.editor.commit();
+    }
+
     public String getSldDrawnIds(String file) {
         return this.pref.getString("SldDrawnIds_" + file, "");
     }

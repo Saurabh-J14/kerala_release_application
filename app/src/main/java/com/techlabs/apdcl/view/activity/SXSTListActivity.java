@@ -60,7 +60,7 @@ import com.techlabs.apdcl.databinding.DialogDeleteDocumentsBinding;
 import com.techlabs.apdcl.databinding.ItemUploadedDocumentBinding;
 import com.techlabs.apdcl.models.sxst.SXSTListModel;
 import com.techlabs.apdcl.models.sxst.UploadedDocumentsModel;
-import com.techlabs.apdcl.models.sxst.DmsRequestNumberModel;
+// import com.techlabs.apdcl.models.sxst.DmsRequestNumberModel;
 import com.techlabs.apdcl.models.sxst.SamagraListModel;
 import com.techlabs.apdcl.models.sxst.OrumanetNetworkListModel;
 import com.techlabs.apdcl.retrofit.ApiInterface;
@@ -478,7 +478,14 @@ public class SXSTListActivity extends AppCompatActivity implements SwipeRefreshL
                 if (!docsDialog.isShowing()) return;
                 UploadedDocumentsModel body = response.body();
                 if (!response.isSuccessful() || body == null) {
-                    docsBinding.docsStatusTv.setText("Could not load documents");
+
+                    String message = "Could not load documents";
+                    try {
+                        JsonObject error = com.google.gson.JsonParser.parseString(response.errorBody().string()).getAsJsonObject();
+                        if (error.has("message") && !error.get("message").isJsonNull()) message = error.get("message").getAsString();
+                    } catch (Exception ignored) {
+                    }
+                    docsBinding.docsStatusTv.setText(message);
                     return;
                 }
                 addDocumentRows(docsBinding, body.getSld(), "SLD", R.drawable.pdf);
@@ -510,13 +517,24 @@ public class SXSTListActivity extends AppCompatActivity implements SwipeRefreshL
         requestJson.addProperty("emp_code", empCode);
 
         ApiInterface apiInterface = RetrofitClient.getClient(this).create(ApiInterface.class);
-        apiInterface.getDmsRequestNumber(requestJson).enqueue(new Callback<DmsRequestNumberModel>() {
+        apiInterface.getDmsRequestNumber(requestJson).enqueue(new Callback<JsonObject>() {
             @Override
-            public void onResponse(@NonNull Call<DmsRequestNumberModel> call, @NonNull Response<DmsRequestNumberModel> response) {
+            public void onResponse(@NonNull Call<JsonObject> call, @NonNull Response<JsonObject> response) {
                 if (!docsDialog.isShowing()) return;
-                DmsRequestNumberModel body = response.body();
-                String requestNumber = body != null && body.getRequestNumber() != null ? body.getRequestNumber() : "";
-                List<String> documentIds = body != null && body.getDocumentId() != null ? body.getDocumentId().getDocumentIds() : new ArrayList<>();
+                JsonObject body = response.body();
+                // DmsRequestNumberModel body = response.body();
+                // String requestNumber = body != null && body.getRequestNumber() != null ? body.getRequestNumber() : "";
+                // List<String> documentIds = body != null && body.getDocumentId() != null ? body.getDocumentId().getDocumentIds() : new ArrayList<>();
+                String requestNumber = body != null && body.has("request_number") && !body.get("request_number").isJsonNull() ? body.get("request_number").getAsString() : "";
+                // document_id: { documents: [{ document_id, filename }], total }
+                JsonArray dmsDocuments = body != null && body.has("document_id") && body.get("document_id").isJsonObject()
+                        && body.getAsJsonObject("document_id").has("documents") && body.getAsJsonObject("document_id").get("documents").isJsonArray()
+                        ? body.getAsJsonObject("document_id").getAsJsonArray("documents") : new JsonArray();
+                List<String> documentIds = new ArrayList<>();
+                for (int j = 0; j < dmsDocuments.size(); j++) {
+                    JsonObject dmsDocument = dmsDocuments.get(j).getAsJsonObject();
+                    if (dmsDocument.has("document_id") && !dmsDocument.get("document_id").isJsonNull()) documentIds.add(dmsDocument.get("document_id").getAsString());
+                }
                 if (!response.isSuccessful() || requestNumber.isEmpty()) return;
 
                 int total = docsBinding.docsContainer.getChildCount();
@@ -529,7 +547,29 @@ public class SXSTListActivity extends AppCompatActivity implements SwipeRefreshL
                         return a.compareTo(b);
                     }
                 });
-                boolean idPerFile = !sortedIds.isEmpty() && sortedIds.size() == total;
+                for (int i = 0; i < total; i++) {
+                    String rowName = ItemUploadedDocumentBinding.bind(docsBinding.docsContainer.getChildAt(i)).docNameTv.getText().toString();
+                    for (int j = 0; j < dmsDocuments.size(); j++) {
+                        JsonObject dmsDocument = dmsDocuments.get(j).getAsJsonObject();
+                        String dmsFileName = dmsDocument.has("filename") && !dmsDocument.get("filename").isJsonNull() ? dmsDocument.get("filename").getAsString() : null;
+                        if (dmsFileName != null && dmsDocument.has("document_id") && !dmsDocument.get("document_id").isJsonNull()
+                                && (rowName.equals(dmsFileName) || rowName.equals(dmsFileName + "_sld") || rowName.startsWith(dmsFileName + "."))) {
+                            docsBinding.docsContainer.getChildAt(i).setTag(dmsDocument.get("document_id").getAsString());
+                        }
+                    }
+                }
+                for (int i = 0; i < total; i++) {
+                    Object rowId = docsBinding.docsContainer.getChildAt(i).getTag();
+                    if (rowId != null && !documentIds.contains(rowId.toString())) docsBinding.docsContainer.getChildAt(i).setTag(null);
+                }
+                boolean anyRowHasId = false;
+                boolean allRowsHaveId = true;
+                for (int i = 0; i < total; i++) {
+                    if (docsBinding.docsContainer.getChildAt(i).getTag() != null) anyRowHasId = true;
+                    else allRowsHaveId = false;
+                }
+                boolean idPerFile = anyRowHasId;
+                boolean finalAllRowsHaveId = allRowsHaveId;
                 docsBinding.docsRequestTv.setText(idPerFile
                         ? "DMS request " + requestNumber + "  • files to delete by document ID, or Select all to delete the whole request"
                         : "DMS request " + requestNumber + "  •  document IDs do not match the files, only Select all  is possible");
@@ -539,12 +579,12 @@ public class SXSTListActivity extends AppCompatActivity implements SwipeRefreshL
                 boolean[] syncing = {false};
                 Runnable updateDeleteBtn = () -> {
                     int checked = 0;
-                    if (idPerFile) {
+                    if (docsBinding.selectAllDocsCb.isChecked()) {
+                        checked = total;
+                    } else {
                         for (int i = 0; i < total; i++) {
                             if (ItemUploadedDocumentBinding.bind(docsBinding.docsContainer.getChildAt(i)).docSelectCb.isChecked()) checked++;
                         }
-                    } else if (docsBinding.selectAllDocsCb.isChecked()) {
-                        checked = total;
                     }
                     boolean all = checked == total;
                     docsBinding.deleteDocsBtn.setEnabled(checked > 0);
@@ -554,8 +594,8 @@ public class SXSTListActivity extends AppCompatActivity implements SwipeRefreshL
 
                 for (int i = 0; i < total; i++) {
                     ItemUploadedDocumentBinding row = ItemUploadedDocumentBinding.bind(docsBinding.docsContainer.getChildAt(i));
-                    if (!idPerFile) continue;
-                    row.docTypeTv.setText(row.docTypeTv.getText() + "  •  Doc ID " + sortedIds.get(i));
+                    if (row.getRoot().getTag() == null) continue;
+                    row.docTypeTv.setText(row.docTypeTv.getText() + "  •  Doc ID " + row.getRoot().getTag());
                     row.docSelectCb.setVisibility(View.VISIBLE);
                     row.docSelectCb.setOnCheckedChangeListener((buttonView, isChecked) -> {
                         if (syncing[0]) return;
@@ -564,7 +604,7 @@ public class SXSTListActivity extends AppCompatActivity implements SwipeRefreshL
                         for (int j = 0; j < total; j++) {
                             if (ItemUploadedDocumentBinding.bind(docsBinding.docsContainer.getChildAt(j)).docSelectCb.isChecked()) checked++;
                         }
-                        docsBinding.selectAllDocsCb.setChecked(checked == total);
+                        docsBinding.selectAllDocsCb.setChecked(finalAllRowsHaveId && checked == total);
                         syncing[0] = false;
                         updateDeleteBtn.run();
                     });
@@ -574,7 +614,9 @@ public class SXSTListActivity extends AppCompatActivity implements SwipeRefreshL
                     syncing[0] = true;
                     if (idPerFile) {
                         for (int j = 0; j < total; j++) {
-                            ItemUploadedDocumentBinding.bind(docsBinding.docsContainer.getChildAt(j)).docSelectCb.setChecked(isChecked);
+                            if (docsBinding.docsContainer.getChildAt(j).getTag() != null) {
+                                ItemUploadedDocumentBinding.bind(docsBinding.docsContainer.getChildAt(j)).docSelectCb.setChecked(isChecked);
+                            }
                         }
                     }
                     syncing[0] = false;
@@ -587,9 +629,10 @@ public class SXSTListActivity extends AppCompatActivity implements SwipeRefreshL
                     if (idPerFile) {
                         for (int j = 0; j < total; j++) {
                             ItemUploadedDocumentBinding row = ItemUploadedDocumentBinding.bind(docsBinding.docsContainer.getChildAt(j));
-                            if (row.docSelectCb.isChecked()) {
-                                selectedIds.add(sortedIds.get(j));
-                                selectedFiles.append("\n• ").append(row.docNameTv.getText()).append("  (Doc ID ").append(sortedIds.get(j)).append(")");
+
+                            if (row.docSelectCb.isChecked() && row.getRoot().getTag() != null) {
+                                selectedIds.add((String) row.getRoot().getTag());
+                                selectedFiles.append("\n• ").append(row.docNameTv.getText()).append("  (Doc ID ").append(row.getRoot().getTag()).append(")");
                             }
                         }
                     }
@@ -621,7 +664,7 @@ public class SXSTListActivity extends AppCompatActivity implements SwipeRefreshL
             }
 
             @Override
-            public void onFailure(@NonNull Call<DmsRequestNumberModel> call, @NonNull Throwable t) {
+            public void onFailure(@NonNull Call<JsonObject> call, @NonNull Throwable t) {
             }
         });
     }
@@ -678,6 +721,8 @@ public class SXSTListActivity extends AppCompatActivity implements SwipeRefreshL
             row.docIconIv.setImageResource(iconRes);
             row.docNameTv.setText(doc.getFilename());
             row.docTypeTv.setText(type);
+            String docId = doc.getUrl() != null ? Uri.parse(doc.getUrl()).getQueryParameter("document_id") : null;
+            row.getRoot().setTag(docId != null && !docId.trim().isEmpty() && !docId.contains(",") ? docId.trim() : prefManager.getDmsDocumentId(doc.getFilename()));
             row.viewDocBtn.setOnClickListener(v -> {
                 String url = doc.getUrl() != null ? doc.getUrl().toLowerCase(Locale.ROOT) : "";
                 if (url.contains(".pdf") || url.contains(".png") || url.contains(".jpg") || url.contains(".jpeg")) {
@@ -713,7 +758,7 @@ public class SXSTListActivity extends AppCompatActivity implements SwipeRefreshL
         }
 
         ApiInterface apiInterface = RetrofitClient.getClient(this).create(ApiInterface.class);
-        apiInterface.downloadDocument(doc.getUrl()).enqueue(new Callback<ResponseBody>() {
+        apiInterface.downloadDocument(doc.getUrl().contains("/api/") ? doc.getUrl().substring(doc.getUrl().indexOf("/api/") + 5) : doc.getUrl()).enqueue(new Callback<ResponseBody>() {
             @Override
             public void onResponse(@NonNull Call<ResponseBody> call, @NonNull Response<ResponseBody> response) {
                 if (!viewerDialog.isShowing()) return;
@@ -726,6 +771,14 @@ public class SXSTListActivity extends AppCompatActivity implements SwipeRefreshL
                         throw new IllegalStateException("Download failed " + response.code());
                     }
                     byte[] bytes = response.body().bytes();
+                    if (response.body().contentType() != null && "json".equalsIgnoreCase(response.body().contentType().subtype())) {
+                        JsonObject fileJson = com.google.gson.JsonParser.parseString(new String(bytes)).getAsJsonObject();
+                        String fileKey = fileJson.has("file_bytes") && !fileJson.get("file_bytes").isJsonNull() ? "file_bytes" : "file";
+                        if (!fileJson.has(fileKey) || fileJson.get(fileKey).isJsonNull()) {
+                            throw new IllegalStateException("No file in response");
+                        }
+                        bytes = Base64.decode(fileJson.get(fileKey).getAsString(), Base64.DEFAULT);
+                    }
                     Bitmap imageBitmap = BitmapFactory.decodeByteArray(bytes, 0, bytes.length);
                     if (imageBitmap != null) {
                         pageCount = 1;

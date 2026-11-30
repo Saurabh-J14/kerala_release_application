@@ -24,7 +24,7 @@ import com.techlabs.apdcl.R;
 import com.techlabs.apdcl.Utils.PrefManager;
 import com.techlabs.apdcl.databinding.DialogSldUploadBinding;
 import com.techlabs.apdcl.databinding.ItemSldDrawnBinding;
-import com.techlabs.apdcl.models.sxst.DmsRequestNumberModel;
+// import com.techlabs.apdcl.models.sxst.DmsRequestNumberModel;
 import com.techlabs.apdcl.retrofit.ApiInterface;
 import com.techlabs.apdcl.retrofit.RetrofitClient;
 
@@ -46,7 +46,7 @@ public class SldUploadDialog {
     public record DrawnItem(Drawable icon, String name, String type) {
     }
 
-    @SuppressLint("SetTextI18n")
+    @SuppressLint({"SetTextI18n", "ThreadConstraint"})
     public static void show(Activity activity, Bitmap screenshot, List<DrawnItem> drawnItems) {
         PrefManager prefManager = new PrefManager(activity);
         LayoutInflater inflater = LayoutInflater.from(activity);
@@ -155,7 +155,6 @@ public class SldUploadDialog {
                     .build();
             ApiInterface apiInterface = retrofit.newBuilder().client(uploadClient).build().create(ApiInterface.class);
 
-            // upload_sld payload: workid, request_number, filename, sld, employeecode
             Runnable uploadSld = () -> {
             JsonObject jsonObject = new JsonObject();
             jsonObject.addProperty("workid", workId);
@@ -169,17 +168,27 @@ public class SldUploadDialog {
                 public void onResponse(@NonNull Call<JsonObject> call, @NonNull Response<JsonObject> response) {
                     if (activity.isFinishing() || activity.isDestroyed()) return;
                     binding.sldUploadingLayout.setVisibility(View.GONE);
-                    if (response.isSuccessful()) {
-                        // keep the request number DMS used (dms_response.recordDetail.documents[0].request_number)
+                    if (response.isSuccessful() && response.body() != null && response.body().has("status")
+                            && "true".equalsIgnoreCase(response.body().get("status").getAsString())) {
                         try {
                             String savedRequestNumber = response.body().getAsJsonObject("dms_response").getAsJsonObject("recordDetail")
                                     .getAsJsonArray("documents").get(0).getAsJsonObject().get("request_number").getAsString();
                             if (!savedRequestNumber.isEmpty()) prefManager.setRequestNumber(workId, savedRequestNumber);
                         } catch (Exception ignored) {
                         }
+                        try {
+                            for (com.google.gson.JsonElement document : response.body().getAsJsonObject("dms_response").getAsJsonObject("recordDetail").getAsJsonArray("documents")) {
+                                prefManager.setDmsDocumentId(document.getAsJsonObject().get("document_name").getAsString(),
+                                        document.getAsJsonObject().get("document_id").getAsString());
+                            }
+                        } catch (Exception ignored) {
+                        }
+                        prefManager.setSldDrawnIds(workId + "_" + fileName, "");
                         dialog.dismiss();
                         String message = response.body() != null && response.body().has("message") ? response.body().get("message").getAsString() : "SLD uploaded successfully";
                         Snackbar.make(activity.findViewById(android.R.id.content), message, Snackbar.LENGTH_LONG).show();
+                    } else if (response.isSuccessful() && response.body() != null && response.body().has("message")) {
+                        Snackbar.make(binding.getRoot(), response.body().get("message").getAsString(), Snackbar.LENGTH_LONG).show();
                     } else {
                         Snackbar.make(binding.getRoot(), response.message() + " - " + response.code(), Snackbar.LENGTH_LONG).show();
                     }
@@ -199,22 +208,24 @@ public class SldUploadDialog {
                 uploadSld.run();
                 return;
             }
-            // no request number saved for this work yet: get it first (same payload as the Docs dialog), then upload
             JsonObject requestJson = new JsonObject();
             requestJson.addProperty("workid", workId);
             requestJson.addProperty("emp_code", empCode);
-            apiInterface.getDmsRequestNumber(requestJson).enqueue(new Callback<DmsRequestNumberModel>() {
+            apiInterface.getDmsRequestNumber(requestJson).enqueue(new Callback<JsonObject>() {
                 @Override
-                public void onResponse(@NonNull Call<DmsRequestNumberModel> call, @NonNull Response<DmsRequestNumberModel> response) {
+                public void onResponse(@NonNull Call<JsonObject> call, @NonNull Response<JsonObject> response) {
                     if (activity.isFinishing() || activity.isDestroyed()) return;
-                    if (response.isSuccessful() && response.body() != null && response.body().getRequestNumber() != null) {
+                    /* if (response.isSuccessful() && response.body() != null && response.body().getRequestNumber() != null) {
                         prefManager.setRequestNumber(workId, response.body().getRequestNumber());
+                    } */
+                    if (response.isSuccessful() && response.body() != null && response.body().has("request_number") && !response.body().get("request_number").isJsonNull()) {
+                        prefManager.setRequestNumber(workId, response.body().get("request_number").getAsString());
                     }
                     uploadSld.run();
                 }
 
                 @Override
-                public void onFailure(@NonNull Call<DmsRequestNumberModel> call, @NonNull Throwable t) {
+                public void onFailure(@NonNull Call<JsonObject> call, @NonNull Throwable t) {
                     if (activity.isFinishing() || activity.isDestroyed()) return;
                     uploadSld.run();
                 }

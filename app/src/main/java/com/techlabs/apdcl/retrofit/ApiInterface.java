@@ -72,7 +72,7 @@ import com.techlabs.apdcl.models.sxst.StructureListModel;
 import com.techlabs.apdcl.models.sxst.TaskListModel;
 import com.techlabs.apdcl.models.sxst.LabourMasterModel;
 import com.techlabs.apdcl.models.sxst.LabourListModel;
-import com.techlabs.apdcl.models.sxst.DmsRequestNumberModel;
+// import com.techlabs.apdcl.models.sxst.DmsRequestNumberModel;
 import com.techlabs.apdcl.models.sxst.MaterialModel;
 import com.techlabs.apdcl.models.sxst.TaskMasterModel;
 import com.techlabs.apdcl.models.sxst.StructureMasterModel;
@@ -332,7 +332,8 @@ public interface ApiInterface {
     Call<UploadedDocumentsModel> getUploadedDocuments(@Query("workid") String workId);
 
     @POST("AdminPanel/user/getRequestNumber/")
-    Call<DmsRequestNumberModel> getDmsRequestNumber(@Body JsonObject jsonObject);
+    // Call<DmsRequestNumberModel> getDmsRequestNumber(@Body JsonObject jsonObject);
+    Call<JsonObject> getDmsRequestNumber(@Body JsonObject jsonObject);
 
     @POST("SXST/dms_document_deletion/")
     Call<JsonObject> deleteDmsDocuments(@Body JsonObject jsonObject);

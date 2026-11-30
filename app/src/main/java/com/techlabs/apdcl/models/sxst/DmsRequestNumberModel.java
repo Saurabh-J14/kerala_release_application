@@ -56,19 +56,48 @@ public class DmsRequestNumberModel {
 
         @SerializedName("documentids")
         @Expose
-        // server sends them as strings: ["6523", "6524"]
         private List<String> documentIds;
+
+        @SerializedName("documents")
+        @Expose
+        private List<Document> documents;
 
         @SerializedName("total")
         @Expose
         private Integer total;
-
         public List<String> getDocumentIds() {
-            return documentIds != null ? documentIds : new ArrayList<>();
+            List<String> ids = documentIds != null ? new ArrayList<>(documentIds) : new ArrayList<>();
+            for (Document document : getDocuments()) {
+                if (document.getDocumentId() != null) ids.add(document.getDocumentId());
+            }
+            return ids;
+        }
+
+        public List<Document> getDocuments() {
+            return documents != null ? documents : new ArrayList<>();
         }
 
         public Integer getTotal() {
             return total;
+        }
+    }
+
+    public static class Document {
+
+        @SerializedName("document_id")
+        @Expose
+        private String documentId;
+
+        @SerializedName("filename")
+        @Expose
+        private String filename;
+
+        public String getDocumentId() {
+            return documentId;
+        }
+
+        public String getFilename() {
+            return filename;
         }
     }
 }

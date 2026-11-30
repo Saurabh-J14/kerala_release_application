@@ -1,13 +1,13 @@
 {
   "project_info": {
-    "project_number": "156802581506",
-    "project_id": "apdcl-c96a2",
-    "storage_bucket": "apdcl-c96a2.appspot.com"
+    "project_number": "217013883298",
+    "project_id": "phone-auth-60c03",
+    "storage_bucket": "phone-auth-60c03.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:156802581506:android:8d77f699af7da3c6d9931b",
+        "mobilesdk_app_id": "1:217013883298:android:f0f478e2a827539450e2fb",
         "android_client_info": {
           "package_name": "com.techlabs.apdcl"
         }
@@ -15,7 +15,7 @@
       "oauth_client": [],
       "api_key": [
         {
-          "current_key": "AIzaSyDEMOjdfdJG3QotX6xM-hHBG3fcUxIjhkU"
+          "current_key": "AIzaSyARZpHx-tQfxC2RS5wcPhlMsC9ddbF242E"
         }
       ],
       "services": {

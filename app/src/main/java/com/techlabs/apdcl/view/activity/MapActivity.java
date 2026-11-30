@@ -16904,7 +16904,9 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                 marker.setOnMarkerClickListener((marker1, mapView1) -> {
                     if (kmlPlacemark.getExtendedData("poleno") != null && !kmlPlacemark.getExtendedData("poleno").trim().isEmpty()) {
                         TextView poleInfoTv = new TextView(mapView1.getContext());
-                        poleInfoTv.setText("Pole No: " + kmlPlacemark.getExtendedData("poleno") + "\nPole Type: " + kmlPlacemark.getExtendedData("poletype"));
+                        poleInfoTv.setText("Pole No: " + kmlPlacemark.getExtendedData("poleno") + "\nPole Type: " + kmlPlacemark.getExtendedData("poletype")
+                                + "\nAsset ID: " + kmlPlacemark.getExtendedData("assetid") + "\nCut Point: " + kmlPlacemark.getExtendedData("cut_point")
+                                + "\nFeeder Name: " + kmlPlacemark.getExtendedData("feeder_name") + "\nPole Structure: " + kmlPlacemark.getExtendedData("pole_structure"));
                         poleInfoTv.setTextColor(Color.WHITE);
                         poleInfoTv.setBackgroundColor(Color.parseColor("#CC000000"));
                         poleInfoTv.setPadding(24, 16, 24, 16);
