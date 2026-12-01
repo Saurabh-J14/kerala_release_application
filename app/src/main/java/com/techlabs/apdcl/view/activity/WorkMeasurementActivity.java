@@ -59,8 +59,7 @@ import retrofit2.Callback;
 import retrofit2.Response;
 
 public class WorkMeasurementActivity extends AppCompatActivity implements SwipeRefreshLayout.OnRefreshListener {
-    // Backup: fixed work id before the Work ID dropdown
-    // private static final String WORK_ID = "28";
+
     private String workId;
     private ActivitySxstListBinding binding;
     private PrefManager prefManager;
@@ -76,9 +75,13 @@ public class WorkMeasurementActivity extends AppCompatActivity implements SwipeR
 
         prefManager = new PrefManager(getApplicationContext());
 
-        binding.toolbar.setNavigationIcon(null);
+        if (!isTaskRoot()) {
+            binding.toolbar.setNavigationIcon(androidx.appcompat.R.drawable.abc_ic_ab_back_material);
+            binding.toolbar.setNavigationOnClickListener(v -> finish());
+        } else {
+            binding.toolbar.setNavigationIcon(null);
+        }
         binding.toolbar.setTitle("Work Measurement");
-        // binding.toolbar.setSubtitle("Work ID W-" + WORK_ID);
         binding.toolbar.inflateMenu(R.menu.dashboard_menu);
         android.view.MenuItem profileItem = binding.toolbar.getMenu().findItem(R.id.menu_profile);
         profileItem.setActionView(R.layout.profile);
@@ -157,12 +160,10 @@ public class WorkMeasurementActivity extends AppCompatActivity implements SwipeR
                     updateEmptyState(true);
                     return;
                 }
-                // binding.workIdSpinner.setAdapter(new ArrayAdapter<>(WorkMeasurementActivity.this, R.layout.custom_spinner, workIds));
-                // binding.workIdSpinner.setOnItemClickListener((parent, view, position, id) -> selectWork(works.get(position)));
+
                 ArrayAdapter<String> workAdapter = new ArrayAdapter<>(WorkMeasurementActivity.this, R.layout.item_work_id_dropdown, workIds);
                 binding.workIdSpinner.setAdapter(workAdapter);
                 binding.workIdSpinner.setVisibility(View.VISIBLE);
-                // Pick by work id, not list position (the list can be filtered)
                 binding.workIdSpinner.setOnItemClickListener((parent, view, position, id) -> {
                     String pickedId = String.valueOf(parent.getItemAtPosition(position));
                     for (WorkMeasurementListModel.Samagra work : works) {
@@ -172,10 +173,7 @@ public class WorkMeasurementActivity extends AppCompatActivity implements SwipeR
                         }
                     }
                 });
-                // Tap always shows every work id, not only the ones matching the selected text
-                // binding.workIdSpinner.setOnClickListener(v -> workAdapter.getFilter().filter(null, count -> binding.workIdSpinner.showDropDown()));
-                // Toggle: close if open, otherwise reset the filter and open (avoids close-then-reopen flicker)
-                // The list closes on the touch-down of the same tap; remember when, so that tap doesn't reopen it
+
                 final long[] lastDismiss = {0L};
                 binding.workIdSpinner.setOnDismissListener(() -> lastDismiss[0] = android.os.SystemClock.uptimeMillis());
                 binding.workIdSpinner.setOnClickListener(v -> {
@@ -322,8 +320,7 @@ public class WorkMeasurementActivity extends AppCompatActivity implements SwipeR
                 if (!docsDialog.isShowing()) return;
                 UploadedDocumentsModel body = response.body();
                 if (!response.isSuccessful() || body == null) {
-                    // docsBinding.docsStatusTv.setText("Could not load documents");
-                    // server's own message (e.g. 400 "No uploaded documents found for this WorkId")
+
                     String message = "Could not load documents";
                     try {
                         JsonObject error = com.google.gson.JsonParser.parseString(response.errorBody().string()).getAsJsonObject();
@@ -337,12 +334,6 @@ public class WorkMeasurementActivity extends AppCompatActivity implements SwipeR
                 docsBinding.docsStatusTv.setText("No SLD uploaded yet");
                 docsBinding.docsStatusTv.setVisibility(docsBinding.docsContainer.getChildCount() == 0 ? View.VISIBLE : View.GONE);
                 docsBinding.deleteDocsBtn.setVisibility(docsBinding.docsContainer.getChildCount() == 0 ? View.GONE : View.VISIBLE);
-                /* docsBinding.deleteDocsBtn.setOnClickListener(v -> new AlertDialog.Builder(WorkMeasurementActivity.this)
-                        .setTitle("Delete documents")
-                        .setMessage("All uploaded documents of work " + workId + " will be deleted from DMS. This cannot be undone.")
-                        .setNegativeButton("Cancel", null)
-                        .setPositiveButton("Delete", (d, w) -> deleteUploadedDocuments(docsDialog, docsBinding))
-                        .show()); */
                 if (docsBinding.docsContainer.getChildCount() > 0) loadDocsRequestNumber(docsDialog, docsBinding);
             }
 
@@ -356,8 +347,7 @@ public class WorkMeasurementActivity extends AppCompatActivity implements SwipeR
         });
     }
 
-    // When the documents appear: getRequestNumber (workid + SSO employee code).
-    // Rows get their own checkbox + document id (by upload order); Select all = delete by request number, some = by document id.
+
     @SuppressLint("SetTextI18n")
     private void loadDocsRequestNumber(AlertDialog docsDialog, DialogUploadedDocumentsBinding docsBinding) {
         String empCode = "";

@@ -218,6 +218,11 @@ public class DropDownActivity extends AppCompatActivity {
                         }
                         isTreeNode = false;
 
+                        if (!isTaskRoot()) {
+                            finish();
+                            return;
+                        }
+
                         if (doubleBackToExitPressedOnce) {
                             finish();
                             return;
