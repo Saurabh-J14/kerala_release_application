@@ -1,8 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- New version popup (AppUpdateChecker), same card look as dialog_delete_documents -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:layout_width="310dp"
+    android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:clipChildren="false"
     android:clipToPadding="false"
@@ -67,17 +66,19 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
-                android:lineSpacingMultiplier="1.15"
                 android:textColor="#5A6475"
-                android:textSize="13sp" />
+                android:gravity="center_horizontal"
+                android:textStyle="bold"
+                android:textSize="12sp" />
 
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
                 android:gravity="center"
-                android:text="The update installs over the current app. Your data stays."
+                android:text="The update installs over the current app."
                 android:textColor="#5A6475"
+                android:textStyle="bold"
                 android:textSize="12sp" />
 
             <LinearLayout
@@ -89,14 +90,18 @@
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/updateLaterBtn"
                     android:layout_width="0dp"
-                    android:layout_height="44dp"
-                    android:layout_marginEnd="8dp"
+                    android:layout_height="40dp"
+                    android:layout_marginEnd="6dp"
                     android:layout_weight="1"
+                    android:ellipsize="end"
                     android:insetTop="0dp"
                     android:insetBottom="0dp"
+                    android:maxLines="1"
+                    android:paddingHorizontal="12dp"
                     android:text="Later"
                     android:textAllCaps="false"
                     android:textColor="@color/black"
+                    android:textSize="14sp"
                     android:textStyle="bold"
                     app:backgroundTint="#F1F3F5"
                     app:cornerRadius="24dp"
@@ -105,11 +110,14 @@
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/updateNowBtn"
                     android:layout_width="0dp"
-                    android:layout_height="44dp"
-                    android:layout_marginStart="8dp"
+                    android:layout_height="40dp"
+                    android:layout_marginStart="6dp"
                     android:layout_weight="1"
+                    android:ellipsize="end"
                     android:insetTop="0dp"
                     android:insetBottom="0dp"
+                    android:maxLines="1"
+                    android:paddingHorizontal="12dp"
                     android:text="Update"
                     android:textAllCaps="false"
                     android:textColor="@color/white"

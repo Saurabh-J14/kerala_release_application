@@ -5336,6 +5336,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
         ShuntCapacitorOverLay = null;
         SpotloadKml = null;
         SpotLoadOverLay = null;
+        spotLoadList.clear();
         RecloserKml = null;
         ReclosureOverLay = null;
         PhotoVoltaicKml = null;
@@ -6770,7 +6771,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
             if (prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
                 jsonObject.addProperty("application_id", prefManager.getApplicationID());
                 jsonObject.addProperty("filename", prefManager.getFileName());
-            } else {
+            } else if (prefManager.getEditMode().equalsIgnoreCase("SXST")) {
                 jsonObject.addProperty("type", "ssxt");
                 if (currentSxstId != null && !currentSxstId.isEmpty()) {
                     jsonObject.addProperty("id", currentSxstId);
@@ -6795,6 +6796,11 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                                 Double x = output.getX();
                                 Double y = output.getY();
                                 if (x != 0 && y != 0) {
+                                    GeoPoint geoPoint = UTMConversion.convert(x, y, activeCoordinateZone);
+                                    binding.map.getController().setZoom(27.0);
+                                    binding.map.getController().setCenter(geoPoint);
+                                    AddDevices();
+                                    AddNodes();
                                     if (output.getDeviceType() != null && !output.getDeviceType().toString().isEmpty() && output.getDeviceNumber() != null && !output.getDeviceNumber().isEmpty()) {
                                         String type = output.getDeviceType().toString();
                                         String number = output.getDeviceNumber();
@@ -6823,9 +6829,6 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                                             highlightZoomedDevice(reactorSectionId, type, number, location);
                                         }
                                     }
-                                    GeoPoint geoPoint = UTMConversion.convert(x, y, activeCoordinateZone);
-                                    binding.map.getController().animateTo(geoPoint, 27.0, 0L);
-                                    binding.map.getController().setCenter(geoPoint);
                                     binding.map.invalidate();
                                 } else {
                                     Snackbar snack = Snackbar.make(findViewById(android.R.id.content), "Not Found LatLon!", Snackbar.LENGTH_LONG);
@@ -10384,28 +10387,29 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                         }
 
                         if (object.has("Spotload") && !object.getJSONObject("Spotload").getJSONArray("features").toString().equals("[]")) {
-                            if (SpotLoadOverLay != null && binding.map.getOverlays().contains(SpotLoadOverLay)) {
-                                binding.map.getOverlays().remove(SpotLoadOverLay);
-                            }
-                            spotLoadList.clear();
-                            SpotloadKml = new KmlDocument();
-                            SpotloadKml.parseGeoJSON(object.getJSONObject("Spotload").toString());
-                            KmlFeature.Styler styler = new SpotLoadKmlStyler(Color.BLUE, binding.map);
-                            SpotLoadOverLay = (FolderOverlay) SpotloadKml.mKmlRoot.buildOverlay(binding.map, null, styler, SpotloadKml);
+                            if (SpotloadKml != null && SpotLoadOverLay != null) {
+                                KmlDocument nextSpotloadKml = new KmlDocument();
+                                nextSpotloadKml.parseGeoJSON(object.getJSONObject("Spotload").toString());
+                                KmlFeature.Styler styler = new SpotLoadKmlStyler(Color.BLUE, binding.map);
+                                FolderOverlay folderOverlay = (FolderOverlay) nextSpotloadKml.mKmlRoot.buildOverlay(binding.map, null, styler, nextSpotloadKml);
+                                SpotLoadOverLay.add(folderOverlay);
 
-                            boolean spotloadContinentExists = false;
-                            for (int i = 0; i < sideBarDeviceNumberList.size(); i++) {
-                                if (sideBarDeviceNumberList.get(i).getName().contains("Spotload") || sideBarDeviceNumberList.get(i).getName().contains("SpotLoad")) {
-                                    for (int j = 0; j < object.getJSONObject("Spotload").getJSONArray("features").length(); j++) {
-                                        DType type = new DType(object.getJSONObject("Spotload").getJSONArray("features").getJSONObject(j).getJSONObject("properties").getString("DeviceNumber"), Integer.parseInt(object.getJSONObject("Spotload").getJSONArray("features").getJSONObject(j).getJSONObject("properties").getString("DeviceType")));
-                                        sideBarDeviceNumberList.get(i).getDeviceList().add(type);
-                                        sideBarDeviceNumberList.get(i).setName("SpotLoad" + " " + "(" + sideBarDeviceNumberList.get(i).getDeviceList().size() + ")");
+                                for (int i = 0; i < sideBarDeviceNumberList.size(); i++) {
+                                    if (sideBarDeviceNumberList.get(i).getName().contains("Spotload") || sideBarDeviceNumberList.get(i).getName().contains("SpotLoad")) {
+                                        for (int j = 0; j < object.getJSONObject("Spotload").getJSONArray("features").length(); j++) {
+                                            DType type = new DType(object.getJSONObject("Spotload").getJSONArray("features").getJSONObject(j).getJSONObject("properties").getString("DeviceNumber"), Integer.parseInt(object.getJSONObject("Spotload").getJSONArray("features").getJSONObject(j).getJSONObject("properties").getString("DeviceType")));
+                                            sideBarDeviceNumberList.get(i).getDeviceList().add(type);
+                                            sideBarDeviceNumberList.get(i).setName("SpotLoad" + " " + "(" + sideBarDeviceNumberList.get(i).getDeviceList().size() + ")");
+                                        }
                                     }
-                                    spotloadContinentExists = true;
                                 }
-                            }
+                            } else {
+                                spotLoadList.clear();
+                                SpotloadKml = new KmlDocument();
+                                SpotloadKml.parseGeoJSON(object.getJSONObject("Spotload").toString());
+                                KmlFeature.Styler styler = new SpotLoadKmlStyler(Color.BLUE, binding.map);
+                                SpotLoadOverLay = (FolderOverlay) SpotloadKml.mKmlRoot.buildOverlay(binding.map, null, styler, SpotloadKml);
 
-                            if (!spotloadContinentExists) {
                                 ArrayList<DType> list = new ArrayList<>();
                                 DType type;
                                 for (int i = 0; i < object.getJSONObject("Spotload").getJSONArray("features").length(); i++) {
@@ -15049,10 +15053,10 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                 if (toYValue.isEmpty()) {
                     toYValue = Objects.toString(kmlPlacemark.getExtendedData("ToNodeY"), "");
                 }
-                if (fromXValue.isEmpty()) fromXValue = "0";
-                if (fromYValue.isEmpty()) fromYValue = "0";
-                if (toXValue.isEmpty()) toXValue = "0";
-                if (toYValue.isEmpty()) toYValue = "0";
+                if (fromXValue.isEmpty() || "null".equalsIgnoreCase(fromXValue)) fromXValue = "0";
+                if (fromYValue.isEmpty() || "null".equalsIgnoreCase(fromYValue)) fromYValue = "0";
+                if (toXValue.isEmpty() || "null".equalsIgnoreCase(toXValue)) toXValue = "0";
+                if (toYValue.isEmpty() || "null".equalsIgnoreCase(toYValue)) toYValue = "0";
                 double fromX = Double.parseDouble(fromXValue);
                 double fromY = Double.parseDouble(fromYValue);
                 double toX = Double.parseDouble(toXValue);
@@ -15169,10 +15173,10 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                 if (toYValue.isEmpty()) {
                     toYValue = Objects.toString(kmlPlacemark.getExtendedData("ToNodeY"), "");
                 }
-                if (fromXValue.isEmpty()) fromXValue = "0";
-                if (fromYValue.isEmpty()) fromYValue = "0";
-                if (toXValue.isEmpty()) toXValue = "0";
-                if (toYValue.isEmpty()) toYValue = "0";
+                if (fromXValue.isEmpty() || "null".equalsIgnoreCase(fromXValue)) fromXValue = "0";
+                if (fromYValue.isEmpty() || "null".equalsIgnoreCase(fromYValue)) fromYValue = "0";
+                if (toXValue.isEmpty() || "null".equalsIgnoreCase(toXValue)) toXValue = "0";
+                if (toYValue.isEmpty() || "null".equalsIgnoreCase(toYValue)) toYValue = "0";
                 double fromX = Double.parseDouble(fromXValue);
                 double fromY = Double.parseDouble(fromYValue);
                 double toX = Double.parseDouble(toXValue);
@@ -15338,10 +15342,10 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                 if (toYValue.isEmpty()) {
                     toYValue = Objects.toString(kmlPlacemark.getExtendedData("ToNodeY"), "");
                 }
-                if (fromXValue.isEmpty()) fromXValue = "0";
-                if (fromYValue.isEmpty()) fromYValue = "0";
-                if (toXValue.isEmpty()) toXValue = "0";
-                if (toYValue.isEmpty()) toYValue = "0";
+                if (fromXValue.isEmpty() || "null".equalsIgnoreCase(fromXValue)) fromXValue = "0";
+                if (fromYValue.isEmpty() || "null".equalsIgnoreCase(fromYValue)) fromYValue = "0";
+                if (toXValue.isEmpty() || "null".equalsIgnoreCase(toXValue)) toXValue = "0";
+                if (toYValue.isEmpty() || "null".equalsIgnoreCase(toYValue)) toYValue = "0";
                 double fromX = Double.parseDouble(fromXValue);
                 double fromY = Double.parseDouble(fromYValue);
                 double toX = Double.parseDouble(toXValue);
@@ -15647,10 +15651,10 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                 if (toYValue.isEmpty()) {
                     toYValue = Objects.toString(kmlPlacemark.getExtendedData("ToNodeY"), "");
                 }
-                if (fromXValue.isEmpty()) fromXValue = "0";
-                if (fromYValue.isEmpty()) fromYValue = "0";
-                if (toXValue.isEmpty()) toXValue = "0";
-                if (toYValue.isEmpty()) toYValue = "0";
+                if (fromXValue.isEmpty() || "null".equalsIgnoreCase(fromXValue)) fromXValue = "0";
+                if (fromYValue.isEmpty() || "null".equalsIgnoreCase(fromYValue)) fromYValue = "0";
+                if (toXValue.isEmpty() || "null".equalsIgnoreCase(toXValue)) toXValue = "0";
+                if (toYValue.isEmpty() || "null".equalsIgnoreCase(toYValue)) toYValue = "0";
                 double fromX = Double.parseDouble(fromXValue);
                 double fromY = Double.parseDouble(fromYValue);
                 double toX = Double.parseDouble(toXValue);
@@ -15816,10 +15820,10 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                 if (toYValue.isEmpty()) {
                     toYValue = Objects.toString(kmlPlacemark.getExtendedData("ToNodeY"), "");
                 }
-                if (fromXValue.isEmpty()) fromXValue = "0";
-                if (fromYValue.isEmpty()) fromYValue = "0";
-                if (toXValue.isEmpty()) toXValue = "0";
-                if (toYValue.isEmpty()) toYValue = "0";
+                if (fromXValue.isEmpty() || "null".equalsIgnoreCase(fromXValue)) fromXValue = "0";
+                if (fromYValue.isEmpty() || "null".equalsIgnoreCase(fromYValue)) fromYValue = "0";
+                if (toXValue.isEmpty() || "null".equalsIgnoreCase(toXValue)) toXValue = "0";
+                if (toYValue.isEmpty() || "null".equalsIgnoreCase(toYValue)) toYValue = "0";
                 double fromX = Double.parseDouble(fromXValue);
                 double fromY = Double.parseDouble(fromYValue);
                 double toX = Double.parseDouble(toXValue);
@@ -16000,10 +16004,10 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                 if (toYValue.isEmpty()) {
                     toYValue = Objects.toString(kmlPlacemark.getExtendedData("ToNodeY"), "");
                 }
-                if (fromXValue.isEmpty()) fromXValue = "0";
-                if (fromYValue.isEmpty()) fromYValue = "0";
-                if (toXValue.isEmpty()) toXValue = "0";
-                if (toYValue.isEmpty()) toYValue = "0";
+                if (fromXValue.isEmpty() || "null".equalsIgnoreCase(fromXValue)) fromXValue = "0";
+                if (fromYValue.isEmpty() || "null".equalsIgnoreCase(fromYValue)) fromYValue = "0";
+                if (toXValue.isEmpty() || "null".equalsIgnoreCase(toXValue)) toXValue = "0";
+                if (toYValue.isEmpty() || "null".equalsIgnoreCase(toYValue)) toYValue = "0";
                 double fromX = Double.parseDouble(fromXValue);
                 double fromY = Double.parseDouble(fromYValue);
                 double toX = Double.parseDouble(toXValue);
@@ -16155,10 +16159,10 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                 if (toYValue.isEmpty()) {
                     toYValue = Objects.toString(kmlPlacemark.getExtendedData("ToNodeY"), "");
                 }
-                if (fromXValue.isEmpty()) fromXValue = "0";
-                if (fromYValue.isEmpty()) fromYValue = "0";
-                if (toXValue.isEmpty()) toXValue = "0";
-                if (toYValue.isEmpty()) toYValue = "0";
+                if (fromXValue.isEmpty() || "null".equalsIgnoreCase(fromXValue)) fromXValue = "0";
+                if (fromYValue.isEmpty() || "null".equalsIgnoreCase(fromYValue)) fromYValue = "0";
+                if (toXValue.isEmpty() || "null".equalsIgnoreCase(toXValue)) toXValue = "0";
+                if (toYValue.isEmpty() || "null".equalsIgnoreCase(toYValue)) toYValue = "0";
                 double fromX_d = Double.parseDouble(fromXValue);
                 double fromY_d = Double.parseDouble(fromYValue);
                 double toX_d = Double.parseDouble(toXValue);
@@ -16374,10 +16378,10 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                 if (toYValue.isEmpty()) {
                     toYValue = Objects.toString(kmlPlacemark.getExtendedData("ToNodeY"), "");
                 }
-                if (fromXValue.isEmpty()) fromXValue = "0";
-                if (fromYValue.isEmpty()) fromYValue = "0";
-                if (toXValue.isEmpty()) toXValue = "0";
-                if (toYValue.isEmpty()) toYValue = "0";
+                if (fromXValue.isEmpty() || "null".equalsIgnoreCase(fromXValue)) fromXValue = "0";
+                if (fromYValue.isEmpty() || "null".equalsIgnoreCase(fromYValue)) fromYValue = "0";
+                if (toXValue.isEmpty() || "null".equalsIgnoreCase(toXValue)) toXValue = "0";
+                if (toYValue.isEmpty() || "null".equalsIgnoreCase(toYValue)) toYValue = "0";
                 double fromX = Double.parseDouble(fromXValue);
                 double fromY = Double.parseDouble(fromYValue);
                 double toX = Double.parseDouble(toXValue);
@@ -16509,10 +16513,10 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                 if (toYValue.isEmpty()) {
                     toYValue = Objects.toString(kmlPlacemark.getExtendedData("ToNodeY"), "");
                 }
-                if (fromXValue.isEmpty()) fromXValue = "0";
-                if (fromYValue.isEmpty()) fromYValue = "0";
-                if (toXValue.isEmpty()) toXValue = "0";
-                if (toYValue.isEmpty()) toYValue = "0";
+                if (fromXValue.isEmpty() || "null".equalsIgnoreCase(fromXValue)) fromXValue = "0";
+                if (fromYValue.isEmpty() || "null".equalsIgnoreCase(fromYValue)) fromYValue = "0";
+                if (toXValue.isEmpty() || "null".equalsIgnoreCase(toXValue)) toXValue = "0";
+                if (toYValue.isEmpty() || "null".equalsIgnoreCase(toYValue)) toYValue = "0";
                 double fromX = Double.parseDouble(fromXValue);
                 double fromY = Double.parseDouble(fromYValue);
                 double toX = Double.parseDouble(toXValue);
@@ -16642,10 +16646,10 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                 if (toYValue.isEmpty()) {
                     toYValue = Objects.toString(kmlPlacemark.getExtendedData("ToNodeY"), "");
                 }
-                if (fromXValue.isEmpty()) fromXValue = "0";
-                if (fromYValue.isEmpty()) fromYValue = "0";
-                if (toXValue.isEmpty()) toXValue = "0";
-                if (toYValue.isEmpty()) toYValue = "0";
+                if (fromXValue.isEmpty() || "null".equalsIgnoreCase(fromXValue)) fromXValue = "0";
+                if (fromYValue.isEmpty() || "null".equalsIgnoreCase(fromYValue)) fromYValue = "0";
+                if (toXValue.isEmpty() || "null".equalsIgnoreCase(toXValue)) toXValue = "0";
+                if (toYValue.isEmpty() || "null".equalsIgnoreCase(toYValue)) toYValue = "0";
                 double fromX = Double.parseDouble(fromXValue);
                 double fromY = Double.parseDouble(fromYValue);
                 double toX = Double.parseDouble(toXValue);
@@ -16775,10 +16779,10 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                 if (toYValue.isEmpty()) {
                     toYValue = Objects.toString(kmlPlacemark.getExtendedData("ToNodeY"), "");
                 }
-                if (fromXValue.isEmpty()) fromXValue = "0";
-                if (fromYValue.isEmpty()) fromYValue = "0";
-                if (toXValue.isEmpty()) toXValue = "0";
-                if (toYValue.isEmpty()) toYValue = "0";
+                if (fromXValue.isEmpty() || "null".equalsIgnoreCase(fromXValue)) fromXValue = "0";
+                if (fromYValue.isEmpty() || "null".equalsIgnoreCase(fromYValue)) fromYValue = "0";
+                if (toXValue.isEmpty() || "null".equalsIgnoreCase(toXValue)) toXValue = "0";
+                if (toYValue.isEmpty() || "null".equalsIgnoreCase(toYValue)) toYValue = "0";
                 double fromX = Double.parseDouble(fromXValue);
                 double fromY = Double.parseDouble(fromYValue);
                 double toX = Double.parseDouble(toXValue);

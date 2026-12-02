@@ -63,7 +63,7 @@ public class Cable {
         private Float fourthRating;
         @SerializedName("HarmonicModel")
         @Expose
-        private String harmonicModel;
+        private Object harmonicModel;
         @SerializedName("TCCRepositoryID")
         @Expose
         private Object tCCRepositoryID;
@@ -266,7 +266,7 @@ public class Cable {
         private String standard;
         @SerializedName("CableType")
         @Expose
-        private Integer cableType;
+        private Object cableType;
         @SerializedName("NumberOfGroundingConductors")
         @Expose
         private Integer numberOfGroundingConductors;
@@ -479,11 +479,11 @@ public class Cable {
             this.fourthRating = fourthRating;
         }
 
-        public String getHarmonicModel() {
+        public Object getHarmonicModel() {
             return harmonicModel;
         }
 
-        public void setHarmonicModel(String harmonicModel) {
+        public void setHarmonicModel(Object harmonicModel) {
             this.harmonicModel = harmonicModel;
         }
 
@@ -1032,10 +1032,24 @@ public class Cable {
         }
 
         public Integer getCableType() {
+            if (cableType instanceof Number) {
+                return ((Number) cableType).intValue();
+            }
+            if (cableType instanceof String) {
+                try {
+                    return Integer.parseInt(((String) cableType).trim());
+                } catch (NumberFormatException ignored) {
+                    return null;
+                }
+            }
+            return null;
+        }
+
+        public Object getCableTypeRaw() {
             return cableType;
         }
 
-        public void setCableType(Integer cableType) {
+        public void setCableType(Object cableType) {
             this.cableType = cableType;
         }
 

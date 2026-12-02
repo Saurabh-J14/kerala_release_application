@@ -389,20 +389,21 @@ public class CableFragment extends Fragment {
                                 binding.nominalRating.setText(cable.getOutput().getNominalRating().toString() + " " + "A");
                             }
 
-                            if (cable.getOutput().getCableType() != null) {
-                                if (cable.getOutput().getCableType() == 0) {
+                            Integer cableType = cable.getOutput().getCableType();
+                            if (cableType != null) {
+                                if (cableType == 0) {
                                     binding.cableTypeTv.setText("1C");
-                                } else if (cable.getOutput().getCableType() == 1) {
+                                } else if (cableType == 1) {
                                     binding.cableTypeTv.setText("3C");
-                                } else if (cable.getOutput().getCableType() == 2) {
+                                } else if (cableType == 2) {
                                     binding.cableTypeTv.setText("3PLEX");
-                                } else if (cable.getOutput().getCableType() == 3) {
+                                } else if (cableType == 3) {
                                     binding.cableTypeTv.setText("4PLEX");
-                                } else if (cable.getOutput().getCableType() == 4) {
+                                } else if (cableType == 4) {
                                     binding.cableTypeTv.setText("Undefined");
-                                } else if (cable.getOutput().getCableType() == 5) {
+                                } else if (cableType == 5) {
                                     binding.cableTypeTv.setText("3C/G");
-                                } else if (cable.getOutput().getCableType() == 6) {
+                                } else if (cableType == 6) {
                                     binding.cableTypeTv.setText("2PLEX");
                                 }
                             }
