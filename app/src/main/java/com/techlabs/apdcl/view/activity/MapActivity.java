@@ -10386,6 +10386,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                             }
                         }
 
+
                         if (object.has("Spotload") && !object.getJSONObject("Spotload").getJSONArray("features").toString().equals("[]")) {
                             if (SpotloadKml != null && SpotLoadOverLay != null) {
                                 KmlDocument nextSpotloadKml = new KmlDocument();
