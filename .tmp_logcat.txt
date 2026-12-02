@@ -1,0 +1,10 @@
+--------- beginning of main
+--------- beginning of system
+--------- beginning of crash
+09-19 10:13:39.403 I/OkHttp  (24432): --> POST http://192.168.1.57:2967/AdminPanel/user/login/
+09-19 10:13:39.403 I/OkHttp  (24432): Content-Type: application/json; charset=UTF-8
+09-19 10:13:39.404 I/OkHttp  (24432): Content-Length: 39
+09-19 10:13:39.406 I/OkHttp  (24432): 
+09-19 10:13:39.409 I/OkHttp  (24432): {"user_id":"905","password":"ttpl@123"}
+09-19 10:13:39.410 I/OkHttp  (24432): --> END POST (39-byte body)
+09-19 10:14:09.459 I/OkHttp  (24432): <-- HTTP FAILED: java.net.SocketTimeoutException: failed to connect to /192.168.1.57 (port 2967) from /172.31.4.69 (port 55226) after 30000ms. http://192.168.1.57:2967/AdminPanel/user/login/ (30048ms)

@@ -14,6 +14,8 @@ import android.os.Environment;
 import android.provider.Settings;
 import android.util.Log;
 import android.view.View;
+import android.view.ViewGroup;
+import android.view.Window;
 import android.widget.Toast;
 
 import androidx.core.content.ContextCompat;
@@ -26,11 +28,7 @@ import com.techlabs.apdcl.databinding.DialogAppUpdateBinding;
 
 import java.io.File;
 
-/**
- * In-app update: reads the latest version from Firebase Remote Config, shows a popup when it is newer
- * than the installed one, downloads the APK and opens the Android installer, which updates over the old app.
- * Remote Config keys: latest_version_code, latest_version_name, apk_url, force_update, release_notes
- */
+
 public class AppUpdateChecker {
 
     private static final String TAG = "AppUpdateChecker";
@@ -62,8 +60,8 @@ public class AppUpdateChecker {
     private static void showUpdateDialog(Activity activity, long latestCode, String versionName, String notes, String apkUrl, boolean forceUpdate) {
         DialogAppUpdateBinding binding = DialogAppUpdateBinding.inflate(activity.getLayoutInflater());
         Dialog dialog = new Dialog(activity);
+        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
         dialog.setContentView(binding.getRoot());
-        if (dialog.getWindow() != null) dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
         dialog.setCancelable(!forceUpdate);
         binding.updateVersionTv.setText("Version " + versionName + "  (installed " + BuildConfig.VERSION_NAME + ")");
         if (notes.isEmpty()) {
@@ -84,6 +82,12 @@ public class AppUpdateChecker {
         });
         updateDialog = dialog;
         dialog.show();
+        if (dialog.getWindow() != null) {
+            dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+            int maxWidth = (int) (340 * activity.getResources().getDisplayMetrics().density);
+            int screenWidth = (int) (activity.getResources().getDisplayMetrics().widthPixels * 0.90f);
+            dialog.getWindow().setLayout(Math.min(maxWidth, screenWidth), ViewGroup.LayoutParams.WRAP_CONTENT);
+        }
     }
 
     private static void downloadApk(Activity activity, String apkUrl, String versionName) {
@@ -117,7 +121,6 @@ public class AppUpdateChecker {
     }
 
     private static void installApk(Context context, File apkFile) {
-        // Android asks once to allow installs from this app; after that the installer opens directly
         if (!context.getPackageManager().canRequestPackageInstalls()) {
             Toast.makeText(context, "Allow install from this app, then open the app again to update", Toast.LENGTH_LONG).show();
             Intent settings = new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + context.getPackageName()));
