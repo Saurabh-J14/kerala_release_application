@@ -168,16 +168,10 @@ public class SldUploadDialog {
                 public void onResponse(@NonNull Call<JsonObject> call, @NonNull Response<JsonObject> response) {
                     if (activity.isFinishing() || activity.isDestroyed()) return;
                     binding.sldUploadingLayout.setVisibility(View.GONE);
-                    if (response.isSuccessful() && response.body() != null && response.body().has("status")
-                            && "true".equalsIgnoreCase(response.body().get("status").getAsString())) {
-                        try {
-                            String savedRequestNumber = response.body().getAsJsonObject("dms_response").getAsJsonObject("recordDetail")
-                                    .getAsJsonArray("documents").get(0).getAsJsonObject().get("request_number").getAsString();
-                            if (!savedRequestNumber.isEmpty()) prefManager.setRequestNumber(workId, savedRequestNumber);
-                        } catch (Exception ignored) {
-                        }
+                    if (response.isSuccessful() && response.body() != null && response.body().has("status") && "true".equalsIgnoreCase(response.body().get("status").getAsString())) {
                         try {
                             for (com.google.gson.JsonElement document : response.body().getAsJsonObject("dms_response").getAsJsonObject("recordDetail").getAsJsonArray("documents")) {
+                                prefManager.setRequestNumber(workId, document.getAsJsonObject().get("request_number").getAsString());
                                 prefManager.setDmsDocumentId(document.getAsJsonObject().get("document_name").getAsString(),
                                         document.getAsJsonObject().get("document_id").getAsString());
                             }
@@ -185,11 +179,18 @@ public class SldUploadDialog {
                         }
                         prefManager.setSldDrawnIds(workId + "_" + fileName, "");
                         dialog.dismiss();
-                        String message = response.body() != null && response.body().has("message") ? response.body().get("message").getAsString() : "SLD uploaded successfully";
-                        Snackbar.make(activity.findViewById(android.R.id.content), message, Snackbar.LENGTH_LONG).show();
+                        Snackbar.make(activity.findViewById(android.R.id.content), response.body().has("message") ? response.body().get("message").getAsString() : "SLD uploaded successfully", Snackbar.LENGTH_LONG).show();
                     } else if (response.isSuccessful() && response.body() != null && response.body().has("message")) {
                         Snackbar.make(binding.getRoot(), response.body().get("message").getAsString(), Snackbar.LENGTH_LONG).show();
                     } else {
+                        try {
+                            if (response.errorBody().string().contains("Invalid Request number")) {
+                                prefManager.setRequestNumber(workId, "");
+                                Snackbar.make(binding.getRoot(), "Request number expired, please upload again", Snackbar.LENGTH_LONG).show();
+                                return;
+                            }
+                        } catch (Exception ignored) {
+                        }
                         Snackbar.make(binding.getRoot(), response.message() + " - " + response.code(), Snackbar.LENGTH_LONG).show();
                     }
                 }
@@ -198,8 +199,7 @@ public class SldUploadDialog {
                 public void onFailure(@NonNull Call<JsonObject> call, @NonNull Throwable t) {
                     if (activity.isFinishing() || activity.isDestroyed()) return;
                     binding.sldUploadingLayout.setVisibility(View.GONE);
-                    String message = t instanceof SocketTimeoutException ? "Server did not respond in time. Please try again." : activity.getString(R.string.error_msg);
-                    Snackbar.make(binding.getRoot(), message, Snackbar.LENGTH_LONG).show();
+                    Snackbar.make(binding.getRoot(), t instanceof SocketTimeoutException ? "Server did not respond in time. Please try again." : activity.getString(R.string.error_msg), Snackbar.LENGTH_LONG).show();
                 }
             });
             };
@@ -208,17 +208,14 @@ public class SldUploadDialog {
                 uploadSld.run();
                 return;
             }
-            JsonObject requestJson = new JsonObject();
-            requestJson.addProperty("workid", workId);
-            requestJson.addProperty("emp_code", empCode);
-            apiInterface.getDmsRequestNumber(requestJson).enqueue(new Callback<JsonObject>() {
+            JsonObject requestNumberJson = new JsonObject();
+            requestNumberJson.addProperty("workId", workId);
+            requestNumberJson.addProperty("description", "SLD upload - work " + workId);
+            apiInterface.createDmsRequestNumber(requestNumberJson).enqueue(new Callback<JsonObject>() {
                 @Override
                 public void onResponse(@NonNull Call<JsonObject> call, @NonNull Response<JsonObject> response) {
                     if (activity.isFinishing() || activity.isDestroyed()) return;
-                    /* if (response.isSuccessful() && response.body() != null && response.body().getRequestNumber() != null) {
-                        prefManager.setRequestNumber(workId, response.body().getRequestNumber());
-                    } */
-                    if (response.isSuccessful() && response.body() != null && response.body().has("request_number") && !response.body().get("request_number").isJsonNull()) {
+                    if (response.isSuccessful() && response.body() != null && response.body().has("request_number")) {
                         prefManager.setRequestNumber(workId, response.body().get("request_number").getAsString());
                     }
                     uploadSld.run();
@@ -230,6 +227,26 @@ public class SldUploadDialog {
                     uploadSld.run();
                 }
             });
+            /* old: looked up the existing request number (returns the deleted one after a Select all delete)
+            JsonObject requestJson = new JsonObject();
+            requestJson.addProperty("workid", workId);
+            requestJson.addProperty("emp_code", empCode);
+            apiInterface.getDmsRequestNumber(requestJson).enqueue(new Callback<JsonObject>() {
+                @Override
+                public void onResponse(@NonNull Call<JsonObject> call, @NonNull Response<JsonObject> response) {
+                    if (activity.isFinishing() || activity.isDestroyed()) return;
+                    if (response.isSuccessful() && response.body() != null && response.body().has("request_number") && !response.body().get("request_number").isJsonNull()) {
+                        prefManager.setRequestNumber(workId, response.body().get("request_number").getAsString());
+                    }
+                    uploadSld.run();
+                }
+
+                @Override
+                public void onFailure(@NonNull Call<JsonObject> call, @NonNull Throwable t) {
+                    if (activity.isFinishing() || activity.isDestroyed()) return;
+                    uploadSld.run();
+                }
+            }); */
         });
 
         dialog.show();

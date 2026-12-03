@@ -32,6 +32,7 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.techlabs.apdcl.adapters.SamagraListAdapter;
 
+import org.json.JSONException;
 import org.json.JSONObject;
 import com.techlabs.apdcl.R;
 import com.techlabs.apdcl.Utils.PrefManager;
@@ -66,6 +67,7 @@ public class WorkMeasurementActivity extends AppCompatActivity implements SwipeR
     private WorkMeasurementAdapter adapter;
     private Call<WorkMeasurementListModel> workListCall;
     private Snackbar activeSnackbar;
+    private String empCode = "";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -74,6 +76,11 @@ public class WorkMeasurementActivity extends AppCompatActivity implements SwipeR
         setContentView(binding.getRoot());
 
         prefManager = new PrefManager(getApplicationContext());
+        try {
+            empCode = new JSONObject(prefManager.getKsebAccessTokenClaims()).optString("preferred_username", "");
+        } catch (JSONException e) {
+            throw new RuntimeException(e);
+        }
 
         if (!isTaskRoot()) {
             binding.toolbar.setNavigationIcon(androidx.appcompat.R.drawable.abc_ic_ab_back_material);
@@ -350,11 +357,6 @@ public class WorkMeasurementActivity extends AppCompatActivity implements SwipeR
 
     @SuppressLint("SetTextI18n")
     private void loadDocsRequestNumber(AlertDialog docsDialog, DialogUploadedDocumentsBinding docsBinding) {
-        String empCode = "";
-        try {
-            empCode = new JSONObject(prefManager.getKsebAccessTokenClaims()).optString("preferred_username", "");
-        } catch (Exception ignored) {
-        }
         JsonObject requestJson = new JsonObject();
         requestJson.addProperty("workid", workId);
         requestJson.addProperty("emp_code", empCode);
@@ -526,6 +528,10 @@ public class WorkMeasurementActivity extends AppCompatActivity implements SwipeR
             }
             deleteJson.add("document_ids", documentIdArray);
         }
+        deleteJson.addProperty("appId", "NA0001");
+        deleteJson.addProperty("requested_by", empCode);
+        // deleteJson.addProperty("flag", "request");
+        deleteJson.addProperty("flag", requestNumber != null ? "request" : "document");
 
         docsBinding.deleteDocsBtn.setEnabled(false);
         ApiInterface apiInterface = RetrofitClient.getClient(this).create(ApiInterface.class);
@@ -534,15 +540,21 @@ public class WorkMeasurementActivity extends AppCompatActivity implements SwipeR
             public void onResponse(@NonNull Call<JsonObject> call, @NonNull Response<JsonObject> response) {
                 docsBinding.deleteDocsBtn.setEnabled(true);
                 JsonObject result = response.body();
-                boolean failed = result == null || (result.has("success") && !result.get("success").isJsonNull() && !result.get("success").getAsBoolean());
-                if (!response.isSuccessful() || failed) {
-                    Snackbar.make(docsBinding.getRoot(), getString(R.string.error_msg), Snackbar.LENGTH_SHORT).show();
+                if (!response.isSuccessful() || result == null) {
+                    try {
+                        Snackbar.make(docsBinding.getRoot(), response.errorBody().string().split("\"message\":\"")[1].split("\"")[0], Snackbar.LENGTH_LONG).show();
+                    } catch (Exception e) {
+                        Snackbar.make(docsBinding.getRoot(), getString(R.string.error_msg), Snackbar.LENGTH_LONG).show();
+                    }
                     return;
                 }
+                if (requestNumber != null) prefManager.setRequestNumber(workId, "");
                 docsDialog.dismiss();
                 SamagraListAdapter.showSuccessPopup(WorkMeasurementActivity.this,
                         result.has("message") && !result.get("message").isJsonNull() ? result.get("message").getAsString() : "Documents deleted");
-                showUploadedDocuments();
+                binding.getRoot().postDelayed(() -> {
+                    if (!isFinishing() && !isDestroyed()) showUploadedDocuments();
+                }, 1800);
             }
 
             @Override

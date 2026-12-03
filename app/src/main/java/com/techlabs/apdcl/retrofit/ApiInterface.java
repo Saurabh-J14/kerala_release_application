@@ -332,8 +332,10 @@ public interface ApiInterface {
     Call<UploadedDocumentsModel> getUploadedDocuments(@Query("workid") String workId);
 
     @POST("AdminPanel/user/getRequestNumber/")
-    // Call<DmsRequestNumberModel> getDmsRequestNumber(@Body JsonObject jsonObject);
     Call<JsonObject> getDmsRequestNumber(@Body JsonObject jsonObject);
+
+    @POST("SXST/dms_request_number/")
+    Call<JsonObject> createDmsRequestNumber(@Body JsonObject jsonObject);
 
     @POST("SXST/dms_document_deletion/")
     Call<JsonObject> deleteDmsDocuments(@Body JsonObject jsonObject);

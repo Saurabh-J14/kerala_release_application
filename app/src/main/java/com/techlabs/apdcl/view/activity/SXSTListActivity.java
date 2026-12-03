@@ -85,6 +85,7 @@ import retrofit2.Retrofit;
 public class SXSTListActivity extends AppCompatActivity implements SwipeRefreshLayout.OnRefreshListener {
     private ActivitySxstListBinding binding;
     private PrefManager prefManager;
+    private String empCode = "";
     private SXSTAdapter adapter;
     private Call<SXSTListModel> sxstCall;
     private SamagraListAdapter samagraListAdapter;
@@ -131,6 +132,11 @@ public class SXSTListActivity extends AppCompatActivity implements SwipeRefreshL
         intent = getIntent();
 
         prefManager = new PrefManager(getApplicationContext());
+        // logged-in employee code from the SSO claims, read once
+        try {
+            empCode = new JSONObject(prefManager.getKsebAccessTokenClaims()).optString("preferred_username", "");
+        } catch (Exception ignored) {
+        }
         showSamagraList = getIntent().getBooleanExtra("ShowScenarioList", false);
         showOurmanetList = false;
 
@@ -507,11 +513,6 @@ public class SXSTListActivity extends AppCompatActivity implements SwipeRefreshL
 
     @SuppressLint("SetTextI18n")
     private void loadDocsRequestNumber(String applicationId, AlertDialog docsDialog, DialogUploadedDocumentsBinding docsBinding) {
-        String empCode = "";
-        try {
-            empCode = new JSONObject(prefManager.getKsebAccessTokenClaims()).optString("preferred_username", "");
-        } catch (Exception ignored) {
-        }
         JsonObject requestJson = new JsonObject();
         requestJson.addProperty("workid", applicationId);
         requestJson.addProperty("emp_code", empCode);
@@ -686,6 +687,9 @@ public class SXSTListActivity extends AppCompatActivity implements SwipeRefreshL
             }
             deleteJson.add("document_ids", documentIdArray);
         }
+        deleteJson.addProperty("appId", "NA0001");
+        deleteJson.addProperty("requested_by", empCode);
+        deleteJson.addProperty("flag", requestNumber != null ? "request" : "document");
 
         docsBinding.deleteDocsBtn.setEnabled(false);
         ApiInterface apiInterface = RetrofitClient.getClient(this).create(ApiInterface.class);
@@ -694,15 +698,23 @@ public class SXSTListActivity extends AppCompatActivity implements SwipeRefreshL
             public void onResponse(@NonNull Call<JsonObject> call, @NonNull Response<JsonObject> response) {
                 docsBinding.deleteDocsBtn.setEnabled(true);
                 JsonObject result = response.body();
-                boolean failed = result == null || (result.has("success") && !result.get("success").isJsonNull() && !result.get("success").getAsBoolean());
-                if (!response.isSuccessful() || failed) {
-                    Snackbar.make(docsBinding.getRoot(), getString(R.string.error_msg), Snackbar.LENGTH_SHORT).show();
+                // failure comes as 400: 400 Bad Request: [{"status":"Failed","message":"..."}] -> show its message
+                if (!response.isSuccessful() || result == null) {
+                    try {
+                        Snackbar.make(docsBinding.getRoot(), response.errorBody().string().split("\"message\":\"")[1].split("\"")[0], Snackbar.LENGTH_LONG).show();
+                    } catch (Exception e) {
+                        Snackbar.make(docsBinding.getRoot(), getString(R.string.error_msg), Snackbar.LENGTH_LONG).show();
+                    }
                     return;
                 }
                 docsDialog.dismiss();
                 SamagraListAdapter.showSuccessPopup(SXSTListActivity.this,
                         result.has("message") && !result.get("message").isJsonNull() ? result.get("message").getAsString() : "Documents deleted");
-                showUploadedDocuments();
+                // showUploadedDocuments();
+                // reopen the list after the success popup closes (1.8 s), so it does not cover the popup
+                binding.getRoot().postDelayed(() -> {
+                    if (!isFinishing() && !isDestroyed()) showUploadedDocuments();
+                }, 1800);
             }
 
             @Override
