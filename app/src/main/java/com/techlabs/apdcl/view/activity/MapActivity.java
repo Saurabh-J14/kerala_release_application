@@ -6373,7 +6373,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
             }
             ApiInterface apiInterface = RetrofitClient.getClient(MapActivity.this).create(ApiInterface.class);
             Call<Tracing> call;
-            if (prefManager.getEditMode().equalsIgnoreCase("SXST")) {
+            if (prefManager.getEditMode().equalsIgnoreCase("SXST") || prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
                 call = apiInterface.getSXSTTracingData(jsonObject);
             } else {
                 call = apiInterface.getTracingData(jsonObject);
