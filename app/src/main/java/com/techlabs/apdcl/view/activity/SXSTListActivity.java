@@ -679,17 +679,13 @@ public class SXSTListActivity extends AppCompatActivity implements SwipeRefreshL
         } else {
             JsonArray documentIdArray = new JsonArray();
             for (String id : documentIds) {
-                try {
-                    documentIdArray.add(Long.parseLong(id.trim()));
-                } catch (NumberFormatException e) {
-                    documentIdArray.add(id);
-                }
+                documentIdArray.add(id.trim());
             }
             deleteJson.add("document_ids", documentIdArray);
         }
         deleteJson.addProperty("appId", "NA0001");
         deleteJson.addProperty("requested_by", empCode);
-        deleteJson.addProperty("flag", requestNumber != null ? "request" : "document");
+        deleteJson.addProperty("flag", requestNumber != null ? "request" : "file");
 
         docsBinding.deleteDocsBtn.setEnabled(false);
         ApiInterface apiInterface = RetrofitClient.getClient(this).create(ApiInterface.class);
@@ -698,7 +694,6 @@ public class SXSTListActivity extends AppCompatActivity implements SwipeRefreshL
             public void onResponse(@NonNull Call<JsonObject> call, @NonNull Response<JsonObject> response) {
                 docsBinding.deleteDocsBtn.setEnabled(true);
                 JsonObject result = response.body();
-                // failure comes as 400: 400 Bad Request: [{"status":"Failed","message":"..."}] -> show its message
                 if (!response.isSuccessful() || result == null) {
                     try {
                         Snackbar.make(docsBinding.getRoot(), response.errorBody().string().split("\"message\":\"")[1].split("\"")[0], Snackbar.LENGTH_LONG).show();
@@ -710,8 +705,7 @@ public class SXSTListActivity extends AppCompatActivity implements SwipeRefreshL
                 docsDialog.dismiss();
                 SamagraListAdapter.showSuccessPopup(SXSTListActivity.this,
                         result.has("message") && !result.get("message").isJsonNull() ? result.get("message").getAsString() : "Documents deleted");
-                // showUploadedDocuments();
-                // reopen the list after the success popup closes (1.8 s), so it does not cover the popup
+
                 binding.getRoot().postDelayed(() -> {
                     if (!isFinishing() && !isDestroyed()) showUploadedDocuments();
                 }, 1800);

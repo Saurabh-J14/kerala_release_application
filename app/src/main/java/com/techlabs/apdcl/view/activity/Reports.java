@@ -450,7 +450,15 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
         if (loadFlowEditState != null) rows.add(new String[]{"Load Flow", loadFlowEditState});
         if (loadFlowEditWorkId != null) rows.add(new String[]{"Work ID", loadFlowEditWorkId});
         if (loadFlowEditFileName != null) rows.add(new String[]{"Scenario", loadFlowEditFileName.replaceAll("(?i)\\.sxst$", "")});
-        rows.add(new String[]{"Prepared By", prefManager.getUserName()});
+        // rows.add(new String[]{"Prepared By", prefManager.getUserName()});
+        // HRIS (KSEB SSO) user: employee name + employee code (preferred_username); app login (905) only if SSO has none
+        String hrisEmpCode = "";
+        try {
+            hrisEmpCode = new org.json.JSONObject(prefManager.getKsebAccessTokenClaims()).optString("preferred_username", "");
+        } catch (Exception ignored) {}
+        String hrisName = prefManager.getName() != null ? prefManager.getName().trim() : "";
+        rows.add(new String[]{"Prepared By", !hrisName.isEmpty() && !hrisEmpCode.isEmpty() ? hrisName + " (" + hrisEmpCode + ")"
+                : !hrisName.isEmpty() ? hrisName : !hrisEmpCode.isEmpty() ? hrisEmpCode : prefManager.getUserName()});
         rows.add(new String[]{"Date", new SimpleDateFormat("dd MMM yyyy, hh:mm a", Locale.getDefault()).format(new Date())});
         return rows.toArray(new String[0][]);
     }

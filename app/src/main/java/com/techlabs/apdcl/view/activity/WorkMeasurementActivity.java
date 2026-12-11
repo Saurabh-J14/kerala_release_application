@@ -308,9 +308,7 @@ public class WorkMeasurementActivity extends AppCompatActivity implements SwipeR
         DialogUploadedDocumentsBinding docsBinding = DialogUploadedDocumentsBinding.inflate(getLayoutInflater());
         docsBinding.docsAppIdTv.setText("Application ID: " + workId);
 
-        AlertDialog docsDialog = new AlertDialog.Builder(this)
-                .setView(docsBinding.getRoot())
-                .create();
+        AlertDialog docsDialog = new AlertDialog.Builder(this).setView(docsBinding.getRoot()).create();
         docsDialog.show();
         if (docsDialog.getWindow() != null) {
             docsDialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
@@ -520,18 +518,13 @@ public class WorkMeasurementActivity extends AppCompatActivity implements SwipeR
         } else {
             JsonArray documentIdArray = new JsonArray();
             for (String id : documentIds) {
-                try {
-                    documentIdArray.add(Long.parseLong(id.trim()));
-                } catch (NumberFormatException e) {
-                    documentIdArray.add(id);
-                }
+                documentIdArray.add(id.trim());
             }
             deleteJson.add("document_ids", documentIdArray);
         }
         deleteJson.addProperty("appId", "NA0001");
         deleteJson.addProperty("requested_by", empCode);
-        // deleteJson.addProperty("flag", "request");
-        deleteJson.addProperty("flag", requestNumber != null ? "request" : "document");
+        deleteJson.addProperty("flag", requestNumber != null ? "request" : "file");
 
         docsBinding.deleteDocsBtn.setEnabled(false);
         ApiInterface apiInterface = RetrofitClient.getClient(this).create(ApiInterface.class);
