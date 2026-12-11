@@ -6,11 +6,9 @@ manages SXST scenarios and work measurement, and uploads SLD documents to the KS
 
 | | |
 |---|---|
-| Package | `com.techlabs.apdcl` |
 | Language | Java 17 |
 | Min / target SDK | 26 / 37 |
 | Build | Gradle (Android Studio) |
-| Backend | KSEB API gateway `https://hris.kseb.in/ipdstest/api/ipds/gis/` |
 
 ## Features
 
