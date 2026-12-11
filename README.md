@@ -1,4 +1,4 @@
-# cyme_Android_Code — KSEB UtilityNet App
+# KSEB UtilityNet App
 
 Android app for **KSEB (Kerala State Electricity Board)** network survey, GIS and network analysis, built by Trident TechLabs.
 It shows the electrical network (feeders, sections, poles, transformers and other devices) on a map, runs load-flow studies,
