@@ -1,4 +1,4 @@
-# cyme_Android_Code — KSEB UtilityNet App
+# KSEB UtilityNet App
 
 Android app for **KSEB (Kerala State Electricity Board)** network survey, GIS and network analysis, built by Trident TechLabs.
 It shows the electrical network (feeders, sections, poles, transformers and other devices) on a map, runs load-flow studies,
@@ -6,11 +6,9 @@ manages SXST scenarios and work measurement, and uploads SLD documents to the KS
 
 | | |
 |---|---|
-| Package | `com.techlabs.apdcl` |
 | Language | Java 17 |
 | Min / target SDK | 26 / 37 |
 | Build | Gradle (Android Studio) |
-| Backend | KSEB API gateway `https://hris.kseb.in/ipdstest/api/ipds/gis/` |
 
 ## Features
 
@@ -35,7 +33,7 @@ app/src/main/java/com/techlabs/apdcl/
 ├── Utils/         PrefManager, AppUpdateChecker, DayNightTheme, sso/ (KSEBSsoManager, config)
 ├── adapters/      RecyclerView adapters
 ├── models/        Gson response models (models/sxst for SXST and DMS)
-├── retrofit/      RetrofitClient (base URL, gateway headers, SSO 401 refresh), ApiInterface
+├── retrofit/      network client and API definitions
 └── view/
     ├── activity/      SplashScreen, LoginActivity, KSEBSsoWebViewActivity, ModuleSelectActivity,
     │                  MapActivity, Reports, SXSTListActivity, WorkMeasurementActivity, Profile, ...
@@ -61,7 +59,7 @@ treelib/           local library module used by the tree view
 
    They are compiled into `BuildConfig` (`KSEB_GATEWAY_API_KEY`, `KSEB_GIS_USER_ID`, `KSEB_GIS_PASSWORD`).
    If the GIS user ID and password are empty, the app shows the manual login form after SSO.
-4. Make sure `app/google-services.json` is the one for the Firebase project **Kerala** (`phone-auth-60c03`).
+4. Make sure `app/google-services.json` is the one for the team's Firebase project **Kerala**.
 5. Sync Gradle and run the `app` configuration on a device or emulator.
 
 ## Login flow
@@ -69,9 +67,9 @@ treelib/           local library module used by the tree view
 1. `SplashScreen` → `LoginActivity`.
 2. The app refreshes the stored KSEB SSO token; if there is none, it opens the **KSEB SSO Login** web view
    (HRIS employee code + SSO password).
-3. After SSO, the app logs in to `AdminPanel/user/login/` with the GIS service user from `local.properties`.
-4. Every gateway request carries `x-api-key` and the SSO `Authorization: Bearer` token. On a 401 the app
-   refreshes the SSO token once and retries (`RetrofitClient` authenticator).
+3. After SSO, the app logs in to the GIS backend with the service user from `local.properties`.
+4. Backend requests are authenticated with the gateway key and the SSO token. If a request is rejected as
+   unauthorised, the app refreshes the SSO token once and retries.
 
 > **Known issue:** the server allows only one active session per GIS user. Because all installs share the same
 > GIS service user, a second device gets *"User is already logged in on another session. Please logout first."*
@@ -89,7 +87,7 @@ treelib/           local library module used by the tree view
 
 1. Increase `versionCode` (must be higher than the installed one) and `versionName` in `app/build.gradle`.
 2. Build the signed release APK and host it at a direct, unauthenticated download URL.
-3. In Firebase console → **Remote Config** (project `phone-auth-60c03`), update and publish:
+3. In Firebase console → **Remote Config** (project **Kerala**), update and publish:
 
    | Key | Meaning |
    |---|---|
@@ -102,29 +100,15 @@ treelib/           local library module used by the tree view
 Installed apps check this on every screen resume (`AppUpdateChecker`, called from `DayNightTheme`), download the APK
 with `DownloadManager`, and open the Android installer (the user must allow "Install unknown apps" once).
 
-## Main APIs (relative to the gateway base URL)
-
-| Area | Endpoint |
-|---|---|
-| Login / logout | `AdminPanel/user/login/`, `AdminPanel/user/logout/` |
-| Employee seats | employee details by HRIS code (Profile) |
-| DMS request number | `AdminPanel/user/getRequestNumber/` |
-| SLD upload | `SXST/upload_sld/` |
-| Uploaded documents | `SXST/get_uploaded_documents/?workid=` |
-| Delete documents | `SXST/dms_document_deletion/` (`flag`: `file` + `document_ids`, or `request` + `request_numbers`) |
-| View document | `RequestManager/DownloadDocument?...` |
-
-See `retrofit/ApiInterface.java` for the full list.
-
 ## Pending on the backend
 
-- `RequestManager/DownloadDocument` through the gateway returns 400 (HttpMessageConverter); it should proxy the file as `byte[]`.
-- `get_uploaded_documents` still lists files after they are deleted from DMS.
+- Viewing an uploaded document through the gateway fails; the gateway has to pass the file through as binary.
+- The uploaded-documents list still shows files after they are deleted from DMS.
 - One-session rule for the shared GIS service user (see Known issue).
-- `AdminPanel/user/logout/` answers "Invalid token" for the access token; confirm which token it expects.
+- Server logout rejects the token the app sends; the backend has to confirm which token it expects.
 - Hosting location for the release APK (`apk_url`).
 
 ## Security notes
 
 - Never commit `local.properties`, keystore files or passwords.
-- When sharing logs, remove `x-api-key`, `x-na-token`, `Authorization` and any JWT lines.
+- When sharing logs, remove API keys, tokens, `Authorization` headers and any JWTs.
