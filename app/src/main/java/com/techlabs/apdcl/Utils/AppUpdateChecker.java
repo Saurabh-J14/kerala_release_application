@@ -38,6 +38,8 @@ public class AppUpdateChecker {
     private static long downloadId = -1;
 
     public static void check(Activity activity) {
+        // the dialog belongs to the screen it was shown on; if that screen closed (e.g. Login after auto-login), forget it
+        if (updateDialog != null && updateDialog.getOwnerActivity() != null && updateDialog.getOwnerActivity().isDestroyed()) updateDialog = null;
         if (updateDialog != null && updateDialog.isShowing()) return;
         FirebaseRemoteConfig remoteConfig = FirebaseRemoteConfig.getInstance();
         remoteConfig.setConfigSettingsAsync(new FirebaseRemoteConfigSettings.Builder()
@@ -81,6 +83,7 @@ public class AppUpdateChecker {
             downloadApk(activity, apkUrl, versionName);
         });
         updateDialog = dialog;
+        dialog.setOnDismissListener(d -> updateDialog = null);
         dialog.show();
         if (dialog.getWindow() != null) {
             dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
@@ -108,7 +111,10 @@ public class AppUpdateChecker {
             public void onReceive(Context context, Intent intent) {
                 if (intent.getLongExtra(DownloadManager.EXTRA_DOWNLOAD_ID, -1) != downloadId) return;
                 appContext.unregisterReceiver(this);
-                if (updateDialog != null && updateDialog.isShowing()) updateDialog.dismiss();
+                // if (updateDialog != null && updateDialog.isShowing()) updateDialog.dismiss();
+                // dismissing a dialog whose screen is already closed crashes ("View not attached to window manager")
+                if (updateDialog != null && updateDialog.isShowing() && updateDialog.getOwnerActivity() != null && !updateDialog.getOwnerActivity().isDestroyed()) updateDialog.dismiss();
+                updateDialog = null;
                 if (apkFile.exists() && apkFile.length() > 0) {
                     installApk(appContext, apkFile);
                 } else {

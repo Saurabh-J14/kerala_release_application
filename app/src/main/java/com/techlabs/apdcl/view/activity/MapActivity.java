@@ -3129,7 +3129,8 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                     header.setText(response.message() + " - " + response.code());
                     description.setText(getString(R.string.error_msg));
                     Ok.setOnClickListener(v -> {
-                        DeleteSection(delSectionId, delDeviceNumber, deviceType, networkId);
+                        // DeleteSection(delSectionId, delDeviceNumber, deviceType, networkId);
+                        DeleteSXSTDevices(delSectionId, delDeviceNumber, deviceType, networkId); // retry the SXST delete, not the normal one
                     });
                     Toast toast = new Toast(MapActivity.this);
                     toast.setGravity(Gravity.FILL_HORIZONTAL | Gravity.BOTTOM, 0, 0);
@@ -3152,7 +3153,8 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                 header.setText(getString(R.string.error));
                 description.setText(getString(R.string.error_msg));
                 Ok.setOnClickListener(v -> {
-                    DeleteSection(delSectionId, delDeviceNumber, deviceType, networkId);
+                    // DeleteSection(delSectionId, delDeviceNumber, deviceType, networkId);
+                    DeleteSXSTDevices(delSectionId, delDeviceNumber, deviceType, networkId); // retry the SXST delete, not the normal one
                 });
                 Toast toast = new Toast(MapActivity.this);
                 toast.setGravity(Gravity.FILL_HORIZONTAL | Gravity.BOTTOM, 0, 0);
@@ -5175,6 +5177,10 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                             dialog.show();
                         });
                     }
+                } else if ("FAILED".equalsIgnoreCase(currentState) || "FAILURE".equalsIgnoreCase(currentState) || "ERROR".equalsIgnoreCase(currentState)) {
+                    // failed analysis used to just close the overlay with no message
+                    progressBarLayout.setVisibility(GONE);
+                    Snackbar.make(binding.getRoot(), "LoadFlow failed, please try again", Snackbar.LENGTH_LONG).show();
                 }
             }
 
@@ -11634,38 +11640,39 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                     Config.isLoadFlow = false;
                     Config.isShortCircuit = false;
                     Status = "Load Allocation Analysis Complete";
+                    // old lookups used the whole list as the key (map.get(getOverVoltage())), so nothing was ever coloured; now item i is the key
                     for (int i = 0; i < loadAllocationModel.getOutput().getOverVoltage().size(); i++) {
 
-                        if (cableSectionId.get(loadAllocationModel.getOutput().getOverVoltage()) != null) {
-                            Objects.requireNonNull(cableSectionId.get(loadAllocationModel.getOutput().getOverVoltage())).getPaint().setColor(Color.parseColor(loadAllocationModel.getOutput().getOverVoltageColor()));
+                        if (cableSectionId.get(String.valueOf(loadAllocationModel.getOutput().getOverVoltage().get(i))) != null) {
+                            Objects.requireNonNull(cableSectionId.get(String.valueOf(loadAllocationModel.getOutput().getOverVoltage().get(i)))).getPaint().setColor(Color.parseColor(loadAllocationModel.getOutput().getOverVoltageColor()));
                         }
 
-                        if (OhSectionId.get(loadAllocationModel.getOutput().getOverVoltage()) != null) {
-                            Objects.requireNonNull(OhSectionId.get(loadAllocationModel.getOutput().getOverVoltage())).getPaint().setColor(Color.parseColor(loadAllocationModel.getOutput().getOverVoltageColor()));
+                        if (OhSectionId.get(String.valueOf(loadAllocationModel.getOutput().getOverVoltage().get(i))) != null) {
+                            Objects.requireNonNull(OhSectionId.get(String.valueOf(loadAllocationModel.getOutput().getOverVoltage().get(i)))).getPaint().setColor(Color.parseColor(loadAllocationModel.getOutput().getOverVoltageColor()));
                         }
 
-                        if (unBalancedSectionIds.get(loadAllocationModel.getOutput().getOverVoltage()) != null) {
-                            Objects.requireNonNull(unBalancedSectionIds.get(loadAllocationModel.getOutput().getOverVoltage())).getPaint().setColor(Color.parseColor(loadAllocationModel.getOutput().getOverVoltageColor()));
+                        if (unBalancedSectionIds.get(String.valueOf(loadAllocationModel.getOutput().getOverVoltage().get(i))) != null) {
+                            Objects.requireNonNull(unBalancedSectionIds.get(String.valueOf(loadAllocationModel.getOutput().getOverVoltage().get(i)))).getPaint().setColor(Color.parseColor(loadAllocationModel.getOutput().getOverVoltageColor()));
                         }
 
-                        if (breakerSectionId.get(loadAllocationModel.getOutput().getOverVoltage()) != null) {
+                        if (breakerSectionId.get(String.valueOf(loadAllocationModel.getOutput().getOverVoltage().get(i))) != null) {
                             @SuppressLint("UseCompatLoadingForDrawables") Drawable drawable = getResources().getDrawable(R.drawable.breaker);
                             Bitmap bitmap = drawableToBitmap(drawable);
-                            Objects.requireNonNull(breakerSectionId.get(loadAllocationModel.getOutput().getOverVoltage())).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBitmapColor(bitmap, Color.parseColor(loadAllocationModel.getOutput().getOverVoltageColor())), 0, 0)));
+                            Objects.requireNonNull(breakerSectionId.get(String.valueOf(loadAllocationModel.getOutput().getOverVoltage().get(i)))).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBitmapColor(bitmap, Color.parseColor(loadAllocationModel.getOutput().getOverVoltageColor())), 0, 0)));
                         }
 
-                        if (twoWindingTransformerSectionId.get(loadAllocationModel.getOutput().getOverVoltage()) != null) {
+                        if (twoWindingTransformerSectionId.get(String.valueOf(loadAllocationModel.getOutput().getOverVoltage().get(i))) != null) {
                             @SuppressLint("UseCompatLoadingForDrawables") Drawable drawable = getResources().getDrawable(R.drawable.transformer);
                             Bitmap bitmap = drawableToBitmap(drawable);
-                            Objects.requireNonNull(twoWindingTransformerSectionId.get(loadAllocationModel.getOutput().getOverVoltage())).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBitmapColor(bitmap, Color.parseColor(loadAllocationModel.getOutput().getOverVoltageColor())), 93, 0)));
+                            Objects.requireNonNull(twoWindingTransformerSectionId.get(String.valueOf(loadAllocationModel.getOutput().getOverVoltage().get(i)))).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBitmapColor(bitmap, Color.parseColor(loadAllocationModel.getOutput().getOverVoltageColor())), 93, 0)));
                         }
 
-                        if (fuseSectionId.get(loadAllocationModel.getOutput().getOverVoltage()) != null) {
+                        if (fuseSectionId.get(String.valueOf(loadAllocationModel.getOutput().getOverVoltage().get(i))) != null) {
                             Bitmap bitmap = OTFToBitmapConverter.convertOTFToBitmap(MapActivity.this, "L", 90f, Color.BLACK);
-                            Objects.requireNonNull(fuseSectionId.get(loadAllocationModel.getOutput().getOverVoltage())).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBitmapColor(bitmap, Color.parseColor(loadAllocationModel.getOutput().getOverVoltageColor())), 0, 0)));
+                            Objects.requireNonNull(fuseSectionId.get(String.valueOf(loadAllocationModel.getOutput().getOverVoltage().get(i)))).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBitmapColor(bitmap, Color.parseColor(loadAllocationModel.getOutput().getOverVoltageColor())), 0, 0)));
                         }
 
-                        if (switchSectionId.get(loadAllocationModel.getOutput().getOverVoltage()) != null) {
+                        if (switchSectionId.get(String.valueOf(loadAllocationModel.getOutput().getOverVoltage().get(i))) != null) {
                             Bitmap bitmap = OTFToBitmapConverter.convertOTFToBitmap(MapActivity.this, "D", 70f, Color.BLACK);
                             int paddingLeft = 0; // Left padding in pixels
                             int paddingTop = 0; // Top padding in pixels
@@ -11676,29 +11683,29 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                             Bitmap paddedBitmap = Bitmap.createBitmap(newWidth, newHeight, bitmap.getConfig());
                             Canvas canva = new Canvas(paddedBitmap);
                             canva.drawBitmap(bitmap, paddingLeft, paddingTop, null);
-                            Objects.requireNonNull(switchSectionId.get(loadAllocationModel.getOutput().getOverVoltage())).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBitmapColor(paddedBitmap, Color.parseColor(loadAllocationModel.getOutput().getOverVoltageColor())), 0, 0)));
+                            Objects.requireNonNull(switchSectionId.get(String.valueOf(loadAllocationModel.getOutput().getOverVoltage().get(i)))).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBitmapColor(paddedBitmap, Color.parseColor(loadAllocationModel.getOutput().getOverVoltageColor())), 0, 0)));
                         }
 
-                        if (shuntCapacitorSectionId.get(loadAllocationModel.getOutput().getOverVoltage()) != null) {
-                            Objects.requireNonNull(shuntCapacitorSectionId.get(loadAllocationModel.getOutput().getOverVoltage())).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBgTransparentBitmapColor(BitmapImg.Shuntcapacitor(), Color.parseColor(loadAllocationModel.getOutput().getOverVoltageColor())), 90, 0)));
+                        if (shuntCapacitorSectionId.get(String.valueOf(loadAllocationModel.getOutput().getOverVoltage().get(i))) != null) {
+                            Objects.requireNonNull(shuntCapacitorSectionId.get(String.valueOf(loadAllocationModel.getOutput().getOverVoltage().get(i)))).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBgTransparentBitmapColor(BitmapImg.Shuntcapacitor(), Color.parseColor(loadAllocationModel.getOutput().getOverVoltageColor())), 90, 0)));
                         }
 
-                        if (spotloadSectionId.get(loadAllocationModel.getOutput().getOverVoltage()) != null) {
+                        if (spotloadSectionId.get(String.valueOf(loadAllocationModel.getOutput().getOverVoltage().get(i))) != null) {
                             if (spLineSectionList.contains(loadAllocationModel.getOutput().getOverVoltage())) {
                                 int paddingPx = 0;
                                 Bitmap paddedBitmap = Bitmap.createBitmap(BitmapImg.Spotload().getWidth() + paddingPx * 2, // Add padding to both sides
                                         BitmapImg.Spotload().getHeight() + paddingPx * 2, Bitmap.Config.ARGB_8888);
                                 Canvas canvas1 = new Canvas(paddedBitmap);
                                 canvas1.drawBitmap(BitmapImg.Spotload(), paddingPx, 10, null);
-                                Objects.requireNonNull(spotloadSectionId.get(loadAllocationModel.getOutput().getOverVoltage())).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBgTransparentBitmapColor(paddedBitmap, Color.parseColor(loadAllocationModel.getOutput().getOverVoltageColor())), 0, 0)));
+                                Objects.requireNonNull(spotloadSectionId.get(String.valueOf(loadAllocationModel.getOutput().getOverVoltage().get(i)))).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBgTransparentBitmapColor(paddedBitmap, Color.parseColor(loadAllocationModel.getOutput().getOverVoltageColor())), 0, 0)));
                             } else {
-                                Objects.requireNonNull(spotloadSectionId.get(loadAllocationModel.getOutput().getOverVoltage())).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBgTransparentBitmapColor(BitmapImg.Spotload(), Color.parseColor(loadAllocationModel.getOutput().getOverVoltageColor())), 0, 35)));
+                                Objects.requireNonNull(spotloadSectionId.get(String.valueOf(loadAllocationModel.getOutput().getOverVoltage().get(i)))).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBgTransparentBitmapColor(BitmapImg.Spotload(), Color.parseColor(loadAllocationModel.getOutput().getOverVoltageColor())), 0, 35)));
                             }
                         }
 
                         if (!secNodeSectionId.isEmpty()) {
-                            if (secNodeSectionId.get(loadAllocationModel.getOutput().getOverVoltage()) != null) {
-                                Objects.requireNonNull(secNodeSectionId.get(loadAllocationModel.getOutput().getOverVoltage())).getPaint().setColor(Color.parseColor(loadAllocationModel.getOutput().getOverVoltageColor()));
+                            if (secNodeSectionId.get(String.valueOf(loadAllocationModel.getOutput().getOverVoltage().get(i))) != null) {
+                                Objects.requireNonNull(secNodeSectionId.get(String.valueOf(loadAllocationModel.getOutput().getOverVoltage().get(i)))).getPaint().setColor(Color.parseColor(loadAllocationModel.getOutput().getOverVoltageColor()));
                             }
                         }
                     }
@@ -11711,36 +11718,36 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                     Status = "Load Allocation Analysis Complete";
                     for (int i = 0; i < loadAllocationModel.getOutput().getOverload().size(); i++) {
 
-                        if (cableSectionId.get(loadAllocationModel.getOutput().getOverload()) != null) {
-                            Objects.requireNonNull(cableSectionId.get(loadAllocationModel.getOutput().getOverload())).getPaint().setColor(Color.parseColor(loadAllocationModel.getOutput().getOverloadColor()));
+                        if (cableSectionId.get(String.valueOf(loadAllocationModel.getOutput().getOverload().get(i))) != null) {
+                            Objects.requireNonNull(cableSectionId.get(String.valueOf(loadAllocationModel.getOutput().getOverload().get(i)))).getPaint().setColor(Color.parseColor(loadAllocationModel.getOutput().getOverloadColor()));
                         }
 
-                        if (OhSectionId.get(loadAllocationModel.getOutput().getOverload()) != null) {
-                            Objects.requireNonNull(OhSectionId.get(loadAllocationModel.getOutput().getOverload())).getPaint().setColor(Color.parseColor(loadAllocationModel.getOutput().getOverloadColor()));
+                        if (OhSectionId.get(String.valueOf(loadAllocationModel.getOutput().getOverload().get(i))) != null) {
+                            Objects.requireNonNull(OhSectionId.get(String.valueOf(loadAllocationModel.getOutput().getOverload().get(i)))).getPaint().setColor(Color.parseColor(loadAllocationModel.getOutput().getOverloadColor()));
                         }
 
-                        if (unBalancedSectionIds.get(loadAllocationModel.getOutput().getOverload()) != null) {
-                            Objects.requireNonNull(unBalancedSectionIds.get(loadAllocationModel.getOutput().getOverload())).getPaint().setColor(Color.parseColor(loadAllocationModel.getOutput().getOverloadColor()));
+                        if (unBalancedSectionIds.get(String.valueOf(loadAllocationModel.getOutput().getOverload().get(i))) != null) {
+                            Objects.requireNonNull(unBalancedSectionIds.get(String.valueOf(loadAllocationModel.getOutput().getOverload().get(i)))).getPaint().setColor(Color.parseColor(loadAllocationModel.getOutput().getOverloadColor()));
                         }
 
-                        if (breakerSectionId.get(loadAllocationModel.getOutput().getOverload()) != null) {
+                        if (breakerSectionId.get(String.valueOf(loadAllocationModel.getOutput().getOverload().get(i))) != null) {
                             @SuppressLint("UseCompatLoadingForDrawables") Drawable drawable = getResources().getDrawable(R.drawable.breaker);
                             Bitmap bitmap = drawableToBitmap(drawable);
-                            Objects.requireNonNull(breakerSectionId.get(loadAllocationModel.getOutput().getOverload())).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBitmapColor(bitmap, Color.parseColor(loadAllocationModel.getOutput().getOverloadColor())), 0, 0)));
+                            Objects.requireNonNull(breakerSectionId.get(String.valueOf(loadAllocationModel.getOutput().getOverload().get(i)))).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBitmapColor(bitmap, Color.parseColor(loadAllocationModel.getOutput().getOverloadColor())), 0, 0)));
                         }
 
-                        if (twoWindingTransformerSectionId.get(loadAllocationModel.getOutput().getOverload()) != null) {
+                        if (twoWindingTransformerSectionId.get(String.valueOf(loadAllocationModel.getOutput().getOverload().get(i))) != null) {
                             @SuppressLint("UseCompatLoadingForDrawables") Drawable drawable = getResources().getDrawable(R.drawable.transformer);
                             Bitmap bitmap = drawableToBitmap(drawable);
-                            Objects.requireNonNull(twoWindingTransformerSectionId.get(loadAllocationModel.getOutput().getOverload())).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBitmapColor(bitmap, Color.parseColor(loadAllocationModel.getOutput().getOverloadColor())), 93, 0)));
+                            Objects.requireNonNull(twoWindingTransformerSectionId.get(String.valueOf(loadAllocationModel.getOutput().getOverload().get(i)))).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBitmapColor(bitmap, Color.parseColor(loadAllocationModel.getOutput().getOverloadColor())), 93, 0)));
                         }
 
-                        if (fuseSectionId.get(loadAllocationModel.getOutput().getOverload()) != null) {
+                        if (fuseSectionId.get(String.valueOf(loadAllocationModel.getOutput().getOverload().get(i))) != null) {
                             Bitmap bitmap = OTFToBitmapConverter.convertOTFToBitmap(MapActivity.this, "L", 90f, Color.BLACK);
-                            Objects.requireNonNull(fuseSectionId.get(loadAllocationModel.getOutput().getOverload())).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBitmapColor(bitmap, Color.parseColor(loadAllocationModel.getOutput().getOverloadColor())), 0, 0)));
+                            Objects.requireNonNull(fuseSectionId.get(String.valueOf(loadAllocationModel.getOutput().getOverload().get(i)))).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBitmapColor(bitmap, Color.parseColor(loadAllocationModel.getOutput().getOverloadColor())), 0, 0)));
                         }
 
-                        if (switchSectionId.get(loadAllocationModel.getOutput().getOverload()) != null) {
+                        if (switchSectionId.get(String.valueOf(loadAllocationModel.getOutput().getOverload().get(i))) != null) {
                             Bitmap bitmap = OTFToBitmapConverter.convertOTFToBitmap(MapActivity.this, "D", 70f, Color.BLACK);
                             int paddingLeft = 0; // Left padding in pixels
                             int paddingTop = 0; // Top padding in pixels
@@ -11751,29 +11758,29 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                             Bitmap paddedBitmap = Bitmap.createBitmap(newWidth, newHeight, bitmap.getConfig());
                             Canvas canva = new Canvas(paddedBitmap);
                             canva.drawBitmap(bitmap, paddingLeft, paddingTop, null);
-                            Objects.requireNonNull(switchSectionId.get(loadAllocationModel.getOutput().getOverload())).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBitmapColor(paddedBitmap, Color.parseColor(loadAllocationModel.getOutput().getOverloadColor())), 0, 0)));
+                            Objects.requireNonNull(switchSectionId.get(String.valueOf(loadAllocationModel.getOutput().getOverload().get(i)))).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBitmapColor(paddedBitmap, Color.parseColor(loadAllocationModel.getOutput().getOverloadColor())), 0, 0)));
                         }
 
-                        if (shuntCapacitorSectionId.get(loadAllocationModel.getOutput().getOverload()) != null) {
-                            Objects.requireNonNull(shuntCapacitorSectionId.get(loadAllocationModel.getOutput().getOverload())).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBgTransparentBitmapColor(BitmapImg.Shuntcapacitor(), Color.parseColor(loadAllocationModel.getOutput().getOverloadColor())), 90, 0)));
+                        if (shuntCapacitorSectionId.get(String.valueOf(loadAllocationModel.getOutput().getOverload().get(i))) != null) {
+                            Objects.requireNonNull(shuntCapacitorSectionId.get(String.valueOf(loadAllocationModel.getOutput().getOverload().get(i)))).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBgTransparentBitmapColor(BitmapImg.Shuntcapacitor(), Color.parseColor(loadAllocationModel.getOutput().getOverloadColor())), 90, 0)));
                         }
 
-                        if (spotloadSectionId.get(loadAllocationModel.getOutput().getOverload()) != null) {
+                        if (spotloadSectionId.get(String.valueOf(loadAllocationModel.getOutput().getOverload().get(i))) != null) {
                             if (spLineSectionList.contains(loadAllocationModel.getOutput().getOverload())) {
                                 int paddingPx = 0;
                                 Bitmap paddedBitmap = Bitmap.createBitmap(BitmapImg.Spotload().getWidth() + paddingPx * 2, // Add padding to both sides
                                         BitmapImg.Spotload().getHeight() + paddingPx * 2, Bitmap.Config.ARGB_8888);
                                 Canvas canvas1 = new Canvas(paddedBitmap);
                                 canvas1.drawBitmap(BitmapImg.Spotload(), paddingPx, 10, null);
-                                Objects.requireNonNull(spotloadSectionId.get(loadAllocationModel.getOutput().getOverload())).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBgTransparentBitmapColor(paddedBitmap, Color.parseColor(loadAllocationModel.getOutput().getOverloadColor())), 0, 0)));
+                                Objects.requireNonNull(spotloadSectionId.get(String.valueOf(loadAllocationModel.getOutput().getOverload().get(i)))).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBgTransparentBitmapColor(paddedBitmap, Color.parseColor(loadAllocationModel.getOutput().getOverloadColor())), 0, 0)));
                             } else {
-                                Objects.requireNonNull(spotloadSectionId.get(loadAllocationModel.getOutput().getOverload())).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBgTransparentBitmapColor(BitmapImg.Spotload(), Color.parseColor(loadAllocationModel.getOutput().getOverloadColor())), 0, 35)));
+                                Objects.requireNonNull(spotloadSectionId.get(String.valueOf(loadAllocationModel.getOutput().getOverload().get(i)))).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBgTransparentBitmapColor(BitmapImg.Spotload(), Color.parseColor(loadAllocationModel.getOutput().getOverloadColor())), 0, 35)));
                             }
                         }
 
                         if (!secNodeSectionId.isEmpty()) {
-                            if (secNodeSectionId.get(loadAllocationModel.getOutput().getOverload()) != null) {
-                                Objects.requireNonNull(secNodeSectionId.get(loadAllocationModel.getOutput().getOverload())).getPaint().setColor(Color.parseColor(loadAllocationModel.getOutput().getOverloadColor()));
+                            if (secNodeSectionId.get(String.valueOf(loadAllocationModel.getOutput().getOverload().get(i))) != null) {
+                                Objects.requireNonNull(secNodeSectionId.get(String.valueOf(loadAllocationModel.getOutput().getOverload().get(i)))).getPaint().setColor(Color.parseColor(loadAllocationModel.getOutput().getOverloadColor()));
                             }
                         }
                     }
@@ -11786,36 +11793,36 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                     Status = "Load Allocation Analysis Complete";
                     for (int i = 0; i < loadAllocationModel.getOutput().getUndervoltage().size(); i++) {
 
-                        if (cableSectionId.get(loadAllocationModel.getOutput().getUndervoltage()) != null) {
-                            Objects.requireNonNull(cableSectionId.get(loadAllocationModel.getOutput().getUndervoltage())).getPaint().setColor(Color.parseColor(loadAllocationModel.getOutput().getUndervoltageColor()));
+                        if (cableSectionId.get(String.valueOf(loadAllocationModel.getOutput().getUndervoltage().get(i))) != null) {
+                            Objects.requireNonNull(cableSectionId.get(String.valueOf(loadAllocationModel.getOutput().getUndervoltage().get(i)))).getPaint().setColor(Color.parseColor(loadAllocationModel.getOutput().getUndervoltageColor()));
                         }
 
-                        if (OhSectionId.get(loadAllocationModel.getOutput().getUndervoltage()) != null) {
-                            Objects.requireNonNull(OhSectionId.get(loadAllocationModel.getOutput().getUndervoltage())).getPaint().setColor(Color.parseColor(loadAllocationModel.getOutput().getUndervoltageColor()));
+                        if (OhSectionId.get(String.valueOf(loadAllocationModel.getOutput().getUndervoltage().get(i))) != null) {
+                            Objects.requireNonNull(OhSectionId.get(String.valueOf(loadAllocationModel.getOutput().getUndervoltage().get(i)))).getPaint().setColor(Color.parseColor(loadAllocationModel.getOutput().getUndervoltageColor()));
                         }
 
-                        if (unBalancedSectionIds.get(loadAllocationModel.getOutput().getUndervoltage()) != null) {
-                            Objects.requireNonNull(unBalancedSectionIds.get(loadAllocationModel.getOutput().getUndervoltage())).getPaint().setColor(Color.parseColor(loadAllocationModel.getOutput().getUndervoltageColor()));
+                        if (unBalancedSectionIds.get(String.valueOf(loadAllocationModel.getOutput().getUndervoltage().get(i))) != null) {
+                            Objects.requireNonNull(unBalancedSectionIds.get(String.valueOf(loadAllocationModel.getOutput().getUndervoltage().get(i)))).getPaint().setColor(Color.parseColor(loadAllocationModel.getOutput().getUndervoltageColor()));
                         }
 
-                        if (breakerSectionId.get(loadAllocationModel.getOutput().getUndervoltage()) != null) {
+                        if (breakerSectionId.get(String.valueOf(loadAllocationModel.getOutput().getUndervoltage().get(i))) != null) {
                             @SuppressLint("UseCompatLoadingForDrawables") Drawable drawable = getResources().getDrawable(R.drawable.breaker);
                             Bitmap bitmap = drawableToBitmap(drawable);
-                            Objects.requireNonNull(breakerSectionId.get(loadAllocationModel.getOutput().getUndervoltage())).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBitmapColor(bitmap, Color.parseColor(loadAllocationModel.getOutput().getUndervoltageColor())), 0, 0)));
+                            Objects.requireNonNull(breakerSectionId.get(String.valueOf(loadAllocationModel.getOutput().getUndervoltage().get(i)))).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBitmapColor(bitmap, Color.parseColor(loadAllocationModel.getOutput().getUndervoltageColor())), 0, 0)));
                         }
 
-                        if (twoWindingTransformerSectionId.get(loadAllocationModel.getOutput().getUndervoltage()) != null) {
+                        if (twoWindingTransformerSectionId.get(String.valueOf(loadAllocationModel.getOutput().getUndervoltage().get(i))) != null) {
                             @SuppressLint("UseCompatLoadingForDrawables") Drawable drawable = getResources().getDrawable(R.drawable.transformer);
                             Bitmap bitmap = drawableToBitmap(drawable);
-                            Objects.requireNonNull(twoWindingTransformerSectionId.get(loadAllocationModel.getOutput().getUndervoltage())).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBitmapColor(bitmap, Color.parseColor(loadAllocationModel.getOutput().getUndervoltageColor())), 93, 0)));
+                            Objects.requireNonNull(twoWindingTransformerSectionId.get(String.valueOf(loadAllocationModel.getOutput().getUndervoltage().get(i)))).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBitmapColor(bitmap, Color.parseColor(loadAllocationModel.getOutput().getUndervoltageColor())), 93, 0)));
                         }
 
-                        if (fuseSectionId.get(loadAllocationModel.getOutput().getUndervoltage()) != null) {
+                        if (fuseSectionId.get(String.valueOf(loadAllocationModel.getOutput().getUndervoltage().get(i))) != null) {
                             Bitmap bitmap = OTFToBitmapConverter.convertOTFToBitmap(MapActivity.this, "L", 90f, Color.BLACK);
-                            Objects.requireNonNull(fuseSectionId.get(loadAllocationModel.getOutput().getUndervoltage())).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBitmapColor(bitmap, Color.parseColor(loadAllocationModel.getOutput().getUndervoltageColor())), 0, 0)));
+                            Objects.requireNonNull(fuseSectionId.get(String.valueOf(loadAllocationModel.getOutput().getUndervoltage().get(i)))).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBitmapColor(bitmap, Color.parseColor(loadAllocationModel.getOutput().getUndervoltageColor())), 0, 0)));
                         }
 
-                        if (switchSectionId.get(loadAllocationModel.getOutput().getUndervoltage()) != null) {
+                        if (switchSectionId.get(String.valueOf(loadAllocationModel.getOutput().getUndervoltage().get(i))) != null) {
                             Bitmap bitmap = OTFToBitmapConverter.convertOTFToBitmap(MapActivity.this, "D", 70f, Color.BLACK);
                             int paddingLeft = 0; // Left padding in pixels
                             int paddingTop = 0; // Top padding in pixels
@@ -11826,29 +11833,29 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                             Bitmap paddedBitmap = Bitmap.createBitmap(newWidth, newHeight, bitmap.getConfig());
                             Canvas canva = new Canvas(paddedBitmap);
                             canva.drawBitmap(bitmap, paddingLeft, paddingTop, null);
-                            Objects.requireNonNull(switchSectionId.get(loadAllocationModel.getOutput().getUndervoltage())).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBitmapColor(paddedBitmap, Color.parseColor(loadAllocationModel.getOutput().getUndervoltageColor())), 0, 0)));
+                            Objects.requireNonNull(switchSectionId.get(String.valueOf(loadAllocationModel.getOutput().getUndervoltage().get(i)))).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBitmapColor(paddedBitmap, Color.parseColor(loadAllocationModel.getOutput().getUndervoltageColor())), 0, 0)));
                         }
 
-                        if (shuntCapacitorSectionId.get(loadAllocationModel.getOutput().getUndervoltage()) != null) {
-                            Objects.requireNonNull(shuntCapacitorSectionId.get(loadAllocationModel.getOutput().getUndervoltage())).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBgTransparentBitmapColor(BitmapImg.Shuntcapacitor(), Color.parseColor(loadAllocationModel.getOutput().getUndervoltageColor())), 90, 0)));
+                        if (shuntCapacitorSectionId.get(String.valueOf(loadAllocationModel.getOutput().getUndervoltage().get(i))) != null) {
+                            Objects.requireNonNull(shuntCapacitorSectionId.get(String.valueOf(loadAllocationModel.getOutput().getUndervoltage().get(i)))).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBgTransparentBitmapColor(BitmapImg.Shuntcapacitor(), Color.parseColor(loadAllocationModel.getOutput().getUndervoltageColor())), 90, 0)));
                         }
 
-                        if (spotloadSectionId.get(loadAllocationModel.getOutput().getUndervoltage()) != null) {
+                        if (spotloadSectionId.get(String.valueOf(loadAllocationModel.getOutput().getUndervoltage().get(i))) != null) {
                             if (spLineSectionList.contains(loadAllocationModel.getOutput().getUndervoltage())) {
                                 int paddingPx = 0;
                                 Bitmap paddedBitmap = Bitmap.createBitmap(BitmapImg.Spotload().getWidth() + paddingPx * 2, // Add padding to both sides
                                         BitmapImg.Spotload().getHeight() + paddingPx * 2, Bitmap.Config.ARGB_8888);
                                 Canvas canvas1 = new Canvas(paddedBitmap);
                                 canvas1.drawBitmap(BitmapImg.Spotload(), paddingPx, 10, null);
-                                Objects.requireNonNull(spotloadSectionId.get(loadAllocationModel.getOutput().getUndervoltage())).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBgTransparentBitmapColor(paddedBitmap, Color.parseColor(loadAllocationModel.getOutput().getUndervoltageColor())), 0, 0)));
+                                Objects.requireNonNull(spotloadSectionId.get(String.valueOf(loadAllocationModel.getOutput().getUndervoltage().get(i)))).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBgTransparentBitmapColor(paddedBitmap, Color.parseColor(loadAllocationModel.getOutput().getUndervoltageColor())), 0, 0)));
                             } else {
-                                spotloadSectionId.get(loadAllocationModel.getOutput().getUndervoltage()).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBgTransparentBitmapColor(BitmapImg.Spotload(), Color.parseColor(loadAllocationModel.getOutput().getUndervoltageColor())), 0, 35)));
+                                spotloadSectionId.get(String.valueOf(loadAllocationModel.getOutput().getUndervoltage().get(i))).setIcon(new BitmapDrawable(binding.map.getContext().getResources(), addPaddingToBitmap(changeBgTransparentBitmapColor(BitmapImg.Spotload(), Color.parseColor(loadAllocationModel.getOutput().getUndervoltageColor())), 0, 35)));
                             }
                         }
 
                         if (!secNodeSectionId.isEmpty()) {
-                            if (secNodeSectionId.get(loadAllocationModel.getOutput().getUndervoltage()) != null) {
-                                Objects.requireNonNull(secNodeSectionId.get(loadAllocationModel.getOutput().getUndervoltage())).getPaint().setColor(Color.parseColor(loadAllocationModel.getOutput().getUndervoltageColor()));
+                            if (secNodeSectionId.get(String.valueOf(loadAllocationModel.getOutput().getUndervoltage().get(i))) != null) {
+                                Objects.requireNonNull(secNodeSectionId.get(String.valueOf(loadAllocationModel.getOutput().getUndervoltage().get(i)))).getPaint().setColor(Color.parseColor(loadAllocationModel.getOutput().getUndervoltageColor()));
                             }
                         }
                     }
@@ -18286,6 +18293,9 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                         }).execute();
                     } catch (Exception e) {
                         e.getLocalizedMessage();
+                        // bad or empty reply: close "Reading Networks Data..." instead of leaving it up
+                        progressBarLayout.setVisibility(GONE);
+                        Snackbar.make(binding.getRoot(), getString(R.string.error_msg), Snackbar.LENGTH_SHORT).show();
                     }
                 } else {
                     progressBarLayout.setVisibility(GONE);

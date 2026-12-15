@@ -144,6 +144,8 @@ public final class ReportPdfTemplate {
                 // Keep the highlight colours sent by the server; plain cells get zebra rows
                 if (color == null || ColorConstants.WHITE.equals(color)) {
                     cell.setBackgroundColor(r % 2 == 1 ? ZEBRA : ColorConstants.WHITE);
+                } else if (ColorConstants.RED.equals(color)) {
+                    cell.setFontColor(ColorConstants.WHITE); // black text was hard to read on red highlight cells
                 }
                 cell.setBorder(new SolidBorder(RULE, 0.5f * s)).setPadding(3.5f * s).setVerticalAlignment(VerticalAlignment.MIDDLE);
             }

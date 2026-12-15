@@ -99,6 +99,7 @@ public class SourceNetworkFragment extends Fragment {
                 @SuppressLint("SetTextI18n")
                 @Override
                 public void onResponse(@NonNull Call<SXSTSourceModel> call, @NonNull Response<SXSTSourceModel> response) {
+                    if (!isAdded()) return; // screen closed before the reply arrived
                     if (response.code() == 200 && response.body() != null && response.body().getOutput() != null && !response.body().getOutput().isEmpty()) {
                         SXSTSourceModel.Output source = response.body().getOutput().get(0);
 
@@ -152,6 +153,7 @@ public class SourceNetworkFragment extends Fragment {
 
                 @Override
                 public void onFailure(@NonNull Call<SXSTSourceModel> call, @NonNull Throwable t) {
+                    if (!isAdded()) return; // screen closed before the reply arrived
                     View layout = LayoutInflater.from(getActivity()).inflate(R.layout.toast_layout, null);
                     TextView Ok = layout.findViewById(R.id.okBtn);
                     @SuppressLint({"MissingInflatedId", "LocalSuppress"}) TextView header = layout.findViewById(R.id.headerTv);
@@ -174,6 +176,7 @@ public class SourceNetworkFragment extends Fragment {
             @SuppressLint("SetTextI18n")
             @Override
             public void onResponse(@NonNull Call<DashboardModel> call, @NonNull Response<DashboardModel> response) {
+                if (!isAdded()) return; // screen closed before the reply arrived
                 if (response.code() == 200){
                     DashboardModel source = response.body();
                     if (source == null || source.getOutput() == null) return;
@@ -232,6 +235,7 @@ public class SourceNetworkFragment extends Fragment {
 
             @Override
             public void onFailure(@NonNull Call<DashboardModel> call, @NonNull Throwable t) {
+                if (!isAdded()) return; // screen closed before the reply arrived
                 View layout = LayoutInflater.from(getActivity()).inflate(R.layout.toast_layout, null);
                 TextView Ok = layout.findViewById(R.id.okBtn);
                 @SuppressLint({"MissingInflatedId", "LocalSuppress"})

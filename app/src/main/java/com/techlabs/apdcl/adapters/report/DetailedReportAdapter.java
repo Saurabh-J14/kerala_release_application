@@ -162,14 +162,17 @@ public class DetailedReportAdapter extends RecyclerView.Adapter<DetailedReportAd
 
             if (overLoadColors != null) {
                 binding.overloadColorTv.setBackgroundColor(Color.parseColor(overLoadColors));
+                binding.overloadColorTv.setTextColor(Color.parseColor(overLoadColors) == Color.RED ? Color.WHITE : Color.BLACK); // white text on red cells
             }
 
             if (overVoltageColors != null) {
                 binding.overVoltageColorTv.setBackgroundColor(Color.parseColor(overVoltageColors));
+                binding.overVoltageColorTv.setTextColor(Color.parseColor(overVoltageColors) == Color.RED ? Color.WHITE : Color.BLACK); // white text on red cells
             }
 
             if (underVoltageColors != null) {
                 binding.underVoltageColorTv.setBackgroundColor(Color.parseColor(underVoltageColors));
+                binding.underVoltageColorTv.setTextColor(Color.parseColor(underVoltageColors) == Color.RED ? Color.WHITE : Color.BLACK); // white text on red cells
             }
 
             if (item.getEqCode() != null && !item.getEqCode().isEmpty()) {
@@ -180,6 +183,7 @@ public class DetailedReportAdapter extends RecyclerView.Adapter<DetailedReportAd
                 binding.feederIdTv.setText(item.getFeederId());
                 if (item.getFeederIdColor() != null && !item.getFeederIdColor().isEmpty() && !item.getFeederIdColor().equals("NULL")) {
                     binding.feederIdTv.setBackgroundColor(Color.parseColor(item.getFeederIdColor()));
+                    binding.feederIdTv.setTextColor(Color.parseColor(item.getFeederIdColor()) == Color.RED ? Color.WHITE : Color.BLACK); // white text on red cells
                 }
             }
 
@@ -187,6 +191,7 @@ public class DetailedReportAdapter extends RecyclerView.Adapter<DetailedReportAd
                 binding.sectionIdTv.setText(item.getSectionId());
                 if (item.getSectionIdColor() != null && !item.getSectionIdColor().isEmpty() && !item.getSectionIdColor().equals("NULL")) {
                     binding.sectionIdTv.setBackgroundColor(Color.parseColor(item.getSectionIdColor()));
+                    binding.sectionIdTv.setTextColor(Color.parseColor(item.getSectionIdColor()) == Color.RED ? Color.WHITE : Color.BLACK); // white text on red cells
                 }
             }
 
@@ -194,6 +199,7 @@ public class DetailedReportAdapter extends RecyclerView.Adapter<DetailedReportAd
                 binding.equipmentIdTv.setText(item.getEqId());
                 if (item.getEqIdColor() != null && !item.getEqIdColor().isEmpty() && !item.getEqIdColor().equals("NULL")) {
                     binding.equipmentIdTv.setBackgroundColor(Color.parseColor(item.getEqIdColor()));
+                    binding.equipmentIdTv.setTextColor(Color.parseColor(item.getEqIdColor()) == Color.RED ? Color.WHITE : Color.BLACK); // white text on red cells
                 }
             }
 
@@ -201,6 +207,7 @@ public class DetailedReportAdapter extends RecyclerView.Adapter<DetailedReportAd
                 binding.loadingATv.setText(item.getLoadinga());
                 if (item.getLOADINGAColor() != null && !item.getLOADINGAColor().isEmpty() && !item.getLOADINGAColor().equals("NULL")) {
                     binding.loadingATv.setBackgroundColor(Color.parseColor(item.getLOADINGAColor()));
+                    binding.loadingATv.setTextColor(Color.parseColor(item.getLOADINGAColor()) == Color.RED ? Color.WHITE : Color.BLACK); // white text on red cells
                 }
             }
 
@@ -208,6 +215,7 @@ public class DetailedReportAdapter extends RecyclerView.Adapter<DetailedReportAd
                 binding.kwaTv.setText(item.getKwa());
                 if (item.getKWAColor() != null && !item.getKWAColor().isEmpty() && !item.getKWAColor().equals("NULL")) {
                     binding.kwaTv.setBackgroundColor(Color.parseColor(item.getKWAColor()));
+                    binding.kwaTv.setTextColor(Color.parseColor(item.getKWAColor()) == Color.RED ? Color.WHITE : Color.BLACK); // white text on red cells
                 }
             }
 
@@ -215,6 +223,7 @@ public class DetailedReportAdapter extends RecyclerView.Adapter<DetailedReportAd
                 binding.kvaraTv.setText(item.getKvara());
                 if (item.getKVARAColor() != null && !item.getKVARAColor().isEmpty() && !item.getKVARAColor().equals("NULL")) {
                     binding.kvaraTv.setBackgroundColor(Color.parseColor(item.getKVARAColor()));
+                    binding.kvaraTv.setTextColor(Color.parseColor(item.getKVARAColor()) == Color.RED ? Color.WHITE : Color.BLACK); // white text on red cells
                 }
             }
 
@@ -222,6 +231,7 @@ public class DetailedReportAdapter extends RecyclerView.Adapter<DetailedReportAd
                 binding.vaTv.setText(item.getVa());
                 if (item.getVAColor() != null && !item.getVAColor().isEmpty() && !item.getVAColor().equals("NULL")) {
                     binding.vaTv.setBackgroundColor(Color.parseColor(item.getVAColor()));
+                    binding.vaTv.setTextColor(Color.parseColor(item.getVAColor()) == Color.RED ? Color.WHITE : Color.BLACK); // white text on red cells
                 }
             }
 

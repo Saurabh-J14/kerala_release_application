@@ -69,7 +69,8 @@ public class AbnormalConditionAdapter extends RecyclerView.Adapter<AbnormalCondi
             String overVoltageColors = null;
             String underVoltageColors = null;
 
-            if (!item.getFeederIdColor().equalsIgnoreCase("NULL") && !item.getFeederIdColor().isEmpty()) {
+            // old: if (!item.getXxxColor().equalsIgnoreCase("NULL") && ...) - crashed when a colour was null; null check added in the 10 blocks below
+            if (item.getFeederIdColor() != null && !item.getFeederIdColor().equalsIgnoreCase("NULL") && !item.getFeederIdColor().isEmpty()) {
                 if (item.getFeederIdColor().equals("#FF0000")) {
                     overLoadColors = item.getFeederIdColor();
                 } else if (item.getFeederIdColor().equals("#00FF00")) {
@@ -79,7 +80,7 @@ public class AbnormalConditionAdapter extends RecyclerView.Adapter<AbnormalCondi
                 }
             }
 
-            if (!item.getSectionIdColor().equalsIgnoreCase("NULL") && !item.getSectionIdColor().isEmpty()) {
+            if (item.getSectionIdColor() != null && !item.getSectionIdColor().equalsIgnoreCase("NULL") && !item.getSectionIdColor().isEmpty()) {
                 if (overLoadColors == null && item.getSectionIdColor().equals("#FF0000")) {
                     overLoadColors = item.getSectionIdColor();
                 } else if (overVoltageColors == null && item.getSectionIdColor().equals("#00FF00")) {
@@ -89,7 +90,7 @@ public class AbnormalConditionAdapter extends RecyclerView.Adapter<AbnormalCondi
                 }
             }
 
-            if (!item.getEqIdColor().equalsIgnoreCase("NULL") && !item.getEqIdColor().isEmpty()) {
+            if (item.getEqIdColor() != null && !item.getEqIdColor().equalsIgnoreCase("NULL") && !item.getEqIdColor().isEmpty()) {
                 if (overLoadColors == null && item.getEqIdColor().equals("#FF0000")) {
                     overLoadColors = item.getEqIdColor();
                 } else if (overVoltageColors == null && item.getEqIdColor().equals("#00FF00")) {
@@ -99,7 +100,7 @@ public class AbnormalConditionAdapter extends RecyclerView.Adapter<AbnormalCondi
                 }
             }
 
-            if (!item.getEqCodeColor().equalsIgnoreCase("NULL") && !item.getEqCodeColor().isEmpty()) {
+            if (item.getEqCodeColor() != null && !item.getEqCodeColor().equalsIgnoreCase("NULL") && !item.getEqCodeColor().isEmpty()) {
                 if (overLoadColors == null && item.getEqCodeColor().equals("#FF0000")) {
                     overLoadColors = item.getEqCodeColor();
                 } else if (overVoltageColors == null && item.getEqCodeColor().equals("#00FF00")) {
@@ -109,7 +110,7 @@ public class AbnormalConditionAdapter extends RecyclerView.Adapter<AbnormalCondi
                 }
             }
 
-            if (!item.getLOADINGAColor().equalsIgnoreCase("NULL") && !item.getLOADINGAColor().isEmpty()) {
+            if (item.getLOADINGAColor() != null && !item.getLOADINGAColor().equalsIgnoreCase("NULL") && !item.getLOADINGAColor().isEmpty()) {
                 if (overLoadColors == null && item.getLOADINGAColor().equals("#FF0000")) {
                     overLoadColors = item.getLOADINGAColor();
                 } else if (overVoltageColors == null && item.getLOADINGAColor().equals("#00FF00")) {
@@ -119,7 +120,7 @@ public class AbnormalConditionAdapter extends RecyclerView.Adapter<AbnormalCondi
                 }
             }
 
-            if (!item.getLOADINGBColor().equalsIgnoreCase("NULL") && !item.getLOADINGBColor().isEmpty()) {
+            if (item.getLOADINGBColor() != null && !item.getLOADINGBColor().equalsIgnoreCase("NULL") && !item.getLOADINGBColor().isEmpty()) {
                 if (overLoadColors == null && item.getLOADINGBColor().equals("#FF0000")) {
                     overLoadColors = item.getLOADINGBColor();
                 } else if (overVoltageColors == null && item.getLOADINGBColor().equals("#00FF00")) {
@@ -129,7 +130,7 @@ public class AbnormalConditionAdapter extends RecyclerView.Adapter<AbnormalCondi
                 }
             }
 
-            if (!item.getLOADINGCColor().equalsIgnoreCase("NULL") && !item.getLOADINGCColor().isEmpty()) {
+            if (item.getLOADINGCColor() != null && !item.getLOADINGCColor().equalsIgnoreCase("NULL") && !item.getLOADINGCColor().isEmpty()) {
                 if (overLoadColors == null && item.getLOADINGCColor().equals("#FF0000")) {
                     overLoadColors = item.getLOADINGCColor();
                 } else if (overVoltageColors == null && item.getLOADINGCColor().equals("#00FF00")) {
@@ -139,7 +140,7 @@ public class AbnormalConditionAdapter extends RecyclerView.Adapter<AbnormalCondi
                 }
             }
 
-            if (!item.getVAColor().equalsIgnoreCase("NULL") && !item.getVAColor().isEmpty()) {
+            if (item.getVAColor() != null && !item.getVAColor().equalsIgnoreCase("NULL") && !item.getVAColor().isEmpty()) {
                 if (overLoadColors == null && item.getVAColor().equals("#FF0000")) {
                     overLoadColors = item.getVAColor();
                 } else if (overVoltageColors == null && item.getVAColor().equals("#00FF00")) {
@@ -149,7 +150,7 @@ public class AbnormalConditionAdapter extends RecyclerView.Adapter<AbnormalCondi
                 }
             }
 
-            if (!item.getVBColor().equalsIgnoreCase("NULL") && !item.getVBColor().isEmpty()) {
+            if (item.getVBColor() != null && !item.getVBColor().equalsIgnoreCase("NULL") && !item.getVBColor().isEmpty()) {
                 if (overLoadColors == null && item.getVBColor().equals("#FF0000")) {
                     overLoadColors = item.getVBColor();
                 } else if (overVoltageColors == null && item.getVBColor().equals("#00FF00")) {
@@ -159,7 +160,7 @@ public class AbnormalConditionAdapter extends RecyclerView.Adapter<AbnormalCondi
                 }
             }
 
-            if (!item.getVCColor().equalsIgnoreCase("NULL") && !item.getVCColor().isEmpty()) {
+            if (item.getVCColor() != null && !item.getVCColor().equalsIgnoreCase("NULL") && !item.getVCColor().isEmpty()) {
                 if (overLoadColors == null && item.getVCColor().equals("#FF0000")) {
                     overLoadColors = item.getVCColor();
                 } else if (overVoltageColors == null && item.getVCColor().equals("#00FF00")) {
@@ -173,6 +174,7 @@ public class AbnormalConditionAdapter extends RecyclerView.Adapter<AbnormalCondi
                 binding.abnormalContentLayout.codeTvc.setText(item.getEqCode());
                 if (item.getEqCodeColor() != null && !item.getEqCodeColor().isEmpty() && !item.getEqCodeColor().equals("NULL")) {
                     binding.abnormalContentLayout.codeTvc.setBackgroundColor(Color.parseColor(item.getEqCodeColor()));
+                    binding.abnormalContentLayout.codeTvc.setTextColor(Color.parseColor(item.getEqCodeColor()) == Color.RED ? Color.WHITE : Color.BLACK); // white text on red cells
                 }
             }
 
@@ -180,6 +182,7 @@ public class AbnormalConditionAdapter extends RecyclerView.Adapter<AbnormalCondi
                 binding.abnormalContentLayout.feederIdTv.setText(item.getFeederId());
                 if (item.getFeederIdColor() != null && !item.getFeederIdColor().isEmpty() && !item.getFeederIdColor().equals("NULL")) {
                     binding.abnormalContentLayout.feederIdTv.setBackgroundColor(Color.parseColor(item.getFeederIdColor()));
+                    binding.abnormalContentLayout.feederIdTv.setTextColor(Color.parseColor(item.getFeederIdColor()) == Color.RED ? Color.WHITE : Color.BLACK); // white text on red cells
                 }
             }
 
@@ -187,6 +190,7 @@ public class AbnormalConditionAdapter extends RecyclerView.Adapter<AbnormalCondi
                 binding.abnormalContentLayout.sectionIdTv.setText(item.getSectionId());
                 if (item.getSectionIdColor() != null && !item.getSectionIdColor().isEmpty() && !item.getSectionIdColor().equals("NULL")) {
                     binding.abnormalContentLayout.sectionIdTv.setBackgroundColor(Color.parseColor(item.getSectionIdColor()));
+                    binding.abnormalContentLayout.sectionIdTv.setTextColor(Color.parseColor(item.getSectionIdColor()) == Color.RED ? Color.WHITE : Color.BLACK); // white text on red cells
                 }
             }
 
@@ -194,6 +198,7 @@ public class AbnormalConditionAdapter extends RecyclerView.Adapter<AbnormalCondi
                 binding.abnormalContentLayout.equipmentIdTv.setText(item.getEqId());
                 if (item.getEqIdColor() != null && !item.getEqIdColor().isEmpty() && !item.getEqIdColor().equals("NULL")) {
                     binding.abnormalContentLayout.equipmentIdTv.setBackgroundColor(Color.parseColor(item.getEqIdColor()));
+                    binding.abnormalContentLayout.equipmentIdTv.setTextColor(Color.parseColor(item.getEqIdColor()) == Color.RED ? Color.WHITE : Color.BLACK); // white text on red cells
                 }
             }
 
@@ -201,6 +206,7 @@ public class AbnormalConditionAdapter extends RecyclerView.Adapter<AbnormalCondi
                 binding.abnormalContentLayout.codeTv.setText(item.getEqCode());
                 if (item.getEqCodeColor() != null && !item.getEqCodeColor().isEmpty() && !item.getEqCodeColor().equals("NULL")) {
                     binding.abnormalContentLayout.codeTv.setBackgroundColor(Color.parseColor(item.getEqCodeColor()));
+                    binding.abnormalContentLayout.codeTv.setTextColor(Color.parseColor(item.getEqCodeColor()) == Color.RED ? Color.WHITE : Color.BLACK); // white text on red cells
                 }
             }
 
@@ -208,6 +214,7 @@ public class AbnormalConditionAdapter extends RecyclerView.Adapter<AbnormalCondi
                 binding.abnormalContentLayout.loadingATv.setText(item.getLoadinga());
                 if (item.getLOADINGAColor() != null && !item.getLOADINGAColor().isEmpty() && !item.getLOADINGAColor().equals("NULL")) {
                     binding.abnormalContentLayout.loadingATv.setBackgroundColor(Color.parseColor(item.getLOADINGAColor()));
+                    binding.abnormalContentLayout.loadingATv.setTextColor(Color.parseColor(item.getLOADINGAColor()) == Color.RED ? Color.WHITE : Color.BLACK); // white text on red cells
                 }
             }
 
@@ -215,6 +222,7 @@ public class AbnormalConditionAdapter extends RecyclerView.Adapter<AbnormalCondi
                 binding.abnormalContentLayout.loadingBTv.setText(item.getLoadingb());
                 if (item.getLOADINGBColor() != null && !item.getLOADINGBColor().isEmpty() && !item.getLOADINGBColor().equals("NULL")) {
                     binding.abnormalContentLayout.loadingBTv.setBackgroundColor(Color.parseColor(item.getLOADINGBColor()));
+                    binding.abnormalContentLayout.loadingBTv.setTextColor(Color.parseColor(item.getLOADINGBColor()) == Color.RED ? Color.WHITE : Color.BLACK); // white text on red cells
                 }
             }
 
@@ -222,6 +230,7 @@ public class AbnormalConditionAdapter extends RecyclerView.Adapter<AbnormalCondi
                 binding.abnormalContentLayout.loadingCTv.setText(item.getLoadingc());
                 if (item.getLOADINGCColor() != null && !item.getLOADINGCColor().isEmpty() && !item.getLOADINGCColor().equals("NULL")) {
                     binding.abnormalContentLayout.loadingCTv.setBackgroundColor(Color.parseColor(item.getLOADINGCColor()));
+                    binding.abnormalContentLayout.loadingCTv.setTextColor(Color.parseColor(item.getLOADINGCColor()) == Color.RED ? Color.WHITE : Color.BLACK); // white text on red cells
                 }
             }
 
@@ -229,6 +238,7 @@ public class AbnormalConditionAdapter extends RecyclerView.Adapter<AbnormalCondi
                 binding.abnormalContentLayout.vaTv.setText(item.getVa());
                 if (item.getVAColor() != null && !item.getVAColor().isEmpty() && !item.getVAColor().equals("NULL")) {
                     binding.abnormalContentLayout.vaTv.setBackgroundColor(Color.parseColor(item.getVAColor()));
+                    binding.abnormalContentLayout.vaTv.setTextColor(Color.parseColor(item.getVAColor()) == Color.RED ? Color.WHITE : Color.BLACK); // white text on red cells
                 }
             }
 
@@ -236,6 +246,7 @@ public class AbnormalConditionAdapter extends RecyclerView.Adapter<AbnormalCondi
                 binding.abnormalContentLayout.vBTv.setText(item.getVb());
                 if (item.getVBColor() != null && !item.getVBColor().isEmpty() && !item.getVBColor().equals("NULL")) {
                     binding.abnormalContentLayout.vBTv.setBackgroundColor(Color.parseColor(item.getVBColor()));
+                    binding.abnormalContentLayout.vBTv.setTextColor(Color.parseColor(item.getVBColor()) == Color.RED ? Color.WHITE : Color.BLACK); // white text on red cells
                 }
             }
 
@@ -243,6 +254,7 @@ public class AbnormalConditionAdapter extends RecyclerView.Adapter<AbnormalCondi
                 binding.abnormalContentLayout.vCTv.setText(item.getVc());
                 if (item.getVCColor() != null && !item.getVCColor().isEmpty() && !item.getVCColor().equals("NULL")) {
                     binding.abnormalContentLayout.vCTv.setBackgroundColor(Color.parseColor(item.getVCColor()));
+                    binding.abnormalContentLayout.vCTv.setTextColor(Color.parseColor(item.getVCColor()) == Color.RED ? Color.WHITE : Color.BLACK); // white text on red cells
                 }
             }
 
