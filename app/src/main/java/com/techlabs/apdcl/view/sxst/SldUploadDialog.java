@@ -168,7 +168,8 @@ public class SldUploadDialog {
                 public void onResponse(@NonNull Call<JsonObject> call, @NonNull Response<JsonObject> response) {
                     if (activity.isFinishing() || activity.isDestroyed()) return;
                     binding.sldUploadingLayout.setVisibility(View.GONE);
-                    if (response.isSuccessful() && response.body() != null && response.body().has("status") && "true".equalsIgnoreCase(response.body().get("status").getAsString())) {
+                    // null checks added: "status"/"message": null from the server crashed getAsString()
+                    if (response.isSuccessful() && response.body() != null && response.body().has("status") && !response.body().get("status").isJsonNull() && "true".equalsIgnoreCase(response.body().get("status").getAsString())) {
                         try {
                             for (com.google.gson.JsonElement document : response.body().getAsJsonObject("dms_response").getAsJsonObject("recordDetail").getAsJsonArray("documents")) {
                                 prefManager.setRequestNumber(workId, document.getAsJsonObject().get("request_number").getAsString());
@@ -179,8 +180,8 @@ public class SldUploadDialog {
                         }
                         prefManager.setSldDrawnIds(workId + "_" + fileName, "");
                         dialog.dismiss();
-                        Snackbar.make(activity.findViewById(android.R.id.content), response.body().has("message") ? response.body().get("message").getAsString() : "SLD uploaded successfully", Snackbar.LENGTH_LONG).show();
-                    } else if (response.isSuccessful() && response.body() != null && response.body().has("message")) {
+                        Snackbar.make(activity.findViewById(android.R.id.content), response.body().has("message") && !response.body().get("message").isJsonNull() ? response.body().get("message").getAsString() : "SLD uploaded successfully", Snackbar.LENGTH_LONG).show();
+                    } else if (response.isSuccessful() && response.body() != null && response.body().has("message") && !response.body().get("message").isJsonNull()) {
                         Snackbar.make(binding.getRoot(), response.body().get("message").getAsString(), Snackbar.LENGTH_LONG).show();
                     } else {
                         try {
@@ -215,7 +216,7 @@ public class SldUploadDialog {
                 @Override
                 public void onResponse(@NonNull Call<JsonObject> call, @NonNull Response<JsonObject> response) {
                     if (activity.isFinishing() || activity.isDestroyed()) return;
-                    if (response.isSuccessful() && response.body() != null && response.body().has("request_number")) {
+                    if (response.isSuccessful() && response.body() != null && response.body().has("request_number") && !response.body().get("request_number").isJsonNull()) {
                         prefManager.setRequestNumber(workId, response.body().get("request_number").getAsString());
                     }
                     uploadSld.run();

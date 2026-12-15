@@ -280,6 +280,7 @@ public class CustomersAdapter extends RecyclerView.Adapter<CustomersAdapter.Pare
         progressDialog.setMessage("Deleting data...");
         progressDialog.setCancelable(false);
         progressDialog.show();
+        boolean callSent = false; // dialog is dismissed only in the API callback, so close it if no call goes out
         for (String customerKey : selectedKeys) {
             int removeIndex = -1;
             for (int i = 0; i < customerDataList.size(); i++) {
@@ -307,6 +308,7 @@ public class CustomersAdapter extends RecyclerView.Adapter<CustomersAdapter.Pare
                 }
                 ApiInterface apiInterface = RetrofitClient.getClient(mainContext).create(ApiInterface.class);
                 Call call;
+                callSent = true;
                 if (prefManager.getEditMode().equalsIgnoreCase("SXST") || prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")){
                     call = apiInterface.deleteSXSTDevice(jsonObject);
                 }else {
@@ -344,6 +346,10 @@ public class CustomersAdapter extends RecyclerView.Adapter<CustomersAdapter.Pare
                     }
                 });
             }
+        }
+        if (!callSent) {
+            progressDialog.dismiss();
+            ResponseDataUtils.showSnackbar(attachedRecyclerView, mainContext, mainContext.getString(R.string.error_msg));
         }
         return true;
     }
@@ -456,7 +462,14 @@ public class CustomersAdapter extends RecyclerView.Adapter<CustomersAdapter.Pare
                                     if (!value.isEmpty()) {
                                         binding.customerNumber.setText(value);
                                         commonData.customerNumber = value;
+                                        // the row maps are keyed by customer number: move them to the new number, or the row loses its data and can't be deleted
+                                        String oldKey = customer.getCustomerNumber();
                                         customer.setCustomerNumber(value);
+                                        if (oldKey != null && !oldKey.equals(value)) {
+                                            if (customerCommonDataMap.containsKey(oldKey)) customerCommonDataMap.put(value, customerCommonDataMap.remove(oldKey));
+                                            if (customerChildMap.containsKey(oldKey)) customerChildMap.put(value, customerChildMap.remove(oldKey));
+                                            if (selectedCustomerMap.containsKey(oldKey)) selectedCustomerMap.put(value, selectedCustomerMap.remove(oldKey));
+                                        }
                                     }
                                 })
                                 .setNegativeButton("Cancel", null)

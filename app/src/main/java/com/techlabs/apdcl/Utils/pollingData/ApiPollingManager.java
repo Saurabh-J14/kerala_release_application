@@ -19,6 +19,8 @@ public class ApiPollingManager {
     private boolean isPolling = false;
     private int errorCount = 0;
     private static final int MAX_ERRORS = 10;
+    private static final long MAX_POLL_MILLIS = 10 * 60 * 1000; // give up after 10 min (a task stuck in PENDING kept the overlay forever)
+    private long pollStartTime = 0;
 
     public ApiPollingManager() {
     }
@@ -29,10 +31,16 @@ public class ApiPollingManager {
         scheduler = Executors.newSingleThreadScheduledExecutor();
         isPolling = true;
         errorCount = 0;
+        pollStartTime = System.currentTimeMillis();
 
         scheduledTask = scheduler.scheduleWithFixedDelay(new Runnable() {
             @Override
             public void run() {
+                if (System.currentTimeMillis() - pollStartTime > MAX_POLL_MILLIS) {
+                    stopPolling();
+                    mainThreadHandler.post(() -> callback.onError("Server is taking too long, please try again"));
+                    return;
+                }
                 try {
                     Response<T> response = apiCall.clone().execute();
 

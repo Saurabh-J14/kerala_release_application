@@ -100,14 +100,17 @@ public class MainActivity extends AppCompatActivity {
                 allGranted = false;
             }
 
-            if (allGranted) {
-                proceedToNextScreen();
-            } else {
-                Intent intent = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
-                Uri uri = Uri.fromParts("package", getPackageName(), null);
-                intent.setData(uri);
-                startActivityForResult(intent, 100);
-            }
+            // if (allGranted) {
+            //     proceedToNextScreen();
+            // } else {
+            //     Intent intent = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
+            //     Uri uri = Uri.fromParts("package", getPackageName(), null);
+            //     intent.setData(uri);
+            //     startActivityForResult(intent, 100);
+            // }
+            // the app works without photo/video/location access, so a denied or "limited" choice must not block Get Started
+            if (!allGranted) Log.d("Permissions", "some permissions not granted, continuing");
+            proceedToNextScreen();
         }
     }
 

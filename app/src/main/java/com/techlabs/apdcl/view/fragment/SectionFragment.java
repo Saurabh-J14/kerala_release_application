@@ -92,6 +92,7 @@ public class SectionFragment extends Fragment {
             @SuppressLint("SetTextI18n")
             @Override
             public void onResponse(@NonNull Call<EquipmentModel> call, @NonNull Response<EquipmentModel> response) {
+                if (!isAdded()) return; // screen closed before the reply arrived
                 if (response.code() == 200) {
                     try {
                         EquipmentModel equipmentModel = response.body();
@@ -127,6 +128,7 @@ public class SectionFragment extends Fragment {
 
             @Override
             public void onFailure(@NonNull Call<EquipmentModel> call, @NonNull Throwable t) {
+                if (!isAdded()) return; // screen closed before the reply arrived
                 @SuppressLint("InflateParams")
                 View layout = LayoutInflater.from(getActivity()).inflate(R.layout.toast_layout, null);
                 TextView Ok = layout.findViewById(R.id.okBtn);

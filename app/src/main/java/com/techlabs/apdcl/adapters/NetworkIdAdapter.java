@@ -36,10 +36,14 @@ public class NetworkIdAdapter extends RecyclerView.Adapter<NetworkIdAdapter.View
     @Override
     public void onBindViewHolder(@NonNull NetworkIdAdapter.ViewHolder holder, int position) {
         holder.NetworkId.setText(list.get(position));
+        holder.NetworkId.setOnCheckedChangeListener(null); // the recycled row's old listener wrote this row's state into the old position
         holder.NetworkId.setChecked(checkedStates.get(position));
 
         holder.NetworkId.setOnCheckedChangeListener((buttonView, isChecked) -> {
-            checkedStates.set(position, isChecked);
+            // checkedStates.set(position, isChecked);
+            int currentPosition = holder.getBindingAdapterPosition();
+            if (currentPosition == RecyclerView.NO_POSITION) return;
+            checkedStates.set(currentPosition, isChecked);
             if (selectionChangedListener != null) {
                 selectionChangedListener.onSelectionChanged(isAnyCheckboxChecked());
             }
