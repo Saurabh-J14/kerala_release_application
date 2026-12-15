@@ -149,7 +149,8 @@ public class LoadFlowBox extends Fragment {
                                 binding.vBaseB.setText("0.0");
                             }
 
-                            if (loadFlowBoxData.getOutput().get(0).getVBaseB() != null && !loadFlowBoxData.getOutput().get(0).getVBaseB().equals("null") && !loadFlowBoxData.getOutput().get(0).getVBaseC().isEmpty()) {
+                            // old checked getVBaseB() for null, then called getVBaseC().isEmpty() (NPE when C is null)
+                            if (loadFlowBoxData.getOutput().get(0).getVBaseC() != null && !loadFlowBoxData.getOutput().get(0).getVBaseC().equals("null") && !loadFlowBoxData.getOutput().get(0).getVBaseC().isEmpty()) {
                                 binding.vBaseC.setText(loadFlowBoxData.getOutput().get(0).getVBaseC());
                                 String hexColorCode = loadFlowBoxData.getOutput().get(0).getVBaseCColor();
                                 if (hexColorCode != null && !hexColorCode.contains("#fff")) {
@@ -171,7 +172,8 @@ public class LoadFlowBox extends Fragment {
 
                             if (loadFlowBoxData.getOutput().get(0).getKvllb() != null && !loadFlowBoxData.getOutput().get(0).getKvllb().equals("null") && !loadFlowBoxData.getOutput().get(0).getKvllb().isEmpty()) {
                                 binding.kvLiB.setText(loadFlowBoxData.getOutput().get(0).getKvllb());
-                                String hexColorCode = loadFlowBoxData.getOutput().get(0).getkVLLAColor();
+                                // String hexColorCode = loadFlowBoxData.getOutput().get(0).getkVLLAColor();
+                                String hexColorCode = loadFlowBoxData.getOutput().get(0).getkVLLBColor(); // kV LL-B uses its own colour
                                 if (hexColorCode != null && !hexColorCode.contains("#fff")) {
                                     binding.kvLiB.setBackgroundColor(Color.parseColor(hexColorCode));
                                 }

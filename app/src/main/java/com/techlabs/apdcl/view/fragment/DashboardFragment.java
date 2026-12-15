@@ -153,6 +153,14 @@ public class DashboardFragment extends Fragment {
                             }
                         }
                         getDashboardData();
+                    } else {
+                        // empty reply: stop the shimmer and offer Retry (it ran forever before)
+                        binding.shimmerView.stopShimmer();
+                        binding.shimmerView.setVisibility(View.GONE);
+                        binding.dashboardLayout.setVisibility(View.VISIBLE);
+                        Snackbar.make(binding.getRoot(), getString(R.string.error_msg), Snackbar.LENGTH_INDEFINITE)
+                                .setAnchorView(requireActivity().findViewById(R.id.bottomNav))
+                                .setAction("Retry", v -> getProject()).show();
                     }
                 } else if (response.code() == 401) {
                     prefManager.setIsUserLogin(false);
@@ -214,7 +222,8 @@ public class DashboardFragment extends Fragment {
                 binding.shimmerView.stopShimmer();
                 binding.shimmerView.setVisibility(View.GONE);
 
-                if (response.code() == 200 && response.body() != null) {
+                // if (response.code() == 200 && response.body() != null) {
+                if (response.code() == 200 && response.body() != null && response.body().getOutput() != null) { // no "output" crashed the home screen
                     DatabaseModel.Output data = response.body().getOutput();
 
                     valueAnimator(binding.txtActualKva, data.getCustomeraLoad() != null ? data.getCustomeraLoad().getActualKVA() : 0.0, 1000);

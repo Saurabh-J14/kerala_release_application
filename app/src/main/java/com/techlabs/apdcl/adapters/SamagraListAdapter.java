@@ -868,7 +868,9 @@ public class SamagraListAdapter extends RecyclerView.Adapter<SamagraListAdapter.
             materialJson.addProperty("quantity", m.getQty());
             Double rate = null;
             try {
-                if (m.getRate() != null) rate = Double.parseDouble(m.getRate());
+                // if (m.getRate() != null) rate = Double.parseDouble(m.getRate());
+                // save the same rate the user saw (falls back to mst_material_rates when the top-level rate is null)
+                if (m.getDisplayRate() != null) rate = Double.parseDouble(m.getDisplayRate().replace("₹", "").trim());
             } catch (NumberFormatException ignored) {
             }
             materialJson.addProperty("rate", rate);
@@ -973,7 +975,11 @@ public class SamagraListAdapter extends RecyclerView.Adapter<SamagraListAdapter.
         scaleAnimation.setInterpolator(new OvershootInterpolator());
         popupBinding.successIcon.startAnimation(scaleAnimation);
 
-        new Handler(Looper.getMainLooper()).postDelayed(dialog::dismiss, 1800);
+        // new Handler(Looper.getMainLooper()).postDelayed(dialog::dismiss, 1800);
+        // close only if the popup is still on screen (back pressed within 1.8 s closes the screen and dismiss would crash)
+        new Handler(Looper.getMainLooper()).postDelayed(() -> {
+            if (dialog.isShowing() && dialog.getWindow() != null && dialog.getWindow().getDecorView().isAttachedToWindow()) dialog.dismiss();
+        }, 1800);
     }
 
     class ViewHolder extends RecyclerView.ViewHolder {
@@ -1045,7 +1051,8 @@ public class SamagraListAdapter extends RecyclerView.Adapter<SamagraListAdapter.
                     showButtonTooltip(binding.finalizeToggleThumb, newState ? "Finalize" : "Unfinalize");
                     if (newState) {
                         boolean ifFinalized = false;
-                        for (ScenarioRow row : items) {
+                        // for (ScenarioRow row : items) {
+                        for (ScenarioRow row : originalItems) { // all scenarios, not only the search results
                             if (!row.filename.equalsIgnoreCase(item.filename) && "Done".equalsIgnoreCase(row.finalizeStatus)) {
                                 ifFinalized = true;
                                 break;
@@ -1134,18 +1141,50 @@ public class SamagraListAdapter extends RecyclerView.Adapter<SamagraListAdapter.
                 emptyTv.setTextSize(12);
                 dialogBinding.deviceListContainer.addView(emptyTv);
             } else {
+                // task id of THIS task from the task master (prefManager.getStructureTaskId() was the last task picked on the map)
+                final String[] taskId = {null};
+                JsonObject taskJson = new JsonObject();
+                taskJson.addProperty("type", "task");
+                RetrofitClient.getClient(context).create(ApiInterface.class).getTaskList(taskJson).enqueue(new Callback<TaskListModel>() {
+                    @Override
+                    public void onResponse(@NonNull Call<TaskListModel> call, @NonNull Response<TaskListModel> response) {
+                        if (response.code() != 200 || response.body() == null || response.body().getOutput() == null) return;
+                        for (TaskListModel.Task t : response.body().getOutput()) {
+                            if (t.getTaskName() != null && t.getTaskName().trim().equalsIgnoreCase(task.taskName)) {
+                                taskId[0] = t.getTaskId();
+                                break;
+                            }
+                        }
+                    }
+
+                    @Override
+                    public void onFailure(@NonNull Call<TaskListModel> call, @NonNull Throwable t) {
+                    }
+                });
                 LayoutInflater inflater = LayoutInflater.from(context);
                 for (String device : task.deviceNumbers) {
                     ItemDeviceRowBinding deviceRowBinding = ItemDeviceRowBinding.inflate(inflater, dialogBinding.deviceListContainer, false);
                     deviceRowBinding.deviceNameTv.setText(device);
+                    // deviceRowBinding.structureBtn.setOnClickListener(v -> {
+                    //     getStructureList(task.taskName, deviceRowBinding, filename);
+                    // });
+                    // deviceRowBinding.materialBtn.setOnClickListener(v -> {
+                    //     getMaterialList(task.taskName, deviceRowBinding, filename);
+                    // });
+                    // deviceRowBinding.labourBtn.setOnClickListener(v -> {
+                    //     getLabourList(task.taskName, deviceRowBinding, filename);
+                    // });
                     deviceRowBinding.structureBtn.setOnClickListener(v -> {
-                        getStructureList(task.taskName, deviceRowBinding, filename);
+                        if (taskId[0] == null) { Snackbar.make(dialogBinding.getRoot(), "Task not found in task master", Snackbar.LENGTH_SHORT).show(); return; }
+                        getStructureList(task.taskName, taskId[0], deviceRowBinding, filename);
                     });
                     deviceRowBinding.materialBtn.setOnClickListener(v -> {
-                        getMaterialList(task.taskName, deviceRowBinding, filename);
+                        if (taskId[0] == null) { Snackbar.make(dialogBinding.getRoot(), "Task not found in task master", Snackbar.LENGTH_SHORT).show(); return; }
+                        getMaterialList(task.taskName, taskId[0], deviceRowBinding, filename);
                     });
                     deviceRowBinding.labourBtn.setOnClickListener(v -> {
-                        getLabourList(task.taskName, deviceRowBinding, filename);
+                        if (taskId[0] == null) { Snackbar.make(dialogBinding.getRoot(), "Task not found in task master", Snackbar.LENGTH_SHORT).show(); return; }
+                        getLabourList(task.taskName, taskId[0], deviceRowBinding, filename);
                     });
                     dialogBinding.deviceListContainer.addView(deviceRowBinding.getRoot());
                 }
@@ -1162,11 +1201,12 @@ public class SamagraListAdapter extends RecyclerView.Adapter<SamagraListAdapter.
             dialog.show();
         }
 
-        private void getStructureList(String taskName, ItemDeviceRowBinding deviceRowBinding, String filename) {
+        private void getStructureList(String taskName, String taskId, ItemDeviceRowBinding deviceRowBinding, String filename) {
             setDeviceRowLoading(deviceRowBinding.deviceLoader, true, deviceRowBinding.structureBtn, deviceRowBinding.materialBtn, deviceRowBinding.labourBtn);
             JsonObject jsonObject = new JsonObject();
             jsonObject.addProperty("type", "structure");
-            jsonObject.addProperty("task_id", prefManager.getStructureTaskId());
+            // jsonObject.addProperty("task_id", prefManager.getStructureTaskId());
+            jsonObject.addProperty("task_id", taskId);
             ApiInterface apiInterface = RetrofitClient.getClient(context).create(ApiInterface.class);
             apiInterface.getStructureList(jsonObject).enqueue(new Callback<StructureListModel>() {
                 @Override
@@ -1176,7 +1216,7 @@ public class SamagraListAdapter extends RecyclerView.Adapter<SamagraListAdapter.
                         Snackbar.make(binding.getRoot(), context.getString(R.string.error_msg), Snackbar.LENGTH_SHORT).show();
                         return;
                     }
-                    structureDialog(context, taskName, prefManager.getStructureTaskId(), deviceRowBinding.deviceNameTv.getText().toString(), filename, response.body().getOutput());
+                    structureDialog(context, taskName, taskId, deviceRowBinding.deviceNameTv.getText().toString(), filename, response.body().getOutput());
                 }
 
                 @Override
@@ -1187,7 +1227,7 @@ public class SamagraListAdapter extends RecyclerView.Adapter<SamagraListAdapter.
             });
         }
 
-        private void getLabourList(String taskName, ItemDeviceRowBinding deviceRowBinding, String filename) {
+        private void getLabourList(String taskName, String taskId, ItemDeviceRowBinding deviceRowBinding, String filename) {
             setDeviceRowLoading(deviceRowBinding.deviceLoader, true, deviceRowBinding.structureBtn, deviceRowBinding.materialBtn, deviceRowBinding.labourBtn);
             JsonObject jsonObject = new JsonObject();
             jsonObject.addProperty("type", "labour");
@@ -1200,7 +1240,7 @@ public class SamagraListAdapter extends RecyclerView.Adapter<SamagraListAdapter.
                         Snackbar.make(binding.getRoot(), context.getString(R.string.error_msg), Snackbar.LENGTH_SHORT).show();
                         return;
                     }
-                    labourDialog(context, taskName, prefManager.getStructureTaskId(), deviceRowBinding.deviceNameTv.getText().toString(), filename, response.body().getOutput());
+                    labourDialog(context, taskName, taskId, deviceRowBinding.deviceNameTv.getText().toString(), filename, response.body().getOutput());
                 }
 
                 @Override
@@ -1211,7 +1251,7 @@ public class SamagraListAdapter extends RecyclerView.Adapter<SamagraListAdapter.
             });
         }
 
-        private void getMaterialList(String taskName, ItemDeviceRowBinding deviceRowBinding, String filename) {
+        private void getMaterialList(String taskName, String taskId, ItemDeviceRowBinding deviceRowBinding, String filename) {
             setDeviceRowLoading(deviceRowBinding.deviceLoader, true, deviceRowBinding.structureBtn, deviceRowBinding.materialBtn, deviceRowBinding.labourBtn);
             ApiInterface apiInterface = RetrofitClient.getClient(context).create(ApiInterface.class);
             apiInterface.getMaterials(null).enqueue(new Callback<JsonObject>() {
@@ -1234,7 +1274,7 @@ public class SamagraListAdapter extends RecyclerView.Adapter<SamagraListAdapter.
                             break;
                         }
                     }
-                    materialDialog(context, taskName, prefManager.getStructureTaskId(), deviceRowBinding.deviceNameTv.getText().toString(), filename, applicationId, materials);
+                    materialDialog(context, taskName, taskId, deviceRowBinding.deviceNameTv.getText().toString(), filename, applicationId, materials);
                 }
 
                 @Override

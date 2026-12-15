@@ -81,6 +81,7 @@ public class OverLoadTransformerAdapter extends RecyclerView.Adapter<OverLoadTra
                 binding.equipIdNoTv.setText(item.getEqNo());
                 if (item.getEqNoColor() != null && !item.getEqNoColor().isEmpty() && !item.getEqNoColor().equals("NULL")) {
                     binding.equipIdNoTv.setBackgroundColor(Color.parseColor(item.getEqNoColor()));
+                    binding.equipIdNoTv.setTextColor(Color.parseColor(item.getEqNoColor()) == Color.RED ? Color.WHITE : Color.BLACK); // white text on red cells
                 }
             }
 
@@ -88,6 +89,7 @@ public class OverLoadTransformerAdapter extends RecyclerView.Adapter<OverLoadTra
                 binding.fromNodeIdTv.setText(item.getFromNodeId());
                 if (item.getFromNodeIdColor() != null && !item.getFromNodeIdColor().isEmpty() && !item.getFromNodeIdColor().equals("NULL")) {
                     binding.fromNodeIdTv.setBackgroundColor(Color.parseColor(item.getFromNodeIdColor()));
+                    binding.fromNodeIdTv.setTextColor(Color.parseColor(item.getFromNodeIdColor()) == Color.RED ? Color.WHITE : Color.BLACK); // white text on red cells
                 }
             }
 
@@ -95,6 +97,7 @@ public class OverLoadTransformerAdapter extends RecyclerView.Adapter<OverLoadTra
                 binding.toNodeIdTv.setText(item.getToNodeId());
                 if (item.getToNodeIdColor() != null && !item.getToNodeIdColor().isEmpty() && !item.getToNodeIdColor().equals("NULL")) {
                     binding.toNodeIdTv.setBackgroundColor(Color.parseColor(item.getToNodeIdColor()));
+                    binding.toNodeIdTv.setTextColor(Color.parseColor(item.getToNodeIdColor()) == Color.RED ? Color.WHITE : Color.BLACK); // white text on red cells
                 }
             }
 
@@ -102,6 +105,7 @@ public class OverLoadTransformerAdapter extends RecyclerView.Adapter<OverLoadTra
                 binding.mvatotTv.setText(item.getMvatot());
                 if (item.getMVATOTColor() != null && !item.getMVATOTColor().isEmpty() && !item.getMVATOTColor().equals("NULL")) {
                     binding.mvatotTv.setBackgroundColor(Color.parseColor(item.getMVATOTColor()));
+                    binding.mvatotTv.setTextColor(Color.parseColor(item.getMVATOTColor()) == Color.RED ? Color.WHITE : Color.BLACK); // white text on red cells
                 }
             }
 
@@ -109,6 +113,7 @@ public class OverLoadTransformerAdapter extends RecyclerView.Adapter<OverLoadTra
                 binding.loadingTv.setText(item.getLoading());
                 if (item.getLOADINGColor() != null && !item.getLOADINGColor().isEmpty() && !item.getLOADINGColor().equals("NULL")) {
                     binding.loadingTv.setBackgroundColor(Color.parseColor(item.getLOADINGColor()));
+                    binding.loadingTv.setTextColor(Color.parseColor(item.getLOADINGColor()) == Color.RED ? Color.WHITE : Color.BLACK); // white text on red cells
                 }
             }
 

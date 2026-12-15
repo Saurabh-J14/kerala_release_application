@@ -134,8 +134,9 @@ public class ShortCircuitBox extends Fragment {
                         }
 
                         if (shortCircuitBoxModel.getOutput().get(0).getLLGampKmax() != null && !shortCircuitBoxModel.getOutput().get(0).getLLGampKmax().isEmpty()) {
-                            if (shortCircuitBoxModel.getOutput().get(0).getLLampKmaxColor() != null && !shortCircuitBoxModel.getOutput().get(0).getLLampKmaxColor().equals("null") && !shortCircuitBoxModel.getOutput().get(0).getLLampKmaxColor().contains("#fff")) {
-                                binding.llg.setBackgroundColor(Color.parseColor(shortCircuitBoxModel.getOutput().get(0).getLLampKmaxColor()));
+                            // old used getLLampKmaxColor() (the LL colour) for the LLG cell
+                            if (shortCircuitBoxModel.getOutput().get(0).getLLGampKmaxColor() != null && !shortCircuitBoxModel.getOutput().get(0).getLLGampKmaxColor().equals("null") && !shortCircuitBoxModel.getOutput().get(0).getLLGampKmaxColor().contains("#fff")) {
+                                binding.llg.setBackgroundColor(Color.parseColor(shortCircuitBoxModel.getOutput().get(0).getLLGampKmaxColor()));
                                 binding.llg.setText(shortCircuitBoxModel.getOutput().get(0).getLLGampKmax());
                             } else {
                                 binding.llg.setText(shortCircuitBoxModel.getOutput().get(0).getLLGampKmax());

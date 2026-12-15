@@ -281,18 +281,21 @@ public class TransformerReportAdapter extends RecyclerView.Adapter<TransformerRe
 
             if (overLoadColors != null) {
                 binding.cellTitleLayout.overloadColorTv.setBackgroundColor(Color.parseColor(overLoadColors));
+                binding.cellTitleLayout.overloadColorTv.setTextColor(Color.parseColor(overLoadColors) == Color.RED ? Color.WHITE : Color.BLACK); // white text on red cells
             } else {
                 binding.cellTitleLayout.overloadColorTv.setBackgroundColor(mainContext.getColor(R.color.blue));
             }
 
             if (overVoltageColors != null) {
                 binding.cellTitleLayout.overVoltageColorTv.setBackgroundColor(Color.parseColor(overVoltageColors));
+                binding.cellTitleLayout.overVoltageColorTv.setTextColor(Color.parseColor(overVoltageColors) == Color.RED ? Color.WHITE : Color.BLACK); // white text on red cells
             } else {
                 binding.cellTitleLayout.overVoltageColorTv.setBackgroundColor(mainContext.getColor(R.color.blue));
             }
 
             if (underVoltageColors != null) {
                 binding.cellTitleLayout.underVoltageColorTv.setBackgroundColor(Color.parseColor(underVoltageColors));
+                binding.cellTitleLayout.underVoltageColorTv.setTextColor(Color.parseColor(underVoltageColors) == Color.RED ? Color.WHITE : Color.BLACK); // white text on red cells
             } else {
                 binding.cellTitleLayout.underVoltageColorTv.setBackgroundColor(mainContext.getColor(R.color.blue));
             }
@@ -301,6 +304,7 @@ public class TransformerReportAdapter extends RecyclerView.Adapter<TransformerRe
                 binding.cellTitleLayout.equipmentNoTv.setText(item.getEqNo());
                 if (item.getEqNoColor() != null && !item.getEqNoColor().isEmpty() && !item.getEqNoColor().equals("NULL")) {
                     binding.cellTitleLayout.equipmentNoTv.setBackgroundColor(Color.parseColor(item.getEqNoColor()));
+                    binding.cellTitleLayout.equipmentNoTv.setTextColor(Color.parseColor(item.getEqNoColor()) == Color.RED ? Color.WHITE : Color.BLACK); // white text on red cells
                 }
             }
 
@@ -308,6 +312,7 @@ public class TransformerReportAdapter extends RecyclerView.Adapter<TransformerRe
                 binding.cellTitleLayout.equipmentIdTv.setText(item.getEqId());
                 if (item.getEqIdColor() != null && !item.getEqIdColor().isEmpty() && !item.getEqIdColor().equals("NULL")) {
                     binding.cellTitleLayout.equipmentIdTv.setBackgroundColor(Color.parseColor(item.getEqIdColor()));
+                    binding.cellTitleLayout.equipmentIdTv.setTextColor(Color.parseColor(item.getEqIdColor()) == Color.RED ? Color.WHITE : Color.BLACK); // white text on red cells
                 }
             }
 
@@ -319,6 +324,7 @@ public class TransformerReportAdapter extends RecyclerView.Adapter<TransformerRe
                 binding.cellTitleLayout.fromNodeTv.setText(item.getFromNodeId());
                 if (item.getFromNodeIdColor() != null && !item.getFromNodeIdColor().isEmpty() && !item.getFromNodeIdColor().equals("NULL")) {
                     binding.cellTitleLayout.fromNodeTv.setBackgroundColor(Color.parseColor(item.getFromNodeIdColor()));
+                    binding.cellTitleLayout.fromNodeTv.setTextColor(Color.parseColor(item.getFromNodeIdColor()) == Color.RED ? Color.WHITE : Color.BLACK); // white text on red cells
                 }
             }
 
@@ -326,6 +332,7 @@ public class TransformerReportAdapter extends RecyclerView.Adapter<TransformerRe
                 binding.cellTitleLayout.toNodeTv.setText(item.getToNodeId());
                 if (item.getToNodeIdColor() != null && !item.getToNodeIdColor().isEmpty() && !item.getToNodeIdColor().equals("NULL")) {
                     binding.cellTitleLayout.toNodeTv.setBackgroundColor(Color.parseColor(item.getToNodeIdColor()));
+                    binding.cellTitleLayout.toNodeTv.setTextColor(Color.parseColor(item.getToNodeIdColor()) == Color.RED ? Color.WHITE : Color.BLACK); // white text on red cells
                 }
             }
 
@@ -337,6 +344,7 @@ public class TransformerReportAdapter extends RecyclerView.Adapter<TransformerRe
                 binding.cellContentLayout.eqpIdTvc.setText(item.getEqId());
                 if (item.getEqIdColor() != null && !item.getEqIdColor().isEmpty() && !item.getEqIdColor().equals("NULL")) {
                     binding.cellContentLayout.eqpIdTvc.setBackgroundColor(Color.parseColor(item.getEqIdColor()));
+                    binding.cellContentLayout.eqpIdTvc.setTextColor(Color.parseColor(item.getEqIdColor()) == Color.RED ? Color.WHITE : Color.BLACK); // white text on red cells
                 }
             }
 
@@ -344,6 +352,7 @@ public class TransformerReportAdapter extends RecyclerView.Adapter<TransformerRe
                 binding.cellContentLayout.eqpNoTvc.setText(item.getEqNo());
                 if (item.getEqNoColor() != null && !item.getEqNoColor().isEmpty() && !item.getEqNoColor().equals("NULL")) {
                     binding.cellContentLayout.eqpNoTvc.setBackgroundColor(Color.parseColor(item.getEqNoColor()));
+                    binding.cellContentLayout.eqpNoTvc.setTextColor(Color.parseColor(item.getEqNoColor()) == Color.RED ? Color.WHITE : Color.BLACK); // white text on red cells
                 }
             }
 
@@ -351,6 +360,7 @@ public class TransformerReportAdapter extends RecyclerView.Adapter<TransformerRe
                 binding.cellContentLayout.fromNodeTvc.setText(item.getFromNodeId());
                 if (item.getFromNodeIdColor() != null && !item.getFromNodeIdColor().isEmpty() && !item.getFromNodeIdColor().equals("NULL")) {
                     binding.cellContentLayout.fromNodeTvc.setBackgroundColor(Color.parseColor(item.getFromNodeIdColor()));
+                    binding.cellContentLayout.fromNodeTvc.setTextColor(Color.parseColor(item.getFromNodeIdColor()) == Color.RED ? Color.WHITE : Color.BLACK); // white text on red cells
                 }
             }
 
@@ -358,6 +368,7 @@ public class TransformerReportAdapter extends RecyclerView.Adapter<TransformerRe
                 binding.cellContentLayout.toNodeTvc.setText(item.getToNodeId());
                 if (item.getToNodeIdColor() != null && !item.getToNodeIdColor().isEmpty() && !item.getToNodeIdColor().equals("NULL")) {
                     binding.cellContentLayout.toNodeTvc.setBackgroundColor(Color.parseColor(item.getToNodeIdColor()));
+                    binding.cellContentLayout.toNodeTvc.setTextColor(Color.parseColor(item.getToNodeIdColor()) == Color.RED ? Color.WHITE : Color.BLACK); // white text on red cells
                 }
             }
 
@@ -365,6 +376,7 @@ public class TransformerReportAdapter extends RecyclerView.Adapter<TransformerRe
                 binding.cellContentLayout.capNomKvaTvc.setText(item.getXfoKVANom());
                 if (item.getXfoKVANomColor() != null && !item.getXfoKVANomColor().isEmpty() && !item.getXfoKVANomColor().equals("NULL")) {
                     binding.cellContentLayout.capNomKvaTvc.setBackgroundColor(Color.parseColor(item.getXfoKVANomColor()));
+                    binding.cellContentLayout.capNomKvaTvc.setTextColor(Color.parseColor(item.getXfoKVANomColor()) == Color.RED ? Color.WHITE : Color.BLACK); // white text on red cells
                 }
             }
 
@@ -372,6 +384,7 @@ public class TransformerReportAdapter extends RecyclerView.Adapter<TransformerRe
                 binding.cellContentLayout.primVoltKvlTvc.setText(item.getXfoKVLL1());
                 if (item.getXfoKVLL1Color() != null && !item.getXfoKVLL1Color().isEmpty() && !item.getXfoKVLL1Color().equals("NULL")) {
                     binding.cellContentLayout.primVoltKvlTvc.setBackgroundColor(Color.parseColor(item.getXfoKVLL1Color()));
+                    binding.cellContentLayout.primVoltKvlTvc.setTextColor(Color.parseColor(item.getXfoKVLL1Color()) == Color.RED ? Color.WHITE : Color.BLACK); // white text on red cells
                 }
             }
 
@@ -379,6 +392,7 @@ public class TransformerReportAdapter extends RecyclerView.Adapter<TransformerRe
                 binding.cellContentLayout.secVoltKvlTvc.setText(item.getXfoKVLL2());
                 if (item.getXfoKVLL2Color() != null && !item.getXfoKVLL2Color().isEmpty() && !item.getXfoKVLL2Color().equals("NULL")) {
                     binding.cellContentLayout.secVoltKvlTvc.setBackgroundColor(Color.parseColor(item.getXfoKVLL2Color()));
+                    binding.cellContentLayout.secVoltKvlTvc.setTextColor(Color.parseColor(item.getXfoKVLL2Color()) == Color.RED ? Color.WHITE : Color.BLACK); // white text on red cells
                 }
             }
 
@@ -386,6 +400,7 @@ public class TransformerReportAdapter extends RecyclerView.Adapter<TransformerRe
                 binding.cellContentLayout.totalPowerKwTvc.setText(item.getKwtot());
                 if (item.getKWTOTColor() != null && !item.getKWTOTColor().isEmpty() && !item.getKWTOTColor().equals("NULL")) {
                     binding.cellContentLayout.totalPowerKwTvc.setBackgroundColor(Color.parseColor(item.getKWTOTColor()));
+                    binding.cellContentLayout.totalPowerKwTvc.setTextColor(Color.parseColor(item.getKWTOTColor()) == Color.RED ? Color.WHITE : Color.BLACK); // white text on red cells
                 }
             }
 
@@ -393,6 +408,7 @@ public class TransformerReportAdapter extends RecyclerView.Adapter<TransformerRe
                 binding.cellContentLayout.totalPowerKvarTvc.setText(item.getKvartot());
                 if (item.getKVARTOTColor() != null && !item.getKVARTOTColor().isEmpty() && !item.getKVARTOTColor().equals("NULL")) {
                     binding.cellContentLayout.totalPowerKvarTvc.setBackgroundColor(Color.parseColor(item.getKVARTOTColor()));
+                    binding.cellContentLayout.totalPowerKvarTvc.setTextColor(Color.parseColor(item.getKVARTOTColor()) == Color.RED ? Color.WHITE : Color.BLACK); // white text on red cells
                 }
             }
 
@@ -400,6 +416,7 @@ public class TransformerReportAdapter extends RecyclerView.Adapter<TransformerRe
                 binding.cellContentLayout.totalPowerKvaTvc.setText(item.getKvatot());
                 if (item.getKVATOTColor() != null && !item.getKVATOTColor().isEmpty() && !item.getKVATOTColor().equals("NULL")) {
                     binding.cellContentLayout.totalPowerKvaTvc.setBackgroundColor(Color.parseColor(item.getKVATOTColor()));
+                    binding.cellContentLayout.totalPowerKvaTvc.setTextColor(Color.parseColor(item.getKVATOTColor()) == Color.RED ? Color.WHITE : Color.BLACK); // white text on red cells
                 }
             }
 
@@ -407,6 +424,7 @@ public class TransformerReportAdapter extends RecyclerView.Adapter<TransformerRe
                 binding.cellContentLayout.pfAvgTvc.setText(item.getPFavg());
                 if (item.getPFavgColor() != null && !item.getPFavgColor().isEmpty() && !item.getPFavgColor().equals("NULL")) {
                     binding.cellContentLayout.pfAvgTvc.setBackgroundColor(Color.parseColor(item.getPFavgColor()));
+                    binding.cellContentLayout.pfAvgTvc.setTextColor(Color.parseColor(item.getPFavgColor()) == Color.RED ? Color.WHITE : Color.BLACK); // white text on red cells
                 }
             }
 
@@ -414,6 +432,7 @@ public class TransformerReportAdapter extends RecyclerView.Adapter<TransformerRe
                 binding.cellContentLayout.iBalTvc.setText(item.getIBal());
                 if (item.getIBalColor() != null && !item.getIBalColor().isEmpty() && !item.getIBalColor().equals("NULL")) {
                     binding.cellContentLayout.iBalTvc.setBackgroundColor(Color.parseColor(item.getIBalColor()));
+                    binding.cellContentLayout.iBalTvc.setTextColor(Color.parseColor(item.getIBalColor()) == Color.RED ? Color.WHITE : Color.BLACK); // white text on red cells
                 }
             }
 
@@ -421,6 +440,7 @@ public class TransformerReportAdapter extends RecyclerView.Adapter<TransformerRe
                 binding.cellContentLayout.angelITvc.setText(item.getIAngle());
                 if (item.getIAngleColor() != null && !item.getIAngleColor().isEmpty() && !item.getIAngleColor().equals("NULL")) {
                     binding.cellContentLayout.angelITvc.setBackgroundColor(Color.parseColor(item.getIAngleColor()));
+                    binding.cellContentLayout.angelITvc.setTextColor(Color.parseColor(item.getIAngleColor()) == Color.RED ? Color.WHITE : Color.BLACK); // white text on red cells
                 }
             }
 
@@ -428,6 +448,7 @@ public class TransformerReportAdapter extends RecyclerView.Adapter<TransformerRe
                 binding.cellContentLayout.totalLossKwTvc.setText(item.getKWLossTot());
                 if (item.getKWLossTotColor() != null && !item.getKWLossTotColor().isEmpty() && !item.getKWLossTotColor().equals("NULL")) {
                     binding.cellContentLayout.totalLossKwTvc.setBackgroundColor(Color.parseColor(item.getKWLossTotColor()));
+                    binding.cellContentLayout.totalLossKwTvc.setTextColor(Color.parseColor(item.getKWLossTotColor()) == Color.RED ? Color.WHITE : Color.BLACK); // white text on red cells
                 }
             }
 
@@ -435,6 +456,7 @@ public class TransformerReportAdapter extends RecyclerView.Adapter<TransformerRe
                 binding.cellContentLayout.totalLossKvarTvc.setText(item.getKVARLossTot());
                 if (item.getKVARLossTotColor() != null && !item.getKVARLossTotColor().isEmpty() && !item.getKVARLossTotColor().equals("NULL")) {
                     binding.cellContentLayout.totalLossKvarTvc.setBackgroundColor(Color.parseColor(item.getKVARLossTotColor()));
+                    binding.cellContentLayout.totalLossKvarTvc.setTextColor(Color.parseColor(item.getKVARLossTotColor()) == Color.RED ? Color.WHITE : Color.BLACK); // white text on red cells
                 }
             }
 
@@ -442,6 +464,7 @@ public class TransformerReportAdapter extends RecyclerView.Adapter<TransformerRe
                 binding.cellContentLayout.buckTvc.setText(item.getXfoBuck());
                 if (item.getXfoBuckColor() != null && !item.getXfoBuckColor().isEmpty() && !item.getXfoBuckColor().equals("NULL")) {
                     binding.cellContentLayout.buckTvc.setBackgroundColor(Color.parseColor(item.getXfoBuckColor()));
+                    binding.cellContentLayout.buckTvc.setTextColor(Color.parseColor(item.getXfoBuckColor()) == Color.RED ? Color.WHITE : Color.BLACK); // white text on red cells
                 }
             }
 
@@ -449,6 +472,7 @@ public class TransformerReportAdapter extends RecyclerView.Adapter<TransformerRe
                 binding.cellContentLayout.boostTvc.setText(item.getXfoBoost());
                 if (item.getXfoBoostColor() != null && !item.getXfoBoostColor().isEmpty() && !item.getXfoBoostColor().equals("NULL")) {
                     binding.cellContentLayout.boostTvc.setBackgroundColor(Color.parseColor(item.getXfoBoostColor()));
+                    binding.cellContentLayout.boostTvc.setTextColor(Color.parseColor(item.getXfoBoostColor()) == Color.RED ? Color.WHITE : Color.BLACK); // white text on red cells
                 }
             }
 
@@ -456,6 +480,7 @@ public class TransformerReportAdapter extends RecyclerView.Adapter<TransformerRe
                 binding.cellContentLayout.vSetTvc.setText(item.getXfoVset());
                 if (item.getXfoVsetColor() != null && !item.getXfoVsetColor().isEmpty() && !item.getXfoVsetColor().equals("NULL")) {
                     binding.cellContentLayout.vSetTvc.setBackgroundColor(Color.parseColor(item.getXfoVsetColor()));
+                    binding.cellContentLayout.vSetTvc.setTextColor(Color.parseColor(item.getXfoVsetColor()) == Color.RED ? Color.WHITE : Color.BLACK); // white text on red cells
                 }
             }
 
@@ -463,6 +488,7 @@ public class TransformerReportAdapter extends RecyclerView.Adapter<TransformerRe
                 binding.cellContentLayout.regSectionIdTvc.setText(item.getXfoRegId());
                 if (item.getXfoRegIdColor() != null && !item.getXfoRegIdColor().isEmpty() && !item.getXfoRegIdColor().equals("NULL")) {
                     binding.cellContentLayout.regSectionIdTvc.setBackgroundColor(Color.parseColor(item.getXfoRegIdColor()));
+                    binding.cellContentLayout.regSectionIdTvc.setTextColor(Color.parseColor(item.getXfoRegIdColor()) == Color.RED ? Color.WHITE : Color.BLACK); // white text on red cells
                 }
             }
 
@@ -470,6 +496,7 @@ public class TransformerReportAdapter extends RecyclerView.Adapter<TransformerRe
                 binding.cellContentLayout.loadingTvc.setText(item.getLoading());
                 if (item.getLOADINGColor() != null && !item.getLOADINGColor().isEmpty() && !item.getLOADINGColor().equals("NULL")) {
                     binding.cellContentLayout.loadingTvc.setBackgroundColor(Color.parseColor(item.getLOADINGColor()));
+                    binding.cellContentLayout.loadingTvc.setTextColor(Color.parseColor(item.getLOADINGColor()) == Color.RED ? Color.WHITE : Color.BLACK); // white text on red cells
                 }
             }
 

@@ -4404,7 +4404,7 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
     private void AbnormalFilters(String text) {
         List<AbnormalReport.Output.Datum> filterdList = new ArrayList<>();
         for (AbnormalReport.Output.Datum item : abnormalReport.getOutput().getData()) {
-            if (item.getSectionId().toLowerCase().contains(text.toLowerCase())) {
+            if (item.getSectionId() != null && item.getSectionId().toLowerCase().contains(text.toLowerCase())) {
                 filterdList.add(item);
             }
         }
@@ -4414,7 +4414,8 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
     private void DetailedFilters(String text) {
         List<DetailedReport.Output.Datum> filterdList = new ArrayList<>();
         for (DetailedReport.Output.Datum item : detailedReport.getOutput().getData()) {
-            if (item.getSectionId().toLowerCase().contains(text.toLowerCase())) {
+            // null check added to every filter below: one row with an empty field stopped the whole search
+            if (item.getSectionId() != null && item.getSectionId().toLowerCase().contains(text.toLowerCase())) {
                 filterdList.add(item);
             }
         }
@@ -4424,7 +4425,7 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
     private void OverloadedConductorsFilters(String text) {
         List<OverLoadConductorReport.Output.Datum> filterdList = new ArrayList<>();
         for (OverLoadConductorReport.Output.Datum item : overLoadConductorReport.getOutput().getData()) {
-            if (item.getOlcProDevID().toLowerCase().contains(text.toLowerCase())) {
+            if (item.getOlcProDevID() != null && item.getOlcProDevID().toLowerCase().contains(text.toLowerCase())) {
                 filterdList.add(item);
             }
         }
@@ -4434,7 +4435,7 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
     private void OverloadedLinesAndCablesFilters(String text) {
         List<OverLoadLineAndCablesReport.Output.Datum> filterdList = new ArrayList<>();
         for (OverLoadLineAndCablesReport.Output.Datum item : overLoadLineAndCablesReport.getOutput().getData()) {
-            if (item.getEqNo().toLowerCase().contains(text.toLowerCase())) {
+            if (item.getEqNo() != null && item.getEqNo().toLowerCase().contains(text.toLowerCase())) {
                 filterdList.add(item);
             }
         }
@@ -4445,7 +4446,7 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
         try {
             List<OverLoadTransformerReport.Output.Datum> filterdList = new ArrayList<>();
             for (OverLoadTransformerReport.Output.Datum item : overLoadTransformerReport.getOutput().getData()) {
-                if (item.getEqNo().toLowerCase().contains(text.toLowerCase())) {
+                if (item.getEqNo() != null && item.getEqNo().toLowerCase().contains(text.toLowerCase())) {
                     filterdList.add(item);
                 }
             }
@@ -4458,7 +4459,7 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
     private void TransformersFilters(String text) {
         List<TransformerReport.Output.Datum> filterdList = new ArrayList<>();
         for (TransformerReport.Output.Datum item : transformerReport.getOutput().getData()) {
-            if (item.getEqNo().toLowerCase().contains(text.toLowerCase())) {
+            if (item.getEqNo() != null && item.getEqNo().toLowerCase().contains(text.toLowerCase())) {
                 filterdList.add(item);
             }
         }
@@ -4468,7 +4469,7 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
     private void shortCircuitFilters(String text) {
         List<ShortCircuitDetailedModel.Output.Datum> filterdCircuitList = new ArrayList<>();
         for (ShortCircuitDetailedModel.Output.Datum item : shortCircuitDetailedModel.getOutput().getData()) {
-            if (item.getNodeId().toLowerCase().contains(text.toLowerCase())) {
+            if (item.getNodeId() != null && item.getNodeId().toLowerCase().contains(text.toLowerCase())) {
                 filterdCircuitList.add(item);
             }
         }
@@ -4478,7 +4479,7 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
     private void faultFlowFilters(String text) {
         List<FaultFlowDetailedModel.DataItem> filterdFaultFlowList = new ArrayList<>();
         for (FaultFlowDetailedModel.DataItem item : faultFlowDetailedModel.getOutput().getData()) {
-            if (item.getSectionId().toLowerCase().contains(text.toLowerCase())) {
+            if (item.getSectionId() != null && item.getSectionId().toLowerCase().contains(text.toLowerCase())) {
                 filterdFaultFlowList.add(item);
             }
         }
