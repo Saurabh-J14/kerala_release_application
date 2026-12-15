@@ -134,6 +134,8 @@ public class NewConnectionAdapter extends RecyclerView.Adapter<NewConnectionAdap
                         binding.newConnectionTitleLayout.recomndPhase.setText("ABC");
                     } else if (item.getRecomndPhase().equals("3")) {
                         binding.newConnectionTitleLayout.recomndPhase.setText("C");
+                    } else if (item.getRecomndPhase().equals("2")) { // phase B was shown blank
+                        binding.newConnectionTitleLayout.recomndPhase.setText("B");
                     } else if (item.getRecomndPhase().equals("1")) {
                         binding.newConnectionTitleLayout.recomndPhase.setText("A");
                     } else {
@@ -196,6 +198,8 @@ public class NewConnectionAdapter extends RecyclerView.Adapter<NewConnectionAdap
                         binding.newConnectionContentLayout.recomndPhase.setText("ABC");
                     } else if (item.getRecomndPhase().equals("3")) {
                         binding.newConnectionContentLayout.recomndPhase.setText("C");
+                    } else if (item.getRecomndPhase().equals("2")) { // phase B was shown blank
+                        binding.newConnectionContentLayout.recomndPhase.setText("B");
                     } else if (item.getRecomndPhase().equals("1")) {
                         binding.newConnectionContentLayout.recomndPhase.setText("A");
                     } else {

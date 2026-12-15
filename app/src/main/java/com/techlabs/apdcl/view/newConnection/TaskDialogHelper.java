@@ -212,6 +212,8 @@ public class TaskDialogHelper {
                             if (!dialog.isShowing() || !selectedTask.equals(structurePicker.optionListView.getTag())) return;
                             if (response.code() == 200 && response.body() != null && response.body().getOutput() != null) {
                                 structures.addAll(response.body().getOutput());
+                            } else {
+                                structurePicker.optionListView.setTag(null); // reopening the tab retries (like labour/material)
                             }
                             structurePicker.emptyTv.setText("No structures found");
                             structurePicker.searchEdt.setText("");
@@ -220,6 +222,7 @@ public class TaskDialogHelper {
                         @Override
                         public void onFailure(@NonNull Call<StructureListModel> call, @NonNull Throwable t) {
                             if (!dialog.isShowing() || !selectedTask.equals(structurePicker.optionListView.getTag())) return;
+                            structurePicker.optionListView.setTag(null); // reopening the tab retries (like labour/material)
                             structurePicker.emptyTv.setText("No structures found");
                             Snackbar.make(taskBinding.getRoot(), context.getString(R.string.error_msg), Snackbar.LENGTH_LONG).show();
                         }

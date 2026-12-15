@@ -159,6 +159,14 @@ public class WorkMeasurementActivity extends AppCompatActivity implements SwipeR
                         workIds.add(work.getWorkId());
                     }
                 }
+                if (response.code() != 200) {
+                    // server error used to show "No work found"; show the error with Retry instead
+                    binding.shimmerViewContainer.stopShimmer();
+                    binding.shimmerViewContainer.setVisibility(View.GONE);
+                    binding.refreshLayout.setRefreshing(false);
+                    showError(response.message() + " - " + response.code());
+                    return;
+                }
                 if (works.isEmpty()) {
                     binding.shimmerViewContainer.stopShimmer();
                     binding.shimmerViewContainer.setVisibility(View.GONE);
@@ -294,7 +302,8 @@ public class WorkMeasurementActivity extends AppCompatActivity implements SwipeR
             activeSnackbar.dismiss();
         }
         activeSnackbar = Snackbar.make(binding.getRoot(), message, Snackbar.LENGTH_INDEFINITE);
-        activeSnackbar.setAction("Retry", v -> getWorkList());
+        // activeSnackbar.setAction("Retry", v -> getWorkList());
+        activeSnackbar.setAction("Retry", v -> { if (workId == null) getWorkIds(); else getWorkList(); });
         activeSnackbar.show();
     }
 

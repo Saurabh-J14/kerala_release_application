@@ -158,10 +158,12 @@ public class Profile extends AppCompatActivity {
                 if (response.code() == 200) {
                     Logout logout = response.body();
                     assert logout != null;
-                    if (logout.getMessage().equalsIgnoreCase("Logout successful")||logout.getMessage().equalsIgnoreCase("Already logged out")) {
+                    // if (logout.getMessage().equalsIgnoreCase("Logout successful")||logout.getMessage().equalsIgnoreCase("Already logged out")) {
+                    // assert is off on Android, so check body and message for null here
+                    if (logout != null && logout.getMessage() != null && (logout.getMessage().equalsIgnoreCase("Logout successful") || logout.getMessage().equalsIgnoreCase("Already logged out"))) {
                         clearPrefAndGoToLogin();
                     } else {
-                        showErrorToast(logout.getMessage() != null ? logout.getMessage() : getString(R.string.error_msg));
+                        showErrorToast(logout != null && logout.getMessage() != null ? logout.getMessage() : getString(R.string.error_msg));
                     }
                 } else if (response.code() == 401) {
                     clearPrefAndGoToLogin();

@@ -114,23 +114,6 @@ public class ShortCircuitCalculation extends Fragment {
             }
         });
 
-/*        binding.okBtn.setOnClickListener(v -> {
-            if (!binding.nbCablePhaseEdt.getText().toString().isEmpty()) {
-                SendShortCircuitArguments();
-            } else {
-                Snackbar snack = Snackbar.make(getActivity().findViewById(android.R.id.content), "The field can't be empty! please correct...", Snackbar.LENGTH_LONG);
-                snack.show();
-            }
-        });
-
-        binding.cancelBtn.setOnClickListener(v -> {
-            JsonObject jsonObject = new JsonObject();
-            List<String> list = new ArrayList<>();
-            jsonObject.addProperty("ShortCircuit", false);
-            if (shortCircuitArgument != null) {
-                shortCircuitArgument.onShortCircuitArgReceived(jsonObject, list);
-            }
-        });*/
 
     }
 
@@ -227,91 +210,6 @@ public class ShortCircuitCalculation extends Fragment {
         binding.nbCablePhaseEdt.setClickable(enabled);
     }
 
-    /*
-        private void getCalculationData(String string) {
-            Bundle bundle = this.getArguments();
-            if (string != null) {
-                assert bundle != null;
-                if (bundle.get("Network") != null) {
-                    JsonObject jsonObject = new JsonObject();
-                    JsonArray jsonArray = new Gson().toJsonTree(bundle.get("Network")).getAsJsonArray();
-                    jsonObject.add("NetworkList", jsonArray);
-                    jsonObject.addProperty("Subtype", string);
-                    jsonObject.addProperty("Type", "ID");
-                    jsonObject.addProperty("CYMDBNET", prefManager.getDBName());
-                    String AccessToken = prefManager.getAccessToken();
-                    ApiInterface apiInterface = RetrofitClient.getClient().create(ApiInterface.class);
-                    Call<ShortCircuitAnalysisModel> call = apiInterface.getShortCircuitCalData("Bearer " + AccessToken, jsonObject);
-                    call.enqueue(new Callback<ShortCircuitAnalysisModel>() {
-                        @SuppressLint("SetTextI18n")
-                        @Override
-                        public void onResponse(@NonNull Call<ShortCircuitAnalysisModel> call, @NonNull Response<ShortCircuitAnalysisModel> response) {
-                            if (response.code() == 200) {
-                                try {
-                                    ShortCircuitAnalysisModel model = response.body();
-                                    assert model != null;
-                                    if (!model.getOutput().getDeviceNumber().isEmpty()) {
-                                        if (bundle.getString("NodeId") != null) {
-                                            model.getOutput().getDeviceNumber().add(0, bundle.getString("NodeId"));
-                                            locationSection = model.getOutput().getDeviceNumber().toArray(new String[0]);
-                                            ArrayAdapter<String> adapters = new ArrayAdapter<>(getActivity(), R.layout.custom_spinner, locationSection);
-                                            binding.typeSpinner.setAdapter(adapters);
-                                        } else {
-                                            locationSection = model.getOutput().getDeviceNumber().toArray(new String[0]);
-                                            ArrayAdapter<String> adapters = new ArrayAdapter<>(getActivity(), R.layout.custom_spinner, locationSection);
-                                            binding.typeSpinner.setAdapter(adapters);
-                                        }
-                                        Config.scDeviceNumber = binding.typeSpinner.getSelectedItem().toString().trim();
-                                    }
-                                } catch (Exception e) {
-                                    e.printStackTrace();
-                                }
-                            } else {
-                                @SuppressLint("InflateParams")
-                                View layout = LayoutInflater.from(getActivity()).inflate(R.layout.toast_layout, null);
-                                TextView Ok = layout.findViewById(R.id.okBtn);
-                                @SuppressLint({"MissingInflatedId", "LocalSuppress"})
-                                TextView header = layout.findViewById(R.id.headerTv);
-                                @SuppressLint({"MissingInflatedId", "LocalSuppress"})
-                                TextView description = layout.findViewById(R.id.descripTv);
-                                header.setText(response.message() + " - " + response.code());
-                                description.setText(getString(R.string.error_msg));
-                                Ok.setOnClickListener(v -> {
-                                    getCalculationData(string);
-                                });
-                                Toast toast = new Toast(getActivity());
-                                toast.setGravity(Gravity.FILL_HORIZONTAL | Gravity.BOTTOM, 0, 0);
-                                toast.setDuration(Toast.LENGTH_LONG);
-                                toast.setView(layout);
-                                toast.show();
-                            }
-                        }
-
-                        @Override
-                        public void onFailure(@NonNull Call<ShortCircuitAnalysisModel> call, @NonNull Throwable t) {
-                            @SuppressLint("InflateParams")
-                            View layout = LayoutInflater.from(getActivity()).inflate(R.layout.toast_layout, null);
-                            TextView Ok = layout.findViewById(R.id.okBtn);
-                            @SuppressLint({"MissingInflatedId", "LocalSuppress"})
-                            TextView header = layout.findViewById(R.id.headerTv);
-                            @SuppressLint({"MissingInflatedId", "LocalSuppress"})
-                            TextView description = layout.findViewById(R.id.descripTv);
-                            header.setText(getActivity().getString(R.string.error));
-                            description.setText(getString(R.string.error_msg));
-                            Ok.setOnClickListener(v -> {
-                                getCalculationData(string);
-                            });
-                            Toast toast = new Toast(getActivity());
-                            toast.setGravity(Gravity.FILL_HORIZONTAL | Gravity.BOTTOM, 0, 0);
-                            toast.setDuration(Toast.LENGTH_LONG);
-                            toast.setView(layout);
-                            toast.show();
-                        }
-                    });
-                }
-            }
-        }
-    */
 
     private void getCalculationData(String string) {
         Bundle bundle = this.getArguments();
@@ -330,6 +228,7 @@ public class ShortCircuitCalculation extends Fragment {
                     @SuppressLint("SetTextI18n")
                     @Override
                     public void onResponse(@NonNull Call<ShortCircuitAnalysisModel> call, @NonNull Response<ShortCircuitAnalysisModel> response) {
+                        if (!isAdded()) return; // screen closed before the reply arrived
                         if (response.code() == 200) {
                             try {
                                 ShortCircuitAnalysisModel model = response.body();
@@ -374,6 +273,7 @@ public class ShortCircuitCalculation extends Fragment {
 
                     @Override
                     public void onFailure(@NonNull Call<ShortCircuitAnalysisModel> call, @NonNull Throwable t) {
+                        if (!isAdded()) return; // screen closed before the reply arrived
                         @SuppressLint("InflateParams")
                         View layout = LayoutInflater.from(getActivity()).inflate(R.layout.toast_layout, null);
                         TextView Ok = layout.findViewById(R.id.okBtn);
