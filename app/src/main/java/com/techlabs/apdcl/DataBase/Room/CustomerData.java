@@ -71,10 +71,6 @@ public class CustomerData {
         return customerType;
     }
 
-    public void setCustomerType(String customerType) {
-        this.customerType = customerType;
-    }
-
     public int getStatus() {
         return status;
     }
@@ -83,43 +79,20 @@ public class CustomerData {
         this.status = status;
     }
 
-    public JsonObject getPhaseObject() {
-        return phaseObject;
-    }
-
-    public void setPhaseObject(JsonObject phaseObject) {
-        this.phaseObject = phaseObject;
-    }
-
     public JsonObject getActualKWObject() {
         return actualKWObject;
-    }
-
-    public void setActualKWObject(JsonObject actualKWObject) {
-        this.actualKWObject = actualKWObject;
     }
 
     public JsonObject getActualPfObject() {
         return actualPfObject;
     }
 
-    public void setActualPfObject(JsonObject actualPfObject) {
-        this.actualPfObject = actualPfObject;
-    }
-
     public JsonObject getConnKVAObject() {
         return connKVAObject;
-    }
-
-    public void setConnKVAObject(JsonObject connKVAObject) {
-        this.connKVAObject = connKVAObject;
     }
 
     public JsonObject getCustNoObject() {
         return custNoObject;
     }
 
-    public void setCustNoObject(JsonObject custNoObject) {
-        this.custNoObject = custNoObject;
-    }
 }

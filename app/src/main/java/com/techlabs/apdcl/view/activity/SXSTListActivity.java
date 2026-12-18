@@ -2,7 +2,6 @@ package com.techlabs.apdcl.view.activity;
 
 import android.annotation.SuppressLint;
 import android.content.res.ColorStateList;
-import android.widget.CheckBox;
 import android.app.Dialog;
 import android.content.Intent;
 import android.database.Cursor;

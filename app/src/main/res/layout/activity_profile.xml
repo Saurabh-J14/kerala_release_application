@@ -111,6 +111,7 @@
 
             <!-- Contact -->
             <com.google.android.material.card.MaterialCardView
+                android:id="@+id/contactCard"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="12dp"
@@ -137,6 +138,7 @@
                         android:textStyle="bold" />
 
                     <LinearLayout
+                        android:id="@+id/emailRow"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:gravity="center_vertical"
@@ -189,12 +191,14 @@
                     </LinearLayout>
 
                     <View
+                        android:id="@+id/contactDivider"
                         android:layout_width="match_parent"
                         android:layout_height="1dp"
                         android:layout_marginStart="48dp"
                         android:background="#EEF1F6" />
 
                     <LinearLayout
+                        android:id="@+id/mobileRow"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:gravity="center_vertical"

@@ -20,6 +20,7 @@ public class PrefManager {
     private  final String UserName = "UserName";
     private  final String UserType = "userType";
     private  final String AccessToken = "accessToken";
+    private  final String RefreshToken = "refreshToken";
     private  final String editMode = "editMode";
     private final String PREF_DATABASE_NAME = "DatabaseName";
     private final String PREF_DATABASE = "DatabaseName";
@@ -99,10 +100,6 @@ public class PrefManager {
         this.editor.commit();
     }
 
-    public String getOriginalUserType() {
-        return this.pref.getString("OriginalUserType", "");
-    }
-
     public void setAccessToken(String b) {
         this.editor.putString(AccessToken, b);
         this.editor.commit();
@@ -110,6 +107,16 @@ public class PrefManager {
 
     public String getAccessToken() {
         return this.pref.getString(AccessToken, "");
+    }
+
+    // refresh token from exchange-code (12 h), used to get a new access token once the refresh API is available
+    public void setRefreshToken(String b) {
+        this.editor.putString(RefreshToken, b);
+        this.editor.commit();
+    }
+
+    public String getRefreshToken() {
+        return this.pref.getString(RefreshToken, "");
     }
 
     public void setKsebSsoAuthState(String b) {
@@ -139,11 +146,6 @@ public class PrefManager {
         return this.pref.getString(KsebSsoAccessToken, "");
     }
 
-    public void clearSharedPreferences(Context context){
-        editor.clear();
-        editor.apply();
-    }
-
 
     public void setEditMode(String b) {
         this.editor.putString(editMode, b);
@@ -161,15 +163,6 @@ public class PrefManager {
 
     public String getDBName() {
         return pref.getString(PREF_DATABASE_NAME, "");
-    }
-
-    public void setDB(String databaseName) {
-        editor.putString(PREF_DATABASE, databaseName);
-        editor.apply();
-    }
-
-    public String getDB() {
-        return pref.getString(PREF_DATABASE, "");
     }
 
 
@@ -208,10 +201,6 @@ public class PrefManager {
         this.editor.commit();
     }
 
-    public String getEmail() {
-        return this.pref.getString(Email, "");
-    }
-
     public void setEmail(String b) {
         this.editor.putString(Email, b);
         this.editor.commit();
@@ -228,17 +217,9 @@ public class PrefManager {
         this.editor.commit();
     }
 
-    public String getDate_Joined() {
-        return this.pref.getString(Date_Joined, "");
-    }
-
     public void setDate_Joined(String b) {
         this.editor.putString(Date_Joined, b);
         this.editor.commit();
-    }
-
-    public String getPlace_Of_Work() {
-        return this.pref.getString(Place_Of_Work, "");
     }
 
     public void setPlace_Of_Work(String b) {
@@ -254,10 +235,6 @@ public class PrefManager {
     public void setEmployeeSeat(String b) {
         this.editor.putString("EmployeeSeat", b);
         this.editor.commit();
-    }
-
-    public String getRegion() {
-        return this.pref.getString(Region, "");
     }
 
     public void setRegion(String b) {
@@ -283,18 +260,10 @@ public class PrefManager {
         this.editor.commit();
     }
 
-    public String getLastLogin() {
-        return this.pref.getString(lastLogin, "");
-    }
-
     public void setLastLogin(String b) {
         this.editor.putString(lastLogin, b);
         this.editor.commit();
 
-    }
-
-    public String getLastLogout() {
-        return this.pref.getString(lastLogout, "");
     }
 
     public void setLastLogout(String b) {
@@ -321,6 +290,7 @@ public class PrefManager {
         setUserType(null);
         setOriginalUserType(null);
         setAccessToken(null);
+        setRefreshToken(null);
         setUserName(null);
         setName(null);
         setDesignation(null);
@@ -377,10 +347,6 @@ public class PrefManager {
         this.editor.commit();
     }
 
-    public String getStructureTaskId() {
-        return this.pref.getString(structureTaskId, "");
-    }
-
     public void setStructureTaskId(String b) {
         this.editor.putString(structureTaskId, b);
         this.editor.commit();
@@ -392,15 +358,6 @@ public class PrefManager {
 
     public void setIsAugmentationSXST(boolean b) {
         this.editor.putBoolean(isAugmentationSXST, b);
-        this.editor.commit();
-    }
-
-    public int getScenarioCount(String applicationId) {
-        return this.pref.getInt("ScenarioCount_" + applicationId, 0);
-    }
-
-    public void setScenarioCount(String applicationId, int count) {
-        this.editor.putInt("ScenarioCount_" + applicationId, count);
         this.editor.commit();
     }
 

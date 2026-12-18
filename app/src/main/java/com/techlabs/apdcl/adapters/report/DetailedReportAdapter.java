@@ -235,27 +235,28 @@ public class DetailedReportAdapter extends RecyclerView.Adapter<DetailedReportAd
                 }
             }
 
+            // was item.getEqNo() only: the response has no EqNo, so the button did nothing; SectionId is used when EqNo is missing
             binding.viewEquipmentBtn.setOnClickListener(view -> {
                 if (deviceArgument != null) {
                     if (reportName.equals("Load Flow - Detailed") && item.getEqCode() != null && item.getEqNo() != null) {
                         if (item.getEqCode().contains("Two-Winding Transformer")) {
-                            deviceArgument.onXYCordinateSend(item.getEqNo(), "5");
+                            deviceArgument.onXYCordinateSend(item.getEqNo() != null ? item.getEqNo() : item.getSectionId(), "5");
                         } else if (item.getEqCode().contains("Spot Load")) {
-                            deviceArgument.onXYCordinateSend(item.getEqNo(), "20");
+                            deviceArgument.onXYCordinateSend(item.getEqNo() != null ? item.getEqNo() : item.getSectionId(), "20");
                         } else if (item.getEqCode().contains("Breaker")) {
-                            deviceArgument.onXYCordinateSend(item.getEqNo(), "8");
+                            deviceArgument.onXYCordinateSend(item.getEqNo() != null ? item.getEqNo() : item.getSectionId(), "8");
                         } else if (item.getEqCode().contains("Cable")) {
-                            deviceArgument.onXYCordinateSend(item.getEqNo(), "1");
+                            deviceArgument.onXYCordinateSend(item.getEqNo() != null ? item.getEqNo() : item.getSectionId(), "1");
                         } else if (item.getEqCode().contains("Switch")) {
-                            deviceArgument.onXYCordinateSend(item.getEqNo(), "13");
+                            deviceArgument.onXYCordinateSend(item.getEqNo() != null ? item.getEqNo() : item.getSectionId(), "13");
                         } else if (item.getEqCode().contains("Fuse")) {
-                            deviceArgument.onXYCordinateSend(item.getEqNo(), "14");
+                            deviceArgument.onXYCordinateSend(item.getEqNo() != null ? item.getEqNo() : item.getSectionId(), "14");
                         } else if (item.getEqCode().contains("Overhead Line")) {
-                            deviceArgument.onXYCordinateSend(item.getEqNo(), "2");
+                            deviceArgument.onXYCordinateSend(item.getEqNo() != null ? item.getEqNo() : item.getSectionId(), "2");
                         } else if (item.getEqCode().contains("ShuntCapacitor")) {
-                            deviceArgument.onXYCordinateSend(item.getEqNo(), "17");
+                            deviceArgument.onXYCordinateSend(item.getEqNo() != null ? item.getEqNo() : item.getSectionId(), "17");
                         } else {
-                            deviceArgument.onXYCordinateSend(item.getEqNo(), "23");
+                            deviceArgument.onXYCordinateSend(item.getEqNo() != null ? item.getEqNo() : item.getSectionId(), "23");
                         }
                     }
                 }

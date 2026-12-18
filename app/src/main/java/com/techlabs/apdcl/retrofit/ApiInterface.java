@@ -15,7 +15,6 @@ import com.techlabs.apdcl.models.Line.Cable;
 import com.techlabs.apdcl.models.Line.Overhead;
 import com.techlabs.apdcl.models.Line.Unbalanced;
 import com.techlabs.apdcl.models.LoadFlowEditModel;
-import com.techlabs.apdcl.models.LoginModel;
 import com.techlabs.apdcl.models.Logout;
 import com.techlabs.apdcl.models.OrumanetLoginModel;
 import com.techlabs.apdcl.models.PhaseStatus;
@@ -73,7 +72,6 @@ import com.techlabs.apdcl.models.sxst.TaskListModel;
 import com.techlabs.apdcl.models.sxst.LabourMasterModel;
 import com.techlabs.apdcl.models.sxst.LabourListModel;
 // import com.techlabs.apdcl.models.sxst.DmsRequestNumberModel;
-import com.techlabs.apdcl.models.sxst.MaterialModel;
 import com.techlabs.apdcl.models.sxst.TaskMasterModel;
 import com.techlabs.apdcl.models.sxst.StructureMasterModel;
 import com.techlabs.apdcl.models.trace.Tracing;
@@ -84,7 +82,6 @@ import okhttp3.ResponseBody;
 import retrofit2.Call;
 import retrofit2.http.Body;
 import retrofit2.http.GET;
-import retrofit2.http.Header;
 import retrofit2.http.Multipart;
 import retrofit2.http.POST;
 import retrofit2.http.Part;
@@ -94,14 +91,21 @@ import retrofit2.http.Url;
 
 public interface ApiInterface {
 
-    @POST("AdminPanel/user/login/")
-    Call<LoginModel> login(@Body JsonObject jsonObject);
+    @POST("AdminPanel/user/sso-landing/")
+    Call<ResponseBody> ssoLanding(@Body JsonObject jsonObject);
+
+    @GET("AdminPanel/user/exchange-code/")
+    Call<JsonObject> exchangeCode(@Query("code") String code);
+
+    // new x-na-token from the refresh token (body: refresh + access), used by RetrofitClient on 401 token_not_valid
+    @POST("AdminPanel/user/api/token/refresh/")
+    Call<JsonObject> refreshNaToken(@Body JsonObject jsonObject);
 
     @POST("AdminPanel/user/logout/")
     Call<Logout> logout(@Body JsonObject jsonObject);
 
     @GET("Project/")
-    Call<ProjectModel> project();
+    Call<ProjectModel> getProject();
 
     @POST("dashboard/")
     Call<DashBoardModel> getDashboardData(@Body JsonObject jsonObject);

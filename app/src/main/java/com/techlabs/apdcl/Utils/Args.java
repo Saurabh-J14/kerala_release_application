@@ -159,14 +159,6 @@ public class Args {
     public static MutableLiveData<String> networkId = new MutableLiveData<>();
     public static MutableLiveData<String> deviceNumberChanged = new MutableLiveData<>();
 
-    public static LiveData<String> getNetworkID() {
-        return networkId;
-    }
-
-    public static void setNetworkID(String value) {
-        networkId.setValue(value);
-    }
-
     public static LiveData<String> getIsPhaseValidate() {
         return isPhaseValidate;
     }
@@ -403,10 +395,6 @@ public class Args {
 
     public static LiveData<String> getNSCIsPhaseValidate() {
         return isNSCPhaseValidate;
-    }
-
-    public static void setNSCPhaseValidate(String value) {
-        isNSCPhaseValidate.setValue(value);
     }
 
     public static void setNSCSelectedType(String type) {nscSelectedType.setValue(type);}

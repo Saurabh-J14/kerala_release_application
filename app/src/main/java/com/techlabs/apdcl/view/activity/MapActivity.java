@@ -6683,7 +6683,9 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                 progressBarLayout.setVisibility(GONE);
                 int layerSize = cableObject.getJSONArray("features").length();
                 for (int i = 0; i < layerSize; i++) {
-                    if (cableObject.getJSONArray("features").getJSONObject(i).getJSONObject("properties").getString("DeviceNumber").equalsIgnoreCase(deviceNumber)) {
+                    // if (cableObject.getJSONArray("features").getJSONObject(i).getJSONObject("properties").getString("DeviceNumber").equalsIgnoreCase(deviceNumber)) {
+                    // reports send a SectionId when they have no device number, so match either one
+                    if (cableObject.getJSONArray("features").getJSONObject(i).getJSONObject("properties").getString("DeviceNumber").equalsIgnoreCase(deviceNumber) || cableObject.getJSONArray("features").getJSONObject(i).getJSONObject("properties").optString("SectionId").equalsIgnoreCase(deviceNumber)) {
                         int coordinateSize = cableObject.getJSONArray("features").getJSONObject(i).getJSONObject("geometry").getJSONArray("coordinates").length();
                         List<GeoPoint> geoPointList = new ArrayList<>();
 
@@ -6716,7 +6718,8 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                 progressBarLayout.setVisibility(GONE);
                 int layerSize = overheadObject.getJSONArray("features").length();
                 for (int i = 0; i < layerSize; i++) {
-                    if (overheadObject.getJSONArray("features").getJSONObject(i).getJSONObject("properties").getString("DeviceNumber").equalsIgnoreCase(deviceNumber)) {
+                    // if (overheadObject.getJSONArray("features").getJSONObject(i).getJSONObject("properties").getString("DeviceNumber").equalsIgnoreCase(deviceNumber)) {
+                    if (overheadObject.getJSONArray("features").getJSONObject(i).getJSONObject("properties").getString("DeviceNumber").equalsIgnoreCase(deviceNumber) || overheadObject.getJSONArray("features").getJSONObject(i).getJSONObject("properties").optString("SectionId").equalsIgnoreCase(deviceNumber)) {
                         int coordinateSize = overheadObject.getJSONArray("features").getJSONObject(i).getJSONObject("geometry").getJSONArray("coordinates").length();
                         List<GeoPoint> geoPointList = new ArrayList<>();
 
@@ -6744,12 +6747,47 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
 
                     }
                 }
+                if (OhSectionId.get(deviceNumber) == null && cableSectionId.get(deviceNumber) != null) {
+                    getDevices(deviceNumber, "1", userType);
+                }
             } catch (Exception e) {
                 e.getLocalizedMessage();
             }
         } else {
             binding.drawerLayout.closeDrawer(GravityCompat.START);
-            getDeviceLocation(deviceNumber, num, userType);
+            Marker sentMarker = null;
+            if (num.equals("5")) {
+                sentMarker = twoWindingTransformerSectionId.get(deviceNumber);
+            } else if (num.equals("8")) {
+                sentMarker = breakerSectionId.get(deviceNumber);
+            } else if (num.equals("10")) {
+                sentMarker = reclosureSectionId.get(deviceNumber);
+            } else if (num.equals("14")) {
+                sentMarker = fuseSectionId.get(deviceNumber);
+            } else if (num.equals("13")) {
+                sentMarker = switchSectionId.get(deviceNumber);
+            } else if (num.equals("61") || num.equals("17")) {
+                sentMarker = shuntCapacitorSectionId.get(deviceNumber);
+            } else if (num.equals("20")) {
+                sentMarker = spotloadSectionId.get(deviceNumber);
+            } else if (num.equals("45")) {
+                sentMarker = photoVolticSystemSectionId.get(deviceNumber);
+            } else if (num.equals("80")) {
+                sentMarker = batterySectionId.get(deviceNumber);
+            } else if (num.equals("41")) {
+                sentMarker = WindSectionId.get(deviceNumber);
+            } else if (num.equals("18")) {
+                sentMarker = reactorSectionId.get(deviceNumber);
+            }
+            String locateNumber = deviceNumber;
+            if (sentMarker != null && sentMarker.getRelatedObject() instanceof KmlPlacemark) {
+                String markerNumber = ((KmlPlacemark) sentMarker.getRelatedObject()).getExtendedData("DeviceNumber");
+                if (markerNumber != null && !markerNumber.isEmpty()) {
+                    locateNumber = markerNumber;
+                }
+            }
+//             getDeviceLocation(deviceNumber, num, userType);
+            getDeviceLocation(locateNumber, num, userType);
         }
     }
 
@@ -6840,6 +6878,8 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                                     Snackbar snack = Snackbar.make(findViewById(android.R.id.content), "Not Found LatLon!", Snackbar.LENGTH_LONG);
                                     snack.show();
                                 }
+                            } else {
+                                Snackbar.make(findViewById(android.R.id.content), "Device not found", Snackbar.LENGTH_LONG).show();
                             }
                         } catch (Exception e) {
                             Log.d("Exception", String.valueOf(e.getLocalizedMessage()));
@@ -12879,14 +12919,6 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
             notifyDataSetChanged();
         }
 
-        void refreshSections() {
-            expandedKeys.clear();
-            nestedExpandedKeys.clear();
-            buildSections(getFilteredContinents(currentSearchQuery));
-            applySearchExpansionState();
-            super.notifyDataSetChanged();
-        }
-
         private ArrayList<Continent> getFilteredContinents(String query) {
             ArrayList<Continent> filteredList = new ArrayList<>();
             if (query == null || query.isEmpty()) {
@@ -18150,9 +18182,6 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
             return "Undefined";
         }
 
-        public CreateSxstLayoutBinding getBinding() {
-            return binding;
-        }
     }
 
     private void CreateSXST(String applicationId, String feederID, String dtrId, String poleNo, double locationX, double locationY, double consumerDemand, String fileName, TextInputEditText fileNameEdt) {
