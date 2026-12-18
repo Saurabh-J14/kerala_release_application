@@ -1,6 +1,7 @@
 package com.techlabs.apdcl.retrofit;
 
 import android.content.Context;
+import android.util.Base64;
 import android.util.Log;
 import androidx.annotation.NonNull;
 
@@ -66,12 +67,26 @@ public class RetrofitClient {
                             boolean isLoginApi = requestUrl.contains("AdminPanel/user/login/");
                             boolean isOrumanetApi = requestUrl.contains("AdminPanel/user/orumanet-landing/");
                             boolean isSsoLoginApi = requestUrl.contains("AdminPanel/user/sso-landing/") || requestUrl.contains("AdminPanel/user/exchange-code/");
-                            // refresh call must not send the expired x-na-token
                             boolean isRefreshApi = requestUrl.contains("AdminPanel/user/api/token/refresh/");
 
                             // if (!isLoginApi && !isOrumanetApi && !isSsoLoginApi) {
                             if (!isLoginApi && !isOrumanetApi && !isSsoLoginApi && !isRefreshApi) {
                                 String accessToken = pref.getAccessToken();
+
+                                if (accessToken != null && !accessToken.trim().isEmpty()) {
+                                    try {
+                                        String payload = new String(Base64.decode(accessToken.split("\\.")[1], Base64.URL_SAFE | Base64.NO_PADDING | Base64.NO_WRAP), "UTF-8");
+                                        long exp = new JSONObject(payload).optLong("exp", 0);
+                                        if (exp > 0 && exp - System.currentTimeMillis() / 1000 < 30) {
+                                            String newNaToken = refreshNaToken(pref, accessToken);
+                                            if (newNaToken != null) {
+                                                accessToken = newNaToken;
+                                            }
+                                        }
+                                    } catch (Exception e) {
+                                        Log.d("NaToken", "could not read token expiry: " + e.getMessage());
+                                    }
+                                }
                                 if (accessToken != null && !accessToken.trim().isEmpty()) {
                                     builder.header("x-na-token", accessToken);
                                 }
