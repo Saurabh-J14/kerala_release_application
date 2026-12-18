@@ -254,17 +254,6 @@ public class TreeActivity extends AppCompatActivity {
         }
     }
 
-    private void addNodeToFilteredTree(TreeNode filteredRoot, TreeNode nodeToAdd) {
-        TreeNode currentParent = filteredRoot;
-        TreeNode currentNode = nodeToAdd;
-        while (currentNode != null && currentNode != root) {
-            TreeNode newNode = new TreeNode(currentNode.getValue(), currentNode.getLevel());
-            currentParent.addChild(newNode);
-            currentParent = newNode;
-            currentNode = currentNode.getParent();
-        }
-    }
-
     private void collapseAllNodes(TreeNode node) {
         for (TreeNode child : node.getChildren()) {
             collapseAllNodes(child);

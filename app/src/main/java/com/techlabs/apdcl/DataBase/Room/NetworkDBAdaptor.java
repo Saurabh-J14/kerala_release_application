@@ -1,13 +1,11 @@
 package com.techlabs.apdcl.DataBase.Room;
 
-import android.content.ContentValues;
 import android.content.Context;
 import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
 import android.database.sqlite.SQLiteOpenHelper;
 import android.util.Log;
 
-import com.techlabs.apdcl.models.NetworkListResponse;
 
 import java.util.ArrayList;
 
@@ -39,27 +37,6 @@ public class NetworkDBAdaptor {
             mDBAdepter = new NetworkDBAdaptor(context);
         }
         return mDBAdepter;
-    }
-
-    public long insertNetwork(NetworkListResponse list) {
-
-        long rowID = 0;
-
-        ContentValues values = new ContentValues();
-        //  values.put(SubstationName,list.getSubstationName());
-        values.put(NetworkId, list.getNetworkId());
-        values.put(Group1, list.getGroup1());
-        values.put(Group2, list.getGroup2());
-        values.put(Group3, list.getGroup3());
-
-        rowID = mDatabase.insert(TABLE_NAME, null, values);
-        Log.d("TAG", "ROW ID:" + rowID);
-        return rowID;
-    }
-
-    public int deletedataforNetwork() {
-        int count = mDatabase.delete(TABLE_NAME, "1", null);
-        return count;
     }
 
     public ArrayList<String> getdistinctgroup3() {

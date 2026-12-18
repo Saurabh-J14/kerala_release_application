@@ -120,7 +120,8 @@ public class OverLoadTransformerAdapter extends RecyclerView.Adapter<OverLoadTra
             binding.viewEquipmentBtn.setOnClickListener(view -> {
                 if (deviceArgument != null) {
                     if (reportName.equals("Load Flow - Overloaded transformers")) {
-                        deviceArgument.onXYCordinateSend(item.getEqNo(), "41");
+                        // deviceArgument.onXYCordinateSend(item.getEqNo(), "41"); // 41 is Wind on the map, so the transformer was never found
+                        deviceArgument.onXYCordinateSend(item.getEqNo(), "5");
                     }
                 }
             });

@@ -153,9 +153,11 @@
                 android:resource="@xml/file_paths" />
         </provider>
 
+        <!-- removed: preloaded the 4 Google fonts, but no screen used them (only extra downloads at start)
         <meta-data
             android:name="preloaded_fonts"
             android:resource="@array/preloaded_fonts" />
+        -->
 
         <meta-data
             android:name="firebase_performance_logcat_enabled"

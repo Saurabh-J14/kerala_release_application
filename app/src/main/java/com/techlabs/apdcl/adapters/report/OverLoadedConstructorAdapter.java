@@ -129,7 +129,8 @@ public class OverLoadedConstructorAdapter extends RecyclerView.Adapter<OverLoade
             binding.viewEquipmentBtn.setOnClickListener(view -> {
                 if (deviceArgument != null) {
                     if (reportName.equals("Load Flow - Overloaded conductors")) {
-                        deviceArgument.onXYCordinateSend(item.getOlcBegOvlCond(), "41");
+                        // deviceArgument.onXYCordinateSend(item.getOlcBegOvlCond(), "41"); // 41 is Wind on the map; 2 = overhead line, the map falls back to cables if not found
+                        deviceArgument.onXYCordinateSend(item.getOlcBegOvlCond(), "2");
                     }
                 }
             });

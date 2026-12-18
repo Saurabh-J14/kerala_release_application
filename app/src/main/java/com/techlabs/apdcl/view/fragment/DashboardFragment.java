@@ -134,7 +134,7 @@ public class DashboardFragment extends Fragment {
         binding.shimmerView.startShimmer();
         Retrofit retrofit = RetrofitClient.getClient(requireActivity());
         ApiInterface apiInterface = retrofit.create(ApiInterface.class);
-        Call<ProjectModel> call = apiInterface.project();
+        Call<ProjectModel> call = apiInterface.getProject();
         call.enqueue(new Callback<ProjectModel>() {
             @Override
             public void onResponse(@NonNull Call<ProjectModel> call, @NonNull Response<ProjectModel> response) {

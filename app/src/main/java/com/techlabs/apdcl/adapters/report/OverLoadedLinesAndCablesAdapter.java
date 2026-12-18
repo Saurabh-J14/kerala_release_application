@@ -127,7 +127,8 @@ public class OverLoadedLinesAndCablesAdapter extends RecyclerView.Adapter<OverLo
             binding.viewEquipmentBtn.setOnClickListener(view -> {
                 if (deviceArgument != null) {
                     if (reportName.equals("Load Flow - Overloaded lines and cables")) {
-                        deviceArgument.onXYCordinateSend(item.getEqNo(), "41");
+                        // deviceArgument.onXYCordinateSend(item.getEqNo(), "41"); // 41 is Wind on the map; 2 = overhead line, the map falls back to cables if not found
+                        deviceArgument.onXYCordinateSend(item.getEqNo(), "2");
                     }
                 }
             });

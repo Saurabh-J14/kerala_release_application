@@ -4389,6 +4389,9 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
     public void onXYCordinateSend(String deviceNo, String deviceType) {
         if (deviceNo != null && deviceType != null) {
             onDataReceived(deviceNo, deviceType);
+        } else {
+            // the button did nothing before when the row had no equipment number
+            Snackbar.make(binding.getRoot(), "Equipment number not available", Snackbar.LENGTH_SHORT).show();
         }
     }
 

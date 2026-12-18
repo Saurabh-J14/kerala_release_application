@@ -174,9 +174,6 @@
     <string name="nominal_rating">Nominal Rating</string>
     <string name="ampacity">Ampacity</string>
     <string name="ampear_capacity">Ampear Capacity</string>
-    <string name="shortcircuit">ShortCircuit...</string>
-    <string name="loadflow">LoadFlow...</string>
-    <string name="load_allocations">Load Allocation...</string>
     <string name="calculation">Calculation</string>
     <string name="calculation_mode">Calculation Mode</string>
     <string name="fault_location">Fault Location</string>
@@ -224,12 +221,7 @@
     <string name="lg_min">LG min</string>
     <string name="two_winding_transformer">Two-Winding Transformer</string>
     <string name="equipment_id">Equipment Id :-</string>
-    <string name="v_base">V base :</string>
-    <string name="kvll">KvLL :</string>
-    <string name="kvln">KvLN :</string>
-    <string name="i_a">i(A) :</string>
     <string name="kw">KW :</string>
-    <string name="kvar">KvAr :</string>
     <string name="application_id">Application ID</string>
     <string name="openstreet_map">OpenStreet Map</string>
     <string name="no_map">No Map</string>
@@ -360,7 +352,6 @@
     <string name="feasibility_analysis">Feasibility</string>
     <string name="load_flow_result">Load Flow Result</string>
 
-    <string name="contact_info">Contact Info</string>
 
     <string-array name="status">
         <item>Connected</item>
