@@ -67,7 +67,7 @@ public class RetrofitClient {
                             boolean isLoginApi = requestUrl.contains("AdminPanel/user/login/");
                             boolean isOrumanetApi = requestUrl.contains("AdminPanel/user/orumanet-landing/");
                             boolean isSsoLoginApi = requestUrl.contains("AdminPanel/user/sso-landing/") || requestUrl.contains("AdminPanel/user/exchange-code/");
-                            boolean isRefreshApi = requestUrl.contains("AdminPanel/user/api/token/refresh/");
+                            boolean isRefreshApi = requestUrl.contains("AdminPanel/user/token/refresh/");
 
                             // if (!isLoginApi && !isOrumanetApi && !isSsoLoginApi) {
                             if (!isLoginApi && !isOrumanetApi && !isSsoLoginApi && !isRefreshApi) {
@@ -106,7 +106,7 @@ public class RetrofitClient {
 
                     httpClient.authenticator((route, response) -> {
                         if (response.priorResponse() == null
-                                && !response.request().url().encodedPath().contains("AdminPanel/user/api/token/refresh/")
+                                && !response.request().url().encodedPath().contains("AdminPanel/user/token/refresh/")
                                 && response.peekBody(4096).string().contains("token_not_valid")) {
                             String newNaToken = refreshNaToken(pref, response.request().header("x-na-token"));
                             if (newNaToken == null) {

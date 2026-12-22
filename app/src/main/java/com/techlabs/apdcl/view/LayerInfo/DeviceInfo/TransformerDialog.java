@@ -743,7 +743,9 @@ public class TransformerDialog extends Dialog {
                                 dtIdList = tempList;
                             }
                         } else {
-                            dtIdList = new String[0];
+                            // dtIdList = new String[0];
+                            // empty result (e.g. the 0.433 kV call finishing last): keep the transformer's own Id instead of clearing it
+                            dtIdList = (currentLineId != null && !currentLineId.equals("Undefined")) ? new String[]{currentLineId} : new String[0];
                         }
                         ArrayAdapter<String> idAdapter = new ArrayAdapter<>(mainContext, R.layout.custom_spinner, dtIdList);
                         idAdapter.setDropDownViewResource(R.layout.custom_spinner);

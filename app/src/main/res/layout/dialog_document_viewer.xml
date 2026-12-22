@@ -94,6 +94,21 @@
                     android:textStyle="bold"
                     android:visibility="gone" />
 
+                <ImageView
+                    android:id="@+id/downloadViewerIcon"
+                    android:layout_width="36dp"
+                    android:layout_height="36dp"
+                    android:layout_gravity="top|end"
+                    android:layout_marginTop="14dp"
+                    android:layout_marginEnd="12dp"
+                    android:background="@drawable/bg_map_tool"
+                    android:contentDescription="Download"
+                    android:elevation="3dp"
+                    android:padding="8dp"
+                    android:src="@drawable/download"
+                    android:visibility="gone"
+                    app:tint="@color/blue" />
+
                 <ProgressBar
                     android:id="@+id/viewerProgressBar"
                     android:layout_width="60dp"

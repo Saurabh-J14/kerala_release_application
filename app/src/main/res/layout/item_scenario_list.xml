@@ -139,7 +139,9 @@
                 </LinearLayout>
             </LinearLayout>
 
+            <!-- id added so the label can be hidden when no task name is set -->
             <TextView
+                android:id="@+id/taskUpdatedNameLabel"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="10dp"

@@ -236,7 +236,9 @@ public class SectionFragment extends Fragment {
         boolean isCancel = false;
         View focusView = null;
 
-        if (TextUtils.isEmpty(binding.deviceNumbersEdt.getText().toString().trim())) {
+        // if (TextUtils.isEmpty(binding.deviceNumbersEdt.getText().toString().trim())) {
+        // only the prefix (CA_, OH_, UO_, SEC_) is not a number yet
+        if (TextUtils.isEmpty(binding.deviceNumbersEdt.getText().toString().trim()) || binding.deviceNumbersEdt.getText().toString().trim().endsWith("_")) {
             binding.deviceNumbersEdt.setError(Html.fromHtml("<font color='red'>Please Enter Device Number</font>"));
             focusView = binding.deviceNumbersEdt;
             isCancel = true;

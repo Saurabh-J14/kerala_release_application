@@ -89,10 +89,10 @@ public class SXSTListActivity extends AppCompatActivity implements SwipeRefreshL
     private Call<SXSTListModel> sxstCall;
     private SamagraListAdapter samagraListAdapter;
     private Call<SamagraListModel> samagraListCall;
-    private OrumanetListAdapter ourmanetListAdapter;
-    private Call<OrumanetNetworkListModel> ourmanetListCall;
+    private OrumanetListAdapter orumanetListAdapter;
+    private Call<OrumanetNetworkListModel> orumanetListCall;
     private boolean showSamagraList;
-    private boolean showOurmanetList;
+    private boolean showOrumanetList;
     private Snackbar activeSnackbar;
     private Uri selectedFileUri;
     private AlertDialog uploadDialog;
@@ -131,20 +131,24 @@ public class SXSTListActivity extends AppCompatActivity implements SwipeRefreshL
         intent = getIntent();
 
         prefManager = new PrefManager(getApplicationContext());
-        // logged-in employee code from the SSO claims, read once
         try {
             empCode = new JSONObject(prefManager.getKsebAccessTokenClaims()).optString("preferred_username", "");
         } catch (Exception ignored) {
         }
         showSamagraList = getIntent().getBooleanExtra("ShowScenarioList", false);
-        showOurmanetList = false;
+        showOrumanetList = false;
 
         setSupportActionBar(binding.toolbar);
         binding.toolbar.setNavigationIcon(null);
-        binding.toolbar.setTitle(showSamagraList ? (showOurmanetList ? "Orumanet List " : "Samagra List ") : "SXST Load");
+        binding.toolbar.setTitle(showSamagraList ? (showOrumanetList ? "Orumanet List " : "Samagra List ") : "SXST Load");
         if (showSamagraList) {
             binding.emptyView.setText("No saved scenarios found");
         }
+        // Work ID box (layout shared with Work Measurement) is never filled here: show the launched application id, read-only, without the dropdown arrow
+        String launchedApplicationId = intent.getStringExtra("application_id");
+        binding.workIdSpinner.setText(launchedApplicationId != null ? launchedApplicationId : "", false);
+        binding.workIdSpinner.setBackgroundResource(R.drawable.bg_analysis_field);
+        binding.workIdSpinner.setVisibility(launchedApplicationId != null && !launchedApplicationId.isEmpty() ? View.VISIBLE : View.GONE);
         if (showSamagraList) {
             binding.uploadedDocsBtn.setVisibility(View.VISIBLE);
             binding.uploadedDocsBtn.setOnClickListener(v -> showUploadedDocuments());
@@ -154,8 +158,8 @@ public class SXSTListActivity extends AppCompatActivity implements SwipeRefreshL
             binding.scenarioTabLayout.addOnTabSelectedListener(new TabLayout.OnTabSelectedListener() {
                 @Override
                 public void onTabSelected(TabLayout.Tab tab) {
-                    showOurmanetList = tab.getPosition() == 1;
-                    binding.toolbar.setTitle(showOurmanetList ? "Orumanet List " : "Samagra List ");
+                    showOrumanetList = tab.getPosition() == 1;
+                    binding.toolbar.setTitle(showOrumanetList ? "Orumanet List " : "Samagra List ");
                     fetchList();
                 }
 
@@ -183,19 +187,23 @@ public class SXSTListActivity extends AppCompatActivity implements SwipeRefreshL
 
             @Override
             public boolean onQueryTextChange(String newText) {
+                if (binding == null) return true;
                 if (showSamagraList) {
-                    if (showOurmanetList) {
-                        if (ourmanetListAdapter != null) {
-                            ourmanetListAdapter.filter(newText);
-                            updateEmptyState(ourmanetListAdapter.getItemCount() == 0);
+                    if (showOrumanetList) {
+                        if (orumanetListAdapter != null) {
+                            orumanetListAdapter.filter(newText);
+                            binding.recyclerView.setVisibility(orumanetListAdapter.getItemCount() == 0 ? View.GONE : View.VISIBLE);
+                            binding.emptyView.setVisibility(orumanetListAdapter.getItemCount() == 0 ? View.VISIBLE : View.GONE);
                         }
                     } else if (samagraListAdapter != null) {
                         samagraListAdapter.filter(newText);
-                        updateEmptyState(samagraListAdapter.getItemCount() == 0);
+                        binding.recyclerView.setVisibility(samagraListAdapter.getItemCount() == 0 ? View.GONE : View.VISIBLE);
+                        binding.emptyView.setVisibility(samagraListAdapter.getItemCount() == 0 ? View.VISIBLE : View.GONE);
                     }
                 } else if (adapter != null) {
                     adapter.filter(newText);
-                    updateEmptyState(adapter.getItemCount() == 0);
+                    binding.recyclerView.setVisibility(adapter.getItemCount() == 0 ? View.GONE : View.VISIBLE);
+                    binding.emptyView.setVisibility(adapter.getItemCount() == 0 ? View.VISIBLE : View.GONE);
                 }
                 return true;
             }
@@ -243,10 +251,10 @@ public class SXSTListActivity extends AppCompatActivity implements SwipeRefreshL
     private void fetchList() {
         if (binding == null) return;
         if (samagraListCall != null) samagraListCall.cancel();
-        if (ourmanetListCall != null) ourmanetListCall.cancel();
+        if (orumanetListCall != null) orumanetListCall.cancel();
         if (showSamagraList) {
-            if (showOurmanetList) {
-                getOurmanetList();
+            if (showOrumanetList) {
+                getOrumanetList();
             } else {
                 getSamagraList();
             }
@@ -284,9 +292,11 @@ public class SXSTListActivity extends AppCompatActivity implements SwipeRefreshL
                         binding.recyclerView.setHasFixedSize(true);
                         binding.recyclerView.setAdapter(adapter);
                         binding.recyclerView.setVisibility(View.VISIBLE);
-                        updateEmptyState(false);
+                        binding.recyclerView.setVisibility(View.VISIBLE);
+                        binding.emptyView.setVisibility(View.GONE);
                     } else {
-                        updateEmptyState(true);
+                        binding.recyclerView.setVisibility(View.GONE);
+                        binding.emptyView.setVisibility(View.VISIBLE);
                     }
                 } else if (response.code() == 401) {
                     prefManager.setIsUserLogin(false);
@@ -346,13 +356,15 @@ public class SXSTListActivity extends AppCompatActivity implements SwipeRefreshL
                         binding.recyclerView.setHasFixedSize(true);
                         binding.recyclerView.setAdapter(samagraListAdapter);
                         binding.recyclerView.setVisibility(View.VISIBLE);
-                        updateEmptyState(false);
+                        binding.recyclerView.setVisibility(View.VISIBLE);
+                        binding.emptyView.setVisibility(View.GONE);
                         int highlightPosition = samagraListAdapter.getPositionForFilename(highlightFilename);
                         if (highlightPosition != -1) {
                             binding.recyclerView.scrollToPosition(highlightPosition);
                         }
                     } else {
-                        updateEmptyState(true);
+                        binding.recyclerView.setVisibility(View.GONE);
+                        binding.emptyView.setVisibility(View.VISIBLE);
                     }
                 } else if (response.code() == 401) {
                     prefManager.setIsUserLogin(false);
@@ -376,9 +388,9 @@ public class SXSTListActivity extends AppCompatActivity implements SwipeRefreshL
         });
     }
 
-    private void getOurmanetList() {
-        if (ourmanetListCall != null && !ourmanetListCall.isCanceled()) {
-            ourmanetListCall.cancel();
+    private void getOrumanetList() {
+        if (orumanetListCall != null && !orumanetListCall.isCanceled()) {
+            orumanetListCall.cancel();
         }
 
         binding.recyclerView.setVisibility(View.GONE);
@@ -390,8 +402,8 @@ public class SXSTListActivity extends AppCompatActivity implements SwipeRefreshL
         jsonObject.addProperty("application_id", intent.getStringExtra("application_id"));
         jsonObject.addProperty("orumanet", true);
         ApiInterface apiInterface = RetrofitClient.getClient(this).create(ApiInterface.class);
-        ourmanetListCall = apiInterface.getScenarioList(jsonObject);
-        ourmanetListCall.enqueue(new Callback<OrumanetNetworkListModel>() {
+        orumanetListCall = apiInterface.getScenarioList(jsonObject);
+        orumanetListCall.enqueue(new Callback<OrumanetNetworkListModel>() {
             @Override
             public void onResponse(@NonNull Call<OrumanetNetworkListModel> call, @NonNull Response<OrumanetNetworkListModel> response) {
                 if (isFinishing() || binding == null) {
@@ -407,14 +419,19 @@ public class SXSTListActivity extends AppCompatActivity implements SwipeRefreshL
                     boolean hasOrumanet = data != null && data.getOrumanet() != null && !data.getOrumanet().isEmpty();
                     boolean hasScenario = data != null && data.getScenario() != null && !data.getScenario().isEmpty();
                     if (hasOrumanet || hasScenario) {
-                        ourmanetListAdapter = new OrumanetListAdapter(SXSTListActivity.this, data, intent.getStringExtra("Mode"), intent.getStringExtra("location_x"), intent.getStringExtra("location_y"));
+                        orumanetListAdapter = new OrumanetListAdapter(SXSTListActivity.this, data, intent.getStringExtra("Mode"), intent.getStringExtra("location_x"), intent.getStringExtra("location_y"));
                         binding.recyclerView.setLayoutManager(new LinearLayoutManager(SXSTListActivity.this));
                         binding.recyclerView.setHasFixedSize(true);
-                        binding.recyclerView.setAdapter(ourmanetListAdapter);
-                        binding.recyclerView.setVisibility(View.VISIBLE);
-                        updateEmptyState(false);
+                        binding.recyclerView.setAdapter(orumanetListAdapter);
+                        // binding.recyclerView.setVisibility(View.VISIBLE);
+                        // binding.recyclerView.setVisibility(View.VISIBLE);
+                        // binding.emptyView.setVisibility(View.GONE);
+                        // the adapter only draws scenarios: an Orumanet record with 0 scenarios must show the empty message, not a blank list
+                        binding.recyclerView.setVisibility(orumanetListAdapter.getItemCount() == 0 ? View.GONE : View.VISIBLE);
+                        binding.emptyView.setVisibility(orumanetListAdapter.getItemCount() == 0 ? View.VISIBLE : View.GONE);
                     } else {
-                        updateEmptyState(true);
+                        binding.recyclerView.setVisibility(View.GONE);
+                        binding.emptyView.setVisibility(View.VISIBLE);
                     }
                 } else if (response.code() == 401) {
                     prefManager.setIsUserLogin(false);
@@ -436,14 +453,6 @@ public class SXSTListActivity extends AppCompatActivity implements SwipeRefreshL
                 showError(getString(R.string.error_msg));
             }
         });
-    }
-
-    private void updateEmptyState(boolean showEmpty) {
-        if (binding == null) {
-            return;
-        }
-        binding.recyclerView.setVisibility(showEmpty ? View.GONE : View.VISIBLE);
-        binding.emptyView.setVisibility(showEmpty ? View.VISIBLE : View.GONE);
     }
 
     private void showError(String message) {
@@ -496,8 +505,12 @@ public class SXSTListActivity extends AppCompatActivity implements SwipeRefreshL
                 addDocumentRows(docsBinding, body.getSld(), "SLD", R.drawable.pdf);
                 docsBinding.docsStatusTv.setText("No SLD uploaded yet");
                 docsBinding.docsStatusTv.setVisibility(docsBinding.docsContainer.getChildCount() == 0 ? View.VISIBLE : View.GONE);
-                docsBinding.deleteDocsBtn.setVisibility(docsBinding.docsContainer.getChildCount() == 0 ? View.GONE : View.VISIBLE);
-                if (docsBinding.docsContainer.getChildCount() > 0) loadDocsRequestNumber(applicationId, docsDialog, docsBinding);
+                // docsBinding.deleteDocsBtn.setVisibility(docsBinding.docsContainer.getChildCount() == 0 ? View.GONE : View.VISIBLE);
+                // if (docsBinding.docsContainer.getChildCount() > 0) loadDocsRequestNumber(applicationId, docsDialog, docsBinding);
+                // View mode is read-only: documents can be opened, but no delete button or delete checkboxes
+                boolean isViewMode = "View".equalsIgnoreCase(intent.getStringExtra("Mode"));
+                docsBinding.deleteDocsBtn.setVisibility(isViewMode || docsBinding.docsContainer.getChildCount() == 0 ? View.GONE : View.VISIBLE);
+                if (!isViewMode && docsBinding.docsContainer.getChildCount() > 0) loadDocsRequestNumber(applicationId, docsDialog, docsBinding);
             }
 
             @Override
@@ -522,11 +535,7 @@ public class SXSTListActivity extends AppCompatActivity implements SwipeRefreshL
             public void onResponse(@NonNull Call<JsonObject> call, @NonNull Response<JsonObject> response) {
                 if (!docsDialog.isShowing()) return;
                 JsonObject body = response.body();
-                // DmsRequestNumberModel body = response.body();
-                // String requestNumber = body != null && body.getRequestNumber() != null ? body.getRequestNumber() : "";
-                // List<String> documentIds = body != null && body.getDocumentId() != null ? body.getDocumentId().getDocumentIds() : new ArrayList<>();
                 String requestNumber = body != null && body.has("request_number") && !body.get("request_number").isJsonNull() ? body.get("request_number").getAsString() : "";
-                // document_id: { documents: [{ document_id, filename }], total }
                 JsonArray dmsDocuments = body != null && body.has("document_id") && body.get("document_id").isJsonObject()
                         && body.getAsJsonObject("document_id").has("documents") && body.getAsJsonObject("document_id").get("documents").isJsonArray()
                         ? body.getAsJsonObject("document_id").getAsJsonArray("documents") : new JsonArray();
@@ -892,8 +901,8 @@ public class SXSTListActivity extends AppCompatActivity implements SwipeRefreshL
             samagraListCall.cancel();
         }
 
-        if (ourmanetListCall != null && !ourmanetListCall.isCanceled()) {
-            ourmanetListCall.cancel();
+        if (orumanetListCall != null && !orumanetListCall.isCanceled()) {
+            orumanetListCall.cancel();
         }
 
         if (activeSnackbar != null && activeSnackbar.isShown()) {
@@ -917,7 +926,7 @@ public class SXSTListActivity extends AppCompatActivity implements SwipeRefreshL
 
         adapter = null;
         samagraListAdapter = null;
-        ourmanetListAdapter = null;
+        orumanetListAdapter = null;
     }
 
     private void showUploadDialog() {

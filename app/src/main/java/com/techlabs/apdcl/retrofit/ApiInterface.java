@@ -97,8 +97,7 @@ public interface ApiInterface {
     @GET("AdminPanel/user/exchange-code/")
     Call<JsonObject> exchangeCode(@Query("code") String code);
 
-    // new x-na-token from the refresh token (body: refresh + access), used by RetrofitClient on 401 token_not_valid
-    @POST("AdminPanel/user/api/token/refresh/")
+    @POST("AdminPanel/user/token/refresh/")
     Call<JsonObject> refreshNaToken(@Body JsonObject jsonObject);
 
     @POST("AdminPanel/user/logout/")

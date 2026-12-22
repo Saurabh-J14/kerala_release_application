@@ -1350,7 +1350,6 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
             showButtonTooltip(v, "LoadFlow Report");
             if (TextUtils.isEmpty(loadFlowEditTaskId)) return;
             Intent reportIntent = new Intent(this, Reports.class);
-            // Same networks as LoadFlowEdt: SXST and NSC_SXST (Samagra) use NetworkList, the intent has no NetworkId there
             boolean sxstNetwork = prefManager.getEditMode().equalsIgnoreCase("SXST") || prefManager.getEditMode().equalsIgnoreCase("NSC_SXST");
             ArrayList<String> networkList = sxstNetwork ? new ArrayList<>(ResponseDataUtils.NetworkList) : intent.getStringArrayListExtra("NetworkId");
             if (networkList == null) networkList = new ArrayList<>();
@@ -1382,7 +1381,9 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                 }
                 binding.feasibilityBtn.setColorFilter(getColor(R.color.blue));
             } else {
-                ArrayList<String> networkIDs = intent.getStringArrayListExtra("NetworkId");
+                // ArrayList<String> networkIDs = intent.getStringArrayListExtra("NetworkId");
+                boolean SXSTNetwork = prefManager.getEditMode().equalsIgnoreCase("SXST") || prefManager.getEditMode().equalsIgnoreCase("NSC_SXST");
+                ArrayList<String> networkIDs = SXSTNetwork ? new ArrayList<>(ResponseDataUtils.NetworkList) : intent.getStringArrayListExtra("NetworkId");
                 if (networkIDs != null && !networkIDs.isEmpty()) {
                     isFeasibilityDialogRequested = true;
                     binding.feasibilityBtn.setColorFilter(getColor(R.color.green));
@@ -1581,7 +1582,9 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                 if (!TextUtils.isEmpty(locationX) && !TextUtils.isEmpty(locationY)) {
                     GeoPoint createLocation = new GeoPoint(Double.parseDouble(locationX), Double.parseDouble(locationY));
                     binding.map.post(() -> {
-                        binding.map.getController().setZoom(19.5);
+                        // binding.map.getController().setZoom(19.5);
+                        // Create mode opens at 17 so the pole, its transformer and nearby lines show (19.5 was too close)
+                        binding.map.getController().setZoom(17.0);
                         binding.map.getController().setCenter(createLocation);
                         binding.map.getController().animateTo(createLocation);
                         binding.map.invalidate();
@@ -1691,16 +1694,29 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override
             public void handleOnBackPressed() {
+                // dragged nodes not yet committed with Node Update were lost silently on back
+                if (!pendingNodeUpdates.isEmpty()) {
+                    ConfirmDialog.show(MapActivity.this, "Unsaved Changes", "You have unsaved node changes. Do you want to leave without saving?", () -> {
+                        pendingNodeUpdates.clear();
+                        handleOnBackPressed();
+                    });
+                    return;
+                }
                 if (networkIdList != null) {
                     networkIdList.clear();
                 }
                 Config.isLoadFlow = false;
                 Config.isShortCircuit = false;
 
-                if (prefManager.getIsAugmentationSXST()) {
+                // if (prefManager.getIsAugmentationSXST()) {
+                // the flag survives an app close: only a Samagra scenario map may open the list, not the View module or Work Measurement
+                if (prefManager.getIsAugmentationSXST() && TextUtils.isEmpty(workMeasurementWorkId)
+                        && ("LoadEdit".equalsIgnoreCase(Mode) || "Create".equalsIgnoreCase(Mode))) {
                     Intent scenarioListIntent = new Intent(MapActivity.this, SXSTListActivity.class);
                     scenarioListIntent.putExtra("ShowScenarioList", true);
-                    scenarioListIntent.putExtra("Mode", Mode);
+                    // scenarioListIntent.putExtra("Mode", Mode);
+                    // Mode is "LoadEdit" here, which the lists show as view-only
+                    scenarioListIntent.putExtra("Mode", "Edit");
                     scenarioListIntent.putExtra("application_id", applicationId);
                     scenarioListIntent.putExtra("location_x", locationX);
                     scenarioListIntent.putExtra("location_y", locationY);
@@ -1999,6 +2015,16 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                             DelDeviceNumber = null;
                             DelDeviceType = null;
                             if (deleteFeature.getOutput().getMsg().equalsIgnoreCase("Section and connected devices deleted successfully")) {
+                                // lines drawn in this session sit in their own folder inside the layer, move them up so the removal below finds them
+                                for (FolderOverlay layer : new FolderOverlay[]{cableOverlay, overheadOverlay, unBalancedOverLay, nodeOverLay}) {
+                                    if (layer == null) continue;
+                                    for (Overlay item : new ArrayList<>(layer.getItems())) {
+                                        if (item instanceof FolderOverlay folder) {
+                                            layer.getItems().remove(folder);
+                                            layer.getItems().addAll(folder.getItems());
+                                        }
+                                    }
+                                }
                                 if (findDeviceModel.getOutput() != null && !findDeviceModel.getOutput().isEmpty()) {
                                     for (int i = 0; i < findDeviceModel.getOutput().size(); i++) {
                                         if (findDeviceModel.getOutput().get(i).getDeviceType().equals("1")) {
@@ -5106,13 +5132,14 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
 
                             feasibilityBinding.augmentationYesBtn.setOnClickListener(v -> {
                                 dialog.dismiss();
-                                binding.map.getOverlays().clear();
-                                binding.map.getOverlays().add(new MapEventsOverlay(MapActivity.this, MapActivity.this));
+                                // moved to CreateSXST: closing the form without Create left an empty map
+                                // binding.map.getOverlays().clear();
+                                // binding.map.getOverlays().add(new MapEventsOverlay(MapActivity.this, MapActivity.this));
                                 /*binding.map.setTileSource(binding.map.getTileProvider().getTileSource());
                                 binding.map.getTileProvider().clearTileCache();*/
-                                binding.map.invalidate();
-                                ResponseDataUtils.NetworkList.clear();
-                                resetMapOverlayState();
+                                // binding.map.invalidate();
+                                // ResponseDataUtils.NetworkList.clear();
+                                // resetMapOverlayState();
                                 prefManager.setIsAugmentationSXST(true);
                                 createSxStDialog = new CreateSxStDialog(MapActivity.this, applicationId, feederId, dtrId, poleNo, locationX, locationY, consumerDemand, consumerID, true);
                                 createSxStDialog.show();
@@ -10848,7 +10875,9 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
             double lat = Double.parseDouble(latitudeStr);
             double lon = Double.parseDouble(longitudeStr);
             GeoPoint geoPoint = new GeoPoint(lat, lon);
-            binding.map.getController().setZoom(27.0);
+            // binding.map.getController().setZoom(27.0);
+            // after Create loads the network: 17 instead of 27, which zoomed past the map tiles
+            binding.map.getController().setZoom(17.0);
             binding.map.getController().animateTo(geoPoint);
         } catch (NumberFormatException e) {
             Log.e("LocatePole", "Invalid coordinates: " + latitudeStr + ", " + longitudeStr);
@@ -16362,7 +16391,9 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                 marker.setIcon(new BitmapDrawable(mapView.getContext().getResources(), addPaddingToBitmap(customizedBitmap, 60, 0)));
 
                 marker.setOnMarkerClickListener((marker1, mapView1) -> {
-                    SourceDialog sourceDialog = new SourceDialog(MapActivity.this, getSupportFragmentManager(), getLifecycle(), kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("NodeId"), kmlPlacemark.getExtendedData("UTMX"), kmlPlacemark.getExtendedData("UTMY"), kmlPlacemark.getExtendedData("fromX"), kmlPlacemark.getExtendedData("fromy"));
+                    // SourceDialog sourceDialog = new SourceDialog(MapActivity.this, getSupportFragmentManager(), getLifecycle(), kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("NodeId"), kmlPlacemark.getExtendedData("UTMX"), kmlPlacemark.getExtendedData("UTMY"), kmlPlacemark.getExtendedData("fromX"), kmlPlacemark.getExtendedData("fromy"));
+                    // latitude = fromy (north-south), longitude = fromX (east-west); they were passed the other way round
+                    SourceDialog sourceDialog = new SourceDialog(MapActivity.this, getSupportFragmentManager(), getLifecycle(), kmlPlacemark.getExtendedData("NetworkId"), kmlPlacemark.getExtendedData("NodeId"), kmlPlacemark.getExtendedData("UTMX"), kmlPlacemark.getExtendedData("UTMY"), kmlPlacemark.getExtendedData("fromy"), kmlPlacemark.getExtendedData("fromX"));
                     sourceDialog.show();
                     return true;
                 });
@@ -16936,7 +16967,9 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                 Bitmap bitmap = drawableToBitmap(drawable);
                 marker.setIcon(new BitmapDrawable(mapView.getContext().getResources(), bitmap));
 
-                if ("LoadEdit".equalsIgnoreCase(Mode) || "Create".equalsIgnoreCase(Mode) || prefManager.getEditMode().equalsIgnoreCase("SXST") || prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
+                // if ("LoadEdit".equalsIgnoreCase(Mode) || "Create".equalsIgnoreCase(Mode) || prefManager.getEditMode().equalsIgnoreCase("SXST") || prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
+                // "Load" is View mode (read-only); its edit mode is also NSC_SXST, so nodes could be dragged there
+                if (!"Load".equalsIgnoreCase(Mode) && ("LoadEdit".equalsIgnoreCase(Mode) || "Create".equalsIgnoreCase(Mode) || prefManager.getEditMode().equalsIgnoreCase("SXST") || prefManager.getEditMode().equalsIgnoreCase("NSC_SXST"))) {
                     marker.setDraggable(true);
                 }
 
@@ -18186,6 +18219,20 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
 
     private void CreateSXST(String applicationId, String feederID, String dtrId, String poleNo, double locationX, double locationY, double consumerDemand, String fileName, TextInputEditText fileNameEdt) {
         createSxStDialog.dismiss();
+        if (prefManager.getIsAugmentationSXST()) {
+            // Augmentation: remove the old scenario's network before the new file is loaded
+            binding.map.getOverlays().clear();
+            binding.map.getOverlays().add(new MapEventsOverlay(MapActivity.this, MapActivity.this));
+            binding.map.invalidate();
+            ResponseDataUtils.NetworkList.clear();
+            resetMapOverlayState();
+            // the new file has no load flow yet: offer Before again and drop the old scenario's results
+            Args.setLoadFlowBeforeValidate(false);
+            lastFeasibilityResultDialog = null;
+            loadFlowEditTaskId = null;
+            binding.feasibilityBtn.setVisibility(GONE);
+            binding.loadFlowEditReportBtn.setVisibility(GONE);
+        }
         progressBarLayout.setProcessText("Create SXST File...");
         progressBarLayout.setVisibility(VISIBLE);
         JsonObject jsonObject = new JsonObject();
@@ -18252,7 +18299,11 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                         getNetworks(result.getWorkid(), result.getFilename(), prefManager.getUserType(), "sxst");
                     } else {
                         progressBarLayout.setVisibility(GONE);
-                        Snackbar.make(binding.getRoot(), result != null && result.getMessage() != null ? result.getMessage() : "SXST creation failed", Snackbar.LENGTH_LONG).show();
+                        // Snackbar.make(binding.getRoot(), result != null && result.getMessage() != null ? result.getMessage() : "SXST creation failed", Snackbar.LENGTH_LONG).show();
+                        // stays until OK: the server reason (e.g. feeder not found) was gone after ~3 s, leaving an empty map
+                        Snackbar failSnack = Snackbar.make(binding.getRoot(), result != null && result.getMessage() != null ? result.getMessage() : "SXST creation failed", Snackbar.LENGTH_INDEFINITE);
+                        failSnack.setAction("OK", v -> failSnack.dismiss());
+                        failSnack.show();
                     }
                 } else if ("FAILED".equalsIgnoreCase(currentState) || "FAILURE".equalsIgnoreCase(currentState) || "ERROR".equalsIgnoreCase(currentState)) {
                     progressBarLayout.setVisibility(GONE);

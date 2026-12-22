@@ -692,10 +692,12 @@ public class UnbalanceFragment extends Fragment {
                         String message = updateDeviceModel.getResults() != null && !updateDeviceModel.getResults().isEmpty()
                                 ? updateDeviceModel.getResults().get(0).getMessage()
                                 : "Device updated successfully";
-                        View anchor = binding != null ? binding.getRoot() : (dialog != null ? dialog.findViewById(android.R.id.content) : null);
-                        if (anchor != null) {
-                            Snackbar.make(anchor, message, Snackbar.LENGTH_LONG).show();
-                        }
+                        // View anchor = binding != null ? binding.getRoot() : (dialog != null ? dialog.findViewById(android.R.id.content) : null);
+                        // if (anchor != null) {
+                        //     Snackbar.make(anchor, message, Snackbar.LENGTH_LONG).show();
+                        // }
+                        // this popup is closed right below, so show the message on the map
+                        ResponseDataUtils.showSnackbar(null, mainContext, message);
                         if (dialog != null) {
                             dialog.dismiss();
                         }
@@ -861,10 +863,12 @@ public class UnbalanceFragment extends Fragment {
                         if (mainContext instanceof MapActivity) {
                             ((MapActivity) mainContext).getUpdateLineType(currentDeviceType, deviceType, deviceNumber, newDeviceNumber, networkId, sectionId, eqp, length, voltage);
                         }
-                        View anchor = binding != null ? binding.getRoot() : (dialog != null ? dialog.findViewById(android.R.id.content) : null);
-                        if (anchor != null) {
-                            Snackbar.make(anchor, message, Snackbar.LENGTH_LONG).show();
-                        }
+                        // View anchor = binding != null ? binding.getRoot() : (dialog != null ? dialog.findViewById(android.R.id.content) : null);
+                        // if (anchor != null) {
+                        //     Snackbar.make(anchor, message, Snackbar.LENGTH_LONG).show();
+                        // }
+                        // this popup is closed right below, so show the message on the map
+                        ResponseDataUtils.showSnackbar(null, mainContext, message);
                         if (dialog != null) {
                             dialog.dismiss();
                         }
