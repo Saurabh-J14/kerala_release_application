@@ -94,7 +94,7 @@ public class ShortCircuit extends BottomSheetDialogFragment {
         binding.tabLayout.addTab(binding.tabLayout.newTab().setText("Calculation"));
         binding.tabLayout.addTab(binding.tabLayout.newTab().setText("Parameters"));
         binding.tabLayout.addTab(binding.tabLayout.newTab().setText("Network"));
-        binding.tabLayout.addTab(binding.tabLayout.newTab().setText("ShortCircuitRating"));
+        binding.tabLayout.addTab(binding.tabLayout.newTab().setText("Short Circuit Rating"));
         FragmentManager fragmentManager = requireActivity().getSupportFragmentManager();
 
         if (bundle != null) {

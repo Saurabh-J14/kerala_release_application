@@ -5,6 +5,7 @@
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="@color/nav_field_surface"
     tools:context=".view.activity.DropDownActivity">
 
     <com.google.android.material.appbar.AppBarLayout
@@ -49,130 +50,105 @@
                 android:layout_height="wrap_content"
                 android:orientation="vertical">
 
-                <View
-                    android:layout_width="80dp"
-                    android:layout_height="12dp"
-                    android:layout_marginStart="14dp"
-                    android:layout_marginTop="7dp"
-                    android:background="@drawable/shimmer_bg" />
-
-                <View
-                    android:layout_width="match_parent"
-                    android:layout_height="25dp"
-                    android:layout_marginHorizontal="14dp"
-                    android:layout_marginTop="7dp"
-                    android:background="@drawable/shimmer_bg" />
-
-                <View
-                    android:layout_width="40dp"
-                    android:layout_height="12dp"
-                    android:layout_marginStart="14dp"
-                    android:layout_marginTop="14dp"
-                    android:background="@drawable/shimmer_bg" />
-
-                <View
-                    android:layout_width="match_parent"
-                    android:layout_height="22dp"
-                    android:layout_marginHorizontal="14dp"
-                    android:layout_marginTop="7dp"
-                    android:background="@drawable/shimmer_bg" />
-
-                <View
-                    android:layout_width="32dp"
-                    android:layout_height="12dp"
-                    android:layout_marginStart="14dp"
-                    android:layout_marginTop="15dp"
-                    android:background="@drawable/shimmer_bg" />
-
-                <View
-                    android:layout_width="match_parent"
-                    android:layout_height="22dp"
-                    android:layout_marginHorizontal="14dp"
-                    android:layout_marginTop="8dp"
-                    android:background="@drawable/shimmer_bg" />
-
-                <View
-                    android:layout_width="35dp"
-                    android:layout_height="12dp"
-                    android:layout_marginStart="14dp"
-                    android:layout_marginTop="15dp"
-                    android:background="@drawable/shimmer_bg" />
-
-                <View
-                    android:layout_width="match_parent"
-                    android:layout_height="22dp"
-                    android:layout_marginHorizontal="14dp"
-                    android:layout_marginTop="6dp"
-                    android:background="@drawable/shimmer_bg" />
-
-                <View
-                    android:layout_width="45dp"
-                    android:layout_height="12dp"
-                    android:layout_marginStart="14dp"
-                    android:layout_marginTop="15dp"
-                    android:background="@drawable/shimmer_bg" />
-
-                <View
-                    android:layout_width="match_parent"
-                    android:layout_height="22dp"
-                    android:layout_marginHorizontal="14dp"
-                    android:layout_marginTop="8dp"
-                    android:background="@drawable/shimmer_bg" />
-
-                <View
-                    android:layout_width="65dp"
-                    android:layout_height="12dp"
-                    android:layout_marginStart="14dp"
-                    android:layout_marginTop="15dp"
-                    android:background="@drawable/shimmer_bg" />
-
-                <View
-                    android:layout_width="match_parent"
-                    android:layout_height="22dp"
-                    android:layout_marginHorizontal="14dp"
-                    android:layout_marginTop="8dp"
-                    android:background="@drawable/shimmer_bg" />
-
-                <View
-                    android:layout_width="50dp"
-                    android:layout_height="12dp"
-                    android:layout_marginStart="14dp"
-                    android:layout_marginTop="15dp"
-                    android:background="@drawable/shimmer_bg" />
-
-                <View
-                    android:layout_width="match_parent"
-                    android:layout_height="22dp"
-                    android:layout_marginHorizontal="14dp"
-                    android:layout_marginTop="7dp"
-                    android:background="@drawable/shimmer_bg" />
-
-                <View
-                    android:layout_width="110dp"
-                    android:layout_height="12dp"
-                    android:layout_marginStart="14dp"
-                    android:layout_marginTop="15dp"
-                    android:background="@drawable/shimmer_bg" />
-
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginHorizontal="14dp"
-                    android:layout_marginTop="8dp"
+                    android:layout_marginHorizontal="12dp"
+                    android:layout_marginTop="12dp"
+                    android:background="@drawable/bg_network_card"
                     android:orientation="vertical"
-                    android:padding="8dp"
-                    android:background="@drawable/const_bg">
+                    android:paddingHorizontal="12dp"
+                    android:paddingVertical="8dp">
 
                     <View
-                        android:layout_width="match_parent"
-                        android:layout_height="50dp"
-                        android:layout_marginBottom="8dp"
+                        android:layout_width="64dp"
+                        android:layout_height="10dp"
+                        android:layout_marginTop="6dp"
                         android:background="@drawable/shimmer_bg" />
 
                     <View
                         android:layout_width="match_parent"
-                        android:layout_height="50dp"
-                        android:layout_marginBottom="8dp"
+                        android:layout_height="36dp"
+                        android:layout_marginTop="5dp"
+                        android:layout_marginBottom="3dp"
+                        android:background="@drawable/shimmer_bg" />
+
+                    <View
+                        android:layout_width="64dp"
+                        android:layout_height="10dp"
+                        android:layout_marginTop="6dp"
+                        android:background="@drawable/shimmer_bg" />
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="36dp"
+                        android:layout_marginTop="5dp"
+                        android:layout_marginBottom="3dp"
+                        android:background="@drawable/shimmer_bg" />
+
+                    <View
+                        android:layout_width="64dp"
+                        android:layout_height="10dp"
+                        android:layout_marginTop="6dp"
+                        android:background="@drawable/shimmer_bg" />
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="36dp"
+                        android:layout_marginTop="5dp"
+                        android:layout_marginBottom="3dp"
+                        android:background="@drawable/shimmer_bg" />
+
+                    <View
+                        android:layout_width="64dp"
+                        android:layout_height="10dp"
+                        android:layout_marginTop="6dp"
+                        android:background="@drawable/shimmer_bg" />
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="36dp"
+                        android:layout_marginTop="5dp"
+                        android:layout_marginBottom="3dp"
+                        android:background="@drawable/shimmer_bg" />
+
+                    <View
+                        android:layout_width="64dp"
+                        android:layout_height="10dp"
+                        android:layout_marginTop="6dp"
+                        android:background="@drawable/shimmer_bg" />
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="36dp"
+                        android:layout_marginTop="5dp"
+                        android:layout_marginBottom="3dp"
+                        android:background="@drawable/shimmer_bg" />
+
+                    <View
+                        android:layout_width="64dp"
+                        android:layout_height="10dp"
+                        android:layout_marginTop="6dp"
+                        android:background="@drawable/shimmer_bg" />
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="36dp"
+                        android:layout_marginTop="5dp"
+                        android:layout_marginBottom="3dp"
+                        android:background="@drawable/shimmer_bg" />
+
+                    <View
+                        android:layout_width="64dp"
+                        android:layout_height="10dp"
+                        android:layout_marginTop="6dp"
+                        android:background="@drawable/shimmer_bg" />
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="36dp"
+                        android:layout_marginTop="5dp"
+                        android:layout_marginBottom="3dp"
                         android:background="@drawable/shimmer_bg" />
 
                 </LinearLayout>
@@ -203,278 +179,125 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                app:layout_constraintStart_toStartOf="parent">
+                android:paddingBottom="12dp">
 
-                <androidx.appcompat.widget.AppCompatTextView
-                    android:id="@+id/textProject"
+                <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="14dp"
-                    android:layout_marginTop="5dp"
-                    android:text="@string/project_name"
-                    android:textColor="@color/black"
-                    android:textSize="12sp"
-                    android:visibility="gone"
-                    android:textStyle="bold" />
+                    android:layout_marginHorizontal="12dp"
+                    android:layout_marginTop="12dp"
+                    android:background="@drawable/bg_network_card"
+                    android:orientation="vertical"
+                    android:paddingHorizontal="12dp"
+                    android:paddingVertical="8dp">
 
-                <AutoCompleteTextView
-                    android:id="@+id/projectSpin"
-                    style="@style/tag_spinner_style"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginHorizontal="14dp"
-                    android:layout_marginTop="4dp"
-                    android:hint="@string/project"
-                    android:visibility="gone"
-                    android:inputType="textNoSuggestions"
-                    android:textSize="12sp"
-                    app:layout_constraintEnd_toEndOf="parent"
-                    app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toBottomOf="@+id/textDB"
-                    tools:ignore="RtlSymmetry" />
+                    <androidx.appcompat.widget.AppCompatTextView
+                        android:id="@+id/textProject"
+                        style="@style/NetworkFilterLabel"
+                        android:text="Project"
+                        android:visibility="gone" />
 
-                <androidx.appcompat.widget.AppCompatTextView
-                    android:id="@+id/textDB"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="14dp"
-                    android:layout_marginTop="5dp"
-                    android:visibility="visible"
+                    <AutoCompleteTextView
+                        android:id="@+id/projectSpin"
+                        style="@style/NetworkFilterSpinner"
+                        android:hint="@string/project"
+                        android:visibility="gone" />
 
-                    android:text="@string/database_name"
-                    android:textColor="@color/black"
-                    android:textSize="12sp"
-                    android:textStyle="bold" />
+                    <androidx.appcompat.widget.AppCompatTextView
+                        android:id="@+id/textDB"
+                        style="@style/NetworkFilterLabel"
+                        android:text="Database" />
 
-                <AutoCompleteTextView
-                    android:id="@+id/databaseSpin"
-                    style="@style/tag_spinner_style"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginHorizontal="14dp"
-                    android:layout_marginTop="4dp"
-                    android:hint="@string/database"
-                    android:visibility="visible"
+                    <AutoCompleteTextView
+                        android:id="@+id/databaseSpin"
+                        style="@style/NetworkFilterSpinner"
+                        android:hint="Select database" />
 
-                    android:inputType="textNoSuggestions"
-                    android:textSize="12sp"
-                    app:layout_constraintEnd_toEndOf="parent"
-                    app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toBottomOf="@+id/textDB"
-                    tools:ignore="RtlSymmetry" />
+                    <androidx.appcompat.widget.AppCompatTextView
+                        android:id="@+id/textReg"
+                        style="@style/NetworkFilterLabel"
+                        android:text="Region" />
 
-                <androidx.appcompat.widget.AppCompatTextView
-                    android:id="@+id/textReg"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="14dp"
-                    android:layout_marginTop="5dp"
-                    android:text="Region"
-                    android:visibility="visible"
+                    <AutoCompleteTextView
+                        android:id="@+id/regionSpin"
+                        style="@style/NetworkFilterSpinner"
+                        android:hint="Select region" />
 
-                    android:textColor="@color/black"
-                    android:textSize="12sp"
-                    android:textStyle="bold"
-                    app:layout_constraintStart_toStartOf="@id/databaseSpin"
-                    app:layout_constraintTop_toBottomOf="@id/databaseSpin" />
+                    <androidx.appcompat.widget.AppCompatTextView
+                        android:id="@+id/textZone"
+                        style="@style/NetworkFilterLabel"
+                        android:text="Zone" />
 
-                <AutoCompleteTextView
-                    android:id="@+id/regionSpin"
-                    style="@style/tag_spinner_style"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginHorizontal="14dp"
-                    android:layout_marginTop="4dp"
-                    android:hint="Region"
-                    android:visibility="visible"
+                    <AutoCompleteTextView
+                        android:id="@+id/zoneSpin"
+                        style="@style/NetworkFilterSpinner"
+                        android:hint="Select zone" />
 
-                    android:inputType="textNoSuggestions"
-                    android:textSize="12sp"
-                    app:layout_constraintEnd_toEndOf="parent"
-                    app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toBottomOf="@+id/textReg" />
+                    <androidx.appcompat.widget.AppCompatTextView
+                        android:id="@+id/textCircle"
+                        style="@style/NetworkFilterLabel"
+                        android:text="Circle" />
 
-                <androidx.appcompat.widget.AppCompatTextView
-                    android:id="@+id/textZone"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="14dp"
-                    android:layout_marginTop="5dp"
-                    android:text="Zone"
-                    android:visibility="visible"
+                    <AutoCompleteTextView
+                        android:id="@+id/circleSpin"
+                        style="@style/NetworkFilterSpinner"
+                        android:hint="Select circle" />
 
-                    android:textColor="@color/black"
-                    android:textSize="12sp"
-                    android:textStyle="bold"
-                    app:layout_constraintStart_toStartOf="@id/regionSpin"
-                    app:layout_constraintTop_toBottomOf="@id/regionSpin" />
+                    <androidx.appcompat.widget.AppCompatTextView
+                        android:id="@+id/textDev"
+                        style="@style/NetworkFilterLabel"
+                        android:text="Division" />
 
-                <AutoCompleteTextView
-                    android:id="@+id/zoneSpin"
-                    style="@style/tag_spinner_style"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginHorizontal="14dp"
-                    android:layout_marginTop="4dp"
-                    android:hint="Zone"
-                    android:visibility="visible"
+                    <AutoCompleteTextView
+                        android:id="@+id/divisionSpin"
+                        style="@style/NetworkFilterSpinner"
+                        android:hint="Select division" />
 
-                    android:inputType="textNoSuggestions"
-                    android:textSize="12sp"
-                    app:layout_constraintEnd_toEndOf="parent"
-                    app:layout_constraintHorizontal_bias="0.571"
-                    app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toBottomOf="@+id/textZone" />
+                    <androidx.appcompat.widget.AppCompatTextView
+                        android:id="@+id/textStn"
+                        style="@style/NetworkFilterLabel"
+                        android:text="Substation" />
 
-                <androidx.appcompat.widget.AppCompatTextView
-                    android:id="@+id/textCircle"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="14dp"
-                    android:layout_marginTop="5dp"
-                    android:text="Circle"
-                    android:visibility="visible"
+                    <AutoCompleteTextView
+                        android:id="@+id/subStnSpin"
+                        style="@style/NetworkFilterSpinner"
+                        android:hint="Select substation" />
 
-                    android:textColor="@color/black"
-                    android:textSize="12sp"
-                    android:textStyle="bold"
-                    app:layout_constraintStart_toStartOf="@id/zoneSpin"
-                    app:layout_constraintTop_toBottomOf="@id/zoneSpin" />
+                    <androidx.appcompat.widget.AppCompatTextView
+                        android:id="@+id/textId"
+                        style="@style/NetworkFilterLabel"
+                        android:text="Feeder ID" />
 
-                <AutoCompleteTextView
-                    android:id="@+id/circleSpin"
-                    style="@style/tag_spinner_style"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginHorizontal="14dp"
-                    android:layout_marginTop="4dp"
-                    android:hint="Circle"
-                    android:visibility="visible"
+                    <AutoCompleteTextView
+                        android:id="@+id/feederIdSpin"
+                        style="@style/NetworkFilterSpinner"
+                        android:hint="Select feeder (max 3)"
+                        android:scrollbars="horizontal" />
 
-                    android:inputType="textNoSuggestions"
-                    android:textSize="12sp"
-                    app:layout_constraintEnd_toEndOf="parent"
-                    app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toBottomOf="@+id/textCircle" />
-
-                <androidx.appcompat.widget.AppCompatTextView
-                    android:id="@+id/textDev"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="14dp"
-                    android:layout_marginTop="5dp"
-                    android:text="Division"
-                    android:textColor="@color/black"
-                    android:textSize="12sp"
-                    android:visibility="visible"
-
-                    android:textStyle="bold"
-                    app:layout_constraintStart_toStartOf="@id/circleSpin"
-                    app:layout_constraintTop_toBottomOf="@id/circleSpin" />
-
-                <AutoCompleteTextView
-                    android:id="@+id/divisionSpin"
-                    style="@style/tag_spinner_style"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginHorizontal="14dp"
-                    android:layout_marginTop="4dp"
-                    android:hint="Division"
-                    android:visibility="visible"
-
-                    android:inputType="textNoSuggestions"
-                    android:textSize="12sp"
-                    app:layout_constraintEnd_toEndOf="parent"
-                    app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toBottomOf="@+id/textDev" />
-
-                <androidx.appcompat.widget.AppCompatTextView
-                    android:id="@+id/textStn"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="14dp"
-                    android:layout_marginTop="5dp"
-                    android:text="Substation"
-                    android:visibility="visible"
-
-                    android:textColor="@color/black"
-                    android:textSize="12sp"
-                    android:textStyle="bold"
-                    app:layout_constraintStart_toStartOf="@id/divisionSpin"
-                    app:layout_constraintTop_toBottomOf="@id/divisionSpin" />
-
-                <AutoCompleteTextView
-                    android:id="@+id/subStnSpin"
-                    style="@style/tag_spinner_style"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginHorizontal="14dp"
-                    android:layout_marginTop="4dp"
-                    android:hint="Substation"
-                    android:visibility="visible"
-
-                    android:inputType="textNoSuggestions"
-                    android:textSize="12sp"
-                    app:layout_constraintEnd_toEndOf="parent"
-                    app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toBottomOf="@+id/textStn" />
-
-                <androidx.appcompat.widget.AppCompatTextView
-                    android:id="@+id/textId"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="14dp"
-                    android:layout_marginTop="5dp"
-                    android:text="Feeder ID"
-
-                    android:textColor="@color/black"
-                    android:textSize="12sp"
-                    android:textStyle="bold"
-                    app:layout_constraintStart_toStartOf="@id/subStnSpin"
-                    app:layout_constraintTop_toBottomOf="@id/subStnSpin" />
-
-                <AutoCompleteTextView
-                    android:id="@+id/feederIdSpin"
-                    style="@style/tag_spinner_style"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginHorizontal="14dp"
-                    android:layout_marginTop="4dp"
-                    android:hint="Feeder Id"
-                    android:inputType="textNoSuggestions"
-                    android:scrollbars="horizontal"
-                    android:textSize="12sp"
-                    app:layout_constraintEnd_toEndOf="parent"
-                    app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toBottomOf="@+id/textId" />
+                </LinearLayout>
 
                 <androidx.appcompat.widget.AppCompatTextView
                     android:id="@+id/loadNet"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="14dp"
-                    android:layout_marginTop="5dp"
+                    android:layout_marginTop="12dp"
                     android:text="Selected Network"
-                    android:textColor="@color/black"
-                    android:textSize="12sp"
-                    android:textStyle="bold"
-                    app:layout_constraintStart_toStartOf="@id/feederIdSpin"
-                    app:layout_constraintTop_toBottomOf="@id/feederIdSpin" />
+                    android:textColor="@color/blue"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
 
                 <androidx.recyclerview.widget.RecyclerView
                     android:id="@+id/rvLoaded"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginHorizontal="14dp"
-                    android:layout_marginTop="5dp"
-                    android:layout_marginBottom="5dp"
-                    android:background="@drawable/const_bg"
-                    android:elevation="3dp"
+                    android:layout_marginHorizontal="12dp"
+                    android:layout_marginTop="6dp"
+                    android:background="@drawable/bg_network_card"
                     android:paddingHorizontal="4dp"
-                    android:paddingVertical="2dp"
-                    app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toBottomOf="@+id/item_layout"
-                    tools:itemCount="3" />
+                    android:paddingVertical="4dp"
+                    tools:itemCount="3"
+                    tools:listitem="@layout/custom_spinner_checkbox" />
 
             </LinearLayout>
 
@@ -482,21 +305,30 @@
 
     </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
 
-    <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
+    <com.google.android.material.button.MaterialButton
         android:id="@+id/loadNetworkBtn"
         android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginEnd="20dp"
-        android:backgroundTint="@color/blue"
-        android:gravity="center"
-        android:nestedScrollingEnabled="false"
+        android:layout_height="40dp"
+        android:layout_marginTop="8dp"
+        android:layout_marginEnd="12dp"
+        android:layout_marginBottom="10dp"
+        android:insetTop="0dp"
+        android:insetBottom="0dp"
+        android:paddingStart="16dp"
+        android:paddingEnd="20dp"
         android:text="@string/load_network"
         android:textAllCaps="false"
         android:textColor="@color/white"
-        android:textSize="14sp"
-        android:layout_marginBottom="16dp"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintBottom_toTopOf="@+id/bottomNav"/>
+        android:textSize="13sp"
+        android:textStyle="bold"
+        app:backgroundTint="@color/blue"
+        app:cornerRadius="10dp"
+        app:icon="@drawable/ic_nav_network"
+        app:iconPadding="8dp"
+        app:iconSize="18dp"
+        app:iconTint="@color/white"
+        app:layout_constraintBottom_toTopOf="@+id/bottomNav"
+        app:layout_constraintEnd_toEndOf="parent" />
 
     <com.google.android.material.bottomnavigation.BottomNavigationView
         android:id="@+id/bottomNav"

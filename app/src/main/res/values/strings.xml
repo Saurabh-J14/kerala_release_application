@@ -162,7 +162,7 @@
     <string name="transformertapmode">Transformer Tap Operation</string>
     <string name="ok">Ok</string>
     <string name="run">Run</string>
-    <string name="regular_tab_operation">Regulator Tab Operation</string>
+    <string name="regular_tab_operation">Regulator Tap Operation</string>
     <string name="iterations">Iterations</string>
     <string name="simulation_conditions">Simulation conditions</string>
     <string name="section_properties">Section Properties</string>

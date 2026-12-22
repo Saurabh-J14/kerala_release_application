@@ -159,13 +159,17 @@ public class DropDownActivity extends AppCompatActivity {
             }
         });
 
-        adapter = new ArrayAdapter<>(this, R.layout.custom_spinner, spinDb);
+        // adapter = new ArrayAdapter<>(this, R.layout.custom_spinner, spinDb);
+        adapter = new ArrayAdapter<>(this, R.layout.item_network_spinner, spinDb);
         binding.databaseSpin.setAdapter(adapter);
-        binding.databaseSpin.setDropDownBackgroundResource(android.R.color.white);
+        // binding.databaseSpin.setDropDownBackgroundResource(android.R.color.white);
+        binding.databaseSpin.setDropDownBackgroundResource(R.drawable.bg_analysis_popup);
 
-        ArrayAdapter<String> projectAdapter = new ArrayAdapter<>(this, R.layout.custom_spinner, projectNames);
+        // ArrayAdapter<String> projectAdapter = new ArrayAdapter<>(this, R.layout.custom_spinner, projectNames);
+        ArrayAdapter<String> projectAdapter = new ArrayAdapter<>(this, R.layout.item_network_spinner, projectNames);
         binding.projectSpin.setAdapter(projectAdapter);
-        binding.projectSpin.setDropDownBackgroundResource(android.R.color.white);
+        // binding.projectSpin.setDropDownBackgroundResource(android.R.color.white);
+        binding.projectSpin.setDropDownBackgroundResource(R.drawable.bg_analysis_popup);
 
         rvAdapter = new SelectedFeedersAdapter(this, new ArrayList<>());
         binding.rvLoaded.setLayoutManager(new LinearLayoutManager(this));
@@ -595,11 +599,14 @@ public class DropDownActivity extends AppCompatActivity {
             CustomAdapter adapter = new CustomAdapter(this, data);
             adapter.setFromDialog(false);
             item.setAdapter(adapter);
-            item.setDropDownVerticalOffset(-item.getHeight() - 14);
+            // item.setDropDownVerticalOffset(-item.getHeight() - 14); // covered the field being typed in, now opens below it
             List<String> selectedItems = new ArrayList<>(ResponseDataUtils.NetworkList);
             item.setText("", false);
 
             adapter.setOnItemSelectedListener((selectedItem, isSelected) -> {
+                // start from the real selection: a feeder unchecked under Selected Network was still in this copy, so ticking it again did not add it back
+                selectedItems.clear();
+                selectedItems.addAll(ResponseDataUtils.NetworkList);
                 if (isSelected) {
                     if (!selectedItems.contains(selectedItem)) {
                         selectedItems.add(selectedItem);
@@ -630,14 +637,17 @@ public class DropDownActivity extends AppCompatActivity {
                     if (s.toString().isEmpty()) {
                         selectedItems.clear();
                         ResponseDataUtils.NetworkList.clear();
+                        rvAdapter.clear(); // a filter change empties the selection: clear Selected Network too
                     }
                 }
             });
 
         } else {
-            ArrayAdapter<String> adapter = new ArrayAdapter<>(this, R.layout.custom_spinner, data);
+            // ArrayAdapter<String> adapter = new ArrayAdapter<>(this, R.layout.custom_spinner, data);
+            ArrayAdapter<String> adapter = new ArrayAdapter<>(this, R.layout.item_network_spinner, data);
             item.setAdapter(adapter);
-            item.setDropDownBackgroundResource(android.R.color.white);
+            // item.setDropDownBackgroundResource(android.R.color.white);
+            item.setDropDownBackgroundResource(R.drawable.bg_analysis_popup);
 
             item.setOnItemClickListener((parent, view, position, id) -> {
                 String group = adapter.getItem(position);
@@ -706,14 +716,16 @@ public class DropDownActivity extends AppCompatActivity {
 
         item.setOnFocusChangeListener((v, hasFocus) -> {
             if (hasFocus) {
-                item.setBackgroundResource(R.drawable.list_spin);
+                // item.setBackgroundResource(R.drawable.list_spin);
+                item.setBackgroundResource(R.drawable.bg_network_spinner_focused);
                 item.post(() -> {
                     if (item.getAdapter() != null && item.getAdapter().getCount() > 0) {
                         item.showDropDown();
                     }
                 });
             } else {
-                item.setBackgroundResource(R.drawable.tag_spinner_bg);
+                // item.setBackgroundResource(R.drawable.tag_spinner_bg);
+                item.setBackgroundResource(R.drawable.bg_network_spinner);
             }
         });
 
@@ -815,6 +827,7 @@ public class DropDownActivity extends AppCompatActivity {
         List<String> currentItems = rvAdapter.getSelectedItems();
         CustomAdapter adapter = (CustomAdapter) binding.feederIdSpin.getAdapter();
         adapter.clearSelection();
+        for (String item : currentItems) adapter.setSelected(item, true); // keep the remaining feeders ticked
 
         SpannableStringBuilder builder = new SpannableStringBuilder();
         Drawable cancelIcon = ContextCompat.getDrawable(binding.feederIdSpin.getContext(), R.drawable.close);
@@ -923,6 +936,7 @@ public class DropDownActivity extends AppCompatActivity {
                             ResponseDataUtils.NetworkList.remove(currentItem);
                             iconCancel(item, selectedItems, adapter);
                             adapter.clearSelection();
+                            for (String remaining : selectedItems) adapter.setSelected(remaining, true); // keep the remaining feeders ticked
                         }
                     }
 

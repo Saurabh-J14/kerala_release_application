@@ -8,6 +8,7 @@
     android:paddingHorizontal="8dp">
 
     <EditText
+        android:textStyle="normal"
         android:id="@+id/upperLimitEdt"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
@@ -16,9 +17,10 @@
         android:inputType="numberDecimal"
         android:minHeight="36dp"
         android:textColor="@color/black"
-        android:textSize="12sp" />
+        android:textSize="13sp" />
 
     <EditText
+        android:textStyle="normal"
         android:id="@+id/overVoltageEdt"
         android:layout_width="80dp"
         android:layout_height="wrap_content"
@@ -27,9 +29,10 @@
         android:inputType="numberDecimal"
         android:minHeight="36dp"
         android:textColor="@color/black"
-        android:textSize="12sp" />
+        android:textSize="13sp" />
 
     <EditText
+        android:textStyle="normal"
         android:id="@+id/underVoltageEdt"
         android:layout_width="80dp"
         android:layout_height="wrap_content"
@@ -38,5 +41,5 @@
         android:inputType="numberDecimal"
         android:minHeight="36dp"
         android:textColor="@color/black"
-        android:textSize="12sp" />
+        android:textSize="13sp" />
 </LinearLayout>

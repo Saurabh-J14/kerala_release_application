@@ -89,6 +89,7 @@ public class CustomerDetailsDialog extends Dialog {
             binding.addRemoveView.setVisibility(VISIBLE);
         }else {
             binding.addRemoveView.setVisibility(GONE);
+            binding.customerDelete.setVisibility(View.INVISIBLE); // view only: no delete icon, INVISIBLE keeps the headings in line with the rows
         }
 
         if ("1".equalsIgnoreCase(loadType)) {

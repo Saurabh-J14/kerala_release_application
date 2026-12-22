@@ -8,6 +8,7 @@
     android:paddingHorizontal="4dp">
 
     <CheckBox
+        android:textStyle="normal"
         android:id="@+id/limitEnableCb"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
@@ -15,9 +16,10 @@
         android:checked="true"
         android:minHeight="0dp"
         android:textColor="@color/black"
-        android:textSize="12sp" />
+        android:textSize="13sp" />
 
     <EditText
+        android:textStyle="normal"
         android:id="@+id/limitValueEdt"
         android:layout_width="80dp"
         android:layout_height="wrap_content"
@@ -27,5 +29,5 @@
         android:minHeight="36dp"
         android:text="100.0"
         android:textColor="@color/black"
-        android:textSize="12sp" />
+        android:textSize="13sp" />
 </LinearLayout>

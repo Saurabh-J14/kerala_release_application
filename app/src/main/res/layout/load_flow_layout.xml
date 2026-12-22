@@ -71,8 +71,8 @@
             android:layout_marginTop="6dp"
             android:letterSpacing="0.06"
             android:text="CONFIGURATION"
-            android:textColor="#64748B"
-            android:textSize="11sp"
+            android:textColor="@color/black"
+            android:textSize="13sp"
             android:textStyle="bold" />
 
         <Spinner
@@ -84,6 +84,7 @@
             android:prompt="@string/defaults"
             android:spinnerMode="dropdown" />
 
+        <!-- app:tabMode="fixed": 5 tabs in equal widths broke Parameters / Networks onto two lines -->
         <com.google.android.material.tabs.TabLayout
             android:id="@+id/tab_layout"
             android:layout_width="match_parent"
@@ -93,7 +94,9 @@
             app:tabIndicatorColor="@color/blue"
             app:tabIndicatorFullWidth="true"
             app:tabIndicatorHeight="2dp"
-            app:tabMode="fixed"
+            app:tabMode="scrollable"
+            app:tabPaddingEnd="8dp"
+            app:tabPaddingStart="8dp"
             app:tabRippleColor="#1A183883"
             app:tabSelectedTextColor="@color/blue"
             app:tabTextAppearance="@style/AnalysisTabText"

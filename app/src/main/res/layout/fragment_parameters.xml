@@ -31,8 +31,8 @@
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
                     android:text="Calculation Method"
-                    android:textSize="12sp"
-                    android:textColor="@color/blue"
+                    android:textSize="13sp"
+                    android:textColor="@color/black"
                     android:layout_marginLeft="0dp"
                     android:textStyle="bold" />
 
@@ -49,8 +49,8 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="@string/convergence_parameters"
-                    android:textColor="@color/blue"
-                    android:textSize="12sp"
+                    android:textColor="@color/black"
+                    android:textSize="14sp"
                     android:textStyle="bold"
                     android:layout_marginStart="0dp"/>
 
@@ -71,15 +71,17 @@
                     android:layout_marginTop="10dp">
 
                     <TextView
+                        android:textStyle="bold"
                         android:gravity="center_vertical"
                         android:layout_weight="1.50"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:text="@string/tolerance"
-                        android:textColor="#334155"
+                        android:textColor="@color/black"
                         android:textSize="13sp" />
 
                     <EditText
+                        android:textStyle="normal"
                         android:minHeight="32dp"
                         android:textColor="@color/black"
                         android:id="@+id/tole_rance_edt"
@@ -89,7 +91,7 @@
                         android:inputType="number"
                         android:hint="@string/_0_01_v"
                         android:textColorHint="@color/black"
-                        android:textSize="12sp"
+                        android:textSize="13sp"
                         android:paddingLeft="8sp"
                         android:paddingRight="8sp"
                         android:paddingTop="8sp"
@@ -107,15 +109,17 @@
                     android:layout_marginTop="10dp">
 
                     <TextView
+                        android:textStyle="bold"
                         android:gravity="center_vertical"
                         android:layout_weight="1.50"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:text="@string/iterations"
-                        android:textColor="#334155"
+                        android:textColor="@color/black"
                         android:textSize="13sp" />
 
                     <EditText
+                        android:textStyle="normal"
                         android:minHeight="32dp"
                         android:textColor="@color/black"
                         android:id="@+id/itrations_edt"
@@ -125,7 +129,7 @@
                         android:inputType="number"
                         android:hint="100"
                         android:textColorHint="@color/black"
-                        android:textSize="12sp"
+                        android:textSize="13sp"
                         android:paddingLeft="8sp"
                         android:paddingRight="8sp"
                         android:paddingTop="8sp"
@@ -140,8 +144,8 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="@string/simulation_conditions"
-                    android:textColor="@color/blue"
-                    android:textSize="12sp"
+                    android:textColor="@color/black"
+                    android:textSize="14sp"
                     android:textStyle="bold"
                     android:layout_marginLeft="0dp"
                     android:layout_marginTop="10dp"/>
@@ -163,15 +167,17 @@
                     android:layout_marginTop="10dp">
 
                     <TextView
+                        android:textStyle="bold"
                         android:gravity="center_vertical"
                         android:layout_weight="1.0"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:text="@string/ambient_temperature"
-                        android:textColor="#334155"
+                        android:textColor="@color/black"
                         android:textSize="13sp" />
 
                     <EditText
+                        android:textStyle="normal"
                         android:minHeight="32dp"
                         android:textColor="@color/black"
                         android:layout_weight="1.50"
@@ -180,7 +186,7 @@
                         android:inputType="number"
                         android:hint="45 °C"
                         android:textColorHint="@color/black"
-                        android:textSize="12sp"
+                        android:textSize="13sp"
                         android:paddingLeft="8sp"
                         android:paddingRight="8sp"
                         android:paddingTop="8sp"
@@ -199,15 +205,17 @@
                     android:layout_marginTop="10dp">
 
                     <TextView
+                        android:textStyle="bold"
                         android:gravity="center_vertical"
                         android:layout_weight="1.50"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:text="@string/time"
-                        android:textColor="#334155"
+                        android:textColor="@color/black"
                         android:textSize="13sp" />
 
                     <EditText
+                        android:textStyle="normal"
                         android:minHeight="32dp"
                         android:textColor="@color/black"
                         android:id="@+id/time_edt"
@@ -217,7 +225,7 @@
                         android:inputType="number"
                         android:hint="@string/_6_25"
                         android:textColorHint="@color/black"
-                        android:textSize="12sp"
+                        android:textSize="13sp"
                         android:paddingLeft="8sp"
                         android:paddingRight="8sp"
                         android:paddingTop="8sp"
@@ -241,8 +249,8 @@
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
                     android:text="@string/load_scaling_factor"
-                    android:textSize="12sp"
-                    android:textColor="@color/blue"
+                    android:textSize="14sp"
+                    android:textColor="@color/black"
                     android:textStyle="bold"
                     android:layout_marginStart="0dp"/>
 
@@ -266,16 +274,19 @@
                     android:layout_marginStart="0dp">
 
                     <TextView
+                        android:textStyle="bold"
                         android:layout_weight="1.2"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:text="@string/p"
-                        android:textSize="15sp"
+                        android:textSize="13sp"
                         android:textColor="@color/black"
                         android:paddingStart="1sp"
                         android:layout_gravity="center" />
 
                     <EditText
+                        android:textStyle="normal"
+                        android:textSize="13sp"
                         android:minHeight="42dp"
                         android:textColor="@color/black"
                         android:id="@+id/pEdt"
@@ -290,17 +301,20 @@
                         android:paddingRight="5sp" />
 
                     <TextView
+                        android:textStyle="bold"
                         android:layout_weight="1.2"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:text="@string/q"
-                        android:textSize="15sp"
+                        android:textSize="13sp"
                         android:layout_marginStart="0dp"
                         android:paddingStart="1sp"
                         android:layout_gravity="center"
                         android:textColor="@color/black"/>
 
                     <EditText
+                        android:textStyle="normal"
+                        android:textSize="13sp"
                         android:minHeight="42dp"
                         android:textColor="@color/black"
                         android:id="@+id/QEdt"

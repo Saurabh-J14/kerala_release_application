@@ -100,8 +100,9 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="Equipment"
-                        android:textColor="#6B7687"
-                        android:textSize="12sp" />
+                        android:textColor="@color/black"
+                        android:textSize="13sp"
+                        android:textStyle="bold" />
 
                     <TextView
                         android:id="@+id/equipId"
@@ -112,9 +113,9 @@
                         android:ellipsize="end"
                         android:gravity="end"
                         android:maxLines="1"
-                        android:textColor="#1B2A44"
+                        android:textColor="@color/black"
                         android:textSize="13sp"
-                        android:textStyle="bold" />
+                        android:textStyle="normal" />
                 </LinearLayout>
 
                 <com.facebook.shimmer.ShimmerFrameLayout
@@ -227,19 +228,19 @@
 
                             <TextView style="@style/LfBoxLabelCell" android:text="Loading %" />
 
-                            <TextView android:id="@+id/loading_data" style="@style/LfBoxValueCell" android:text="@string/_0_0" android:textStyle="bold" />
+                            <TextView android:id="@+id/loading_data" style="@style/LfBoxValueCell" android:text="@string/_0_0" />
 
                             <TextView android:id="@+id/vr_tv" style="@style/LfBoxLabelCell" android:text="%VR" />
 
-                            <TextView android:id="@+id/vr_data" style="@style/LfBoxValueCell" android:text="@string/_0_0" android:textStyle="bold" />
+                            <TextView android:id="@+id/vr_data" style="@style/LfBoxValueCell" android:text="@string/_0_0" />
 
                             <TextView style="@style/LfBoxLabelCell" android:text="Total" />
 
-                            <TextView android:id="@+id/kvaTotal" style="@style/LfBoxValueCell" android:text="@string/_0_0" android:textStyle="bold" />
+                            <TextView android:id="@+id/kvaTotal" style="@style/LfBoxValueCell" android:text="@string/_0_0" />
 
-                            <TextView android:id="@+id/kwTotal" style="@style/LfBoxValueCell" android:text="@string/_0_0" android:textStyle="bold" />
+                            <TextView android:id="@+id/kwTotal" style="@style/LfBoxValueCell" android:text="@string/_0_0" />
 
-                            <TextView android:id="@+id/kvArTotal" style="@style/LfBoxValueCell" android:text="@string/_0_0" android:textStyle="bold" />
+                            <TextView android:id="@+id/kvArTotal" style="@style/LfBoxValueCell" android:text="@string/_0_0" />
                         </TableRow>
 
                         <!-- Average power factor (PFavg) -->
@@ -247,7 +248,7 @@
 
                             <TextView style="@style/LfBoxLabelCell" android:text="PF Avg %" />
 
-                            <TextView android:id="@+id/pfAvgData" style="@style/LfBoxValueCell" android:text="@string/_0_0" android:textStyle="bold" />
+                            <TextView android:id="@+id/pfAvgData" style="@style/LfBoxValueCell" android:text="@string/_0_0" />
                         </TableRow>
 
                     </TableLayout>

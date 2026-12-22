@@ -16,8 +16,8 @@
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:text="Pre Fault Voltage"
-            android:textSize="13sp"
-            android:textColor="@color/blue"
+            android:textSize="14sp"
+            android:textColor="@color/black"
             android:layout_marginLeft="0dp"
             android:textStyle="bold"
             android:paddingTop="2sp"
@@ -30,10 +30,11 @@
             android:layout_marginLeft="0dp"/>
 
         <TextView
+            android:textStyle="bold"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:text="Calculation Method"
-            android:textSize="15sp"
+            android:textSize="13sp"
             android:textColor="@color/black"
             android:layout_marginLeft="0dp"
             android:paddingTop="2sp"
@@ -50,19 +51,20 @@
             />
 
         <CheckBox
+            android:textStyle="normal"
+            android:textSize="13sp"
             android:id="@+id/transformerAtNominalTap"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="Transformers At Nominal Tap"
-            android:textColor="@color/black"
-            android:buttonTint="@color/blue"/>
+            android:textColor="@color/black"/>
 
         <TextView
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:text="Impedance Adjustments"
-            android:textSize="13sp"
-            android:textColor="@color/blue"
+            android:textSize="14sp"
+            android:textColor="@color/black"
             android:layout_marginLeft="0dp"
             android:textStyle="bold"
             android:paddingBottom="2sp"
@@ -75,19 +77,20 @@
             android:layout_marginLeft="0dp"/>
 
         <CheckBox
+            android:textStyle="normal"
+            android:textSize="13sp"
             android:id="@+id/adjustmentImpedence"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="Adjustments Impedance"
-            android:textColor="@color/black"
-            android:buttonTint="@color/blue"/>
+            android:textColor="@color/black"/>
 
         <TextView
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:text="Include Contrubution Form"
-            android:textSize="13sp"
-            android:textColor="@color/blue"
+            android:textSize="14sp"
+            android:textColor="@color/black"
             android:layout_marginLeft="0dp"
             android:textStyle="bold"
             android:paddingBottom="2sp"
@@ -100,12 +103,13 @@
             android:layout_marginLeft="0dp"/>
 
         <CheckBox
+            android:textStyle="normal"
+            android:textSize="13sp"
             android:id="@+id/synchronousGenerater"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="Synchronous Generators"
-            android:textColor="@color/black"
-            android:buttonTint="@color/blue"/>
+            android:textColor="@color/black"/>
 
         <View
             android:layout_width="match_parent"
@@ -114,12 +118,13 @@
             android:layout_marginLeft="0dp"/>
 
         <CheckBox
+            android:textStyle="normal"
+            android:textSize="13sp"
             android:id="@+id/weCs"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="WEcS"
-            android:textColor="@color/black"
-            android:buttonTint="@color/blue"/>
+            android:textColor="@color/black"/>
 
         <View
             android:layout_width="match_parent"
@@ -128,12 +133,13 @@
             android:layout_marginLeft="0dp"/>
 
         <CheckBox
+            android:textStyle="normal"
+            android:textSize="13sp"
             android:id="@+id/photoVoltaic"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="Photovoltaic"
-            android:textColor="@color/black"
-            android:buttonTint="@color/blue"/>
+            android:textColor="@color/black"/>
 
         <LinearLayout
             android:visibility="gone"

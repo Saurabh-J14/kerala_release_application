@@ -20,8 +20,8 @@
           android:layout_width="match_parent"
           android:layout_height="match_parent"
           android:text="@string/transformertapmode"
-          android:textSize="12sp"
-          android:textColor="@color/blue"
+          android:textSize="13sp"
+          android:textColor="@color/black"
           android:layout_marginStart="0dp"
           android:textStyle="bold" />
 
@@ -39,8 +39,8 @@
           android:layout_width="match_parent"
           android:layout_height="wrap_content"
           android:text="@string/regular_tab_operation"
-          android:textColor="@color/blue"
-          android:textSize="12sp"
+          android:textColor="@color/black"
+          android:textSize="13sp"
           android:textStyle="bold"
           android:layout_marginStart="0dp"/>
 
