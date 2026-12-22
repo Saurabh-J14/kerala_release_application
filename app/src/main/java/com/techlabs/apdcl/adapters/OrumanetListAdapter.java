@@ -24,7 +24,9 @@ import com.techlabs.apdcl.retrofit.RetrofitClient;
 import com.techlabs.apdcl.view.activity.MapActivity;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
@@ -56,7 +58,24 @@ public class OrumanetListAdapter extends RecyclerView.Adapter<OrumanetListAdapte
         this.orumanet = output != null && output.getOrumanet() != null && !output.getOrumanet().isEmpty() ? output.getOrumanet().get(0) : null;
         this.prefManager = new PrefManager(context);
 
-        this.scenarioItems = output != null && output.getScenario() != null ? new ArrayList<>(output.getScenario()) : new ArrayList<>();
+        // this.scenarioItems = output != null && output.getScenario() != null ? new ArrayList<>(output.getScenario()) : new ArrayList<>();
+        // one file can come in several rows (e.g. after finalize): show one card per file, same as the Samagra list
+        LinkedHashMap<String, OrumanetNetworkListModel.Scenario> itemsByFilename = new LinkedHashMap<>();
+        if (output != null && output.getScenario() != null) {
+            for (OrumanetNetworkListModel.Scenario scenario : output.getScenario()) {
+                OrumanetNetworkListModel.Scenario first = itemsByFilename.putIfAbsent(scenario.getFilename(), scenario);
+                if (first == null) continue;
+                if ("true".equalsIgnoreCase(scenario.getLoadflowBefore())) {
+                    first.setLoadflowBefore("true");
+                }
+                String taskName = scenario.getTaskUpdatedName() != null ? scenario.getTaskUpdatedName().trim() : "";
+                String firstName = first.getTaskUpdatedName() != null ? first.getTaskUpdatedName().trim() : "";
+                if (!taskName.isEmpty() && !Arrays.asList(firstName.split(", ")).contains(taskName)) {
+                    first.setTaskUpdatedName(firstName.isEmpty() ? taskName : firstName + ", " + taskName);
+                }
+            }
+        }
+        this.scenarioItems = new ArrayList<>(itemsByFilename.values());
         this.originalScenarioItems = new ArrayList<>(scenarioItems);
     }
 
@@ -142,6 +161,10 @@ public class OrumanetListAdapter extends RecyclerView.Adapter<OrumanetListAdapte
             binding.scenarioFileNameTv.setText(item.getFilename());
             binding.scenarioStatusTv.setText(item.getFinalizeStatus());
             binding.scenarioTaskUpdatedNameTv.setText(item.getTaskUpdatedName());
+            // no task applied yet: hide the label and its empty value
+            boolean noTaskName = item.getTaskUpdatedName() == null || item.getTaskUpdatedName().trim().isEmpty();
+            binding.scenarioTaskUpdatedNameLabel.setVisibility(noTaskName ? View.GONE : View.VISIBLE);
+            binding.scenarioTaskUpdatedNameTv.setVisibility(noTaskName ? View.GONE : View.VISIBLE);
             binding.scenarioFinalizeStatusTv.setText(item.getFinalizeStatus());
 
             binding.detailsContainer.setVisibility(expanded ? View.VISIBLE : View.GONE);
@@ -192,7 +215,9 @@ public class OrumanetListAdapter extends RecyclerView.Adapter<OrumanetListAdapte
             });
 
             binding.deleteProgress.setVisibility(View.GONE);
-            binding.deleteBtn.setVisibility(View.VISIBLE);
+            // binding.deleteBtn.setVisibility(View.VISIBLE);
+            // only Edit may delete; every other mode is view-only, same as the Samagra list
+            binding.deleteBtn.setVisibility(Mode != null && Mode.equalsIgnoreCase("Edit") ? View.VISIBLE : View.GONE);
             binding.deleteBtn.setOnClickListener(v ->
                     ConfirmDialog.show(context, "Delete Scenario", "Do you want to delete " + item.getFilename() + "?",
                     () -> deleteScenario(item, binding)));

@@ -183,6 +183,10 @@ public class SamagraListModel {
         @Expose
         private String finalizeStatus;
 
+        @SerializedName("loadflow_before")
+        @Expose
+        private String loadflowBefore;
+
         @SerializedName("devicenumber")
         @Expose
         private String deviceNumberDisplay;
@@ -209,6 +213,10 @@ public class SamagraListModel {
 
         public String getTaskStatus() {
             return taskStatus;
+        }
+
+        public String getLoadflowBefore() {
+            return loadflowBefore;
         }
 
         public String getFinalizeStatus() {

@@ -171,7 +171,8 @@ public class ResponseDataUtils {
 
         LocalDateTime dateTime = LocalDateTime.parse(inputDateTime, inputFormatter);
 
-        return dateTime.format(outputFormatter).toLowerCase();
+        // return dateTime.format(outputFormatter).toLowerCase();
+        return dateTime.format(outputFormatter); // "Sep 26, 2023 - 06:13 PM"
     }
 
     public static double getSafeDouble(JsonObject obj, String key) {

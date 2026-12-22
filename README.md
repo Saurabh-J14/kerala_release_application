@@ -17,19 +17,50 @@ manages SXST scenarios and work measurement, and uploads SLD documents to the KS
   (pole number, pole type, asset ID, cut point, feeder name, pole structure).
 - **Network analysis**: load flow, abnormal conditions, feeder loading and summary reports, exported as PDF (iText) and Excel (Apache POI).
   The "Prepared By" line shows the logged-in HRIS user.
-- **SXST scenarios and work measurement**: scenario list, finalize, labour and material lists.
+- **Samagra scenarios and work measurement**: Samagra and Orumanet lists, create and edit scenarios, load flow
+  before and after changes, finalize, augmentation, labour and material lists.
 - **SLD upload to DMS**: upload SLD images per work ID, linked to a DMS request number; view and delete uploaded
-  documents by document ID or by whole request.
-- **New connection** and **tree view** modules.
+  documents by document ID or by whole request, and download them to `Documents/DMS File` on the phone.
+- **New connection** module.
 - **In-app update**: Firebase Remote Config tells installed apps when a newer version is available.
 - Firebase Crashlytics, Analytics and Performance Monitoring.
+
+## Modules
+
+After login, the **Select Module** screen offers two modules:
+
+| Module | Opens | Use |
+|---|---|---|
+| **View** | Dashboard, Network and Profile tabs | Pick a database and feeders, then see them on the map and run analysis |
+| **Samagra** | Work Measurement | Pick a work ID, then open its scenarios with **Load Study** |
+
+### Opened from the Orumanet app
+
+Another app can also open this app directly for one application ID, in one of three modes:
+
+| Mode | What the user can do |
+|---|---|
+| **Create** | Create a new scenario file for the application; the map opens at the consumer's location |
+| **Edit** | Edit, delete and finalize scenarios, and upload or delete SLD documents |
+| **View** | View and analysis only: no editing, deleting or finalizing |
+
+The user must already be signed in to KSEB SSO on the phone.
+
+### Scenario workflow
+
+1. Create or open a scenario.
+2. Run the **Before** load flow. When it is already done for the file, the menu shows only **After**.
+3. Edit the network: move nodes, draw lines, change device values, delete sections. Moved nodes are saved only with
+   **Node Update**; pressing BACK before that shows an "Unsaved Changes" warning.
+4. Run the **After** load flow and check the feasibility result.
+5. Choose **Finalize** to finish, or **Augmentation** to create another scenario file. Work Measurement does not
+   offer these two in the result; finalize there from the scenario list.
 
 ## Project structure
 
 ```
 app/src/main/java/com/techlabs/apdcl/
 ├── DataBase/      Room database (offline data)
-├── Level/         level / hierarchy helpers
 ├── Utils/         PrefManager, AppUpdateChecker, DayNightTheme, sso/ (KSEBSsoManager, config)
 ├── adapters/      RecyclerView adapters
 ├── models/        Gson response models (models/sxst for SXST and DMS)
@@ -41,7 +72,7 @@ app/src/main/java/com/techlabs/apdcl/
     ├── sxst/          SXST dialogs (e.g. SldUploadDialog)
     ├── newConnection/
     └── LayerInfo/
-treelib/           local library module used by the tree view
+treelib/           local library module for tree lists (used by Load Allocation)
 ```
 
 ## Setup
@@ -53,12 +84,9 @@ treelib/           local library module used by the tree view
    ```properties
    sdk.dir=<path to your Android SDK>
    kseb.gateway.apiKey=<KSEB gateway API key>
-   kseb.gis.userId=<GIS service user ID>
-   kseb.gis.password=<GIS service user password>
    ```
 
-   They are compiled into `BuildConfig` (`KSEB_GATEWAY_API_KEY`, `KSEB_GIS_USER_ID`, `KSEB_GIS_PASSWORD`).
-   If the GIS user ID and password are empty, the app shows the manual login form after SSO.
+   The key is compiled into `BuildConfig`. The old GIS service user ID and password are no longer used by the app.
 4. Make sure `app/google-services.json` is the one for the team's Firebase project **Kerala**.
 5. Sync Gradle and run the `app` configuration on a device or emulator.
 
@@ -67,13 +95,12 @@ treelib/           local library module used by the tree view
 1. `SplashScreen` → `LoginActivity`.
 2. The app refreshes the stored KSEB SSO token; if there is none, it opens the **KSEB SSO Login** web view
    (HRIS employee code + SSO password).
-3. After SSO, the app logs in to the GIS backend with the service user from `local.properties`.
-4. Backend requests are authenticated with the gateway key and the SSO token. If a request is rejected as
-   unauthorised, the app refreshes the SSO token once and retries.
+3. After SSO, the app signs the same employee in to the GIS backend and opens **Select Module**.
+   There is no separate GIS user ID or password form.
+4. Expired tokens are refreshed automatically.
+5. After 2 hours without activity the user is logged out. Opening the app from the Orumanet app counts as activity.
 
-> **Known issue:** the server allows only one active session per GIS user. Because all installs share the same
-> GIS service user, a second device gets *"User is already logged in on another session. Please logout first."*
-> until the first session logs out or the backend clears it.
+> If the server reports that the user already has an active session, the app shows *"User is already logged in"*.
 
 ## Build and release
 
@@ -104,7 +131,6 @@ with `DownloadManager`, and open the Android installer (the user must allow "Ins
 
 - Viewing an uploaded document through the gateway fails; the gateway has to pass the file through as binary.
 - The uploaded-documents list still shows files after they are deleted from DMS.
-- One-session rule for the shared GIS service user (see Known issue).
 - Server logout rejects the token the app sends; the backend has to confirm which token it expects.
 - Hosting location for the release APK (`apk_url`).
 

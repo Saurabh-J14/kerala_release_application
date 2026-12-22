@@ -1141,7 +1141,9 @@ public class SectionDeviceDialog extends Dialog {
             isCancel = true;
         }
 
-        if (TextUtils.isEmpty(binding.sectionIdEdt.getText().toString().trim())) {
+        // if (TextUtils.isEmpty(binding.sectionIdEdt.getText().toString().trim())) {
+        // only the prefix (CA_, OH_, UO_, SEC_) is not a number yet
+        if (TextUtils.isEmpty(binding.sectionIdEdt.getText().toString().trim()) || binding.sectionIdEdt.getText().toString().trim().endsWith("_")) {
             binding.sectionIdEdt.setError(Html.fromHtml("<font color='red'>Please enter number</font>"));
             focusView = binding.sectionIdEdt;
             isCancel = true;

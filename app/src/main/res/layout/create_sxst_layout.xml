@@ -22,7 +22,7 @@
             android:background="@drawable/bg_task_dialog_header"
             android:gravity="center_vertical"
             android:orientation="horizontal"
-            android:paddingVertical="12dp"
+            android:paddingVertical="8dp"
             android:paddingStart="16dp"
             android:paddingEnd="12dp">
 
@@ -79,7 +79,7 @@
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
                 android:paddingHorizontal="16dp"
-                android:paddingTop="14dp"
+                android:paddingTop="8dp"
                 android:paddingBottom="6dp">
 
                 <TextView
@@ -236,7 +236,7 @@
             android:baselineAligned="false"
             android:orientation="horizontal"
             android:paddingHorizontal="12dp"
-            android:paddingVertical="12dp">
+            android:paddingVertical="8dp">
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/edit_btn"

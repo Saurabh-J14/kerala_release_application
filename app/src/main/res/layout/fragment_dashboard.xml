@@ -365,6 +365,7 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_columnWeight="1"
+                        android:layout_gravity="fill"
                         android:layout_margin="4dp"
                         app:cardBackgroundColor="@android:color/white"
                         app:cardCornerRadius="16dp"
@@ -374,7 +375,7 @@
 
                         <LinearLayout
                             android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
+                            android:layout_height="match_parent"
                             android:gravity="center_vertical"
                             android:orientation="horizontal"
                             android:padding="12dp">
@@ -424,6 +425,7 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_columnWeight="1"
+                        android:layout_gravity="fill"
                         android:layout_margin="4dp"
                         app:cardBackgroundColor="@android:color/white"
                         app:cardCornerRadius="16dp"
@@ -433,7 +435,7 @@
 
                         <LinearLayout
                             android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
+                            android:layout_height="match_parent"
                             android:gravity="center_vertical"
                             android:orientation="horizontal"
                             android:padding="12dp">
@@ -483,6 +485,7 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_columnWeight="1"
+                        android:layout_gravity="fill"
                         android:layout_margin="4dp"
                         app:cardBackgroundColor="@android:color/white"
                         app:cardCornerRadius="16dp"
@@ -492,7 +495,7 @@
 
                         <LinearLayout
                             android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
+                            android:layout_height="match_parent"
                             android:gravity="center_vertical"
                             android:orientation="horizontal"
                             android:padding="12dp">
@@ -542,6 +545,7 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_columnWeight="1"
+                        android:layout_gravity="fill"
                         android:layout_margin="4dp"
                         app:cardBackgroundColor="@android:color/white"
                         app:cardCornerRadius="16dp"
@@ -551,7 +555,7 @@
 
                         <LinearLayout
                             android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
+                            android:layout_height="match_parent"
                             android:gravity="center_vertical"
                             android:orientation="horizontal"
                             android:padding="12dp">
@@ -601,6 +605,7 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_columnWeight="1"
+                        android:layout_gravity="fill"
                         android:layout_margin="4dp"
                         app:cardBackgroundColor="@android:color/white"
                         app:cardCornerRadius="16dp"
@@ -610,7 +615,7 @@
 
                         <LinearLayout
                             android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
+                            android:layout_height="match_parent"
                             android:gravity="center_vertical"
                             android:orientation="horizontal"
                             android:padding="12dp">
@@ -660,6 +665,7 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_columnWeight="1"
+                        android:layout_gravity="fill"
                         android:layout_margin="4dp"
                         app:cardBackgroundColor="@android:color/white"
                         app:cardCornerRadius="16dp"
@@ -669,7 +675,7 @@
 
                         <LinearLayout
                             android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
+                            android:layout_height="match_parent"
                             android:gravity="center_vertical"
                             android:orientation="horizontal"
                             android:padding="12dp">
@@ -719,6 +725,7 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_columnWeight="1"
+                        android:layout_gravity="fill"
                         android:layout_margin="4dp"
                         app:cardBackgroundColor="@android:color/white"
                         app:cardCornerRadius="16dp"
@@ -728,7 +735,7 @@
 
                         <LinearLayout
                             android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
+                            android:layout_height="match_parent"
                             android:gravity="center_vertical"
                             android:orientation="horizontal"
                             android:padding="12dp">
@@ -778,6 +785,7 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_columnWeight="1"
+                        android:layout_gravity="fill"
                         android:layout_margin="4dp"
                         app:cardBackgroundColor="@android:color/white"
                         app:cardCornerRadius="16dp"
@@ -787,7 +795,7 @@
 
                         <LinearLayout
                             android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
+                            android:layout_height="match_parent"
                             android:gravity="center_vertical"
                             android:orientation="horizontal"
                             android:padding="12dp">

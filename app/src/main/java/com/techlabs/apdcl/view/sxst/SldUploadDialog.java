@@ -168,7 +168,6 @@ public class SldUploadDialog {
                 public void onResponse(@NonNull Call<JsonObject> call, @NonNull Response<JsonObject> response) {
                     if (activity.isFinishing() || activity.isDestroyed()) return;
                     binding.sldUploadingLayout.setVisibility(View.GONE);
-                    // null checks added: "status"/"message": null from the server crashed getAsString()
                     if (response.isSuccessful() && response.body() != null && response.body().has("status") && !response.body().get("status").isJsonNull() && "true".equalsIgnoreCase(response.body().get("status").getAsString())) {
                         try {
                             for (com.google.gson.JsonElement document : response.body().getAsJsonObject("dms_response").getAsJsonObject("recordDetail").getAsJsonArray("documents")) {
@@ -228,26 +227,6 @@ public class SldUploadDialog {
                     uploadSld.run();
                 }
             });
-            /* old: looked up the existing request number (returns the deleted one after a Select all delete)
-            JsonObject requestJson = new JsonObject();
-            requestJson.addProperty("workid", workId);
-            requestJson.addProperty("emp_code", empCode);
-            apiInterface.getDmsRequestNumber(requestJson).enqueue(new Callback<JsonObject>() {
-                @Override
-                public void onResponse(@NonNull Call<JsonObject> call, @NonNull Response<JsonObject> response) {
-                    if (activity.isFinishing() || activity.isDestroyed()) return;
-                    if (response.isSuccessful() && response.body() != null && response.body().has("request_number") && !response.body().get("request_number").isJsonNull()) {
-                        prefManager.setRequestNumber(workId, response.body().get("request_number").getAsString());
-                    }
-                    uploadSld.run();
-                }
-
-                @Override
-                public void onFailure(@NonNull Call<JsonObject> call, @NonNull Throwable t) {
-                    if (activity.isFinishing() || activity.isDestroyed()) return;
-                    uploadSld.run();
-                }
-            }); */
         });
 
         dialog.show();

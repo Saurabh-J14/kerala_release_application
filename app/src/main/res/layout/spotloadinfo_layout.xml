@@ -1659,6 +1659,7 @@
 
                             <TextView
                                 android:id="@+id/customDetails"
+                                android:layout_marginEnd="12dp"
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
                                 android:layout_marginLeft="2sp"
@@ -2138,7 +2139,7 @@
                         <TextView
                             android:id="@+id/cstatus_tv"
                             android:layout_width="match_parent"
-                            android:layout_height="match_parent"
+                            android:layout_height="wrap_content"
                             android:layout_weight="0.6"
                             android:text=""
                             android:textColor="@color/black"
@@ -2730,7 +2731,7 @@
                         <TextView
                             android:id="@+id/overheadStatus_tv"
                             android:layout_width="match_parent"
-                            android:layout_height="match_parent"
+                            android:layout_height="wrap_content"
                             android:layout_weight="0.6"
                             android:text=""
                             android:textColor="@color/black"
@@ -2772,7 +2773,7 @@
                         <TextView
                             android:id="@+id/overheadLength_tv"
                             android:layout_width="match_parent"
-                            android:layout_height="match_parent"
+                            android:layout_height="wrap_content"
                             android:layout_weight="0.6"
                             android:text=""
                             android:textColor="@color/black"
@@ -2932,7 +2933,7 @@
                         <TextView
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_weight="0.82"
+                            android:layout_weight="1.10"
                             android:paddingStart="12dp"
                             android:paddingEnd="6dp"
                             android:paddingVertical="4dp"
@@ -2946,7 +2947,7 @@
                             android:id="@+id/positiveSequenceFirstTv"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_weight="1.10"
+                            android:layout_weight="0.96"
                             android:padding="5sp"
                             android:text=""
                             android:textColor="@color/black"
@@ -2956,7 +2957,7 @@
                             android:id="@+id/positiveSequenceSecondTv"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_weight="1.10"
+                            android:layout_weight="0.96"
                             android:padding="5sp"
                             android:text=""
                             android:textColor="@color/black"
@@ -2978,7 +2979,7 @@
                         <TextView
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_weight="0.82"
+                            android:layout_weight="1.10"
                             android:paddingStart="12dp"
                             android:paddingEnd="6dp"
                             android:paddingVertical="4dp"
@@ -2992,7 +2993,7 @@
                             android:id="@+id/zeroSequenceFirstTv"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_weight="1.10"
+                            android:layout_weight="0.96"
                             android:padding="5sp"
                             android:text=""
                             android:textColor="@color/black"
@@ -3002,7 +3003,7 @@
                             android:id="@+id/zeroSequenceSecondTv"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_weight="1.10"
+                            android:layout_weight="0.96"
                             android:padding="5sp"
                             android:text=""
                             android:textColor="@color/black"
@@ -3127,7 +3128,7 @@
                         <TextView
                             android:id="@+id/unstatus_tv"
                             android:layout_width="match_parent"
-                            android:layout_height="match_parent"
+                            android:layout_height="wrap_content"
                             android:layout_weight="0.6"
                             android:text=""
                             android:textColor="@color/black"
@@ -3169,7 +3170,7 @@
                         <TextView
                             android:id="@+id/unlength_tv"
                             android:layout_width="match_parent"
-                            android:layout_height="match_parent"
+                            android:layout_height="wrap_content"
                             android:layout_weight="0.6"
                             android:text=""
                             android:textColor="@color/black"

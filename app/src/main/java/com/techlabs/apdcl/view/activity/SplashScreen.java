@@ -217,6 +217,8 @@ public class SplashScreen extends AppCompatActivity {
                         prefManager.setAccessToken(orumanetLoginModel.getAccess());
                         prefManager.setName(orumanetLoginModel.getEmployee().getEmployeeName());
                         prefManager.setEmail(orumanetLoginModel.getEmployee().getMail());
+                        // a third party launch counts as activity, else the 2-hour inactivity rule (DayNightTheme) logs out as soon as the map opens
+                        prefManager.setLastActiveTime(System.currentTimeMillis());
                         if ("Create".equalsIgnoreCase(type) || "Edit".equalsIgnoreCase(type)) {
                             saveSamagraData(orumanetLoginModel.getApplicationId(), feederId);
                         }

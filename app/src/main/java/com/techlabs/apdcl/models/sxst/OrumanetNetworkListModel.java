@@ -211,6 +211,14 @@ public class OrumanetNetworkListModel {
             return loadflowBefore;
         }
 
+        public void setLoadflowBefore(String loadflowBefore) {
+            this.loadflowBefore = loadflowBefore;
+        }
+
+        public void setTaskUpdatedName(String taskUpdatedName) {
+            this.taskUpdatedName = taskUpdatedName;
+        }
+
         public List<String> getDeviceNumbers() {
             return deviceNumbers;
         }
