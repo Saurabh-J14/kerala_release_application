@@ -74,7 +74,14 @@ public class DashboardFragment extends Fragment {
 
             assert profileView != null;
             TextView userLetter = profileView.findViewById(R.id.userProfile);
-            String name = prefManager.getName();
+            // String name = prefManager.getName();
+            // first letter of the employee name from the selected seat, as on Profile; the saved name only when there is no seat
+            String name = "";
+            try {
+                name = new org.json.JSONObject(prefManager.getEmployeeSeat()).optString("employee_name", "").trim();
+            } catch (Exception ignored) {
+            }
+            if (name.isEmpty()) name = prefManager.getName();
             userLetter.setText(name != null && !name.isEmpty() ? name.substring(0, 1).toUpperCase() : "U");
             profileView.setOnClickListener(v -> {
                 if (isAdded() && getContext() != null) {
