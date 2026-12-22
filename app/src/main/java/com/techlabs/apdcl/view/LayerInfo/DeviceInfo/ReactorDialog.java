@@ -4,13 +4,10 @@ import android.annotation.SuppressLint;
 import android.app.Dialog;
 import android.content.Context;
 import android.os.Bundle;
-import android.view.Gravity;
-import android.view.LayoutInflater;
 import android.view.View;
 import android.view.Window;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
-import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 
@@ -210,16 +207,6 @@ public class ReactorDialog extends Dialog {
         } else {
             showNoInternetDialog();
         }
-    }
-
-    private void setActiveBtn(android.widget.TextView btn) {
-        btn.setBackground(getContext().getDrawable(R.drawable.pop_btn_background));
-        btn.setTextColor(getContext().getColor(R.color.black));
-    }
-
-    private void setInactiveBtn(android.widget.TextView btn) {
-        btn.setBackground(getContext().getDrawable(R.drawable.background_layout));
-        btn.setTextColor(getContext().getColor(R.color.white));
     }
 
     private void showNoInternetDialog() {

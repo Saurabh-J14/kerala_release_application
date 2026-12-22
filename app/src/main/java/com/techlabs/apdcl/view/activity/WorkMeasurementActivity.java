@@ -2,7 +2,6 @@ package com.techlabs.apdcl.view.activity;
 
 import android.annotation.SuppressLint;
 import android.content.res.ColorStateList;
-import android.widget.CheckBox;
 import android.app.AlertDialog;
 import android.app.Dialog;
 import android.content.Intent;
@@ -24,6 +23,11 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.SearchView;
+import android.Manifest;
+import android.content.pm.PackageManager;
+import android.os.Build;
+import android.os.Environment;
+import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
@@ -45,7 +49,6 @@ import com.techlabs.apdcl.databinding.DialogDeleteDocumentsBinding;
 import com.techlabs.apdcl.databinding.ItemUploadedDocumentBinding;
 import com.techlabs.apdcl.models.measurement.WorkMeasurementListModel;
 import com.techlabs.apdcl.models.sxst.UploadedDocumentsModel;
-// import com.techlabs.apdcl.models.sxst.DmsRequestNumberModel;
 import com.techlabs.apdcl.retrofit.ApiInterface;
 import com.techlabs.apdcl.retrofit.RetrofitClient;
 import java.io.ByteArrayOutputStream;
@@ -102,7 +105,7 @@ public class WorkMeasurementActivity extends AppCompatActivity implements SwipeR
         binding.scenarioTabLayout.setVisibility(View.GONE);
         binding.uploadedDocsBtn.setVisibility(View.VISIBLE);
         binding.uploadedDocsBtn.setOnClickListener(v -> {
-            if (workId != null) showUploadedDocuments();
+            if (workId != null) viewUploadedDocuments();
         });
         binding.emptyView.setText("No scenarios found for this work");
         binding.refreshLayout.setOnRefreshListener(this);
@@ -119,7 +122,8 @@ public class WorkMeasurementActivity extends AppCompatActivity implements SwipeR
             public boolean onQueryTextChange(String newText) {
                 if (adapter != null) {
                     adapter.filter(newText);
-                    updateEmptyState(adapter.getItemCount() == 0);
+                    binding.recyclerView.setVisibility(adapter.getItemCount() == 0 ? View.GONE : View.VISIBLE);
+                    binding.emptyView.setVisibility(adapter.getItemCount() == 0 ? View.VISIBLE : View.GONE);
                 }
                 return true;
             }
@@ -160,7 +164,6 @@ public class WorkMeasurementActivity extends AppCompatActivity implements SwipeR
                     }
                 }
                 if (response.code() != 200) {
-                    // server error used to show "No work found"; show the error with Retry instead
                     binding.shimmerViewContainer.stopShimmer();
                     binding.shimmerViewContainer.setVisibility(View.GONE);
                     binding.refreshLayout.setRefreshing(false);
@@ -172,7 +175,8 @@ public class WorkMeasurementActivity extends AppCompatActivity implements SwipeR
                     binding.shimmerViewContainer.setVisibility(View.GONE);
                     binding.refreshLayout.setRefreshing(false);
                     binding.emptyView.setText("No work found");
-                    updateEmptyState(true);
+                    binding.recyclerView.setVisibility(View.GONE);
+                    binding.emptyView.setVisibility(View.VISIBLE);
                     return;
                 }
 
@@ -260,9 +264,11 @@ public class WorkMeasurementActivity extends AppCompatActivity implements SwipeR
                         binding.recyclerView.setLayoutManager(new LinearLayoutManager(WorkMeasurementActivity.this));
                         binding.recyclerView.setHasFixedSize(true);
                         binding.recyclerView.setAdapter(adapter);
-                        updateEmptyState(false);
+                        binding.recyclerView.setVisibility(View.VISIBLE);
+                        binding.emptyView.setVisibility(View.GONE);
                     } else {
-                        updateEmptyState(true);
+                        binding.recyclerView.setVisibility(View.GONE);
+                        binding.emptyView.setVisibility(View.VISIBLE);
                     }
                 } else if (response.code() == 401) {
                     prefManager.setIsUserLogin(false);
@@ -286,13 +292,6 @@ public class WorkMeasurementActivity extends AppCompatActivity implements SwipeR
         });
     }
 
-    private void updateEmptyState(boolean showEmpty) {
-        if (binding == null) {
-            return;
-        }
-        binding.recyclerView.setVisibility(showEmpty ? View.GONE : View.VISIBLE);
-        binding.emptyView.setVisibility(showEmpty ? View.VISIBLE : View.GONE);
-    }
 
     private void showError(String message) {
         if (binding == null) {
@@ -313,7 +312,7 @@ public class WorkMeasurementActivity extends AppCompatActivity implements SwipeR
     }
 
     @SuppressLint("SetTextI18n")
-    private void showUploadedDocuments() {
+    private void viewUploadedDocuments() {
         DialogUploadedDocumentsBinding docsBinding = DialogUploadedDocumentsBinding.inflate(getLayoutInflater());
         docsBinding.docsAppIdTv.setText("Application ID: " + workId);
 
@@ -555,7 +554,7 @@ public class WorkMeasurementActivity extends AppCompatActivity implements SwipeR
                 SamagraListAdapter.showSuccessPopup(WorkMeasurementActivity.this,
                         result.has("message") && !result.get("message").isJsonNull() ? result.get("message").getAsString() : "Documents deleted");
                 binding.getRoot().postDelayed(() -> {
-                    if (!isFinishing() && !isDestroyed()) showUploadedDocuments();
+                    if (!isFinishing() && !isDestroyed()) viewUploadedDocuments();
                 }, 1800);
             }
 
@@ -610,8 +609,48 @@ public class WorkMeasurementActivity extends AppCompatActivity implements SwipeR
             viewerDialog.getWindow().setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
         }
 
+        final byte[][] fileBytes = {null};
+        viewerBinding.downloadViewerIcon.setOnClickListener(v -> {
+            if (fileBytes[0] == null) return;
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q && ContextCompat.checkSelfPermission(this, Manifest.permission.WRITE_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED) {
+                ActivityCompat.requestPermissions(this, new String[]{Manifest.permission.WRITE_EXTERNAL_STORAGE}, PackageManager.PERMISSION_GRANTED);
+                Snackbar.make(viewerBinding.getRoot(), "Allow storage permission, then tap download again", Snackbar.LENGTH_LONG).show();
+                return;
+            }
+            viewerBinding.viewerProgressBar.setVisibility(View.VISIBLE);
+            viewerBinding.downloadViewerIcon.setEnabled(false);
+            new Thread(() -> {
+                String message;
+                try {
+                    File dmsDir = new File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOCUMENTS), "DMS File");
+                    if (!dmsDir.exists()) dmsDir.mkdirs();
+                    String fileName = doc.getFilename() != null && !doc.getFilename().trim().isEmpty() ? doc.getFilename().trim().replaceAll("[\\\\/:*?\"<>|]", "_") : "document";
+                    String url = doc.getUrl() != null ? doc.getUrl().toLowerCase(Locale.ROOT) : "";
+                    String extension = url.contains(".pdf") ? ".pdf" : url.contains(".png") ? ".png" : url.contains(".jpeg") ? ".jpeg" : url.contains(".jpg") ? ".jpg" : "";
+                    if (!extension.isEmpty() && !fileName.toLowerCase(Locale.ROOT).endsWith(extension)) fileName = fileName + extension;
+                    File outFile = new File(dmsDir, fileName);
+                    if (outFile.exists()) outFile = new File(dmsDir, System.currentTimeMillis() + "_" + fileName); // keep the earlier download
+                    try (FileOutputStream out = new FileOutputStream(outFile)) {
+                        out.write(fileBytes[0]);
+                    }
+                    message = "Saved to Documents/DMS File/" + outFile.getName();
+                } catch (Exception e) {
+                    Log.d("showDocumentViewer", "download failed: " + e.getMessage());
+                    message = "Unable to download this document";
+                }
+                String finalMessage = message;
+                runOnUiThread(() -> {
+                    if (!viewerDialog.isShowing()) return;
+                    viewerBinding.viewerProgressBar.setVisibility(View.GONE);
+                    viewerBinding.downloadViewerIcon.setEnabled(true);
+                    Snackbar.make(viewerBinding.getRoot(), finalMessage, Snackbar.LENGTH_LONG).show();
+                });
+            }).start();
+        });
+
         ApiInterface apiInterface = RetrofitClient.getClient(this).create(ApiInterface.class);
         apiInterface.downloadDocument(doc.getUrl().contains("/api/") ? doc.getUrl().substring(doc.getUrl().indexOf("/api/") + 5) : doc.getUrl()).enqueue(new Callback<ResponseBody>() {
+            @SuppressLint("ThreadConstraint")
             @Override
             public void onResponse(@NonNull Call<ResponseBody> call, @NonNull Response<ResponseBody> response) {
                 if (!viewerDialog.isShowing()) return;
@@ -632,6 +671,8 @@ public class WorkMeasurementActivity extends AppCompatActivity implements SwipeR
                         }
                         bytes = Base64.decode(fileJson.get(fileKey).getAsString(), Base64.DEFAULT);
                     }
+                    fileBytes[0] = bytes;
+                    viewerBinding.downloadViewerIcon.setVisibility(View.VISIBLE);
                     Bitmap imageBitmap = BitmapFactory.decodeByteArray(bytes, 0, bytes.length);
                     if (imageBitmap != null) {
                         pageCount = 1;

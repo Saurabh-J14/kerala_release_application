@@ -1,8 +1,11 @@
 package com.techlabs.apdcl.retrofit;
 
 import android.content.Context;
+import android.util.Base64;
+import android.util.Log;
 import androidx.annotation.NonNull;
 
+import com.google.gson.JsonObject;
 import com.techlabs.apdcl.BuildConfig; // Ensure this is imported for the debug check
 import com.techlabs.apdcl.Utils.PrefManager;
 
@@ -29,6 +32,7 @@ import retrofit2.converter.gson.GsonConverterFactory;
 public class RetrofitClient {
 
     private static final String BASE_URL = "https://hris.kseb.in/ipdstest/api/ipds/gis/";
+//    private static final String BASE_URL = "http://192.168.1.76:2931/api/";
 //    private static final String BASE_URL = "http://103.98.39.76:3100/api/";
 //    private static final String BASE_URL = "http://192.168.1.57:2967/";
 //    private static final String BASE_URL = "http://192.168.1.194:3100/";
@@ -62,9 +66,27 @@ public class RetrofitClient {
 
                             boolean isLoginApi = requestUrl.contains("AdminPanel/user/login/");
                             boolean isOrumanetApi = requestUrl.contains("AdminPanel/user/orumanet-landing/");
+                            boolean isSsoLoginApi = requestUrl.contains("AdminPanel/user/sso-landing/") || requestUrl.contains("AdminPanel/user/exchange-code/");
+                            boolean isRefreshApi = requestUrl.contains("AdminPanel/user/token/refresh/");
 
-                            if (!isLoginApi && !isOrumanetApi) {
+                            // if (!isLoginApi && !isOrumanetApi && !isSsoLoginApi) {
+                            if (!isLoginApi && !isOrumanetApi && !isSsoLoginApi && !isRefreshApi) {
                                 String accessToken = pref.getAccessToken();
+
+                                if (accessToken != null && !accessToken.trim().isEmpty()) {
+                                    try {
+                                        String payload = new String(Base64.decode(accessToken.split("\\.")[1], Base64.URL_SAFE | Base64.NO_PADDING | Base64.NO_WRAP), "UTF-8");
+                                        long exp = new JSONObject(payload).optLong("exp", 0);
+                                        if (exp > 0 && exp - System.currentTimeMillis() / 1000 < 30) {
+                                            String newNaToken = refreshNaToken(pref, accessToken);
+                                            if (newNaToken != null) {
+                                                accessToken = newNaToken;
+                                            }
+                                        }
+                                    } catch (Exception e) {
+                                        Log.d("NaToken", "could not read token expiry: " + e.getMessage());
+                                    }
+                                }
                                 if (accessToken != null && !accessToken.trim().isEmpty()) {
                                     builder.header("x-na-token", accessToken);
                                 }
@@ -83,6 +105,15 @@ public class RetrofitClient {
                     });
 
                     httpClient.authenticator((route, response) -> {
+                        if (response.priorResponse() == null
+                                && !response.request().url().encodedPath().contains("AdminPanel/user/token/refresh/")
+                                && response.peekBody(4096).string().contains("token_not_valid")) {
+                            String newNaToken = refreshNaToken(pref, response.request().header("x-na-token"));
+                            if (newNaToken == null) {
+                                return null;
+                            }
+                            return response.request().newBuilder().header("x-na-token", newNaToken).build();
+                        }
                         if (!KSEB_GATEWAY_HOST.equals(response.request().url().host()) || response.priorResponse() != null) {
                             return null;
                         }
@@ -108,6 +139,41 @@ public class RetrofitClient {
             }
         }
         return retrofit;
+    }
+
+    private static synchronized String refreshNaToken(PrefManager pref, String failedNaToken) {
+        String current = pref.getAccessToken();
+        if (current != null && !current.isEmpty() && !current.equals(failedNaToken)) {
+            return current;
+        }
+        String refresh = pref.getRefreshToken();
+        if (refresh == null || refresh.isEmpty()) {
+            return null;
+        }
+        try {
+            JsonObject jsonObject = new JsonObject();
+            jsonObject.addProperty("refresh", refresh);
+            jsonObject.addProperty("access", current);
+            retrofit2.Response<JsonObject> res = retrofit.create(ApiInterface.class).refreshNaToken(jsonObject).execute();
+            JsonObject body = res.body();
+            if (!res.isSuccessful() || body == null) {
+                return null;
+            }
+            JsonObject data = body.has("data") && body.get("data").isJsonObject() ? body.getAsJsonObject("data") : body;
+            if (!data.has("access") || !data.get("access").isJsonPrimitive()) {
+                return null;
+            }
+            String access = data.get("access").getAsString();
+            pref.setAccessToken(access);
+            if (data.has("refresh") && data.get("refresh").isJsonPrimitive()) {
+                pref.setRefreshToken(data.get("refresh").getAsString());
+            }
+            Log.d("NaToken", "x-na-token refreshed");
+            return access;
+        } catch (Exception e) {
+            Log.d("NaToken", "x-na-token refresh failed: " + e.getMessage());
+            return null;
+        }
     }
 
     private static synchronized String refreshSsoToken(Context context, PrefManager pref, String failedAuthHeader) {

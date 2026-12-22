@@ -1,8 +1,6 @@
 package com.techlabs.apdcl.view.newConnection;
 
 import android.annotation.SuppressLint;
-import android.graphics.Color;
-import android.graphics.drawable.ColorDrawable;
 import android.os.Bundle;
 import android.text.Html;
 import android.text.TextUtils;
@@ -18,7 +16,6 @@ import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.Fragment;
 
 import com.google.android.material.snackbar.Snackbar;
@@ -27,15 +24,11 @@ import com.techlabs.apdcl.R;
 import com.techlabs.apdcl.Utils.Args;
 import com.techlabs.apdcl.Utils.PrefManager;
 import com.techlabs.apdcl.Utils.ResponseDataUtils;
-import com.techlabs.apdcl.databinding.DialogSelectTaskBinding;
 import com.techlabs.apdcl.databinding.FragmentSection2Binding;
 import com.techlabs.apdcl.models.EquipmentModel;
-import com.techlabs.apdcl.models.sxst.TaskListModel;
 import com.techlabs.apdcl.retrofit.ApiInterface;
 import com.techlabs.apdcl.retrofit.RetrofitClient;
 
-import java.util.ArrayList;
-import java.util.List;
 
 import retrofit2.Call;
 import retrofit2.Callback;
@@ -243,7 +236,9 @@ public class SectionFragment extends Fragment {
         boolean isCancel = false;
         View focusView = null;
 
-        if (TextUtils.isEmpty(binding.deviceNumbersEdt.getText().toString().trim())) {
+        // if (TextUtils.isEmpty(binding.deviceNumbersEdt.getText().toString().trim())) {
+        // only the prefix (CA_, OH_, UO_, SEC_) is not a number yet
+        if (TextUtils.isEmpty(binding.deviceNumbersEdt.getText().toString().trim()) || binding.deviceNumbersEdt.getText().toString().trim().endsWith("_")) {
             binding.deviceNumbersEdt.setError(Html.fromHtml("<font color='red'>Please Enter Device Number</font>"));
             focusView = binding.deviceNumbersEdt;
             isCancel = true;

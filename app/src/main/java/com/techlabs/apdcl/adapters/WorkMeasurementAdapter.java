@@ -1,7 +1,6 @@
 package com.techlabs.apdcl.adapters;
 
 import android.annotation.SuppressLint;
-import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.Context;
 import android.content.Intent;
@@ -10,11 +9,9 @@ import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
 import android.text.Editable;
 import android.text.TextWatcher;
-import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.LinearLayout;
 
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
@@ -23,9 +20,8 @@ import com.google.android.material.snackbar.Snackbar;
 import com.google.gson.Gson;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import com.techlabs.apdcl.Utils.Args;
 import com.techlabs.apdcl.R;
-import com.techlabs.apdcl.databinding.ItemMeasurementStructureRowBinding;
-import com.google.gson.JsonArray;
 import com.techlabs.apdcl.models.sxst.MaterialModel;
 import com.techlabs.apdcl.Utils.ConfirmDialog;
 import com.techlabs.apdcl.Utils.PrefManager;
@@ -70,6 +66,7 @@ public class WorkMeasurementAdapter extends RecyclerView.Adapter<WorkMeasurement
     private static class ScenarioRow {
         final String filename;
         boolean finalized;
+        boolean loadflowBefore;
         final LinkedHashSet<String> taskNames = new LinkedHashSet<>();
         final LinkedHashMap<String, List<String>> usedTasks = new LinkedHashMap<>();
 
@@ -91,6 +88,10 @@ public class WorkMeasurementAdapter extends RecyclerView.Adapter<WorkMeasurement
             ScenarioRow row = rowsByFilename.computeIfAbsent(scenario.getFilename(), ScenarioRow::new);
             if ("Done".equalsIgnoreCase(scenario.getFinalizeStatus())) {
                 row.finalized = true;
+            }
+            // a file can have several rows: Before is done if any row says so
+            if ("true".equalsIgnoreCase(scenario.getLoadflowBefore())) {
+                row.loadflowBefore = true;
             }
             String taskName = scenario.getTaskUpdatedName() != null ? scenario.getTaskUpdatedName().trim() : "";
             if ("used".equalsIgnoreCase(scenario.getTaskStatus()) && !taskName.isEmpty() && !taskName.equalsIgnoreCase(row.filename)) {
@@ -209,6 +210,8 @@ public class WorkMeasurementAdapter extends RecyclerView.Adapter<WorkMeasurement
             });
 
             binding.loadStudyBtn.setOnClickListener(v -> {
+                // the map menu hides Before when it is already done for this file
+                Args.setLoadFlowBeforeValidate(item.loadflowBefore);
                 Intent intent = new Intent(context, MapActivity.class);
                 intent.putExtra("Type", "LoadEdit");
                 intent.putExtra("WorkId", workId);

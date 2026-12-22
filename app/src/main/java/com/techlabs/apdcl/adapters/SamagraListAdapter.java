@@ -34,6 +34,7 @@ import com.google.gson.Gson;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import com.techlabs.apdcl.Utils.Args;
 import com.techlabs.apdcl.R;
 import com.techlabs.apdcl.Utils.ConfirmDialog;
 import com.techlabs.apdcl.Utils.PrefManager;
@@ -99,6 +100,7 @@ public class SamagraListAdapter extends RecyclerView.Adapter<SamagraListAdapter.
         final String taskUpdatedName;
         final String finalizeStatus;
         final List<TaskUsage> tasks;
+        boolean loadflowBefore;
 
         ScenarioRow(String filename, String status, String taskUpdatedName, String finalizeStatus, List<TaskUsage> tasks) {
             this.filename = filename;
@@ -194,7 +196,16 @@ public class SamagraListAdapter extends RecyclerView.Adapter<SamagraListAdapter.
             tasks.add(new TaskUsage(taskEntry.getKey(), new ArrayList<>(taskEntry.getValue())));
         }
 
-        return new ScenarioRow(filename, status, primary.getTaskUpdatedName(), primary.getFinalizeStatus(), tasks);
+        // return new ScenarioRow(filename, status, primary.getTaskUpdatedName(), primary.getFinalizeStatus(), tasks);
+        ScenarioRow row = new ScenarioRow(filename, status, primary.getTaskUpdatedName(), primary.getFinalizeStatus(), tasks);
+        // one file can come in several rows and only one of them carries the status
+        for (SamagraListModel.Scenario scenario : group) {
+            if ("true".equalsIgnoreCase(scenario.getLoadflowBefore())) {
+                row.loadflowBefore = true;
+                break;
+            }
+        }
+        return row;
     }
 
     private static boolean isRealTaskName(String taskName, String filename) {
@@ -996,6 +1007,9 @@ public class SamagraListAdapter extends RecyclerView.Adapter<SamagraListAdapter.
             binding.taskStatusTv.setText(capitalize(safe(item.status)));
             binding.taskStatusTv.setTextColor(statusTextColor(item.status));
             binding.taskUpdatedNameTv.setText(item.taskUpdatedName);
+            // no task applied yet: hide the label and its empty value
+            binding.taskUpdatedNameLabel.setVisibility(isEmpty(item.taskUpdatedName) ? View.GONE : View.VISIBLE);
+            binding.taskUpdatedNameTv.setVisibility(isEmpty(item.taskUpdatedName) ? View.GONE : View.VISIBLE);
             binding.finalizeStatusTv.setText(item.finalizeStatus);
 
             boolean isHighlighted = !isEmpty(highlightFilename) && highlightFilename.equalsIgnoreCase(item.filename);
@@ -1083,6 +1097,8 @@ public class SamagraListAdapter extends RecyclerView.Adapter<SamagraListAdapter.
                 if (item.filename == null || item.filename.trim().isEmpty()) {
                     return;
                 }
+                // same as the Orumanet list: tells the map whether the Before load flow is already done for this file
+                Args.setLoadFlowBeforeValidate(item.loadflowBefore);
                 Intent intent = new Intent(context, MapActivity.class);
                 if (Mode != null && Mode.equalsIgnoreCase("View")) {
                     intent.putExtra("Type", "Load");

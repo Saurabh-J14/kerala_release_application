@@ -13,7 +13,6 @@ import androidx.annotation.Nullable;
 import com.techlabs.apdcl.Utils.PrefManager;
 
 import net.openid.appauth.AuthState;
-import net.openid.appauth.AuthorizationException;
 import net.openid.appauth.AuthorizationRequest;
 import net.openid.appauth.AuthorizationResponse;
 import net.openid.appauth.AuthorizationService;
@@ -30,7 +29,6 @@ import okhttp3.FormBody;
 import okhttp3.OkHttpClient;
 import okhttp3.Request;
 import okhttp3.RequestBody;
-import okhttp3.ResponseBody;
 
 
 public class KSEBSsoManager {
@@ -157,39 +155,6 @@ public class KSEBSsoManager {
         Log.d(TAG, "Decoded access token claims: " + claims);
     }
 
-
-    public void fetchUserInfo(@NonNull String accessToken, @NonNull UserInfoCallback callback) {
-        Request request = new Request.Builder()
-                .url(KSEBSsoConfig.USERINFO_ENDPOINT)
-                .get()
-                .addHeader("Authorization", "Bearer " + accessToken)
-                .addHeader("Content-Type", "application/x-www-form-urlencoded")
-                .build();
-
-        httpClient.newCall(request).enqueue(new okhttp3.Callback() {
-            @Override
-            public void onFailure(@NonNull okhttp3.Call call, @NonNull IOException e) {
-                mainHandler.post(() -> callback.onFailure(String.valueOf(e.getMessage())));
-            }
-
-            @Override
-            public void onResponse(@NonNull okhttp3.Call call, @NonNull okhttp3.Response response) {
-                try (ResponseBody body = response.body()) {
-                    String bodyStr = body != null ? body.string() : "";
-                    if (!response.isSuccessful()) {
-                        int code = response.code();
-                        mainHandler.post(() -> callback.onFailure("HTTP " + code));
-                        return;
-                    }
-                    JSONObject json = new JSONObject(bodyStr);
-                    mainHandler.post(() -> callback.onSuccess(json));
-                } catch (JSONException | IOException e) {
-                    Log.e(TAG, "Failed to parse userinfo response", e);
-                    mainHandler.post(() -> callback.onFailure("Failed to parse userinfo response"));
-                }
-            }
-        });
-    }
 
     public void logout(@NonNull LogoutCallback callback) {
         AuthState authState = loadAuthState();

@@ -476,6 +476,9 @@ public class OverheadFragment extends Fragment {
         binding.idTv.setText("Cable".equals(subtype) ? "Cable Id" : "Line Id");
         JsonObject jsonObject = new JsonObject();
         if (prefManager.getEditMode().equalsIgnoreCase("NSC_SXST")) {
+            // the server answers 400 for Type "Voltage" without these two
+            jsonObject.addProperty("NetworkId", networkId);
+            jsonObject.addProperty("Voltage", voltage);
             jsonObject.addProperty("Type", "Voltage");
             jsonObject.addProperty("Subtype", apiSubtype);
             jsonObject.addProperty("UserType", prefManager.getUserType());
@@ -723,10 +726,12 @@ public class OverheadFragment extends Fragment {
                         String message = updateDeviceModel.getResults() != null && !updateDeviceModel.getResults().isEmpty()
                                 ? updateDeviceModel.getResults().get(0).getMessage()
                                 : "Device updated successfully";
-                        View anchor = binding != null ? binding.getRoot() : (dialog != null ? dialog.findViewById(android.R.id.content) : null);
-                        if (anchor != null) {
-                            Snackbar.make(anchor, message, Snackbar.LENGTH_LONG).show();
-                        }
+                        // View anchor = binding != null ? binding.getRoot() : (dialog != null ? dialog.findViewById(android.R.id.content) : null);
+                        // if (anchor != null) {
+                        //     Snackbar.make(anchor, message, Snackbar.LENGTH_LONG).show();
+                        // }
+                        // this popup is closed right below, so show the message on the map
+                        ResponseDataUtils.showSnackbar(null, mainContext, message);
                         if (dialog != null) {
                             dialog.dismiss();
                         }
@@ -890,10 +895,12 @@ public class OverheadFragment extends Fragment {
                         if (mainContext instanceof MapActivity) {
                             ((MapActivity) mainContext).getUpdateLineType(currentDeviceType, deviceType, deviceNumber, newDeviceNumber, networkId, sectionId, eqp, length, voltage);
                         }
-                        View anchor = binding != null ? binding.getRoot() : (dialog != null ? dialog.findViewById(android.R.id.content) : null);
-                        if (anchor != null) {
-                            Snackbar.make(anchor, message, Snackbar.LENGTH_LONG).show();
-                        }
+                        // View anchor = binding != null ? binding.getRoot() : (dialog != null ? dialog.findViewById(android.R.id.content) : null);
+                        // if (anchor != null) {
+                        //     Snackbar.make(anchor, message, Snackbar.LENGTH_LONG).show();
+                        // }
+                        // this popup is closed right below, so show the message on the map
+                        ResponseDataUtils.showSnackbar(null, mainContext, message);
                         if (dialog != null) {
                             dialog.dismiss();
                         }

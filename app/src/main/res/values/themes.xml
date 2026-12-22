@@ -161,17 +161,6 @@
     </style>
 
     <!-- Network List dropdowns -->
-    <style name="network_field_style" parent="tag_spinner_style">
-        <item name="android:background">@drawable/bg_network_field</item>
-        <item name="android:minHeight">46dp</item>
-        <item name="android:paddingLeft">12dp</item>
-        <item name="android:paddingRight">40dp</item>
-        <item name="android:paddingTop">10dp</item>
-        <item name="android:paddingBottom">10dp</item>
-        <item name="android:textColor">@color/black</item>
-        <item name="android:textColorHint">#475569</item>
-    </style>
-
     <!-- Bottom bar -->
     <style name="BottomNavIndicator" parent="Widget.Material3.BottomNavigationView.ActiveIndicator">
         <item name="android:color">@color/blue</item>
@@ -192,12 +181,6 @@
 
     <style name="BottomNavLabel" parent="TextAppearance.Material3.LabelMedium">
         <item name="android:textSize">11sp</item>
-    </style>
-
-    <style name="MyCustomTextAppearance" parent="TextAppearance.Design.Tab">
-        <item name="textAllCaps">false</item>
-        <item name="android:textAllCaps">false</item>
-        <item name="android:textSize">18sp</item>
     </style>
 
     <style name="ScenarioTabTextAppearance" parent="TextAppearance.Design.Tab">
@@ -233,7 +216,8 @@
     <style name="CreateSxstField" parent="Widget.Material3.TextInputLayout.OutlinedBox.Dense">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
-        <item name="android:layout_marginBottom">10dp</item>
+        <!-- <item name="android:layout_marginBottom">10dp</item> -->
+        <item name="android:layout_marginBottom">6dp</item>
         <item name="boxCornerRadiusTopStart">10dp</item>
         <item name="boxCornerRadiusTopEnd">10dp</item>
         <item name="boxCornerRadiusBottomStart">10dp</item>
@@ -242,6 +226,8 @@
         <item name="boxStrokeColor">@color/blue</item>
         <item name="hintTextColor">@color/blue</item>
         <item name="startIconTint">@color/blue</item>
+        <!-- icon touch area defaults to 48dp, which kept the icon fields taller than the plain ones -->
+        <item name="startIconMinSize">36dp</item>
         <item name="prefixTextAppearance">@style/CreateSxstAffixText</item>
         <item name="suffixTextAppearance">@style/CreateSxstAffixText</item>
         <item name="placeholderTextAppearance">@style/CreateSxstAffixText</item>
@@ -251,8 +237,10 @@
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
         <item name="android:maxLines">1</item>
-        <item name="android:paddingTop">15dp</item>
-        <item name="android:paddingBottom">15dp</item>
+        <!-- <item name="android:paddingTop">15dp</item> -->
+        <item name="android:paddingTop">10dp</item>
+        <!-- <item name="android:paddingBottom">15dp</item> -->
+        <item name="android:paddingBottom">10dp</item>
         <item name="android:textColor">@color/black</item>
         <item name="android:textSize">13sp</item>
         <item name="android:textStyle">bold</item>
@@ -271,7 +259,8 @@
     <style name="CreateSxstSection">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
-        <item name="android:layout_marginBottom">8dp</item>
+        <!-- <item name="android:layout_marginBottom">8dp</item> -->
+        <item name="android:layout_marginBottom">4dp</item>
         <item name="android:letterSpacing">0.04</item>
         <item name="android:textColor">@color/blue</item>
         <item name="android:textSize">12sp</item>
@@ -280,7 +269,8 @@
 
     <style name="CreateSxstButton" parent="Widget.Material3.Button">
         <item name="android:layout_width">0dp</item>
-        <item name="android:layout_height">46dp</item>
+        <!-- <item name="android:layout_height">46dp</item> -->
+        <item name="android:layout_height">40dp</item>
         <item name="android:layout_weight">1</item>
         <item name="android:layout_marginStart">4dp</item>
         <item name="android:layout_marginEnd">4dp</item>
