@@ -7,7 +7,7 @@
     android:ellipsize="end"
     android:maxLines="2"
     android:paddingHorizontal="12dp"
-    android:paddingVertical="8dp"
+    android:paddingVertical="4dp"
     android:textColor="@color/black"
     android:textSize="13sp"
     tools:text="Database" />
