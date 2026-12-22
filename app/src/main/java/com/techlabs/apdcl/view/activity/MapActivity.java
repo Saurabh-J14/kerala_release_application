@@ -1683,7 +1683,13 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
             binding.navVersion.setText("Version");
         }
 
-        String signedInAs = buildDrawerIdentity(prefManager.getUserName(), prefManager.getProjectName());
+        // String signedInAs = buildDrawerIdentity(prefManager.getUserName(), prefManager.getProjectName());
+        String employeeName = "";
+        try {
+            employeeName = new JSONObject(prefManager.getEmployeeSeat()).optString("employee_name", "").trim();
+        } catch (Exception ignored) {
+        }
+        String signedInAs = buildDrawerIdentity(employeeName.isEmpty() ? prefManager.getUserName() : employeeName, prefManager.getProjectName());
         if (signedInAs.isEmpty()) {
             binding.navUserName.setVisibility(GONE);
         } else {
