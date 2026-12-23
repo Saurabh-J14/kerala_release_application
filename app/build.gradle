@@ -17,15 +17,7 @@ android {
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
 
         manifestPlaceholders = [appAuthRedirectScheme: "in.kseb.ritu.samagra"]
-
-        def localProps = new Properties()
-        def localPropsFile = rootProject.file("local.properties")
-        if (localPropsFile.exists()) {
-            localPropsFile.withInputStream { localProps.load(it) }
-        }
-        buildConfigField "String", "KSEB_GATEWAY_API_KEY", "\"${localProps.getProperty('kseb.gateway.apiKey', '')}\""
-        buildConfigField "String", "KSEB_GIS_USER_ID", "\"${localProps.getProperty('kseb.gis.userId', '')}\""
-        buildConfigField "String", "KSEB_GIS_PASSWORD", "\"${localProps.getProperty('kseb.gis.password', '')}\""
+        buildConfigField "String", "KSEB_GATEWAY_API_KEY", "\"a57a53b49a258aa97021735f9b9540709004fd0ae0a583a12f24590d17c78691d4249be46dd20dae\""
     }
 
     signingConfigs {

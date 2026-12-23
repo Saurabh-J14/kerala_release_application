@@ -79,14 +79,7 @@ treelib/           local library module for tree lists (used by Load Allocation)
 
 1. Install **Android Studio** (recent stable) with JDK 17 and Android SDK 37.
 2. Clone the repository and open the project root in Android Studio.
-3. Add these keys to `local.properties` in the project root (ask the team lead for the values; **never commit them**):
-
-   ```properties
-   sdk.dir=<path to your Android SDK>
-   kseb.gateway.apiKey=<KSEB gateway API key>
-   ```
-
-   The key is compiled into `BuildConfig`. The old GIS service user ID and password are no longer used by the app.
+3. No keys are needed in `local.properties`; Android Studio creates it with `sdk.dir`, the path to your Android SDK.
 4. Make sure `app/google-services.json` is the one for the team's Firebase project **Kerala**.
 5. Sync Gradle and run the `app` configuration on a device or emulator.
 
