@@ -5299,6 +5299,12 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                 feasibilityDialog = dialog;
                 binding.closeBtn.setOnClickListener(v -> dialog.dismiss());
 
+                // WorkMeasurement: no Finalize / Augmentation (same as the After LoadFlow popup)
+                if (!TextUtils.isEmpty(workMeasurementWorkId)) {
+                    binding.augmentationQuestionTv.setVisibility(GONE);
+                    binding.augmentationBtnRow.setVisibility(GONE);
+                }
+
                 if (dialog.getWindow() != null) {
                     dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
                     dialog.getWindow().clearFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND);
