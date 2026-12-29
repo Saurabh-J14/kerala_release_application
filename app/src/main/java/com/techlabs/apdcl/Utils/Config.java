@@ -15,6 +15,8 @@ public class Config {
     public static boolean isLoadFlow = false;
     public static boolean isShortCircuit = false;
     public static String shortCircuitTaskId = "";
+    // fault current at the chosen node or line, from the last Fault Flow run
+    public static com.google.gson.JsonObject shortCircuitFault = null;
     public static boolean isLoadAllocation = false;
     public static boolean isTreeNode = false;
     public static List<String> networkIdList = new ArrayList<>();

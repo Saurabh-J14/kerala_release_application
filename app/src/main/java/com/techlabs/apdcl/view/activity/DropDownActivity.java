@@ -868,48 +868,6 @@ public class DropDownActivity extends AppCompatActivity {
         binding.feederIdSpin.setMovementMethod(LinkMovementMethod.getInstance());
     }
 
-    @Override
-    public boolean onCreateOptionsMenu(Menu menu) {
-        MenuInflater inflater = getMenuInflater();
-        inflater.inflate(R.menu.nav_toll_menu, menu);
-        if (prefManager.getUserType().equalsIgnoreCase("Admin") || prefManager.getUserType().equalsIgnoreCase("Edit")) {
-            menu.getItem(0).setVisible(true);
-        } else {
-            menu.getItem(0).setVisible(false);
-        }
-        return true;
-    }
-
-    @SuppressLint("NonConstantResourceId")
-    @Override
-    public boolean onOptionsItemSelected(@NonNull MenuItem item) {
-        switch (item.getItemId()) {
-            case R.id.nav_logout:
-                prefManager.setIsUserLogin(false);
-                startActivity(new Intent(DropDownActivity.this, Profile.class));
-                finish();
-                break;
-
-            case R.id.nav_dashboard:
-                binding.loadNetworkBtn.setVisibility(View.GONE);
-                binding.bottomNav.getMenu().findItem(R.id.nav_home).setChecked(true);
-                Fragment fragment = getSupportFragmentManager().findFragmentById(R.id.main);
-                if (fragment != null) {
-                    getSupportFragmentManager()
-                            .beginTransaction()
-                            .show(fragment)
-                            .commit();
-                }
-                break;
-
-            case R.id.nav_nsc:
-                Intent intent = new Intent(DropDownActivity.this, NewConnection.class);
-                startActivity(intent);
-                break;
-        }
-        return super.onOptionsItemSelected(item);
-    }
-
     private void iconCancel(AutoCompleteTextView item, List<String> selectedItems, CustomAdapter adapter) {
         SpannableStringBuilder builder = new SpannableStringBuilder();
         Drawable cancelIcon = ContextCompat.getDrawable(item.getContext(), R.drawable.close);

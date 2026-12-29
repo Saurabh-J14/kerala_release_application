@@ -42,7 +42,14 @@
             android:paddingBottom="72dp"
             android:visibility="visible" />
 
-        <!-- Shown when the AnalysisReport folder has no PDF -->
+        <!-- Excel report as a table, scrolls both ways and zooms -->
+        <WebView
+            android:id="@+id/excelView"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:visibility="gone" />
+
+        <!-- Shown when the AnalysisReport folder has no report -->
         <TextView
             android:id="@+id/emptyView"
             android:layout_width="wrap_content"

@@ -101,7 +101,7 @@ public class ShortCircuit extends BottomSheetDialogFragment {
             List<String> list = new ArrayList<String>((ArrayList<String>) bundle.get("Network"));
             adapter = new ShortCircuitViewPagerAdapter(fragmentManager, getLifecycle(), context, list, bundle.getString("Index"), bundle.getString("NodeId"));
             binding.viewPager.setAdapter(adapter);
-            binding.viewPager.setOffscreenPageLimit(2);
+            binding.viewPager.setOffscreenPageLimit(3);
             binding.viewPager.post(() -> adapter.notifyDataSetChanged());
             binding.viewPager.postDelayed(() -> ResponseDataUtils.fitPagerToPage(binding.viewPager, binding.viewPager.getCurrentItem()), 300);
         }
@@ -140,27 +140,52 @@ public class ShortCircuit extends BottomSheetDialogFragment {
                 Snackbar.make(v, "Please select the feeder!", Snackbar.LENGTH_LONG).show();
                 return;
             }
-            int onTab = binding.tabLayout.getSelectedTabPosition();
-            switch (onTab){
-                case 0:
-                    if (calculationFragment != null && calculationFragment.isValid()) {
-                        calculationFragment.SendShortCircuitArguments();
-                    }
-                    break;
-                case 1:
-                    if(shortCircuitParameters !=null){
-                        shortCircuitParameters.SendShortCircuitArguments();
-                    }
-                case 2:
-                    if (networkFragment != null && networkFragment.isValid()) {
-                        networkFragment.SendShortCircuitArguments();
-                    }
-                case 3:
-                    if(shortCircuitRating !=null){
-                        shortCircuitRating.SendShortCircuitArguments();
-                    }
-                    break;
-            }
+            if (calculationFragment == null || calculationFragment.getView() == null || !calculationFragment.isValid()) return;
+            // old: only the open tab was sent for Parameters and Rating, with fixed values for the other one
+            // one request from all tabs: calculation, parameters, selected feeders and rating limits
+            if (shortCircuitParameters == null || shortCircuitParameters.getView() == null || shortCircuitRating == null || shortCircuitRating.getView() == null) return;
+            calculationFragment.SendShortCircuitArguments((jsonObject, list) ->
+                    shortCircuitParameters.SendShortCircuitArguments((parameterJson, parameterList) ->
+                            shortCircuitRating.SendShortCircuitArguments((ratingJson, ratingList) ->
+                                    networkFragment.SendShortCircuitArguments((networkJson, selectedNetworks) -> {
+                                        for (String key : new String[]{"Method", "NominalTap", "AImpedence", "SyncGenerator", "WECS", "Photovoltaic"}) {
+                                            jsonObject.add(key, parameterJson.get(key));
+                                        }
+                                        for (String key : new String[]{"LimitCategories", "ConductorDB", "CableDB", "FuseDB", "RecloserDB", "LVCBDB", "BreakerDB",
+                                                "SectionalizerDB", "NetworkProtectorDB", "ShuntCapacitorDB", "overvoltage"}) {
+                                            jsonObject.add(key, ratingJson.get(key));
+                                        }
+                                        jsonObject.add("NetworkId", networkJson.get("NetworkId"));
+                                        shortCircuitArgument.onShortCircuitArgReceived(jsonObject, selectedNetworks);
+                                    }))));
+            // ShortCircuitArgument runOnce = (jsonObject, list) ->
+                    // calculationFragment.SendShortCircuitArguments((calculationJson, calculationList) ->
+                            // networkFragment.SendShortCircuitArguments((networkJson, selectedNetworks) -> {
+                                // for (String key : new String[]{"Calculate", "LocationType", "DeviceNumber", "FaultPosition", "FaultType", "FaultPhase"}) {
+                                    // if (calculationJson.has(key)) jsonObject.add(key, calculationJson.get(key));
+                                // }
+                                // jsonObject.add("NetworkId", networkJson.get("NetworkId"));
+                                // shortCircuitArgument.onShortCircuitArgReceived(jsonObject, selectedNetworks);
+                            // }));
+            // int onTab = binding.tabLayout.getSelectedTabPosition();
+            // switch (onTab){
+                // case 0:
+                    // calculationFragment.SendShortCircuitArguments(runOnce);
+                    // break;
+                // case 1:
+                    // if(shortCircuitParameters !=null){
+                        // shortCircuitParameters.SendShortCircuitArguments(runOnce);
+                    // }
+                    // break;
+                // case 2:
+                    // networkFragment.SendShortCircuitArguments(runOnce);
+                    // break;
+                // case 3:
+                    // if(shortCircuitRating !=null){
+                        // shortCircuitRating.SendShortCircuitArguments(runOnce);
+                    // }
+                    // break;
+            // }
         });
 
         binding.cancelBtn.setOnClickListener(v -> {

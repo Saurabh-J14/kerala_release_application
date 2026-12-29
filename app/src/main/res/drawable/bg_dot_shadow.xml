@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Color code panel: soft shadow under the colour circle -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
+    <gradient
+        android:centerY="0.56"
+        android:endColor="#00000000"
+        android:centerColor="#66000000"
+        android:gradientRadius="10dp"
+        android:startColor="#99000000"
+        android:type="radial" />
+</shape>

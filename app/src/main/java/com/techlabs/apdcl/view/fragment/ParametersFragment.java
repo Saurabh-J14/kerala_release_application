@@ -1,18 +1,22 @@
 package com.techlabs.apdcl.view.fragment;
 
-import android.annotation.SuppressLint;
-import android.app.TimePickerDialog;
+import android.graphics.Color;
+import android.os.Build;
 import android.os.Bundle;
+import android.util.TypedValue;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ArrayAdapter;
-import android.widget.TimePicker;
+import android.widget.NumberPicker;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 
+import com.google.android.material.bottomsheet.BottomSheetBehavior;
+import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.android.material.snackbar.Snackbar;
 import com.google.gson.Gson;
 import com.google.gson.JsonArray;
@@ -21,18 +25,25 @@ import com.techlabs.apdcl.R;
 import com.techlabs.apdcl.Utils.LoadFlowArgument;
 import com.techlabs.apdcl.Utils.PrefManager;
 import com.techlabs.apdcl.databinding.FragmentParametersBinding;
+import com.techlabs.apdcl.databinding.SheetTimePickerBinding;
 
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 
 public class ParametersFragment extends Fragment {
 
     private FragmentParametersBinding binding;
-    private HashMap<String, String> CalculationMethodMap = new HashMap<String, String>();
+    // private HashMap<String, String> CalculationMethodMap = new HashMap<String, String>();
+    // a HashMap has no fixed order, so setSelection(5) picked Voltage Drop -Unbalanced instead of Newton Raphson -Unbalanced
+    private HashMap<String, String> CalculationMethodMap = new java.util.LinkedHashMap<String, String>();
+    private final String[] LoadScaling = {"Global", "As Defined", "By Zone", "By Network"};
+    private final String[] MotorScaling = {"As Defined", "Global", "Connected"};
+    private final String[] GeneratorScaling = {"As Defined", "Global"};
     private LoadFlowArgument mListener;
-    private TimePickerDialog mTimePicker;
+    // private TimePickerDialog mTimePicker;
     private String hours = null;
     private String minutes = null;
     private PrefManager prefManager;
@@ -54,19 +65,31 @@ public class ParametersFragment extends Fragment {
 
         prefManager = new PrefManager(getActivity());
 
+        CalculationMethodMap.put("Newton Raphson -Unbalanced", "NewtonRaphsonUnbalanced"); // default, same as web
         CalculationMethodMap.put("Voltage Drop -Unbalanced", "VoltageDropUnbalanced");
         CalculationMethodMap.put("Voltage Drop -Balanced", "VoltageDropBalanced");
         CalculationMethodMap.put("Fast Decoupled -Balanced", "FastDecoupled");
         CalculationMethodMap.put("Gauss Seidel -Balanced", "GaussSeidel");
         CalculationMethodMap.put("Newton Raphson -Balanced", "NewtonRaphson");
-        CalculationMethodMap.put("Newton Raphson -Unbalanced", "NewtonRaphsonUnbalanced");
 
         ArrayList<String> spinnerData = new ArrayList<>(CalculationMethodMap.keySet());
 
         ArrayAdapter<String> calculationAdapters = new ArrayAdapter<>(getActivity(), R.layout.custom_spinner, spinnerData);
         binding.calculationMethod.setAdapter(calculationAdapters);
-        binding.calculationMethod.setSelection(5);
+        // binding.calculationMethod.setSelection(5); // Newton Raphson -Unbalanced
+        binding.calculationMethod.setSelection(0); // first method in the list is the default
 
+        binding.loadScalingFactor.setAdapter(new ArrayAdapter<>(requireActivity(), R.layout.custom_spinner, LoadScaling));
+        binding.motorScalingFactor.setAdapter(new ArrayAdapter<>(requireActivity(), R.layout.custom_spinner, MotorScaling));
+        binding.generatorScalingFactor.setAdapter(new ArrayAdapter<>(requireActivity(), R.layout.custom_spinner, GeneratorScaling));
+
+        // start with the current time, the user can still pick another one
+        Calendar currentTime = Calendar.getInstance();
+        hours = String.valueOf(currentTime.get(Calendar.HOUR_OF_DAY));
+        minutes = String.valueOf(currentTime.get(Calendar.MINUTE));
+        binding.timeEdt.setText(String.format(Locale.US, "%d:%02d", currentTime.get(Calendar.HOUR_OF_DAY), currentTime.get(Calendar.MINUTE)));
+
+        /* old clock dialog
         binding.timeEdt.setOnClickListener(view1 -> {
             Calendar mcurrentTime = Calendar.getInstance();
             int hour = mcurrentTime.get(Calendar.HOUR_OF_DAY);
@@ -77,11 +100,50 @@ public class ParametersFragment extends Fragment {
                 public void onTimeSet(TimePicker timePicker, int selectedHour, int selectedMinute) {
                     hours = String.valueOf(selectedHour);
                     minutes = String.valueOf(selectedMinute);
-                    binding.timeEdt.setText(selectedHour + ":" + selectedMinute);
+                    binding.timeEdt.setText(String.format(java.util.Locale.US, "%d:%02d", selectedHour, selectedMinute));
                 }
             }, hour, minute, true);
             mTimePicker.setTitle("Select Time");
             mTimePicker.show();
+        });
+        */
+        binding.timeEdt.setOnClickListener(view1 -> {
+            SheetTimePickerBinding timeBinding = SheetTimePickerBinding.inflate(getLayoutInflater());
+            BottomSheetDialog timeSheet = new BottomSheetDialog(requireActivity());
+            timeSheet.setContentView(timeBinding.getRoot());
+            ((View) timeBinding.getRoot().getParent()).setBackgroundColor(Color.TRANSPARENT);
+            // the sheet must stay still while the wheels are scrolled
+            timeSheet.getBehavior().setDraggable(false);
+            timeSheet.getBehavior().setSkipCollapsed(true);
+            timeSheet.getBehavior().setState(BottomSheetBehavior.STATE_EXPANDED);
+
+            timeBinding.hourPicker.setMaxValue(23);
+            timeBinding.minutePicker.setMaxValue(59);
+            for (NumberPicker picker : new NumberPicker[]{timeBinding.hourPicker, timeBinding.minutePicker}) {
+                picker.setFormatter(value -> String.format(Locale.US, "%02d", value));
+                picker.setWrapSelectorWheel(true);
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                    picker.setTextColor(ContextCompat.getColor(requireActivity(), R.color.blue));
+                    picker.setTextSize(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, 26, getResources().getDisplayMetrics()));
+                    picker.setSelectionDividerHeight(0);
+                }
+            }
+            timeBinding.hourPicker.setValue(Integer.parseInt(hours));
+            timeBinding.minutePicker.setValue(Integer.parseInt(minutes));
+
+            timeBinding.nowBtn.setOnClickListener(v -> {
+                Calendar now = Calendar.getInstance();
+                timeBinding.hourPicker.setValue(now.get(Calendar.HOUR_OF_DAY));
+                timeBinding.minutePicker.setValue(now.get(Calendar.MINUTE));
+            });
+            timeBinding.timeCancelBtn.setOnClickListener(v -> timeSheet.dismiss());
+            timeBinding.timeSetBtn.setOnClickListener(v -> {
+                hours = String.valueOf(timeBinding.hourPicker.getValue());
+                minutes = String.valueOf(timeBinding.minutePicker.getValue());
+                binding.timeEdt.setText(String.format(Locale.US, "%d:%02d", timeBinding.hourPicker.getValue(), timeBinding.minutePicker.getValue()));
+                timeSheet.dismiss();
+            });
+            timeSheet.show();
         });
 
         /*binding.okBtn.setOnClickListener(view1 -> {
@@ -100,7 +162,13 @@ public class ParametersFragment extends Fragment {
 
     }
 
-    public void sendJsonObjectToActivity() {
+    public void sendJsonObjectToActivity(LoadFlowArgument mListener) {
+        // only the first choice of each list has a known server value, the others must not be sent as the default
+        if (binding.loadScalingFactor.getSelectedItemPosition() != 0 || binding.motorScalingFactor.getSelectedItemPosition() != 0
+                || binding.generatorScalingFactor.getSelectedItemPosition() != 0) {
+            Snackbar.make(binding.getRoot(), "This scaling factor is not available yet!", Snackbar.LENGTH_LONG).show();
+            return;
+        }
         JsonObject jsonObject = new JsonObject();
         JsonObject dashBoardJsonObject = new JsonObject();
 
@@ -154,7 +222,11 @@ public class ParametersFragment extends Fragment {
                 jsonObject.addProperty("Iterations", "60");
             }
 
-            jsonObject.addProperty("AmbientTemperature", "25");
+            if (binding.ambientTemperatureEdt.getText() != null && !binding.ambientTemperatureEdt.getText().toString().isEmpty()) {
+                jsonObject.addProperty("AmbientTemperature", binding.ambientTemperatureEdt.getText().toString().trim());
+            } else {
+                jsonObject.addProperty("AmbientTemperature", "25");
+            }
 
             if (hours != null) {
                 jsonObject.addProperty("hour", hours);
@@ -174,8 +246,8 @@ public class ParametersFragment extends Fragment {
             JsonObject loadflowParams = new JsonObject();
             JsonObject loadScaling = new JsonObject();
             loadScaling.addProperty("Mode", "Global");
-            loadScaling.addProperty("P", 100.0);
-            loadScaling.addProperty("Q", 100.0);
+            loadScaling.addProperty("P", binding.pEdt.getText().toString().trim().matches("\\d+(\\.\\d+)?") ? Double.parseDouble(binding.pEdt.getText().toString().trim()) : 100.0);
+            loadScaling.addProperty("Q", binding.QEdt.getText().toString().trim().matches("\\d+(\\.\\d+)?") ? Double.parseDouble(binding.QEdt.getText().toString().trim()) : 100.0);
             loadflowParams.add("LoadFlowLoadScalingFactors", loadScaling);
             JsonObject motorScaling = new JsonObject();
             motorScaling.addProperty("Mode", "UserIndividualSettings");

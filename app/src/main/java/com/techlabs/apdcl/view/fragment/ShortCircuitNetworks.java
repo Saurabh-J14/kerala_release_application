@@ -78,7 +78,7 @@ public class ShortCircuitNetworks extends Fragment implements NetworkIdAdapter.O
         binding.alertCircuit.requestFocus();
     }
 
-    public void SendShortCircuitArguments() {
+    public void SendShortCircuitArguments(ShortCircuitArgument shortCircuitArgument) {
         JsonObject jsonObject = new JsonObject();
         List<String> selectedNetwork = adapter.getSelectedNetworks();
 
@@ -105,16 +105,17 @@ public class ShortCircuitNetworks extends Fragment implements NetworkIdAdapter.O
             jsonObject.addProperty("WECS", "1");
             jsonObject.addProperty("Photovoltaic", "1");
             jsonObject.addProperty("LimitCategories", "1");
-            jsonObject.addProperty("ConductorDB", "95.0");
-            jsonObject.addProperty("CableDB", "95.0");
-            jsonObject.addProperty("FuseDB", "95.0");
-            jsonObject.addProperty("RecloserDB", "95.0");
-            jsonObject.addProperty("LVCBDB", "95.0");
-            jsonObject.addProperty("BreakerDB", "95.0");
-            jsonObject.addProperty("SectionalizerDB", "95.0");
-            jsonObject.addProperty("NetworkProtectorDB", "95.0");
-            jsonObject.addProperty("ShuntCapacitorDB", "95.0");
-            jsonObject.addProperty("overvoltage", "95.0");
+            // same default limits as the Rating tab: 100, over-voltage 150 (old: 95.0 for all)
+            jsonObject.addProperty("ConductorDB", "100.0");
+            jsonObject.addProperty("CableDB", "100.0");
+            jsonObject.addProperty("FuseDB", "100.0");
+            jsonObject.addProperty("RecloserDB", "100.0");
+            jsonObject.addProperty("LVCBDB", "100.0");
+            jsonObject.addProperty("BreakerDB", "100.0");
+            jsonObject.addProperty("SectionalizerDB", "100.0");
+            jsonObject.addProperty("NetworkProtectorDB", "100.0");
+            jsonObject.addProperty("ShuntCapacitorDB", "100.0");
+            jsonObject.addProperty("overvoltage", "150.0");
 
             if (shortCircuitArgument != null) {
                 shortCircuitArgument.onShortCircuitArgReceived(jsonObject, selectedNetwork);

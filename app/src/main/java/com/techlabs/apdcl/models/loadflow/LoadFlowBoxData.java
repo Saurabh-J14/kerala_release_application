@@ -90,22 +90,22 @@ public class LoadFlowBoxData {
         @SerializedName("KVATOT_color")
         @Expose
         private String kVATOTColor;
-        @SerializedName("KVLLA")
+        @SerializedName(value = "KVLLA", alternate = {"VLLA"})
         @Expose
         private String kvlla;
-        @SerializedName("KVLLB")
+        @SerializedName(value = "KVLLB", alternate = {"VLLB"})
         @Expose
         private String kvllb;
-        @SerializedName("KVLLC")
+        @SerializedName(value = "KVLLC", alternate = {"VLLC"})
         @Expose
         private String kvllc;
-        @SerializedName("KVLNA")
+        @SerializedName(value = "KVLNA", alternate = {"VLNA"})
         @Expose
         private String kvlna;
-        @SerializedName("KVLNB")
+        @SerializedName(value = "KVLNB", alternate = {"VLNB"})
         @Expose
         private String kvlnb;
-        @SerializedName("KVLNC")
+        @SerializedName(value = "KVLNC", alternate = {"VLNC"})
         @Expose
         private String kvlnc;
         @SerializedName("KWA")
@@ -150,22 +150,22 @@ public class LoadFlowBoxData {
         @SerializedName("VBaseC_color")
         @Expose
         private String vBaseCColor;
-        @SerializedName("kVLLA_color")
+        @SerializedName(value = "kVLLA_color", alternate = {"VLLA_color"})
         @Expose
         private String kVLLAColor;
-        @SerializedName("kVLLB_color")
+        @SerializedName(value = "kVLLB_color", alternate = {"VLLB_color"})
         @Expose
         private String kVLLBColor;
-        @SerializedName("kVLLC_color")
+        @SerializedName(value = "kVLLC_color", alternate = {"VLLC_color"})
         @Expose
         private String kVLLCColor;
-        @SerializedName("kVLNA_color")
+        @SerializedName(value = "kVLNA_color", alternate = {"VLNA_color"})
         @Expose
         private String kVLNAColor;
-        @SerializedName("kVLNB_color")
+        @SerializedName(value = "kVLNB_color", alternate = {"VLNB_color"})
         @Expose
         private String kVLNBColor;
-        @SerializedName("kVLNC_color")
+        @SerializedName(value = "kVLNC_color", alternate = {"VLNC_color"})
         @Expose
         private String kVLNCColor;
         @SerializedName("A")

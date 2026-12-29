@@ -53,6 +53,7 @@ import android.view.animation.AccelerateDecelerateInterpolator;
 import android.view.animation.DecelerateInterpolator;
 import android.view.animation.OvershootInterpolator;
 import android.widget.BaseExpandableListAdapter;
+import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.CheckBox;
@@ -62,6 +63,7 @@ import android.widget.SearchView;
 import android.widget.TableLayout;
 import android.widget.TableRow;
 import android.widget.SeekBar;
+import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -234,6 +236,10 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
     private KmlDocument sectionKml = null;
     private FolderOverlay sectionOverLay = null;
     private final List<Polyline> sectionPolylines = new ArrayList<>();
+    // color mode chosen in the color code panel, the color of every line in that mode, and its legend (name, color)
+    private String colorMode = "Layer Color";
+    private final Map<Polyline, Integer> lineColors = new HashMap<>();
+    private final Map<String, Integer> colorLegend = new LinkedHashMap<>();
     private KmlDocument bussKml = null;
     private FolderOverlay bussOverLay = null;
     private final List<Polyline> bussList = new ArrayList<>();
@@ -361,6 +367,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
     private int ratingCount;
     private List<String> loadFlowList = new ArrayList<>();
     private List<String> shortCircuitList = new ArrayList<>();
+    private String shortCircuitNodeId = null; // node whose box opens again after a run from Conventional
     private ArrayList<String> selectedFeeder = new ArrayList<>();
     private boolean isBounding = false;
     private BoundingBox feederBoundingBox;
@@ -497,6 +504,8 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
         intent = getIntent();
 
         Mode = intent.getStringExtra("Type");
+        // View starts with the web default (all lines black), Samagra keeps the line type colors
+        if ("Normal".equals(Mode)) colorMode = "Default Color";
         consumerID = intent.getStringExtra("consumerID");
         rvAdapter = new SelectedFeedersAdapter(this, ResponseDataUtils.NetworkList);
         checkedFeederIds.addAll(rvAdapter.getSelectedItems());
@@ -541,7 +550,41 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                     }
                 }
             });
-            popupMenu.show();
+            // popupMenu.show(); // old grey menu, now the same items are shown in a compact panel
+            LinearLayout layerPanel = new LinearLayout(this);
+            layerPanel.setOrientation(LinearLayout.VERTICAL);
+            float dp = getResources().getDisplayMetrics().density;
+            TextView layerTitle = new TextView(this);
+            layerTitle.setText("Map Layer");
+            layerTitle.setTextColor(getColor(R.color.blue));
+            layerTitle.setTextSize(13);
+            layerTitle.setTypeface(Typeface.DEFAULT_BOLD);
+            layerTitle.setPadding((int) (12 * dp), (int) (4 * dp), (int) (12 * dp), (int) (4 * dp));
+            layerPanel.addView(layerTitle);
+            int layerWidth = (int) (180 * dp);
+            android.widget.PopupWindow layerPopup = new android.widget.PopupWindow(layerPanel, layerWidth, ViewGroup.LayoutParams.WRAP_CONTENT, true);
+            String source = binding.map.getTileProvider().getTileSource().name();
+            int activeLayer = source.equals("Google Maps") ? R.id.googleMap_menu : source.equals("Google Hybrid") ? R.id.hybridMap_menu : source.equals(TileSourceFactory.OPEN_SEAMAP.name()) ? R.id.noMap_menu : R.id.openStreetMap_menu;
+            for (int i = 0; i < popupMenu.getMenu().size(); i++) {
+                MenuItem item = popupMenu.getMenu().getItem(i);
+                View row = getLayoutInflater().inflate(R.layout.item_map_layer, layerPanel, false);
+                ((ImageView) row.findViewById(R.id.layerIcon)).setImageDrawable(item.getIcon());
+                TextView layerName = row.findViewById(R.id.layerName);
+                layerName.setText(item.getTitle());
+                if (item.getItemId() == activeLayer) {
+                    layerName.setTypeface(Typeface.DEFAULT_BOLD);
+                    row.findViewById(R.id.layerDot).setVisibility(VISIBLE);
+                }
+                row.setOnClickListener(view -> {
+                    popupMenu.getMenu().performIdentifierAction(item.getItemId(), 0);
+                    layerPopup.dismiss();
+                });
+                layerPanel.addView(row);
+            }
+            layerPanel.measure(View.MeasureSpec.makeMeasureSpec(layerWidth, View.MeasureSpec.EXACTLY), View.MeasureSpec.UNSPECIFIED);
+            layerPopup.setBackgroundDrawable(getDrawable(R.drawable.bg_analysis_popup));
+            layerPopup.setElevation(8 * dp);
+            layerPopup.showAsDropDown(v, -layerWidth - (int) (8 * dp), -layerPanel.getMeasuredHeight() - (int) (8 * dp));
         });
 
         binding.colorCodeView.setOnClickListener(v -> {
@@ -552,7 +595,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
             if (Config.isLoadFlow) {
                 MenuItem menuItem1 = popupMenu.getMenu().getItem(0);
                 menuItem1.setVisible(true);
-                menuItem1.setTitle("OverVoltage" + " (" + overVolatgeCount + ")");
+                menuItem1.setTitle("Over Voltage" + " (" + overVolatgeCount + ")");
                 Drawable icon1 = menuItem1.getIcon();
                 if (overVoltageColors != null) {
                     if (icon1 != null) {
@@ -563,7 +606,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
 
                 MenuItem menuItem2 = popupMenu.getMenu().getItem(1);
                 menuItem2.setVisible(true);
-                menuItem2.setTitle("UnderVoltage" + " (" + underVolatgeCount + ")");
+                menuItem2.setTitle("Under Voltage" + " (" + underVolatgeCount + ")");
                 Drawable icon2 = menuItem2.getIcon();
                 if (underVoltageColors != null) {
                     if (icon2 != null) {
@@ -612,7 +655,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
             } else if (Config.isShortCircuit) {
                 MenuItem menuItem1 = popupMenu.getMenu().getItem(0);
                 menuItem1.setVisible(true);
-                menuItem1.setTitle("OverVoltage" + " (" + overVolatgeCount + ")");
+                menuItem1.setTitle("Over Voltage" + " (" + overVolatgeCount + ")");
                 Drawable icon1 = menuItem1.getIcon();
                 if (overVoltageColors != null) {
                     if (icon1 != null) {
@@ -623,7 +666,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
 
                 MenuItem menuItem2 = popupMenu.getMenu().getItem(1);
                 menuItem2.setVisible(true);
-                menuItem2.setTitle("UnderVoltage" + " (" + underVolatgeCount + ")");
+                menuItem2.setTitle("Under Voltage" + " (" + underVolatgeCount + ")");
                 Drawable icon2 = menuItem2.getIcon();
                 if (underVoltageColors != null) {
                     if (icon2 != null) {
@@ -960,7 +1003,71 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                 MenuItem menuItem16 = popupMenu.getMenu().getItem(15);
                 menuItem16.setVisible(false);
             }
-            popupMenu.show();
+            // popupMenu.show(); // old grey menu, now the same items are shown in a compact panel
+            LinearLayout legend = new LinearLayout(this);
+            legend.setOrientation(LinearLayout.VERTICAL);
+            float dp = getResources().getDisplayMetrics().density;
+            TextView legendTitle = new TextView(this);
+            // legendTitle.setText(Config.isLoadFlow ? "Loads" : Config.isShortCircuit ? "Short Circuit Result" : "Color Code");
+            legendTitle.setText(Config.isLoadFlow ? "Loads" : Config.isShortCircuit ? "Short Circuit Result" : colorMode);
+            legendTitle.setTextColor(getColor(R.color.blue));
+            legendTitle.setTextSize(13);
+            legendTitle.setTypeface(Typeface.DEFAULT_BOLD);
+            legendTitle.setPadding((int) (12 * dp), (int) (4 * dp), (int) (12 * dp), (int) (4 * dp));
+            legend.addView(legendTitle);
+            for (int i = 0; i < popupMenu.getMenu().size(); i++) {
+                MenuItem item = popupMenu.getMenu().getItem(i);
+                // if (!item.isVisible()) continue;
+                // before a run the rows come from the chosen color mode below
+                if (!item.isVisible() || !(Config.isLoadFlow || Config.isShortCircuit)) continue;
+                View row = getLayoutInflater().inflate(R.layout.item_color_code, legend, false);
+                String title = String.valueOf(item.getTitle());
+                int countAt = title.lastIndexOf(" (");
+                // old: ((ImageView) row.findViewById(R.id.colorIcon)).setImageDrawable(item.getIcon());
+                ((ImageView) row.findViewById(R.id.colorIcon)).getDrawable().mutate().setColorFilter(item.getIcon().getColorFilter());
+                ((TextView) row.findViewById(R.id.colorName)).setText(countAt > 0 ? title.substring(0, countAt) : title);
+                ((TextView) row.findViewById(R.id.colorCount)).setText(countAt > 0 ? title.substring(countAt + 2, title.length() - 1) : "");
+                legend.addView(row);
+            }
+            // int legendWidth = (int) (168 * dp);
+            int legendWidth = (int) ((Config.isLoadFlow || Config.isShortCircuit ? 168 : 200) * dp);
+            Spinner modeSpinner = new Spinner(this, null, 0, R.style.analysis_spinner_style, Spinner.MODE_DROPDOWN);
+            if (!Config.isLoadFlow && !Config.isShortCircuit) {
+                ArrayAdapter<String> modeAdapter = new ArrayAdapter<>(this, R.layout.item_spinner_compact, new String[]{"Default Color", "Layer Color", "Network Color", "Phase Color", "Random Color", "System Voltage"});
+                modeAdapter.setDropDownViewResource(R.layout.item_spinner_dropdown_compact);
+                modeSpinner.setAdapter(modeAdapter);
+                modeSpinner.setSelection(modeAdapter.getPosition(colorMode));
+                LinearLayout.LayoutParams modeParams = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+                modeParams.setMargins((int) (10 * dp), (int) (2 * dp), (int) (10 * dp), (int) (4 * dp));
+                legend.addView(modeSpinner, modeParams);
+                for (Map.Entry<String, Integer> entry : colorLegend.entrySet()) {
+                    View row = getLayoutInflater().inflate(R.layout.item_color_code, legend, false);
+                    ((ImageView) row.findViewById(R.id.colorIcon)).getDrawable().mutate().setColorFilter(entry.getValue(), PorterDuff.Mode.SRC_IN);
+                    ((TextView) row.findViewById(R.id.colorName)).setText(entry.getKey());
+                    legend.addView(row);
+                }
+            }
+            legend.measure(View.MeasureSpec.makeMeasureSpec(legendWidth, View.MeasureSpec.EXACTLY), View.MeasureSpec.UNSPECIFIED);
+            android.widget.PopupWindow legendPopup = new android.widget.PopupWindow(legend, legendWidth, ViewGroup.LayoutParams.WRAP_CONTENT, true);
+            legendPopup.setBackgroundDrawable(getDrawable(R.drawable.bg_analysis_popup));
+            legendPopup.setElevation(8 * dp);
+            legendPopup.showAsDropDown(v, -legendWidth - (int) (8 * dp), -legend.getMeasuredHeight() - (int) (8 * dp));
+            modeSpinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+                @Override
+                public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
+                    if (colorMode.equals(parent.getItemAtPosition(position))) return;
+                    colorMode = String.valueOf(parent.getItemAtPosition(position));
+                    ReSetColor();
+                    binding.map.invalidate();
+                    // open the panel again with the new title and legend
+                    legendPopup.dismiss();
+                    v.performClick();
+                }
+
+                @Override
+                public void onNothingSelected(AdapterView<?> parent) {
+                }
+            });
         });
 
         binding.navLogo.setOnClickListener(v -> startActivity(new Intent(MapActivity.this, Profile.class)));
@@ -1145,7 +1252,8 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                     AddDevices();
                 }
 
-                if (binding.map.getZoomLevel() > 20) {
+                // if (binding.map.getZoomLevel() > 20) {
+                if (binding.map.getZoomLevel() >= 18) { // nodes were only visible from zoom 21
                     AddNodes();
                 }
 
@@ -1153,8 +1261,12 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                     RemoveDevices();
                 }
 
-                if (binding.map.getZoomLevel() < 20) {
+                if (binding.map.getZoomLevel() < 18) {
                     RemoveNodes();
+                }
+
+                if (binding.map.getZoomLevel() < 20) {
+                    // RemoveNodes();
                     RemoveIntermediateNodes();
                 }
                 binding.map.isShown();
@@ -5758,23 +5870,26 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
         });
     }
     private void CancelAnalysis() {
-        if (cablePolylines != null && !cablePolylines.isEmpty()) {
-            for (int j = 0; j < cablePolylines.size(); j++) {
-                cablePolylines.get(j).getPaint().setColor(Color.RED);
-            }
-        }
+        // old: always red cables, blue overhead lines, black unbalanced lines
+        // if (cablePolylines != null && !cablePolylines.isEmpty()) {
+            // for (int j = 0; j < cablePolylines.size(); j++) {
+                // cablePolylines.get(j).getPaint().setColor(Color.RED);
+            // }
+        // }
 
-        if (overheadPolylines != null && !overheadPolylines.isEmpty()) {
-            for (int j = 0; j < overheadPolylines.size(); j++) {
-                overheadPolylines.get(j).getPaint().setColor(Color.BLUE);
-            }
-        }
+        // if (overheadPolylines != null && !overheadPolylines.isEmpty()) {
+            // for (int j = 0; j < overheadPolylines.size(); j++) {
+                // overheadPolylines.get(j).getPaint().setColor(Color.BLUE);
+            // }
+        // }
 
-        if (unBalancedPolylines != null && !unBalancedPolylines.isEmpty()) {
-            for (int j = 0; j < unBalancedPolylines.size(); j++) {
-                unBalancedPolylines.get(j).getPaint().setColor(Color.BLACK);
-            }
-        }
+        // if (unBalancedPolylines != null && !unBalancedPolylines.isEmpty()) {
+            // for (int j = 0; j < unBalancedPolylines.size(); j++) {
+                // unBalancedPolylines.get(j).getPaint().setColor(Color.BLACK);
+            // }
+        // }
+
+        ReSetColor();
 
         if (breakerList != null && !breakerList.isEmpty()) {
             for (int i = 0; i < breakerList.size(); i++) {
@@ -6080,6 +6195,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                             if (data != null && data.has("task_id")) {
                                 String taskId = data.get("task_id").getAsString();
                                 Config.shortCircuitTaskId = taskId;
+                                Config.shortCircuitFault = null;
                                 boolean taskFinished = false;
                                 int attempts = 0;
                                 int maxAttempts = 45; // 1.5 minutes (polled every 2 s)
@@ -6128,6 +6244,14 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
 
                                                             JsonObject shortCircuitModelJson = new JsonObject();
                                                             shortCircuitModelJson.add("output", dataObj);
+
+                                                            // Fault Flow: the box API returns 0, the real fault current is in this reply
+                                                            if (resultObj.has("fault_current") && resultObj.get("fault_current").isJsonObject()) {
+                                                                JsonObject faultCurrent = resultObj.getAsJsonObject("fault_current");
+                                                                if (faultCurrent.has("mode") && "FF".equals(faultCurrent.get("mode").getAsString()) && faultCurrent.has("fault_location") && faultCurrent.get("fault_location").isJsonObject()) {
+                                                                    Config.shortCircuitFault = faultCurrent.getAsJsonObject("fault_location");
+                                                                }
+                                                            }
 
                                                             ShortCircuitModel shortCircuitModel = new Gson().fromJson(shortCircuitModelJson, ShortCircuitModel.class);
                                                             if (shortCircuitModel != null && shortCircuitModel.getOutput() != null) {
@@ -6370,7 +6494,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                         try {
                             progressBarLayout.setVisibility(GONE);
                             Tracing tracing = response.body();
-                            new TraceDevices(response.body()).execute();
+                            new TraceDevices(response.body(), TracingAnimator.UPSTREAM_COLOR).execute();
                         } catch (Exception e) {
                             Log.d("Exception", String.valueOf(e.getLocalizedMessage()));
                         }
@@ -6430,7 +6554,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                         try {
                             progressBarLayout.setVisibility(GONE);
                             Tracing tracing = response.body();
-                            new TraceDevices(response.body()).execute();
+                            new TraceDevices(response.body(), TracingAnimator.DOWNSTREAM_COLOR).execute();
                         } catch (Exception e) {
                             Log.d("Exception", String.valueOf(e.getLocalizedMessage()));
                         }
@@ -7572,28 +7696,81 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
             }
         } else {
             isTracing = false;
-            if (cablePolylines != null && !cablePolylines.isEmpty()) {
-                for (int j = 0; j < cablePolylines.size(); j++) {
-                    cablePolylines.get(j).getPaint().setColor(Color.RED);
+            // old: always red cables, blue overhead lines, black unbalanced lines
+            // if (cablePolylines != null && !cablePolylines.isEmpty()) {
+                // for (int j = 0; j < cablePolylines.size(); j++) {
+                    // cablePolylines.get(j).getPaint().setColor(Color.RED);
+                // }
+            // }
+
+            // if (overheadPolylines != null && !overheadPolylines.isEmpty()) {
+                // for (int j = 0; j < overheadPolylines.size(); j++) {
+                    // overheadPolylines.get(j).getPaint().setColor(Color.BLUE);
+                // }
+            // }
+
+            // if (unBalancedPolylines != null && !unBalancedPolylines.isEmpty()) {
+                // for (int j = 0; j < unBalancedPolylines.size(); j++) {
+                    // unBalancedPolylines.get(j).getPaint().setColor(Color.BLACK);
+                // }
+            // }
+
+            // if (sectionPolylines != null && !sectionPolylines.isEmpty()) {
+                // for (int j = 0; j < sectionPolylines.size(); j++) {
+                    // sectionPolylines.get(j).getPaint().setColor(Color.BLACK);
+                // }
+            // }
+            lineColors.clear();
+            colorLegend.clear();
+            String[] modeColors = {"#FF0000", "#0000FF", "#008000", "#C50CEB", "#FFA500", "#A52A2A", "#0A93AB", "#6A09E0", "#E506BC", "#83CA02"};
+            String[] phaseNames = {"", "A", "B", "C", "AB", "AC", "BC", "ABC"};
+            String[] phaseColors = {"#000000", "#000000", "#FF0000", "#0000FF", "#008000", "#C50CEB", "#A52A2A", "#FFA500"};
+            Map<String, String> feederValues = new HashMap<>();
+            for (List<Polyline> lines : Arrays.asList(overheadPolylines, cablePolylines, unBalancedPolylines, sectionPolylines)) {
+                for (Polyline line : lines) {
+                    int color = Color.BLACK;
+                    if (line.getRelatedObject() instanceof KmlPlacemark && !"Default Color".equals(colorMode)) {
+                        KmlPlacemark details = (KmlPlacemark) line.getRelatedObject();
+                        String feeder = String.valueOf(details.getExtendedData("NetworkId"));
+                        if ("Layer Color".equals(colorMode)) {
+                            color = lines == cablePolylines ? Color.RED : lines == overheadPolylines ? Color.BLUE : Color.BLACK;
+                            if (lines != sectionPolylines) colorLegend.put(lines == cablePolylines ? "Cable" : lines == overheadPolylines ? "Overhead Line" : "Unbalanced Line", color);
+                        } else {
+                            // the short device lines have no phase, voltage or color in the response: use the value of their feeder
+                            String value = details.getExtendedData("Phase Color".equals(colorMode) ? "Phase" : "System Voltage".equals(colorMode) ? "Voltage" : "color");
+                            if (TextUtils.isEmpty(value)) value = feederValues.get(feeder);
+                            else feederValues.putIfAbsent(feeder, value);
+                            String name = feeder;
+                            if ("Phase Color".equals(colorMode)) {
+                                int phase = safeParseInt(value);
+                                name = phase > 0 && phase < phaseNames.length ? phaseNames[phase] : null;
+                                if (name != null) color = Color.parseColor(phaseColors[phase]);
+                            } else if ("Random Color".equals(colorMode)) {
+                                if (value != null) color = Color.parseColor(value);
+                            } else {
+                                if ("System Voltage".equals(colorMode)) name = value == null ? null : value.replaceAll("\\.0+$", "") + "KV";
+                                if (name != null) color = colorLegend.containsKey(name) ? colorLegend.get(name) : Color.parseColor(modeColors[colorLegend.size() % modeColors.length]);
+                            }
+                            if (name != null && !colorLegend.containsKey(name)) colorLegend.put(name, color);
+                        }
+                    }
+                    lineColors.put(line, color);
                 }
             }
-
-            if (overheadPolylines != null && !overheadPolylines.isEmpty()) {
-                for (int j = 0; j < overheadPolylines.size(); j++) {
-                    overheadPolylines.get(j).getPaint().setColor(Color.BLUE);
+            if (!"Default Color".equals(colorMode)) {
+                colorLegend.put("Disconnected", Color.parseColor("#FF69B4"));
+                colorLegend.put("Isolated", Color.parseColor("#84CC16"));
+                for (Continent continent : sideBarDeviceNumberList) {
+                    if (!continent.getName().startsWith("disconnected") && !continent.getName().startsWith("Isolated")) continue;
+                    for (DType item : continent.getDeviceList()) {
+                        for (Map<String, Polyline> lines : Arrays.asList(OhSectionId, cableSectionId, unBalancedSectionIds, secNodeSectionId)) {
+                            if (lines.get(item.getName()) != null) lineColors.put(lines.get(item.getName()), colorLegend.get(continent.getName().startsWith("Isolated") ? "Isolated" : "Disconnected"));
+                        }
+                    }
                 }
             }
-
-            if (unBalancedPolylines != null && !unBalancedPolylines.isEmpty()) {
-                for (int j = 0; j < unBalancedPolylines.size(); j++) {
-                    unBalancedPolylines.get(j).getPaint().setColor(Color.BLACK);
-                }
-            }
-
-            if (sectionPolylines != null && !sectionPolylines.isEmpty()) {
-                for (int j = 0; j < sectionPolylines.size(); j++) {
-                    sectionPolylines.get(j).getPaint().setColor(Color.BLACK);
-                }
+            for (Map.Entry<Polyline, Integer> entry : lineColors.entrySet()) {
+                entry.getKey().getPaint().setColor(entry.getValue());
             }
             if (previousSelectedDevice != null && previousSelectedDeviceIcon != null) {
                 previousSelectedDevice.setIcon(previousSelectedDeviceIcon);
@@ -7807,17 +7984,17 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
 
             if (previousSelectedSection != null && sectionType != null) {
                 if (sectionType.contains("1")) {
-                    previousSelectedSection.setColor(Color.RED);
+                    previousSelectedSection.setColor(lineColors.getOrDefault(previousSelectedSection, Color.RED));
                     previousSelectedSection = null;
                     sectionType = null;
                     RemoveIntermediateNodes();
                 } else if (sectionType.contains("23")) {
-                    previousSelectedSection.setColor(Color.BLACK);
+                    previousSelectedSection.setColor(lineColors.getOrDefault(previousSelectedSection, Color.BLACK));
                     previousSelectedSection = null;
                     sectionType = null;
                     RemoveIntermediateNodes();
                 } else if (sectionType.contains("2")) {
-                    previousSelectedSection.setColor(Color.BLUE);
+                    previousSelectedSection.setColor(lineColors.getOrDefault(previousSelectedSection, Color.BLUE));
                     previousSelectedSection = null;
                     sectionType = null;
                     RemoveIntermediateNodes();
@@ -7973,17 +8150,17 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
         try {
             if (previousSelectedSection != null && sectionType != null) {
                 if (sectionType.equalsIgnoreCase("1")) {
-                    previousSelectedSection.setColor(Color.RED);
+                    previousSelectedSection.setColor(lineColors.getOrDefault(previousSelectedSection, Color.RED));
                     previousSelectedSection = null;
                     sectionType = null;
                     RemoveIntermediateNodes();
                 } else if (sectionType.equalsIgnoreCase("2")) {
-                    previousSelectedSection.setColor(Color.BLUE);
+                    previousSelectedSection.setColor(lineColors.getOrDefault(previousSelectedSection, Color.BLUE));
                     previousSelectedSection = null;
                     sectionType = null;
                     RemoveIntermediateNodes();
                 } else if (sectionType.equalsIgnoreCase("23")) {
-                    previousSelectedSection.setColor(Color.BLACK);
+                    previousSelectedSection.setColor(lineColors.getOrDefault(previousSelectedSection, Color.BLACK));
                     previousSelectedSection = null;
                     sectionType = null;
                     RemoveIntermediateNodes();
@@ -7998,7 +8175,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                     if (sectionID != null && !sectionID.isEmpty()) {
                         if (secNodeSectionId != null && !secNodeSectionId.isEmpty()) {
                             if (secNodeSectionId.get(sectionID) != null) {
-                                secNodeSectionId.get(sectionID).getPaint().setColor(Color.BLACK);
+                                secNodeSectionId.get(sectionID).getPaint().setColor(lineColors.getOrDefault(secNodeSectionId.get(sectionID), Color.BLACK));
                                 sectionID = null;
                             }
                         }
@@ -8013,7 +8190,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                     if (sectionID != null && !sectionID.isEmpty()) {
                         if (secNodeSectionId != null && !secNodeSectionId.isEmpty()) {
                             if (secNodeSectionId.get(sectionID) != null) {
-                                secNodeSectionId.get(sectionID).getPaint().setColor(Color.BLACK);
+                                secNodeSectionId.get(sectionID).getPaint().setColor(lineColors.getOrDefault(secNodeSectionId.get(sectionID), Color.BLACK));
                                 sectionID = null;
                             }
                         }
@@ -8029,7 +8206,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                     if (sectionID != null && !sectionID.isEmpty()) {
                         if (secNodeSectionId != null && !secNodeSectionId.isEmpty()) {
                             if (secNodeSectionId.get(sectionID) != null) {
-                                secNodeSectionId.get(sectionID).getPaint().setColor(Color.BLACK);
+                                secNodeSectionId.get(sectionID).getPaint().setColor(lineColors.getOrDefault(secNodeSectionId.get(sectionID), Color.BLACK));
                                 sectionID = null;
                             }
                         }
@@ -8043,7 +8220,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                     if (sectionID != null && !sectionID.isEmpty()) {
                         if (secNodeSectionId != null && !secNodeSectionId.isEmpty()) {
                             if (secNodeSectionId.get(sectionID) != null) {
-                                secNodeSectionId.get(sectionID).getPaint().setColor(Color.BLACK);
+                                secNodeSectionId.get(sectionID).getPaint().setColor(lineColors.getOrDefault(secNodeSectionId.get(sectionID), Color.BLACK));
                                 sectionID = null;
                             }
                         }
@@ -8055,7 +8232,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                     if (sectionID != null && !sectionID.isEmpty()) {
                         if (secNodeSectionId != null && !secNodeSectionId.isEmpty()) {
                             if (secNodeSectionId.get(sectionID) != null) {
-                                secNodeSectionId.get(sectionID).getPaint().setColor(Color.BLACK);
+                                secNodeSectionId.get(sectionID).getPaint().setColor(lineColors.getOrDefault(secNodeSectionId.get(sectionID), Color.BLACK));
                                 sectionID = null;
                             }
                         }
@@ -8078,7 +8255,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                     if (sectionID != null && !sectionID.isEmpty()) {
                         if (secNodeSectionId != null && !secNodeSectionId.isEmpty()) {
                             if (secNodeSectionId.get(sectionID) != null) {
-                                secNodeSectionId.get(sectionID).getPaint().setColor(Color.BLACK);
+                                secNodeSectionId.get(sectionID).getPaint().setColor(lineColors.getOrDefault(secNodeSectionId.get(sectionID), Color.BLACK));
                                 sectionID = null;
                             }
                         }
@@ -8090,7 +8267,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                     if (sectionID != null && !sectionID.isEmpty()) {
                         if (secNodeSectionId != null && !secNodeSectionId.isEmpty()) {
                             if (secNodeSectionId.get(sectionID) != null) {
-                                secNodeSectionId.get(sectionID).getPaint().setColor(Color.BLACK);
+                                secNodeSectionId.get(sectionID).getPaint().setColor(lineColors.getOrDefault(secNodeSectionId.get(sectionID), Color.BLACK));
                                 sectionID = null;
                             }
                         }
@@ -8116,7 +8293,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                     if (sectionID != null && !sectionID.isEmpty()) {
                         if (secNodeSectionId != null && !secNodeSectionId.isEmpty()) {
                             if (secNodeSectionId.get(sectionID) != null) {
-                                secNodeSectionId.get(sectionID).getPaint().setColor(Color.BLACK);
+                                secNodeSectionId.get(sectionID).getPaint().setColor(lineColors.getOrDefault(secNodeSectionId.get(sectionID), Color.BLACK));
                                 sectionID = null;
                             }
                         }
@@ -10641,7 +10818,14 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                             }
                             NodeKml.parseGeoJSON(object.getJSONObject("Node").toString());
                             KmlFeature.Styler styler = new NodeKmlStyler(Color.BLUE, binding.map, polylineMap);
-                            nodeOverLay = (FolderOverlay) NodeKml.mKmlRoot.buildOverlay(binding.map, null, styler, NodeKml);
+                            // nodeOverLay = (FolderOverlay) NodeKml.mKmlRoot.buildOverlay(binding.map, null, styler, NodeKml);
+                            // keep the earlier feeders' nodes too, only the last feeder's nodes were left
+                            FolderOverlay folderOverlay = (FolderOverlay) NodeKml.mKmlRoot.buildOverlay(binding.map, null, styler, NodeKml);
+                            if (nodeOverLay != null) {
+                                nodeOverLay.add(folderOverlay);
+                            } else {
+                                nodeOverLay = folderOverlay;
+                            }
                         }
 
                         String intermediateKey = object.has("Intermediatepoint") ? "Intermediatepoint" : "intermediatepoint";
@@ -10651,7 +10835,14 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                             }
                             intermediateNodeKml.parseGeoJSON(object.getJSONObject(intermediateKey).toString());
                             KmlFeature.Styler styler = new InterMediateNode(Color.BLUE, binding.map, polylineMap);
-                            intermediateNodeOverLay = (FolderOverlay) intermediateNodeKml.mKmlRoot.buildOverlay(binding.map, null, styler, intermediateNodeKml);
+                            // intermediateNodeOverLay = (FolderOverlay) intermediateNodeKml.mKmlRoot.buildOverlay(binding.map, null, styler, intermediateNodeKml);
+                            // keep the earlier feeders' nodes too, only the last feeder's nodes were left
+                            FolderOverlay folderOverlay = (FolderOverlay) intermediateNodeKml.mKmlRoot.buildOverlay(binding.map, null, styler, intermediateNodeKml);
+                            if (intermediateNodeOverLay != null) {
+                                intermediateNodeOverLay.add(folderOverlay);
+                            } else {
+                                intermediateNodeOverLay = folderOverlay;
+                            }
                         }
 
                     }
@@ -10673,6 +10864,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
             super.onPostExecute(folderOverlay);
             try {
                 progressBarLayout.setVisibility(GONE);
+                ReSetColor(); // color the new lines in the chosen color mode
                 ArrayList<BoundingBox> bboxes = new ArrayList<>();
 
                 if (CableKml != null && CableKml.mKmlRoot != null && CableKml.mKmlRoot.getBoundingBox() != null) {
@@ -10710,7 +10902,8 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
 
                 if (nodeOverLay != null) {
                     binding.map.getOverlays().remove(nodeOverLay);
-                    if (binding.map.getZoomLevel() > 20) {
+                    // if (binding.map.getZoomLevel() > 20) {
+                    if (binding.map.getZoomLevel() >= 18) {
                         binding.map.getOverlays().add(nodeOverLay);
                     }
                 }
@@ -11678,6 +11871,11 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                 Snackbar snack = Snackbar.make(findViewById(android.R.id.content), "Load Flow Failed! Please Try Again Later", Snackbar.LENGTH_LONG);
                 snack.show();
             }
+            // run came from a node: open its box again with the new values
+            if (Config.isShortCircuit && shortCircuitNodeId != null && !getSupportFragmentManager().isStateSaved()) {
+                loadFragment(new ShortCircuitBox(MapActivity.this, shortCircuitList, shortCircuitNodeId, "41"), "shortCircuitBoxTag");
+                shortCircuitNodeId = null;
+            }
             binding.map.invalidate();
         }
 
@@ -11974,7 +12172,10 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
 
         private final Tracing tracing;
 
-        public TraceDevices(Tracing tracing) {
+        private final String traceColor;
+
+        public TraceDevices(Tracing tracing, String traceColor) {
+            this.traceColor = traceColor;
             this.tracing = tracing;
         }
 
@@ -12611,28 +12812,32 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                         }
                     }
                 } else {
-                    if (cablePolylines != null && !cablePolylines.isEmpty()) {
-                        for (int j = 0; j < cablePolylines.size(); j++) {
-                            cablePolylines.get(j).getPaint().setColor(Color.RED);
-                        }
-                    }
+                    // old: always red cables, blue overhead lines, black unbalanced lines
+                    // if (cablePolylines != null && !cablePolylines.isEmpty()) {
+                        // for (int j = 0; j < cablePolylines.size(); j++) {
+                            // cablePolylines.get(j).getPaint().setColor(Color.RED);
+                        // }
+                    // }
 
-                    if (overheadPolylines != null && !overheadPolylines.isEmpty()) {
-                        for (int j = 0; j < overheadPolylines.size(); j++) {
-                            overheadPolylines.get(j).getPaint().setColor(Color.BLUE);
-                        }
-                    }
+                    // if (overheadPolylines != null && !overheadPolylines.isEmpty()) {
+                        // for (int j = 0; j < overheadPolylines.size(); j++) {
+                            // overheadPolylines.get(j).getPaint().setColor(Color.BLUE);
+                        // }
+                    // }
 
-                    if (unBalancedPolylines != null && !unBalancedPolylines.isEmpty()) {
-                        for (int j = 0; j < unBalancedPolylines.size(); j++) {
-                            unBalancedPolylines.get(j).getPaint().setColor(Color.BLACK);
-                        }
-                    }
+                    // if (unBalancedPolylines != null && !unBalancedPolylines.isEmpty()) {
+                        // for (int j = 0; j < unBalancedPolylines.size(); j++) {
+                            // unBalancedPolylines.get(j).getPaint().setColor(Color.BLACK);
+                        // }
+                    // }
 
-                    if (sectionPolylines != null && !sectionPolylines.isEmpty()) {
-                        for (int j = 0; j < sectionPolylines.size(); j++) {
-                            sectionPolylines.get(j).getPaint().setColor(Color.BLACK);
-                        }
+                    // if (sectionPolylines != null && !sectionPolylines.isEmpty()) {
+                        // for (int j = 0; j < sectionPolylines.size(); j++) {
+                            // sectionPolylines.get(j).getPaint().setColor(Color.BLACK);
+                        // }
+                    // }
+                    for (Map.Entry<Polyline, Integer> entry : lineColors.entrySet()) {
+                        entry.getKey().getPaint().setColor(entry.getValue());
                     }
                 }
 
@@ -12703,7 +12908,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
             super.onPostExecute(s);
             progressBarLayout.setVisibility(View.GONE);
             if (tracing != null && tracing.getOutput() != null && !tracing.getOutput().isEmpty() && tracingAnimator != null) {
-                tracingAnimator.start(tracing.getOutput(), secId -> {
+                tracingAnimator.start(tracing.getOutput(), traceColor, secId -> {
                     Polyline p = cableSectionId.get(secId);
                     if (p == null) p = OhSectionId.get(secId);
                     if (p == null) p = unBalancedSectionIds.get(secId);
@@ -13373,6 +13578,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
             }
         }
 
+        lineColors.remove(movedPolyline); // its type changed, so its old color no longer applies
         movedPolyline.setColor(color);
         movedPolyline.getPaint().setColor(color);
         movedPolyline.getOutlinePaint().setColor(color);
@@ -17627,6 +17833,9 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
 //                    marker.setDraggable(true);
                 }
 
+                // no popup of its own: the tap goes to the line below (without this the map library shows its grey data box)
+                marker.setOnMarkerClickListener((marker1, mapView1) -> false);
+
                 marker.setOnMarkerDragListener(new Marker.OnMarkerDragListener() {
                     @Override
                     public void onMarkerDragStart(Marker marker) {
@@ -18026,9 +18235,12 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
             setContentView(binding.getRoot());
             View MainLayoutBackGround = getWindow().getDecorView().getRootView();
             MainLayoutBackGround.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
-            MainLayoutBackGround.setBackgroundResource(R.drawable.pop_background);
+            // MainLayoutBackGround.setBackgroundResource(R.drawable.pop_background); // the layout has its own white card
+            binding.nodeIdTxt.setText(nodeID);
 
             binding.btnConventional.setOnClickListener(v -> {
+                clearBackStack(); // close the box with the old values
+                shortCircuitNodeId = nodeID;
                 shortCircuit = new ShortCircuit(MapActivity.this);
                 Bundle bundle = new Bundle();
                 ArrayList<String> networkList = prefManager.getEditMode().equalsIgnoreCase("SXST") ? ResponseDataUtils.NetworkList : prefManager.getEditMode().equalsIgnoreCase("NSC_SXST") && feederId != null ? new ArrayList<>(Collections.singletonList(feederId)) : intent.getStringArrayListExtra("NetworkId");
@@ -18609,6 +18821,7 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
             Snackbar.make(findViewById(android.R.id.content), "No network loaded. Please load a network first.", Snackbar.LENGTH_LONG).show();
             return;
         }
+        shortCircuitNodeId = null;
         shortCircuit = new ShortCircuit(MapActivity.this);
         Bundle bundle = new Bundle();
         bundle.putStringArrayList("Network", networkList);

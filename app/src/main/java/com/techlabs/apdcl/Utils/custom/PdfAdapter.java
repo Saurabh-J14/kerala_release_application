@@ -82,7 +82,9 @@ public class PdfAdapter extends RecyclerView.Adapter<PdfAdapter.ViewHolder> {
         // holder.name.setText(getFileName(uri));
         // holder.date.setText(getFileDateTime(uri));
         holder.name.setText(getReportTitle(getFileName(uri)));
-        holder.date.setText(getFileDateTime(uri));
+        boolean isExcel = getFileName(uri).toLowerCase().endsWith(".xlsx");
+        holder.date.setText((isExcel ? "Excel" : "PDF") + "  •  " + getFileDateTime(uri));
+        holder.icon.setImageResource(isExcel ? R.drawable.ic_excel : R.drawable.pdf);
         // holder.eye.setOnClickListener(v -> listener.onPdfClick(uri));
         // holder.itemView.setOnClickListener(v -> listener.onPdfClick(uri));
 
@@ -123,11 +125,13 @@ public class PdfAdapter extends RecyclerView.Adapter<PdfAdapter.ViewHolder> {
         TextView name;
         TextView date;
         ImageView eye;
+        ImageView icon;
         public ViewHolder(@NonNull View itemView) {
             super(itemView);
             name = itemView.findViewById(R.id.pdfName);
             date = itemView.findViewById(R.id.pdfDate);
             eye = itemView.findViewById(R.id.viewPdf);
+            icon = itemView.findViewById(R.id.img);
         }
     }
     public static String getFileName(Uri uri) {
@@ -143,7 +147,7 @@ public class PdfAdapter extends RecyclerView.Adapter<PdfAdapter.ViewHolder> {
     }
     // "Load_Flow_Abnormal_conditions20261105_153012.pdf" -> "Load Flow Abnormal conditions"
     public static String getReportTitle(String fileName) {
-        String title = fileName.replaceAll("(?i)\\.pdf$", "").replaceAll("_?\\d{8}_\\d{6}$", "");
+        String title = fileName.replaceAll("(?i)\\.(pdf|xlsx)$", "").replaceAll("_?\\d{8}_\\d{6}$", "");
         title = title.replaceAll("[_-]+", " ").replaceAll("\\s+", " ").trim();
         return title.isEmpty() ? fileName : title;
     }

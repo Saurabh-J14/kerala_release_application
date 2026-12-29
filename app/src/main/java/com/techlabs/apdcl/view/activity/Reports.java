@@ -188,7 +188,8 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
                     binding.shimmerView.startShimmer();
                 }
 
-                if (selectedReport.contains("Load Flow - Feeder loading")) {
+                // if (selectedReport.contains("Load Flow - Feeder loading")) {
+                if (selectedReport.contains("Load Flow - Feeder loading") || selectedReport.contains("Load Flow - Summary Report")) {
                     reportName = selectedReport;
                     getFeederLoading(selectedReport);
                     binding.downloadReportBtn.setVisibility(View.GONE);
@@ -3500,7 +3501,6 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
     private void getLoadFlowReportName(ArrayList<String> networkId, String type) {
         JsonObject jsonObject = new JsonObject();
         JsonArray jsonArray = new Gson().toJsonTree(networkId).getAsJsonArray();
-        // jsonObject.addProperty("Username", prefManager.getUserName());
         if (loadFlowEditTaskId == null) {
             jsonObject.addProperty("Username", prefManager.getUserName());
         }
@@ -3512,7 +3512,6 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
         jsonObject.addProperty("task_id", Config.loadFlowTaskId);
         if (loadFlowEditTaskId != null) {
             jsonObject.addProperty("task_id", loadFlowEditTaskId);
-            // jsonObject.addProperty("user_id", prefManager.getUserName());
             jsonObject.addProperty("user_id", loadFlowEditUserId);
             jsonObject.addProperty("State", loadFlowEditState);
             jsonObject.addProperty("workid", loadFlowEditWorkId);
@@ -3528,7 +3527,8 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
                     if (reportNameModel != null && reportNameModel.getOutput() != null && !reportNameModel.getOutput().isEmpty()) {
                         ArrayList<String> filtered = new ArrayList<>();
                         for (String item : reportNameModel.getOutput()) {
-                            if (!"Load Flow - Summary Report".equals(item) && !"Load Flow - Loads".equals(item)) {
+                            // if (!"Load Flow - Summary Report".equals(item) && !"Load Flow - Loads".equals(item)) {
+                            if (!"Load Flow - Loads".equals(item)) {
                                 filtered.add(item);
                             }
                         }
@@ -3542,7 +3542,6 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
                         binding.loadFlowValue.setAdapter(adapter);
                         binding.loadFlowValue.setSelection(0);
                     } else {
-                        // No report names, nothing will be selected to load, so stop the shimmer
                         binding.shimmerView.stopShimmer();
                         binding.shimmerView.setVisibility(View.GONE);
                     }
@@ -3628,7 +3627,7 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
     }
 
     private void getFeederLoading(String selectedReport) {
-        if (selectedReport.contains("Load Flow - Feeder loading")) {
+        if (selectedReport.contains("Load Flow - Feeder loading") || selectedReport.contains("Load Flow - Summary Report")) {
             downloadManager = new ExcelDownloadManager(Reports.this, prefManager);
             JsonObject jsonObject = new JsonObject();
             Intent intent = getIntent();
@@ -3636,11 +3635,11 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
             jsonObject.addProperty("Username", prefManager.getUserName());
             jsonObject.add("NetworkId", jsonArray);
             jsonObject.addProperty("ReportName", selectedReport);
+            jsonObject.addProperty("Format", "base64"); // the gateway cannot pass files, ask for the Excel as text in JSON
             jsonObject.addProperty("Type", intent.getStringExtra("Type"));
             jsonObject.addProperty("task_id", Config.loadFlowTaskId);
             if (loadFlowEditTaskId != null) {
                 jsonObject.addProperty("task_id", loadFlowEditTaskId);
-                // jsonObject.addProperty("user_id", prefManager.getUserName());
                 jsonObject.addProperty("user_id", loadFlowEditUserId);
                 jsonObject.addProperty("Username", loadFlowEditUserId);
                 jsonObject.addProperty("State", loadFlowEditState);
@@ -3657,6 +3656,10 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
 
                         try {
                             byte[] rawData = response.body().bytes();
+                            if (rawData.length > 0 && rawData[0] == '{') {
+                                JsonObject body = new Gson().fromJson(new String(rawData, java.nio.charset.StandardCharsets.UTF_8), JsonObject.class);
+                                rawData = android.util.Base64.decode(body.get("file").getAsString(), android.util.Base64.DEFAULT);
+                            }
                             File documentsDir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOCUMENTS);
                             File appDataDir = new File(documentsDir, ROOT_FOLDER);
                             if (!appDataDir.exists()) appDataDir.mkdirs();
@@ -3665,117 +3668,113 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
                             if (!dir.exists()) dir.mkdirs();
 
                             String timeStamp = new SimpleDateFormat("yyyyMMdd_HHmmss", Locale.getDefault()).format(new Date());
-                            File pdfFile = new File(dir, "LoadFlow-FeederLoading" + timeStamp + ".pdf");
+                            File excelFile = new File(dir, (selectedReport.contains("Summary Report") ? "LoadFlow-SummaryReport" : "LoadFlow-FeederLoading") + timeStamp + ".xlsx");
 
-                            ByteArrayInputStream byteArrayInputStream = new ByteArrayInputStream(rawData);
-
-                            PdfWriter writer = new PdfWriter(new FileOutputStream(pdfFile));
-                            com.itextpdf.kernel.pdf.PdfDocument pdfDoc = new com.itextpdf.kernel.pdf.PdfDocument(writer);
-                            Document document = new Document(pdfDoc, com.itextpdf.kernel.geom.PageSize.A4.rotate(), false); // immediateFlush off for the page footer
-
-                            Workbook workbook = WorkbookFactory.create(byteArrayInputStream);
+                            // these two reports are Excel only: the PDF header details (feeder, prepared by, date) go under the title
+                            Workbook workbook = WorkbookFactory.create(new ByteArrayInputStream(rawData));
                             Sheet sheet = workbook.getSheetAt(0);
-
-                            Row headerRow = null;
-                            int headerRowIndex = 0;
-                            int numColumns = 0;
-
-                            for (int i = 0; i < sheet.getPhysicalNumberOfRows(); i++) {
-                                Row row = sheet.getRow(i);
-                                if (row == null) continue;
-
-                                boolean isEmpty = true;
-                                for (int j = 0; j < row.getPhysicalNumberOfCells(); j++) {
-                                    if (row.getCell(j) != null && !row.getCell(j).toString().trim().isEmpty()) {
-                                        isEmpty = false;
-                                        break;
-                                    }
-                                }
-
-                                if (!isEmpty) {
-                                    headerRow = row;
-                                    headerRowIndex = i;
-                                    numColumns = row.getPhysicalNumberOfCells();
+                            String[][] info = pdfInfoRows();
+                            int titleRow = sheet.getFirstRowNum();
+                            for (Row row : sheet) {
+                                if (row.getCell(0) != null && !row.getCell(0).toString().trim().isEmpty()) {
+                                    titleRow = row.getRowNum();
                                     break;
                                 }
                             }
+                            int lastColumn = 1;
+                            for (Row row : sheet) lastColumn = Math.max(lastColumn, row.getLastCellNum() - 1);
+                            int labelEnd = selectedReport.contains("Summary Report") && lastColumn > 3 ? 2 : 0; // Summary Report labels are three columns wide
+                            sheet.shiftRows(titleRow + 1, sheet.getLastRowNum(), info.length);
 
-                            float[] columnWidths = new float[numColumns];
-                            int totalRows = sheet.getPhysicalNumberOfRows();
-
-                            for (int i = 0; i < totalRows; i++) {
-                                Row row = sheet.getRow(i);
-                                if (row == null) continue;
-                                for (int j = 0; j < numColumns; j++) {
-                                    if (row.getCell(j) != null) {
-                                        String cellData = row.getCell(j).toString();
-                                        int length = cellData.length();
-                                        if (length > columnWidths[j]) {
-                                            columnWidths[j] = length;
-                                        }
-                                    }
-                                }
+                            org.apache.poi.ss.usermodel.Font boldFont = workbook.createFont();
+                            boldFont.setBold(true);
+                            org.apache.poi.ss.usermodel.CellStyle labelStyle = workbook.createCellStyle();
+                            labelStyle.setFont(boldFont);
+                            for (int k = 0; k < info.length; k++) {
+                                int rowIndex = titleRow + 1 + k;
+                                Row row = sheet.createRow(rowIndex);
+                                row.createCell(0).setCellValue(info[k][0]);
+                                row.getCell(0).setCellStyle(labelStyle);
+                                row.createCell(labelEnd + 1).setCellValue(info[k][1] == null ? "-" : info[k][1]);
+                                if (labelEnd > 0) sheet.addMergedRegion(new org.apache.poi.ss.util.CellRangeAddress(rowIndex, rowIndex, 0, labelEnd));
+                                if (lastColumn > labelEnd + 1) sheet.addMergedRegion(new org.apache.poi.ss.util.CellRangeAddress(rowIndex, rowIndex, labelEnd + 1, lastColumn));
                             }
-
-                            float totalWidth = 0;
-                            for (float w : columnWidths) totalWidth += w;
-                            float[] normalizedWidths = new float[numColumns];
-                            for (int i = 0; i < numColumns; i++) {
-                                normalizedWidths[i] = columnWidths[i] / totalWidth;
-                            }
-
-                            Table table = new Table(UnitValue.createPercentArray(normalizedWidths)).useAllAvailableWidth();
-
-                            for (int col = 0; col < numColumns; col++) {
-                                String header = (headerRow.getCell(col) != null) ? headerRow.getCell(col).toString() : "";
-                                Cell headerCell = new Cell()
-                                        .add(new Paragraph(header).setFontSize(8).setMultipliedLeading(1.0f).setNeutralRole().simulateBold()).setTextAlignment(TextAlignment.CENTER);
-                                table.addHeaderCell(headerCell);
-                            }
-
-                            for (int i = headerRowIndex + 1; i < totalRows; i++) {
-                                Row row = sheet.getRow(i);
-                                if (row == null) continue;
-
-                                boolean isEmptyRow = true;
-                                for (int j = 0; j < numColumns; j++) {
-                                    if (row.getCell(j) != null && !row.getCell(j).toString().trim().isEmpty()) {
-                                        isEmptyRow = false;
-                                        break;
-                                    }
-                                }
-                                if (isEmptyRow) continue;
-
-                                boolean isHighlightRow = (i == 4 || i == 5 || i == 12 || i == 13);
-                                for (int j = 0; j < numColumns; j++) {
-                                    String cellData = "";
-                                    if (row.getCell(j) != null) {
-                                        if (row.getCell(j).getCellType() == CellType.NUMERIC) {
-                                            double numValue = row.getCell(j).getNumericCellValue();
-                                            cellData = String.format("%.2f", numValue);
-                                        } else {
-                                            cellData = row.getCell(j).toString();
-                                        }
-                                    }
-
-                                    Cell cell = new Cell()
-                                            .add(new Paragraph(cellData).setFontSize(7).setMultipliedLeading(1.0f))
-                                            .setTextAlignment(TextAlignment.LEFT);
-                                    if (j == 0) {
-                                        cell.simulateBold();
-                                        cell.setFontColor(ColorConstants.BLACK);
-                                    }
-                                    if (isHighlightRow) {
-                                        cell.setBackgroundColor(ColorConstants.LIGHT_GRAY);
-                                    }
-                                    table.addCell(cell);
-                                }
-                            }
-
-                            // document.add(table);
-                            ReportPdfTemplate.write(Reports.this, document, selectedReport, pdfInfoRows(), table);
-                            document.close();
+                            java.io.ByteArrayOutputStream excelData = new java.io.ByteArrayOutputStream();
+                            workbook.write(excelData);
                             workbook.close();
+                            java.nio.file.Files.write(excelFile.toPath(), excelData.toByteArray());
+
+                            // old: converted the Excel to a PDF
+                            // File pdfFile = new File(dir, (selectedReport.contains("Summary Report") ? "LoadFlow-SummaryReport" : "LoadFlow-FeederLoading") + timeStamp + ".pdf");
+
+                            // ByteArrayInputStream byteArrayInputStream = new ByteArrayInputStream(rawData);
+
+                            // PdfWriter writer = new PdfWriter(new FileOutputStream(pdfFile));
+                            // com.itextpdf.kernel.pdf.PdfDocument pdfDoc = new com.itextpdf.kernel.pdf.PdfDocument(writer);
+                            // Document document = new Document(pdfDoc, com.itextpdf.kernel.geom.PageSize.A4.rotate(), false); // immediateFlush off for the page footer
+
+                            // Workbook workbook = WorkbookFactory.create(byteArrayInputStream);
+                            // // keep the original Excel next to the PDF, with the same name
+                            // java.nio.file.Files.write(new File(dir, pdfFile.getName().replace(".pdf", ".xlsx")).toPath(), rawData);
+                            // Sheet sheet = workbook.getSheetAt(0);
+
+                            // int numColumns = 0;
+                            // for (Row row : sheet) numColumns = Math.max(numColumns, row.getLastCellNum());
+                            // float[] columnWidths = new float[numColumns];
+                            // for (int j = 0; j < numColumns; j++) columnWidths[j] = sheet.getColumnWidth(j);
+                            // Table table = new Table(UnitValue.createPercentArray(columnWidths)).useAllAvailableWidth();
+
+                            // boolean isTitleRow = true;
+                            // for (Row row : sheet) {
+                            //     int filledCells = 0;
+                            //     for (org.apache.poi.ss.usermodel.Cell c : row) {
+                            //         if (!c.toString().trim().isEmpty()) filledCells++;
+                            //     }
+                            //     if (filledCells == 0) continue;
+                            //     if (isTitleRow) {
+                            //         isTitleRow = false;
+                            //         if (filledCells == 1) continue; // report title, already in the PDF header
+                            //     }
+
+                            //     for (int j = 0; j < numColumns; ) {
+                            //         int span = 1;
+                            //         for (org.apache.poi.ss.util.CellRangeAddress range : sheet.getMergedRegions()) {
+                            //             if (range.isInRange(row.getRowNum(), j)) span = range.getLastColumn() - j + 1;
+                            //         }
+                            //         span = Math.min(span, numColumns - j);
+
+                            //         org.apache.poi.ss.usermodel.Cell excelCell = row.getCell(j);
+                            //         String cellData = "";
+                            //         boolean isBold = false, isGrey = false;
+                            //         if (excelCell != null) {
+                            //             org.apache.poi.ss.usermodel.CellStyle style = excelCell.getCellStyle();
+                            //             if (excelCell.getCellType() == CellType.NUMERIC) {
+                            //                 cellData = String.format(Locale.US, "0".equals(style.getDataFormatString()) ? "%.0f" : "%.2f", excelCell.getNumericCellValue());
+                            //             } else {
+                            //                 cellData = excelCell.toString().trim().replace("\u20B9", "Rs."); // the PDF font has no rupee sign
+                            //             }
+                            //             isBold = workbook.getFontAt(style.getFontIndex()).getBold();
+                            //             if (style.getFillPattern() == org.apache.poi.ss.usermodel.FillPatternType.SOLID_FOREGROUND
+                            //                     && style.getFillForegroundColorColor() instanceof org.apache.poi.xssf.usermodel.XSSFColor) {
+                            //                 String argb = ((org.apache.poi.xssf.usermodel.XSSFColor) style.getFillForegroundColorColor()).getARGBHex();
+                            //                 isGrey = argb != null && !argb.endsWith("FFFFFF");
+                            //             }
+                            //         }
+
+                            //         Cell cell = new Cell(1, span)
+                            //                 .add(new Paragraph(cellData).setFontSize(7).setMultipliedLeading(1.0f))
+                            //                 .setTextAlignment(isGrey && j > 0 ? TextAlignment.CENTER : TextAlignment.LEFT);
+                            //         if (isBold || j == 0) cell.simulateBold();
+                            //         if (isGrey || (isBold && span == numColumns)) cell.setBackgroundColor(ColorConstants.LIGHT_GRAY);
+                            //         table.addCell(cell);
+                            //         j += span;
+                            //     }
+                            // }
+
+                            // // document.add(table);
+                            // ReportPdfTemplate.write(Reports.this, document, selectedReport, pdfInfoRows(), table);
+                            // document.close();
+                            // workbook.close();
 
                             Snackbar snack = Snackbar.make(findViewById(android.R.id.content), "download successfully!", Snackbar.LENGTH_LONG);
                             snack.setAction("Locate", v -> {
@@ -3786,10 +3785,10 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
 
                         } catch (Exception e) {
                             e.getLocalizedMessage();
-                            Snackbar.make(findViewById(android.R.id.content), "PDF conversion failed!", Snackbar.LENGTH_LONG).show();
+                            Snackbar.make(findViewById(android.R.id.content), "Could not save the Excel file!", Snackbar.LENGTH_LONG).show();
                         }
                     } else {
-                        System.out.println("Failed response: " + response.code());
+                        Snackbar.make(findViewById(android.R.id.content), "Could not download " + selectedReport + " (" + response.code() + ")", Snackbar.LENGTH_LONG).show();
                     }
                 }
 
@@ -3797,7 +3796,7 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
                 public void onFailure(@NonNull Call<ResponseBody> call, @NonNull Throwable t) {
                     binding.shimmerView.stopShimmer();
                     binding.shimmerView.setVisibility(View.GONE);
-                    System.out.println("API call failed: " + t.getMessage());
+                    Snackbar.make(findViewById(android.R.id.content), getString(R.string.error_msg), Snackbar.LENGTH_LONG).show();
                 }
             });
         }

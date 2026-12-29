@@ -166,32 +166,35 @@ public class LoadFlow extends BottomSheetDialogFragment {
                 Snackbar.make(view1, "Please select the feeder!", Snackbar.LENGTH_LONG).show();
                 return;
             }
-            int onTab = tabLayout.getSelectedTabPosition();
-            switch (onTab){
-                case 0:
-                    parametersFragment.sendJsonObjectToActivity();
-                    break;
-                case 1:
-                    if (networksFragment != null && networksFragment.hasValidData()) {
-                        networksFragment.sendJsonObjectToActivity();
-                    }
-                    break;
-                case 2:
-                    if (controlsFragment != null && controlsFragment.hasValidData()) {
-                        controlsFragment.sendJsonObjectToActivity();
-                    }
-                    break;
-                case 3:
-                    if (loadingLimitsFragment != null) {
-                        loadingLimitsFragment.sendJsonObjectToActivity();
-                    }
-                    break;
-                case 4:
-                    if (voltageLimitsFragment != null) {
-                        voltageLimitsFragment.sendJsonObjectToActivity();
-                    }
-                    break;
-            }
+            // old: only the open tab was sent, with fixed values for every other tab
+            // one request from all tabs: method and parameters, selected feeders, controls, loading limits and voltage limits
+            if (parametersFragment == null || parametersFragment.getView() == null || controlsFragment == null || controlsFragment.getView() == null) return;
+            parametersFragment.sendJsonObjectToActivity((jsonObject, dashBoardJsonObject, list) ->
+                    networksFragment.sendJsonObjectToActivity((networkJson, networkDashBoardJson, selectedNetworks) ->
+                            controlsFragment.sendJsonObjectToActivity((controlJson, controlDashBoardJson, controlList) -> {
+                                jsonObject.add("NetworkId", networkJson.get("NetworkId"));
+                                JsonObject loadflowParams = jsonObject.getAsJsonObject("LoadflowParams");
+                                jsonObject.add("TransformerTapOperationMode", controlJson.get("TransformerTapOperationMode"));
+                                for (String key : controlJson.getAsJsonObject("LoadflowParams").keySet()) {
+                                    if (key.endsWith("Status")) loadflowParams.add(key, controlJson.getAsJsonObject("LoadflowParams").get(key));
+                                }
+                                if (loadingLimitsFragment != null && loadingLimitsFragment.getView() != null) {
+                                    loadingLimitsFragment.sendJsonObjectToActivity((limitJson, limitDashBoardJson, limitList) -> {
+                                        jsonObject.add("EquipmentRatings", limitJson.get("EquipmentRatings"));
+                                        jsonObject.add("ProtectiveDeviceRatings", limitJson.get("ProtectiveDeviceRatings"));
+                                        loadflowParams.add("ApplyLoadingLimitsFactors", limitJson.getAsJsonObject("LoadflowParams").get("ApplyLoadingLimitsFactors"));
+                                        loadflowParams.add("LoadingLimits", limitJson.getAsJsonObject("LoadflowParams").get("LoadingLimits"));
+                                    });
+                                }
+                                if (voltageLimitsFragment != null && voltageLimitsFragment.getView() != null) {
+                                    voltageLimitsFragment.sendJsonObjectToActivity((limitJson, limitDashBoardJson, limitList) -> {
+                                        loadflowParams.add("RatingType", limitJson.getAsJsonObject("LoadflowParams").get("RatingType"));
+                                        loadflowParams.add("UseGlobalVoltageLimits", limitJson.getAsJsonObject("LoadflowParams").get("UseGlobalVoltageLimits"));
+                                        loadflowParams.add("VoltageRangeLimits", limitJson.getAsJsonObject("LoadflowParams").get("VoltageRangeLimits"));
+                                    });
+                                }
+                                mListener.onJsonObjectReceived(jsonObject, networkDashBoardJson, selectedNetworks);
+                            })));
         });
 
         btnCancel.setOnClickListener(view1 -> {

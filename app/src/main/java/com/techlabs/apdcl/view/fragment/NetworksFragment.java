@@ -78,7 +78,7 @@ public class NetworksFragment extends Fragment implements NetworkIdAdapter.OnNet
         binding.alert.requestFocus();
     }
 
-    public void sendJsonObjectToActivity() {
+    public void sendJsonObjectToActivity(LoadFlowArgument mListener) {
         JsonObject jsonObject = new JsonObject();
         JsonObject dashBoardJsonObject = new JsonObject();
         List<String> selectedNetworks = adapter.getSelectedNetworks();

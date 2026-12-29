@@ -76,6 +76,7 @@
                 android:textStyle="normal"
                 android:textSize="13sp"
                 android:id="@+id/applyLimitCategory"
+                android:checked="true"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginLeft="5sp"
@@ -190,10 +191,10 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1.0"
                     android:background="@null"
-                    android:inputType="none"
+                    android:inputType="numberDecimal"
                     android:maxLength="8"
                     android:singleLine="true"
-                    android:text="100"
+                    android:text="100.0"
                     android:textColor="@color/black"
                     android:textSize="10sp" />
 
@@ -203,10 +204,10 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1.0"
                     android:background="@null"
-                    android:inputType="number"
+                    android:inputType="numberDecimal"
                     android:maxLength="8"
                     android:singleLine="true"
-                    android:text="100"
+                    android:text="100.0"
                     android:textColor="@color/black"
                     android:textSize="10sp" />
 
@@ -216,10 +217,10 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1.0"
                     android:background="@null"
-                    android:inputType="none"
+                    android:inputType="numberDecimal"
                     android:maxLength="8"
                     android:singleLine="true"
-                    android:text="100"
+                    android:text="100.0"
                     android:textColor="@color/black"
                     android:textSize="10sp" />
 
@@ -229,10 +230,10 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1.0"
                     android:background="@null"
-                    android:inputType="none"
+                    android:inputType="numberDecimal"
                     android:maxLength="8"
                     android:singleLine="true"
-                    android:text="100"
+                    android:text="100.0"
                     android:textColor="@color/black"
                     android:textSize="10sp" />
 
@@ -242,10 +243,10 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1.0"
                     android:background="@null"
-                    android:inputType="none"
+                    android:inputType="numberDecimal"
                     android:maxLength="8"
                     android:singleLine="true"
-                    android:text="100"
+                    android:text="100.0"
                     android:textColor="@color/black"
                     android:textSize="10sp" />
 
@@ -280,10 +281,10 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1.0"
                     android:background="@null"
-                    android:inputType="none"
+                    android:inputType="numberDecimal"
                     android:maxLength="8"
                     android:singleLine="true"
-                    android:text="100"
+                    android:text="100.0"
                     android:textColor="@color/black"
                     android:textSize="10sp" />
 
@@ -293,10 +294,10 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1.0"
                     android:background="@null"
-                    android:inputType="number"
+                    android:inputType="numberDecimal"
                     android:maxLength="8"
                     android:singleLine="true"
-                    android:text="100"
+                    android:text="100.0"
                     android:textColor="@color/black"
                     android:textSize="10sp" />
 
@@ -306,10 +307,10 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1.0"
                     android:background="@null"
-                    android:inputType="none"
+                    android:inputType="numberDecimal"
                     android:maxLength="8"
                     android:singleLine="true"
-                    android:text="100"
+                    android:text="100.0"
                     android:textColor="@color/black"
                     android:textSize="10sp" />
 
@@ -319,10 +320,10 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1.0"
                     android:background="@null"
-                    android:inputType="none"
+                    android:inputType="numberDecimal"
                     android:maxLength="8"
                     android:singleLine="true"
-                    android:text="100"
+                    android:text="100.0"
                     android:textColor="@color/black"
                     android:textSize="10sp" />
 
@@ -332,10 +333,10 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1.0"
                     android:background="@null"
-                    android:inputType="none"
+                    android:inputType="numberDecimal"
                     android:maxLength="8"
                     android:singleLine="true"
-                    android:text="100"
+                    android:text="100.0"
                     android:textColor="@color/black"
                     android:textSize="10sp" />
 
@@ -370,10 +371,10 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1.0"
                     android:background="@null"
-                    android:inputType="none"
+                    android:inputType="numberDecimal"
                     android:maxLength="8"
                     android:singleLine="true"
-                    android:text="100"
+                    android:text="100.0"
                     android:textColor="@color/black"
                     android:textSize="10sp" />
 
@@ -383,10 +384,10 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1.0"
                     android:background="@null"
-                    android:inputType="number"
+                    android:inputType="numberDecimal"
                     android:maxLength="8"
                     android:singleLine="true"
-                    android:text="100"
+                    android:text="100.0"
                     android:textColor="@color/black"
                     android:textSize="10sp" />
 
@@ -396,10 +397,10 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1.0"
                     android:background="@null"
-                    android:inputType="none"
+                    android:inputType="numberDecimal"
                     android:maxLength="8"
                     android:singleLine="true"
-                    android:text="100"
+                    android:text="100.0"
                     android:textColor="@color/black"
                     android:textSize="10sp" />
 
@@ -409,10 +410,10 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1.0"
                     android:background="@null"
-                    android:inputType="none"
+                    android:inputType="numberDecimal"
                     android:maxLength="8"
                     android:singleLine="true"
-                    android:text="100"
+                    android:text="100.0"
                     android:textColor="@color/black"
                     android:textSize="10sp" />
 
@@ -422,10 +423,10 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1.0"
                     android:background="@null"
-                    android:inputType="none"
+                    android:inputType="numberDecimal"
                     android:maxLength="8"
                     android:singleLine="true"
-                    android:text="100"
+                    android:text="100.0"
                     android:textColor="@color/black"
                     android:textSize="10sp" />
 
@@ -460,10 +461,10 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1.0"
                     android:background="@null"
-                    android:inputType="none"
+                    android:inputType="numberDecimal"
                     android:maxLength="8"
                     android:singleLine="true"
-                    android:text="100"
+                    android:text="100.0"
                     android:textColor="@color/black"
                     android:textSize="10sp" />
 
@@ -473,10 +474,10 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1.0"
                     android:background="@null"
-                    android:inputType="number"
+                    android:inputType="numberDecimal"
                     android:maxLength="8"
                     android:singleLine="true"
-                    android:text="100"
+                    android:text="100.0"
                     android:textColor="@color/black"
                     android:textSize="10sp" />
 
@@ -486,10 +487,10 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1.0"
                     android:background="@null"
-                    android:inputType="none"
+                    android:inputType="numberDecimal"
                     android:maxLength="8"
                     android:singleLine="true"
-                    android:text="100"
+                    android:text="100.0"
                     android:textColor="@color/black"
                     android:textSize="10sp" />
 
@@ -499,10 +500,10 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1.0"
                     android:background="@null"
-                    android:inputType="none"
+                    android:inputType="numberDecimal"
                     android:maxLength="8"
                     android:singleLine="true"
-                    android:text="100"
+                    android:text="100.0"
                     android:textColor="@color/black"
                     android:textSize="10sp" />
 
@@ -512,10 +513,10 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1.0"
                     android:background="@null"
-                    android:inputType="none"
+                    android:inputType="numberDecimal"
                     android:maxLength="8"
                     android:singleLine="true"
-                    android:text="100"
+                    android:text="100.0"
                     android:textColor="@color/black"
                     android:textSize="10sp" />
 
@@ -550,10 +551,10 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1.0"
                     android:background="@null"
-                    android:inputType="none"
+                    android:inputType="numberDecimal"
                     android:maxLength="8"
                     android:singleLine="true"
-                    android:text="100"
+                    android:text="100.0"
                     android:textColor="@color/black"
                     android:textSize="10sp" />
 
@@ -563,10 +564,10 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1.0"
                     android:background="@null"
-                    android:inputType="number"
+                    android:inputType="numberDecimal"
                     android:maxLength="8"
                     android:singleLine="true"
-                    android:text="100"
+                    android:text="100.0"
                     android:textColor="@color/black"
                     android:textSize="10sp" />
 
@@ -576,10 +577,10 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1.0"
                     android:background="@null"
-                    android:inputType="none"
+                    android:inputType="numberDecimal"
                     android:maxLength="8"
                     android:singleLine="true"
-                    android:text="100"
+                    android:text="100.0"
                     android:textColor="@color/black"
                     android:textSize="10sp" />
 
@@ -589,10 +590,10 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1.0"
                     android:background="@null"
-                    android:inputType="none"
+                    android:inputType="numberDecimal"
                     android:maxLength="8"
                     android:singleLine="true"
-                    android:text="100"
+                    android:text="100.0"
                     android:textColor="@color/black"
                     android:textSize="10sp" />
 
@@ -602,10 +603,10 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1.0"
                     android:background="@null"
-                    android:inputType="none"
+                    android:inputType="numberDecimal"
                     android:maxLength="8"
                     android:singleLine="true"
-                    android:text="100"
+                    android:text="100.0"
                     android:textColor="@color/black"
                     android:textSize="10sp" />
 
@@ -640,10 +641,10 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1.0"
                     android:background="@null"
-                    android:inputType="none"
+                    android:inputType="numberDecimal"
                     android:maxLength="8"
                     android:singleLine="true"
-                    android:text="100"
+                    android:text="100.0"
                     android:textColor="@color/black"
                     android:textSize="10sp" />
 
@@ -653,10 +654,10 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1.0"
                     android:background="@null"
-                    android:inputType="number"
+                    android:inputType="numberDecimal"
                     android:maxLength="8"
                     android:singleLine="true"
-                    android:text="100"
+                    android:text="100.0"
                     android:textColor="@color/black"
                     android:textSize="10sp" />
 
@@ -666,10 +667,10 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1.0"
                     android:background="@null"
-                    android:inputType="none"
+                    android:inputType="numberDecimal"
                     android:maxLength="8"
                     android:singleLine="true"
-                    android:text="100"
+                    android:text="100.0"
                     android:textColor="@color/black"
                     android:textSize="10sp" />
 
@@ -679,10 +680,10 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1.0"
                     android:background="@null"
-                    android:inputType="none"
+                    android:inputType="numberDecimal"
                     android:maxLength="8"
                     android:singleLine="true"
-                    android:text="100"
+                    android:text="100.0"
                     android:textColor="@color/black"
                     android:textSize="10sp" />
 
@@ -692,10 +693,10 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1.0"
                     android:background="@null"
-                    android:inputType="none"
+                    android:inputType="numberDecimal"
                     android:maxLength="8"
                     android:singleLine="true"
-                    android:text="100"
+                    android:text="100.0"
                     android:textColor="@color/black"
                     android:textSize="10sp" />
 
@@ -732,10 +733,10 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1.0"
                     android:background="@null"
-                    android:inputType="none"
+                    android:inputType="numberDecimal"
                     android:maxLength="8"
                     android:singleLine="true"
-                    android:text="100"
+                    android:text="100.0"
                     android:textColor="@color/black"
                     android:textSize="10sp" />
 
@@ -745,10 +746,10 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1.0"
                     android:background="@null"
-                    android:inputType="number"
+                    android:inputType="numberDecimal"
                     android:maxLength="8"
                     android:singleLine="true"
-                    android:text="100"
+                    android:text="100.0"
                     android:textColor="@color/black"
                     android:textSize="10sp" />
 
@@ -758,10 +759,10 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1.0"
                     android:background="@null"
-                    android:inputType="none"
+                    android:inputType="numberDecimal"
                     android:maxLength="8"
                     android:singleLine="true"
-                    android:text="100"
+                    android:text="100.0"
                     android:textColor="@color/black"
                     android:textSize="10sp" />
 
@@ -771,10 +772,10 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1.0"
                     android:background="@null"
-                    android:inputType="none"
+                    android:inputType="numberDecimal"
                     android:maxLength="8"
                     android:singleLine="true"
-                    android:text="100"
+                    android:text="100.0"
                     android:textColor="@color/black"
                     android:textSize="10sp" />
 
@@ -784,10 +785,10 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1.0"
                     android:background="@null"
-                    android:inputType="none"
+                    android:inputType="numberDecimal"
                     android:maxLength="8"
                     android:singleLine="true"
-                    android:text="100"
+                    android:text="100.0"
                     android:textColor="@color/black"
                     android:textSize="10sp" />
 
@@ -824,10 +825,10 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1.0"
                     android:background="@null"
-                    android:inputType="none"
+                    android:inputType="numberDecimal"
                     android:maxLength="8"
                     android:singleLine="true"
-                    android:text="100"
+                    android:text="100.0"
                     android:textColor="@color/black"
                     android:textSize="10sp" />
 
@@ -837,10 +838,10 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1.0"
                     android:background="@null"
-                    android:inputType="number"
+                    android:inputType="numberDecimal"
                     android:maxLength="8"
                     android:singleLine="true"
-                    android:text="100"
+                    android:text="100.0"
                     android:textColor="@color/black"
                     android:textSize="10sp" />
 
@@ -850,10 +851,10 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1.0"
                     android:background="@null"
-                    android:inputType="none"
+                    android:inputType="numberDecimal"
                     android:maxLength="8"
                     android:singleLine="true"
-                    android:text="100"
+                    android:text="100.0"
                     android:textColor="@color/black"
                     android:textSize="10sp" />
 
@@ -863,10 +864,10 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1.0"
                     android:background="@null"
-                    android:inputType="none"
+                    android:inputType="numberDecimal"
                     android:maxLength="8"
                     android:singleLine="true"
-                    android:text="100"
+                    android:text="100.0"
                     android:textColor="@color/black"
                     android:textSize="10sp" />
 
@@ -876,10 +877,10 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1.0"
                     android:background="@null"
-                    android:inputType="none"
+                    android:inputType="numberDecimal"
                     android:maxLength="8"
                     android:singleLine="true"
-                    android:text="100"
+                    android:text="100.0"
                     android:textColor="@color/black"
                     android:textSize="10sp" />
 
@@ -916,10 +917,10 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1.0"
                     android:background="@null"
-                    android:inputType="none"
+                    android:inputType="numberDecimal"
                     android:maxLength="8"
                     android:singleLine="true"
-                    android:text="100"
+                    android:text="100.0"
                     android:textColor="@color/black"
                     android:textSize="10sp" />
 
@@ -929,10 +930,10 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1.0"
                     android:background="@null"
-                    android:inputType="number"
+                    android:inputType="numberDecimal"
                     android:maxLength="8"
                     android:singleLine="true"
-                    android:text="100"
+                    android:text="100.0"
                     android:textColor="@color/black"
                     android:textSize="10sp" />
 
@@ -942,10 +943,10 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1.0"
                     android:background="@null"
-                    android:inputType="none"
+                    android:inputType="numberDecimal"
                     android:maxLength="8"
                     android:singleLine="true"
-                    android:text="100"
+                    android:text="100.0"
                     android:textColor="@color/black"
                     android:textSize="10sp" />
 
@@ -955,10 +956,10 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1.0"
                     android:background="@null"
-                    android:inputType="none"
+                    android:inputType="numberDecimal"
                     android:maxLength="8"
                     android:singleLine="true"
-                    android:text="100"
+                    android:text="100.0"
                     android:textColor="@color/black"
                     android:textSize="10sp" />
 
@@ -968,10 +969,10 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1.0"
                     android:background="@null"
-                    android:inputType="none"
+                    android:inputType="numberDecimal"
                     android:maxLength="8"
                     android:singleLine="true"
-                    android:text="100"
+                    android:text="100.0"
                     android:textColor="@color/black"
                     android:textSize="10sp" />
 
@@ -1113,10 +1114,10 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1.0"
                     android:background="@null"
-                    android:inputType="none"
+                    android:inputType="numberDecimal"
                     android:maxLength="8"
                     android:singleLine="true"
-                    android:text="100"
+                    android:text="150.0"
                     android:textColor="@color/black"
                     android:textSize="10sp" />
 
@@ -1126,10 +1127,10 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1.0"
                     android:background="@null"
-                    android:inputType="number"
+                    android:inputType="numberDecimal"
                     android:maxLength="8"
                     android:singleLine="true"
-                    android:text="100"
+                    android:text="150.0"
                     android:textColor="@color/black"
                     android:textSize="10sp" />
 
@@ -1139,10 +1140,10 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1.0"
                     android:background="@null"
-                    android:inputType="none"
+                    android:inputType="numberDecimal"
                     android:maxLength="8"
                     android:singleLine="true"
-                    android:text="100"
+                    android:text="150.0"
                     android:textColor="@color/black"
                     android:textSize="10sp" />
 
@@ -1152,10 +1153,10 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1.0"
                     android:background="@null"
-                    android:inputType="none"
+                    android:inputType="numberDecimal"
                     android:maxLength="8"
                     android:singleLine="true"
-                    android:text="100"
+                    android:text="150.0"
                     android:textColor="@color/black"
                     android:textSize="10sp" />
 
@@ -1165,10 +1166,10 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1.0"
                     android:background="@null"
-                    android:inputType="none"
+                    android:inputType="numberDecimal"
                     android:maxLength="8"
                     android:singleLine="true"
-                    android:text="100"
+                    android:text="150.0"
                     android:textColor="@color/black"
                     android:textSize="10sp" />
 

@@ -6,6 +6,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
+import android.widget.Spinner;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -33,8 +34,8 @@ public class VoltageLimitsFragment extends Fragment {
     // Nominal -> "Level1" ... Level 5 -> "Level5"
     private final String[] LimitCategory = {"Nominal", "Planning", "Emergency", "Level 4", "Level 5"};
     private final String[] SystemVoltageLimits = {"Global limits", "By voltage range"};
-    // {VoltageRangeUpperLimit, Over-Voltage %, Under-Voltage %}
-    private final double[][] DefaultRanges = {{1.0, 105.0, 95.0}, {100.0, 105.0, 97.5}, {1000.0, 105.0, 97.5}};
+    // {VoltageRangeUpperLimit, Over-Voltage %, Under-Voltage %, Emergency Over-Voltage %, Emergency Under-Voltage %}
+    private final double[][] DefaultRanges = {{1.0, 105.0, 95.0, 105.8, 91.7}, {100.0, 105.0, 97.5, 105.8, 95.0}, {1000.0, 105.0, 97.5, 105.8, 95.0}};
 
     public VoltageLimitsFragment() {
         // Required empty public constructor
@@ -56,6 +57,24 @@ public class VoltageLimitsFragment extends Fragment {
         super.onViewCreated(view, savedInstanceState);
         prefManager = new PrefManager(getActivity());
         binding.limitCategorySpinner.setAdapter(new ArrayAdapter<>(requireActivity(), R.layout.custom_spinner, LimitCategory));
+        // the limit category is one setting, shown on the Loading Limits and Voltage Limits tabs
+        binding.limitCategorySpinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+            @Override
+            public void onItemSelected(AdapterView<?> parent, View v, int position, long id) {
+                Spinner otherTab = view.getRootView().findViewById(R.id.loadingLimitCategorySpinner);
+                if (otherTab != null) otherTab.setSelection(position);
+                // Emergency has its own default limits, the other categories use the same ones
+                for (int i = 0; i < binding.voltageRangeContainer.getChildCount(); i++) {
+                    ItemVoltageRangeRowBinding row = ItemVoltageRangeRowBinding.bind(binding.voltageRangeContainer.getChildAt(i));
+                    row.overVoltageEdt.setText(String.valueOf(DefaultRanges[i]["Emergency".equals(LimitCategory[position]) ? 3 : 1]));
+                    row.underVoltageEdt.setText(String.valueOf(DefaultRanges[i]["Emergency".equals(LimitCategory[position]) ? 4 : 2]));
+                }
+            }
+
+            @Override
+            public void onNothingSelected(AdapterView<?> parent) {
+            }
+        });
         binding.systemVoltageLimitsSpinner.setAdapter(new ArrayAdapter<>(requireActivity(), R.layout.custom_spinner, SystemVoltageLimits));
         binding.systemVoltageLimitsSpinner.setSelection(1);
         for (double[] range : DefaultRanges) {
@@ -78,7 +97,7 @@ public class VoltageLimitsFragment extends Fragment {
         });
     }
 
-    public void sendJsonObjectToActivity() {
+    public void sendJsonObjectToActivity(LoadFlowArgument mListener) {
         JsonObject jsonObject = new JsonObject();
         JsonObject dashBoardJsonObject = new JsonObject();
         Bundle bundle = this.getArguments();

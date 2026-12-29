@@ -217,7 +217,7 @@ public class LoadFlowBox extends Fragment {
                                 binding.kvLnC.setText("0.0");
                             }
 
-                            if (loadFlowBoxData.getOutput().get(0).getIa() != null && loadFlowBoxData.getOutput().get(0).getKvlnc().equals("null") && !loadFlowBoxData.getOutput().get(0).getIa().isEmpty()) {
+                            if (loadFlowBoxData.getOutput().get(0).getIa() != null && !loadFlowBoxData.getOutput().get(0).getIa().equals("null") && !loadFlowBoxData.getOutput().get(0).getIa().isEmpty()) {
                                 binding.iA.setText(loadFlowBoxData.getOutput().get(0).getIa());
                                 if (loadFlowBoxData.getOutput().get(0).getIAColor() != null && !loadFlowBoxData.getOutput().get(0).getIAColor().contains("#fff")) {
                                     binding.iA.setBackgroundColor(Color.parseColor(loadFlowBoxData.getOutput().get(0).getIAColor()));

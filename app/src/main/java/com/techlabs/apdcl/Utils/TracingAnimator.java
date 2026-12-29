@@ -17,7 +17,9 @@ import java.util.function.Function;
 public class TracingAnimator {
 
     private static final double NEAR_POINT_EPS_DEG = 0.00005;
-    private static final String TRACE_COLOR = "#F26B21";
+    // private static final String TRACE_COLOR = "#F26B21";
+    public static final String UPSTREAM_COLOR = "#D500F9"; // magenta, blue is the colour of the lines
+    public static final String DOWNSTREAM_COLOR = "#F26B21"; // orange
     private static final float TRACE_WIDTH_DP = 5f;
     private static final float DASH_ON_DP = 11f;
     private static final float DASH_OFF_DP = 10f;
@@ -87,7 +89,7 @@ public class TracingAnimator {
         this.phaseStepPx = DASH_TRAVEL_DP * density * FRAME_MS / DASH_CYCLE_MS;
     }
 
-    public void start(List<String> sectionIds, Function<String, Polyline> sectionResolver) {
+    public void start(List<String> sectionIds, String traceColor, Function<String, Polyline> sectionResolver) {
         stop();
         if (sectionIds == null || sectionIds.isEmpty() || sectionResolver == null) return;
 
@@ -131,7 +133,7 @@ public class TracingAnimator {
             Polyline overlayLine = new Polyline(mapView, true);
             overlayLine.setPoints(new ArrayList<>(poly.getActualPoints()));
             Paint tracePaint = overlayLine.getOutlinePaint();
-            tracePaint.setColor(Color.parseColor(TRACE_COLOR));
+            tracePaint.setColor(Color.parseColor(traceColor));
             tracePaint.setAlpha(255);
             tracePaint.setStrokeWidth(TRACE_WIDTH_DP * density);
             tracePaint.setStrokeCap(Paint.Cap.BUTT);

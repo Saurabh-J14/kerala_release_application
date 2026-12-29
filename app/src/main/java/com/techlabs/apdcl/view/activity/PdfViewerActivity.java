@@ -8,6 +8,7 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.os.Environment;
 import android.os.ParcelFileDescriptor;
+import android.text.TextUtils;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
@@ -25,6 +26,18 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.techlabs.apdcl.Utils.custom.PdfPageAdapter;
 import com.techlabs.apdcl.Utils.custom.PdfAdapter;
 import com.techlabs.apdcl.databinding.ActivityPdfViewerBinding;
+
+import org.apache.poi.ss.usermodel.Cell;
+import org.apache.poi.ss.usermodel.CellStyle;
+import org.apache.poi.ss.usermodel.CellType;
+import org.apache.poi.ss.usermodel.DataFormatter;
+import org.apache.poi.ss.usermodel.FillPatternType;
+import org.apache.poi.ss.usermodel.Row;
+import org.apache.poi.ss.usermodel.Sheet;
+import org.apache.poi.ss.usermodel.Workbook;
+import org.apache.poi.ss.usermodel.WorkbookFactory;
+import org.apache.poi.ss.util.CellRangeAddress;
+import org.apache.poi.xssf.usermodel.XSSFColor;
 
 import java.io.File;
 import java.util.ArrayList;
@@ -60,7 +73,10 @@ public class PdfViewerActivity extends AppCompatActivity {
     }
 
     private void setupListRecycler() {
-        adapter = new PdfAdapter(this, pdfUris, this::openPdf);
+        adapter = new PdfAdapter(this, pdfUris, uri -> {
+            if (PdfAdapter.getFileName(uri).toLowerCase().endsWith(".xlsx")) openExcel(uri);
+            else openPdf(uri);
+        });
         adapter.setOnSelectionChanged(this::onSelectionChanged);
         binding.pdfRecyclerView.setLayoutManager(new LinearLayoutManager(this));
         binding.pdfRecyclerView.setAdapter(adapter);
@@ -92,7 +108,7 @@ public class PdfViewerActivity extends AppCompatActivity {
             return;
         }
 
-        File[] files = folder.listFiles((dir, name) -> name != null && name.toLowerCase().endsWith(".pdf"));
+        File[] files = folder.listFiles((dir, name) -> name != null && (name.toLowerCase().endsWith(".pdf") || name.toLowerCase().endsWith(".xlsx")));
         if (files != null) {
             java.util.Arrays.sort(files, (f1, f2) -> Long.compare(f2.lastModified(), f1.lastModified()));
             for (File file : files) {
@@ -140,7 +156,7 @@ public class PdfViewerActivity extends AppCompatActivity {
         int count = adapter.getSelectedUris().size();
         new AlertDialog.Builder(this)
                 .setTitle("Delete " + count + (count == 1 ? " report?" : " reports?"))
-                .setMessage("This permanently removes the PDF " + (count == 1 ? "file" : "files") + " from this phone. This can't be undone.")
+                .setMessage("This permanently removes the report " + (count == 1 ? "file" : "files") + " from this phone. This can't be undone.")
                 .setNegativeButton("Cancel", null)
                 .setPositiveButton("Delete", (d, w) -> deleteSelectedReports())
                 .show();
@@ -210,7 +226,81 @@ public class PdfViewerActivity extends AppCompatActivity {
         }
     }
 
+    private void openExcel(Uri uri) {
+        String title = PdfAdapter.getReportTitle(PdfAdapter.getFileName(uri));
+        binding.toolbar.setTitle(title);
+        binding.toolbar.setSubtitle("Opening...");
+        new Thread(() -> {
+            try (java.io.InputStream input = getContentResolver().openInputStream(uri);
+                 Workbook workbook = WorkbookFactory.create(input)) {
+                DataFormatter formatter = new DataFormatter(java.util.Locale.US);
+                StringBuilder html = new StringBuilder("<html><head><meta name='viewport' content='width=device-width, initial-scale=1, minimum-scale=0.2, maximum-scale=5'><style>"
+                        + "body{font-family:sans-serif;margin:8px;padding-bottom:72px;color:#1B2A44}h3{color:#183883;font-size:15px;margin:10px 0 6px}"
+                        + "table{border-collapse:collapse;font-size:12px}td{border:1px solid #CBD5E1;padding:5px 7px;white-space:nowrap}td[colspan]{white-space:normal}</style></head><body>");
+
+                for (Sheet sheet : workbook) {
+                    html.append("<h3>").append(TextUtils.htmlEncode(sheet.getSheetName())).append("</h3><table>");
+                    int numColumns = 0;
+                    for (Row row : sheet) numColumns = Math.max(numColumns, row.getLastCellNum());
+                    for (int r = sheet.getFirstRowNum(); r <= sheet.getLastRowNum(); r++) {
+                        Row row = sheet.getRow(r);
+                        html.append("<tr>");
+                        for (int c = 0; c < numColumns; c++) {
+                            String span = "";
+                            boolean covered = false; // inside a merged area that started earlier
+                            for (CellRangeAddress range : sheet.getMergedRegions()) {
+                                if (!range.isInRange(r, c)) continue;
+                                covered = range.getFirstRow() != r || range.getFirstColumn() != c;
+                                span = " colspan='" + (range.getLastColumn() - range.getFirstColumn() + 1) + "' rowspan='" + (range.getLastRow() - range.getFirstRow() + 1) + "'";
+                            }
+                            if (covered) continue;
+
+                            Cell cell = row == null ? null : row.getCell(c);
+                            String style = "";
+                            if (cell != null) {
+                                CellStyle cellStyle = cell.getCellStyle();
+                                if (workbook.getFontAt(cellStyle.getFontIndex()).getBold()) style += "font-weight:bold;";
+                                if (cell.getCellType() == CellType.NUMERIC) style += "text-align:right;";
+                                if (cellStyle.getFillPattern() == FillPatternType.SOLID_FOREGROUND && cellStyle.getFillForegroundColorColor() instanceof XSSFColor) {
+                                    String argb = ((XSSFColor) cellStyle.getFillForegroundColorColor()).getARGBHex();
+                                    if (argb != null) style += "background:#" + argb.substring(2) + ";";
+                                }
+                            }
+                            html.append("<td").append(span).append(" style='").append(style).append("'>")
+                                    .append(cell == null ? "" : TextUtils.htmlEncode(formatter.formatCellValue(cell))).append("</td>");
+                        }
+                        html.append("</tr>");
+                    }
+                    html.append("</table>");
+                }
+                html.append("</body></html>");
+
+                runOnUiThread(() -> {
+                    if (isFinishing() || isDestroyed()) return;
+                    binding.toolbar.setSubtitle("Excel");
+                    binding.pdfRecyclerView.setVisibility(View.GONE);
+                    binding.excelView.getSettings().setBuiltInZoomControls(true);
+                    binding.excelView.getSettings().setDisplayZoomControls(false);
+                    binding.excelView.getSettings().setUseWideViewPort(true);
+                    binding.excelView.loadDataWithBaseURL(null, html.toString(), "text/html", "UTF-8", null);
+                    binding.excelView.setVisibility(View.VISIBLE);
+                    isPdfViewVisible = true;
+                });
+            } catch (Exception e) {
+                e.printStackTrace();
+                runOnUiThread(() -> {
+                    if (isFinishing() || isDestroyed()) return;
+                    showListHeader();
+                    ResponseDataUtils.showSnackbar(null, this, "Failed to open Excel");
+                });
+            }
+        }).start();
+    }
+
     private void exitPdfViewer() {
+        binding.excelView.setVisibility(View.GONE);
+        binding.excelView.loadUrl("about:blank");
+        binding.pdfRecyclerView.setVisibility(View.VISIBLE);
         setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_PORTRAIT);
         binding.toolbar.setVisibility(View.VISIBLE);
         binding.pdfRecyclerView.clearOnScrollListeners();

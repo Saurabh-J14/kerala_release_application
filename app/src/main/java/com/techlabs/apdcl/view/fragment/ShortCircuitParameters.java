@@ -48,22 +48,10 @@ public class ShortCircuitParameters extends Fragment {
 
         ArrayAdapter<String> calculationAdapter = new ArrayAdapter<>(getActivity(), R.layout.custom_spinner, calculation);
         binding.calculationSpinner.setAdapter(calculationAdapter);
-
-        /*binding.okBtn.setOnClickListener(v -> {
-            SendShortCircuitArguments();
-        });
-
-        binding.cancelBtn.setOnClickListener(v -> {
-            JsonObject jsonObject = new JsonObject();
-            List<String> list = new ArrayList<>();
-            jsonObject.addProperty("ShortCircuit", false);
-            if (shortCircuitArgument != null) {
-                shortCircuitArgument.onShortCircuitArgReceived(jsonObject, list);
-            }
-        });*/
+        binding.calculationSpinner.setSelection(1); // Operating Voltage
     }
 
-    public void SendShortCircuitArguments() {
+    public void SendShortCircuitArguments(ShortCircuitArgument shortCircuitArgument) {
         JsonObject jsonObject = new JsonObject();
         Bundle bundle = this.getArguments();
         assert bundle != null;
@@ -123,16 +111,17 @@ public class ShortCircuitParameters extends Fragment {
             }
 
             jsonObject.addProperty("LimitCategories", "1");
-            jsonObject.addProperty("ConductorDB", "95.0");
-            jsonObject.addProperty("CableDB", "95.0");
-            jsonObject.addProperty("FuseDB", "95.0");
-            jsonObject.addProperty("RecloserDB", "95.0");
-            jsonObject.addProperty("LVCBDB", "95.0");
-            jsonObject.addProperty("BreakerDB", "95.0");
-            jsonObject.addProperty("SectionalizerDB", "95.0");
-            jsonObject.addProperty("NetworkProtectorDB", "95.0");
-            jsonObject.addProperty("ShuntCapacitorDB", "95.0");
-            jsonObject.addProperty("overvoltage", "95.0");
+            // same default limits as the Rating tab: 100, over-voltage 150 (old: 95.0 for all)
+            jsonObject.addProperty("ConductorDB", "100.0");
+            jsonObject.addProperty("CableDB", "100.0");
+            jsonObject.addProperty("FuseDB", "100.0");
+            jsonObject.addProperty("RecloserDB", "100.0");
+            jsonObject.addProperty("LVCBDB", "100.0");
+            jsonObject.addProperty("BreakerDB", "100.0");
+            jsonObject.addProperty("SectionalizerDB", "100.0");
+            jsonObject.addProperty("NetworkProtectorDB", "100.0");
+            jsonObject.addProperty("ShuntCapacitorDB", "100.0");
+            jsonObject.addProperty("overvoltage", "150.0");
 
             if (shortCircuitArgument != null) {
                 shortCircuitArgument.onShortCircuitArgReceived(jsonObject, (ArrayList<String>) bundle.get("Network"));

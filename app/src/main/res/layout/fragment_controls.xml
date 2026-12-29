@@ -1,10 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <FrameLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     tools:context=".view.fragment.ControlsFragment">
+
+   <ScrollView
+       android:layout_width="match_parent"
+       android:layout_height="wrap_content"
+       tools:ignore="UselessParent">
 
    <LinearLayout
        android:id="@+id/args_layout"
@@ -31,11 +37,12 @@
           android:layout_height="wrap_content"
           android:gravity="center_vertical"
           android:spinnerMode="dropdown"
-          style="@style/analysis_spinner_style"
+          style="@style/analysis_spinner_style"
+
           android:prompt="@string/defaults" />
 
       <TextView
-          android:visibility="visible"
+          android:visibility="gone"
           android:layout_width="match_parent"
           android:layout_height="wrap_content"
           android:text="@string/regular_tab_operation"
@@ -45,15 +52,360 @@
           android:layout_marginStart="0dp"/>
 
       <Spinner
-          android:visibility="visible"
+          android:visibility="gone"
           android:id="@+id/regularTabOperation"
           android:layout_width="match_parent"
           android:layout_height="wrap_content"
           android:gravity="center_vertical"
           android:spinnerMode="dropdown"
-          style="@style/analysis_spinner_style"
+          style="@style/analysis_spinner_style"
+
           android:prompt="@string/defaults"
           android:layout_marginBottom="5sp" />
+
+      <TextView
+          android:layout_width="match_parent"
+          android:layout_height="wrap_content"
+          android:layout_marginTop="8dp"
+          android:text="Include"
+          android:textColor="@color/black"
+          android:textSize="13sp"
+          android:textStyle="bold" />
+
+      <!-- heading followed by its check boxes, one pair per group -->
+      <LinearLayout
+          android:id="@+id/includeLayout"
+          android:layout_width="match_parent"
+          android:layout_height="wrap_content"
+          android:layout_marginTop="4dp"
+          android:orientation="vertical">
+
+         <TextView
+             android:layout_width="match_parent"
+             android:layout_height="wrap_content"
+             android:layout_marginBottom="2dp"
+             android:background="#E8EDF7"
+             android:drawablePadding="8dp"
+             android:gravity="center_vertical"
+             android:padding="8dp"
+             android:text="Shunt Capacitors / Banks"
+             android:textColor="@color/black"
+             android:textSize="13sp"
+             android:textStyle="bold"
+             app:drawableStartCompat="@drawable/right_arrow" />
+
+         <LinearLayout
+             android:layout_width="match_parent"
+             android:layout_height="wrap_content"
+             android:orientation="vertical"
+             android:visibility="gone">
+
+            <CheckBox
+                android:id="@+id/fixedCapCb"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:checked="true"
+                android:minHeight="0dp"
+                android:text="Fixed Capacitors"
+                android:textColor="@color/black"
+                android:textSize="13sp"
+                android:textStyle="normal" />
+
+            <CheckBox
+                android:id="@+id/voltageCapCb"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:checked="true"
+                android:minHeight="0dp"
+                android:text="Voltage Controlled"
+                android:textColor="@color/black"
+                android:textSize="13sp"
+                android:textStyle="normal" />
+
+            <CheckBox
+                android:id="@+id/currentCapCb"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:checked="true"
+                android:minHeight="0dp"
+                android:text="Current Controlled"
+                android:textColor="@color/black"
+                android:textSize="13sp"
+                android:textStyle="normal" />
+
+            <CheckBox
+                android:id="@+id/reactiveCurrentCapCb"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:checked="true"
+                android:minHeight="0dp"
+                android:text="Reactive Current Controlled"
+                android:textColor="@color/black"
+                android:textSize="13sp"
+                android:textStyle="normal" />
+
+            <CheckBox
+                android:id="@+id/kvarCapCb"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:checked="true"
+                android:minHeight="0dp"
+                android:text="Reactive Power Controlled"
+                android:textColor="@color/black"
+                android:textSize="13sp"
+                android:textStyle="normal" />
+
+            <CheckBox
+                android:id="@+id/powerFactorCapCb"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:checked="true"
+                android:minHeight="0dp"
+                android:text="Power Factor Controlled"
+                android:textColor="@color/black"
+                android:textSize="13sp"
+                android:textStyle="normal" />
+
+            <CheckBox
+                android:id="@+id/temperatureCapCb"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:checked="true"
+                android:minHeight="0dp"
+                android:text="Temperature Controlled"
+                android:textColor="@color/black"
+                android:textSize="13sp"
+                android:textStyle="normal" />
+
+            <CheckBox
+                android:id="@+id/timeCapCb"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:checked="true"
+                android:minHeight="0dp"
+                android:text="Time Controlled"
+                android:textColor="@color/black"
+                android:textSize="13sp"
+                android:textStyle="normal" />
+
+            <CheckBox
+                android:id="@+id/pythonScriptCapCb"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:checked="true"
+                android:minHeight="0dp"
+                android:text="Python Script Controlled"
+                android:textColor="@color/black"
+                android:textSize="13sp"
+                android:textStyle="normal" />
+         </LinearLayout>
+
+         <TextView
+             android:layout_width="match_parent"
+             android:layout_height="wrap_content"
+             android:layout_marginBottom="2dp"
+             android:background="#E8EDF7"
+             android:drawablePadding="8dp"
+             android:gravity="center_vertical"
+             android:padding="8dp"
+             android:text="Var Compensation Devices"
+             android:textColor="@color/black"
+             android:textSize="13sp"
+             android:textStyle="bold"
+             app:drawableStartCompat="@drawable/right_arrow" />
+
+         <LinearLayout
+             android:layout_width="match_parent"
+             android:layout_height="wrap_content"
+             android:orientation="vertical"
+             android:visibility="gone">
+
+            <CheckBox
+                android:id="@+id/multiStageSwitchableShuntCb"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:checked="true"
+                android:minHeight="0dp"
+                android:text="Multi-Stage Switchable Shunts"
+                android:textColor="@color/black"
+                android:textSize="13sp"
+                android:textStyle="normal" />
+
+            <CheckBox
+                android:id="@+id/svcCb"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:checked="true"
+                android:minHeight="0dp"
+                android:text="SVC"
+                android:textColor="@color/black"
+                android:textSize="13sp"
+                android:textStyle="normal" />
+
+            <CheckBox
+                android:id="@+id/varCompensatorCb"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:checked="true"
+                android:minHeight="0dp"
+                android:text="VAR Compensator"
+                android:textColor="@color/black"
+                android:textSize="13sp"
+                android:textStyle="normal" />
+         </LinearLayout>
+
+         <TextView
+             android:layout_width="match_parent"
+             android:layout_height="wrap_content"
+             android:layout_marginBottom="2dp"
+             android:background="#E8EDF7"
+             android:drawablePadding="8dp"
+             android:gravity="center_vertical"
+             android:padding="8dp"
+             android:text="Generators"
+             android:textColor="@color/black"
+             android:textSize="13sp"
+             android:textStyle="bold"
+             app:drawableStartCompat="@drawable/right_arrow" />
+
+         <LinearLayout
+             android:layout_width="match_parent"
+             android:layout_height="wrap_content"
+             android:orientation="vertical"
+             android:visibility="gone">
+
+            <CheckBox
+                android:id="@+id/inductionGeneratorCb"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:checked="true"
+                android:minHeight="0dp"
+                android:text="Induction Generators"
+                android:textColor="@color/black"
+                android:textSize="13sp"
+                android:textStyle="normal" />
+
+            <CheckBox
+                android:id="@+id/synchronousGeneratorCb"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:checked="true"
+                android:minHeight="0dp"
+                android:text="Synchronous Generators"
+                android:textColor="@color/black"
+                android:textSize="13sp"
+                android:textStyle="normal" />
+
+            <CheckBox
+                android:id="@+id/electronicallyCoupledGeneratorCb"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:checked="true"
+                android:minHeight="0dp"
+                android:text="Electronically Coupled Generators"
+                android:textColor="@color/black"
+                android:textSize="13sp"
+                android:textStyle="normal" />
+
+            <CheckBox
+                android:id="@+id/wecsCb"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:checked="true"
+                android:minHeight="0dp"
+                android:text="Wind Energy Conversion Systems"
+                android:textColor="@color/black"
+                android:textSize="13sp"
+                android:textStyle="normal" />
+
+            <CheckBox
+                android:id="@+id/sofcCb"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:checked="true"
+                android:minHeight="0dp"
+                android:text="Solid Oxide Fuel Cell"
+                android:textColor="@color/black"
+                android:textSize="13sp"
+                android:textStyle="normal" />
+
+            <CheckBox
+                android:id="@+id/photovoltaicCb"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:checked="true"
+                android:minHeight="0dp"
+                android:text="Photovoltaic"
+                android:textColor="@color/black"
+                android:textSize="13sp"
+                android:textStyle="normal" />
+
+            <CheckBox
+                android:id="@+id/microTurbineCb"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:checked="true"
+                android:minHeight="0dp"
+                android:text="Micro Turbine"
+                android:textColor="@color/black"
+                android:textSize="13sp"
+                android:textStyle="normal" />
+
+            <CheckBox
+                android:id="@+id/bessCb"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:checked="true"
+                android:minHeight="0dp"
+                android:text="BESS"
+                android:textColor="@color/black"
+                android:textSize="13sp"
+                android:textStyle="normal" />
+         </LinearLayout>
+
+         <TextView
+             android:layout_width="match_parent"
+             android:layout_height="wrap_content"
+             android:layout_marginBottom="2dp"
+             android:background="#E8EDF7"
+             android:drawablePadding="8dp"
+             android:gravity="center_vertical"
+             android:padding="8dp"
+             android:text="Motors"
+             android:textColor="@color/black"
+             android:textSize="13sp"
+             android:textStyle="bold"
+             app:drawableStartCompat="@drawable/right_arrow" />
+
+         <LinearLayout
+             android:layout_width="match_parent"
+             android:layout_height="wrap_content"
+             android:orientation="vertical"
+             android:visibility="gone">
+
+            <CheckBox
+                android:id="@+id/inductionMotorCb"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:checked="true"
+                android:minHeight="0dp"
+                android:text="Induction Motors"
+                android:textColor="@color/black"
+                android:textSize="13sp"
+                android:textStyle="normal" />
+
+            <CheckBox
+                android:id="@+id/synchronousMotorCb"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:checked="true"
+                android:minHeight="0dp"
+                android:text="Synchronous Motors"
+                android:textColor="@color/black"
+                android:textSize="13sp"
+                android:textStyle="normal" />
+         </LinearLayout>
+      </LinearLayout>
 
       <!--<LinearLayout
           android:weightSum="3.0"
@@ -202,5 +554,7 @@
       </LinearLayout>
 
    </LinearLayout>
+
+   </ScrollView>
 
 </FrameLayout>

@@ -39,8 +39,10 @@ public class ShortCircuitCalculation extends Fragment {
     private FragmentShortCircuitCalculationBinding binding;
     private final String[] calculation = {"Short Circuit Level At Buses and Nodes", "Fault Flow Current and Voltage"};
     private final String[] faultLocation = {"Node", "Cable", "Line"};
-    private final String[] faultType = {"LLL", "LLLG", "LL", "LLG", "Lg", "All Types"};
+    private final String[] faultType = {"LLL", "LLLG", "LL", "LLG", "LG", "All Types"};
     private final String[] faultPhase = {"ABC"};
+    private final String[] faultPhaseTwo = {"AB", "BC", "CA"};
+    private final String[] faultPhaseOne = {"A", "B", "C"};
     private PrefManager prefManager;
     private String[] locationSection;
     private ShortCircuitArgument shortCircuitArgument;
@@ -61,12 +63,14 @@ public class ShortCircuitCalculation extends Fragment {
         super.onViewCreated(view, savedInstanceState);
         prefManager = new PrefManager(getActivity());
 
-        ArrayAdapter<String> calculationAdapter = new ArrayAdapter<>(getActivity(), R.layout.custom_spinner, calculation);
-        binding.calculationSpinner.setAdapter(calculationAdapter);
-
         Bundle bundle = this.getArguments();
         assert bundle != null;
-        if (bundle.getString("Index") != null) {
+        // opened from a node: only Fault Flow runs for one node, so it is the only choice
+        boolean fromNode = bundle.getString("NodeId") != null;
+        ArrayAdapter<String> calculationAdapter = new ArrayAdapter<>(getActivity(), R.layout.custom_spinner, fromNode ? new String[]{calculation[1]} : calculation);
+        binding.calculationSpinner.setAdapter(calculationAdapter);
+
+        if (!fromNode && bundle.getString("Index") != null) {
             binding.calculationSpinner.setSelection(Integer.parseInt(bundle.getString("Index")));
         }
 
@@ -75,9 +79,26 @@ public class ShortCircuitCalculation extends Fragment {
 
         ArrayAdapter<String> faultTypeAdapter = new ArrayAdapter<>(getActivity(), R.layout.custom_spinner, faultType);
         binding.faultTypeSpinner.setAdapter(faultTypeAdapter);
+        if (fromNode) {
+            binding.faultTypeSpinner.setSelection(faultType.length - 1); // All Types
+        }
 
         ArrayAdapter<String> faultPhaseAdapter = new ArrayAdapter<>(getActivity(), R.layout.custom_spinner, faultPhase);
         binding.phaseSpinner.setAdapter(faultPhaseAdapter);
+
+        // phase choices follow the fault type: LL and LLG are between two phases, LG is on one phase
+        binding.faultTypeSpinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+            @Override
+            public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
+                String type = faultType[position];
+                String[] phases = type.equals("LL") || type.equals("LLG") ? faultPhaseTwo : type.equals("LG") ? faultPhaseOne : faultPhase;
+                binding.phaseSpinner.setAdapter(new ArrayAdapter<>(requireActivity(), R.layout.custom_spinner, phases));
+            }
+
+            @Override
+            public void onNothingSelected(AdapterView<?> parent) {
+            }
+        });
 
         binding.calculationSpinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
             @Override
@@ -117,7 +138,7 @@ public class ShortCircuitCalculation extends Fragment {
 
     }
 
-    public void SendShortCircuitArguments() {
+    public void SendShortCircuitArguments(ShortCircuitArgument shortCircuitArgument) {
         JsonObject jsonObject = new JsonObject();
         Bundle bundle = this.getArguments();
         assert bundle != null;
@@ -136,7 +157,11 @@ public class ShortCircuitCalculation extends Fragment {
                 jsonObject.add("NetworkId", jsonArray);
             }
 
-            if (binding.calculationSpinner.getSelectedItem().toString().contains("Fault Flow Current and Voltage")) {
+            if (binding.calculationSpinner.getSelectedItem().toString().contains("Fault Flow Current and Voltage") && "All Types".equals(binding.faultTypeSpinner.getSelectedItem())) {
+                // Fault Flow calculates one fault type only and returns 0 for All Types, Short Circuit Level returns every type in one run
+                jsonObject.addProperty("Calculate", "SC");
+                prefManager.setReportSelection("Short-Circuit - Detailed");
+            } else if (binding.calculationSpinner.getSelectedItem().toString().contains("Fault Flow Current and Voltage")) {
                 jsonObject.addProperty("Calculate", "FF");
             } else {
                 jsonObject.addProperty("Calculate", "SC");
@@ -173,16 +198,17 @@ public class ShortCircuitCalculation extends Fragment {
             jsonObject.addProperty("WECS", "1");
             jsonObject.addProperty("Photovoltaic", "1");
             jsonObject.addProperty("LimitCategories", "1");
-            jsonObject.addProperty("ConductorDB", "95.0");
-            jsonObject.addProperty("CableDB", "95.0");
-            jsonObject.addProperty("FuseDB", "95.0");
-            jsonObject.addProperty("RecloserDB", "95.0");
-            jsonObject.addProperty("LVCBDB", "95.0");
-            jsonObject.addProperty("BreakerDB", "95.0");
-            jsonObject.addProperty("SectionalizerDB", "95.0");
-            jsonObject.addProperty("NetworkProtectorDB", "95.0");
-            jsonObject.addProperty("ShuntCapacitorDB", "95.0");
-            jsonObject.addProperty("overvoltage", "95.0");
+            // same default limits as the Rating tab: 100, over-voltage 150 (old: 95.0 for all)
+            jsonObject.addProperty("ConductorDB", "100.0");
+            jsonObject.addProperty("CableDB", "100.0");
+            jsonObject.addProperty("FuseDB", "100.0");
+            jsonObject.addProperty("RecloserDB", "100.0");
+            jsonObject.addProperty("LVCBDB", "100.0");
+            jsonObject.addProperty("BreakerDB", "100.0");
+            jsonObject.addProperty("SectionalizerDB", "100.0");
+            jsonObject.addProperty("NetworkProtectorDB", "100.0");
+            jsonObject.addProperty("ShuntCapacitorDB", "100.0");
+            jsonObject.addProperty("overvoltage", "150.0");
 
             if (shortCircuitArgument != null) {
                 shortCircuitArgument.onShortCircuitArgReceived(jsonObject, (ArrayList<String>) bundle.get("Network"));
@@ -235,7 +261,7 @@ public class ShortCircuitCalculation extends Fragment {
                                 assert model != null;
                                 List<String> deviceNumbers = model.getId().getId();
                                 if (!deviceNumbers.isEmpty()) {
-                                    if (bundle.getString("NodeId") != null) {
+                                    if (bundle.getString("NodeId") != null && "Node".equals(string)) {
                                         deviceNumbers.add(0, bundle.getString("NodeId"));
                                         locationSection = deviceNumbers.toArray(new String[0]);
                                         ArrayAdapter<String> adapters = new ArrayAdapter<>(getActivity(), R.layout.custom_spinner, locationSection);
@@ -301,4 +327,4 @@ public class ShortCircuitCalculation extends Fragment {
         return binding != null && !binding.nbCablePhaseEdt.getText().toString().isEmpty();
     }
 
-}
+}

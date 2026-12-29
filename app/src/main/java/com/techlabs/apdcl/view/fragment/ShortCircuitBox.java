@@ -169,6 +169,19 @@ public class ShortCircuitBox extends Fragment {
                                 binding.lgMin.setText(shortCircuitBoxModel.getOutput().get(0).getLGampKminZ());
                             }
                         }
+
+                        // Fault Flow at this node or line: show the real fault current, only the chosen fault type is calculated
+                        JsonObject fault = Config.shortCircuitFault;
+                        if (fault != null && fault.get("id").getAsString().equals(deviceNumber) && !fault.get("fault_type").getAsString().equalsIgnoreCase("All Types")) {
+                            JsonObject amps = fault.getAsJsonObject("amps");
+                            String faultAmps = String.valueOf(Math.round(Math.max(amps.get("A").getAsDouble(), Math.max(amps.get("B").getAsDouble(), amps.get("C").getAsDouble()))));
+                            String type = fault.get("fault_type").getAsString().toUpperCase();
+                            binding.lll.setText(type.equals("LLL") ? faultAmps : type.equals("LLLG") ? "LLLG " + faultAmps : "-");
+                            binding.llg.setText(type.equals("LLG") ? faultAmps : "-");
+                            binding.ll.setText(type.equals("LL") ? faultAmps : "-");
+                            binding.lg.setText(type.equals("LG") ? faultAmps : "-");
+                            binding.lgMin.setText("-");
+                        }
                     } catch (Exception e) {
                         Log.d("Exception", String.valueOf(e.getLocalizedMessage()));;
                     }

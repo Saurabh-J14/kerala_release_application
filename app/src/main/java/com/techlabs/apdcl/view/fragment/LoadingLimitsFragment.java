@@ -4,7 +4,9 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
+import android.widget.Spinner;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -29,6 +31,7 @@ public class LoadingLimitsFragment extends Fragment {
     private FragmentLoadingLimitsBinding binding;
     private LoadFlowArgument mListener;
     private PrefManager prefManager;
+    private final String[] LimitCategory = {"Nominal", "Planning", "Emergency", "Level 4", "Level 5"};
     private final String[] EquipmentRatings = {"Nominal", "Summer", "Winter", "Summer Emergency", "Winter Emergency"};
     private final String[] ProtectiveDeviceRatings = {"Rated Continuous Current"};
     private final String[] EquipmentTypes = {"Conductor", "Cable", "Source", "Regulator", "Transformer", "Auto Transformer",
@@ -58,6 +61,20 @@ public class LoadingLimitsFragment extends Fragment {
         prefManager = new PrefManager(getActivity());
         binding.equipmentRatingsSpinner.setAdapter(new ArrayAdapter<>(requireActivity(), R.layout.custom_spinner, EquipmentRatings));
         binding.protectiveDeviceRatingsSpinner.setAdapter(new ArrayAdapter<>(requireActivity(), R.layout.custom_spinner, ProtectiveDeviceRatings));
+        binding.loadingLimitCategorySpinner.setAdapter(new ArrayAdapter<>(requireActivity(), R.layout.custom_spinner, LimitCategory));
+        // the limit category is one setting, shown on the Loading Limits and Voltage Limits tabs
+        binding.loadingLimitCategorySpinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+            @Override
+            public void onItemSelected(AdapterView<?> parent, View v, int position, long id) {
+                binding.limitValueHeader.setText(LimitCategory[position] + " (%)");
+                Spinner otherTab = view.getRootView().findViewById(R.id.limitCategorySpinner);
+                if (otherTab != null) otherTab.setSelection(position);
+            }
+
+            @Override
+            public void onNothingSelected(AdapterView<?> parent) {
+            }
+        });
         for (String type : EquipmentTypes) {
             ItemLoadingLimitRowBinding row = ItemLoadingLimitRowBinding.inflate(getLayoutInflater(), binding.loadingLimitsContainer, false);
             row.limitEnableCb.setText(type);
@@ -65,7 +82,7 @@ public class LoadingLimitsFragment extends Fragment {
         }
     }
 
-    public void sendJsonObjectToActivity() {
+    public void sendJsonObjectToActivity(LoadFlowArgument mListener) {
         JsonObject jsonObject = new JsonObject();
         JsonObject dashBoardJsonObject = new JsonObject();
         Bundle bundle = this.getArguments();

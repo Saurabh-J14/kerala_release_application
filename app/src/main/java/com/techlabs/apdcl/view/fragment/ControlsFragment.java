@@ -7,11 +7,13 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ArrayAdapter;
+import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 
+import com.google.android.material.snackbar.Snackbar;
 import com.google.gson.Gson;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
@@ -28,7 +30,7 @@ import java.util.Objects;
 public class ControlsFragment extends Fragment {
 
     private FragmentControlsBinding binding;
-    private final String[] TransformerTabOperation = {"Normal Tap Operation", "Infinite Taps", "Lock Taps at their specified positions", "Disable Tap Changer"};
+    private final String[] TransformerTabOperation = {"Normal Tap Operation", "Lock Tap at their Specified Position", "Disable Tap Changer", "Infinite Taps"};
     private final String[] RegulatorTabOperation = {"Normal Tap Operation", "Normal Tap Operation - Lowest Tap In Range",
             "Normal Tap Operation - Highest Tap In Range", "Infinite Taps",
             "Lock Taps At Their Specified Positions", "Disable Tap Changer"};
@@ -61,6 +63,17 @@ public class ControlsFragment extends Fragment {
         ArrayAdapter<String> adapter1 = new ArrayAdapter<>(requireActivity(), R.layout.custom_spinner, RegulatorTabOperation);
         binding.regularTabOperation.setAdapter(adapter1);
 
+        // Include: a tap on a heading opens or closes the check boxes under it
+        for (int i = 0; i < binding.includeLayout.getChildCount(); i += 2) {
+            TextView heading = (TextView) binding.includeLayout.getChildAt(i);
+            View group = binding.includeLayout.getChildAt(i + 1);
+            heading.setOnClickListener(v -> {
+                group.setVisibility(group.getVisibility() == View.VISIBLE ? View.GONE : View.VISIBLE);
+                heading.setCompoundDrawablesRelativeWithIntrinsicBounds(group.getVisibility() == View.VISIBLE ? R.drawable.down_arrow : R.drawable.right_arrow, 0, 0, 0);
+                ResponseDataUtils.fitPagerToPage(view.getRootView().findViewById(R.id.view_pager), 2);
+            });
+        }
+
        /* binding.okBtn.setOnClickListener(view1 -> {
             Bundle bundle = this.getArguments();
             sendJsonObjectToActivity();
@@ -79,7 +92,12 @@ public class ControlsFragment extends Fragment {
 
     }
 
-    public void sendJsonObjectToActivity() {
+    public void sendJsonObjectToActivity(LoadFlowArgument mListener) {
+        // only Normal has a known server value, the others must not be sent as Normal
+        if (binding.transformerTabOperation.getSelectedItemPosition() != 0) {
+            Snackbar.make(binding.getRoot(), "This transformer tap operation is not available yet!", Snackbar.LENGTH_LONG).show();
+            return;
+        }
         JsonObject jsonObject = new JsonObject();
         JsonObject dashBoardJsonObject = new JsonObject();
         Bundle bundle = this.getArguments();
@@ -134,28 +152,28 @@ public class ControlsFragment extends Fragment {
             JsonObject generationScaling = new JsonObject();
             generationScaling.addProperty("Mode", "UserIndividualSettings");
             loadflowParams.add("LoadFlowGenerationScalingFactors", generationScaling);
-            loadflowParams.addProperty("FixedCapStatus", true);
-            loadflowParams.addProperty("VoltageCapStatus", true);
-            loadflowParams.addProperty("CurrentCapStatus", true);
-            loadflowParams.addProperty("ReactiveCurrentCapStatus", true);
-            loadflowParams.addProperty("KVARCapStatus", true);
-            loadflowParams.addProperty("PowerFactorCapStatus", true);
-            loadflowParams.addProperty("TemperatureCapStatus", true);
-            loadflowParams.addProperty("TimeCapStatus", true);
-            loadflowParams.addProperty("PythonScriptCapStatus", true);
-            loadflowParams.addProperty("MultiStageSwitchableShuntStatus", true);
-            loadflowParams.addProperty("SVCStatus", true);
-            loadflowParams.addProperty("VARCompensatorStatus", true);
-            loadflowParams.addProperty("InductionGeneratorStatus", true);
-            loadflowParams.addProperty("SynchronousGeneratorStatus", true);
-            loadflowParams.addProperty("ElectronicallyCoupledGeneratorStatus", true);
-            loadflowParams.addProperty("WecsStatus", true);
-            loadflowParams.addProperty("SofcStatus", true);
-            loadflowParams.addProperty("PhotovoltaicStatus", true);
-            loadflowParams.addProperty("MicroTurbineStatus", true);
-            loadflowParams.addProperty("BESSStatus", true);
-            loadflowParams.addProperty("InductionMotorStatus", true);
-            loadflowParams.addProperty("SynchronousMotorStatus", true);
+            loadflowParams.addProperty("FixedCapStatus", binding.fixedCapCb.isChecked());
+            loadflowParams.addProperty("VoltageCapStatus", binding.voltageCapCb.isChecked());
+            loadflowParams.addProperty("CurrentCapStatus", binding.currentCapCb.isChecked());
+            loadflowParams.addProperty("ReactiveCurrentCapStatus", binding.reactiveCurrentCapCb.isChecked());
+            loadflowParams.addProperty("KVARCapStatus", binding.kvarCapCb.isChecked());
+            loadflowParams.addProperty("PowerFactorCapStatus", binding.powerFactorCapCb.isChecked());
+            loadflowParams.addProperty("TemperatureCapStatus", binding.temperatureCapCb.isChecked());
+            loadflowParams.addProperty("TimeCapStatus", binding.timeCapCb.isChecked());
+            loadflowParams.addProperty("PythonScriptCapStatus", binding.pythonScriptCapCb.isChecked());
+            loadflowParams.addProperty("MultiStageSwitchableShuntStatus", binding.multiStageSwitchableShuntCb.isChecked());
+            loadflowParams.addProperty("SVCStatus", binding.svcCb.isChecked());
+            loadflowParams.addProperty("VARCompensatorStatus", binding.varCompensatorCb.isChecked());
+            loadflowParams.addProperty("InductionGeneratorStatus", binding.inductionGeneratorCb.isChecked());
+            loadflowParams.addProperty("SynchronousGeneratorStatus", binding.synchronousGeneratorCb.isChecked());
+            loadflowParams.addProperty("ElectronicallyCoupledGeneratorStatus", binding.electronicallyCoupledGeneratorCb.isChecked());
+            loadflowParams.addProperty("WecsStatus", binding.wecsCb.isChecked());
+            loadflowParams.addProperty("SofcStatus", binding.sofcCb.isChecked());
+            loadflowParams.addProperty("PhotovoltaicStatus", binding.photovoltaicCb.isChecked());
+            loadflowParams.addProperty("MicroTurbineStatus", binding.microTurbineCb.isChecked());
+            loadflowParams.addProperty("BESSStatus", binding.bessCb.isChecked());
+            loadflowParams.addProperty("InductionMotorStatus", binding.inductionMotorCb.isChecked());
+            loadflowParams.addProperty("SynchronousMotorStatus", binding.synchronousMotorCb.isChecked());
             loadflowParams.addProperty("RatingType", "Level1");
             loadflowParams.addProperty("ApplyLoadingLimitsFactors", false);
             String[] equipmentTypes = {"Conductor", "Cable", "Source", "Regulator", "Transformer", "Auto Transformer",

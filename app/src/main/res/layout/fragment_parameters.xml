@@ -88,8 +88,8 @@
                         android:layout_weight="1.50"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:inputType="number"
-                        android:hint="@string/_0_01_v"
+                        android:inputType="numberDecimal"
+                        android:text="0.1"
                         android:textColorHint="@color/black"
                         android:textSize="13sp"
                         android:paddingLeft="8sp"
@@ -127,7 +127,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:inputType="number"
-                        android:hint="100"
+                        android:text="60"
                         android:textColorHint="@color/black"
                         android:textSize="13sp"
                         android:paddingLeft="8sp"
@@ -177,14 +177,15 @@
                         android:textSize="13sp" />
 
                     <EditText
+                        android:id="@+id/ambient_temperature_edt"
                         android:textStyle="normal"
                         android:minHeight="32dp"
                         android:textColor="@color/black"
                         android:layout_weight="1.50"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:inputType="number"
-                        android:hint="45 °C"
+                        android:inputType="numberDecimal"
+                        android:text="25"
                         android:textColorHint="@color/black"
                         android:textSize="13sp"
                         android:paddingLeft="8sp"
@@ -245,17 +246,24 @@
                     android:paddingBottom="2sp" />
 
                 <TextView
-                    android:visibility="gone"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
-                    android:text="@string/load_scaling_factor"
+                    android:text="Load and Generation Scaling Factors"
                     android:textSize="14sp"
                     android:textColor="@color/black"
                     android:textStyle="bold"
                     android:layout_marginStart="0dp"/>
 
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:text="Loads"
+                    android:textColor="@color/black"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+
                 <Spinner
-                    android:visibility="gone"
                     android:id="@+id/loadScalingFactor"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -266,8 +274,8 @@
                     android:prompt="@string/defaults" />
 
                 <LinearLayout
-                    android:visibility="gone"
-                    android:weightSum="4.0"
+                    android:gravity="center_vertical"
+                    android:layout_marginTop="6dp"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="horizontal"
@@ -275,26 +283,25 @@
 
                     <TextView
                         android:textStyle="bold"
-                        android:layout_weight="1.2"
-                        android:layout_width="match_parent"
+                        android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/p"
                         android:textSize="13sp"
                         android:textColor="@color/black"
-                        android:paddingStart="1sp"
+                        android:paddingEnd="8dp"
                         android:layout_gravity="center" />
 
                     <EditText
                         android:textStyle="normal"
                         android:textSize="13sp"
-                        android:minHeight="42dp"
+                        android:minHeight="32dp"
                         android:textColor="@color/black"
                         android:id="@+id/pEdt"
-                        android:layout_width="match_parent"
-                        android:layout_height="match_parent"
-                        android:layout_weight="1.0"
+                        android:layout_width="80dp"
+                        android:layout_height="wrap_content"
                         android:background="@drawable/bg_analysis_field"
                         android:hint="@string/_100"
+                        android:text="100.0"
                         android:textColorHint="@color/black"
                         android:inputType="numberDecimal"
                         android:paddingLeft="5sp"
@@ -302,33 +309,66 @@
 
                     <TextView
                         android:textStyle="bold"
-                        android:layout_weight="1.2"
-                        android:layout_width="match_parent"
+                        android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/q"
                         android:textSize="13sp"
-                        android:layout_marginStart="0dp"
-                        android:paddingStart="1sp"
+                        android:layout_marginStart="24dp"
+                        android:paddingEnd="8dp"
                         android:layout_gravity="center"
                         android:textColor="@color/black"/>
 
                     <EditText
                         android:textStyle="normal"
                         android:textSize="13sp"
-                        android:minHeight="42dp"
+                        android:minHeight="32dp"
                         android:textColor="@color/black"
                         android:id="@+id/QEdt"
-                        android:layout_weight="1.0"
-                        android:layout_width="match_parent"
+                        android:layout_width="80dp"
                         android:layout_height="wrap_content"
                         android:background="@drawable/bg_analysis_field"
                         android:hint="@string/_100"
+                        android:text="100.0"
                         android:textColorHint="@color/black"
                         android:inputType="numberDecimal"
                         android:paddingLeft="5sp"
                         android:paddingRight="5sp"/>
 
                 </LinearLayout>
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:text="Motors"
+                    android:textColor="@color/black"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+
+                <Spinner
+                    android:id="@+id/motorScalingFactor"
+                    style="@style/analysis_spinner_style"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:spinnerMode="dropdown" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:text="Generators"
+                    android:textColor="@color/black"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+
+                <Spinner
+                    android:id="@+id/generatorScalingFactor"
+                    style="@style/analysis_spinner_style"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:spinnerMode="dropdown" />
 
             </LinearLayout>
 
