@@ -56,19 +56,6 @@ public class ShortCircuitNetworks extends Fragment implements NetworkIdAdapter.O
             adapter = new NetworkIdAdapter(list, this);
             binding.recyclerView.setAdapter(adapter);
         }
-
-       /* binding.okBtn.setOnClickListener(v -> {
-            SendShortCircuitArguments();
-        });
-
-        binding.cancelBtn.setOnClickListener(v -> {
-            JsonObject jsonObject = new JsonObject();
-            List<String> list = new ArrayList<>();
-            jsonObject.addProperty("ShortCircuit", false);
-            if (shortCircuitArgument != null) {
-                shortCircuitArgument.onShortCircuitArgReceived(jsonObject, list);
-            }
-        });*/
         updateVisible();
 
     }
@@ -105,7 +92,6 @@ public class ShortCircuitNetworks extends Fragment implements NetworkIdAdapter.O
             jsonObject.addProperty("WECS", "1");
             jsonObject.addProperty("Photovoltaic", "1");
             jsonObject.addProperty("LimitCategories", "1");
-            // same default limits as the Rating tab: 100, over-voltage 150 (old: 95.0 for all)
             jsonObject.addProperty("ConductorDB", "100.0");
             jsonObject.addProperty("CableDB", "100.0");
             jsonObject.addProperty("FuseDB", "100.0");

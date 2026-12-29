@@ -186,7 +186,6 @@ public class PdfViewerActivity extends AppCompatActivity {
 
     private void openPdf(Uri uri) {
         try {
-            // setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE);
 
             ParcelFileDescriptor fd = getContentResolver().openFileDescriptor(uri, "r");
             PdfRenderer renderer = new PdfRenderer(fd);
@@ -209,7 +208,6 @@ public class PdfViewerActivity extends AppCompatActivity {
             binding.pdfRecyclerView.addOnScrollListener(new RecyclerView.OnScrollListener() {
                 @Override
                 public void onScrolled(RecyclerView recyclerView, int dx, int dy) {
-                    // int first = pageLayoutManager.findFirstVisibleItemPosition();
                     View middle = recyclerView.findChildViewUnder(recyclerView.getWidth() / 2f, recyclerView.getHeight() / 2f);
                     int first = middle != null ? recyclerView.getChildAdapterPosition(middle) : pageLayoutManager.findFirstVisibleItemPosition();
                     if (first != RecyclerView.NO_POSITION) {
@@ -247,7 +245,7 @@ public class PdfViewerActivity extends AppCompatActivity {
                         html.append("<tr>");
                         for (int c = 0; c < numColumns; c++) {
                             String span = "";
-                            boolean covered = false; // inside a merged area that started earlier
+                            boolean covered = false;
                             for (CellRangeAddress range : sheet.getMergedRegions()) {
                                 if (!range.isInRange(r, c)) continue;
                                 covered = range.getFirstRow() != r || range.getFirstColumn() != c;

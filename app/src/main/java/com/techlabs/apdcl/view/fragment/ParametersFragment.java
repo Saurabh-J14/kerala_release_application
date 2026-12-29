@@ -36,14 +36,11 @@ import java.util.Locale;
 public class ParametersFragment extends Fragment {
 
     private FragmentParametersBinding binding;
-    // private HashMap<String, String> CalculationMethodMap = new HashMap<String, String>();
-    // a HashMap has no fixed order, so setSelection(5) picked Voltage Drop -Unbalanced instead of Newton Raphson -Unbalanced
     private HashMap<String, String> CalculationMethodMap = new java.util.LinkedHashMap<String, String>();
     private final String[] LoadScaling = {"Global", "As Defined", "By Zone", "By Network"};
     private final String[] MotorScaling = {"As Defined", "Global", "Connected"};
     private final String[] GeneratorScaling = {"As Defined", "Global"};
     private LoadFlowArgument mListener;
-    // private TimePickerDialog mTimePicker;
     private String hours = null;
     private String minutes = null;
     private PrefManager prefManager;
@@ -76,43 +73,21 @@ public class ParametersFragment extends Fragment {
 
         ArrayAdapter<String> calculationAdapters = new ArrayAdapter<>(getActivity(), R.layout.custom_spinner, spinnerData);
         binding.calculationMethod.setAdapter(calculationAdapters);
-        // binding.calculationMethod.setSelection(5); // Newton Raphson -Unbalanced
-        binding.calculationMethod.setSelection(0); // first method in the list is the default
+        binding.calculationMethod.setSelection(0);
 
         binding.loadScalingFactor.setAdapter(new ArrayAdapter<>(requireActivity(), R.layout.custom_spinner, LoadScaling));
         binding.motorScalingFactor.setAdapter(new ArrayAdapter<>(requireActivity(), R.layout.custom_spinner, MotorScaling));
         binding.generatorScalingFactor.setAdapter(new ArrayAdapter<>(requireActivity(), R.layout.custom_spinner, GeneratorScaling));
 
-        // start with the current time, the user can still pick another one
         Calendar currentTime = Calendar.getInstance();
         hours = String.valueOf(currentTime.get(Calendar.HOUR_OF_DAY));
         minutes = String.valueOf(currentTime.get(Calendar.MINUTE));
         binding.timeEdt.setText(String.format(Locale.US, "%d:%02d", currentTime.get(Calendar.HOUR_OF_DAY), currentTime.get(Calendar.MINUTE)));
-
-        /* old clock dialog
-        binding.timeEdt.setOnClickListener(view1 -> {
-            Calendar mcurrentTime = Calendar.getInstance();
-            int hour = mcurrentTime.get(Calendar.HOUR_OF_DAY);
-            int minute = mcurrentTime.get(Calendar.MINUTE);
-            mTimePicker = new TimePickerDialog(getActivity(), new TimePickerDialog.OnTimeSetListener() {
-                @SuppressLint("SetTextI18n")
-                @Override
-                public void onTimeSet(TimePicker timePicker, int selectedHour, int selectedMinute) {
-                    hours = String.valueOf(selectedHour);
-                    minutes = String.valueOf(selectedMinute);
-                    binding.timeEdt.setText(String.format(java.util.Locale.US, "%d:%02d", selectedHour, selectedMinute));
-                }
-            }, hour, minute, true);
-            mTimePicker.setTitle("Select Time");
-            mTimePicker.show();
-        });
-        */
         binding.timeEdt.setOnClickListener(view1 -> {
             SheetTimePickerBinding timeBinding = SheetTimePickerBinding.inflate(getLayoutInflater());
             BottomSheetDialog timeSheet = new BottomSheetDialog(requireActivity());
             timeSheet.setContentView(timeBinding.getRoot());
             ((View) timeBinding.getRoot().getParent()).setBackgroundColor(Color.TRANSPARENT);
-            // the sheet must stay still while the wheels are scrolled
             timeSheet.getBehavior().setDraggable(false);
             timeSheet.getBehavior().setSkipCollapsed(true);
             timeSheet.getBehavior().setState(BottomSheetBehavior.STATE_EXPANDED);
@@ -146,24 +121,9 @@ public class ParametersFragment extends Fragment {
             timeSheet.show();
         });
 
-        /*binding.okBtn.setOnClickListener(view1 -> {
-            sendJsonObjectToActivity();
-        });
-
-        binding.cancelBtn.setOnClickListener(view1 -> {
-            JsonObject jsonObject = new JsonObject();
-            JsonObject dashBoardJsonObject = new JsonObject();
-            List<String> list = new ArrayList<>();
-            jsonObject.addProperty("isLoadFlow", false);
-            if (mListener != null) {
-                mListener.onJsonObjectReceived(jsonObject, dashBoardJsonObject, list);
-            }
-        });*/
-
     }
 
     public void sendJsonObjectToActivity(LoadFlowArgument mListener) {
-        // only the first choice of each list has a known server value, the others must not be sent as the default
         if (binding.loadScalingFactor.getSelectedItemPosition() != 0 || binding.motorScalingFactor.getSelectedItemPosition() != 0
                 || binding.generatorScalingFactor.getSelectedItemPosition() != 0) {
             Snackbar.make(binding.getRoot(), "This scaling factor is not available yet!", Snackbar.LENGTH_LONG).show();
@@ -322,30 +282,5 @@ public class ParametersFragment extends Fragment {
     }
 
 
-        public boolean hasValidData() {
-        if (binding == null) return false;
-
-        if (binding.calculationMethod.getSelectedItem() == null ||
-                binding.calculationMethod.getSelectedItem().toString().trim().isEmpty()) {
-            return false;
-        }
-
-        if (binding.toleRanceEdt.getText() == null ||
-                binding.toleRanceEdt.getText().toString().trim().isEmpty()) {
-            return false;
-        }
-
-        if (binding.timeEdt.getText() == null ||
-                binding.timeEdt.getText().toString().trim().isEmpty()) {
-            return false;
-        }
-
-        if (binding.itrationsEdt.getText() == null ||
-                binding.itrationsEdt.getText().toString().trim().isEmpty()) {
-            return false;
-        }
-
-        return true;
-    }
 
 }

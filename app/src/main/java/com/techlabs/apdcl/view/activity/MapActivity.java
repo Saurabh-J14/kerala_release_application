@@ -504,8 +504,8 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
         intent = getIntent();
 
         Mode = intent.getStringExtra("Type");
-        // View starts with the web default (all lines black), Samagra keeps the line type colors
-        if ("Normal".equals(Mode)) colorMode = "Default Color";
+        // View and Samagra both start with the line type colors (Layer Color)
+        // if ("Normal".equals(Mode)) colorMode = "Default Color";
         consumerID = intent.getStringExtra("consumerID");
         rvAdapter = new SelectedFeedersAdapter(this, ResponseDataUtils.NetworkList);
         checkedFeederIds.addAll(rvAdapter.getSelectedItems());
@@ -1010,7 +1010,8 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
             TextView legendTitle = new TextView(this);
             // legendTitle.setText(Config.isLoadFlow ? "Loads" : Config.isShortCircuit ? "Short Circuit Result" : "Color Code");
             legendTitle.setText(Config.isLoadFlow ? "Loads" : Config.isShortCircuit ? "Short Circuit Result" : colorMode);
-            legendTitle.setTextColor(getColor(R.color.blue));
+            // legendTitle.setTextColor(getColor(R.color.blue));
+            legendTitle.setTextColor(getColor(R.color.black));
             legendTitle.setTextSize(13);
             legendTitle.setTypeface(Typeface.DEFAULT_BOLD);
             legendTitle.setPadding((int) (12 * dp), (int) (4 * dp), (int) (12 * dp), (int) (4 * dp));
@@ -1037,7 +1038,9 @@ public class MapActivity extends AppCompatActivity implements SearchView.OnQuery
                 modeAdapter.setDropDownViewResource(R.layout.item_spinner_dropdown_compact);
                 modeSpinner.setAdapter(modeAdapter);
                 modeSpinner.setSelection(modeAdapter.getPosition(colorMode));
-                LinearLayout.LayoutParams modeParams = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+                // LinearLayout.LayoutParams modeParams = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+                modeSpinner.setPadding((int) (10 * dp), 0, (int) (36 * dp), 0);
+                LinearLayout.LayoutParams modeParams = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, (int) (25 * dp));
                 modeParams.setMargins((int) (10 * dp), (int) (2 * dp), (int) (10 * dp), (int) (4 * dp));
                 legend.addView(modeSpinner, modeParams);
                 for (Map.Entry<String, Integer> entry : colorLegend.entrySet()) {

@@ -48,7 +48,7 @@ public class ShortCircuitParameters extends Fragment {
 
         ArrayAdapter<String> calculationAdapter = new ArrayAdapter<>(getActivity(), R.layout.custom_spinner, calculation);
         binding.calculationSpinner.setAdapter(calculationAdapter);
-        binding.calculationSpinner.setSelection(1); // Operating Voltage
+        binding.calculationSpinner.setSelection(1);
     }
 
     public void SendShortCircuitArguments(ShortCircuitArgument shortCircuitArgument) {
@@ -111,7 +111,6 @@ public class ShortCircuitParameters extends Fragment {
             }
 
             jsonObject.addProperty("LimitCategories", "1");
-            // same default limits as the Rating tab: 100, over-voltage 150 (old: 95.0 for all)
             jsonObject.addProperty("ConductorDB", "100.0");
             jsonObject.addProperty("CableDB", "100.0");
             jsonObject.addProperty("FuseDB", "100.0");

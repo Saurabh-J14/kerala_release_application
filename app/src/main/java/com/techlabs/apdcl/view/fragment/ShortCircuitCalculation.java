@@ -158,7 +158,6 @@ public class ShortCircuitCalculation extends Fragment {
             }
 
             if (binding.calculationSpinner.getSelectedItem().toString().contains("Fault Flow Current and Voltage") && "All Types".equals(binding.faultTypeSpinner.getSelectedItem())) {
-                // Fault Flow calculates one fault type only and returns 0 for All Types, Short Circuit Level returns every type in one run
                 jsonObject.addProperty("Calculate", "SC");
                 prefManager.setReportSelection("Short-Circuit - Detailed");
             } else if (binding.calculationSpinner.getSelectedItem().toString().contains("Fault Flow Current and Voltage")) {
@@ -198,7 +197,6 @@ public class ShortCircuitCalculation extends Fragment {
             jsonObject.addProperty("WECS", "1");
             jsonObject.addProperty("Photovoltaic", "1");
             jsonObject.addProperty("LimitCategories", "1");
-            // same default limits as the Rating tab: 100, over-voltage 150 (old: 95.0 for all)
             jsonObject.addProperty("ConductorDB", "100.0");
             jsonObject.addProperty("CableDB", "100.0");
             jsonObject.addProperty("FuseDB", "100.0");
@@ -327,4 +325,4 @@ public class ShortCircuitCalculation extends Fragment {
         return binding != null && !binding.nbCablePhaseEdt.getText().toString().isEmpty();
     }
 
-}
+}

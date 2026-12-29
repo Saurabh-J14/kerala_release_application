@@ -40,10 +40,6 @@ public class LoadingLimitsFragment extends Fragment {
             "WECS", "BESS", "Series Capacitor/Reactor", "Shunt Capacitor/Reactor", "Fuse", "Recloser", "LVCB", "Breaker",
             "Switch", "Sectionalizer", "Network Protector", "Miscellaneous", "Busway", "Spot/Distributed Load", "Nodes/ Buses"};
 
-    public LoadingLimitsFragment() {
-        // Required empty public constructor
-    }
-
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
         try {
@@ -62,7 +58,6 @@ public class LoadingLimitsFragment extends Fragment {
         binding.equipmentRatingsSpinner.setAdapter(new ArrayAdapter<>(requireActivity(), R.layout.custom_spinner, EquipmentRatings));
         binding.protectiveDeviceRatingsSpinner.setAdapter(new ArrayAdapter<>(requireActivity(), R.layout.custom_spinner, ProtectiveDeviceRatings));
         binding.loadingLimitCategorySpinner.setAdapter(new ArrayAdapter<>(requireActivity(), R.layout.custom_spinner, LimitCategory));
-        // the limit category is one setting, shown on the Loading Limits and Voltage Limits tabs
         binding.loadingLimitCategorySpinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
             @Override
             public void onItemSelected(AdapterView<?> parent, View v, int position, long id) {
@@ -108,7 +103,6 @@ public class LoadingLimitsFragment extends Fragment {
             jsonObject.addProperty("hour", "12");
             jsonObject.addProperty("minute", "0");
             jsonObject.addProperty("TransformerTapOperationMode", "Normal");
-            // this tab: Equipment Ratings / Protective Device Ratings (dropdown position)
             jsonObject.addProperty("EquipmentRatings", String.valueOf(binding.equipmentRatingsSpinner.getSelectedItemPosition()));
             jsonObject.addProperty("ProtectiveDeviceRatings", String.valueOf(binding.protectiveDeviceRatingsSpinner.getSelectedItemPosition()));
 
@@ -147,7 +141,6 @@ public class LoadingLimitsFragment extends Fragment {
             loadflowParams.addProperty("InductionMotorStatus", true);
             loadflowParams.addProperty("SynchronousMotorStatus", true);
             loadflowParams.addProperty("RatingType", "Level1");
-            // this tab: Apply Loading Limit Factors + one entry per equipment row
             loadflowParams.addProperty("ApplyLoadingLimitsFactors", binding.applyLoadingLimitFactorsCb.isChecked());
             JsonArray loadingLimits = new JsonArray();
             for (int i = 0; i < binding.loadingLimitsContainer.getChildCount(); i++) {

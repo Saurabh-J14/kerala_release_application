@@ -188,7 +188,6 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
                     binding.shimmerView.startShimmer();
                 }
 
-                // if (selectedReport.contains("Load Flow - Feeder loading")) {
                 if (selectedReport.contains("Load Flow - Feeder loading") || selectedReport.contains("Load Flow - Summary Report")) {
                     reportName = selectedReport;
                     getFeederLoading(selectedReport);
@@ -451,8 +450,6 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
         if (loadFlowEditState != null) rows.add(new String[]{"Load Flow", loadFlowEditState});
         if (loadFlowEditWorkId != null) rows.add(new String[]{"Work ID", loadFlowEditWorkId});
         if (loadFlowEditFileName != null) rows.add(new String[]{"Scenario", loadFlowEditFileName.replaceAll("(?i)\\.sxst$", "")});
-        // rows.add(new String[]{"Prepared By", prefManager.getUserName()});
-        // HRIS (KSEB SSO) user: employee name + employee code (preferred_username); app login (905) only if SSO has none
         String hrisEmpCode = "";
         try {
             hrisEmpCode = new org.json.JSONObject(prefManager.getKsebAccessTokenClaims()).optString("preferred_username", "");
@@ -861,12 +858,7 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
                             }
                         }
 
-                        /* Backup: previous PDF layout
-                        document.add(table1);
-                        document.add(new Paragraph("\n"));
-                        document.add(table2);
-                        document.add(new Paragraph("\n"));
-                        document.add(table3);*/
+
                         ReportPdfTemplate.write(Reports.this, document, selectedReport, pdfInfoRows(), table3);
                         document.close();
                         status = "Download Report Successfully";
@@ -1743,12 +1735,6 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
 
                         }
 
-                        /* Backup: previous PDF layout
-                        document.add(table1);
-                        document.add(new Paragraph("\n"));
-                        document.add(table2);
-                        document.add(new Paragraph("\n"));
-                        document.add(table3);*/
                         ReportPdfTemplate.write(Reports.this, document, selectedReport, pdfInfoRows(), table3);
                         document.close();
                         status = "Download Report Successfully";
@@ -2573,12 +2559,7 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
 
                         }
 
-                        /* Backup: previous PDF layout
-                        document.add(table1);
-                        document.add(new Paragraph("\n"));
-                        document.add(table2);
-                        document.add(new Paragraph("\n"));
-                        document.add(table3);*/
+
                         ReportPdfTemplate.write(Reports.this, document, selectedReport, pdfInfoRows(), table3);
                         document.close();
                         status = "Download Report Successfully";
@@ -3223,12 +3204,6 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
                             }
                         }
 
-                        /* Backup: previous PDF layout
-                        document.add(table1);
-                        document.add(new Paragraph("\n"));
-                        document.add(table2);
-                        document.add(new Paragraph("\n"));
-                        document.add(table3);*/
                         ReportPdfTemplate.write(Reports.this, document, selectedReport, pdfInfoRows(), table3);
                         document.close();
                         status = "Download Report Successfully";
@@ -3454,12 +3429,6 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
                             }
                         }
 
-                        /* Backup: previous PDF layout
-                        document.add(table1);
-                        document.add(new Paragraph("\n"));
-                        document.add(table2);
-                        document.add(new Paragraph("\n"));
-                        document.add(table3);*/
                         ReportPdfTemplate.write(Reports.this, document, selectedReport, pdfInfoRows(), table3);
                         document.close();
                         status = "Download Report Successfully";
@@ -3527,7 +3496,6 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
                     if (reportNameModel != null && reportNameModel.getOutput() != null && !reportNameModel.getOutput().isEmpty()) {
                         ArrayList<String> filtered = new ArrayList<>();
                         for (String item : reportNameModel.getOutput()) {
-                            // if (!"Load Flow - Summary Report".equals(item) && !"Load Flow - Loads".equals(item)) {
                             if (!"Load Flow - Loads".equals(item)) {
                                 filtered.add(item);
                             }
@@ -3579,7 +3547,6 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
             jsonObject.addProperty("task_id", Config.loadFlowTaskId);
             if (loadFlowEditTaskId != null) {
                 jsonObject.addProperty("task_id", loadFlowEditTaskId);
-                // jsonObject.addProperty("user_id", prefManager.getUserName());
                 jsonObject.addProperty("user_id", loadFlowEditUserId);
                 jsonObject.addProperty("Username", loadFlowEditUserId);
                 jsonObject.addProperty("State", loadFlowEditState);
@@ -3635,7 +3602,7 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
             jsonObject.addProperty("Username", prefManager.getUserName());
             jsonObject.add("NetworkId", jsonArray);
             jsonObject.addProperty("ReportName", selectedReport);
-            jsonObject.addProperty("Format", "base64"); // the gateway cannot pass files, ask for the Excel as text in JSON
+            jsonObject.addProperty("Format", "base64");
             jsonObject.addProperty("Type", intent.getStringExtra("Type"));
             jsonObject.addProperty("task_id", Config.loadFlowTaskId);
             if (loadFlowEditTaskId != null) {
@@ -3670,7 +3637,6 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
                             String timeStamp = new SimpleDateFormat("yyyyMMdd_HHmmss", Locale.getDefault()).format(new Date());
                             File excelFile = new File(dir, (selectedReport.contains("Summary Report") ? "LoadFlow-SummaryReport" : "LoadFlow-FeederLoading") + timeStamp + ".xlsx");
 
-                            // these two reports are Excel only: the PDF header details (feeder, prepared by, date) go under the title
                             Workbook workbook = WorkbookFactory.create(new ByteArrayInputStream(rawData));
                             Sheet sheet = workbook.getSheetAt(0);
                             String[][] info = pdfInfoRows();
@@ -3703,79 +3669,6 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
                             workbook.write(excelData);
                             workbook.close();
                             java.nio.file.Files.write(excelFile.toPath(), excelData.toByteArray());
-
-                            // old: converted the Excel to a PDF
-                            // File pdfFile = new File(dir, (selectedReport.contains("Summary Report") ? "LoadFlow-SummaryReport" : "LoadFlow-FeederLoading") + timeStamp + ".pdf");
-
-                            // ByteArrayInputStream byteArrayInputStream = new ByteArrayInputStream(rawData);
-
-                            // PdfWriter writer = new PdfWriter(new FileOutputStream(pdfFile));
-                            // com.itextpdf.kernel.pdf.PdfDocument pdfDoc = new com.itextpdf.kernel.pdf.PdfDocument(writer);
-                            // Document document = new Document(pdfDoc, com.itextpdf.kernel.geom.PageSize.A4.rotate(), false); // immediateFlush off for the page footer
-
-                            // Workbook workbook = WorkbookFactory.create(byteArrayInputStream);
-                            // // keep the original Excel next to the PDF, with the same name
-                            // java.nio.file.Files.write(new File(dir, pdfFile.getName().replace(".pdf", ".xlsx")).toPath(), rawData);
-                            // Sheet sheet = workbook.getSheetAt(0);
-
-                            // int numColumns = 0;
-                            // for (Row row : sheet) numColumns = Math.max(numColumns, row.getLastCellNum());
-                            // float[] columnWidths = new float[numColumns];
-                            // for (int j = 0; j < numColumns; j++) columnWidths[j] = sheet.getColumnWidth(j);
-                            // Table table = new Table(UnitValue.createPercentArray(columnWidths)).useAllAvailableWidth();
-
-                            // boolean isTitleRow = true;
-                            // for (Row row : sheet) {
-                            //     int filledCells = 0;
-                            //     for (org.apache.poi.ss.usermodel.Cell c : row) {
-                            //         if (!c.toString().trim().isEmpty()) filledCells++;
-                            //     }
-                            //     if (filledCells == 0) continue;
-                            //     if (isTitleRow) {
-                            //         isTitleRow = false;
-                            //         if (filledCells == 1) continue; // report title, already in the PDF header
-                            //     }
-
-                            //     for (int j = 0; j < numColumns; ) {
-                            //         int span = 1;
-                            //         for (org.apache.poi.ss.util.CellRangeAddress range : sheet.getMergedRegions()) {
-                            //             if (range.isInRange(row.getRowNum(), j)) span = range.getLastColumn() - j + 1;
-                            //         }
-                            //         span = Math.min(span, numColumns - j);
-
-                            //         org.apache.poi.ss.usermodel.Cell excelCell = row.getCell(j);
-                            //         String cellData = "";
-                            //         boolean isBold = false, isGrey = false;
-                            //         if (excelCell != null) {
-                            //             org.apache.poi.ss.usermodel.CellStyle style = excelCell.getCellStyle();
-                            //             if (excelCell.getCellType() == CellType.NUMERIC) {
-                            //                 cellData = String.format(Locale.US, "0".equals(style.getDataFormatString()) ? "%.0f" : "%.2f", excelCell.getNumericCellValue());
-                            //             } else {
-                            //                 cellData = excelCell.toString().trim().replace("\u20B9", "Rs."); // the PDF font has no rupee sign
-                            //             }
-                            //             isBold = workbook.getFontAt(style.getFontIndex()).getBold();
-                            //             if (style.getFillPattern() == org.apache.poi.ss.usermodel.FillPatternType.SOLID_FOREGROUND
-                            //                     && style.getFillForegroundColorColor() instanceof org.apache.poi.xssf.usermodel.XSSFColor) {
-                            //                 String argb = ((org.apache.poi.xssf.usermodel.XSSFColor) style.getFillForegroundColorColor()).getARGBHex();
-                            //                 isGrey = argb != null && !argb.endsWith("FFFFFF");
-                            //             }
-                            //         }
-
-                            //         Cell cell = new Cell(1, span)
-                            //                 .add(new Paragraph(cellData).setFontSize(7).setMultipliedLeading(1.0f))
-                            //                 .setTextAlignment(isGrey && j > 0 ? TextAlignment.CENTER : TextAlignment.LEFT);
-                            //         if (isBold || j == 0) cell.simulateBold();
-                            //         if (isGrey || (isBold && span == numColumns)) cell.setBackgroundColor(ColorConstants.LIGHT_GRAY);
-                            //         table.addCell(cell);
-                            //         j += span;
-                            //     }
-                            // }
-
-                            // // document.add(table);
-                            // ReportPdfTemplate.write(Reports.this, document, selectedReport, pdfInfoRows(), table);
-                            // document.close();
-                            // workbook.close();
-
                             Snackbar snack = Snackbar.make(findViewById(android.R.id.content), "download successfully!", Snackbar.LENGTH_LONG);
                             snack.setAction("Locate", v -> {
                                 Intent intent = new Intent(Reports.this, PdfViewerActivity.class);
@@ -3814,7 +3707,6 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
             jsonObject.addProperty("task_id", Config.loadFlowTaskId);
             if (loadFlowEditTaskId != null) {
                 jsonObject.addProperty("task_id", loadFlowEditTaskId);
-                // jsonObject.addProperty("user_id", prefManager.getUserName());
                 jsonObject.addProperty("user_id", loadFlowEditUserId);
                 jsonObject.addProperty("Username", loadFlowEditUserId);
                 jsonObject.addProperty("State", loadFlowEditState);
@@ -3874,7 +3766,6 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
             jsonObject.addProperty("task_id", Config.loadFlowTaskId);
             if (loadFlowEditTaskId != null) {
                 jsonObject.addProperty("task_id", loadFlowEditTaskId);
-                // jsonObject.addProperty("user_id", prefManager.getUserName());
                 jsonObject.addProperty("user_id", loadFlowEditUserId);
                 jsonObject.addProperty("Username", loadFlowEditUserId);
                 jsonObject.addProperty("State", loadFlowEditState);
@@ -3932,7 +3823,6 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
             jsonObject.addProperty("task_id", Config.loadFlowTaskId);
             if (loadFlowEditTaskId != null) {
                 jsonObject.addProperty("task_id", loadFlowEditTaskId);
-                // jsonObject.addProperty("user_id", prefManager.getUserName());
                 jsonObject.addProperty("user_id", loadFlowEditUserId);
                 jsonObject.addProperty("Username", loadFlowEditUserId);
                 jsonObject.addProperty("State", loadFlowEditState);
@@ -3991,7 +3881,6 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
             jsonObject.addProperty("task_id", Config.loadFlowTaskId);
             if (loadFlowEditTaskId != null) {
                 jsonObject.addProperty("task_id", loadFlowEditTaskId);
-                // jsonObject.addProperty("user_id", prefManager.getUserName());
                 jsonObject.addProperty("user_id", loadFlowEditUserId);
                 jsonObject.addProperty("Username", loadFlowEditUserId);
                 jsonObject.addProperty("State", loadFlowEditState);
@@ -4049,7 +3938,6 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
             jsonObject.addProperty("task_id", Config.loadFlowTaskId);
             if (loadFlowEditTaskId != null) {
                 jsonObject.addProperty("task_id", loadFlowEditTaskId);
-                // jsonObject.addProperty("user_id", prefManager.getUserName());
                 jsonObject.addProperty("user_id", loadFlowEditUserId);
                 jsonObject.addProperty("Username", loadFlowEditUserId);
                 jsonObject.addProperty("State", loadFlowEditState);
@@ -4353,7 +4241,6 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
                                 }
                             }
 
-                            // document.add(table);
                             ReportPdfTemplate.write(Reports.this, document, selectedReport, pdfInfoRows(), table);
                             document.close();
                             workbook.close();
@@ -4389,7 +4276,6 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
         if (deviceNo != null && deviceType != null) {
             onDataReceived(deviceNo, deviceType);
         } else {
-            // the button did nothing before when the row had no equipment number
             Snackbar.make(binding.getRoot(), "Equipment number not available", Snackbar.LENGTH_SHORT).show();
         }
     }
@@ -4416,7 +4302,6 @@ public class Reports extends AppCompatActivity implements DeviceArgument, DataCa
     private void DetailedFilters(String text) {
         List<DetailedReport.Output.Datum> filterdList = new ArrayList<>();
         for (DetailedReport.Output.Datum item : detailedReport.getOutput().getData()) {
-            // null check added to every filter below: one row with an empty field stopped the whole search
             if (item.getSectionId() != null && item.getSectionId().toLowerCase().contains(text.toLowerCase())) {
                 filterdList.add(item);
             }

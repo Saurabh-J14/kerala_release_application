@@ -149,7 +149,6 @@ public class LoadFlowBox extends Fragment {
                                 binding.vBaseB.setText("0.0");
                             }
 
-                            // old checked getVBaseB() for null, then called getVBaseC().isEmpty() (NPE when C is null)
                             if (loadFlowBoxData.getOutput().get(0).getVBaseC() != null && !loadFlowBoxData.getOutput().get(0).getVBaseC().equals("null") && !loadFlowBoxData.getOutput().get(0).getVBaseC().isEmpty()) {
                                 binding.vBaseC.setText(loadFlowBoxData.getOutput().get(0).getVBaseC());
                                 String hexColorCode = loadFlowBoxData.getOutput().get(0).getVBaseCColor();
@@ -172,8 +171,7 @@ public class LoadFlowBox extends Fragment {
 
                             if (loadFlowBoxData.getOutput().get(0).getKvllb() != null && !loadFlowBoxData.getOutput().get(0).getKvllb().equals("null") && !loadFlowBoxData.getOutput().get(0).getKvllb().isEmpty()) {
                                 binding.kvLiB.setText(loadFlowBoxData.getOutput().get(0).getKvllb());
-                                // String hexColorCode = loadFlowBoxData.getOutput().get(0).getkVLLAColor();
-                                String hexColorCode = loadFlowBoxData.getOutput().get(0).getkVLLBColor(); // kV LL-B uses its own colour
+                                String hexColorCode = loadFlowBoxData.getOutput().get(0).getkVLLBColor();
                                 if (hexColorCode != null && !hexColorCode.contains("#fff")) {
                                     binding.kvLiB.setBackgroundColor(Color.parseColor(hexColorCode));
                                 }
@@ -370,7 +368,6 @@ public class LoadFlowBox extends Fragment {
                                 binding.loadingData.setText("0.0");
                             }
 
-                            // average power factor
                             if (loadFlowBoxData.getOutput().get(0).getPfAvg() != null && !loadFlowBoxData.getOutput().get(0).getPfAvg().equals("null") && !loadFlowBoxData.getOutput().get(0).getPfAvg().isEmpty()) {
                                 binding.pfAvgData.setText(loadFlowBoxData.getOutput().get(0).getPfAvg());
                                 if (loadFlowBoxData.getOutput().get(0).getPfAvgColor() != null && !loadFlowBoxData.getOutput().get(0).getPfAvgColor().contains("#fff")) {

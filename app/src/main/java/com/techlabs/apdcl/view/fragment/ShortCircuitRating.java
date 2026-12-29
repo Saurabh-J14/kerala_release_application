@@ -111,14 +111,6 @@ public class ShortCircuitRating extends Fragment {
             }
         });
 
-
-        // old: ticking the box locked every limit field
-        // binding.applyLimitCategory.setOnCheckedChangeListener((buttonView, isChecked) -> {
-            // if (isChecked) {
-                // resetEdits();
-            // }
-        // });
-
     }
 
     public void SendShortCircuitArguments(ShortCircuitArgument shortCircuitArgument) {
@@ -159,18 +151,6 @@ public class ShortCircuitRating extends Fragment {
             }
 
             Log.d("ShortCircuit", "Collected values: " + jsonObject.toString());
-
-            // old: replaced the typed limits with 95
-            // jsonObject.addProperty("ConductorDB", "95.0");
-            // jsonObject.addProperty("CableDB", "95.0");
-            // jsonObject.addProperty("FuseDB", "95.0");
-            // jsonObject.addProperty("RecloserDB", "95.0");
-            // jsonObject.addProperty("LVCBDB", "95.0");
-            // jsonObject.addProperty("BreakerDB", "95.0");
-            // jsonObject.addProperty("SectionalizerDB", "95.0");
-            // jsonObject.addProperty("NetworkProtectorDB", "95.0");
-            // jsonObject.addProperty("ShuntCapacitorDB", "95.0");
-            // jsonObject.addProperty("overvoltage", "95.0");
 
             if (shortCircuitArgument != null) {
                 shortCircuitArgument.onShortCircuitArgReceived(jsonObject, (ArrayList<String>) bundle.get("Network"));
@@ -222,9 +202,7 @@ public class ShortCircuitRating extends Fragment {
     }
 
     private void collectValues(JsonObject jsonObject, String category) {
-        // boolean isEdited = false;
-        // default limits: 100, over-voltage 150 (old: 95.0 for all)
-        jsonObject.addProperty("NetworkProtectorDB", "100.0"); // no row for it on this screen
+        jsonObject.addProperty("NetworkProtectorDB", "100.0");
         switch (category) {
             case "Critical":
                 jsonObject.addProperty("ConductorDB", binding.condCri.getText().toString().isEmpty() ? "100.0" : binding.condCri.getText().toString());
@@ -235,7 +213,6 @@ public class ShortCircuitRating extends Fragment {
                 jsonObject.addProperty("BreakerDB", binding.breCri.getText().toString().isEmpty() ? "100.0" : binding.breCri.getText().toString());
                 jsonObject.addProperty("SectionalizerDB", binding.secCri.getText().toString().isEmpty() ? "100.0" : binding.secCri.getText().toString());
                 jsonObject.addProperty("ShuntCapacitorDB", binding.capReaCri.getText().toString().isEmpty() ? "100.0" : binding.capReaCri.getText().toString());
-                // jsonObject.addProperty("ShuntCapacitorDB", binding.nodeCri.getText().toString().isEmpty() ? "95.0" : binding.nodeCri.getText().toString());
                 jsonObject.addProperty("overvoltage", binding.voltCri.getText().toString().isEmpty() ? "150.0" : binding.voltCri.getText().toString());
                 break;
 
@@ -248,7 +225,6 @@ public class ShortCircuitRating extends Fragment {
                 jsonObject.addProperty("BreakerDB", binding.breMar.getText().toString().isEmpty() ? "100.0" : binding.breMar.getText().toString());
                 jsonObject.addProperty("SectionalizerDB", binding.secMar.getText().toString().isEmpty() ? "100.0" : binding.secMar.getText().toString());
                 jsonObject.addProperty("ShuntCapacitorDB", binding.capReaMar.getText().toString().isEmpty() ? "100.0" : binding.capReaMar.getText().toString());
-                // jsonObject.addProperty("ShuntCapacitorDB", binding.nodeMar.getText().toString().isEmpty() ? "95.0" : binding.nodeMar.getText().toString());
                 jsonObject.addProperty("overvoltage", binding.voltMar.getText().toString().isEmpty() ? "150.0" : binding.voltMar.getText().toString());
                 break;
 
@@ -261,7 +237,6 @@ public class ShortCircuitRating extends Fragment {
                 jsonObject.addProperty("BreakerDB", binding.breLev3.getText().toString().isEmpty() ? "100.0" : binding.breLev3.getText().toString());
                 jsonObject.addProperty("SectionalizerDB", binding.secLev3.getText().toString().isEmpty() ? "100.0" : binding.secLev3.getText().toString());
                 jsonObject.addProperty("ShuntCapacitorDB", binding.capReaLev3.getText().toString().isEmpty() ? "100.0" : binding.capReaLev3.getText().toString());
-                // jsonObject.addProperty("ShuntCapacitorDB", binding.nodeLev3.getText().toString().isEmpty() ? "95.0" : binding.nodeLev3.getText().toString());
                 jsonObject.addProperty("overvoltage", binding.voltLev3.getText().toString().isEmpty() ? "150.0" : binding.voltLev3.getText().toString());
                 break;
 
@@ -274,7 +249,6 @@ public class ShortCircuitRating extends Fragment {
                 jsonObject.addProperty("BreakerDB", binding.breLev4.getText().toString().isEmpty() ? "100.0" : binding.breLev4.getText().toString());
                 jsonObject.addProperty("SectionalizerDB", binding.secLev4.getText().toString().isEmpty() ? "100.0" : binding.secLev4.getText().toString());
                 jsonObject.addProperty("ShuntCapacitorDB", binding.capReaLev4.getText().toString().isEmpty() ? "100.0" : binding.capReaLev4.getText().toString());
-                // jsonObject.addProperty("ShuntCapacitorDB", binding.nodeLev4.getText().toString().isEmpty() ? "95.0" : binding.nodeLev4.getText().toString());
                 jsonObject.addProperty("overvoltage", binding.voltLev4.getText().toString().isEmpty() ? "150.0" : binding.voltLev4.getText().toString());
                 break;
 
@@ -287,21 +261,8 @@ public class ShortCircuitRating extends Fragment {
                 jsonObject.addProperty("BreakerDB", binding.breLev5.getText().toString().isEmpty() ? "100.0" : binding.breLev5.getText().toString());
                 jsonObject.addProperty("SectionalizerDB", binding.secLev5.getText().toString().isEmpty() ? "100.0" : binding.secLev5.getText().toString());
                 jsonObject.addProperty("ShuntCapacitorDB", binding.capReaLev5.getText().toString().isEmpty() ? "100.0" : binding.capReaLev5.getText().toString());
-                // jsonObject.addProperty("ShuntCapacitorDB", binding.nodeLev5.getText().toString().isEmpty() ? "95.0" : binding.nodeLev5.getText().toString());
                 jsonObject.addProperty("overvoltage", binding.voltLev5.getText().toString().isEmpty() ? "150.0" : binding.voltLev5.getText().toString());
                 break;
         }
-        // if (!isEdited) {
-            // jsonObject.addProperty("ConductorDB", "95.0");
-            // jsonObject.addProperty("CableDB", "95.0");
-            // jsonObject.addProperty("FuseDB", "95.0");
-            // jsonObject.addProperty("RecloserDB", "95.0");
-            // jsonObject.addProperty("LVCBDB", "95.0");
-            // jsonObject.addProperty("BreakerDB", "95.0");
-            // jsonObject.addProperty("SectionalizerDB", "95.0");
-            // jsonObject.addProperty("NetworkProtectorDB", "95.0");
-            // jsonObject.addProperty("ShuntCapacitorDB", "95.0");
-            // jsonObject.addProperty("overvoltage", "95.0");
-        // }
     }
 }

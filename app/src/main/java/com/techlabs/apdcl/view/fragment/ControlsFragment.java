@@ -37,10 +37,6 @@ public class ControlsFragment extends Fragment {
     private LoadFlowArgument mListener;
     private PrefManager prefManager;
 
-    public ControlsFragment() {
-        // Required empty public constructor
-    }
-
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
         try {
@@ -63,7 +59,6 @@ public class ControlsFragment extends Fragment {
         ArrayAdapter<String> adapter1 = new ArrayAdapter<>(requireActivity(), R.layout.custom_spinner, RegulatorTabOperation);
         binding.regularTabOperation.setAdapter(adapter1);
 
-        // Include: a tap on a heading opens or closes the check boxes under it
         for (int i = 0; i < binding.includeLayout.getChildCount(); i += 2) {
             TextView heading = (TextView) binding.includeLayout.getChildAt(i);
             View group = binding.includeLayout.getChildAt(i + 1);
@@ -74,26 +69,10 @@ public class ControlsFragment extends Fragment {
             });
         }
 
-       /* binding.okBtn.setOnClickListener(view1 -> {
-            Bundle bundle = this.getArguments();
-            sendJsonObjectToActivity();
-
-        });
-
-        binding.cancelBtn.setOnClickListener(view1 -> {
-            JsonObject jsonObject = new JsonObject();
-            JsonObject dashBoardJsonObject = new JsonObject();
-            List<String> list = new ArrayList<>();
-            jsonObject.addProperty("isLoadFlow", false);
-            if (mListener != null) {
-                mListener.onJsonObjectReceived(jsonObject, dashBoardJsonObject, list);
-            }
-        });*/
 
     }
 
     public void sendJsonObjectToActivity(LoadFlowArgument mListener) {
-        // only Normal has a known server value, the others must not be sent as Normal
         if (binding.transformerTabOperation.getSelectedItemPosition() != 0) {
             Snackbar.make(binding.getRoot(), "This transformer tap operation is not available yet!", Snackbar.LENGTH_LONG).show();
             return;
@@ -191,7 +170,6 @@ public class ControlsFragment extends Fragment {
             }
             loadflowParams.add("LoadingLimits", loadingLimits);
             loadflowParams.addProperty("UseGlobalVoltageLimits", false);
-            // {VoltageRangeUpperLimit, Over-Voltage %, Under-Voltage %}
             double[][] voltageRanges = {{1.0, 105.0, 95.0}, {100.0, 105.0, 97.5}, {1000.0, 105.0, 97.5}};
             JsonArray voltageRangeLimits = new JsonArray();
             for (double[] range : voltageRanges) {
@@ -217,15 +195,4 @@ public class ControlsFragment extends Fragment {
             ResponseDataUtils.showSnackbar(binding != null ? binding.getRoot() : null, getActivity(), "Please Select Network");
         }
     }
-
-
-    public boolean hasValidData() {
-        if (binding == null || binding.transformerTabOperation == null || binding.regularTabOperation == null) {
-            return false;
-        }
-        String transformerSelection = binding.transformerTabOperation.getSelectedItem().toString();
-        String regulatorSelection = binding.regularTabOperation.getSelectedItem().toString();
-        return !transformerSelection.isEmpty() && !regulatorSelection.isEmpty();
-    }
-
 }

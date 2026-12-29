@@ -134,7 +134,6 @@ public class ShortCircuitBox extends Fragment {
                         }
 
                         if (shortCircuitBoxModel.getOutput().get(0).getLLGampKmax() != null && !shortCircuitBoxModel.getOutput().get(0).getLLGampKmax().isEmpty()) {
-                            // old used getLLampKmaxColor() (the LL colour) for the LLG cell
                             if (shortCircuitBoxModel.getOutput().get(0).getLLGampKmaxColor() != null && !shortCircuitBoxModel.getOutput().get(0).getLLGampKmaxColor().equals("null") && !shortCircuitBoxModel.getOutput().get(0).getLLGampKmaxColor().contains("#fff")) {
                                 binding.llg.setBackgroundColor(Color.parseColor(shortCircuitBoxModel.getOutput().get(0).getLLGampKmaxColor()));
                                 binding.llg.setText(shortCircuitBoxModel.getOutput().get(0).getLLGampKmax());
@@ -170,7 +169,6 @@ public class ShortCircuitBox extends Fragment {
                             }
                         }
 
-                        // Fault Flow at this node or line: show the real fault current, only the chosen fault type is calculated
                         JsonObject fault = Config.shortCircuitFault;
                         if (fault != null && fault.get("id").getAsString().equals(deviceNumber) && !fault.get("fault_type").getAsString().equalsIgnoreCase("All Types")) {
                             JsonObject amps = fault.getAsJsonObject("amps");

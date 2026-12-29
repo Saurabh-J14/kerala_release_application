@@ -166,8 +166,6 @@ public class LoadFlow extends BottomSheetDialogFragment {
                 Snackbar.make(view1, "Please select the feeder!", Snackbar.LENGTH_LONG).show();
                 return;
             }
-            // old: only the open tab was sent, with fixed values for every other tab
-            // one request from all tabs: method and parameters, selected feeders, controls, loading limits and voltage limits
             if (parametersFragment == null || parametersFragment.getView() == null || controlsFragment == null || controlsFragment.getView() == null) return;
             parametersFragment.sendJsonObjectToActivity((jsonObject, dashBoardJsonObject, list) ->
                     networksFragment.sendJsonObjectToActivity((networkJson, networkDashBoardJson, selectedNetworks) ->

@@ -140,7 +140,6 @@ public class TracingAnimator {
             tracePaint.setStrokeJoin(Paint.Join.ROUND);
             overlayLine.setInfoWindow(null);
             if (mapView != null) {
-                // appended last so the trace draws on top of every other overlay
                 mapView.getOverlays().add(overlayLine);
             }
 
@@ -153,12 +152,7 @@ public class TracingAnimator {
         }
     }
 
-    /**
-     * The tapped node is the one endpoint in the whole traced set that never touches another
-     * section's endpoint — every junction/far-end point is shared by 2+ sections, but the node
-     * itself is where the trace stops going "inward". Found purely from geometry, so it works
-     * regardless of what ID format the tapped device happens to report.
-     */
+
     private GeoPoint findRootAnchor(List<GeoPoint> startPoints, List<GeoPoint> endPoints) {
         int n = startPoints.size();
         for (int i = 0; i < n; i++) {
@@ -183,11 +177,7 @@ public class TracingAnimator {
         return false;
     }
 
-    /**
-     * Walks the traced sections outward from the tapped node (BFS over shared endpoints),
-     * so branching/junctions resolve correctly instead of relying on list order or a single
-     * raw distance-to-anchor comparison.
-     */
+
     private boolean[] resolveDirections(GeoPoint anchor, List<GeoPoint> startPoints, List<GeoPoint> endPoints) {
         int n = startPoints.size();
         boolean[] isReversed = new boolean[n];

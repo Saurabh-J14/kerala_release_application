@@ -56,20 +56,6 @@ public class NetworksFragment extends Fragment implements NetworkIdAdapter.OnNet
             adapter = new NetworkIdAdapter(list, this);
             binding.recyclerView.setAdapter(adapter);
         }
-
-        /*binding.okBtn.setOnClickListener(view1 -> {
-            sendJsonObjectToActivity();
-        });
-
-        binding.cancelBtn.setOnClickListener(view1 -> {
-            JsonObject jsonObject = new JsonObject();
-            JsonObject dashBoardJsonObject = new JsonObject();
-            List<String> list = new ArrayList<>();
-            jsonObject.addProperty("isLoadFlow", false);
-            if (mListener != null) {
-                mListener.onJsonObjectReceived(jsonObject, dashBoardJsonObject, list);
-            }
-        });*/
         updateVisible();
     }
 

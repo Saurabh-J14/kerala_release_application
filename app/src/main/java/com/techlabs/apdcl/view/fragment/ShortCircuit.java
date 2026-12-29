@@ -141,8 +141,6 @@ public class ShortCircuit extends BottomSheetDialogFragment {
                 return;
             }
             if (calculationFragment == null || calculationFragment.getView() == null || !calculationFragment.isValid()) return;
-            // old: only the open tab was sent for Parameters and Rating, with fixed values for the other one
-            // one request from all tabs: calculation, parameters, selected feeders and rating limits
             if (shortCircuitParameters == null || shortCircuitParameters.getView() == null || shortCircuitRating == null || shortCircuitRating.getView() == null) return;
             calculationFragment.SendShortCircuitArguments((jsonObject, list) ->
                     shortCircuitParameters.SendShortCircuitArguments((parameterJson, parameterList) ->
@@ -158,34 +156,6 @@ public class ShortCircuit extends BottomSheetDialogFragment {
                                         jsonObject.add("NetworkId", networkJson.get("NetworkId"));
                                         shortCircuitArgument.onShortCircuitArgReceived(jsonObject, selectedNetworks);
                                     }))));
-            // ShortCircuitArgument runOnce = (jsonObject, list) ->
-                    // calculationFragment.SendShortCircuitArguments((calculationJson, calculationList) ->
-                            // networkFragment.SendShortCircuitArguments((networkJson, selectedNetworks) -> {
-                                // for (String key : new String[]{"Calculate", "LocationType", "DeviceNumber", "FaultPosition", "FaultType", "FaultPhase"}) {
-                                    // if (calculationJson.has(key)) jsonObject.add(key, calculationJson.get(key));
-                                // }
-                                // jsonObject.add("NetworkId", networkJson.get("NetworkId"));
-                                // shortCircuitArgument.onShortCircuitArgReceived(jsonObject, selectedNetworks);
-                            // }));
-            // int onTab = binding.tabLayout.getSelectedTabPosition();
-            // switch (onTab){
-                // case 0:
-                    // calculationFragment.SendShortCircuitArguments(runOnce);
-                    // break;
-                // case 1:
-                    // if(shortCircuitParameters !=null){
-                        // shortCircuitParameters.SendShortCircuitArguments(runOnce);
-                    // }
-                    // break;
-                // case 2:
-                    // networkFragment.SendShortCircuitArguments(runOnce);
-                    // break;
-                // case 3:
-                    // if(shortCircuitRating !=null){
-                        // shortCircuitRating.SendShortCircuitArguments(runOnce);
-                    // }
-                    // break;
-            // }
         });
 
         binding.cancelBtn.setOnClickListener(v -> {

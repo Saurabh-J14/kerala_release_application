@@ -66,7 +66,6 @@ public class DashboardFragment extends Fragment {
         binding.shimmerView.startShimmer();
 
         MenuItem profileItem = binding.toolbar.getMenu().findItem(R.id.menu_profile);
-        // SXST, Work Measurement, Network and Survey are on the bottom bar in DropDownActivity.
 
         if (profileItem != null) {
             profileItem.setActionView(R.layout.profile);
@@ -74,8 +73,6 @@ public class DashboardFragment extends Fragment {
 
             assert profileView != null;
             TextView userLetter = profileView.findViewById(R.id.userProfile);
-            // String name = prefManager.getName();
-            // first letter of the employee name from the selected seat, as on Profile; the saved name only when there is no seat
             String name = "";
             try {
                 name = new org.json.JSONObject(prefManager.getEmployeeSeat()).optString("employee_name", "").trim();
@@ -83,17 +80,11 @@ public class DashboardFragment extends Fragment {
             }
             if (name.isEmpty()) name = prefManager.getName();
             userLetter.setText(name != null && !name.isEmpty() ? name.substring(0, 1).toUpperCase() : "U");
-            profileView.setOnClickListener(v -> {
-                if (isAdded() && getContext() != null) {
-//                    startActivity(new Intent(requireActivity(), Profile.class));
-                }
-            });
 
         } else {
             Log.e("DashboardFragment", "menu_profile item NOT FOUND");
         }
 
-        // Keep the last cards above the activity's bottom bar, which overlaps this screen
         View bottomNav = requireActivity().findViewById(R.id.bottomNav);
         if (bottomNav != null) {
             bottomNav.post(() -> {
@@ -161,7 +152,6 @@ public class DashboardFragment extends Fragment {
                         }
                         getDashboardData();
                     } else {
-                        // empty reply: stop the shimmer and offer Retry (it ran forever before)
                         binding.shimmerView.stopShimmer();
                         binding.shimmerView.setVisibility(View.GONE);
                         binding.dashboardLayout.setVisibility(View.VISIBLE);
@@ -175,7 +165,6 @@ public class DashboardFragment extends Fragment {
                     startActivity(intent);
                     requireActivity().finish();
                 } else {
-                    // Show the screen again with Retry, otherwise the shimmer stays
                     binding.shimmerView.stopShimmer();
                     binding.shimmerView.setVisibility(View.GONE);
                     binding.dashboardLayout.setVisibility(View.VISIBLE);
@@ -229,7 +218,6 @@ public class DashboardFragment extends Fragment {
                 binding.shimmerView.stopShimmer();
                 binding.shimmerView.setVisibility(View.GONE);
 
-                // if (response.code() == 200 && response.body() != null) {
                 if (response.code() == 200 && response.body() != null && response.body().getOutput() != null) { // no "output" crashed the home screen
                     DatabaseModel.Output data = response.body().getOutput();
 
@@ -340,17 +328,6 @@ public class DashboardFragment extends Fragment {
         if (v132_33 != null) ordered.add(v132_33);
         if (v33 != null) ordered.add(v33);
         if (v33_11 != null) ordered.add(v33_11);
-        // Only 132/33, 33 and 33/11 are shown; uncomment to show the 11 kV donut again
-        // if (v11 != null) ordered.add(v11);
-
-        // Only the voltage levels above are shown. The API also returns office/zone groups
-        // (BREB, DPDC, PGCB, SND01...), which were appended here; uncomment to show them again.
-        // for (DatabaseModel.VoltageWise item : voltageWise) {
-        //     if (item == null || item.getGroup2() == null) continue;
-        //     if (!ordered.contains(item)) {
-        //         ordered.add(item);
-        //     }
-        // }
 
         for (DatabaseModel.VoltageWise item : ordered) {
             if (item == null || item.getGroup2() == null) continue;
