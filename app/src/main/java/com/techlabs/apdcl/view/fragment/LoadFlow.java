@@ -173,8 +173,12 @@ public class LoadFlow extends BottomSheetDialogFragment {
                                 jsonObject.add("NetworkId", networkJson.get("NetworkId"));
                                 JsonObject loadflowParams = jsonObject.getAsJsonObject("LoadflowParams");
                                 jsonObject.add("TransformerTapOperationMode", controlJson.get("TransformerTapOperationMode"));
+                                loadflowParams.add("EquipmentStatusParameters", new JsonObject());
                                 for (String key : controlJson.getAsJsonObject("LoadflowParams").keySet()) {
-                                    if (key.endsWith("Status")) loadflowParams.add(key, controlJson.getAsJsonObject("LoadflowParams").get(key));
+                                    if (key.endsWith("Status")) {
+                                        loadflowParams.add(key, controlJson.getAsJsonObject("LoadflowParams").get(key));
+                                        loadflowParams.getAsJsonObject("EquipmentStatusParameters").add(key, controlJson.getAsJsonObject("LoadflowParams").get(key));
+                                    }
                                 }
                                 if (loadingLimitsFragment != null && loadingLimitsFragment.getView() != null) {
                                     loadingLimitsFragment.sendJsonObjectToActivity((limitJson, limitDashBoardJson, limitList) -> {
