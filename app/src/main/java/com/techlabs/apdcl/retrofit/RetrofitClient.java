@@ -22,8 +22,10 @@ import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 
 import okhttp3.Interceptor;
+import okhttp3.MediaType;
 import okhttp3.OkHttpClient;
 import okhttp3.Request;
+import okhttp3.RequestBody;
 import okhttp3.Response;
 import okhttp3.logging.HttpLoggingInterceptor;
 import retrofit2.Retrofit;
@@ -89,6 +91,11 @@ public class RetrofitClient {
                                 }
                                 if (accessToken != null && !accessToken.trim().isEmpty()) {
                                     builder.header("x-na-token", accessToken);
+                                    if (requestUrl.contains("AdminPanel/user/logout/")) {
+                                        JsonObject jsonObject = new JsonObject();
+                                        jsonObject.addProperty("token", accessToken);
+                                        builder.post(RequestBody.create(jsonObject.toString(), MediaType.parse("application/json; charset=UTF-8")));
+                                    }
                                 }
                             }
 

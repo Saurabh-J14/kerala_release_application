@@ -37,7 +37,7 @@ import retrofit2.Response;
 public class ShortCircuitCalculation extends Fragment {
 
     private FragmentShortCircuitCalculationBinding binding;
-    private final String[] calculation = {"Short Circuit Level At Buses and Nodes", "Fault Flow Current and Voltage"};
+    private final String[] calculation = {"Short Circuit Level At All Buses and Nodes", "Fault Flow Current and Voltage"};
     private final String[] faultLocation = {"Node", "Cable", "Line"};
     private final String[] faultType = {"LLL", "LLLG", "LL", "LLG", "LG", "All Types"};
     private final String[] faultPhase = {"ABC"};
@@ -106,7 +106,7 @@ public class ShortCircuitCalculation extends Fragment {
                 String selectedItems = binding.calculationSpinner.getSelectedItem().toString();
                 String reportValue = "";
 
-                if (selectedItems.contains("Short Circuit Level At Buses and Nodes")) {
+                if (selectedItems.contains("Short Circuit Level At All Buses and Nodes")) {
                     setSpinnersEnabled(false);
                     reportValue = "Short-Circuit - Detailed";
                 } else if (selectedItems.contains("Fault Flow Current and Voltage")) {
