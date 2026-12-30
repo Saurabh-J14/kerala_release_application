@@ -158,7 +158,7 @@ public class MapActivityBugFixTest {
                     // onJsonObjectReceived() unconditionally calls loadFlow.dismiss() first, so a
                     // DialogFragment must be present; it is not required to be shown for this test.
                     com.techlabs.apdcl.View.Fragment.LoadFlow fakeLoadFlow =
-                            new com.techlabs.apdcl.View.Fragment.LoadFlow(activity);
+                            new com.techlabs.apdcl.View.Fragment.LoadFlow();
                     setPrivateField(activity, "loadFlow", fakeLoadFlow);
 
                     // Force a known "dirty" starting value so we can prove it gets cleared, not
