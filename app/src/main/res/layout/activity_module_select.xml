@@ -5,7 +5,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="#D6EEFA"
-    tools:context=".view.activity.ModuleSelectActivity">
+    tools:context=".View.Activity.ModuleSelectActivity">
 
     <!-- GIS map background (slowly pans/zooms) -->
     <ImageView

@@ -39,7 +39,7 @@
     <color name="nav_header_start">#183883</color>
     <color name="nav_header_end">#2C5BB8</color>
     <color name="nav_field_surface">#F4F6FA</color>
-    <color name="nav_child_surface">#c3c7c5</color>
+    <color name="nav_child_surface">#F6F8FC</color>
     <color name="nav_badge_surface">#EAF0FB</color>
     <color name="nav_divider">#E6EBF3</color>
     <color name="nav_text_muted">#7A889D</color>
@@ -48,10 +48,10 @@
     <color name="nav_group_stroke_active">#D5DEEC</color>
     <color name="nav_sec_feeder">#183883</color>
     <color name="nav_sec_feeder_tile">#E7ECF8</color>
-    <color name="nav_sec_devices">#00796B</color>
-    <color name="nav_sec_devices_tile">#E0F1EF</color>
-    <color name="nav_sec_topology">#6A46B5</color>
-    <color name="nav_sec_topology_tile">#EDE7F8</color>
+    <color name="nav_sec_devices">#183883</color>
+    <color name="nav_sec_devices_tile">#E7ECF8</color>
+    <color name="nav_sec_topology">#183883</color>
+    <color name="nav_sec_topology_tile">#E7ECF8</color>
 
     <!-- Splash background -->
     <color name="splash_bg_top">#FFFFFF</color>

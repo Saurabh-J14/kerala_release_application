@@ -13,9 +13,9 @@ import androidx.appcompat.app.AppCompatDelegate;
 
 import com.google.firebase.crashlytics.FirebaseCrashlytics;
 import com.techlabs.apdcl.Utils.sso.KSEBSsoManager;
-import com.techlabs.apdcl.view.activity.KSEBSsoWebViewActivity;
-import com.techlabs.apdcl.view.activity.LoginActivity;
-import com.techlabs.apdcl.view.activity.SplashScreen;
+import com.techlabs.apdcl.View.Activity.KSEBSsoWebViewActivity;
+import com.techlabs.apdcl.View.Activity.LoginActivity;
+import com.techlabs.apdcl.View.Activity.SplashScreen;
 
 public class DayNightTheme extends Application implements Application.ActivityLifecycleCallbacks {
 

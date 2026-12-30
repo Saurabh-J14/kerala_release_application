@@ -3,8 +3,8 @@ package com.techlabs.apdcl.Utils;
 import android.content.Context;
 
 import com.google.gson.JsonObject;
-import com.techlabs.apdcl.retrofit.ApiInterface;
-import com.techlabs.apdcl.retrofit.RetrofitClient;
+import com.techlabs.apdcl.Retrofit.ApiInterface;
+import com.techlabs.apdcl.Retrofit.RetrofitClient;
 
 import okhttp3.ResponseBody;
 import retrofit2.Call;

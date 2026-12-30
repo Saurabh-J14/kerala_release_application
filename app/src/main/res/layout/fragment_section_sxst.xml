@@ -3,7 +3,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    tools:context=".view.sxst.device.SectionSXSTFragment"
+    tools:context=".View.SXST.Device.SectionSXSTFragment"
     android:layout_marginTop="5dp">
 
     <com.facebook.shimmer.ShimmerFrameLayout

@@ -79,7 +79,7 @@
                 android:layout_weight="1"
                 android:background="#EEF1F6">
 
-                <com.techlabs.apdcl.view.sxst.SldEditorView
+                <com.techlabs.apdcl.View.SXST.SldEditorView
                     android:id="@+id/sldEditor"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent" />

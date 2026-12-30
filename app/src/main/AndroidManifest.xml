@@ -43,43 +43,43 @@
         tools:targetApi="31">
 
         <activity
-            android:name=".view.activity.Profile"
+            android:name=".View.Activity.Profile"
             android:exported="false"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"
             android:screenOrientation="portrait"
             tools:ignore="LockedOrientationActivity" />
         <activity
-            android:name=".view.activity.PdfViewerActivity"
+            android:name=".View.Activity.PdfViewerActivity"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"
             android:exported="false"
             android:screenOrientation="portrait"
             tools:ignore="LockedOrientationActivity" />
         <activity
-            android:name=".view.activity.NewConnection"
+            android:name=".View.Activity.NewConnection"
             android:exported="false"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"
             android:screenOrientation="portrait"
             tools:ignore="LockedOrientationActivity" />
         <activity
-            android:name=".view.activity.SXSTListActivity"
+            android:name=".View.Activity.SXSTListActivity"
             android:exported="false"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"
             android:screenOrientation="portrait"
             tools:ignore="LockedOrientationActivity" />
         <activity
-            android:name=".view.activity.ModuleSelectActivity"
+            android:name=".View.Activity.ModuleSelectActivity"
             android:exported="false"
             android:screenOrientation="portrait"
             tools:ignore="LockedOrientationActivity" />
         <activity
-            android:name=".view.activity.WorkMeasurementActivity"
+            android:name=".View.Activity.WorkMeasurementActivity"
             android:exported="false"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"
             android:screenOrientation="portrait"
             tools:ignore="LockedOrientationActivity" />
 
         <activity
-            android:name=".view.activity.SplashScreen"
+            android:name=".View.Activity.SplashScreen"
             android:exported="true"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"
             android:screenOrientation="portrait"
@@ -93,35 +93,27 @@
         </activity>
 
         <activity
-            android:name=".view.activity.MainActivity"
+            android:name=".View.Activity.MainActivity"
             android:exported="false"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"
             android:screenOrientation="portrait"
             tools:ignore="LockedOrientationActivity" />
         <activity
-            android:name=".view.activity.LoginActivity"
+            android:name=".View.Activity.LoginActivity"
             android:exported="false"
             android:launchMode="singleTop"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"
             android:screenOrientation="portrait"
             tools:ignore="LockedOrientationActivity" />
         <activity
-            android:name=".view.activity.KSEBSsoWebViewActivity"
+            android:name=".View.Activity.KSEBSsoWebViewActivity"
             android:exported="false"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"
             android:screenOrientation="portrait"
             tools:ignore="LockedOrientationActivity" />
 
-        <!-- TreeActivity removed: nothing in the app opened it
         <activity
-            android:name=".view.activity.TreeActivity"
-            android:exported="false"
-            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"
-            android:screenOrientation="portrait"
-            tools:ignore="LockedOrientationActivity" /> -->
-
-        <activity
-            android:name=".view.activity.MapActivity"
+            android:name=".View.Activity.MapActivity"
             android:exported="false"
             android:hardwareAccelerated="false"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"
@@ -130,14 +122,14 @@
             tools:ignore="LockedOrientationActivity" />
 
         <activity
-            android:name=".view.activity.Reports"
+            android:name=".View.Activity.Reports"
             android:exported="false"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"
             android:screenOrientation="portrait"
             tools:ignore="LockedOrientationActivity" />
 
         <activity
-            android:name=".view.activity.DropDownActivity"
+            android:name=".View.Activity.DropDownActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustPan"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"
@@ -153,12 +145,6 @@
                 android:name="android.support.FILE_PROVIDER_PATHS"
                 android:resource="@xml/file_paths" />
         </provider>
-
-        <!-- removed: preloaded the 4 Google fonts, but no screen used them (only extra downloads at start)
-        <meta-data
-            android:name="preloaded_fonts"
-            android:resource="@array/preloaded_fonts" />
-        -->
 
         <meta-data
             android:name="firebase_performance_logcat_enabled"

@@ -4,7 +4,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    tools:context=".view.newConnection.SectionFragment">
+    tools:context=".View.NewConnection.SectionFragment">
 
     <LinearLayout
         android:id="@+id/cable_info_layout"

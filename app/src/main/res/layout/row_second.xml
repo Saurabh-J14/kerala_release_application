@@ -4,9 +4,7 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical"
-    android:paddingStart="10dp"
-    android:paddingTop="4dp"
-    android:paddingEnd="6dp">
+    android:paddingStart="12dp">
 
     <LinearLayout
         android:id="@+id/child_row_container"
@@ -15,16 +13,15 @@
         android:background="@drawable/nav_child_bg"
         android:foreground="?attr/selectableItemBackground"
         android:gravity="center_vertical"
+        android:minHeight="34dp"
         android:orientation="horizontal"
-        android:paddingStart="6dp"
-        android:paddingTop="9dp"
-        android:paddingEnd="10dp"
-        android:paddingBottom="9dp">
+        android:paddingStart="8dp"
+        android:paddingEnd="10dp">
 
         <ImageView
             android:id="@+id/arro_imageview"
-            android:layout_width="20dp"
-            android:layout_height="20dp"
+            android:layout_width="16dp"
+            android:layout_height="16dp"
             android:layout_gravity="center_vertical"
             android:rotation="0"
             android:src="@drawable/expand_indicater"
@@ -35,8 +32,8 @@
              label column stays aligned down the whole section. -->
         <ImageView
             android:id="@+id/row_second_icon"
-            android:layout_width="24dp"
-            android:layout_height="24dp"
+            android:layout_width="20dp"
+            android:layout_height="20dp"
             android:layout_gravity="center_vertical"
             android:layout_marginStart="4dp"
             android:contentDescription="@string/nav_section_desc"
@@ -47,11 +44,11 @@
             android:id="@+id/row_second_tv"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginStart="10dp"
+            android:layout_marginStart="8dp"
             android:layout_weight="1"
             android:ellipsize="end"
             android:maxLines="1"
-            android:textColor="@color/blue"
+            android:textColor="@color/black"
             android:textSize="12sp" />
 
     </LinearLayout>
@@ -61,8 +58,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginStart="8dp"
-        android:orientation="vertical"
-        android:paddingTop="3dp">
+        android:orientation="vertical">
 
         <com.techlabs.apdcl.Utils.custom.ItemViewHelper
             android:id="@+id/main_recyclervie"

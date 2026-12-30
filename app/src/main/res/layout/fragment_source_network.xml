@@ -6,7 +6,7 @@
     android:background="@drawable/bottom_background"
     android:orientation="vertical"
     android:paddingBottom="12dp"
-    tools:context=".view.fragment.SourceNetworkFragment">
+    tools:context=".View.Fragment.SourceNetworkFragment">
 
     <LinearLayout
         android:layout_width="match_parent"

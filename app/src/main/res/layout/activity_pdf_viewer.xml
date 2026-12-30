@@ -7,7 +7,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="#EEF1F6"
-    tools:context=".view.activity.PdfViewerActivity">
+    tools:context=".View.Activity.PdfViewerActivity">
 
     <com.google.android.material.appbar.AppBarLayout
         android:id="@+id/headerView"

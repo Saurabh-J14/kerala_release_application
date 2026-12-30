@@ -1,6 +1,6 @@
 package com.techlabs.apdcl.Utils;
 
-import com.techlabs.apdcl.models.device.SpotLoad;
+import com.techlabs.apdcl.Models.Device.SpotLoad;
 
 import java.util.List;
 

@@ -7,7 +7,7 @@
     android:layout_height="match_parent"
     android:background="#F8F9FA"
     android:fitsSystemWindows="true"
-    tools:context=".view.activity.MainActivity">
+    tools:context=".View.Activity.MainActivity">
 
     <!-- Header Section -->
     <TextView

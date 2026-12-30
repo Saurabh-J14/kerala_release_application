@@ -4,7 +4,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    tools:context=".view.fragment.ShortCircuitCalculation">
+    tools:context=".View.Fragment.ShortCircuit.ShortCircuitCalculation">
 
     <!-- Scrolls on short screens so the last rows and the buttons stay reachable -->
     <androidx.core.widget.NestedScrollView
