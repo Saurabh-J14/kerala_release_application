@@ -2,9 +2,12 @@ package com.techlabs.apdcl.Adapters.Report;
 
 import android.annotation.SuppressLint;
 import android.content.Context;
+import android.content.res.ColorStateList;
 import android.graphics.Color;
 import android.view.LayoutInflater;
+import android.view.View;
 import android.view.ViewGroup;
+import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
@@ -64,6 +67,22 @@ public class TransformerReportAdapter extends RecyclerView.Adapter<TransformerRe
         }
 
         public void bindView(TransformerReport.Output.Datum item) {
+
+            // the row is reused while scrolling: clear the old values and highlights first
+            for (TextView cell : new TextView[]{
+                    binding.cellTitleLayout.equipmentNoTv, binding.cellTitleLayout.equipmentIdTv, binding.cellTitleLayout.codeTv,
+                    binding.cellTitleLayout.fromNodeTv, binding.cellTitleLayout.toNodeTv, binding.cellContentLayout.eqpNoTvc,
+                    binding.cellContentLayout.eqpIdTvc, binding.cellContentLayout.codeTvc, binding.cellContentLayout.fromNodeTvc,
+                    binding.cellContentLayout.toNodeTvc, binding.cellContentLayout.capNomKvaTvc, binding.cellContentLayout.primVoltKvlTvc,
+                    binding.cellContentLayout.secVoltKvlTvc, binding.cellContentLayout.totalPowerKwTvc, binding.cellContentLayout.totalPowerKvarTvc,
+                    binding.cellContentLayout.totalPowerKvaTvc, binding.cellContentLayout.pfAvgTvc, binding.cellContentLayout.iBalTvc,
+                    binding.cellContentLayout.angelITvc, binding.cellContentLayout.totalLossKwTvc, binding.cellContentLayout.totalLossKvarTvc,
+                    binding.cellContentLayout.buckTvc, binding.cellContentLayout.boostTvc, binding.cellContentLayout.vSetTvc,
+                    binding.cellContentLayout.regSectionIdTvc, binding.cellContentLayout.loadingTvc}) {
+                cell.setText("-");
+                cell.setBackground(null);
+                cell.setTextColor(mainContext.getColor(cell == binding.cellTitleLayout.equipmentNoTv || cell == binding.cellContentLayout.eqpNoTvc ? R.color.blue : R.color.black));
+            }
 
             String overLoadColors = null;
             String overVoltageColors = null;
@@ -280,24 +299,24 @@ public class TransformerReportAdapter extends RecyclerView.Adapter<TransformerRe
             }
 
             if (overLoadColors != null) {
-                binding.cellTitleLayout.overloadColorTv.setBackgroundColor(Color.parseColor(overLoadColors));
-                binding.cellTitleLayout.overloadColorTv.setTextColor(Color.parseColor(overLoadColors) == Color.RED ? Color.WHITE : Color.BLACK); // white text on red cells
+                binding.cellTitleLayout.overloadColorTv.setBackgroundTintList(ColorStateList.valueOf(Color.parseColor(overLoadColors)));
+                binding.cellTitleLayout.overloadColorTv.setVisibility(View.VISIBLE);
             } else {
-                binding.cellTitleLayout.overloadColorTv.setBackgroundColor(mainContext.getColor(R.color.blue));
+                binding.cellTitleLayout.overloadColorTv.setVisibility(View.GONE);
             }
 
             if (overVoltageColors != null) {
-                binding.cellTitleLayout.overVoltageColorTv.setBackgroundColor(Color.parseColor(overVoltageColors));
-                binding.cellTitleLayout.overVoltageColorTv.setTextColor(Color.parseColor(overVoltageColors) == Color.RED ? Color.WHITE : Color.BLACK); // white text on red cells
+                binding.cellTitleLayout.overVoltageColorTv.setBackgroundTintList(ColorStateList.valueOf(Color.parseColor(overVoltageColors)));
+                binding.cellTitleLayout.overVoltageColorTv.setVisibility(View.VISIBLE);
             } else {
-                binding.cellTitleLayout.overVoltageColorTv.setBackgroundColor(mainContext.getColor(R.color.blue));
+                binding.cellTitleLayout.overVoltageColorTv.setVisibility(View.GONE);
             }
 
             if (underVoltageColors != null) {
-                binding.cellTitleLayout.underVoltageColorTv.setBackgroundColor(Color.parseColor(underVoltageColors));
-                binding.cellTitleLayout.underVoltageColorTv.setTextColor(Color.parseColor(underVoltageColors) == Color.RED ? Color.WHITE : Color.BLACK); // white text on red cells
+                binding.cellTitleLayout.underVoltageColorTv.setBackgroundTintList(ColorStateList.valueOf(Color.parseColor(underVoltageColors)));
+                binding.cellTitleLayout.underVoltageColorTv.setVisibility(View.VISIBLE);
             } else {
-                binding.cellTitleLayout.underVoltageColorTv.setBackgroundColor(mainContext.getColor(R.color.blue));
+                binding.cellTitleLayout.underVoltageColorTv.setVisibility(View.GONE);
             }
 
             if (item.getEqNo() != null && !item.getEqNo().isEmpty() && !item.getEqNo().equals("null")) {
